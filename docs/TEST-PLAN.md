@@ -4540,6 +4540,12 @@ Test data for this section (TD-DSC): Git storage connected with a write token (a
 
 **TC-DSC-19 No weekly check on an unusable check record** — Req DSC-10, DSC-07 — L1 `pi-review-store.test.mjs` ("DSC-10: the weekly check does not start by itself while the check record cannot be used, and says why; it starts when due with a usable record (TC-DSC-19)": a broken checked.json starts nothing and its problem says the weekly check waits; a usable record 8 days old starts it, 6 days old does not).
 
+**TC-DSC-20 A PI folder of more than 1,000 files: not used** — Req DSC-03, DSC-08 — L1 `pi-review-store.test.mjs` ("DSC-03, DSC-08: a PI folder of more than 1,000 files is not used — the page names the folder and every Feature of the PI is read from Azure DevOps; 1,000 files are used (TC-DSC-20)": with 1,000 `.json` files and a file that is not `.json` the folder is used and a stored Feature is covered; with 1,001 no file is read, the store reports `tooMany` and the problem "pi-review/discussions/PI-26.4 holds more than 1,000 files: the PI review store of PI 26.4 is not used.", and `storedFor` gives no stored list for a stored or a checked Feature, so both are read from Azure DevOps).
+
+**TC-DSC-21 A file that cannot be read: not used** — Req DSC-03, DSC-08 — L1 `pi-review-store.test.mjs` ("DSC-03, DSC-08: a file of the PI whose blob cannot be read is named as not used and every Feature of the PI is read from Azure DevOps (TC-DSC-21)": with every blob read both Features are covered; when one file's blob does not come back the store reports one unusable file with the problem "… ana-silva.json is not used: it could not be read.", keeps the file it read, and `storedFor` gives no stored list for either Feature — also the one whose review is in the file read, KB-279).
+
+**TC-DSC-22 The PI folder cannot be listed: read from Azure DevOps** — Req DSC-08 — L1 `pi-review-store.test.mjs` ("DSC-08: when the PI's folder cannot be listed the store reports the error and every Feature of the PI is read from Azure DevOps; the next read that works uses the store again (TC-DSC-22)": a failing listing gives the folder status "error" with the failure's text, `storedFor` gives no stored list for a stored or a checked Feature; the next load lists the folder again and the store covers them).
+
 ### 6.43 Risks, Improvements and AI Initiatives as pages
 
 Test data for this section (TD-REC): TD-RSK and TD-IMP, with a few risks, improvements and AI initiatives of different people in Git storage; three people on three browsers — a Tool Owner or Admin (holds "Shared setup in Git …"), a Team Member and a Product Owner who did not record the entries; for TC-REC-05 an `access.json` saved before this version (permissions 13) with a Scrum Master that holds PI Review Meeting: conduct. Synthetic names and texts only.
@@ -6197,12 +6203,12 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | REC-17 | TC-REC-17, TC-REC-13 |
 | DSC-01 | TC-DSC-01 |
 | DSC-02 | TC-DSC-02, TC-DSC-15 |
-| DSC-03 | TC-DSC-03 |
+| DSC-03 | TC-DSC-03, TC-DSC-20, TC-DSC-21 |
 | DSC-04 | TC-DSC-04 |
 | DSC-05 | TC-DSC-05, TC-DSC-15 |
 | DSC-06 | TC-DSC-06 |
 | DSC-07 | TC-DSC-07, TC-DSC-15 |
-| DSC-08 | TC-DSC-08, TC-DSC-15, TC-DSC-17 |
+| DSC-08 | TC-DSC-08, TC-DSC-15, TC-DSC-17, TC-DSC-20, TC-DSC-21, TC-DSC-22 |
 | DSC-09 | TC-DSC-09, TC-DSC-16, TC-DSC-18 |
 | DSC-10 | TC-DSC-10, TC-DSC-19 |
 | DSC-11 | TC-DSC-11, TC-DSC-15 |
