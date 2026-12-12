@@ -4538,6 +4538,8 @@ Test data for this section (TD-DSC): Git storage connected with a write token (a
 
 **TC-DSC-18 A review not written: the Feature checked again** — Req DSC-09, DSC-03 — L1 `pi-review-store.test.mjs` ("DSC-09, DSC-03, DSC-08: the check never writes over a file that cannot be used, …; a Feature whose review was not written is not recorded as checked (TC-DSC-09, TC-DSC-17, TC-DSC-18)": the Feature whose file is not used is left out of checked.json and named once; once the file is repaired the next check reads only that Feature and stores its review).
 
+**TC-DSC-19 No weekly check on an unusable check record** — Req DSC-10, DSC-07 — L1 `pi-review-store.test.mjs` ("DSC-10: the weekly check does not start by itself while the check record cannot be used, and says why; it starts when due with a usable record (TC-DSC-19)": a broken checked.json starts nothing and its problem says the weekly check waits; a usable record 8 days old starts it, 6 days old does not).
+
 ### 6.43 Risks, Improvements and AI Initiatives as pages
 
 Test data for this section (TD-REC): TD-RSK and TD-IMP, with a few risks, improvements and AI initiatives of different people in Git storage; three people on three browsers — a Tool Owner or Admin (holds "Shared setup in Git …"), a Team Member and a Product Owner who did not record the entries; for TC-REC-05 an `access.json` saved before this version (permissions 13) with a Scrum Master that holds PI Review Meeting: conduct. Synthetic names and texts only.
@@ -4714,7 +4716,7 @@ Test data for this section (TD-RCF): Git storage connected with a write token an
 
 **TC-RCF-02 The setup and the values read strictly** — Req RCF-09 — L1 `records-fields.test.mjs` ("RCF-09: the setup and the values are read strictly — limits, keys, types, e-mail addresses (TC-RCF-02)"): more than 30 fields or 200 values, a long name or value, a repeated key or name, a bad key, an unknown type or mode, a missing core field or locked value, a value of the wrong type, an unknown Fixed value and an e-mail address make the file unusable with the reason; a schema-2 file without a setup and schema 3 are refused.
 
-**TC-RCF-03 Each field type checked at the save** — Req RCF-04 — L1 `records-fields.test.mjs` ("RCF-04: each field type is checked at the save — number, date, Fixed value, person, text limits, e-mail and secrets (TC-RCF-03)"): a number out of range or not a number, a day that is not a valid ISO date, a Fixed value not among its values, an e-mail address in Assigned To or a text, a secret, a text over 2,000 or a long text over 20,000 characters are refused with the reason; a required custom field empty names the field.
+**TC-RCF-03 Each field type checked at the save** — Req RCF-04 — L1 `records-fields.test.mjs` ("RCF-04: each field type is checked at the save — number (plain decimals only), date, Fixed value, person, text limits, e-mail and secrets (TC-RCF-03)"): a number out of range or not a number — "1,5" refused with "use a dot for decimals (1.5)", "0x1F", "1e3", "0b11", "1,50,0", "12.", ".5" and "1 000" refused, "1,500.25", "−3" and "1,000,000" accepted (KB-282) — a day that is not a valid ISO date, a Fixed value not among its values, an e-mail address in Assigned To or a text, a secret, a text over 2,000 or a long text over 20,000 characters are refused with the reason; a required custom field empty names the field.
 
 **TC-RCF-04 The Adaptive dropdown** — Req RCF-03, AII-03 — L1 `records-fields.test.mjs` ("RCF-03: an Adaptive dropdown suggests the values used, then its defined values; a typed value is suggested to everyone after the save (TC-RCF-04)"): the values used (once per spelling, most used first), then the starting values, at most 50; a value typed and saved is suggested to everyone.
 
@@ -6204,7 +6206,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | DSC-07 | TC-DSC-07, TC-DSC-15 |
 | DSC-08 | TC-DSC-08, TC-DSC-15, TC-DSC-17 |
 | DSC-09 | TC-DSC-09, TC-DSC-16, TC-DSC-18 |
-| DSC-10 | TC-DSC-10 |
+| DSC-10 | TC-DSC-10, TC-DSC-19 |
 | DSC-11 | TC-DSC-11, TC-DSC-15 |
 | DSC-12 | TC-DSC-12 |
 | DSC-13 | TC-DSC-13 |
