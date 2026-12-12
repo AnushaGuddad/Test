@@ -4536,7 +4536,7 @@ Test data for this section (TD-DSC): Git storage connected with a write token (a
 
 **TC-DSC-17 A file not used: nothing taken from the store** — Req DSC-08, DSC-03 — L1 `pi-review-store.test.mjs` ("DSC-09, DSC-03, DSC-08: the check never writes over a file that cannot be used, …; while a file of the PI is not used the store covers none of its Features …": a usable file holds a review of the Feature, another file of the PI is not used — `storedFor` gives no stored list, so the Feature is read from Azure DevOps).
 
-**TC-DSC-18 A review not written: the Feature checked again** — Req DSC-09, DSC-03 — L1 `pi-review-store.test.mjs` ("DSC-09, DSC-03, DSC-08: the check never writes over a file that cannot be used, …; a Feature whose review was not written is not recorded as checked (TC-DSC-09, TC-DSC-17, TC-DSC-18)": the Feature whose file is not used is left out of checked.json and named once; once the file is repaired the next check reads only that Feature and stores its review).
+**TC-DSC-18 A review not written: the Feature checked again** — Req DSC-09, DSC-03 — L1 `pi-review-store.test.mjs` ("DSC-09, DSC-03, DSC-08: the check never writes over a file that cannot be used, …; a Feature whose review was not written is not recorded as checked (TC-DSC-09, TC-DSC-17, TC-DSC-18)": the Feature whose file is not used is left out of checked.json and named once for its file; while that file is not used the other Feature, whose review was written, is not recorded either (KB-287, TC-DSC-44); once the file is repaired the next check reads only the Features not recorded, stores the review and records both).
 
 **TC-DSC-19 No weekly check on an unusable check record** — Req DSC-10, DSC-07 — L1 `pi-review-store.test.mjs` ("DSC-10: the weekly check does not start by itself while the check record cannot be used, and says why; it starts when due with a usable record (TC-DSC-19)": a broken checked.json starts nothing and its problem says the weekly check waits; a usable record 8 days old starts it, 6 days old does not).
 
@@ -4557,6 +4557,8 @@ Test data for this section (TD-DSC): Git storage connected with a write token (a
 **TC-DSC-27 A merge past the limits** — Req DSC-03, DSC-09 — L1 `pi-review-check-failures.test.mjs` ("DSC-03, DSC-09: a merge past the limits is not written — a person's file past 500 entries leaves its Feature unrecorded and named; a record past 10,000 Features stops the check with nothing written (TC-DSC-27)"): a person's file at 500 entries is not written, its Feature is named with "would pass its limits" and not recorded while another person's review is stored; a record at 10,000 Features stops the check with "The check record would pass its limits …" and nothing written.
 
 **TC-DSC-28 The last check without a display name** — Req DSC-07, DSC-10 — L1 `pi-review-check-failures.test.mjs` ("DSC-07, DSC-10: a weekly check run without a usable display name writes lastCheck with its date only and its commit "by someone" (TC-DSC-28)"): run with no name, an e-mail address or an untrimmed name, the weekly check writes `lastCheck` `{ at }` without `by`, "Last checked against Azure DevOps on {date}" names nobody and the commit message says "by someone".
+
+**TC-DSC-44 The check reads the store fresh and never records what it could not compare** — Req DSC-09 — L1 `pi-review-store.test.mjs` ("DSC-09: the check reads the PI folders fresh — an entry stored by someone else since the folder was read gets its removal marker — and never records a Feature it could not compare while a folder or file of the store cannot be used (TC-DSC-44)"): (a) with the PI's folder already in memory, another person's entry stored afterwards, whose comment is gone from Azure DevOps, gets its removal marker and the Feature is recorded; (b) with another PI folder whose read fails, the Features read in full and the one with a count of 0 are not recorded as checked, each is named "not recorded as checked: pi-review/discussions/PI-26.3 could not be read", the usable folder still gets its marker, and the next check (the folder readable) reads them again and records them; a person file that cannot be used gives "1 file of … not used" and no record (KB-287, review M10-033).
 
 ### 6.43 Risks, Improvements and AI Initiatives as pages
 
@@ -6225,7 +6227,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | DSC-06 | TC-DSC-06 |
 | DSC-07 | TC-DSC-07, TC-DSC-15, TC-DSC-24, TC-DSC-25, TC-DSC-26, TC-DSC-28 |
 | DSC-08 | TC-DSC-08, TC-DSC-15, TC-DSC-17, TC-DSC-20, TC-DSC-21, TC-DSC-22 |
-| DSC-09 | TC-DSC-09, TC-DSC-16, TC-DSC-18, TC-DSC-23, TC-DSC-24, TC-DSC-26, TC-DSC-27 |
+| DSC-09 | TC-DSC-09, TC-DSC-16, TC-DSC-18, TC-DSC-23, TC-DSC-24, TC-DSC-26, TC-DSC-27, TC-DSC-44 |
 | DSC-10 | TC-DSC-10, TC-DSC-19, TC-DSC-28 |
 | DSC-11 | TC-DSC-11, TC-DSC-15 |
 | DSC-12 | TC-DSC-12 |

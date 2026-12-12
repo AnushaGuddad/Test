@@ -500,7 +500,13 @@ export async function runCheck(input: CheckInput): Promise<CheckResult> {
   const result: CheckResult = { planned: todo.length, read: 0, empty: plan.empty.length, stored: 0, markers: 0, failed: 0, notStored: [], stopped: '', error: '', commits: 0, lastCheck: false, text: '', isFailed: false }
   // The stored entries of the Features to check, wherever they are filed (every PI folder of the store).
   const folderNames = todo.length ? (await git.list(storeRoot)).filter((entry) => entry.type === 'dir' && /^PI-\d+(?:\.\d+)*$/.test(entry.name)).map((entry) => entry.name) : []
-  for (const folder of folderNames) await loadFolder(git, folder)
+  // DSC-09: read fresh (never the copy in memory, which may miss entries stored since by others); a folder that cannot
+  // be compared — its read failed, more than 1,000 files, or a file not used — may hold entries of any Feature, so a
+  // Feature whose stored entries would be compared is not recorded as checked while one exists (KB-287).
+  const stores = new Map<string, FolderState>()
+  for (const folder of folderNames) stores.set(folder, await loadFolder(git, folder, { fresh: true }))
+  const notCompared = [...stores].flatMap(([folder, state]) => state.status !== 'ready' ? [`${folderPath(folder)} could not be read`] : state.tooMany ? [`${folderPath(folder)} holds more than ${maxFolderFiles.toLocaleString('en-US')} files`] : state.unusable ? [`${plural(state.unusable, 'file')} of ${folderPath(folder)} not used`] : [])
+  const notComparedWhy = notCompared.length ? `not recorded as checked: ${notCompared.join(', ')}` : ''
   progressNow = { done: 0, total: todo.length, firstTime }
   emit()
   const total = todo.length, touched = new Set<string>()
@@ -541,14 +547,17 @@ export async function runCheck(input: CheckInput): Promise<CheckResult> {
         // only from a Discussion read here in full, never from a count of 0 (a marker is permanent, DSC-05).
         if (comments.has(item.id) && !discussion.capped) {
           const present = new Set(discussion.comments.map((comment) => comment.id))
-          for (const [folder, state] of folders) {
-            if (state.status !== 'ready') continue
+          for (const [folder, state] of stores) {
+            if (state.status !== 'ready' || state.tooMany) continue
             for (const [path, file] of state.files) for (const entry of file.reviews) {
               if (entry.featureId !== item.id || isMarker(entry) || present.has(entry.commentId) || (start && entry.written.slice(0, 10) < start)) continue
               add(path, folder, file.person, { featureId: entry.featureId, commentId: entry.commentId, removedAt: stamp })
             }
           }
         }
+        // DSC-09: compared against the store (a Discussion read in full, or a count of 0 not read) while a folder or file
+        // of the store cannot be used: named, and left unchecked so the next check tries again (KB-287).
+        if (notComparedWhy && !discussion.capped) { result.notStored.push({ id: item.id, why: notComparedWhy }); continue }
         records[String(item.id)] = { ...(item.commentCount !== undefined ? { count: item.commentCount } : {}), changed: item.changedDate ?? '', at: stamp, ...(skipped ? { notStored: skipped } : {}) }
       }
       const last = index >= batches.length - 1
