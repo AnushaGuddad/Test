@@ -29,7 +29,8 @@ export function ColumnListEditor({ drafts, onChange, newDraft, types = onDemandT
   extra?: (draft: ColumnDraft, index: number, edit: (change: Partial<ColumnDraft>) => void) => ReactNode
   description?: DescriptionField; addNote?: ReactNode; max?: number; emptyDetail?: string; lists?: ListChoice[]
 }) {
-  const choices: { key: string; label: string }[] = lists ? [...types, ...types.filter((type) => hasOptions(type.key)).map((type) => ({ key: listKey(type.key), label: listTypeLabels[type.key as 'dropdown' | 'multi'] }))] : types
+  // OND-145: Formula (a computed column) last, after the built-in list types.
+  const choices: { key: string; label: string }[] = lists ? [...types.filter((type) => type.key !== 'formula'), ...types.filter((type) => hasOptions(type.key)).map((type) => ({ key: listKey(type.key), label: listTypeLabels[type.key as 'dropdown' | 'multi'] })), ...types.filter((type) => type.key === 'formula')] : types
   const typeOf = (draft: ColumnDraft) => lists && draft.list != null && hasOptions(draft.type) ? listKey(draft.type) : draft.type
   // A list type keeps the Dropdown / Multi-select and sets the list (none chosen yet: ''); another type drops it.
   const typeChange = (draft: ColumnDraft, key: string): Partial<ColumnDraft> => key.endsWith(':list') ? { type: key.slice(0, -5) as OnDemandType, list: draft.list ?? '' } : { type: key as OnDemandType, list: undefined }

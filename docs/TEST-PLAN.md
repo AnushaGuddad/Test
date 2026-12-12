@@ -2802,6 +2802,26 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 
 **TC-OND-145 The publisher chooses how the Time Writing hours are published** — Req OND-144, OND-143 — L1 `publish-hours.test.mjs` ("OND-144: without a choice the safe ones are used — totals only, small groups hidden, sample refused — and the file’s header states them (TC-OND-145)", "OND-144: By team member publishes every block over the hours with each person’s hours and name, equal to the app’s; the header warns (TC-OND-145)", "OND-144: with Hide figures from fewer than 3 people switched off, small groups keep their hours and the header says so (TC-OND-145)", "OND-144: Publish the sample hours puts them in the file marked as sample data (TC-OND-145)"); E2E `publish-hours-totals.e2e.mjs` ("TC-OND-145: the publisher chooses By team member (with a warning; the file names the people and says so) or switches off Hide figures from fewer than 3 people", "TC-OND-144: with the synthetic sample loaded, the blocks over the Time Writing hours are not published by default — the pop-up and the file say so; TC-OND-145: ticked, they are published marked as sample data and the choice is remembered"; the defaults also in "TC-OND-144: a dashboard over the Time Writing hours is published as totals …"); browser check (also on a 4x slower CPU): a dashboard with blocks over the Time Writing hours, **Publish interactive HTML…** — the group **Time Writing hours** shows **Totals only, without names** selected, **Hide figures from fewer than 3 people** ticked and (with live data) no sample choice, and the line "Time Writing hours: totals only, without names; figures from fewer than 3 people hidden; sample hours refused."; untick Hide figures and publish: a one-person stream's hours are in the file and its header says they are not hidden; open the pop-up again: the choice is remembered (another dashboard still starts with the safe ones); choose **By team member, with names**: the warning "This file will contain the Time Writing hours of named team members. …" shows and Hide figures is disabled with "Not with names: …"; publish: the file names the people, its block by team member is drawn and its header shows the banner "Named team members’ hours. …". Load the synthetic sample: **Publish the sample hours, marked as sample data** is offered unticked; publish: no hours; tick it and publish: the blocks are in the file with the banner "Sample data. …". Save a schedule with a choice: its saved line names the choices; a schedule saved before publishes with the safe ones.
 
+**TC-OND-146 A formula reads every operator with Excel precedence** — Req OND-145, OND-146 — L1 `on-demand-formula.test.mjs` ("OND-145, OND-146: the parser reads every operator with Excel precedence — + − * / (also − × ÷), unary minus, brackets, & and comparisons (TC-OND-146)"); browser check: in Set up columns… a Formula column `=[Cost] × [Quantity] ÷ 2` previews half the product on the first rows.
+
+**TC-OND-147 Dates, Dropdown and Multi-select values in a formula** — Req OND-146 — L1 `on-demand-formula.test.mjs` ("OND-146: dates — [Date] - [Date] is the days between, [Date] ± n a date, TODAY(); a Dropdown compares as its text, a Multi-select as its values joined (TC-OND-147)").
+
+**TC-OND-148 A formula that is not valid is refused with a plain reason** — Req OND-148 — L1 `on-demand-formula.test.mjs` ("OND-148: a formula that is not valid is refused with a plain reason — syntax, unknown column or function, wrong types, limits (TC-OND-148)"); E2E `on-demand-formula.e2e.mjs` (TC-OND-155).
+
+**TC-OND-149 A row without a value shows "—" with the reason** — Req OND-149 — L1 `on-demand-formula.test.mjs` ("OND-149: a row gives “—” with the reason when an input is empty or not valid, or on a division by zero (TC-OND-149)"); E2E `on-demand-formula.e2e.mjs` (TC-OND-155: the title of "—" names the empty column).
+
+**TC-OND-150 A formula is kept with column ids; a renamed column keeps it working** — Req OND-146, OND-147 — L1 `on-demand-formula.test.mjs` ("OND-146: a formula is kept with column ids — [Name] ↔ {id}; a renamed column keeps the formula working (TC-OND-150)"); browser check: rename a column a formula uses in Set up columns…: the formula field shows the new name at once, and after Save the values are unchanged.
+
+**TC-OND-151 Formula columns using each other: allowed, but never in a cycle** — Req OND-146, OND-148 — L1 `on-demand-formula.test.mjs` ("OND-148: a formula may use another formula column, never in a cycle; the cycle is refused with the columns named (TC-OND-151)").
+
+**TC-OND-152 Reading a page file with a Formula column; merges keep it** — Req OND-151, OND-146, OND-09 — L1 `on-demand-formula.test.mjs` ("OND-146, OND-151: strict reading of a page file — the Formula type and its formula kept, values of it dropped, a malformed formula refused with the reason; merges keep it (TC-OND-152)"); browser check: a page file whose formula names a removed column (`{c99} + 1`) shows the warning "The formula of “…” is not valid: The formula uses a column that is no longer on the page (removed)." and "—" in its cells.
+
+**TC-OND-153 Setting up a Formula column** — Req OND-147, OND-06 — L1 `on-demand-formula.test.mjs` ("OND-147: setting up a Formula column — refused while not valid, values of a column made Formula said and dropped (TC-OND-153)"); browser check: a viewer without "Set up On-Demand pages" (and no co-ownership) sees Set up columns… disabled with the reason (as TC-OND-07).
+
+**TC-OND-154 Computed values sorted, filtered, exported and published — never in Insights** — Req OND-150, OND-145 — L1 `on-demand-formula.test.mjs` ("OND-150: the computed values sort, filter and export by their result type; never offered to Insights, uploads or as a typed type (TC-OND-154)"); browser check: Filter by column on a Formula column keeps the rows whose value as shown contains the text; Export (Excel) writes the numbers as numbers; Publish interactive HTML… shows the column with its values; the Insights pop-up and a Dashboard block never offer the Formula column.
+
+**TC-OND-155 A Tool Owner adds Formula columns: preview, refusal, saved as ids, table sorted** — Req OND-145, OND-146, OND-147, OND-148, OND-149, OND-150 — **UAT** — E2E `on-demand-formula.e2e.mjs` ("TC-OND-155: a Tool Owner adds Formula columns [Cost] * [Quantity] and an IF — preview, a wrong formula refused with the reason, saved as ids, the table shows and sorts the computed values"); browser check: as the E2E, and the row drawer shows the values read only, recomputed while a field is edited.
+
 **TC-OND-103 Grouped and filtered On-Demand rows: drawer, search and Export** — Req OND-132, UI-25, UI-26 — E2E `table-group-filter.e2e.mjs` ("TC-OND-103: on a grouped and filtered On-Demand table a row opens in the drawer with Previous / Next in the order shown, a text filter works with the search, and Export writes the filtered rows in the order of the groups"); browser check: group an On-Demand page by a Multi-select column and filter a text column; a row opens in the drawer with "n of m" over the rows shown; Edit and Hide in the row and a row locked by someone else (TC-OND-30) behave as without grouping; Export (Excel and CSV) holds the filtered rows shown once each, in the order of the groups (rows in closed groups left out, TC-UI-25), with a hidden grouped-by column included; the sticky scroll bar (TC-UI-18) follows the table when groups open and close.
 
 ### 6.28a Page file names
@@ -5476,11 +5496,11 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | OND-02 | TC-OND-01, TC-OND-08 |
 | OND-03 | TC-OND-01, TC-OND-03 |
 | OND-04 | TC-OND-01, TC-OND-03 |
-| OND-05 | TC-OND-01, TC-OND-04, TC-PIR-21, TC-PIR-23, TC-LST-04 |
-| OND-06 | TC-OND-04, TC-OND-18 |
+| OND-05 | TC-OND-01, TC-OND-04, TC-PIR-21, TC-PIR-23, TC-LST-04, TC-OND-155 |
+| OND-06 | TC-OND-04, TC-OND-18, TC-OND-153 |
 | OND-07 | TC-OND-06, TC-OND-07 |
 | OND-08 | TC-OND-02 |
-| OND-09 | TC-OND-01, TC-OND-05 |
+| OND-09 | TC-OND-01, TC-OND-05, TC-OND-152 |
 | OND-10 | TC-OND-08 |
 | OND-11 | TC-OND-09, TC-OND-13, TC-CHT-21 |
 | OND-12 | TC-OND-09, TC-OND-14 |
@@ -5586,6 +5606,13 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | OND-142 | TC-OND-140, TC-OND-141 |
 | OND-143 | TC-OND-144, TC-OND-145 |
 | OND-144 | TC-OND-145 |
+| OND-145 | TC-OND-146, TC-OND-154, TC-OND-155 |
+| OND-146 | TC-OND-146, TC-OND-147, TC-OND-150, TC-OND-151, TC-OND-152, TC-OND-155 |
+| OND-147 | TC-OND-150, TC-OND-153, TC-OND-155 |
+| OND-148 | TC-OND-148, TC-OND-151, TC-OND-155 |
+| OND-149 | TC-OND-149, TC-OND-155 |
+| OND-150 | TC-OND-154, TC-OND-155 |
+| OND-151 | TC-OND-152 |
 | CON-103 | TC-OND-06, TC-OND-07, TC-OND-13, TC-PUB-01 |
 | CON-104 | TC-CON-65 |
 | CON-105 | TC-CON-66, TC-CON-113 |
@@ -6313,7 +6340,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | UC-34 | TC-EPS-01, TC-EPS-02, TC-EPS-03, TC-EPS-04, TC-EPS-05, TC-EPS-06, TC-EPS-07, TC-EPS-08, TC-EPS-09, TC-EPS-10 |
 | UC-35 | TC-ADM-01, TC-ADM-02, TC-ADM-03 |
 | UC-36 | TC-STT-01, TC-STT-02, TC-STT-03, TC-STT-04, TC-STT-05, TC-STT-06 |
-| UC-37 | TC-OND-01…34, TC-OND-40…65, TC-OND-90…103, TC-OND-120…126, TC-OND-128, TC-OND-129, TC-OND-131…145, TC-CHT-01…42, TC-CHT-50…72, TC-UI-20, TC-UI-25 |
+| UC-37 | TC-OND-01…34, TC-OND-40…65, TC-OND-90…103, TC-OND-120…126, TC-OND-128, TC-OND-129, TC-OND-131…155, TC-CHT-01…42, TC-CHT-50…72, TC-UI-20, TC-UI-25 |
 | UC-38 | TC-PGB-01…30, TC-OND-129, TC-OND-131, TC-OND-133, TC-OND-135…137, TC-DSH-01…23, TC-CHT-02, TC-CHT-11, TC-CHT-13…27, TC-CHT-29…37, TC-CHT-39, TC-CHT-40, TC-CHT-42, TC-CHT-50…57, TC-CHT-59, TC-CHT-60…69, TC-CHT-71, TC-CHT-72, TC-TVL-12, TC-TVL-23 |
 | UC-39 | TC-TVL-01…33 |
 | UC-40 | TC-PIR-01…61, TC-PIR-64…68, TC-PIR-75…79, TC-PIR-81…119, TC-PIR-140…145, TC-PIR-150…175, TC-PIR-180…195, TC-EPS-10, TC-UI-27, TC-UI-29, TC-SET-21, TC-SET-24, TC-SET-25, TC-SET-27, TC-PIR-210…214, TC-PIR-220…226, TC-PIR-230…238, TC-PIR-240…257, TC-CON-110, TC-CON-111, TC-PIR-260…315, TC-REC-16 |

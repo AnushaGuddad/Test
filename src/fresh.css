@@ -963,6 +963,17 @@ th .info-button{margin-left:4px;padding:0 6px;font-size:10px}
 .od-money-inputs{display:grid;grid-template-columns:minmax(0,1fr) 7rem;gap:8px}.od-money-inputs input{text-align:right}
 .od-multi>.od-help{flex-basis:100%;font-size:11px;color:var(--muted)}
 .od-currency-default{max-width:32rem}.od-description textarea{min-height:2.6em}
+/* OND-147…OND-150: a Formula column — its formula field, the columns to insert, the preview, the read-only value in the row drawer */
+.od-formula{display:grid;gap:6px}
+.od-formula textarea{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;min-height:2.6em}
+.od-formula-columns{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.od-formula-columns small{color:var(--muted)}
+.od-formula-preview small{color:var(--muted)}
+.od-formula-preview ul{margin:4px 0 0;padding-left:18px;font-size:12px}
+.od-formula-error{white-space:normal}
+.od-formula-field{display:grid;gap:4px}
+.od-formula-label{color:var(--text-2);font-weight:600}
+.od-formula-none{cursor:help}
 .od-currency-pick{display:inline-flex;gap:8px;align-items:center;font-size:12px;margin:0 0 6px}.od-currency-pick select{width:auto}
 .od-history{border-top:1px solid var(--line);margin-top:6px;padding-top:10px;display:grid;gap:6px}.od-history h3{margin:0;font-size:14px}
 .od-history ol{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:16rem;overflow:auto}.od-history li{font-size:12px}
