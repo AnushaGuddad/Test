@@ -362,7 +362,7 @@ async function readChecked(git: PiReviewGit): Promise<CheckedState> {
   try {
     const { text } = await git.read(checkedPath)
     try { next = { status: 'ready', record: text ? parseChecked(text) : null, problem: '' } }
-    catch (failure) { next = { status: 'ready', record: null, problem: `${checkedPath} is not used: ${failure instanceof Error ? failure.message : String(failure)}.` } }
+    catch (failure) { next = { status: 'ready', record: null, problem: `${checkedPath} is not used: ${failure instanceof Error ? failure.message : String(failure)}. The weekly check does not start until it is repaired; Check now still works.` } }
   } catch (failure) { next = { status: 'error', record: null, problem: `${checkedPath} could not be read: ${failure instanceof Error ? failure.message : String(failure)}` } }
   if (at === scope) { checked = next; emit() }
   return next
@@ -388,13 +388,14 @@ export function asComment(entry: StoredReview): StoredComment {
   return made
 }
 // DSC-08: a Feature's review comments in the store, on or after "PI Review starts from"; undefined when the store does
-// not cover it — not ready, not used (more than 1,000 files), or neither a stored review nor a check record for it (a
-// Feature never checked, or one whose reviews may be in a file that is not used, is read from Azure DevOps as before).
+// not cover it — not ready, not used (more than 1,000 files), a file of the PI that is not used (its reviews of this
+// Feature may be in it: the stored list would be short, KB-279), or neither a stored review nor a check record for it (a
+// Feature never checked) — such a Feature is read from Azure DevOps as before.
 export function storedFor(folder: string, featureId: number, start: string): StoredComment[] | undefined {
   const state = folders.get(folder)
-  if (!state || state.status !== 'ready' || state.tooMany) return undefined
+  if (!state || state.status !== 'ready' || state.tooMany || state.unusable > 0) return undefined
   const list = state.byFeature.get(featureId)
-  if (!list && (state.unusable > 0 || !checked?.record?.features[String(featureId)])) return undefined
+  if (!list && !checked?.record?.features[String(featureId)]) return undefined
   return commentsFrom((list ?? []).map(asComment), start).comments as StoredComment[]
 }
 // DSC-08: the comments a page uses for a Feature — the Discussion read in this page load when there is one (it is newer
@@ -555,20 +556,23 @@ export async function runCheck(input: CheckInput): Promise<CheckResult> {
       if (writes.size || (recordUsable && (Object.keys(records).length || setLast))) {
         const message = `PI reviews: ${plural(checkedItems.length, 'Feature')} checked against Azure DevOps by ${messageName(by) || 'someone'}`
         let written: Record<string, string> = {}, counted = { stored: 0, markers: 0 }
+        // DSC-09: the Features whose reviews could not be written at this commit (their file not used, or past its limits)
+        // are not recorded as checked, so the next check reads them again (KB-280); kept per attempt, as a retry runs again.
+        let lost: { id: number; why: string }[] = []
         await git.commit(async (commit) => {
-          written = {}; counted = { stored: 0, markers: 0 }
+          written = {}; counted = { stored: 0, markers: 0 }; lost = []
           for (const [path, target] of writes) {
             const before = await git.readAt(path, commit)
             let file: PersonFile
             try { file = before ? parsePersonFile(before, target.folder) : { schema: 1, kind: personKind, person: target.person, pi: piOfFolder(target.folder), reviews: [] } }
-            catch (failure) { for (const id of target.features) result.notStored.push({ id, why: `${path} is not used (${failure instanceof Error ? failure.message : String(failure)})` }); continue }
+            catch (failure) { for (const id of target.features) lost.push({ id, why: `${path} is not used (${failure instanceof Error ? failure.message : String(failure)})` }); continue }
             const current = new Map(file.reviews.map((entry) => [pairKey(entry), entry]))
             const changes = target.entries.filter((entry) => { const now = current.get(pairKey(entry)); const merged = revives(now, entry) ? entry : pickEntry(now, entry); return merged === entry && !sameEntry(now, entry) })
             if (!changes.length) continue
             // DSC-09: the comment of a marker is in the Discussion just read — the marker was wrong and the entry replaces it.
             const revived = new Set(changes.filter((entry) => revives(current.get(pairKey(entry)), entry)).map(pairKey))
             let text: string
-            try { text = checkLimits({ ...file, reviews: mergeEntries(file.reviews.filter((entry) => !revived.has(pairKey(entry))), changes) }, path) } catch (failure) { for (const id of target.features) result.notStored.push({ id, why: failure instanceof Error ? failure.message : String(failure) }); continue }
+            try { text = checkLimits({ ...file, reviews: mergeEntries(file.reviews.filter((entry) => !revived.has(pairKey(entry))), changes) }, path) } catch (failure) { for (const id of target.features) lost.push({ id, why: failure instanceof Error ? failure.message : String(failure) }); continue }
             written[path] = text
             for (const entry of changes) counted[isMarker(entry) ? 'markers' : 'stored'] += 1
           }
@@ -576,12 +580,14 @@ export async function runCheck(input: CheckInput): Promise<CheckResult> {
             const before = await git.readAt(checkedPath, commit)
             let theirs = emptyChecked()
             if (before) { try { theirs = parseChecked(before) } catch (failure) { throw new Error(`${checkedPath} is not used (${failure instanceof Error ? failure.message : String(failure)}): nothing was written to it.`) } }
-            const mine: CheckedFile = { schema: 1, kind: checkedKind, features: records, ...(setLast ? { lastCheck: { at: stamp, ...(isStoreName(by) ? { by } : {}) } } : {}) }
+            const notWritten = new Set(lost.map((entry) => String(entry.id)))
+            const mine: CheckedFile = { schema: 1, kind: checkedKind, features: Object.fromEntries(Object.entries(records).filter(([id]) => !notWritten.has(id))), ...(setLast ? { lastCheck: { at: stamp, ...(isStoreName(by) ? { by } : {}) } } : {}) }
             written[checkedPath] = serializeChecked(mergeChecked(theirs, mine))
           }
           return { files: written, message }
         })
         result.commits += 1
+        result.notStored.push(...lost)
         result.stored += counted.stored; result.markers += counted.markers
         for (const [path, text] of Object.entries(written)) { const folder = /^pi-review\/discussions\/(PI-[\d.]+)\//.exec(path)?.[1]; if (!takeWritten(path, text) && folder) touched.add(folder) }
         if (setLast) result.lastCheck = true
@@ -685,12 +691,14 @@ function commentIn(one: PostedReview): WorkItemComment | undefined {
 export const checkJobKey = 'pireview:store-check'
 export const checkJobLabel = 'Checking PI reviews'
 // DSC-10: started by the app, once per page load, on any page — reads the record and starts the check in the background
-// when the last one is 7 days old or more (or there is none). Returns whether it started.
+// when the last one is 7 days old or more (or there is none). Not while the record cannot be used: a check could never
+// write its lastCheck, so every start would read every Discussion again (KB-281); the pages name the file and why.
+// Returns whether it started.
 export async function startWeeklyCheck(env: ReviewEnv, deps: { absenceEpicId?: number; iterations: () => Promise<AzureIteration[] | null>; read: ReadOne; rateWait: (failure: unknown) => number | null; run: (key: string, label: string, work: (progress: (text: string) => void) => Promise<{ text: string; failed?: boolean }>) => boolean; now?: () => Date }): Promise<boolean> {
   if (checkBlock(env) || !env.reviewGit) return false
   const git = env.reviewGit
   const state = await loadChecked(git, { fresh: true })
-  if (state.status !== 'ready' || !weeklyDue(state.record, deps.now?.() ?? new Date())) return false
+  if (state.status !== 'ready' || state.problem || !weeklyDue(state.record, deps.now?.() ?? new Date())) return false
   return deps.run(checkJobKey, checkJobLabel, async (progress) => {
     progress('Checking PI reviews · reading the PIs…')
     const iterations = await deps.iterations().catch(() => null)

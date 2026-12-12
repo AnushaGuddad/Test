@@ -104,7 +104,7 @@ test('TC-PGB-01: a Tool Owner adds the group Quality with the Table page “Supp
   await page.locator('header.topbar h1', { hasText: 'Supplier issues' }).waitFor()
   assert.equal(await page.getByRole('tab', { name: /^Insights/ }).count(), 0, 'a Table page has no Insights tab')
   const quality = menuGroup(page, 'Quality')
-  assert.match(await text(quality), /^▾ QUALITY ⋯ ⚑ Supplier issues$/)
+  assert.match(await text(quality), /^Quality ⋯ ⚑ Supplier issues$/, 'NAV-58: a page-builder group as its owner named it')
   assert.equal(await quality.getByRole('button', { name: /Supplier issues/ }).getAttribute('aria-current'), 'page')
   const pageFile = lastWrite(writes, 'on-demand/Supplier issues--supplier-issues.json').data
   assert.deepEqual([pageFile.kind, pageFile.id, pageFile.name, pageFile.description], ['on-demand-page', 'supplier-issues', 'Supplier issues', 'Issues raised with suppliers'])

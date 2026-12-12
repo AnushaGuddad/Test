@@ -18,6 +18,12 @@ type WindchillView = WindchillWorkspace['views'][number]
 type OnDemandPage = OnDemandStore['pages'][number]
 
 // The side menu of the app shell (split from App.tsx): the brand, Expand all / Collapse all and every menu group.
+// Sidebar group headings in sentence case, each with the dot of its area (the colour of its Home tile).
+const builtInHeadings: Record<string, string> = { 'Data Insights': 'Data insights', 'My Work': 'My work', 'I&D Board': 'I&D board', 'Release Details': 'Release details', 'Other views': 'Other views', 'On-Demand': 'On-demand', 'Data & governance': 'Data & governance' }
+// A built-in group in sentence case; a group of the page builder as its owner named it.
+const sentenceCase = (group: string) => builtInHeadings[group] ?? group
+const groupTone = (group: string) => ({ 'Data Insights': 'insights', 'My Work': 'work', 'Release Details': 'release', Settings: 'admin' } as Record<string, string>)[group] ?? 'other'
+
 export interface AppSidebarProps {
   page: Page; meta: ReturnType<typeof pageMeta>; startView: StartView; setPage: (next: Page) => void; allowed: (id: Page) => boolean
   menuMini: boolean; toggleMenuMini: () => void; collapsed: string[]; setCollapsed: (next: string[]) => void; saveCollapsed: (next: string[]) => string[]; toggleNav: (key: string) => void
@@ -43,7 +49,7 @@ export function AppSidebar({ page, meta, startView, setPage, allowed, menuMini, 
     <aside className="sidebar" id="primary-navigation">
       <div className="brand" title="I&amp;D Quality Demand Planning"><div className="brand-mark"><BrandMark /></div><div><strong>I&amp;D Quality</strong><span>Demand Planning</span></div><button type="button" className="nav-mini-toggle" aria-pressed={menuMini} aria-label={menuMini ? 'Expand the menu' : 'Collapse the menu'} title={menuMini ? 'Show the menu with names' : 'Fold the menu to icons'} onClick={toggleMenuMini}>{menuMini ? '»' : '«'}</button></div>
       <div className="nav-fold" role="group" aria-label="Menu headings"><button type="button" className="text-button" disabled={!collapsed.length} onClick={() => setCollapsed(saveCollapsed([]))}>Expand all</button><button type="button" className="text-button" disabled={allCollapsed} onClick={() => setCollapsed(saveCollapsed(navKeys))}>Collapse all</button></div>
-      <nav aria-label="Primary navigation">{startView === 'tiles' && <div className="nav-section nav-home"><div className="nav-items">{navButton('home', pageMeta('home').icon, 'Home', page === 'home', () => setPage('home'))}</div></div>}{(() => {
+      <nav aria-label="Primary navigation"><div className="nav-section nav-home"><div className="nav-items">{startView === 'tiles' && navButton('home', pageMeta('home').icon, 'Home', page === 'home', () => setPage('home'))}{access.sees('board') && !personalViews.menu.hidden.includes('board') ? views.filter((entry) => !entry.readOnly).map((entry) => navButton(`view:${entry.id}`, pageMeta('board').icon, entry.name, page === 'board' && view.id === entry.id, () => openView(entry.id))) : null}</div></div>{(() => {
         // MYD-08, PGB-04: pinned pages — built-in ones by their id, added pages as ondemand:<page id>.
         const pinned = personalViews.menu.pinned.flatMap((id) => {
           const added = id.startsWith('ondemand:') ? onDemand.pages.find((entry) => `ondemand:${entry.id}` === id) : undefined
@@ -51,7 +57,7 @@ export function AppSidebar({ page, meta, startView, setPage, allowed, menuMini, 
           const item = pages.find((entry) => entry.id === id)
           return item && !item.hidden && allowed(item.id) ? [{ key: id, icon: item.icon, label: item.label, active: page === item.id, open: () => setPage(item.id) }] : []
         })
-        return pinned.length ? <div className="nav-section nav-pinned"><span className="nav-group">PINNED</span><div className="nav-items">{pinned.map((item) => <button key={`pin:${item.key}`} className={item.active ? 'nav-active' : ''} aria-current={item.active ? 'page' : undefined} onClick={item.open}><span className="nav-icon">{item.icon}</span>{item.label}</button>)}</div></div> : null
+        return pinned.length ? <div className="nav-section nav-pinned"><span className="nav-group"><span className="nav-group-dot nav-group-dot-other" aria-hidden="true" />Pinned</span><div className="nav-items">{pinned.map((item) => <button key={`pin:${item.key}`} className={item.active ? 'nav-active' : ''} aria-current={item.active ? 'page' : undefined} onClick={item.open}><span className="nav-icon">{item.icon}</span>{item.label}</button>)}</div></div> : null
       })()}{navGroups.map((group) => {
         const pageButton = (item: typeof pages[number]) => !allowed(item.id) ? [] : [<button key={item.id} title={menuMini ? item.label : undefined} className={page === item.id ? 'nav-active' : ''} aria-current={page === item.id ? 'page' : undefined} onClick={() => setPage(item.id)}><span className="nav-icon">{item.icon}</span>{item.label}{item.id === 'mywork' && my.pending.length > 0 && <span className="nav-badge" aria-label={`${my.pending.length} pending`}>{my.pending.length}</span>}</button>]
         const windchillMeta = pageMeta('windchill')
@@ -81,7 +87,7 @@ export function AppSidebar({ page, meta, startView, setPage, allowed, menuMini, 
         // PGB-05: ⋯ on a group the viewer may add a page to opens ＋ Add page for it.
         const canAdd = Boolean(groupId) && !menuGitReason && !addPageReason(viewer, menu.layout, groupId)
         return <div key={group} className="nav-section">
-          <div className="nav-group-row"><button type="button" className={`nav-group${holdsActive && !open ? ' nav-group-active' : ''}`} aria-expanded={open} onClick={() => toggleNav(navKeyOf(group))}><span aria-hidden="true">{open ? '▾' : '▸'}</span>{group === 'Settings' ? <>ADMIN{git.dirty && <span className="nav-badge" title="Shared changes not yet saved to Git" aria-label="1 unsaved shared change">1</span>}</> : group.toUpperCase()}</button>
+          <div className="nav-group-row"><button type="button" className={`nav-group${holdsActive && !open ? ' nav-group-active' : ''}`} aria-expanded={open} onClick={() => toggleNav(navKeyOf(group))}><span aria-hidden="true">{open ? '▾' : '▸'}</span><span className={`nav-group-dot nav-group-dot-${groupTone(group)}`} aria-hidden="true" />{group === 'Settings' ? <>Admin{git.dirty && <span className="nav-badge" title="Shared changes not yet saved to Git" aria-label="1 unsaved shared change">1</span>}</> : sentenceCase(group)}</button>
           {canAdd && <button type="button" className="nav-group-more" aria-label={`Add a page to ${group}`} title={`Add a page to ${group}`} onClick={() => setAddPageFor(groupId)}>⋯</button>}</div>
           {/* Collapsed lists stay in the page but are hidden on wide screens only: the narrow sidebar has no headings. */}
           <div className={`nav-items${open ? '' : ' nav-collapsed'}`}>{shown.map((section) => <div key={section.key} className="nav-items">{section.entries}</div>)}</div>

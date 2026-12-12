@@ -10,7 +10,7 @@ import { formatDate } from '../src/format.ts'
 import {
   asComment, batchesOf, changeHint, checkBlock, checkedPath, checkFeatures, checkPlan, checkResultText, combineFiles, combinedComments, emailMask, entryFromComment, folderState, isMarker, lastCheckedText,
   maskEmails, maxEntries, maxFileBytes, maxText, mergeChecked, mergeCheckedText, mergeEntries, mergeStoreText, parseChecked, parsePersonFile, personFileName, personPath, piFolderOf, planStep, resetStore,
-  runCheck, saveAfterPost, serializeChecked, serializePersonFile, storedFor, storeOffReason, storeStatusLine, weeklyDue, weeklyFeatures, loadFolder, loadChecked, backfillText,
+  runCheck, saveAfterPost, serializeChecked, serializePersonFile, storedFor, storeOffReason, storeStatusLine, weeklyDue, weeklyFeatures, startWeeklyCheck, loadFolder, loadChecked, backfillText,
 } from '../src/piReviewStore.ts'
 import { appShellFiles, appShellSource } from './app-shell-source.mjs'
 
@@ -274,7 +274,7 @@ test('DSC-09: a stopped check keeps the batches written and the next one goes on
   assert.match(gh.writes.at(-1).message, /by Ben Okafor/, 'the check writes other people\'s files with the runner\'s name')
 })
 
-test('DSC-09, DSC-03: the check never writes over a file that cannot be used, and a write made meanwhile is merged at the commit (TC-DSC-09)', async () => {
+test('DSC-09, DSC-03, DSC-08: the check never writes over a file that cannot be used, and a write made meanwhile is merged at the commit; while a file of the PI is not used the store covers none of its Features; a Feature whose review was not written is not recorded as checked (TC-DSC-09, TC-DSC-17, TC-DSC-18)', async () => {
   resetStore()
   const gh = fakeGitHub({ files: { 'pi-review/discussions/PI-26.4/ana-silva.json': '{"not":"a review file"}' } })
   const git = storeGit(gh)
@@ -285,12 +285,29 @@ test('DSC-09, DSC-03: the check never writes over a file that cannot be used, an
   const result = await runCheck({ git: racing, features: [feature(3000), feature(3001)], by: ana, start: '2026-09-21', read, rateWait: noWait })
   assert.equal(gh.read('pi-review/discussions/PI-26.4/ana-silva.json'), '{"not":"a review file"}', 'not written over')
   assert.match(result.text, /#3000 \(pi-review\/discussions\/PI-26.4\/ana-silva.json is not used/)
+  // KB-280: #3000's review could not be written — it is not recorded as checked, so the next check reads it again; #3001 is.
+  const record = parseChecked(gh.read(checkedPath))
+  assert.equal(record.features[3000], undefined, 'not recorded: its review was not written')
+  assert.ok(record.features[3001], 'recorded: its review was written')
+  assert.equal(result.notStored.filter((entry) => entry.id === 3000).length, 1, 'named once, even when the commit was built twice')
   const ben2 = parsePersonFile(gh.read('pi-review/discussions/PI-26.4/ben-okafor.json'), 'PI-26.4')
   assert.deepEqual(ben2.reviews.map((entry) => entry.featureId).sort(), [3001, 9999], 'the concurrent save is kept')
   // The pages name the file and its reason, and do not use it.
   const state = await loadFolder(git, 'PI-26.4', { fresh: true })
   assert.equal(state.unusable, 1)
   assert.match(state.problems[0], /^pi-review\/discussions\/PI-26.4\/ana-silva.json is not used: it is not a PI review file/)
+  // KB-279: Ben's usable file holds a review of #3001, but Ana's file — which may hold hers — is not used: the store does
+  // not cover #3001 (nor any Feature of the PI) and the pages read it from Azure DevOps as before, so no review goes missing.
+  assert.ok(state.byFeature.get(3001)?.length, 'a usable file holds a review of #3001')
+  assert.equal(storedFor('PI-26.4', 3001, '2026-09-21'), undefined, 'not covered while a file of the PI is not used')
+  assert.equal(storedFor('PI-26.4', 3000, '2026-09-21'), undefined)
+  // The file repaired, the next check reads #3000 again and stores its review.
+  gh.put('pi-review/discussions/PI-26.4/ana-silva.json', textOf([], { person: ana }))
+  const reads = []
+  const again = await runCheck({ git, features: [feature(3000), feature(3001)], by: ana, start: '2026-09-21', read: async (id) => { reads.push(id); return read(id) }, rateWait: noWait })
+  assert.deepEqual(reads, [3000], 'only the Feature not recorded')
+  assert.equal(again.stored, 1)
+  assert.ok(parseChecked(gh.read(checkedPath)).features[3000])
 })
 
 test('DSC-11: Check now checks only the Features given and never changes lastCheck.at; it cannot run with sample data, in View as, without the PAT, without Git or with a read-only token (TC-DSC-11)', async () => {
@@ -437,4 +454,25 @@ test('DSC-09: a check never writes a removal marker from an out-of-date count of
   assert.equal(storedFor('PI-26.4', 3000, '2026-09-21')?.length, 1)
   // Outside the check a marker still wins (DSC-05): a queued save cannot bring a removed review back.
   assert.ok(isMarker(mergeEntries([marker], [stored])[0]))
+})
+
+test('DSC-10: the weekly check does not start by itself while the check record cannot be used, and says why; it starts when due with a usable record (TC-DSC-19)', async () => {
+  const deps = (runs) => ({ iterations: async () => [], read: async () => ({ capped: false, comments: [] }), rateWait: noWait, now: () => new Date('2026-12-12T09:00:00Z'), run: async (key) => { runs.push(key); return true } })
+  const envOf = (git) => ({ email: '', name: ana, viewingAs: '', isSample: false, config: { organization: 'o', project: 'p', team: 't' }, pat: 'x', items: [], addAudit: () => undefined, reviewGit: git })
+  // A broken checked.json: no start (KB-281), the problem names the file and that the weekly check waits.
+  resetStore()
+  let gh = fakeGitHub({ files: { [checkedPath]: '{"kind":"something else"}' } })
+  let runs = []
+  assert.equal(await startWeeklyCheck(envOf(storeGit(gh)), deps(runs)), false)
+  assert.deepEqual(runs, [], 'nothing started')
+  const state = await loadChecked(storeGit(gh), { fresh: true })
+  assert.match(state.problem, /^pi-review\/discussions\/checked\.json is not used: .*The weekly check does not start until it is repaired; Check now still works\.$/)
+  // A usable record 8 days old: the weekly check starts; 6 days old: it does not.
+  for (const [days, started] of [[8, true], [6, false]]) {
+    resetStore()
+    gh = fakeGitHub({ files: { [checkedPath]: serializeChecked({ schema: 1, kind: 'pi-review-checked', lastCheck: { at: new Date(Date.parse('2026-12-12T09:00:00Z') - days * 86400000).toISOString(), by: ben }, features: {} }) } })
+    runs = []
+    assert.equal(await startWeeklyCheck(envOf(storeGit(gh)), deps(runs)), started, `${days} days`)
+    assert.equal(runs.length, started ? 1 : 0)
+  }
 })

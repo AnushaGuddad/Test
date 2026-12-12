@@ -366,6 +366,8 @@ Cases marked **UAT** are also run in acceptance testing.
 
 **TC-NAV-57 The Person pickers leave out the people not part of the team** — Req NAV-57, NAV-47, PIR-24, CAP-33 — L1 `person-not-team.test.mjs` ("TC-NAV-57: a person marked Not part of the team is left out of the Person list; Left, Active and people without a profile stay (NAV-57)"; "TC-NAV-57: the profile is found by the rule of capacity — another spelling of the same name counts (NAV-57)"; "TC-NAV-57: the viewer themselves stays listed even when marked Not part of the team (NAV-57)"); E2E `person-not-team.e2e.mjs` ("TC-NAV-57: a person marked Not part of the team is no longer offered by the Person pickers; a person already chosen stays shown": synthetic sample with a work email no sample item carries; Fatima Zahra offered by the top bar's Person on My Tasks [Board] and by My PI Review's Person, then chosen in the top bar; marked Not part of the team in her People drawer; the top bar still shows her as chosen, its list starts with Me, keeps Chen Wei and no longer offers her — typing "Fatima" finds no one; another person can be picked; My PI Review's list is the same as before without her); browser check with real data: mark a colleague Not part of the team and Save to Git — Time Writing, Sprint check, Team / Individual and My PI Review no longer offer them; a colleague who Left is still offered; Restore brings them back.
 
+**TC-NAV-58 Menu and Home: QMS-0025 under Home, My dashboard in My Work, sidebar headings, plain tile links, record buttons** — Req NAV-58, NAV-53, NAV-42, RSK-01, IMP-01, AII-01 — L1 `format.test.mjs` ("NAV-53, NAV-58: QMS-0025 under Home …", "page registry …": My Work starts with My dashboard, the backlog is in group Home), ("NAV-58: the sidebar headings in sentence case with the area square, plain tile links and the coloured record buttons (TC-NAV-58)"); E2E `record-improvement.e2e.mjs` ("TC-IMP-01": the Home buttons read Risk, Improvement, AI Initiative; the profile menu of the classic view keeps "Record …"); browser check: the sidebar headings in sentence case with their colour square, the tile links without pill or underline, the three buttons red, green and multi-colour, in light and dark mode.
+
 **TC-NAV-50 Pages fill the width inside a border, with set margins** — Req NAV-50 — L1 `page-layout.test.mjs` ("NAV-50: the page margins default to 10 / 20 / 10 / 20 px with a border"; "NAV-50: each side is kept between 0 and 64 px; anything else falls back to its default"; "NAV-50: a saved layout is read back; a broken saved value gives the defaults"; "NAV-50: applying sets one CSS variable per side and turns the border off only when asked"); E2E `shell.e2e.mjs` ("TC-NAV-50: every page fills the width beside the menu inside a border, with the margins of Look & feel, also when the menu is folded"); browser check in the desktop app: fold the menu — the page widens; set Left to 40 — the gap grows at once.
 
 **TC-NAV-45 My page usage** — Req NAV-45 — L1 `usage-counts.test.mjs` ("NAV-45: page usage is off until turned on; nothing is counted or stored while off (TC-NAV-45)"; "NAV-45: on, each opening of a page counts; off deletes the counts; most used first (TC-NAV-45)"; "NAV-45: a tampered or broken entry is read safely (TC-NAV-45)"); E2E `shell.e2e.mjs` ("TC-NAV-45: My page usage is off by default; turned on, it counts the pages opened in this browser; off deletes the counts"); inspection: an exported JSON backup and a Git snapshot contain no usage counts.
@@ -4536,8 +4538,6 @@ Test data for this section (TD-DSC): Git storage connected with a write token (a
 **TC-DSC-14 Loaded on demand** — Req DSC-14 — L1 `pi-review-store.test.mjs` ("DSC-14: the store is loaded on demand — the modules of the main script import it only with import() or as a type; the pages that use it are lazy (TC-DSC-14)"); E2E `main-script-size.e2e.mjs` (the main script within NFR-08).
 
 **TC-DSC-15 Post, reload, Check now** — Req DSC-05, DSC-08, DSC-11, DSC-02, DSC-07 — **UAT** — E2E `pi-review-store.e2e.mjs` ("TC-DSC-15: a posted review is stored in the poster's file, shown at once after a reload from the store, and Check now stores a review written in Azure DevOps"): against a mocked GitHub and a fake dev.azure.com; UAT with TD-DSC.
-
-**TC-DSC-16 No removal marker by mistake** — Req DSC-09 — L1 `pi-review-store.test.mjs` ("DSC-09: a check never writes a removal marker from an out-of-date count of 0 or a Discussion not read in full, and an entry read from Azure DevOps undoes a wrong marker (TC-DSC-16)": a stored review of a Feature fetched with a count of 0 is read and kept; a review really deleted still becomes a marker; a capped Discussion or one that could not be read marks nothing and a failed read is not recorded; a marker whose comment is read again is replaced by the review, while a queued save still loses to a marker).
 - Pre: TD-DSC; the tester has two Features of the current PI without a review; the last check (Admin's data repository, `pi-review/discussions/checked.json`) is less than 7 days old.
 - Steps:
   1. Open My PI Review; press Review… on the first Feature, fill in the form and post it; open Background jobs.
@@ -4551,6 +4551,14 @@ Test data for this section (TD-DSC): Git storage connected with a write token (a
   3. —
   4. The first Feature shows Reviewed before the Discussions are read again; the status line reads "… · Reviews from Git storage · checked against Azure DevOps on {date} · …"; beside Check now "Last checked against Azure DevOps on {date} by {name}".
   5. The job "Checking PI reviews · 2 Features of My PI Review" ends with "Check now: … 2 Discussions read · 1 review stored …"; the file holds both reviews; `checked.json` holds both Features and the same last check's date as before.
+
+**TC-DSC-16 No removal marker by mistake** — Req DSC-09 — L1 `pi-review-store.test.mjs` ("DSC-09: a check never writes a removal marker from an out-of-date count of 0 or a Discussion not read in full, and an entry read from Azure DevOps undoes a wrong marker (TC-DSC-16)": a stored review of a Feature fetched with a count of 0 is read and kept; a review really deleted still becomes a marker; a capped Discussion or one that could not be read marks nothing and a failed read is not recorded; a marker whose comment is read again is replaced by the review, while a queued save still loses to a marker).
+
+**TC-DSC-17 A file not used: nothing taken from the store** — Req DSC-08, DSC-03 — L1 `pi-review-store.test.mjs` ("DSC-09, DSC-03, DSC-08: the check never writes over a file that cannot be used, …; while a file of the PI is not used the store covers none of its Features …": a usable file holds a review of the Feature, another file of the PI is not used — `storedFor` gives no stored list, so the Feature is read from Azure DevOps).
+
+**TC-DSC-18 A review not written: the Feature checked again** — Req DSC-09, DSC-03 — L1 `pi-review-store.test.mjs` ("DSC-09, DSC-03, DSC-08: the check never writes over a file that cannot be used, …; a Feature whose review was not written is not recorded as checked (TC-DSC-09, TC-DSC-17, TC-DSC-18)": the Feature whose file is not used is left out of checked.json and named once; once the file is repaired the next check reads only that Feature and stores its review).
+
+**TC-DSC-19 No weekly check on an unusable check record** — Req DSC-10, DSC-07 — L1 `pi-review-store.test.mjs` ("DSC-10: the weekly check does not start by itself while the check record cannot be used, and says why; it starts when due with a usable record (TC-DSC-19)": a broken checked.json starts nothing and its problem says the weekly check waits; a usable record 8 days old starts it, 6 days old does not).
 
 ### 6.43 Risks, Improvements and AI Initiatives as pages
 
@@ -4883,6 +4891,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | NAV-55 | TC-NAV-55 |
 | NAV-56 | TC-NAV-56 |
 | NAV-57 | TC-NAV-57 |
+| NAV-58 | TC-NAV-58 |
 | CON-01…03 | TC-CON-01 |
 | CON-04…08, CON-19 | TC-CON-02 |
 | CON-09 | TC-CON-03 |
@@ -6220,9 +6229,9 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | DSC-05 | TC-DSC-05, TC-DSC-15 |
 | DSC-06 | TC-DSC-06 |
 | DSC-07 | TC-DSC-07, TC-DSC-15 |
-| DSC-08 | TC-DSC-08, TC-DSC-15 |
-| DSC-09 | TC-DSC-09, TC-DSC-16 |
-| DSC-10 | TC-DSC-10 |
+| DSC-08 | TC-DSC-08, TC-DSC-15, TC-DSC-17 |
+| DSC-09 | TC-DSC-09, TC-DSC-16, TC-DSC-18 |
+| DSC-10 | TC-DSC-10, TC-DSC-19 |
 | DSC-11 | TC-DSC-11, TC-DSC-15 |
 | DSC-12 | TC-DSC-12 |
 | DSC-13 | TC-DSC-13 |

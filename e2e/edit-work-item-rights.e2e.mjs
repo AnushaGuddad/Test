@@ -3,6 +3,9 @@ import assert from 'node:assert/strict'
 import { defaultPolicy, serializeAccess } from '../src/access.ts'
 import { navigate, openPage, startApp, text } from './helpers.mjs'
 
+// Waits for a condition the page reaches once the roles are read, rather than reading it once (CI-12: never on time).
+const until = async (check, what) => { for (const end = Date.now() + 30000; Date.now() < end;) { if (await check()) return; await new Promise((resolve) => setTimeout(resolve, 50)) } assert.fail(`timed out waiting for ${what}`) }
+
 // TC-CON-113 (CON-94, changed 12 Dec 2026, review finding M01-005): the Edit form asks for the right of each field it
 // changes. A role with "Edit the fields of a work item" but without "Change the state" and "Move to another Sprint or PI"
 // sees State and Sprint disabled, with one visible line naming the missing rights; a title change is still saved and the
@@ -56,13 +59,13 @@ test('TC-CON-113: without “Change the state” and “Move to another Sprint o
   const row = table.locator('tbody tr', { has: page.getByRole('link', { name: '#201', exact: true }) })
   await row.waitFor()
   const edit = row.getByRole('button', { name: 'Edit', exact: true })
-  assert.equal(await edit.isDisabled(), false, 'Edit the fields is allowed: the Edit form opens')
+  await until(() => edit.isEnabled(), 'Edit the fields is allowed: the Edit form opens')
   await edit.click()
   const form = page.locator('form.edit-form')
   await form.getByRole('textbox', { name: 'User Story title' }).waitFor()
   const state = form.locator('label', { hasText: /^State/ }).locator('select'), sprint = form.getByRole('combobox', { name: 'Iteration', exact: true })
-  assert.equal(await state.isDisabled(), true, 'State needs “Change the state”')
-  assert.equal(await sprint.isDisabled(), true, 'the Sprint needs “Move to another Sprint or PI”')
+  await until(() => state.isDisabled(), 'State needs “Change the state”')
+  await until(() => sprint.isDisabled(), 'the Sprint needs “Move to another Sprint or PI”')
   const reason = 'Your role does not allow “Change the state (Active, Closed), Close Features”, “Move to another Sprint or PI (Sprint check, PI check)”. An Admin can change this in Admin → People & access → Role rights.'
   assert.equal(await text(form.locator('.write-blocked').first()), reason, 'one visible line names both missing rights')
   assert.equal(await state.getAttribute('title'), 'Your role does not allow “Change the state (Active, Closed), Close Features”. An Admin can change this in Admin → People & access → Role rights.')
@@ -70,6 +73,7 @@ test('TC-CON-113: without “Change the state” and “Move to another Sprint o
   await form.getByRole('textbox', { name: 'User Story title' }).fill('Prepare the validation plan')
   await form.getByRole('button', { name: 'Save', exact: true }).click()
   await form.waitFor({ state: 'detached' })
+  await until(() => patches.length >= 1, 'the PATCH')
   assert.equal(patches.length, 1, 'one PATCH')
   assert.deepEqual(patches[0].map((op) => op.path), ['/rev', '/fields/System.Title'], 'no State and no Iteration Path is written')
   assert.deepEqual(errors.filter((entry) => !/401|Unauthorized/.test(entry)), [])
