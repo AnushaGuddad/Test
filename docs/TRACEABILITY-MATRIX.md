@@ -1780,7 +1780,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | RCF-01 | SR-55 | UR-48 | T | M | TC-RCF-01 | — | `records-fields.test.mjs` | — |
 | RCF-02 | SR-55 | UR-48 | T | M | TC-RCF-06, TC-RCF-12 | 1 | `records-fields.test.mjs` | — |
 | RCF-03 | SR-55 | UR-48 | T | M | TC-RCF-04, TC-RCF-12 | 1 | `records-fields.test.mjs` | — |
-| RCF-04 | SR-55 | UR-48 | T | M | TC-RCF-03, TC-RCF-12 | 1 | `records-fields.test.mjs` | — |
+| RCF-04 | SR-55 | UR-48 | T | M | TC-RCF-03, TC-RCF-12 | 1 | `records-fields.test.mjs` | KB-282 |
 | RCF-05 | SR-55 | UR-48 | T | M | TC-RCF-05, TC-RCF-12 | 1 | `records-fields.test.mjs` | — |
 | RCF-06 | SR-55 | UR-48 | T | M | TC-RCF-11, TC-REC-01 | 1 | `records-fields.test.mjs`, `records-setup.test.mjs` | — |
 | RCF-07 | SR-55 | UR-48 | T | M | TC-RCF-07, TC-RCF-12 | 1 | `records-fields.test.mjs` | — |
