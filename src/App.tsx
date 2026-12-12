@@ -103,6 +103,7 @@ import { AppSidebar } from './AppSidebar'
 import { AppPages } from './AppPages'
 import { AppPageDialogs } from './AppPageDialogs'
 
+
 export default function App() {
   const store = useAppStore()
   // The Task creation paths check the planning lock of Settings' periods (ad-hoc tag after the lock).

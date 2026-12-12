@@ -2,7 +2,7 @@
   "name": "demandplanning",
   "private": true,
   "packageManager": "pnpm@11.19.0",
-  "version": "18.12.9",
+  "version": "18.13.1",
   "description": "Demand planning, capacity and release tracking desktop application",
   "author": "Demand Planning Team",
   "main": "electron/main.cjs",

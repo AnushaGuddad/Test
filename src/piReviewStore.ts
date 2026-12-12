@@ -388,13 +388,14 @@ export function asComment(entry: StoredReview): StoredComment {
   return made
 }
 // DSC-08: a Feature's review comments in the store, on or after "PI Review starts from"; undefined when the store does
-// not cover it — not ready, not used (more than 1,000 files), or neither a stored review nor a check record for it (a
-// Feature never checked, or one whose reviews may be in a file that is not used, is read from Azure DevOps as before).
+// not cover it — not ready, not used (more than 1,000 files), a file of the PI that is not used (its reviews of this
+// Feature may be in it: the stored list would be short, KB-279), or neither a stored review nor a check record for it (a
+// Feature never checked) — such a Feature is read from Azure DevOps as before.
 export function storedFor(folder: string, featureId: number, start: string): StoredComment[] | undefined {
   const state = folders.get(folder)
-  if (!state || state.status !== 'ready' || state.tooMany) return undefined
+  if (!state || state.status !== 'ready' || state.tooMany || state.unusable > 0) return undefined
   const list = state.byFeature.get(featureId)
-  if (!list && (state.unusable > 0 || !checked?.record?.features[String(featureId)])) return undefined
+  if (!list && !checked?.record?.features[String(featureId)]) return undefined
   return commentsFrom((list ?? []).map(asComment), start).comments as StoredComment[]
 }
 // DSC-08: the comments a page uses for a Feature — the Discussion read in this page load when there is one (it is newer

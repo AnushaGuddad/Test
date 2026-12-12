@@ -274,7 +274,7 @@ test('DSC-09: a stopped check keeps the batches written and the next one goes on
   assert.match(gh.writes.at(-1).message, /by Ben Okafor/, 'the check writes other people\'s files with the runner\'s name')
 })
 
-test('DSC-09, DSC-03: the check never writes over a file that cannot be used, and a write made meanwhile is merged at the commit; a Feature whose review was not written is not recorded as checked (TC-DSC-09, TC-DSC-18)', async () => {
+test('DSC-09, DSC-03, DSC-08: the check never writes over a file that cannot be used, and a write made meanwhile is merged at the commit; while a file of the PI is not used the store covers none of its Features; a Feature whose review was not written is not recorded as checked (TC-DSC-09, TC-DSC-17, TC-DSC-18)', async () => {
   resetStore()
   const gh = fakeGitHub({ files: { 'pi-review/discussions/PI-26.4/ana-silva.json': '{"not":"a review file"}' } })
   const git = storeGit(gh)
@@ -296,6 +296,11 @@ test('DSC-09, DSC-03: the check never writes over a file that cannot be used, an
   const state = await loadFolder(git, 'PI-26.4', { fresh: true })
   assert.equal(state.unusable, 1)
   assert.match(state.problems[0], /^pi-review\/discussions\/PI-26.4\/ana-silva.json is not used: it is not a PI review file/)
+  // KB-279: Ben's usable file holds a review of #3001, but Ana's file — which may hold hers — is not used: the store does
+  // not cover #3001 (nor any Feature of the PI) and the pages read it from Azure DevOps as before, so no review goes missing.
+  assert.ok(state.byFeature.get(3001)?.length, 'a usable file holds a review of #3001')
+  assert.equal(storedFor('PI-26.4', 3001, '2026-09-21'), undefined, 'not covered while a file of the PI is not used')
+  assert.equal(storedFor('PI-26.4', 3000, '2026-09-21'), undefined)
   // The file repaired, the next check reads #3000 again and stores its review.
   gh.put('pi-review/discussions/PI-26.4/ana-silva.json', textOf([], { person: ana }))
   const reads = []
