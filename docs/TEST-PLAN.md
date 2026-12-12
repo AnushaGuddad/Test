@@ -4828,6 +4828,8 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 
 **TC-PRT-13 Typing before the file is read never saves over it** — Req PRT-12 — L1 `pi-review-testing.test.mjs` ("PRT-12: a draft typed before the file was read is merged onto it, never saved over it (TC-PRT-13)") ; E2E `pi-review-testing.e2e.mjs` ("TC-PRT-13": the read of the PI's file held while an Action is typed in the deck; Save to Git disabled until it is read; the team's Action of the risks slide then shown; the saved file keeps the team's Actions, focus areas and action list with the typed Action added).
 
+**TC-PRT-15 The overview says loading, or why nothing is read** — Req PRT-20 — L1 `pi-review-testing.test.mjs` ("PRT-20: the overview says loading, or why the file of the PI is not read, until it is read (TC-PRT-15)"): while the file is read the overview is replaced by "Loading the file of this PI from Git…"; with the synthetic sample or without Git a line says the file is not read and why; once read, no line (KB-284); E2E `pi-review-testing.e2e.mjs` (TC-PRT-02) shows the sample line.
+
 ## 7. Requirements coverage matrix
 
 | Requirement | Test cases |
@@ -6279,7 +6281,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | PRT-17 | TC-PRT-01, TC-PRT-06 |
 | PRT-18 | TC-PRT-01 |
 | PRT-19 | TC-PRT-01, TC-PRT-05, TC-PRT-12 |
-| PRT-20 | TC-PRT-01, TC-PRT-02 |
+| PRT-20 | TC-PRT-01, TC-PRT-02, TC-PRT-15 |
 | PRT-21 | TC-PRT-01, TC-PRT-04, TC-PRT-11 |
 
 ### Use-case coverage

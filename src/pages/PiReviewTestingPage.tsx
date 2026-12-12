@@ -22,7 +22,7 @@ import { downloadPptx } from '../download'
 import { ownedEpics } from '../epicOwners'
 import type { ReviewEnv } from '../reviewEnv'
 import type { Risk } from '../risks'
-import { actionKeys, arrangementOf, emptyNotes, isTestingSection, itemLink, maxActionText, maxEntries, maxFocus, maxFocusText, maxItemText, maxItems, newItemId, noActionYet, notInGit, notesPath, notesProblem, notesSaveBlock, parseNotes, sameNotes, draftNotes, type NotesDraft, saveNotes, slideTitles, testingFileName, testingKeyOf, testingSlides, type ActionItem, type ActionKey, type KindList, type PiNotes, type SlideKey } from '../piReviewTesting'
+import { actionKeys, arrangementOf, emptyNotes, notesReadNote, isTestingSection, itemLink, maxActionText, maxEntries, maxFocus, maxFocusText, maxItemText, maxItems, newItemId, noActionYet, notInGit, notesPath, notesProblem, notesSaveBlock, parseNotes, sameNotes, draftNotes, type NotesDraft, saveNotes, slideTitles, testingFileName, testingKeyOf, testingSlides, type ActionItem, type ActionKey, type KindList, type PiNotes, type SlideKey } from '../piReviewTesting'
 import { recordStamp, recordReason, type AnyRecords, type RecordItem, type RecordFields } from '../records'
 import { riskRecords } from '../risks'
 import { improvementRecords } from '../improvements'
@@ -202,6 +202,8 @@ export function PiReviewTestingPage(props: PiReviewTestingProps) {
   const rightWhy = block.noteFor('on this page', 'pireview.conduct')
   const saveBlock = notesSaveBlock({ isSample: isSample || git.isSample, viewingAs, connected: git.connected && Boolean(token), readOnly: git.readOnly, rightWhy, fileError: current_?.error ?? '', loaded: Boolean(current_?.loaded) })
   const problem = dirty ? notesProblem(notes) : ''
+  // PRT-20 (KB-284): loading, or why the file is not read — the overview never says "No action written yet." for it.
+  const readNote = notesReadNote({ isSample: isSample || git.isSample, connected: Boolean(git.config && git.connected && token), loaded: Boolean(current_?.loaded) })
   const saveJob = `pitesting:save:${pi}`
   const saving = jobs.some((job) => job.key === saveJob && job.state === 'running')
   const save = () => {
@@ -248,7 +250,7 @@ export function PiReviewTestingPage(props: PiReviewTestingProps) {
     {!pi ? <EmptyState title="No PI to show" detail={iterations.done ? 'Load the Time Writing data (or the synthetic sample) to list the PIs.' : 'Reading the PIs…'} />
       : <Panel title={`The team’s actions of ${label}`} info="The question → action slides added to the PI Review Meeting on this page, with what is typed in them. Open PI Meeting shows them among the meeting’s slides, where the Actions, focus areas and action list are written; Save to Git keeps them, with this page’s slide arrangement, in pi-review-testing/ in the Git data repository (never in the real meeting’s files).">
         {current_?.error && <Notice tone="warning">The file of this PI ({notesPath(label)}) cannot be used, so nothing is saved over it: {current_.error}</Notice>}
-        <ActionsOverview notes={notes} />
+        {readNote?.loading ? <p className="muted" role="status">{readNote.text}</p> : <>{readNote && <p className="muted">{readNote.text}</p>}<ActionsOverview notes={notes} /></>}
       </Panel>}
     {deck && <DeckView key={deck.at.getTime()} deck={deck} notes={notes} change={change} lists={lists} canConduct={Boolean(deck.full && conductor)} conductWhy={!conductor ? 'Conduct is for people with the “PI Review Meeting: conduct” right (by default Scrum Master, Admin, Tool Owner and People Manager).' : !deck.full ? 'This deck holds your slides only: Conduct needs the whole deck.' : ''}
       scope={scope} saveButton={saveButton} saveWhy={dirty ? saveBlock || problem : ''} dirty={dirty} onClose={() => setDeck(null)} restoreFocus={() => opener.current}
