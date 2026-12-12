@@ -274,7 +274,7 @@ test('DSC-09: a stopped check keeps the batches written and the next one goes on
   assert.match(gh.writes.at(-1).message, /by Ben Okafor/, 'the check writes other people\'s files with the runner\'s name')
 })
 
-test('DSC-09, DSC-03, DSC-08: the check never writes over a file that cannot be used, and a write made meanwhile is merged at the commit; while a file of the PI is not used the store covers none of its Features (TC-DSC-09, TC-DSC-17)', async () => {
+test('DSC-09, DSC-03, DSC-08: the check never writes over a file that cannot be used, and a write made meanwhile is merged at the commit; while a file of the PI is not used the store covers none of its Features; a Feature whose review was not written is not recorded as checked (TC-DSC-09, TC-DSC-17, TC-DSC-18)', async () => {
   resetStore()
   const gh = fakeGitHub({ files: { 'pi-review/discussions/PI-26.4/ana-silva.json': '{"not":"a review file"}' } })
   const git = storeGit(gh)
@@ -285,6 +285,11 @@ test('DSC-09, DSC-03, DSC-08: the check never writes over a file that cannot be 
   const result = await runCheck({ git: racing, features: [feature(3000), feature(3001)], by: ana, start: '2026-09-21', read, rateWait: noWait })
   assert.equal(gh.read('pi-review/discussions/PI-26.4/ana-silva.json'), '{"not":"a review file"}', 'not written over')
   assert.match(result.text, /#3000 \(pi-review\/discussions\/PI-26.4\/ana-silva.json is not used/)
+  // KB-280: #3000's review could not be written — it is not recorded as checked, so the next check reads it again; #3001 is.
+  const record = parseChecked(gh.read(checkedPath))
+  assert.equal(record.features[3000], undefined, 'not recorded: its review was not written')
+  assert.ok(record.features[3001], 'recorded: its review was written')
+  assert.equal(result.notStored.filter((entry) => entry.id === 3000).length, 1, 'named once, even when the commit was built twice')
   const ben2 = parsePersonFile(gh.read('pi-review/discussions/PI-26.4/ben-okafor.json'), 'PI-26.4')
   assert.deepEqual(ben2.reviews.map((entry) => entry.featureId).sort(), [3001, 9999], 'the concurrent save is kept')
   // The pages name the file and its reason, and do not use it.
@@ -296,6 +301,13 @@ test('DSC-09, DSC-03, DSC-08: the check never writes over a file that cannot be 
   assert.ok(state.byFeature.get(3001)?.length, 'a usable file holds a review of #3001')
   assert.equal(storedFor('PI-26.4', 3001, '2026-09-21'), undefined, 'not covered while a file of the PI is not used')
   assert.equal(storedFor('PI-26.4', 3000, '2026-09-21'), undefined)
+  // The file repaired, the next check reads #3000 again and stores its review.
+  gh.put('pi-review/discussions/PI-26.4/ana-silva.json', textOf([], { person: ana }))
+  const reads = []
+  const again = await runCheck({ git, features: [feature(3000), feature(3001)], by: ana, start: '2026-09-21', read: async (id) => { reads.push(id); return read(id) }, rateWait: noWait })
+  assert.deepEqual(reads, [3000], 'only the Feature not recorded')
+  assert.equal(again.stored, 1)
+  assert.ok(parseChecked(gh.read(checkedPath)).features[3000])
 })
 
 test('DSC-11: Check now checks only the Features given and never changes lastCheck.at; it cannot run with sample data, in View as, without the PAT, without Git or with a read-only token (TC-DSC-11)', async () => {
