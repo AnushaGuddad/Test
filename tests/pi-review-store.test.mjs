@@ -10,7 +10,7 @@ import { formatDate } from '../src/format.ts'
 import {
   asComment, batchesOf, changeHint, checkBlock, checkedPath, checkFeatures, checkPlan, checkResultText, combineFiles, combinedComments, emailMask, entryFromComment, folderState, isMarker, lastCheckedText,
   maskEmails, maxEntries, maxFileBytes, maxText, mergeChecked, mergeCheckedText, mergeEntries, mergeStoreText, parseChecked, parsePersonFile, personFileName, personPath, piFolderOf, planStep, resetStore,
-  runCheck, saveAfterPost, serializeChecked, serializePersonFile, storedFor, storeOffReason, storeStatusLine, weeklyDue, weeklyFeatures, loadFolder, loadChecked, backfillText,
+  runCheck, saveAfterPost, serializeChecked, serializePersonFile, storedFor, storeOffReason, storeStatusLine, weeklyDue, weeklyFeatures, startWeeklyCheck, loadFolder, loadChecked, backfillText,
 } from '../src/piReviewStore.ts'
 import { appShellFiles, appShellSource } from './app-shell-source.mjs'
 
@@ -454,4 +454,25 @@ test('DSC-09: a check never writes a removal marker from an out-of-date count of
   assert.equal(storedFor('PI-26.4', 3000, '2026-09-21')?.length, 1)
   // Outside the check a marker still wins (DSC-05): a queued save cannot bring a removed review back.
   assert.ok(isMarker(mergeEntries([marker], [stored])[0]))
+})
+
+test('DSC-10: the weekly check does not start by itself while the check record cannot be used, and says why; it starts when due with a usable record (TC-DSC-19)', async () => {
+  const deps = (runs) => ({ iterations: async () => [], read: async () => ({ capped: false, comments: [] }), rateWait: noWait, now: () => new Date('2026-12-12T09:00:00Z'), run: async (key) => { runs.push(key); return true } })
+  const envOf = (git) => ({ email: '', name: ana, viewingAs: '', isSample: false, config: { organization: 'o', project: 'p', team: 't' }, pat: 'x', items: [], addAudit: () => undefined, reviewGit: git })
+  // A broken checked.json: no start (KB-281), the problem names the file and that the weekly check waits.
+  resetStore()
+  let gh = fakeGitHub({ files: { [checkedPath]: '{"kind":"something else"}' } })
+  let runs = []
+  assert.equal(await startWeeklyCheck(envOf(storeGit(gh)), deps(runs)), false)
+  assert.deepEqual(runs, [], 'nothing started')
+  const state = await loadChecked(storeGit(gh), { fresh: true })
+  assert.match(state.problem, /^pi-review\/discussions\/checked\.json is not used: .*The weekly check does not start until it is repaired; Check now still works\.$/)
+  // A usable record 8 days old: the weekly check starts; 6 days old: it does not.
+  for (const [days, started] of [[8, true], [6, false]]) {
+    resetStore()
+    gh = fakeGitHub({ files: { [checkedPath]: serializeChecked({ schema: 1, kind: 'pi-review-checked', lastCheck: { at: new Date(Date.parse('2026-12-12T09:00:00Z') - days * 86400000).toISOString(), by: ben }, features: {} }) } })
+    runs = []
+    assert.equal(await startWeeklyCheck(envOf(storeGit(gh)), deps(runs)), started, `${days} days`)
+    assert.equal(runs.length, started ? 1 : 0)
+  }
 })

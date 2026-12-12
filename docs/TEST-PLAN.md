@@ -4538,6 +4538,8 @@ Test data for this section (TD-DSC): Git storage connected with a write token (a
 
 **TC-DSC-18 A review not written: the Feature checked again** — Req DSC-09, DSC-03 — L1 `pi-review-store.test.mjs` ("DSC-09, DSC-03, DSC-08: the check never writes over a file that cannot be used, …; a Feature whose review was not written is not recorded as checked (TC-DSC-09, TC-DSC-17, TC-DSC-18)": the Feature whose file is not used is left out of checked.json and named once; once the file is repaired the next check reads only that Feature and stores its review).
 
+**TC-DSC-19 No weekly check on an unusable check record** — Req DSC-10, DSC-07 — L1 `pi-review-store.test.mjs` ("DSC-10: the weekly check does not start by itself while the check record cannot be used, and says why; it starts when due with a usable record (TC-DSC-19)": a broken checked.json starts nothing and its problem says the weekly check waits; a usable record 8 days old starts it, 6 days old does not).
+
 ### 6.43 Risks, Improvements and AI Initiatives as pages
 
 Test data for this section (TD-REC): TD-RSK and TD-IMP, with a few risks, improvements and AI initiatives of different people in Git storage; three people on three browsers — a Tool Owner or Admin (holds "Shared setup in Git …"), a Team Member and a Product Owner who did not record the entries; for TC-REC-05 an `access.json` saved before this version (permissions 13) with a Scrum Master that holds PI Review Meeting: conduct. Synthetic names and texts only.
@@ -6202,7 +6204,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | DSC-07 | TC-DSC-07, TC-DSC-15 |
 | DSC-08 | TC-DSC-08, TC-DSC-15, TC-DSC-17 |
 | DSC-09 | TC-DSC-09, TC-DSC-16, TC-DSC-18 |
-| DSC-10 | TC-DSC-10 |
+| DSC-10 | TC-DSC-10, TC-DSC-19 |
 | DSC-11 | TC-DSC-11, TC-DSC-15 |
 | DSC-12 | TC-DSC-12 |
 | DSC-13 | TC-DSC-13 |
