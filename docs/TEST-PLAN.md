@@ -4520,6 +4520,8 @@ Test data for this section (TD-DSC): Git storage connected with a write token (a
 **TC-DSC-15 Post, reload, Check now** — Req DSC-05, DSC-08, DSC-11, DSC-02, DSC-07 — **UAT** — E2E `pi-review-store.e2e.mjs` ("TC-DSC-15: a posted review is stored in the poster's file, shown at once after a reload from the store, and Check now stores a review written in Azure DevOps"): against a mocked GitHub and a fake dev.azure.com; UAT with TD-DSC.
 
 **TC-DSC-16 No removal marker by mistake** — Req DSC-09 — L1 `pi-review-store.test.mjs` ("DSC-09: a check never writes a removal marker from an out-of-date count of 0 or a Discussion not read in full, and an entry read from Azure DevOps undoes a wrong marker (TC-DSC-16)": a stored review of a Feature fetched with a count of 0 is read and kept; a review really deleted still becomes a marker; a capped Discussion or one that could not be read marks nothing and a failed read is not recorded; a marker whose comment is read again is replaced by the review, while a queued save still loses to a marker).
+
+**TC-DSC-17 A file not used: nothing taken from the store** — Req DSC-08, DSC-03 — L1 `pi-review-store.test.mjs` ("DSC-09, DSC-03, DSC-08: the check never writes over a file that cannot be used, …; while a file of the PI is not used the store covers none of its Features (TC-DSC-09, TC-DSC-17)": a usable file holds a review of the Feature, another file of the PI is not used — `storedFor` gives no stored list, so the Feature is read from Azure DevOps).
 - Pre: TD-DSC; the tester has two Features of the current PI without a review; the last check (Admin's data repository, `pi-review/discussions/checked.json`) is less than 7 days old.
 - Steps:
   1. Open My PI Review; press Review… on the first Feature, fill in the form and post it; open Background jobs.
@@ -6196,7 +6198,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | DSC-05 | TC-DSC-05, TC-DSC-15 |
 | DSC-06 | TC-DSC-06 |
 | DSC-07 | TC-DSC-07, TC-DSC-15 |
-| DSC-08 | TC-DSC-08, TC-DSC-15 |
+| DSC-08 | TC-DSC-08, TC-DSC-15, TC-DSC-17 |
 | DSC-09 | TC-DSC-09, TC-DSC-16 |
 | DSC-10 | TC-DSC-10 |
 | DSC-11 | TC-DSC-11, TC-DSC-15 |
