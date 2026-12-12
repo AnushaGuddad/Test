@@ -2,7 +2,7 @@ import { useContext, useDeferredValue, useEffect, useEffectEvent, useMemo, useRe
 import { EmptyState, Modal, Notice, Page, Panel, Pill, Segmented, WriteBlocked } from '../components/ui'
 import { PersonPicker } from '../components/PersonPicker'
 import { useRecordFeatures, type RecordsAzure } from '../components/RecordFeatures'
-import { listJobs, runInBackground, subscribeJobs } from '../backgroundJobs'
+import { isRunning, runInBackground, subscribeJobs } from '../backgroundJobs'
 import { projectApiBase, rateLimitWait } from '../azureClient'
 import { capacityContext } from '../capacity'
 import { formatDate, formatShortDate } from '../format'
@@ -22,7 +22,7 @@ import { downloadPptx } from '../download'
 import { ownedEpics } from '../epicOwners'
 import type { ReviewEnv } from '../reviewEnv'
 import type { Risk } from '../risks'
-import { actionKeys, arrangementOf, emptyNotes, isTestingSection, itemLink, maxActionText, maxEntries, maxFocus, maxFocusText, maxItemText, maxItems, newItemId, noActionYet, notInGit, notesPath, notesProblem, notesSaveBlock, parseNotes, sameNotes, draftNotes, type NotesDraft, saveNotes, slideTitles, testingFileName, testingKeyOf, testingSlides, type ActionItem, type ActionKey, type KindList, type PiNotes, type SlideKey } from '../piReviewTesting'
+import { actionKeys, arrangementOf, emptyNotes, notesReadNote, isTestingSection, itemLink, maxActionText, maxEntries, maxFocus, maxFocusText, maxItemText, maxItems, newItemId, noActionYet, notInGit, notesPath, notesProblem, notesSaveBlock, parseNotes, sameNotes, draftNotes, type NotesDraft, saveNotes, slideTitles, testingFileName, testingKeyOf, testingSlides, type ActionItem, type ActionKey, type KindList, type PiNotes, type SlideKey } from '../piReviewTesting'
 import { recordStamp, recordReason, type AnyRecords, type RecordItem, type RecordFields } from '../records'
 import { riskRecords } from '../risks'
 import { improvementRecords } from '../improvements'
@@ -100,7 +100,7 @@ function risksReader(git: GitStorage, isSample: boolean): RisksRead {
 }
 
 // PRT-18: the open improvements / AI initiatives for the Improvements slide (only a kind switched on, REC-06).
-function kindList(kind: AnyRecords, store: RecordStore, fields: RecordFields): KindList {
+function kindList(kind: AnyRecords, store: Pick<RecordStore, 'file' | 'ready' | 'listNote'>, fields: RecordFields): KindList {
   const { spec } = kind
   if (store.listNote) return { label: spec.Many, one: spec.One, note: store.listNote, rows: [], total: 0 }
   if (!store.ready) return { label: spec.Many, one: spec.One, note: `The ${spec.many} were not read yet.`, rows: [], total: 0 }
@@ -116,7 +116,6 @@ export function PiReviewTestingPage(props: PiReviewTestingProps) {
   const setup = formSetupOf(poster.env)
   const start = reviewStartOf(setup)
   useSyncExternalStore(subscribeDiscussions, discussionsVersion)
-  const jobs = useSyncExternalStore(subscribeJobs, listJobs)
   const { iterations, options, cutoff, current, pi, choose } = usePiChoice(azure, piKey, start)
   const capacity = capacityContext(store.state)
   const absenceEpicId = capacity.absenceEpicId
@@ -133,7 +132,8 @@ export function PiReviewTestingPage(props: PiReviewTestingProps) {
   const ownEmail = poster.email || ''
   const scope: MeetingScope = hasFullScope(poster.can) ? { full: true } : { full: false, email: ownEmail, name: poster.env?.name ?? name, epics: ownedEpics(epicFile, ownEmail) }
   const conductor = canConductMeeting(poster.can)
-  const building = jobs.some((job) => job.key === jobKey && job.state === 'running')
+  // M10-011 (KB-283): only whether this page's own job runs — a progress line of any other job does not re-render the page.
+  const building = useSyncExternalStore(subscribeJobs, () => isRunning(jobKey))
   const inRange = !pi || shownFrom(pi, cutoff)
   const openWhy = !pi ? 'Choose a PI first.' : !inRange ? `${label} is before PI Review starts (${reviewStartLabel(start)}).` : !rows.length ? 'No Features in this PI.' : building ? 'Building the PI Review Meeting — see Background jobs.'
     : !scope.full && !rows.some((row) => inScope(scope, row.item, row.epic?.id)) ? `None of the Features of ${label} is assigned to you or under an Epic you are the Product Owner of.` : ''
@@ -202,8 +202,10 @@ export function PiReviewTestingPage(props: PiReviewTestingProps) {
   const rightWhy = block.noteFor('on this page', 'pireview.conduct')
   const saveBlock = notesSaveBlock({ isSample: isSample || git.isSample, viewingAs, connected: git.connected && Boolean(token), readOnly: git.readOnly, rightWhy, fileError: current_?.error ?? '', loaded: Boolean(current_?.loaded) })
   const problem = dirty ? notesProblem(notes) : ''
+  // PRT-20 (KB-284): loading, or why the file is not read — the overview never says "No action written yet." for it.
+  const readNote = notesReadNote({ isSample: isSample || git.isSample, connected: Boolean(git.config && git.connected && token), loaded: Boolean(current_?.loaded) })
   const saveJob = `pitesting:save:${pi}`
-  const saving = jobs.some((job) => job.key === saveJob && job.state === 'running')
+  const saving = useSyncExternalStore(subscribeJobs, () => isRunning(saveJob))
   const save = () => {
     if (!target || saveBlock || problem || !dirty) return
     const sent = notes, from = base, at = recordStamp(), key = fileKey, where = target
@@ -226,7 +228,15 @@ export function PiReviewTestingPage(props: PiReviewTestingProps) {
   const initiativeStore = useRecords(git, { name, viewingAs, isSample }, initiativeRecords.any)
   const { reload: reloadImprovements } = improvementStore, { reload: reloadInitiatives } = initiativeStore
   useEffect(() => { if (props.version) { void reloadImprovements(); void reloadInitiatives() } }, [props.version, reloadImprovements, reloadInitiatives])
-  const lists = { ...(records.improvements.on ? { improvements: kindList(improvementRecords.any, improvementStore, records.improvements.fields) } : {}), ...(records.initiatives.on ? { initiatives: kindList(initiativeRecords.any, initiativeStore, records.initiatives.fields) } : {}) }
+  // M10-011 (KB-283): the same object until a list really changes — the deck's slides (DeckView) are rebuilt from it.
+  const { on: improvementsOn, fields: improvementFields } = records.improvements, { on: initiativesOn, fields: initiativeFields } = records.initiatives
+  // The file counts only once read: before that useRecords hands a new empty file on every render, which kindList does not use.
+  const { ready: improvementsReady, listNote: improvementNote } = improvementStore, improvementFile = improvementsReady ? improvementStore.file : undefined
+  const { ready: initiativesReady, listNote: initiativeNote } = initiativeStore, initiativeFile = initiativesReady ? initiativeStore.file : undefined
+  const lists = useMemo(() => ({
+    ...(improvementsOn ? { improvements: kindList(improvementRecords.any, { file: improvementFile ?? improvementRecords.any.empty(), ready: improvementsReady, listNote: improvementNote }, improvementFields) } : {}),
+    ...(initiativesOn ? { initiatives: kindList(initiativeRecords.any, { file: initiativeFile ?? initiativeRecords.any.empty(), ready: initiativesReady, listNote: initiativeNote }, initiativeFields) } : {}),
+  }), [improvementsOn, improvementFields, improvementFile, improvementsReady, improvementNote, initiativesOn, initiativeFields, initiativeFile, initiativesReady, initiativeNote])
 
   // PRT-09: a change of PI with unsaved changes asks first.
   const [askPi, setAskPi] = useState('')
@@ -248,7 +258,7 @@ export function PiReviewTestingPage(props: PiReviewTestingProps) {
     {!pi ? <EmptyState title="No PI to show" detail={iterations.done ? 'Load the Time Writing data (or the synthetic sample) to list the PIs.' : 'Reading the PIs…'} />
       : <Panel title={`The team’s actions of ${label}`} info="The question → action slides added to the PI Review Meeting on this page, with what is typed in them. Open PI Meeting shows them among the meeting’s slides, where the Actions, focus areas and action list are written; Save to Git keeps them, with this page’s slide arrangement, in pi-review-testing/ in the Git data repository (never in the real meeting’s files).">
         {current_?.error && <Notice tone="warning">The file of this PI ({notesPath(label)}) cannot be used, so nothing is saved over it: {current_.error}</Notice>}
-        <ActionsOverview notes={notes} />
+        {readNote?.loading ? <p className="muted" role="status">{readNote.text}</p> : <>{readNote && <p className="muted">{readNote.text}</p>}<ActionsOverview notes={notes} /></>}
       </Panel>}
     {deck && <DeckView key={deck.at.getTime()} deck={deck} notes={notes} change={change} lists={lists} canConduct={Boolean(deck.full && conductor)} conductWhy={!conductor ? 'Conduct is for people with the “PI Review Meeting: conduct” right (by default Scrum Master, Admin, Tool Owner and People Manager).' : !deck.full ? 'This deck holds your slides only: Conduct needs the whole deck.' : ''}
       scope={scope} saveButton={saveButton} saveWhy={dirty ? saveBlock || problem : ''} dirty={dirty} onClose={() => setDeck(null)} restoreFocus={() => opener.current}
@@ -344,8 +354,7 @@ function DeckView({ deck, notes, change, lists, canConduct, conductWhy, scope, s
   const rowLabel = (row: ArrangeRow) => { const testing = testingKeyOf(row.section); return testing ? slideTitles[testing].question : row.label }
   // PRT-19: Download HTML / .pptx in Conduct — the same snapshot with the typed text, in this page's arrangement; never
   // saved to Git (neither the real meeting's folder nor pi-review-testing/).
-  const jobs = useSyncExternalStore(subscribeJobs, listJobs)
-  const downloading = jobs.some((job) => job.key === 'pitesting:download' && job.state === 'running')
+  const downloading = useSyncExternalStore(subscribeJobs, () => isRunning('pitesting:download'))
   const download = (format: 'html' | 'pptx') => {
     const meeting = withActions(deck.meeting, notes, lists, arrangement), file = testingFileName(deck.pi, deck.at), template = deck.template
     runInBackground('pitesting:download', `PI Review Testing · ${deck.pi}${format === 'pptx' ? ' · .pptx' : ''}`, async (progress) => {

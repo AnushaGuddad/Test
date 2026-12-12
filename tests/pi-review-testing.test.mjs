@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { actionKeys, actionPlace, actionTopics, addedKind, emptyNotes, isNotesPath, isTestingSection, itemLink, maxEntries, maxFocus, maxItems, mergeNotes, draftNotes, newItemId, noActionYet, notInGit, notesPath, notesProblem, notesSaveBlock, parseNotes, qualityNote, sameNotes, saveNotes, serializeNotes, slideKeys, slideTitles, testingFileName, testingKeyOf, testingSection, testingSlides } from '../src/piReviewTesting.ts'
+import { actionKeys, actionPlace, actionTopics, addedKind, emptyNotes, isNotesPath, isTestingSection, itemLink, maxEntries, maxFocus, maxItems, mergeNotes, draftNotes, newItemId, noActionYet, notInGit, notesPath, notesProblem, notesReadNote, notesSaveBlock, parseNotes, qualityNote, sameNotes, saveNotes, serializeNotes, slideKeys, slideTitles, testingFileName, testingKeyOf, testingSection, testingSlides } from '../src/piReviewTesting.ts'
 import { buildMeetingHtml, deckSlides, meetingFeatures, meetingSlides, setupHiddenKinds } from '../src/piMeeting.ts'
 import { arrangedPlan, buildMeetingPptx, deckPlan } from '../src/piMeetingPptx.ts'
 import { meetingLook } from '../src/piMeetingHtmlTemplate.ts'
@@ -278,4 +278,17 @@ test('PRT-12: a draft typed before the file was read is merged onto it, never sa
   const page = readFileSync(new URL('../src/pages/PiReviewTestingPage.tsx', import.meta.url), 'utf8')
   assert.match(page, /setDraft\(\{ notes: next\(notes\), from: base \}\)/)
   assert.match(page, /const notes = mine \? draftNotes\(mine, base\) : base/)
+})
+
+// KB-284 (M10-015): the overview shows loading or why the file is not read — never "No action written yet." for it.
+test('PRT-20: the overview says loading, or why the file of the PI is not read, until it is read (TC-PRT-15)', () => {
+  assert.deepEqual(notesReadNote({ isSample: false, connected: true, loaded: false }), { loading: true, text: 'Loading the file of this PI from Git…' })
+  assert.equal(notesReadNote({ isSample: false, connected: true, loaded: true }), null)
+  const noGit = notesReadNote({ isSample: false, connected: false, loaded: false })
+  assert.equal(noGit.loading, false)
+  assert.match(noGit.text, /^Git storage is not connected: the file of this PI is not read/)
+  const sample = notesReadNote({ isSample: true, connected: true, loaded: false })
+  assert.equal(sample.loading, false)
+  assert.match(sample.text, /^Synthetic sample data is loaded: the file of this PI is not read/)
+  assert.notEqual(sample.text, noActionYet)
 })

@@ -86,12 +86,18 @@ test('RCF-09: the setup and the values are read strictly — limits, keys, types
   assert.throws(() => risks.parse(broken({ title: 'x' })), /a field that is not set up/, 'a built-in field is never a custom value')
 })
 
-test('RCF-04: each field type is checked at the save — number, date, Fixed value, person, text limits, e-mail and secrets (TC-RCF-03)', () => {
+test('RCF-04: each field type is checked at the save — number (plain decimals only), date, Fixed value, person, text limits, e-mail and secrets (TC-RCF-03)', () => {
   const setup = withFields({ ...severity, mode: 'required' }, area, due, cost, owner, notes)
   const problem = (values) => risks.draftsProblem([draft('One', { values: { [fk(1)]: vk(1), ...values } })], setup)
   assert.equal(problem({}), '')
   assert.equal(risks.draftsProblem([draft('One')], setup), 'The risk has no Severity.')
-  assert.equal(problem({ [fk(4)]: 'twelve' }), 'The risk: Cost is not a number between −1,000,000,000,000 and 1,000,000,000,000.')
+  assert.equal(problem({ [fk(4)]: 'twelve' }), 'The risk: Cost is not a number: write it with digits, a dot for decimals and commas only between thousands (1,500.25).')
+  // KB-282: only plain decimals — never another number than the one typed.
+  assert.equal(problem({ [fk(4)]: '1,5' }), 'The risk: Cost: use a dot for decimals (1.5).')
+  for (const typed of ['0x1F', '1e3', '0b11', '1,50,0', '12.', '.5', '1 000']) assert.match(problem({ [fk(4)]: typed }), /Cost is not a number: write it with digits/, typed)
+  assert.equal(problem({ [fk(4)]: '1e13' }).includes('is not a number'), true)
+  for (const typed of ['1500', '1,500.25', '-3', '−3', '0.5', '1,000,000']) assert.equal(problem({ [fk(4)]: typed }), '', typed)
+  assert.equal(problem({ [fk(4)]: '2,000,000,000,000' }), 'The risk: Cost is not a number between −1,000,000,000,000 and 1,000,000,000,000.')
   assert.equal(problem({ [fk(3)]: '15/01/2027' }), 'The risk: Due is not a date.')
   assert.equal(problem({ [fk(1)]: 'v-unknown00000' }), 'The risk: Severity is not one of its values.')
   assert.equal(problem({ [fk(2)]: 'x'.repeat(81) }), 'The risk: Area may be up to 80 characters (it has 81).')
