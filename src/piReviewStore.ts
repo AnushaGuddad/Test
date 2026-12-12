@@ -362,7 +362,7 @@ async function readChecked(git: PiReviewGit): Promise<CheckedState> {
   try {
     const { text } = await git.read(checkedPath)
     try { next = { status: 'ready', record: text ? parseChecked(text) : null, problem: '' } }
-    catch (failure) { next = { status: 'ready', record: null, problem: `${checkedPath} is not used: ${failure instanceof Error ? failure.message : String(failure)}.` } }
+    catch (failure) { next = { status: 'ready', record: null, problem: `${checkedPath} is not used: ${failure instanceof Error ? failure.message : String(failure)}. The weekly check does not start until it is repaired; Check now still works.` } }
   } catch (failure) { next = { status: 'error', record: null, problem: `${checkedPath} could not be read: ${failure instanceof Error ? failure.message : String(failure)}` } }
   if (at === scope) { checked = next; emit() }
   return next
@@ -691,12 +691,14 @@ function commentIn(one: PostedReview): WorkItemComment | undefined {
 export const checkJobKey = 'pireview:store-check'
 export const checkJobLabel = 'Checking PI reviews'
 // DSC-10: started by the app, once per page load, on any page — reads the record and starts the check in the background
-// when the last one is 7 days old or more (or there is none). Returns whether it started.
+// when the last one is 7 days old or more (or there is none). Not while the record cannot be used: a check could never
+// write its lastCheck, so every start would read every Discussion again (KB-281); the pages name the file and why.
+// Returns whether it started.
 export async function startWeeklyCheck(env: ReviewEnv, deps: { absenceEpicId?: number; iterations: () => Promise<AzureIteration[] | null>; read: ReadOne; rateWait: (failure: unknown) => number | null; run: (key: string, label: string, work: (progress: (text: string) => void) => Promise<{ text: string; failed?: boolean }>) => boolean; now?: () => Date }): Promise<boolean> {
   if (checkBlock(env) || !env.reviewGit) return false
   const git = env.reviewGit
   const state = await loadChecked(git, { fresh: true })
-  if (state.status !== 'ready' || !weeklyDue(state.record, deps.now?.() ?? new Date())) return false
+  if (state.status !== 'ready' || state.problem || !weeklyDue(state.record, deps.now?.() ?? new Date())) return false
   return deps.run(checkJobKey, checkJobLabel, async (progress) => {
     progress('Checking PI reviews · reading the PIs…')
     const iterations = await deps.iterations().catch(() => null)
