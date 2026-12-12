@@ -10,7 +10,7 @@ import { formatDate } from '../src/format.ts'
 import {
   asComment, batchesOf, changeHint, checkBlock, checkedPath, checkFeatures, checkPlan, checkResultText, combineFiles, combinedComments, emailMask, entryFromComment, folderState, isMarker, lastCheckedText,
   maskEmails, maxEntries, maxFileBytes, maxText, mergeChecked, mergeCheckedText, mergeEntries, mergeStoreText, parseChecked, parsePersonFile, personFileName, personPath, piFolderOf, planStep, resetStore,
-  runCheck, saveAfterPost, serializeChecked, serializePersonFile, storedFor, storeOffReason, storeStatusLine, weeklyDue, weeklyFeatures, startWeeklyCheck, loadFolder, loadChecked, backfillText,
+  capUnits, runCheck, saveAfterPost, serializeChecked, serializePersonFile, storedFor, storeOffReason, storeStatusLine, weeklyDue, weeklyFeatures, startWeeklyCheck, loadFolder, loadChecked, backfillText,
 } from '../src/piReviewStore.ts'
 import { appShellFiles, appShellSource } from './app-shell-source.mjs'
 
@@ -599,4 +599,28 @@ test('DSC-09: the check reads the PI folders fresh — an entry stored by someon
   result = await run(storeGit(gh), [feature(4400)], gone)
   assert.ok(!gh.files()[checkedPath] || !parseChecked(gh.read(checkedPath)).features[4400], 'not recorded as checked')
   assert.match(result.text, /#4400 \(not recorded as checked: 1 file of pi-review\/discussions\/PI-26\.3 not used\)/)
+})
+
+test('DSC-02, DSC-03, DSC-09: a Feature title is capped like the strict read (300 UTF-16 units), never inside an emoji, and the check reads each file back before the commit — an emoji-heavy title is stored in a file that stays usable (TC-DSC-45)', async () => {
+  const lone = (text) => /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(text)
+  // The shared cap: UTF-16 units, a pair never split.
+  assert.equal(capUnits('abc', 3), 'abc')
+  assert.equal(capUnits('ab🙂', 3), 'ab', 'the cut would split the emoji: it ends before it')
+  assert.equal(capUnits('ab🙂', 4), 'ab🙂')
+  assert.equal(capUnits('a🙂b', 3), 'a🙂')
+  // 200 × "🙂" (400 units) and text: stored, the title at most 300 units, no half emoji, the file read back by the strict read.
+  const title = `${'🙂'.repeat(200)} Calibrate the rig`
+  const made = entryFromComment({ id: 45001, text: reviewText(), author: ana, date: '2026-11-10T10:00:00Z' }, { id: 4500, title })
+  assert.ok(made && 'entry' in made)
+  assert.equal(made.entry.featureTitle.length, 300)
+  assert.equal(made.entry.featureTitle, '🙂'.repeat(150))
+  assert.ok(!lone(made.entry.featureTitle), 'no surrogate pair split')
+  resetStore()
+  const gh = fakeGitHub()
+  const result = await runCheck({ git: storeGit(gh), features: [{ ...feature(4500), title }], by: ana, start: '2026-09-21', read: async () => ({ capped: false, comments: [{ id: 45001, text: reviewText(), author: ana, date: '2026-11-10T10:00:00Z' }] }), rateWait: noWait })
+  assert.equal(result.stored, 1)
+  assert.deepEqual(result.notStored, [])
+  const file = parsePersonFile(gh.read(anaPath), 'PI-26.4')
+  assert.ok(file.reviews[0].featureTitle.length <= 300 && !lone(file.reviews[0].featureTitle))
+  assert.ok(parseChecked(gh.read(checkedPath)).features[4500], 'recorded as checked')
 })

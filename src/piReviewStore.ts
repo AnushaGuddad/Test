@@ -43,6 +43,13 @@ const emailPattern = /[^\s@]+@[^\s@]+\.[^\s@]+/
 const emailsPattern = /[^\s@]+@[^\s@]+\.[^\s@]+/g
 const bytesOf = (text: string) => new TextEncoder().encode(text).length
 const plural = (count: number, word: string, many = `${word}s`) => `${count.toLocaleString('en-US')} ${count === 1 ? word : many}`
+// DSC-02, DSC-03: a text cut to at most `max` UTF-16 units — the measure of the strict read (`.length`) — never between
+// the two halves of a surrogate pair (an emoji): a cut that would split one ends before it (KB-288).
+export function capUnits(text: string, max: number): string {
+  if (text.length <= max) return text
+  const code = text.charCodeAt(max - 1)
+  return text.slice(0, code >= 0xd800 && code <= 0xdbff ? max - 1 : max)
+}
 
 // DSC-01: the person's display name as a file name — Unicode NFC, lower case, every run of characters other than letters
 // and digits (any script; a letter's combining marks count with it) replaced by one "-", "-" removed at both ends, cut to
@@ -167,12 +174,12 @@ export function entryFromComment(comment: Pick<WorkItemComment, 'id' | 'text' | 
   if (!isDate(comment.date) || (comment.updated && !isDate(comment.updated))) return { notStored: 'no-date' }
   const masked = maskEmails(comment.text)
   const split = reviewSplit(masked, setup)
-  const cap = (text: string | undefined) => text === undefined ? undefined : text.slice(0, maxText)
-  const extra = split.extra && Object.keys(split.extra).length ? Object.fromEntries(Object.entries(split.extra).map(([key, text]) => [key.slice(0, 100), text.slice(0, maxText)])) : undefined
+  const cap = (text: string | undefined) => text === undefined ? undefined : capUnits(text, maxText)
+  const extra = split.extra && Object.keys(split.extra).length ? Object.fromEntries(Object.entries(split.extra).map(([key, text]) => [capUnits(key, 100), capUnits(text, maxText)])) : undefined
   const review = split.reviewMode ?? split.review
   const entry: StoredReview = {
-    featureId: feature.id, commentId: comment.id, featureTitle: Array.from(maskEmails(feature.title)).slice(0, maxFeatureTitle).join(''), pi: piOfFolder(folder), by, written: comment.date,
-    ...(comment.updated ? { updated: comment.updated } : {}), text: masked.slice(0, maxText),
+    featureId: feature.id, commentId: comment.id, featureTitle: capUnits(maskEmails(feature.title), maxFeatureTitle), pi: piOfFolder(folder), by, written: comment.date,
+    ...(comment.updated ? { updated: comment.updated } : {}), text: capUnits(masked, maxText),
     ...(split.learnings ? { learnings: cap(split.learnings) } : {}), ...(split.struggles ? { struggles: cap(split.struggles) } : {}), ...(split.move ? { move: cap(split.move) } : {}),
     ...(split.moveValue ? { moveValue: split.moveValue } : {}), ...(split.movePi ? { movePi: split.movePi } : {}), ...(review ? { reviewMode: cap(review) } : {}), ...(split.remarks ? { remarks: cap(split.remarks) } : {}),
     ...(extra ? { extra } : {}), ...(masked.length > maxText ? { cut: true as const } : {}),
@@ -582,6 +589,8 @@ export async function runCheck(input: CheckInput): Promise<CheckResult> {
             const revived = new Set(changes.filter((entry) => revives(current.get(pairKey(entry)), entry)).map(pairKey))
             let text: string
             try { text = checkLimits({ ...file, reviews: mergeEntries(file.reviews.filter((entry) => !revived.has(pairKey(entry))), changes) }, path) } catch (failure) { for (const id of target.features) lost.push({ id, why: failure instanceof Error ? failure.message : String(failure) }); continue }
+            // DSC-03: read back as the pages read it — a file the strict read would refuse is not written (KB-288).
+            try { parsePersonFile(text, target.folder) } catch (failure) { for (const id of target.features) lost.push({ id, why: `${path} would not be usable (${failure instanceof Error ? failure.message : String(failure)}): nothing was written to it` }); continue }
             written[path] = text
             for (const entry of changes) counted[isMarker(entry) ? 'markers' : 'stored'] += 1
           }
