@@ -4828,6 +4828,8 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 
 **TC-PRT-13 Typing before the file is read never saves over it** — Req PRT-12 — L1 `pi-review-testing.test.mjs` ("PRT-12: a draft typed before the file was read is merged onto it, never saved over it (TC-PRT-13)") ; E2E `pi-review-testing.e2e.mjs` ("TC-PRT-13": the read of the PI's file held while an Action is typed in the deck; Save to Git disabled until it is read; the team's Action of the risks slide then shown; the saved file keeps the team's Actions, focus areas and action list with the typed Action added).
 
+**TC-PRT-14 The deck is not rebuilt by other jobs** — Req PRT-15 — L1 `background-jobs.test.mjs` ("PRT-15: a page watching its own job is not woken by the progress of other jobs (TC-PRT-14)"): while another background job reports progress, the page's own running state keeps the same snapshot (the job list itself changes each tick); PI Review Testing subscribes only to its own jobs and keeps the deck lists the same object until a list changes (KB-283); E2E `pi-review-testing.e2e.mjs` shows the deck unchanged.
+
 ## 7. Requirements coverage matrix
 
 | Requirement | Test cases |
@@ -6274,7 +6276,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | PRT-12 | TC-PRT-01, TC-PRT-02, TC-PRT-09, TC-PRT-13 |
 | PRT-13 | retired: see PRT-15 |
 | PRT-14 | retired: see PRT-21 |
-| PRT-15 | TC-PRT-01, TC-PRT-02, TC-PRT-04, TC-PRT-05 |
+| PRT-15 | TC-PRT-01, TC-PRT-02, TC-PRT-04, TC-PRT-05, TC-PRT-14 |
 | PRT-16 | TC-PRT-01, TC-PRT-03, TC-PRT-05 |
 | PRT-17 | TC-PRT-01, TC-PRT-06 |
 | PRT-18 | TC-PRT-01 |
