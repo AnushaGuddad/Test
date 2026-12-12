@@ -2,6 +2,17 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v18.13.6 — 2026-12-12
+
+**Fixed**
+- **Two end-to-end tests no longer fail at random in CI** (test only):
+  - TC-RCF-12 waits for the risk fields to be drawn in the order set up, instead of reading them once when the pop-up opens (RCF-04).
+  - TC-OND-144 removes the publish time before it checks that no hidden total is in the published file. A time such as "…:57.271Z" contained "57.27" by chance (OND-144).
+
+TC-RCF-12, TC-OND-144.
+
+PR #174.
+
 ## v18.13.5 — 2026-12-12
 
 **Fixed**
