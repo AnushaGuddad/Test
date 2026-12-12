@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { DataTable, type DataColumn } from './DataTable'
 import { PageViewForEveryone } from './ViewForEveryone'
 import { useViewsForEveryone } from '../useViewsForEveryone'
-import { Drawer, Info, Modal, Notice, Panel, Pill, WriteBlocked } from './ui'
+import { Drawer, Info, Modal, Notice, Panel, Pill, RequiredLegend, RequiredMark, WriteBlocked } from './ui'
 import { MultiSelect } from './MultiSelect'
 import { ViewActions } from './ViewActions'
 import { GitSyncBar } from './GitStorage'
@@ -254,8 +254,8 @@ function PersonDrawer({ entry, position, onStep, onClose, names, outside, defaul
       </section>
       <section aria-label="Employment" className="person-section"><h3>Employment</h3>
         {form ? <>
-          <label>Time tracking started (optional)<input type="date" aria-label="Time tracking started" value={form.joinedOn} max={form.leftOn || undefined} onChange={(event) => set({ joinedOn: event.target.value })} /><small>{defaultJoinedOn ? `Empty: the default, ${formatDate(defaultJoinedOn)}.` : 'Empty: no start date.'} Months before it count no capacity.</small></label>
-          <label>Left on (optional)<input type="date" aria-label="Left on" value={form.leftOn} min={form.joinedOn || undefined} onChange={(event) => set({ leftOn: event.target.value })} /><small>Counted up to that day (a day worked); earlier months unchanged.</small></label>
+          <label>Time tracking started<input type="date" aria-label="Time tracking started" value={form.joinedOn} max={form.leftOn || undefined} onChange={(event) => set({ joinedOn: event.target.value })} /><small>{defaultJoinedOn ? `Empty: the default, ${formatDate(defaultJoinedOn)}.` : 'Empty: no start date.'} Months before it count no capacity.</small></label>
+          <label>Left on<input type="date" aria-label="Left on" value={form.leftOn} min={form.joinedOn || undefined} onChange={(event) => set({ leftOn: event.target.value })} /><small>Counted up to that day (a day worked); earlier months unchanged.</small></label>
         </> : <dl className="od-row-values">
           <div><dt>Time tracking started</dt><dd>{entry.profile.joinedOn ? formatDate(entry.profile.joinedOn) : <span className="muted">{defaultJoinedOn ? `Default: ${formatDate(defaultJoinedOn)}` : '—'}</span>}</dd></div>
           <div><dt>Left on</dt><dd>{value(entry.profile.leftOn && formatDate(entry.profile.leftOn))}</dd></div>
@@ -287,7 +287,8 @@ function RemoveDialog({ kind, entry, accessReason, onClose, onConfirm }: { kind:
   const tooEarly = kind === 'left' && Boolean(entry.profile.joinedOn) && leftOn < entry.profile.joinedOn!
   return <Modal eyebrow="PEOPLE & ROLES · PERSON" title={kind === 'left' ? `Mark ${entry.name} as left` : `${entry.name}: not part of the team`} onClose={onClose}>
     <form aria-label={kind === 'left' ? `Mark ${entry.name} as left` : `${entry.name} not part of the team`} onSubmit={(event) => { event.preventDefault(); if (busy || (kind === 'left' && (!leftOn || tooEarly))) return; setBusy(true); void onConfirm(leftOn, revoke).finally(() => setBusy(false)) }}>
-      {kind === 'left' ? <label>Left the team on<input type="date" aria-label="Left the team on" required value={leftOn} min={entry.profile.joinedOn} onChange={(event) => setLeftOn(event.target.value)} /><small>Counted up to that day (a day worked); earlier months stay as they are.</small></label>
+      {kind === 'left' && <RequiredLegend />}
+      {kind === 'left' ? <label><span className="field-label">Left the team on<RequiredMark /></span><input type="date" aria-label="Left the team on" required value={leftOn} min={entry.profile.joinedOn} onChange={(event) => setLeftOn(event.target.value)} /><small>Counted up to that day (a day worked); earlier months stay as they are.</small></label>
         : <p>{entry.name} is left out of every figure, every month — capacity, utilization, Pulse Check, Team overview. Restore brings them back.</p>}
       {tooEarly && <Notice tone="error">Left on cannot be before Time tracking started ({formatDate(entry.profile.joinedOn!)}).</Notice>}
       {hasAccess && <label className="check"><input type="checkbox" checked={revoke} disabled={Boolean(accessReason)} onChange={(event) => setRevoke(event.target.checked)} />Also remove their app access ({entry.roles.join(', ')})</label>}
@@ -328,7 +329,8 @@ function BulkDialog({ kind, people, defaultText, onClose, onProfiles, onRoles }:
   return <Modal eyebrow="PEOPLE & ROLES · BULK EDIT" title={title} onClose={onClose}>
     <form aria-label={title} onSubmit={(event) => { event.preventDefault(); void submit() }}>
       <p className="muted">{people.map((entry) => entry.name).join(', ')}</p>
-      {kind !== 'access' && <label>{kind === 'region' ? 'Region' : 'Role'}<select aria-label={kind === 'region' ? 'Region' : 'Role'} required value={value} disabled={confirming} onChange={(event) => { setValue(event.target.value); setConfirming(false) }}><option value="" disabled>Choose…</option>{options.map((entry) => <option key={entry}>{entry}</option>)}<option value={clearValue}>(none) — clear</option></select><small>Saved with the planning data for everyone selected.</small></label>}
+      {kind !== 'access' && <RequiredLegend />}
+      {kind !== 'access' && <label><span className="field-label">{kind === 'region' ? 'Region' : 'Role'}<RequiredMark /></span><select aria-label={kind === 'region' ? 'Region' : 'Role'} required value={value} disabled={confirming} onChange={(event) => { setValue(event.target.value); setConfirming(false) }}><option value="" disabled>Choose…</option>{options.map((entry) => <option key={entry}>{entry}</option>)}<option value={clearValue}>(none) — clear</option></select><small>Saved with the planning data for everyone selected.</small></label>}
       {kind === 'access' && <>
         <MultiSelect label="App access roles" emptyLabel="Choose roles" options={accessOptions} value={chosen} selectAll={false} disabled={clearRoles || confirming} onChange={(next) => setChosen(next as Role[])} />
         <label className="checkbox-label"><input type="checkbox" checked={clearRoles} disabled={confirming} onChange={(event) => { setClearRoles(event.target.checked); setConfirming(false) }} />(none) — remove their app access roles ({defaultText} then applies)</label>
@@ -347,7 +349,7 @@ function DefaultJoinedDialog({ value, onClose, onSave }: { value: string; onClos
   const [day, setDay] = useState(value)
   return <Modal eyebrow="PEOPLE & ROLES · CAPACITY" title="Default Time tracking started" onClose={onClose}>
     <form aria-label="Default Time tracking started" onSubmit={(event) => { event.preventDefault(); onSave(day) }}>
-      <label>Default Time tracking started (optional)<input type="date" aria-label="Default Time tracking started" value={day} onChange={(event) => setDay(event.target.value)} /><small>For everyone without their own date; months before it count no capacity. Empty: none.</small></label>
+      <label>Default Time tracking started<input type="date" aria-label="Default Time tracking started" value={day} onChange={(event) => setDay(event.target.value)} /><small>For everyone without their own date; months before it count no capacity. Empty: none.</small></label>
       <div className="modal-actions"><button type="button" className="ghost" onClick={onClose}>Cancel</button><button className="primary">Save</button></div>
     </form>
   </Modal>

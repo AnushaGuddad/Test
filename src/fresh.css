@@ -695,7 +695,19 @@ label.formula-term{justify-content:flex-start}
 .epic-list-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:10px}
 .epic-list{display:flex;flex-direction:column;gap:6px}.epic-list-head{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .epic-list textarea{width:100%;font-size:13px}
-.required-mark{color:var(--danger-text)}
+/* UIS §3 Required fields: the red * after a required field's label — generated content with an empty alternative text,
+   so it is not part of the field's accessible name; in a label it sits in the label's .field-label span (one line). */
+.required-mark{color:var(--danger-text)}.required-mark::before{content:"\a0*" / ""}
+.required-legend-mark{color:var(--danger-text)}
+/* UIS §3 Required fields (2026-12-12): the "* Required" legend at the top of a form, and a required field left empty
+   after the person has used it (:user-invalid) — a red border and its short reason under the field. */
+.required-legend{grid-column:1/-1;margin:0;font-size:12px;font-weight:400;color:var(--text-2)}
+/* UIS §3 (2026-12-12): a required control is tinted until it has a value (an empty required control is :invalid, a
+   select whose value is "" too); disabled and read-only controls are not tinted. The :user-invalid border stays. */
+:is(input:not([type="radio"],[type="checkbox"]),select,textarea)[required]:invalid:not(:disabled,[readonly]){background:var(--required-soft)}
+:is(input:not([type="radio"],[type="checkbox"]),select,textarea)[required]:user-invalid{border-color:var(--danger)}
+:is(input:not([type="radio"],[type="checkbox"]),select,textarea)[required]:user-invalid:focus{border-color:var(--danger);box-shadow:0 0 0 3px var(--danger-soft)}
+label:has(> :is(input:not([type="radio"],[type="checkbox"]),select,textarea)[required]:user-invalid)::after{content:"Required: fill this in.";font-size:12px;font-weight:400;color:var(--danger-text)}
 /* FSI: Feature setup inheritance */
 /* ADM: Admin overview, search settings, menu badge */
 .health-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}

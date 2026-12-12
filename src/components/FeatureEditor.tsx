@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { AzureWorkItem } from '../domain'
 import { mergeAzureWorkItems, completeFeatureFromSetup, createFeatureFromSetup, addMonthTasks, addUserStory, typedHoursProblem, updateAzureTimeWritingEffort,  utcMonthLabel, HierarchyCreationError, withFeatureDoD, readAzureIterations, storyPriorities, currentIterationPairs, futureIterationPairs, type AzureIteration, type AzureConfig, type FeatureInput } from '../azureDevOps'
-import { Modal, Info, Notice } from './ui'
+import { Modal, Info, Notice, RequiredLegend, RequiredMark } from './ui'
 import { PersonPicker } from './PersonPicker'
 import { assignablePeople } from '../myWork'
 import { runInBackground } from '../backgroundJobs'
@@ -313,6 +313,7 @@ export function FeatureEditor({ mode, items, config, savedPat = '', me, canChoos
     void create(event)
   }
   return <Modal title={resumeFeature ? 'Complete Feature children' : 'New Feature'} eyebrow="AZURE DEVOPS WRITE" onClose={closeEditor}><form onSubmit={submit} className="nf-form" noValidate={wizard && !complete} onKeyDown={(event) => { if (wizard && event.key === 'Enter' && event.target instanceof HTMLInputElement) event.preventDefault() }}>
+      <RequiredLegend />
       <section className={sectionClass(0)} hidden={!shown(0)} aria-label={wizard ? 'Section 1: Feature' : undefined}>
         {heading(0)}
         {wizard && <p className="muted nf-hint">Start with the parent Epic: its setup decides the title fields, the Acceptance Criteria (Feature DoD) and the User Stories offered next.</p>}
@@ -320,7 +321,7 @@ export function FeatureEditor({ mode, items, config, savedPat = '', me, canChoos
           <span className="nf-type">FEATURE</span>
           <div className="nf-headmain">
             {isNew && <div className="nf-top">
-              <label>Parent Epic<select required aria-label="Parent Epic" disabled={creating} value={parent?.key ?? ''} onChange={(event) => setParent(epicOptions.find((item) => item.key === event.target.value) ?? null)}><option value="">Choose the parent Epic…</option>{epicOptions.map((epic) => <option value={epic.key} key={epic.key}>#{epic.id} · {epic.title}</option>)}</select>{dp && parentChoice === undefined && (dp.epic ? <small className="muted">The DP bulk creation Epic, as Create Features uses it.</small> : <small className="warning-text">{dp.epicNote}</small>)}</label>
+              <label><span className="field-label">Parent Epic<RequiredMark /></span><select required aria-label="Parent Epic" disabled={creating} value={parent?.key ?? ''} onChange={(event) => setParent(epicOptions.find((item) => item.key === event.target.value) ?? null)}><option value="">Choose the parent Epic…</option>{epicOptions.map((epic) => <option value={epic.key} key={epic.key}>#{epic.id} · {epic.title}</option>)}</select>{dp && parentChoice === undefined && (dp.epic ? <small className="muted">The DP bulk creation Epic, as Create Features uses it.</small> : <small className="warning-text">{dp.epicNote}</small>)}</label>
             </div>}
             {dp?.warning && <Notice tone="warning">{dp.warning}</Notice>}
             <input className="nf-title" aria-label="Feature title" name="title" required maxLength={255} value={title} onChange={(event) => setTitle(event.target.value)} disabled={creating || Boolean(resumeFeature)} placeholder={titleFields.length ? titleFields.map((field) => field.label).join(' | ') : 'Feature title (free text, e.g. Program | Service | Release)'} autoFocus />
@@ -333,7 +334,7 @@ export function FeatureEditor({ mode, items, config, savedPat = '', me, canChoos
               const options = list ? list.values : fromOnPrem
               const set = (value: string) => { setTypedFields((current) => ({ ...current, [fieldKey(field.label)]: value })); setTitleTyped(false) }
               const hint = spec ? spec.ifEmpty === 'block' ? 'Required' : spec.ifEmpty === 'warn' ? 'Warns if empty' : 'Optional' : field.source ? `On-prem: ${field.source}` : 'Optional'
-              return <label key={field.label}>{field.label}{spec?.ifEmpty === 'block' && <span className="required-mark" aria-hidden="true"> *</span>}
+              return <label key={field.label}><span className="field-label">{field.label}{spec?.ifEmpty === 'block' && <RequiredMark />}</span>
                 {options.length ? <select value={fieldValues[index]} disabled={creating} aria-required={spec?.ifEmpty === 'block'} title={source && !list ? `Values of ${source} in the fetched on-prem data` : undefined} onChange={(event) => set(event.target.value)}><option value="">{hint}…</option>{[...options, ...(fieldValues[index] && !options.includes(fieldValues[index]) ? [fieldValues[index]] : [])].map((value) => <option key={value} value={value}>{value}</option>)}</select>
                   : <input type={spec?.type === 'date' ? 'date' : spec?.type === 'number' ? 'number' : 'text'} value={fieldValues[index]} maxLength={255} disabled={creating} aria-required={spec?.ifEmpty === 'block'} onChange={(event) => set(event.target.value)} placeholder={source && !list ? `${hint} — no values of ${source} fetched yet` : hint} />}
               </label>
@@ -347,7 +348,7 @@ export function FeatureEditor({ mode, items, config, savedPat = '', me, canChoos
           <label>Assigned to{canChoose ? <PersonPicker label="Assigned to" value={assigneeName} people={people.filter((person) => person.email !== me).map((person) => person.name)} onChange={setAssigneeName} meLabel={me ? `Me (${me})` : 'Choose a person…'} /> : <span className="nf-value" title={me}>{me || 'Set your work email in Settings'}</span>}{dp && assigneeChoice === null && <small className={dp.email && (dp.email === me || (canChoose && dpQeName)) ? 'muted' : 'warning-text'}>{dp.email && dp.email !== me && !canChoose ? `The QE page names ${dp.qe}; you can assign only to yourself` : dp.email && dp.email !== me && !dpQeName ? `QE ${dp.qe} is not on the loaded board: assigned to you unless you choose` : dp.qeNote}</small>}</label>
           <label>State<span className="nf-value">{resumeFeature ? resumeFeature.state : 'New'}</span></label>
           <label>Area{parent ? <input name="areaPath" key={parent.key} value={parent.areaPath} readOnly title={parent.areaPath} /> : isNew ? <span className="nf-value muted">From the parent Epic</span> : <span className="nf-value" title={resumeFeature?.areaPath}>{resumeFeature?.areaPath.split('\\').pop()}</span>}</label>
-          <label>Iteration (PI → Sprint)<select aria-label="PI / Sprint schedule" required value={sprintPath} onChange={(event) => { const pair = selectablePairs.find((value) => value.sprint.path === event.target.value); setSprintPath(pair?.sprint.path ?? ''); setIterationPath(pair?.pi.path ?? '') }} disabled={creating || iterationLoading}><option value="">{iterationLoading ? 'Loading the schedule…' : selectablePairs.length ? 'Select a PI → Sprint' : 'Load the schedule ↻'}</option>{pairs.length > 0 && <optgroup label="Current">{pairs.map((pair) => <option key={pair.sprint.path} value={pair.sprint.path}>{pairLabel(pair)}</option>)}</optgroup>}{futurePairs.length > 0 && <optgroup label="Future">{futurePairs.map((pair) => <option key={pair.sprint.path} value={pair.sprint.path}>{pairLabel(pair)}</option>)}</optgroup>}</select>
+          <label><span className="field-label">Iteration (PI → Sprint)<RequiredMark /></span><select aria-label="PI / Sprint schedule" required value={sprintPath} onChange={(event) => { const pair = selectablePairs.find((value) => value.sprint.path === event.target.value); setSprintPath(pair?.sprint.path ?? ''); setIterationPath(pair?.pi.path ?? '') }} disabled={creating || iterationLoading}><option value="">{iterationLoading ? 'Loading the schedule…' : selectablePairs.length ? 'Select a PI → Sprint' : 'Load the schedule ↻'}</option>{pairs.length > 0 && <optgroup label="Current">{pairs.map((pair) => <option key={pair.sprint.path} value={pair.sprint.path}>{pairLabel(pair)}</option>)}</optgroup>}{futurePairs.length > 0 && <optgroup label="Future">{futurePairs.map((pair) => <option key={pair.sprint.path} value={pair.sprint.path}>{pairLabel(pair)}</option>)}</optgroup>}</select>
             <button type="button" className="text-button" onClick={() => void loadIterations()} disabled={creating || iterationLoading || !(pat || savedPat)} title="Reload the current and future PI / Sprint schedule">↻ Reload</button></label>
           {isNew && <label>Start date<input name="startDate" type="date" aria-label="Start date" value={startDate} disabled={creating} onChange={(event) => setStartDate(event.target.value)} title={dp ? `From the ${dp.startLabel} of the release; you can change it.` : 'Empty: today. Time Writing Tasks start in this month (not before the current month).'} />{dp && !startDate && dp.startNote && <small className="warning-text">{dp.startNote}</small>}</label>}
           {isNew && <label>Target date<input name="targetDate" type="date" aria-label="Target date" value={targetDate} min={startDate || undefined} disabled={creating} onChange={(event) => setTargetDate(event.target.value)} title={dp ? `From the ${dp.targetLabel} of the release; you can change it.` : 'Time Writing Tasks are created for every month up to this one.'} />{dp && !targetDate && dp.targetNote && <small className="warning-text">{dp.targetNote}</small>}</label>}
@@ -355,7 +356,7 @@ export function FeatureEditor({ mode, items, config, savedPat = '', me, canChoos
         </div>
         {isNew && <p className={`muted nf-months${monthsError ? ' error-text' : ''}`} role={monthsError ? 'alert' : undefined}>{monthsError || <>Time Writing: {months.length === 1 ? <>one Task for <strong>{monthLabel}</strong></> : <>{months.length} month Tasks, <strong>{monthRange}</strong></>}{dp ? monthsNote ? ` (${monthsNote})` : '' : <>{startDate ? '' : ' (Start date empty: from today)'}{targetDate ? '' : ' — set a Target date to add the months up to it'}</>}.</>}</p>}
         {isNew && monthsChoice('nf-months')}
-        {showPat ? <label>PAT — Work Items: Read &amp; Write<input type="password" required autoComplete="off" value={pat} onChange={(event) => { setPat(event.target.value); setIterationChoices([]); setIterationPath(''); setSprintPath('') }} disabled={creating} /><small>Saved in this browser only. Enter it, then ↻ Reload the schedule.</small></label>
+        {showPat ? <label><span className="field-label">PAT — Work Items: Read &amp; Write<RequiredMark /></span><input type="password" required autoComplete="off" value={pat} onChange={(event) => { setPat(event.target.value); setIterationChoices([]); setIterationPath(''); setSprintPath('') }} disabled={creating} /><small>Saved in this browser only. Enter it, then ↻ Reload the schedule.</small></label>
           : <p className="muted nf-pat">Using your saved Azure DevOps token. <button type="button" className="text-button" disabled={creating} onClick={() => setShowPat(true)}>Use another token</button></p>}
         {missingNote(0)}
         {resumeFeature && <p className="muted">Adds the missing children of #{resumeFeature.id} without recreating the Feature. Tick the User Stories to add — none is ticked — or add one of your own. Existing children with the same title are reused.</p>}
@@ -363,9 +364,9 @@ export function FeatureEditor({ mode, items, config, savedPat = '', me, canChoos
       {isNew && <section className={sectionClass(1)} hidden={!shown(1)} aria-label="Section 2: Acceptance Criteria (Feature DoD)" tabIndex={-1}>
         {heading(1)}
         <p className="muted nf-hint">What has to be true for “{title.trim() || 'this Feature'}” to be done.</p>
-        <label>Acceptance Criteria (Feature DoD) — required<textarea required maxLength={100000} rows={6} value={dod} onChange={(event) => setDodText(event.target.value)} disabled={creating} placeholder="What has to be true for this Feature to be done" /><small>{dodText == null && epicSetup?.featureDoD.trim() ? `From the ${setupSource === 'personal' ? 'your own' : 'shared'} setup of Epic #${epicSetup.epicId}${classSet ? ` for ${classValue}` : ''}. ` : dodText == null ? 'This Epic has no Acceptance Criteria (Feature DoD) set up: type it. ' : ''}Saved at the top of the Description as “Feature DoD: …”.</small></label>
+        <label><span className="field-label">Acceptance Criteria (Feature DoD)<RequiredMark /></span><textarea required maxLength={100000} rows={6} value={dod} onChange={(event) => setDodText(event.target.value)} disabled={creating} placeholder="What has to be true for this Feature to be done" /><small>{dodText == null && epicSetup?.featureDoD.trim() ? `From the ${setupSource === 'personal' ? 'your own' : 'shared'} setup of Epic #${epicSetup.epicId}${classSet ? ` for ${classValue}` : ''}. ` : dodText == null ? 'This Epic has no Acceptance Criteria (Feature DoD) set up: type it. ' : ''}Saved at the top of the Description as “Feature DoD: …”.</small></label>
         {/* BKL-53: the one acceptance field of a new Feature is the DoD above; the fold holds the optional Description only. */}
-        <details className="nf-more"><summary>Description (optional)</summary>
+        <details className="nf-more"><summary>Description</summary>
           <label>Description<textarea name="description" maxLength={100000} value={description} onChange={(event) => setDescription(event.target.value)} disabled={creating} /></label>
         </details>
         {missingNote(1)}
@@ -383,12 +384,12 @@ export function FeatureEditor({ mode, items, config, savedPat = '', me, canChoos
           <p className="muted nf-always">Always: {title.trim() ? <>“{title.trim()} - Time Writing” at {config.project} (project root), with the Task “{monthLabel} | {title.trim()}”{months.length > 1 ? ` and one for each month up to ${months[months.length - 1]}` : ''}{epicSetup.task.originalEstimate != null ? ` (${epicSetup.task.originalEstimate}h by default)` : ''}.</> : 'the Time Writing User Story and the month Task (enter the title to see them).'}</p>
         </> : null}
         {/* BKL-49: collapsed until opened; the summary names the story once a title is typed. */}
-        <details className="nf-more nf-own-story-fold"><summary>Your own User Story <small className="muted">(optional){ownStory.title.trim() ? ` · ${ownStory.title.trim()}` : ''}</small></summary>
+        <details className="nf-more nf-own-story-fold"><summary>Your own User Story {ownStory.title.trim() ? <small className="muted"> · {ownStory.title.trim()}</small> : null}</summary>
         <fieldset className="milestone-choices nf-own-story" disabled={creating} aria-label="Your own User Story">
           <StoryTemplatePick shared={epicFile} mine={myTemplates.templates} epicId={epicId} featureTitle={title} onPick={(story) => setOwnStory((current) => ({ ...current, ...story }))} />
           <label>User Story title<input value={ownStory.title} maxLength={255} placeholder="Leave empty for none" onChange={(event) => setOwnStory((current) => ({ ...current, title: event.target.value }))} /></label>
           <label>User Story description<textarea value={ownStory.description} rows={2} placeholder="What needs to be done, and why" onChange={(event) => setOwnStory((current) => ({ ...current, description: event.target.value }))} /></label>
-          <label>Comment <small className="muted">(optional, added to its Discussion)</small><textarea value={ownStory.comment} rows={2} onChange={(event) => setOwnStory((current) => ({ ...current, comment: event.target.value }))} /></label>
+          <label>Comment <small className="muted">(added to its Discussion)</small><textarea value={ownStory.comment} rows={2} onChange={(event) => setOwnStory((current) => ({ ...current, comment: event.target.value }))} /></label>
           <small className="muted">Created under {resumeFeature ? 'the' : 'the new'} Feature in the Sprint chosen, assigned like the Feature.</small>
         </fieldset></details>
         {missingNote(2)}
