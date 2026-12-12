@@ -4830,6 +4830,8 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 
 **TC-PRT-14 The deck is not rebuilt by other jobs** — Req PRT-15 — L1 `background-jobs.test.mjs` ("PRT-15: a page watching its own job is not woken by the progress of other jobs (TC-PRT-14)"): while another background job reports progress, the page's own running state keeps the same snapshot (the job list itself changes each tick); PI Review Testing subscribes only to its own jobs and keeps the deck lists the same object until a list changes (KB-283); E2E `pi-review-testing.e2e.mjs` shows the deck unchanged.
 
+**TC-PRT-15 The overview says loading, or why nothing is read** — Req PRT-20 — L1 `pi-review-testing.test.mjs` ("PRT-20: the overview says loading, or why the file of the PI is not read, until it is read (TC-PRT-15)"): while the file is read the overview is replaced by "Loading the file of this PI from Git…"; with the synthetic sample or without Git a line says the file is not read and why; once read, no line (KB-284); E2E `pi-review-testing.e2e.mjs` (TC-PRT-02) shows the sample line.
+
 ## 7. Requirements coverage matrix
 
 | Requirement | Test cases |
@@ -6281,7 +6283,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | PRT-17 | TC-PRT-01, TC-PRT-06 |
 | PRT-18 | TC-PRT-01 |
 | PRT-19 | TC-PRT-01, TC-PRT-05, TC-PRT-12 |
-| PRT-20 | TC-PRT-01, TC-PRT-02 |
+| PRT-20 | TC-PRT-01, TC-PRT-02, TC-PRT-15 |
 | PRT-21 | TC-PRT-01, TC-PRT-04, TC-PRT-11 |
 
 ### Use-case coverage
