@@ -476,3 +476,82 @@ test('DSC-10: the weekly check does not start by itself while the check record c
     assert.equal(runs.length, started ? 1 : 0)
   }
 })
+
+// M10-017: the rules that leave a Feature to be read from Azure DevOps (storedFor → undefined) when the PI's folder cannot
+// be used as a whole. Each test first shows the same Feature covered by the store, then the rule taking it away.
+const recordOf = (ids) => serializeChecked({ schema: 1, kind: 'pi-review-checked', lastCheck: { at: '2026-12-01T00:00:00Z', by: ben }, features: Object.fromEntries(ids.map((id) => [id, { count: 1, changed: '2026-11-20T00:00:00Z', at: '2026-12-01T00:00:00Z' }])) })
+const anaPath = 'pi-review/discussions/PI-26.4/ana-silva.json'
+
+test('DSC-03, DSC-08: a PI folder of more than 1,000 files is not used — the page names the folder and every Feature of the PI is read from Azure DevOps; 1,000 files are used (TC-DSC-20)', async () => {
+  const others = (count) => Object.fromEntries(Array.from({ length: count }, (_, index) => [`pi-review/discussions/PI-26.4/person-${index}.json`, textOf([], { person: `Person ${index}` })]))
+  // 1,000 .json files (Ana's among them) and a file that is not .json: the store is used and covers #1.
+  resetStore()
+  let gh = fakeGitHub({ files: { [checkedPath]: recordOf([1, 2]), [anaPath]: textOf([review(1, 11)]), 'pi-review/discussions/PI-26.4/README.md': 'not counted', ...others(999) } })
+  let git = storeGit(gh)
+  await loadChecked(git)
+  let state = await loadFolder(git, 'PI-26.4')
+  assert.equal(state.status, 'ready')
+  assert.equal(state.tooMany, false, 'exactly 1,000 files: used')
+  assert.equal(state.files.size, 1000)
+  assert.equal(storedFor('PI-26.4', 1, '2026-09-21')?.length, 1, 'covered while the folder is used')
+  // One more .json file: the PI's store is not used.
+  resetStore()
+  gh = fakeGitHub({ files: { [checkedPath]: recordOf([1, 2]), [anaPath]: textOf([review(1, 11)]), ...others(1000) } })
+  git = storeGit(gh)
+  await loadChecked(git)
+  state = await loadFolder(git, 'PI-26.4')
+  assert.equal(state.status, 'ready')
+  assert.equal(state.tooMany, true)
+  assert.equal(state.files.size, 0, 'no file is read')
+  assert.equal(state.byFeature.size, 0)
+  assert.deepEqual(state.problems, ['pi-review/discussions/PI-26.4 holds more than 1,000 files: the PI review store of PI 26.4 is not used.'])
+  assert.deepEqual(folderState('PI-26.4'), state, 'the state the pages show')
+  assert.equal(storedFor('PI-26.4', 1, '2026-09-21'), undefined, 'a stored and checked Feature: read from Azure DevOps')
+  assert.equal(storedFor('PI-26.4', 2, '2026-09-21'), undefined, 'a checked Feature without a review: read from Azure DevOps, not "Not reviewed"')
+})
+
+test('DSC-03, DSC-08: a file of the PI whose blob cannot be read is named as not used and every Feature of the PI is read from Azure DevOps (TC-DSC-21)', async () => {
+  const files = { [checkedPath]: recordOf([1, 2]), [anaPath]: textOf([review(1, 11)]), 'pi-review/discussions/PI-26.4/ben-okafor.json': textOf([review(2, 21, { by: ben })], { person: ben }) }
+  // Every blob read: both Features covered.
+  resetStore()
+  const gh = fakeGitHub({ files })
+  const git = storeGit(gh)
+  await loadChecked(git)
+  let state = await loadFolder(git, 'PI-26.4')
+  assert.equal(state.unusable, 0)
+  assert.equal(storedFor('PI-26.4', 1, '2026-09-21')?.length, 1)
+  assert.equal(storedFor('PI-26.4', 2, '2026-09-21')?.length, 1)
+  // Ana's blob does not come back from the batched read (GitHub answered without it).
+  const anaSha = (await git.list('pi-review/discussions/PI-26.4')).find((entry) => entry.name === 'ana-silva.json').sha
+  const losing = { ...git, readBlobs: async (shas) => { const texts = await git.readBlobs(shas); texts.delete(anaSha); return texts } }
+  state = await loadFolder(losing, 'PI-26.4', { fresh: true })
+  assert.equal(state.status, 'ready')
+  assert.equal(state.tooMany, false)
+  assert.equal(state.unusable, 1)
+  assert.deepEqual(state.problems, ['pi-review/discussions/PI-26.4/ana-silva.json is not used: it could not be read.'])
+  assert.deepEqual([...state.files.keys()], ['pi-review/discussions/PI-26.4/ben-okafor.json'], 'the file read is still listed')
+  assert.deepEqual(folderState('PI-26.4'), state, 'the state the pages show')
+  assert.equal(storedFor('PI-26.4', 1, '2026-09-21'), undefined, 'its reviews may be in the file not read: read from Azure DevOps')
+  assert.equal(storedFor('PI-26.4', 2, '2026-09-21'), undefined, 'also a Feature of a file that was read (KB-279)')
+})
+
+test('DSC-08: when the PI\'s folder cannot be listed the store reports the error and every Feature of the PI is read from Azure DevOps; the next read that works uses the store again (TC-DSC-22)', async () => {
+  resetStore()
+  const gh = fakeGitHub({ files: { [checkedPath]: recordOf([1, 2]), [anaPath]: textOf([review(1, 11)]) } })
+  const git = storeGit(gh)
+  const failing = { ...git, list: async () => { throw new Error('GitHub could not be reached.') } }
+  await loadChecked(git)
+  const state = await loadFolder(failing, 'PI-26.4')
+  assert.equal(state.status, 'error')
+  assert.equal(state.error, 'GitHub could not be reached.')
+  assert.deepEqual(state.problems, [])
+  assert.equal(state.byFeature.size, 0)
+  assert.equal(folderState('PI-26.4').status, 'error', 'the state the pages show')
+  assert.equal(storedFor('PI-26.4', 1, '2026-09-21'), undefined, 'a stored and checked Feature: read from Azure DevOps')
+  assert.equal(storedFor('PI-26.4', 2, '2026-09-21'), undefined, 'a checked Feature without a review: read from Azure DevOps, not "Not reviewed"')
+  // A folder whose read failed is read again on the next load (not kept as failed).
+  const again = await loadFolder(git, 'PI-26.4')
+  assert.equal(again.status, 'ready')
+  assert.equal(storedFor('PI-26.4', 1, '2026-09-21')?.length, 1)
+  assert.deepEqual(storedFor('PI-26.4', 2, '2026-09-21'), [])
+})
