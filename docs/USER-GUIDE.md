@@ -795,6 +795,7 @@ A Feature switched off on its own stays off when its Epic is switched on. Closed
 ![＋ Add block… and Customize outlined](user-guide/images/qs-my-dashboard.png)
 
 - Each section links to the page where you act on it (Time Writing, My Tasks [Board]).
+- **My hours** shows **Overrun** (recorded above the estimate) and **Ad-hoc planned · recorded**: your hours on Tasks tagged ad-hoc, with their share of your planned and recorded hours; the six-month table has the same figures for each month ("—" when there is nothing to share, or for a month of Historical hours). A Task can count in both.
 - My dashboard is **yours**: nobody else sees your blocks or your layout. An Admin's **View as** shows the default My dashboard of the viewed role, not yours.
 
 #### Edit My dashboard
@@ -1065,6 +1066,8 @@ The Product owner filter is gone (v15.22.0): use **Stream**.
 - **Actual status** — **Actuals not completed**, **Overloaded**, **Balanced**, **Capacity** or **No capacity**, from the actual work against the available hours.
 
 The **Status** filter offers both, for example **Plan: Planning not completed** or **Actual: Overloaded**; Group by and Export offer both too.
+
+**Ad-hoc plan and actual.** The tiles **Ad-hoc plan (h)** (next to Planned work) and **Ad-hoc actual (h)** (next to Actual work) show the hours of the month Tasks tagged ad-hoc — Tasks added after the month's planning lock — in their own colour, with their share of all planned or actual work ("—" when there is none). Team workload has the same four columns — **Ad-hoc plan (h)**, **Ad-hoc plan (%)**, **Ad-hoc actual (h)**, **Ad-hoc actual (%)** — per member, in each group's subtotal and in the Total / team row, and Export (CSV) includes them. The ad-hoc hours stay inside Planned work and Actual work; a month that comes from Historical hours shows "—" for them.
 
 **Actual hours highlighted.** The **Actual work (h)**, **Actual utilization (%)** and **Actual free (h)** cells are tinted by their band (red or green), and amber when actuals are not completed. The **Actual work (h)** tile is tinted the same way for the team.
 

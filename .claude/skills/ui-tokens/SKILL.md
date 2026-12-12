@@ -19,6 +19,7 @@ description: Colours, type scale and spacing of the Demand Planning app — only
 - `--hl-green-bg` — `src/index.css` (row highlights: `--hl-{green,red,amber,blue,grey,orange,purple,yellow}-{bg,line}`)
 - `--viz-series-1` — `src/App.css` (chart colours: see `ui-kpi-charts`)
 - `--control-height` — `src/index.css` (36 px: the height of a toolbar's fields and buttons, UI-40; a size, set once in `:root`)
+- `--adhoc` — `src/index.css`, also `--adhoc-soft` (the ad-hoc figures and the Ad-hoc mark, CAP-86, MYD-32, ACT-53 — only through the classes `adhoc-figure` and `act-kind act-adhoc`)
 - `--settings-icon` — `src/index.css`, also `--settings-icon-hover`, `--settings-icon-soft` (the orange of the settings icons, SET-54)
 - `.util-over` — `src/fresh.css`, also `.util-balanced`, `.util-spare` (a utilization in the Utilization bands: `--danger`, `--success`, `--viz-series-1` — only through `Util`, see `ui-kpi-charts`)
 - `.settings-gear` — `src/fresh.css` (the settings icons: `--settings-icon`, hover / focus `--settings-icon-hover` on `--settings-icon-soft`, SET-54)

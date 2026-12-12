@@ -196,8 +196,9 @@ export function FeatureEditor({ mode, items, config, savedPat = '', me, canChoos
     try { later = months.slice(1).map((label) => ({ month: label, originalEstimate: parseHours(hoursOf(label).plan, `Original Estimate of ${label}`), completedWork: isFutureMonth(label, todayMonth) ? undefined : parseHours(hoursOf(label).done, `Completed Work of ${label}`) })) }
     catch (failure) { setError(failure instanceof Error ? failure.message : 'Invalid Task effort.'); submitting.current = false; setCreating(false); return }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(assignee)) { setError('Choose who the work is assigned to.'); submitting.current = false; setCreating(false); return }
-    // MON-25 (M06-006, M06-007): hours typed for a month whose planning (Original Estimate) or actuals (Completed Work)
-    // have locked are refused before anything is created, with the Edit form's reason; the writers check again.
+    // MON-25 (M06-007): Completed Work typed for a month whose actuals have locked is refused before anything is created,
+    // with the Edit form's reason; the writers check again. MON-26: an Original Estimate typed for a month whose planning
+    // has locked is not refused — that month's new Task is tagged ad-hoc and created with it (typedHoursProblem).
     const lockedHours = [{ month: monthLabel, originalEstimate: feature.taskOriginalEstimate, completedWork: feature.taskCompletedWork }, ...later].map((entry) => { const problem = typedHoursProblem(entry.month, entry); return problem ? `${entry.month}: ${problem}` : '' }).find(Boolean)
     if (lockedHours) { setError(lockedHours); submitting.current = false; setCreating(false); return }
     onSavePat?.(token)
