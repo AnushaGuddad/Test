@@ -4832,6 +4832,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 
 **TC-PRT-15 The overview says loading, or why nothing is read** — Req PRT-20 — L1 `pi-review-testing.test.mjs` ("PRT-20: the overview says loading, or why the file of the PI is not read, until it is read (TC-PRT-15)"): while the file is read the overview is replaced by "Loading the file of this PI from Git…"; with the synthetic sample or without Git a line says the file is not read and why; once read, no line (KB-284); E2E `pi-review-testing.e2e.mjs` (TC-PRT-02) shows the sample line.
 
+
 ## 7. Requirements coverage matrix
 
 | Requirement | Test cases |
