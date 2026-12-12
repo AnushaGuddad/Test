@@ -555,20 +555,23 @@ export async function runCheck(input: CheckInput): Promise<CheckResult> {
       if (writes.size || (recordUsable && (Object.keys(records).length || setLast))) {
         const message = `PI reviews: ${plural(checkedItems.length, 'Feature')} checked against Azure DevOps by ${messageName(by) || 'someone'}`
         let written: Record<string, string> = {}, counted = { stored: 0, markers: 0 }
+        // DSC-09: the Features whose reviews could not be written at this commit (their file not used, or past its limits)
+        // are not recorded as checked, so the next check reads them again (KB-280); kept per attempt, as a retry runs again.
+        let lost: { id: number; why: string }[] = []
         await git.commit(async (commit) => {
-          written = {}; counted = { stored: 0, markers: 0 }
+          written = {}; counted = { stored: 0, markers: 0 }; lost = []
           for (const [path, target] of writes) {
             const before = await git.readAt(path, commit)
             let file: PersonFile
             try { file = before ? parsePersonFile(before, target.folder) : { schema: 1, kind: personKind, person: target.person, pi: piOfFolder(target.folder), reviews: [] } }
-            catch (failure) { for (const id of target.features) result.notStored.push({ id, why: `${path} is not used (${failure instanceof Error ? failure.message : String(failure)})` }); continue }
+            catch (failure) { for (const id of target.features) lost.push({ id, why: `${path} is not used (${failure instanceof Error ? failure.message : String(failure)})` }); continue }
             const current = new Map(file.reviews.map((entry) => [pairKey(entry), entry]))
             const changes = target.entries.filter((entry) => { const now = current.get(pairKey(entry)); const merged = revives(now, entry) ? entry : pickEntry(now, entry); return merged === entry && !sameEntry(now, entry) })
             if (!changes.length) continue
             // DSC-09: the comment of a marker is in the Discussion just read — the marker was wrong and the entry replaces it.
             const revived = new Set(changes.filter((entry) => revives(current.get(pairKey(entry)), entry)).map(pairKey))
             let text: string
-            try { text = checkLimits({ ...file, reviews: mergeEntries(file.reviews.filter((entry) => !revived.has(pairKey(entry))), changes) }, path) } catch (failure) { for (const id of target.features) result.notStored.push({ id, why: failure instanceof Error ? failure.message : String(failure) }); continue }
+            try { text = checkLimits({ ...file, reviews: mergeEntries(file.reviews.filter((entry) => !revived.has(pairKey(entry))), changes) }, path) } catch (failure) { for (const id of target.features) lost.push({ id, why: failure instanceof Error ? failure.message : String(failure) }); continue }
             written[path] = text
             for (const entry of changes) counted[isMarker(entry) ? 'markers' : 'stored'] += 1
           }
@@ -576,12 +579,14 @@ export async function runCheck(input: CheckInput): Promise<CheckResult> {
             const before = await git.readAt(checkedPath, commit)
             let theirs = emptyChecked()
             if (before) { try { theirs = parseChecked(before) } catch (failure) { throw new Error(`${checkedPath} is not used (${failure instanceof Error ? failure.message : String(failure)}): nothing was written to it.`) } }
-            const mine: CheckedFile = { schema: 1, kind: checkedKind, features: records, ...(setLast ? { lastCheck: { at: stamp, ...(isStoreName(by) ? { by } : {}) } } : {}) }
+            const notWritten = new Set(lost.map((entry) => String(entry.id)))
+            const mine: CheckedFile = { schema: 1, kind: checkedKind, features: Object.fromEntries(Object.entries(records).filter(([id]) => !notWritten.has(id))), ...(setLast ? { lastCheck: { at: stamp, ...(isStoreName(by) ? { by } : {}) } } : {}) }
             written[checkedPath] = serializeChecked(mergeChecked(theirs, mine))
           }
           return { files: written, message }
         })
         result.commits += 1
+        result.notStored.push(...lost)
         result.stored += counted.stored; result.markers += counted.markers
         for (const [path, text] of Object.entries(written)) { const folder = /^pi-review\/discussions\/(PI-[\d.]+)\//.exec(path)?.[1]; if (!takeWritten(path, text) && folder) touched.add(folder) }
         if (setLast) result.lastCheck = true
