@@ -4540,6 +4540,14 @@ Test data for this section (TD-DSC): Git storage connected with a write token (a
 
 **TC-DSC-19 No weekly check on an unusable check record** — Req DSC-10, DSC-07 — L1 `pi-review-store.test.mjs` ("DSC-10: the weekly check does not start by itself while the check record cannot be used, and says why; it starts when due with a usable record (TC-DSC-19)": a broken checked.json starts nothing and its problem says the weekly check waits; a usable record 8 days old starts it, 6 days old does not).
 
+**TC-DSC-34 The weekly check starts when due** — Req DSC-10, DSC-09 — L1 `pi-review-weekly-check.test.mjs` ("DSC-10, DSC-09: when the last check is 7 days old or more, or there is none, the app starts the weekly check as a background job — it checks the Features of the PIs PI Review offers and writes lastCheck with the date and the name (TC-DSC-34)"): with no check record, a last check 8 days ago or exactly 7 days ago the app hands the check to Background jobs ("Checking PI reviews", first line "Checking PI reviews · reading the PIs…", then "· x of n"); it reads the Features of the PIs PI Review offers only (not an ended PI, not a User Story) — also when the PIs cannot be read — stores their reviews, writes `lastCheck` with the date and the display name and ends "Weekly check: …" not failed.
+
+**TC-DSC-35 No weekly check when it must not start** — Req DSC-10, DSC-06 — L1 `pi-review-weekly-check.test.mjs` ("DSC-10, DSC-06: the weekly check does not start — and reads nothing from Azure DevOps or writes Git — when it is not due, with sample data, in View as, without the PAT, without Git storage, with a read-only token, or while a check already runs (TC-DSC-35)"): not due (6 days), sample data, View as, no PAT or Time Writing connection, no Git storage, a read-only token, or Background jobs refusing a second check: it does not start, reads no Discussion and writes nothing; while it cannot run (a reason of DSC-09) Git is not even read.
+
+**TC-DSC-36 A weekly check with nothing changed** — Req DSC-10, DSC-07 — L1 `pi-review-weekly-check.test.mjs` ("DSC-10, DSC-07: a weekly check with nothing changed since the last check reads no Discussion and writes one commit — the check record with the new lastCheck only (TC-DSC-36)"): every Feature unchanged since its record: no Discussion is read, one commit writes only checked.json with the new `lastCheck` and the Features' records unchanged; started again it is not due.
+
+**TC-DSC-37 The weekly check at app start, end to end** — Req DSC-10, DSC-09, DSC-07 — E2E `pi-review-weekly-check.e2e.mjs` ("TC-DSC-37: with a last check 8 days ago the app starts the weekly check by itself on Home — it stores a review written in Azure DevOps and writes the new lastCheck, shown in Background jobs"): the check record's last check 8 days ago; Rita only opens the app on Home: the check reads each Discussion of the offered PIs once, stores the review of 202 written in Azure DevOps in her file, writes the new `lastCheck` by Rita Gomez and nothing to Azure DevOps; Background jobs shows "Weekly check: 2 Features changed since the last check · 2 Discussions read · 1 review stored …", and My PI Review shows 202 Reviewed with "Last checked … by Rita Gomez" (the first part of TC-DSC-10's browser check).
+
 ### 6.43 Risks, Improvements and AI Initiatives as pages
 
 Test data for this section (TD-REC): TD-RSK and TD-IMP, with a few risks, improvements and AI initiatives of different people in Git storage; three people on three browsers — a Tool Owner or Admin (holds "Shared setup in Git …"), a Team Member and a Product Owner who did not record the entries; for TC-REC-05 an `access.json` saved before this version (permissions 13) with a Scrum Master that holds PI Review Meeting: conduct. Synthetic names and texts only.
@@ -6200,11 +6208,11 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | DSC-03 | TC-DSC-03 |
 | DSC-04 | TC-DSC-04 |
 | DSC-05 | TC-DSC-05, TC-DSC-15 |
-| DSC-06 | TC-DSC-06 |
-| DSC-07 | TC-DSC-07, TC-DSC-15 |
+| DSC-06 | TC-DSC-06, TC-DSC-35 |
+| DSC-07 | TC-DSC-07, TC-DSC-15, TC-DSC-36, TC-DSC-37 |
 | DSC-08 | TC-DSC-08, TC-DSC-15, TC-DSC-17 |
-| DSC-09 | TC-DSC-09, TC-DSC-16, TC-DSC-18 |
-| DSC-10 | TC-DSC-10, TC-DSC-19 |
+| DSC-09 | TC-DSC-09, TC-DSC-16, TC-DSC-18, TC-DSC-34, TC-DSC-37 |
+| DSC-10 | TC-DSC-10, TC-DSC-19, TC-DSC-34, TC-DSC-35, TC-DSC-36, TC-DSC-37 |
 | DSC-11 | TC-DSC-11, TC-DSC-15 |
 | DSC-12 | TC-DSC-12 |
 | DSC-13 | TC-DSC-13 |
