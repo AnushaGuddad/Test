@@ -154,7 +154,7 @@ The **Person** picker in the top bar and on My PI Review no longer lists people 
 
 **New Feature: one acceptance field, and Priority** [v12.7.0, v13.1.0]
 
-**Acceptance Criteria (Feature DoD)** is the one required acceptance field. **Description (optional)** is below it. Section 1 has **Priority** (1–4, default 2).
+**Acceptance Criteria (Feature DoD)** is the one required acceptance field. **Description (optional)** is below it. The Feature section has **Priority** (1–4, default 2).
 
 **Your own User Story templates** [v13.2.0]
 
@@ -733,16 +733,16 @@ Your templates are kept in **this browser** under your work email (My settings):
 
 Every page creates a Feature with the same **New Feature** form: QMS-0025, My Tasks [Board], Time Writing and Create Feature on a Release page.
 
-1. Press **＋ New Feature**.
-2. **1 Feature** — choose the **Parent Epic** first, then fill in the title (or the title fields of that Epic), Assigned to, PI → Sprint, Start date, Target date and **Priority** (1–4, default 2; Azure DevOps Priority field).
-3. **2 Acceptance Criteria (Feature DoD)** — the Acceptance Criteria (Feature DoD) is required (it is saved at the top of the Description as “Feature DoD: …”) and is the Feature's only acceptance field; **Description (optional)** below it adds more text under the DoD. Check it and press **Continue**.
-4. **3 User Stories** — tick the stories to create, add your own, and press **Continue**.
-5. **4 Estimates for the month** — the hours of each month's Time Writing Task.
-6. Press **Save**. The Feature and its children are created in the background.
+1. Press **＋ New Feature**. The form opens with only the **Parent Epic**: choose it first (choosing another Epic later starts its fields again).
+2. **Feature** — fill in the Epic's title fields; the **Feature title** is built from them (you can still change it: once changed by hand it no longer follows the fields). Then Assigned to and **Priority** (1–4, default 2; Azure DevOps Priority field), **PI → Sprint** (loaded by itself when your PAT is saved; otherwise enter your PAT in the line shown there and press **Load Sprints**; **Use another PAT** beside it loads them with another PAT), Start date and Target date. The Feature is created as New, in the Area of the Parent Epic.
+3. **Acceptance Criteria (Feature DoD)** — required (it is saved at the top of the Description as “Feature DoD: …”) and the Feature's only acceptance field; **Description** below it adds more text under the DoD.
+4. **User Stories** — tick the stories to create, add your own; the ⓘ beside the heading says where they go.
+5. **Time Writing** — one row per month from the Start date to the Target date, with Original Estimate and Completed Work. A month gets a Time Writing Task **only when it has hours**; the Epic's default estimate is filled in, so clear a month that needs no Task (Create Feature on a DP release fills in the first month only). A month whose planning has locked gets its Task tagged ad-hoc, with its estimate set when it is created.
+6. Press **Create Feature** (a line beside it says what is still missing while it is greyed out). The Feature and its children are created in the background.
 
 ![The New Feature form](user-guide/images/new-feature.png)
 
-- A Target date in a later month creates one Time Writing Task per month up to that date, and asks the hours of each.
+- The Time Writing User Story is always created, also when no month has hours; add month Tasks later with **＋ Time Writing Task**.
 - A new Feature stays **New** until one of its User Stories is Active.
 - New work is always assigned — to the person chosen, else to you.
 - The Time Writing story and the month Tasks of a new Feature are created in the PI + Sprint current on the day they are created.
@@ -754,7 +754,7 @@ Normally a Feature's month Time Writing Tasks sit under one Time Writing story. 
 **For a new Feature**
 
 1. In **New Feature**, tick **Track hours per User Story** (not ticked by default).
-2. Save the Feature as usual.
+2. Create the Feature as usual.
 
 **For an existing Feature or a whole Epic** (roles with *Edit the shared Feature setup*: Tool Owner, Admin and Scrum Master to start with)
 
