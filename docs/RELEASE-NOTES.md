@@ -2,6 +2,16 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v19.2.0 — 2026-12-13
+
+**Added**
+- **Review completion pop-up for the Scrum Master** — on the last 3 working days (Monday to Friday) before a PI's PI Review meeting, a Scrum Master who may open PI Review gets a pop-up on the first opening of the tool that day: "Review completion for {PI}: {P}%", "{r} of {f} Features reviewed ({P}%).", the meeting line and **Not reviewed yet** (each person with Features still to review, most first, Unassigned last; "Every Feature of {PI} has its review." at 100%), with **Close** and **Open PI Review** (PI Review → Summary on that PI). The figures are PI Review → Summary's; the statuses come from the PI review store first, the other Features' Discussions are read from Azure DevOps in the background, only when it is due. Once a day per person and PI on each computer (local storage); at 100% only **once** per person and PI, not on the later window days — if the PI drops below 100% again it shows once a day and the 100% mark is cleared, so a return to 100% shows once more; only a PI that PI Review offers: never a PI before **PI Review starts from** (judged by its number, LIM-563); nothing in View as, with the sample, without the connection and PAT, without a meeting date or while a status is unknown; it writes nothing else (PIR-230, PIR-231, PIR-232).
+- **One start pop-up at a time** — the completion pop-up shares the start slot with the PI review reminder and the move pop-up; the monthly risk question waits for it (PIR-233; PIR-219 and PIR-221 changed).
+
+TC-PIR-320…TC-PIR-326 (TC-PIR-324 UAT); DF-1109…DF-1112; R-68, SM-650…SM-652; LIM-558 (accepted by the product owner, 13 Dec 2026), LIM-559, LIM-563.
+
+PR #188.
+
 ## v19.1.0 — 2026-12-13
 
 **Added**
