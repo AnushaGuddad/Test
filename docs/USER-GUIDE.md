@@ -185,6 +185,7 @@ On My PI Review, **My Epics (as Product Owner)** lists the Features of the Epics
 **Conduct the PI Review meeting** [v12.9.0, v14.20.0, v14.25.0, v14.29.0]
 
 1. On **PI Review**, choose **Conduct PI Meeting** to build the meeting as one HTML file, or **Download .pptx** for a PowerPoint deck.
+   A pop-up first shows the **Agenda sentence**, the **groups** with their Epics and Features, **General / Misc** and the Epics in no group: check them, use **Edit groups…** or **Edit meeting presentation…** to correct them (Scrum Master, Tool Owner), then **Continue** (PIR-234…PIR-237).
 2. **Open PI Meeting** shows it in the app. In **Conduct**, use **Arrange slides** to move and hide slides, then **Save arrangement to Git**.
 3. **Download HTML** saves a copy in Git while **Also save a copy to Git** is ticked.
 
@@ -1001,7 +1002,7 @@ Instead of typing the headings yourself, fill in the review form; the app writes
 
 In the meeting on screen (**Open PI Meeting** → **Conduct**), **Download HTML** saves a copy in Git only when **Also save a copy to Git** next to it is ticked — it is ticked when the meeting opens; untick it to download the file only. Where no copy can be saved (View as, the synthetic sample, no Git storage, a read-only Git token) the box is unticked and greyed out, and the reason is shown next to it.
 
-1. **Choose the PI** and press **Conduct PI Meeting**. The build runs under **Background jobs** ("PI Review Meeting · PI 26.4"): it reads the Discussions not read yet, builds the slides and downloads the file **PI-Review-Meeting-PI-26.4-<date>-<time>.html**.
+1. **Choose the PI** and press **Conduct PI Meeting**. A pop-up shows the Agenda and the groups the deck will use (the same for **Download .pptx** and, with the whole deck, **Open PI Meeting**); press **Continue**. The build runs under **Background jobs** ("PI Review Meeting · PI 26.4"): it reads the Discussions not read yet, builds the slides and downloads the file **PI-Review-Meeting-PI-26.4-<date>-<time>.html**.
 2. **A copy is kept in Git** — in the data repository, `pi-review/meetings/PI-26.4/`. In View as, with the synthetic sample, without Git storage or with a read-only Git token the copy is not saved: the **PI Review Meetings** panel says why before you build, and the file is still downloaded. If saving fails, the panel says so; your download is not affected.
 3. **Present it.** Open the downloaded file in any browser (no app, login or network needed). → or Space for the next slide, ← back, Home / End for the first and last, **O** (or **Overview**) for 16:9 thumbnails of all slides — click one to go there, Escape to close. Every slide is a **16:9 page** that scales to the window (black bars at the sides or top on a window of another shape); a long table, list or review runs on to the next slides, “(2 of 3)”, and a text cut with “…” shows in full when you point at it. **Print** (or Ctrl+P, “Save as PDF”) gives one 16:9 page a slide, in colour.
 
