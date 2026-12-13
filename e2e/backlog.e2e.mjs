@@ -119,10 +119,10 @@ test('TC-BKL-15: New Feature offers your own User Story (title and description) 
   await form.waitFor()
   await fillFeatureStep(form)
   await form.getByLabel(/^Acceptance Criteria \(Feature DoD\)/).fill('All deliverables reviewed.')
-  // TC-BKL-42 (BKL-53): one acceptance field. The fold under the DoD is "Description (optional)", with the Description only.
+  // TC-BKL-42 (BKL-53): one acceptance field. The fold under the DoD is "Description", with the Description only.
   const dodSection = form.getByRole('region', { name: 'Section 2: Acceptance Criteria (Feature DoD)' })
   const more = dodSection.locator('details.nf-more')
-  assert.equal(await text(more.locator('summary')), 'Description (optional)')
+  assert.equal(await text(more.locator('summary')), 'Description')
   await more.locator('summary').click()
   await more.getByRole('textbox', { name: 'Description', exact: true }).waitFor()
   assert.equal(await dodSection.getByRole('textbox').count(), 2, 'the DoD and the Description: no second acceptance field')
@@ -429,7 +429,9 @@ test('TC-EPS-01: Epic setup — its fields appear in New Feature (a value list, 
   await form.getByLabel('Parent Epic').selectOption(epicValue)
   const platform = form.locator('.nf-fields select')
   assert.deepEqual((await platform.locator('option').allInnerTexts()).map((entry) => entry.trim()), ['Required…', 'Platform 1.0', 'Platform 2.0'], 'the list values')
-  assert.match(await text(form.locator('.nf-fields')), /Platform \*.*Program \*.*Owner/s, 'required fields are marked')
+  // UI-41: the required fields end with the red * (Platform and Program), the Warn field (Owner) not.
+  assert.deepEqual((await form.locator('.nf-fields label:has(.required-mark)').allInnerTexts()).map((label) => label.split('\n')[0].trim()), ['Platform', 'Program'], 'required fields are marked')
+  assert.match(await text(form.locator('.nf-fields')), /Platform.*Program.*Owner/s)
   assert.match(await text(form), /Empty: Owner — the Feature is created/, 'a Warn field says so')
   await platform.selectOption('Platform 2.0')
   assert.equal(await form.getByLabel('Feature title').inputValue(), 'Platform 2.0', 'the title follows the pattern (an empty {feature} is dropped)')

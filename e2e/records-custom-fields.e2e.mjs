@@ -136,7 +136,7 @@ test('TC-RCF-12: a manager adds a Fixed dropdown, an Adaptive dropdown and a Dat
     const dialog = await openRecord(page, 'Record Risk', 'Record risk', 'The risk has no title.')
     // The custom fields are drawn once the setup is read: wait for them, never one read right after the pop-up opens.
     const firstLabels = async () => (await dialog.locator('.risk-block > label').allInnerTexts()).map((label) => label.split('\n')[0].trim()).slice(0, 2)
-    await until(async () => (await firstLabels()).join('|') === 'Risk category|Severity (optional)', 'the risk fields in the order set up')
+    await until(async () => (await firstLabels()).join('|') === 'Risk category|Severity', 'the risk fields in the order set up')
     const { list, lines } = await titleOptions(dialog)
     if (severity === 'High') {
       assert.deepEqual(lines, ['Supplier delay', 'Calibration gap', 'Other — type your own'])

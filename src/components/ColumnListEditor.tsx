@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
-import { EmptyState } from './ui'
+import { EmptyState, RequiredMark } from './ui'
 import { hasOptions, listTypeLabels, maxDescription, onDemandTypes, type ColumnDraft, type OnDemandType } from '../onDemand'
 
 // OND-05, OND-06 (and PIR-22): one editor for a list of columns or fields — the On-Demand pages' "Set up columns" and the
 // PI Review form setup share it, so a change here changes both. Per entry: its name, type (of the types allowed),
-// Required, ↑ ↓ ✕, an optional description, and for a Dropdown or Multi-select its options (add, rename, reorder,
+// Required, ↑ ↓ ✕, a description (not required), and for a Dropdown or Multi-select its options (add, rename, reorder,
 // remove); a slot for what a use adds per entry (the default currency of a Currency column; the heading and the default
 // of a PI Review field). An entry can be locked in part (a built-in field keeps its type, Move to next PI its name and
 // options and cannot be removed). The words ("column", "field") come from the use.
@@ -19,7 +19,7 @@ export interface DescriptionField { label: string; aria: (index: number) => stri
 export interface ListChoice { ref: string; name: string; detail: string; values: string[] }
 const listKey = (type: OnDemandType) => `${type}:list`
 const columnDescription: DescriptionField = {
-  label: 'Description (optional)', aria: (index) => `Column ${index + 1} description`, max: maxDescription,
+  label: 'Description', aria: (index) => `Column ${index + 1} description`, max: maxDescription,
   placeholder: 'How or what to fill, e.g. “The cost in the supplier’s currency, without VAT.”',
   help: <>Shown under the field in the row drawer and behind ⓘ on the column heading; up to {maxDescription} characters.</>,
 }
@@ -41,7 +41,7 @@ export function ColumnListEditor({ drafts, onChange, newDraft, types = onDemandT
     {!drafts.length && <EmptyState title={`No ${words.many} yet.`} detail={emptyDetail ?? `Add the first one with ＋ Add ${words.one}.`} />}
     <ol className="od-columns">{drafts.map((draft, index) => { const locked = lock?.(draft) ?? {}; return <li key={draft.id} className="od-column">
       <div className="od-column-head">
-        <label>Name<input aria-label={`${words.One} ${index + 1} name`} autoFocus={index === drafts.length - 1 && draft.isNew} required maxLength={120} value={draft.name} disabled={locked.name} title={locked.name ? locked.why : undefined} onChange={(event) => edit(index, { name: event.target.value })} /></label>
+        <label><span className="field-label">Name<RequiredMark /></span><input aria-label={`${words.One} ${index + 1} name`} autoFocus={index === drafts.length - 1 && draft.isNew} required maxLength={120} value={draft.name} disabled={locked.name} title={locked.name ? locked.why : undefined} onChange={(event) => edit(index, { name: event.target.value })} /></label>
         <label>Type<select aria-label={`${words.One} ${index + 1} type`} value={typeOf(draft)} disabled={locked.type} title={locked.type ? locked.why : undefined} onChange={(event) => edit(index, typeChange(draft, event.target.value))}>{choices.map((type) => <option key={type.key} value={type.key}>{type.label}</option>)}</select></label>
         <label className="check"><input type="checkbox" checked={draft.required} disabled={locked.required} onChange={(event) => edit(index, { required: event.target.checked })} />Required</label>
         <span className="button-row od-column-moves">
@@ -52,7 +52,7 @@ export function ColumnListEditor({ drafts, onChange, newDraft, types = onDemandT
       </div>
       {extra?.(draft, index, (change) => edit(index, change))}
       <label className="od-description">{description.label}<textarea aria-label={description.aria(index)} rows={2} maxLength={description.max} value={draft.description ?? ''} placeholder={description.placeholder} onChange={(event) => edit(index, { description: event.target.value })} /><small>{description.help}</small></label>
-      {lists && draft.list != null && hasOptions(draft.type) && <label className="od-list-pick">Built-in list<select aria-label={`${draft.name || `${words.One} ${index + 1}`} list`} required value={draft.list} onChange={(event) => { const chosen = listOf(event.target.value); edit(index, { list: event.target.value, options: (chosen?.values ?? []).map((label) => ({ label, was: label })) }) }}>
+      {lists && draft.list != null && hasOptions(draft.type) && <label className="od-list-pick"><span className="field-label">Built-in list<RequiredMark /></span><select aria-label={`${draft.name || `${words.One} ${index + 1}`} list`} required value={draft.list} onChange={(event) => { const chosen = listOf(event.target.value); edit(index, { list: event.target.value, options: (chosen?.values ?? []).map((label) => ({ label, was: label })) }) }}>
         <option value="">— Choose a list —</option>
         {lists.map((entry) => <option key={entry.ref} value={entry.ref}>{entry.name} ({entry.detail})</option>)}
         {draft.list && !listOf(draft.list) && <option value={draft.list}>{draft.list} (not found)</option>}
