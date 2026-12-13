@@ -4558,6 +4558,16 @@ Test data for this section (TD-DSC): Git storage connected with a write token (a
 
 **TC-DSC-28 The last check without a display name** — Req DSC-07, DSC-10 — L1 `pi-review-check-failures.test.mjs` ("DSC-07, DSC-10: a weekly check run without a usable display name writes lastCheck with its date only and its commit "by someone" (TC-DSC-28)"): run with no name, an e-mail address or an untrimmed name, the weekly check writes `lastCheck` `{ at }` without `by`, "Last checked against Azure DevOps on {date}" names nobody and the commit message says "by someone".
 
+**TC-DSC-29 The Meeting when the check cannot run** — Req DSC-13, DSC-09 — L1 `pi-review-meeting-store.test.mjs` ("DSC-13, DSC-09: when the check cannot run the Meeting is built from the store — nothing read or written, the Features changed since their check named with the reason; no hooks with sample data or without Git (TC-DSC-29)"): in View as, without the PAT or with a read-only Git token the build reads no Discussion and writes nothing, says "{n} Features changed since their check ({reason}): their reviews are from the store." (nothing when none changed) and still takes the stored reviews; with sample data or without Git storage there are no hooks.
+
+**TC-DSC-30 The Meeting when the check stops** — Req DSC-13 — L1 `pi-review-meeting-store.test.mjs` ("DSC-13: a check that stops leaves the Meeting built from the store, and its result names the stop and the Features changed since their check; a check that ends names what it checked (TC-DSC-30)"): Azure DevOps refuses the read: only the changed Features are read, nothing is written, the result says "The check stopped (…) {n} Features changed since their check." and the stored review is still taken; with the reads allowed it says "Checked {n} Features changed since their check ({m} reviews stored).", writes one commit without changing `lastCheck` and takes the review just stored.
+
+**TC-DSC-31 The Meeting when the check cannot start** — Req DSC-13 — L1 `pi-review-meeting-store.test.mjs` ("DSC-13: a check that cannot run at all (the check record cannot be read) is caught — the result names the reason and the Features changed since their check, and nothing is written (TC-DSC-31)"): checked.json cannot be read: the build does not fail, it says "The check could not run (… could not be read: …): {n} Features changed since their check.", reads no Discussion and writes nothing.
+
+**TC-DSC-32 The Meeting's Discussion from the store** — Req DSC-13, DSC-08 — L1 `pi-review-meeting-store.test.mjs` ("DSC-13, DSC-08: the Meeting's Discussion of a Feature — the one read in this page load when read in full, else its stored reviews as a Discussion read at the last check; a capped Discussion gets the stored reviews it does not hold (TC-DSC-32)"): before the folder is read nothing comes from the store; then a Feature's stored reviews come as a Discussion read in full at `lastCheck.at` (now without one) from the start date; a Discussion read in full is used as it is, a capped one gets the stored reviews added; a Feature checked without reviews gets an empty Discussion; one never checked or not fetched keeps what the page load has.
+
+**TC-DSC-33 Which Features the store covers in the Meeting** — Req DSC-13, DSC-08 — L1 `pi-review-meeting-store.test.mjs` ("DSC-13, DSC-08: the store covers a Feature with a Discussion read in full in this page load or with stored reviews; not one never checked, not read, or while the PI's folder is not read (TC-DSC-33)"): covered: stored reviews, a check record, a Discussion read in full; not covered: the folder not read yet, never checked and not read, a read loading or failed, and every Feature of the PI while one of its files cannot be used (KB-279).
+
 ### 6.43 Risks, Improvements and AI Initiatives as pages
 
 Test data for this section (TD-REC): TD-RSK and TD-IMP, with a few risks, improvements and AI initiatives of different people in Git storage; three people on three browsers — a Tool Owner or Admin (holds "Shared setup in Git …"), a Team Member and a Product Owner who did not record the entries; for TC-REC-05 an `access.json` saved before this version (permissions 13) with a Scrum Master that holds PI Review Meeting: conduct. Synthetic names and texts only.
@@ -6224,12 +6234,12 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | DSC-05 | TC-DSC-05, TC-DSC-15 |
 | DSC-06 | TC-DSC-06 |
 | DSC-07 | TC-DSC-07, TC-DSC-15, TC-DSC-24, TC-DSC-25, TC-DSC-26, TC-DSC-28 |
-| DSC-08 | TC-DSC-08, TC-DSC-15, TC-DSC-17, TC-DSC-20, TC-DSC-21, TC-DSC-22 |
-| DSC-09 | TC-DSC-09, TC-DSC-16, TC-DSC-18, TC-DSC-23, TC-DSC-24, TC-DSC-26, TC-DSC-27 |
+| DSC-08 | TC-DSC-08, TC-DSC-15, TC-DSC-17, TC-DSC-20, TC-DSC-21, TC-DSC-22, TC-DSC-32, TC-DSC-33 |
+| DSC-09 | TC-DSC-09, TC-DSC-16, TC-DSC-18, TC-DSC-23, TC-DSC-24, TC-DSC-26, TC-DSC-27, TC-DSC-29 |
 | DSC-10 | TC-DSC-10, TC-DSC-19, TC-DSC-28 |
 | DSC-11 | TC-DSC-11, TC-DSC-15 |
 | DSC-12 | TC-DSC-12 |
-| DSC-13 | TC-DSC-13 |
+| DSC-13 | TC-DSC-13, TC-DSC-29, TC-DSC-30, TC-DSC-31, TC-DSC-32, TC-DSC-33 |
 | DSC-14 | TC-DSC-14 |
 | CMR-01 | TC-CMR-01, TC-CMR-06 |
 | CMR-02 | TC-CMR-02 |
