@@ -6,7 +6,7 @@
     "component": {
       "type": "application",
       "name": "demandplanning",
-      "version": "18.13.8"
+      "version": "18.13.16"
     },
     "tools": [
       {
@@ -2132,36 +2132,6 @@
         {
           "alg": "SHA-512",
           "content": "1ac0822190c4fe9de2f7abed12ac7eedd054197adcef37922b7c303c721a453852fbd3a15885d1ab3b3877a93549553c83dd43acd456c56506869e4a5d06f654"
-        }
-      ],
-      "properties": [
-        {
-          "name": "swbom:scope",
-          "value": "build / test"
-        },
-        {
-          "name": "swbom:direct",
-          "value": "false"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "@types/node",
-      "version": "24.19.4",
-      "purl": "pkg:npm/%40types/node@24.19.4",
-      "scope": "excluded",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "b34e2876547792c26b2eeed02e2fa975d9162c3d119926dc3fd2ae5a7dbfa3340a029fd8830042ffac7d9098fcc80cd99c63dfc5e3e6ef39bb9f2b153c245a83"
         }
       ],
       "properties": [
@@ -8268,8 +8238,8 @@
     {
       "type": "library",
       "name": "postcss",
-      "version": "8.5.34",
-      "purl": "pkg:npm/postcss@8.5.34",
+      "version": "8.5.35",
+      "purl": "pkg:npm/postcss@8.5.35",
       "scope": "excluded",
       "licenses": [
         {
@@ -8281,7 +8251,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "3f54338f45d766331d6bbe02eea8959c11bdd1428d6f235400e7904415bc5fadd1b08315e7b81ebd1aa39e410b770b59fd2dbfb90164b09866c2e37cc5284b3f"
+          "content": "05c3b60084eb99c2cc4fd13a78f31e3c5d9bf3320eddb0d0af07288e7099167709d15e5c7484d2d3d4ce493ee68f5c26fe508230f9b0918517de4639cdd2e27c"
         }
       ],
       "properties": [
