@@ -240,6 +240,15 @@ export function notesSaveBlock(input: { isSample: boolean; viewingAs: boolean; c
   return ''
 }
 
+// PRT-20 (KB-284): what the overview says while the file of the PI is not read — loading (role=status), or why it is
+// not read at all; null once it is read. Never "No action written yet." for a file that was not read.
+export function notesReadNote(input: { isSample: boolean; connected: boolean; loaded: boolean }): { loading: boolean; text: string } | null {
+  if (input.isSample) return { loading: false, text: 'Synthetic sample data is loaded: the file of this PI is not read from Git, so nothing the team wrote is shown.' }
+  if (!input.connected) return { loading: false, text: 'Git storage is not connected: the file of this PI is not read, so nothing the team wrote is shown. Connect it in My settings → Servers and PATs.' }
+  if (!input.loaded) return { loading: true, text: 'Loading the file of this PI from Git…' }
+  return null
+}
+
 // PRT-12: one save — the file read again, merged (mergeNotes), checked and written with the version read; a change by
 // someone else in between (a conflict) is read and merged once more. Returns the notes as saved.
 export interface NotesIo { read: () => Promise<{ text: string | null; sha: string | null }>; write: (text: string, sha: string | null, message: string) => Promise<unknown>; isConflict: (failure: unknown) => boolean }

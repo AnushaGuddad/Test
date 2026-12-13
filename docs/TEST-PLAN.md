@@ -3611,7 +3611,7 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 
 **TC-PIR-255 The Template check** — Req PIR-190 — L1 `pi-meeting-template-text.test.mjs` ("PIR-190: the Template check — per template slide used the shapes, text boxes, table cells, paragraphs with text, the placeholders recognised and unknown, and structure notes, never the slide’s own text (TC-PIR-255)"): the counts per slide (Title 1, Person divider 2, Feature 3, Closing 5), the placeholder names, the notes for prefixes, Strict, groups, AlternateContent, placeholders placed by the layout, split placeholders, spell-check marks and tags with attributes; no slide text in the report of four variants; no report for a refused file; a slide without text: 0 paragraphs. L1 `pi-meeting-pptx.test.mjs` ("PIR-110: …", TC-PIR-115): the built-in template's report.
 
-**TC-PIR-256 Reading the template's XML as untrusted input** — Req PIR-110, PIR-111 — L1 `pi-meeting-template-text.test.mjs` ("PIR-111: the spelling of a part is normalised by one linear scan of untrusted text — renamed prefixes, quotes, CDATA, character references, mc: prefix lists; a part that is not well formed is kept as it is (TC-PIR-256)"): a Strict part with a prefix that collides with a: renamed (also in mc:Ignorable), single quotes, true / false, CDATA and a character reference as escaped text, a reference to NUL kept as written; five broken parts kept unchanged; 200,000 tags with attributes in under 5 s; mc:AlternateContent Choice / Fallback / none.
+**TC-PIR-256 Reading the template's XML as untrusted input** — Req PIR-110, PIR-111 — L1 `pi-meeting-template-text.test.mjs` ("PIR-111: the spelling of a part is normalised by one linear scan of untrusted text — renamed prefixes, quotes, CDATA, character references, mc: prefix lists; a part that is not well formed is kept as it is (TC-PIR-256)"): a Strict part with a prefix that collides with a: renamed (also in mc:Ignorable), single quotes, true / false, CDATA and a character reference as escaped text, a reference to NUL kept as written; five broken parts kept unchanged; 200,000 tags with attributes scanned in linear time (CPU time at most 12 × that of 50,000 tags; changed 13 Dec 2026, KB-293: no wall-clock limit, which failed at random on a busy machine); mc:AlternateContent Choice / Fallback / none.
 
 **TC-PIR-257 The Scrum Master uploads a template saved with other prefixes and sees the Template check** — Req PIR-190, PIR-110, PIR-111, PIR-168 — **UAT** — E2E `pi-meeting-template-check.e2e.mjs` ("TC-PIR-257: the Scrum Master uploads a template saved with other namespace prefixes — the Template check names the placeholders found on each slide, and Open PI Meeting shows the slides’ text with the Title’s first line in view"): the template (d: / pr: prefixes, the Title's 20 pt and 48 pt runs) uploaded in Admin → PI Review setup → PowerPoint template; the Template check: 4 template slides, slides 1, 2, 3 and 5, the prefixes named, {FeatureTitle} on the Feature slide, {Mystery} unknown on the Title, no "No text was found" warning, none of the slides' own text; Open PI Meeting: both lines of the Title inside the slide, the first smaller; the Feature slide shows its title, facts, Learnings and Struggles; no console error; also at `E2E_CPU_SLOWDOWN=4`. UAT (day 4): the Scrum Master uploads the team's template, shares a screenshot of the Template check and checks the slides' text in Open PI Meeting.
 
@@ -4540,6 +4540,42 @@ Test data for this section (TD-DSC): Git storage connected with a write token (a
 
 **TC-DSC-19 No weekly check on an unusable check record** — Req DSC-10, DSC-07 — L1 `pi-review-store.test.mjs` ("DSC-10: the weekly check does not start by itself while the check record cannot be used, and says why; it starts when due with a usable record (TC-DSC-19)": a broken checked.json starts nothing and its problem says the weekly check waits; a usable record 8 days old starts it, 6 days old does not).
 
+**TC-DSC-20 A PI folder of more than 1,000 files: not used** — Req DSC-03, DSC-08 — L1 `pi-review-store.test.mjs` ("DSC-03, DSC-08: a PI folder of more than 1,000 files is not used — the page names the folder and every Feature of the PI is read from Azure DevOps; 1,000 files are used (TC-DSC-20)": with 1,000 `.json` files and a file that is not `.json` the folder is used and a stored Feature is covered; with 1,001 no file is read, the store reports `tooMany` and the problem "pi-review/discussions/PI-26.4 holds more than 1,000 files: the PI review store of PI 26.4 is not used.", and `storedFor` gives no stored list for a stored or a checked Feature, so both are read from Azure DevOps).
+
+**TC-DSC-21 A file that cannot be read: not used** — Req DSC-03, DSC-08 — L1 `pi-review-store.test.mjs` ("DSC-03, DSC-08: a file of the PI whose blob cannot be read is named as not used and every Feature of the PI is read from Azure DevOps (TC-DSC-21)": with every blob read both Features are covered; when one file's blob does not come back the store reports one unusable file with the problem "… ana-silva.json is not used: it could not be read.", keeps the file it read, and `storedFor` gives no stored list for either Feature — also the one whose review is in the file read, KB-279).
+
+**TC-DSC-22 The PI folder cannot be listed: read from Azure DevOps** — Req DSC-08 — L1 `pi-review-store.test.mjs` ("DSC-08: when the PI's folder cannot be listed the store reports the error and every Feature of the PI is read from Azure DevOps; the next read that works uses the store again (TC-DSC-22)": a failing listing gives the folder status "error" with the failure's text, `storedFor` gives no stored list for a stored or a checked Feature; the next load lists the folder again and the store covers them).
+
+**TC-DSC-23 The check stopped by a refused commit** — Req DSC-09 — L1 `pi-review-check-failures.test.mjs` ("DSC-09: a commit Git refuses stops the check — the batches written before are kept, the result says it stopped and why, and the progress is cleared (TC-DSC-23)"): the second batch's commit is refused: the check stops with "Stopped: the PI reviews could not be saved to Git (…). The batches saved before are kept; the next check goes on from there.", the first batch stays written and recorded, the second is not recorded, a weekly check sets no `lastCheck`, and the progress is cleared.
+
+**TC-DSC-24 A check record that cannot be read** — Req DSC-07, DSC-09 — L1 `pi-review-check-failures.test.mjs` ("DSC-07, DSC-09: a check record that cannot be read stops the check before anything is read or written; the reason names the file (TC-DSC-24)"): the read of checked.json fails: the check is refused with "pi-review/discussions/checked.json could not be read: …", no Discussion is read, nothing is written and no progress is left.
+
+**TC-DSC-25 A check record not used at the start** — Req DSC-07 — L1 `pi-review-check-failures.test.mjs` ("DSC-07: a check record that cannot be used at the start is not written over — the reviews are stored, the record is left as it is and the result says so (TC-DSC-25)"): with a broken checked.json the reviews are stored in one commit without the record, the record stays as it was and the result ends with the record's problem and "The check record was not written.".
+
+**TC-DSC-26 A check record broken before the commit** — Req DSC-07, DSC-09 — L1 `pi-review-check-failures.test.mjs` ("DSC-07, DSC-09: a check record that became unusable before the commit stops the check — nothing of the batch is written and the record is not written over (TC-DSC-26)"): checked.json is written broken while the Discussions are read: the commit is not made (no review file, the broken record kept) and the check stops with "… checked.json is not used (…): nothing was written to it.".
+
+**TC-DSC-27 A merge past the limits** — Req DSC-03, DSC-09 — L1 `pi-review-check-failures.test.mjs` ("DSC-03, DSC-09: a merge past the limits is not written — a person's file past 500 entries leaves its Feature unrecorded and named; a record past 10,000 Features stops the check with nothing written (TC-DSC-27)"): a person's file at 500 entries is not written, its Feature is named with "would pass its limits" and not recorded while another person's review is stored; a record at 10,000 Features stops the check with "The check record would pass its limits …" and nothing written.
+
+**TC-DSC-28 The last check without a display name** — Req DSC-07, DSC-10 — L1 `pi-review-check-failures.test.mjs` ("DSC-07, DSC-10: a weekly check run without a usable display name writes lastCheck with its date only and its commit "by someone" (TC-DSC-28)"): run with no name, an e-mail address or an untrimmed name, the weekly check writes `lastCheck` `{ at }` without `by`, "Last checked against Azure DevOps on {date}" names nobody and the commit message says "by someone".
+
+**TC-DSC-29 The Meeting when the check cannot run** — Req DSC-13, DSC-09 — L1 `pi-review-meeting-store.test.mjs` ("DSC-13, DSC-09: when the check cannot run the Meeting is built from the store — nothing read or written, the Features changed since their check named with the reason; no hooks with sample data or without Git (TC-DSC-29)"): in View as, without the PAT or with a read-only Git token the build reads no Discussion and writes nothing, says "{n} Features changed since their check ({reason}): their reviews are from the store." (nothing when none changed) and still takes the stored reviews; with sample data or without Git storage there are no hooks.
+
+**TC-DSC-30 The Meeting when the check stops** — Req DSC-13 — L1 `pi-review-meeting-store.test.mjs` ("DSC-13: a check that stops leaves the Meeting built from the store, and its result names the stop and the Features changed since their check; a check that ends names what it checked (TC-DSC-30)"): Azure DevOps refuses the read: only the changed Features are read, nothing is written, the result says "The check stopped (…) {n} Features changed since their check." and the stored review is still taken; with the reads allowed it says "Checked {n} Features changed since their check ({m} reviews stored).", writes one commit without changing `lastCheck` and takes the review just stored.
+
+**TC-DSC-31 The Meeting when the check cannot start** — Req DSC-13 — L1 `pi-review-meeting-store.test.mjs` ("DSC-13: a check that cannot run at all (the check record cannot be read) is caught — the result names the reason and the Features changed since their check, and nothing is written (TC-DSC-31)"): checked.json cannot be read: the build does not fail, it says "The check could not run (… could not be read: …): {n} Features changed since their check.", reads no Discussion and writes nothing.
+
+**TC-DSC-32 The Meeting's Discussion from the store** — Req DSC-13, DSC-08 — L1 `pi-review-meeting-store.test.mjs` ("DSC-13, DSC-08: the Meeting's Discussion of a Feature — the one read in this page load when read in full, else its stored reviews as a Discussion read at the last check; a capped Discussion gets the stored reviews it does not hold (TC-DSC-32)"): before the folder is read nothing comes from the store; then a Feature's stored reviews come as a Discussion read in full at `lastCheck.at` (now without one) from the start date; a Discussion read in full is used as it is, a capped one gets the stored reviews added; a Feature checked without reviews gets an empty Discussion; one never checked or not fetched keeps what the page load has.
+
+**TC-DSC-33 Which Features the store covers in the Meeting** — Req DSC-13, DSC-08 — L1 `pi-review-meeting-store.test.mjs` ("DSC-13, DSC-08: the store covers a Feature with a Discussion read in full in this page load or with stored reviews; not one never checked, not read, or while the PI's folder is not read (TC-DSC-33)"): covered: stored reviews, a check record, a Discussion read in full; not covered: the folder not read yet, never checked and not read, a read loading or failed, and every Feature of the PI while one of its files cannot be used (KB-279).
+
+**TC-DSC-34 The weekly check starts when due** — Req DSC-10, DSC-09 — L1 `pi-review-weekly-check.test.mjs` ("DSC-10, DSC-09: when the last check is 7 days old or more, or there is none, the app starts the weekly check as a background job — it checks the Features of the PIs PI Review offers and writes lastCheck with the date and the name (TC-DSC-34)"): with no check record, a last check 8 days ago or exactly 7 days ago the app hands the check to Background jobs ("Checking PI reviews", first line "Checking PI reviews · reading the PIs…", then "· x of n"); it reads the Features of the PIs PI Review offers only (not an ended PI, not a User Story) — also when the PIs cannot be read — stores their reviews, writes `lastCheck` with the date and the display name and ends "Weekly check: …" not failed.
+
+**TC-DSC-35 No weekly check when it must not start** — Req DSC-10, DSC-06 — L1 `pi-review-weekly-check.test.mjs` ("DSC-10, DSC-06: the weekly check does not start — and reads nothing from Azure DevOps or writes Git — when it is not due, with sample data, in View as, without the PAT, without Git storage, with a read-only token, or while a check already runs (TC-DSC-35)"): not due (6 days), sample data, View as, no PAT or Time Writing connection, no Git storage, a read-only token, or Background jobs refusing a second check: it does not start, reads no Discussion and writes nothing; while it cannot run (a reason of DSC-09) Git is not even read.
+
+**TC-DSC-36 A weekly check with nothing changed** — Req DSC-10, DSC-07 — L1 `pi-review-weekly-check.test.mjs` ("DSC-10, DSC-07: a weekly check with nothing changed since the last check reads no Discussion and writes one commit — the check record with the new lastCheck only (TC-DSC-36)"): every Feature unchanged since its record: no Discussion is read, one commit writes only checked.json with the new `lastCheck` and the Features' records unchanged; started again it is not due.
+
+**TC-DSC-37 The weekly check at app start, end to end** — Req DSC-10, DSC-09, DSC-07 — E2E `pi-review-weekly-check.e2e.mjs` ("TC-DSC-37: with a last check 8 days ago the app starts the weekly check by itself on Home — it stores a review written in Azure DevOps and writes the new lastCheck, shown in Background jobs"): the check record's last check 8 days ago; Rita only opens the app on Home: the check reads each Discussion of the offered PIs once, stores the review of 202 written in Azure DevOps in her file, writes the new `lastCheck` by Rita Gomez and nothing to Azure DevOps; Background jobs shows "Weekly check: 2 Features changed since the last check · 2 Discussions read · 1 review stored …", and My PI Review shows 202 Reviewed with "Last checked … by Rita Gomez" (the first part of TC-DSC-10's browser check).
+
 **TC-DSC-39 The save after a post when the folder cannot be read** — Req DSC-06, DSC-05 — L1 `pi-review-save-after-post.test.mjs` ("DSC-06, DSC-05: when the PI's folder cannot be listed nothing is written — the save fails without throwing and says the review is in Azure DevOps (TC-DSC-39)"): the listing of the PI's folder fails: nothing is queued or written, the save does not throw and the job says "Not stored in Git ({file}: the PI review store of PI 26.4 could not be read (…)): the review is in Azure DevOps and the next check stores it.".
 
 **TC-DSC-40 The save after a post in a folder of more than 1,000 files** — Req DSC-03, DSC-06 — L1 `pi-review-save-after-post.test.mjs` ("DSC-03, DSC-06: a PI folder of more than 1,000 files is not used — the save after a post writes nothing and says why; at 1,000 files it is saved (TC-DSC-40)"): with 1,001 files in the PI's folder the store of the PI is not used: nothing is queued or written and the job names the folder and the limit; with 1,000 files the review is saved.
@@ -4724,7 +4760,7 @@ Test data for this section (TD-RCF): Git storage connected with a write token an
 
 **TC-RCF-02 The setup and the values read strictly** — Req RCF-09 — L1 `records-fields.test.mjs` ("RCF-09: the setup and the values are read strictly — limits, keys, types, e-mail addresses (TC-RCF-02)"): more than 30 fields or 200 values, a long name or value, a repeated key or name, a bad key, an unknown type or mode, a missing core field or locked value, a value of the wrong type, an unknown Fixed value and an e-mail address make the file unusable with the reason; a schema-2 file without a setup and schema 3 are refused.
 
-**TC-RCF-03 Each field type checked at the save** — Req RCF-04 — L1 `records-fields.test.mjs` ("RCF-04: each field type is checked at the save — number, date, Fixed value, person, text limits, e-mail and secrets (TC-RCF-03)"): a number out of range or not a number, a day that is not a valid ISO date, a Fixed value not among its values, an e-mail address in Assigned To or a text, a secret, a text over 2,000 or a long text over 20,000 characters are refused with the reason; a required custom field empty names the field.
+**TC-RCF-03 Each field type checked at the save** — Req RCF-04 — L1 `records-fields.test.mjs` ("RCF-04: each field type is checked at the save — number (plain decimals only), date, Fixed value, person, text limits, e-mail and secrets (TC-RCF-03)"): a number out of range or not a number — "1,5" refused with "use a dot for decimals (1.5)", "0x1F", "1e3", "0b11", "1,50,0", "12.", ".5" and "1 000" refused, "1,500.25", "−3" and "1,000,000" accepted (KB-282) — a day that is not a valid ISO date, a Fixed value not among its values, an e-mail address in Assigned To or a text, a secret, a text over 2,000 or a long text over 20,000 characters are refused with the reason; a required custom field empty names the field.
 
 **TC-RCF-04 The Adaptive dropdown** — Req RCF-03, AII-03 — L1 `records-fields.test.mjs` ("RCF-03: an Adaptive dropdown suggests the values used, then its defined values; a typed value is suggested to everyone after the save (TC-RCF-04)"): the values used (once per spelling, most used first), then the starting values, at most 50; a value typed and saved is suggested to everyone.
 
@@ -4835,6 +4871,10 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 **TC-PRT-12 The downloads' names, not saved to Git** — Req PRT-19 — L1 `pi-review-testing.test.mjs` ("PRT-19: the downloads are named apart from the real meeting’s files and are not saved to Git (TC-PRT-12)").
 
 **TC-PRT-13 Typing before the file is read never saves over it** — Req PRT-12 — L1 `pi-review-testing.test.mjs` ("PRT-12: a draft typed before the file was read is merged onto it, never saved over it (TC-PRT-13)") ; E2E `pi-review-testing.e2e.mjs` ("TC-PRT-13": the read of the PI's file held while an Action is typed in the deck; Save to Git disabled until it is read; the team's Action of the risks slide then shown; the saved file keeps the team's Actions, focus areas and action list with the typed Action added).
+
+**TC-PRT-14 The deck is not rebuilt by other jobs** — Req PRT-15 — L1 `background-jobs.test.mjs` ("PRT-15: a page watching its own job is not woken by the progress of other jobs (TC-PRT-14)"): while another background job reports progress, the page's own running state keeps the same snapshot (the job list itself changes each tick); PI Review Testing subscribes only to its own jobs and keeps the deck lists the same object until a list changes (KB-283); E2E `pi-review-testing.e2e.mjs` shows the deck unchanged.
+
+**TC-PRT-15 The overview says loading, or why nothing is read** — Req PRT-20 — L1 `pi-review-testing.test.mjs` ("PRT-20: the overview says loading, or why the file of the PI is not read, until it is read (TC-PRT-15)"): while the file is read the overview is replaced by "Loading the file of this PI from Git…"; with the synthetic sample or without Git a line says the file is not read and why; once read, no line (KB-284); E2E `pi-review-testing.e2e.mjs` (TC-PRT-02) shows the sample line.
 
 ## 7. Requirements coverage matrix
 
@@ -6205,17 +6245,17 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | REC-17 | TC-REC-17, TC-REC-13 |
 | DSC-01 | TC-DSC-01 |
 | DSC-02 | TC-DSC-02, TC-DSC-15 |
-| DSC-03 | TC-DSC-03, TC-DSC-40 |
+| DSC-03 | TC-DSC-03, TC-DSC-20, TC-DSC-21, TC-DSC-27, TC-DSC-40 |
 | DSC-04 | TC-DSC-04 |
 | DSC-05 | TC-DSC-05, TC-DSC-15, TC-DSC-39, TC-DSC-41, TC-DSC-42 |
-| DSC-06 | TC-DSC-06, TC-DSC-39, TC-DSC-40 |
-| DSC-07 | TC-DSC-07, TC-DSC-15 |
-| DSC-08 | TC-DSC-08, TC-DSC-15, TC-DSC-17 |
-| DSC-09 | TC-DSC-09, TC-DSC-16, TC-DSC-18 |
-| DSC-10 | TC-DSC-10, TC-DSC-19 |
+| DSC-06 | TC-DSC-06, TC-DSC-35, TC-DSC-39, TC-DSC-40 |
+| DSC-07 | TC-DSC-07, TC-DSC-15, TC-DSC-24, TC-DSC-25, TC-DSC-26, TC-DSC-28, TC-DSC-36, TC-DSC-37 |
+| DSC-08 | TC-DSC-08, TC-DSC-15, TC-DSC-17, TC-DSC-20, TC-DSC-21, TC-DSC-22, TC-DSC-32, TC-DSC-33 |
+| DSC-09 | TC-DSC-09, TC-DSC-16, TC-DSC-18, TC-DSC-23, TC-DSC-24, TC-DSC-26, TC-DSC-27, TC-DSC-29, TC-DSC-34, TC-DSC-37 |
+| DSC-10 | TC-DSC-10, TC-DSC-19, TC-DSC-28, TC-DSC-34, TC-DSC-35, TC-DSC-36, TC-DSC-37 |
 | DSC-11 | TC-DSC-11, TC-DSC-15 |
 | DSC-12 | TC-DSC-12 |
-| DSC-13 | TC-DSC-13 |
+| DSC-13 | TC-DSC-13, TC-DSC-29, TC-DSC-30, TC-DSC-31, TC-DSC-32, TC-DSC-33 |
 | DSC-14 | TC-DSC-14 |
 | CMR-01 | TC-CMR-01, TC-CMR-06 |
 | CMR-02 | TC-CMR-02 |
@@ -6282,12 +6322,12 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | PRT-12 | TC-PRT-01, TC-PRT-02, TC-PRT-09, TC-PRT-13 |
 | PRT-13 | retired: see PRT-15 |
 | PRT-14 | retired: see PRT-21 |
-| PRT-15 | TC-PRT-01, TC-PRT-02, TC-PRT-04, TC-PRT-05 |
+| PRT-15 | TC-PRT-01, TC-PRT-02, TC-PRT-04, TC-PRT-05, TC-PRT-14 |
 | PRT-16 | TC-PRT-01, TC-PRT-03, TC-PRT-05 |
 | PRT-17 | TC-PRT-01, TC-PRT-06 |
 | PRT-18 | TC-PRT-01 |
 | PRT-19 | TC-PRT-01, TC-PRT-05, TC-PRT-12 |
-| PRT-20 | TC-PRT-01, TC-PRT-02 |
+| PRT-20 | TC-PRT-01, TC-PRT-02, TC-PRT-15 |
 | PRT-21 | TC-PRT-01, TC-PRT-04, TC-PRT-11 |
 
 ### Use-case coverage
