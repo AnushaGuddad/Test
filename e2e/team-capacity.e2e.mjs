@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { defaultPolicy, serializeAccess } from '../src/access.ts'
 import { seedState } from '../src/seed.ts'
 import { connectionPresets } from '../src/connectionPresets.ts'
-import { navigate, openPage, openPerson, openSection, startApp, text, toggleFilter } from './helpers.mjs'
+import { navigate, openPage, openPerson, openSection, peopleRepo, startApp, text, toggleFilter } from './helpers.mjs'
 
 let app
 before(async () => { app = await startApp() })
@@ -228,6 +228,9 @@ const joinerItems = [
 const joinerData = { ...seedState, azureWorkItems: joinerItems, azureBacklogScope: { ...scope, itemKeys: joinerItems.map(i => i.key), areaPaths: [], fetchedAt: stamp, sample: true },
   resourceProfiles: { [ada]: { region: 'India', role: 'QE', joinedOn: `${year}-01-15` }, 'Example, Joy': { region: 'US', joinedOn: `${year}-12-01` } },
   capacitySettings: { defaultJoinedOn: `${year}-01-01` } }
+// PAL-04: Same person as… saves to Git at once — the same people and items, not marked as the sample, with the planning
+// data in a fake data repository.
+const joinerOnGit = () => ({ initArg: { data: { ...joinerData, azureBacklogScope: { ...joinerData.azureBacklogScope, sample: false } }, epics }, git: { repo: peopleRepo({ profiles: joinerData.resourceProfiles, capacity: joinerData.capacitySettings }), email: 'lead@example.com' } })
 const joinerInit = { init: ({ data, epics, access }) => {
   if (!sessionStorage.getItem('team-capacity-fixture')) {
     localStorage.setItem('demand-planning-mvp-v1', JSON.stringify(data))
@@ -238,7 +241,8 @@ const joinerInit = { init: ({ data, epics, access }) => {
 } }
 
 test('TC-CAP-37: a joiner saved under another name is counted from the default until Same person as… links the profile', async () => {
-  const { page, context, errors } = await openPage(app, { roles: true, ...joinerInit, initArg: { data: joinerData, epics } })
+  const onGit = joinerOnGit()
+  const { page, context, errors } = await openPage(app, { ...joinerInit, ...onGit })
   await navigate(page, 'Team Capacity')
   await chooseMonth(page, `${year}-10`)
   await page.getByText(`Capacity in October ${year} after`, { exact: false }).waitFor()
@@ -256,6 +260,10 @@ test('TC-CAP-37: a joiner saved under another name is counted from the default u
   await dialog.getByLabel('Azure DevOps name').selectOption('Joy Example')
   await dialog.getByRole('button', { name: 'Link to Joy Example', exact: true }).click()
   await dialog.waitFor({ state: 'detached' })
+  // PAL-04: saved to Git at once, in one commit with its log entries (the move itself: "Same person as").
+  const saved = JSON.parse(onGit.git.repo.read('setup/people.json')).resourceProfiles
+  assert.deepEqual([saved['Example, Joy'], saved['Joy Example']?.joinedOn], [undefined, `${year}-12-01`])
+  assert.ok(JSON.parse(onGit.git.repo.read(`people-access-log/${new Date().getUTCFullYear()}.json`)).entries.some((entry) => entry.field === 'profile' && entry.old === 'Example, Joy' && entry.new === 'Joy Example'))
   // Linked: no row in October (and no notice); counted in December from the joiner's own date.
   await joy.waitFor({ state: 'detached' })
   assert.equal(await notice.count(), 0)
@@ -283,7 +291,8 @@ test('TC-CAP-37: without Edit people the Same person as… link is disabled with
 })
 
 test('TC-CAP-37: Same person as… in Admin → People links a name not in Azure DevOps to the Azure DevOps name', async () => {
-  const { page, context, errors } = await openPage(app, { roles: true, ...joinerInit, initArg: { data: joinerData, epics } })
+  const onGit = joinerOnGit()
+  const { page, context, errors } = await openPage(app, { ...joinerInit, ...onGit })
   await navigate(page, 'People & access')
   await page.locator('.people-table').waitFor()
   await page.locator('.people-table tr[data-row-key="Joy Example"]').getByText(`Active since January 1, ${year}`, { exact: false }).waitFor()
@@ -296,6 +305,7 @@ test('TC-CAP-37: Same person as… in Admin → People links a name not in Azure
   await drawer.waitFor({ state: 'detached' })
   await page.locator('.people-table tr[data-row-key="Example, Joy"]').waitFor({ state: 'detached' })
   await page.locator('.people-table tr[data-row-key="Joy Example"]').getByText(`Active since December 1, ${year}`, { exact: false }).waitFor()
+  assert.equal(JSON.parse(onGit.git.repo.read('setup/people.json')).resourceProfiles['Joy Example'].joinedOn, `${year}-12-01`, 'saved to Git at once (PAL-04)')
   assert.deepEqual(errors, [])
   await context.close()
 })

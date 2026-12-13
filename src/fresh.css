@@ -998,6 +998,11 @@ th .info-button{margin-left:4px;padding:0 6px;font-size:10px}
 .od-history ol>li{border:1px solid var(--line-soft);border-radius:8px;padding:6px 10px;background:var(--surface-2)}
 .od-history-head{margin:0 0 2px;color:var(--text-2)}.od-history ul{margin:0;padding-left:18px;display:grid;gap:2px;overflow-wrap:anywhere}
 .od-history del{color:var(--danger-text,var(--text-3))}.od-history ins{text-decoration:none;font-weight:600}.od-history-field{font-weight:600}.od-history-comment{margin:2px 0 0;font-style:italic}
+/* PAL-07: an entry filled from Git history; the person's History in the People drawer (not cut to a scroll box). */
+.od-history-note{color:var(--text-3);font-size:11px}
+.person-drawer .od-history ol{max-height:none}
+.change-log-note{display:block;color:var(--text-3);font-size:11px}
+.people-split{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 /* OND-27: the drawer (components/ui.tsx Drawer) — one record from the right, ~520px, the full width on a phone; an
    overlay beside it; header and footer stay, the body scrolls. A row that opens it shows it can be clicked and focused. */
 .drawer-backdrop{position:fixed;inset:0;background:var(--overlay);z-index:1000;display:flex;justify-content:flex-end;animation:drawer-fade .16s ease-out}

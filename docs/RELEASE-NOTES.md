@@ -2,6 +2,20 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v19.1.0 — 2026-12-13
+
+**Added**
+- **People and access change log** — every saved change of People and access (people's details, app access roles, role rights, the default role, Tool Owners, access managers, Default Time tracking started, Capacity roles) is logged with who, when and old → new in the Git data repository, one file per year (`people-access-log/<YYYY>.json`, continued in `<YYYY>-2.json` when a file is full — a save is never refused for a full log), never deleted; each person's drawer shows their **History** and People & access a **Change log** table (filters What, Role, Who; Export with formulas neutralised; an ⓘ on what the log proves), both only for people with Edit people or Edit roles and members — for everyone else the log is not read (PAL-01…PAL-09).
+- **Fill the log from Git history…** — the Tool Owner fills the log once from the Git history of access.json and the people files, after a confirmation naming the commits and requests; progress and Stop in Background jobs; at most 1,500 versions per run, the next run continues; entries marked "from Git history", attributed to the app user of the commit, else its author name; running it again adds nothing twice (PAL-10…PAL-12).
+- One shared History block (`ChangeHistory`) for the On-Demand row drawer and the person drawer; Background jobs can offer **Stop** on a running job.
+
+**Changed**
+- **Every save in People & access is a Git save** — written to Git at once in one commit with its log entries (merged by person and field with a save made meanwhile; a change over a newer access.json is still refused and then nothing is written); no Git bar and no separate Save to Git for these changes; the drawer's profile and roles are one commit; Same person as… on Team Capacity too. Disabled with the reason without a writable Git token, with the sample, in View as, before the roles are loaded, and — for the profiles — while the planning data is still one file (**Move to one file per part** above the People list) (PAL-04; GIT-17, CON-131, CAP-15, CAP-33, CAP-49, CAP-59, CAP-60, CAP-70).
+
+Test cases TC-PAL-01…TC-PAL-14 (TC-PAL-14 UAT, day 7); updated TC-CAP-05, TC-CAP-09, TC-CAP-22, TC-CAP-30…TC-CAP-33, TC-CAP-37, TC-CAP-39, TC-CON-63, TC-CON-91, TC-GIT-10, TC-GIT-42, TC-NAV-57, TC-SET-05. DFMEA DF-1096…DF-1108. Security R-65, R-66, R-67; SM-643…SM-649. OI-26 (closed: a full year file goes on in `<YYYY>-2.json`); LIM-560, LIM-561, LIM-562 (accepted by the product owner, 13 Dec 2026).
+
+PR #187.
+
 ## v19.0.0 — 2026-12-13
 
 **Changed**

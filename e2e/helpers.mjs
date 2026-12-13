@@ -8,6 +8,13 @@ import { createServer } from 'node:net'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { defaultPolicy, serializeAccess } from '../src/access.ts'
+import { normalizeCapacitySettings } from '../src/capacity.ts'
+import { planningData } from '../src/gitStorage.ts'
+import { planningParts, splitPlanning } from '../src/planningSplit.ts'
+import { fakeGitHub } from './fakeGitHub.mjs'
+import { sampleDataset, sampleProfiles } from '../src/sampleData.ts'
+import { connectionPresets } from '../src/connectionPresets.ts'
+import { seedState } from '../src/seed.ts'
 
 const root = new URL('../', import.meta.url)
 export const fixture = (name) => fileURLToPath(new URL(`fixtures/${name}`, import.meta.url))
@@ -57,13 +64,44 @@ export const rolesFile = (role = 'Tool Owner') => ({ type: 'file', encoding: 'ba
 // holds (as after "No risks this month"), at every load, after the scenario's own init.
 // routes: called with the context before the first page load, so a scenario's mocked servers answer that load too (a route
 // added after openPage misses the first start, whose late requests could then reach the mock while the page reloads).
-export async function openPage(app, { width = 1300, height = 1000, guide = false, tour = false, roles, init, initArg, scale, loadFromGit = true, riskQuestion = false, routes } = {}) {
+// PAL-04: every save of People and access goes to Git at once (never with the sample). A fake data repository for the
+// scenarios that change people: the planning data as its part files (setup/…, GIT-43), access.json (by default everyone a
+// Tool Owner) and any other files; git: { repo, email } connects this browser to it (the token, the work email) before
+// the first load.
+export function peopleRepo({ profiles = {}, capacity = {}, policy, files = {} } = {}) {
+  const parts = splitPlanning(planningData({ baselineRules: [], releaseScopes: [], resourceProfiles: profiles, capacitySettings: normalizeCapacitySettings(capacity) }))
+  const roles = policy ?? (() => { const fallback = defaultPolicy(); fallback.defaultRole = 'Tool Owner'; return fallback })()
+  return fakeGitHub({ files: { 'access.json': serializeAccess(roles), ...Object.fromEntries(planningParts.map(({ part, file }) => [`setup/${file}`, parts[part]])), ...files } })
+}
+// PAL-04: the synthetic sample's work items and people, NOT marked as the sample (so People and access can save), with the
+// planning data and the roles in a fake data repository: the scenarios that change people on the sample's data.
+export function sampleOnGitState() {
+  const preset = connectionPresets.find((entry) => entry.key === 'time-writing-cloud')
+  const sample = sampleDataset({ organization: preset.organization, project: preset.project, team: preset.team }, new Date().toISOString().slice(0, 7))
+  return { ...seedState, azureWorkItems: sample.items, azureBacklogScope: { ...sample.scope, sample: false }, releaseSource: sample.releaseSource, releasePlans: sample.releasePlans, resourceProfiles: sampleProfiles }
+}
+export async function openSampleOnGit(app, { email = 'lead@example.com', policy, profiles = sampleProfiles, capacity, ...options } = {}) {
+  const repo = peopleRepo({ policy, profiles, capacity })
+  const opened = await openPage(app, { ...options, git: { repo, email }, initArg: sampleOnGitState(), init: (data) => {
+    if (!sessionStorage.getItem('sample-on-git')) { localStorage.setItem('demand-planning-mvp-v1', JSON.stringify(data)); sessionStorage.setItem('sample-on-git', 'loaded') }
+  } })
+  return { ...opened, repo }
+}
+export async function openPage(app, { width = 1300, height = 1000, guide = false, tour = false, roles, init, initArg, scale, loadFromGit = true, riskQuestion = false, routes, git } = {}) {
   const context = await app.browser.newContext({ viewport: { width, height }, acceptDownloads: true, locale: 'en-US', ...(scale ? { deviceScaleFactor: scale } : {}) })
   const errors = []
   if (!guide) await context.addInitScript(() => { localStorage.setItem('demand-planning-setup-guide-v1', 'dismissed') })
   if (!tour) await context.addInitScript(() => { localStorage.setItem('demand-planning-tour-v1', 'seen') })
   if (roles) await context.addInitScript((text) => { localStorage.setItem('demand-planning-access-v1', text) }, cachedRoles(roles === true ? 'Tool Owner' : roles))
   if (init) await context.addInitScript(init, initArg)
+  if (git) {
+    await context.addInitScript((email) => {
+      localStorage.setItem('demand-planning-git-storage-v1', JSON.stringify({ owner: 'example', repo: 'storage', branch: 'main', path: 'planning-data.json' }))
+      localStorage.setItem('demand-planning-git-token-v1', 'test-token')
+      if (email) localStorage.setItem('demand-planning-work-email-v1', email)
+    }, git.email ?? '')
+    await context.route('https://api.github.com/**', git.repo.route)
+  }
   if (!riskQuestion) await context.addInitScript(() => {
     try {
       const emails = new Set()
