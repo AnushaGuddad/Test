@@ -178,7 +178,7 @@ test('TC-PIR-330: Download .pptx and Open PI Meeting (whole deck) go through the
   await context.close()
 })
 
-test('TC-PIR-327: a Team Member’s Open PI Meeting (his slides only) is built at the click — no pop-up and no history read before the build', async () => {
+test('TC-PIR-327: a Team Member’s Open PI Meeting (own slides only) is built at the click — no pop-up and no history read before the build', async () => {
   const gh = fakeGitHub({ files: { 'access.json': policy(), 'pi-review-form.json': formFile(), 'pi-review/discussions/checked.json': checked() } })
   const { page, context, errors, state } = await open(gh, 'ken.ito@example.com')
   await navigate(page, 'PI Review')
