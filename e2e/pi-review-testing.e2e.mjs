@@ -262,6 +262,8 @@ test('TC-PRT-02: PI Review Testing with the synthetic sample — the meeting wit
   await page.emulateMedia({ colorScheme: 'light' })
   await loadSample(page)
   await go(page, 'PI Review Testing')
+  // KB-284: with the sample nothing is read from Git, and the overview says so (never a bare "No action written yet.").
+  await page.getByText('Synthetic sample data is loaded: the file of this PI is not read from Git', { exact: false }).waitFor()
   const opener = page.locator('.page-actions').getByRole('button', { name: 'Open PI Meeting', exact: true })
   await until(async () => (await opener.isEnabled()) || (await page.locator('.page-actions .write-blocked').count()) > 0, 'Open PI Meeting enabled or why not')
   if (!(await opener.isEnabled())) {
