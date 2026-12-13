@@ -2,6 +2,17 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v19.4.0 — 2026-12-13
+
+**Changed**
+- **Repeat carry-overs: choose the Epics, and a tag for exceptions** — Admin → PI Review setup → Meeting presentation now holds **Epics that count for Repeat carry-overs** (nothing ticked = every Epic, so existing setups keep today's slide) and one Azure DevOps tag, **Leave out of Repeat carry-overs: Features tagged** (e.g. "Not a carry-over"; empty = no exception). A Feature of an Epic not chosen, or carrying the tag, is never listed — neither as a carry-over nor as long-running; the slide says how many Features each rule left out. The tags are read from the fetched data; nothing is written (PIR-239…PIR-241; PIR-53, PIR-58, PIR-206 changed).
+- **Releases in the PI: Completed, Supported and each month** — per ticked stream the **Completed** and **Supported** counts over the PI and one column per month of the PI, beside a breakdown of the Completed releases by the stream's own category: Release Classification (DP, CP and the others, as before), Type of Release (IOCC), Periodic Review / New Validation (Tool Validations: "—" until the source of those values is known, OI-27); a release without a number counts as not classified (LIM-571). A release counts in the month its Release page counts it, for the PI that holds that month's 15th day, for every stream — this can move a release at the PI's edges to the neighbouring PI against an earlier deck (LIM-570). Supported "—" with the reason for a stream that has none; a Windchill stream's releases count as both; DP, CP and IOCC use the counts an Admin entered for a month without data. Releases per Epic takes the same month rule (PIR-242…PIR-245, PIR-248; PIR-54, PIR-161, PIR-208, PIR-209 changed).
+- **Topics for discussion: only Discuss during Meeting, one page per person** — only the Features whose advice means Discuss during Meeting (Learnings and Struggles); each person on a new slide with one table of their Learnings, Struggles and Additional Remarks, the same and similar points joined as on Learnings and Struggles per person; nothing is cut (PIR-246, PIR-247; PIR-60, PIR-99, PIR-195 changed).
+
+LIM-566…LIM-571; OI-27; DF-1124…DF-1132, SM-657, SM-658; TC-PIR-333…TC-PIR-343 (TC-PIR-52, TC-PIR-57, TC-PIR-61, TC-PIR-102, TC-PIR-108, TC-PIR-221, TC-PIR-243, TC-PIR-263, TC-PIR-285, TC-PIR-287, TC-PIR-288 changed).
+
+PR #190.
+
 ## v19.3.0 — 2026-12-13
 
 **Added**
