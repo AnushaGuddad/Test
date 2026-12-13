@@ -21,7 +21,7 @@ const state = { azureSources: [source('pl', [doc(1, 'Gateway Release Notes', '20
 const epicFile = { schema: 1, kind: 'epic-setup', lists: [{ id: 'rc', name: 'RC', values: ['Release', 'MLD'] }], epics: [{ epicId: 110, epicTitle: 'Audits', fields: [{ label: 'Release Classification', type: 'list', list: 'rc', ifEmpty: 'block', into: 'description', classRules: [{ value: 'Release', parts: ['x.0', 'x.y'] }, { value: 'MLD', parts: ['x.y.z'] }] }] }] }
 const withPlatform = (run) => { setCustomStreams([{ name: 'Platform', source: 'azure', rule: 'path', fuzzy: false, epics: [120, 110] }]); try { return run() } finally { setCustomStreams([]) } }
 
-test('PIR-54, PIR-57 (PM-31): the months touching the PI — over a year end, a one-day PI, a PI inside one month (TC-PIR-243)', () => {
+test('PIR-54, PIR-57, PIR-243 (PM-31): the months of the PI by the month of the 15th — over a year end, a one-day PI, a PI inside one month (TC-PIR-243)', () => {
   // PIR-243 (changed 13 Dec 2026): the releases are read for the months of the PI only — each month whose 15th day is
   // inside the PI's dates (piMonths), not every month touching it.
   assert.deepEqual(piMonths({ start: '2026-11-20', end: '2027-01-10' }), ['2026-12'])

@@ -186,7 +186,7 @@ test('PIR-52, PIR-53: PI-over-PI from the same data; repeat carry-overs from hea
   assert.match(slidesOf(meetingOf()).find((slide) => slide.kind === 'repeat').body, /PI 26\.3 → PI 26\.4/)
 })
 
-test('PIR-54: releases of the ticked streams inside the PI’s dates, each once, with their Release Classification counts (TC-PIR-57)', () => {
+test('PIR-54, PIR-242, PIR-243: releases of the ticked streams in the months of the PI (the month of the 15th), each once, Completed with the breakdown counts (TC-PIR-57)', () => {
   const [dp, iocc] = execOf().releases
   // PIR-242, PIR-243 (changed 13 Dec 2026): by the month it is counted in (1.1 is in August, not a month of the PI); a
   // release once, in its first month of the PI.
