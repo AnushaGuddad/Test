@@ -3,7 +3,7 @@ import { Modal, Notice, RequiredLegend, RequiredMark, WriteBlocked } from './ui'
 import { downloadCsv, downloadXlsx } from '../download'
 import { errorReportCsv, maxUploadBytes, maxUploadChanges, maxUploadRows, multiSeparator, pickSheet, planSummary, previewRowCount, readSheets, rowIdHeader, templateFileName, templateWorkbook, uploadAccept, uploadName, type UploadPlan } from '../bulkUpload'
 import { writeXlsx, type WorkbookSheet } from '../xlsx'
-import { onDemandTypes, type OnDemandPage, type OnDemandRow, type OnDemandType } from '../onDemand'
+import { typedTypes, type OnDemandPage, type OnDemandRow, type OnDemandType } from '../onDemand'
 import { headerRow, planWithColumns, retype, startDrafts, startError, typeDetail, unknownColumns, type StartDraft } from '../startFromFile'
 import { formatInteger as fmt } from '../format'
 
@@ -60,7 +60,7 @@ export function PlanPreview({ plan, fileName, page, start = false }: { plan: Upl
 
 // OND-137: the type of a column read from a file — the page's own column types (no built-in list).
 export function TypeSelect({ label, value, onChange, disabled = false }: { label: string; value: OnDemandType; onChange: (type: OnDemandType) => void; disabled?: boolean }) {
-  return <select aria-label={label} value={value} disabled={disabled} onChange={(event) => onChange(event.target.value as OnDemandType)}>{onDemandTypes.map((entry) => <option key={entry.key} value={entry.key}>{entry.label}</option>)}</select>
+  return <select aria-label={label} value={value} disabled={disabled} onChange={(event) => onChange(event.target.value as OnDemandType)}>{typedTypes.map((entry) => <option key={entry.key} value={entry.key}>{entry.label}</option>)}</select>
 }
 // OND-105, OND-106 Upload Excel… (UI-STANDARDS §3, §4): choose the file, read it here (nothing is sent anywhere), and see
 // the preview — "N added · N updated · N unchanged · N with errors", what was ignored or is missing, the first rows with
