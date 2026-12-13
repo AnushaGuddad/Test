@@ -1729,7 +1729,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | DSC-02 | SR-52 | UR-45 | T | M | TC-DSC-02, TC-DSC-15 | 4 | `pi-review-store.test.mjs` | — |
 | DSC-03 | SR-52 | UR-45 | T | M | TC-DSC-03, TC-DSC-17, TC-DSC-18, TC-DSC-20, TC-DSC-21, TC-DSC-27, TC-DSC-40 | — | `pi-review-store.test.mjs`, `pi-review-check-failures.test.mjs`, `pi-review-save-after-post.test.mjs` | KB-279, KB-280 |
 | DSC-04 | SR-52 | UR-45 | T | M | TC-DSC-04 | — | `pi-review-store.test.mjs` | — |
-| DSC-05 | SR-52 | UR-45 | T | M | TC-DSC-05, TC-DSC-15, TC-DSC-39, TC-DSC-41, TC-DSC-42 | 4 | `pi-review-store.test.mjs`, `pi-review-save-after-post.test.mjs` | KB-277 |
+| DSC-05 | SR-52 | UR-45 | T | M | TC-DSC-05, TC-DSC-15, TC-DSC-39, TC-DSC-41, TC-DSC-42 | 4 | `pi-review-store.test.mjs`, `pi-review-save-after-post.test.mjs` | KB-277, KB-285 |
 | DSC-06 | SR-52 | UR-45 | T | M | TC-DSC-06, TC-DSC-35, TC-DSC-39, TC-DSC-40 | — | `pi-review-store.test.mjs`, `pi-review-weekly-check.test.mjs`, `pi-review-save-after-post.test.mjs` | — |
 | DSC-07 | SR-52 | UR-45 | T | M | TC-DSC-07, TC-DSC-15, TC-DSC-19, TC-DSC-24, TC-DSC-25, TC-DSC-26, TC-DSC-28, TC-DSC-36, TC-DSC-37 | 4 | `pi-review-store.test.mjs`, `pi-review-check-failures.test.mjs`, `pi-review-weekly-check.test.mjs` | KB-281 |
 | DSC-08 | SR-52 | UR-45 | T | M | TC-DSC-08, TC-DSC-15, TC-DSC-17, TC-DSC-20, TC-DSC-21, TC-DSC-22, TC-DSC-32, TC-DSC-33 | 4 | `pi-review-store.test.mjs`, `pi-review-meeting-store.test.mjs` | KB-279 |
