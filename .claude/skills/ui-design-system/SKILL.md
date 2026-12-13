@@ -51,6 +51,7 @@ does not.
 - `Info` — `src/components/ui.tsx`
 - `Modal` — `src/components/ui.tsx`
 - `Drawer` — `src/components/ui.tsx`
+- `ChangeHistory` — `src/components/ChangeHistory.tsx`
 - `Notice` — `src/components/ui.tsx`
 - `EmptyState` — `src/components/ui.tsx`
 - `Metrics` — `src/components/ui.tsx`

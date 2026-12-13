@@ -1,9 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useContext, useMemo, useState } from 'react'
 import { azureEmailsVersion, capacityContext, normalizeProfiles, profileKeyOf, profileOf, type Region, type ResourceRole } from '../capacity'
 import { DataTable, type DataColumn } from '../components/DataTable'
 import { MultiSelect } from '../components/MultiSelect'
 import { SamePersonDialog } from '../components/SamePersonDialog'
-import { GitSyncBar } from '../components/GitStorage'
 import { EmptyState, Metric, MetricPair, Metrics, Notice, Page, Pill, TablePanel, WriteBlocked, type BandTint, type Tone } from '../components/ui'
 import { Util } from '../components/Util'
 import { bandOf, type Bands } from '../dashboard'
@@ -13,7 +12,9 @@ import { linkProfile } from '../people'
 import { adhocSums, capacitySums, taskSums, teamCapacity, teamCapacityActualStatuses, teamCapacityPlanStatuses, type CapacitySums, type TeamCapacityActualStatus, type TeamCapacityFilter, type TeamCapacityPlanStatus, type TeamCapacityStatus, type TeamCapacityTask } from '../teamCapacity'
 import type { AzureWorkspace } from '../useAzureWorkspace'
 import type { GitStorage } from '../useGitStorage'
-import { useWriteBlock } from '../useCan'
+import { ReadOnlyContext, useWriteBlock } from '../useCan'
+import { saveBlocked } from '../peopleLog'
+import { viewingAs } from '../viewAs'
 import type { PageProps } from './types'
 import { usePageSettingsGear, useSettingGear } from '../usePageSettingsGear'
 import { teamCapacityDataset } from '../builtinInsights'
@@ -55,9 +56,11 @@ export function TeamCapacityPage({ azure, store, month, git, team, historyCutoff
   const settingsGear = usePageSettingsGear(), gear = useSettingGear()
   const [filter, setFilter] = useState<TeamCapacityFilter>({})
   const [linking, setLinking] = useState<string | null>(null)
-  const [linked, setLinked] = useState(false)
-  // CAP-70: linking changes the People profiles, as the People drawer does (Edit people).
-  const blocked = useWriteBlock().noteFor('in People', 'people.edit')
+  // CAP-70: linking changes the People profiles, as the People drawer does (Edit people); PAL-04: saved to Git at once,
+  // so it is disabled with the reason wherever such a save cannot be made (no writable Git token, sample, View as, the
+  // roles not loaded, the planning data still one file).
+  const rolesRead = !useContext(ReadOnlyContext)
+  const blocked = useWriteBlock().noteFor('in People', 'people.edit') || saveBlocked({ connected: Boolean(git?.connected), isSample: azure.isSample || Boolean(git?.isSample), readOnly: Boolean(git?.readOnly), viewingAs: Boolean(viewingAs()), rolesLoaded: rolesRead, planningMode: git?.planningMode ?? 'none' }, true).replace('choose Move to one file per part (above the list)', 'choose Move to one file per part in Admin → People & access → People')
   // KB-237: recomputed when the Azure DevOps e-mails change (the team's members are read after the start fetch).
   const emailsVersion = azureEmailsVersion()
   const settings = useMemo(() => capacityContext(store.state), [store.state, emailsVersion]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -143,23 +146,21 @@ export function TeamCapacityPage({ azure, store, month, git, team, historyCutoff
   const historicalUntil = historyCutoff && month < historyCutoff ? monthName(historyCutoff) : ''
   const historyInfo = historyCutoff ? ` Hours before ${monthName(historyCutoff)} from Historical hours (Admin → Data & history → Historical hours); from ${monthName(historyCutoff)} on, Azure DevOps — never both for a month.` : ''
   const source = linking ? settings.profiles?.[linking] : undefined
-  // CAP-70: the same change of the profiles as Admin's People drawer — one change of the planning data, one History entry;
-  // Save to Git shares it with everyone.
-  function link(from: string, to: string) {
+  // CAP-70, PAL-04: the same change of the profiles as Admin's People drawer — one commit to Git at once with its
+  // entries of the People and access log (the work email of each name for the entries, CAP-68's emails).
+  async function link(from: string, to: string) {
     try {
+      if (!git || blocked) throw new Error(blocked || 'Connect Git storage first.')
       const targetKey = profileKeyOf(to, settings) ?? to
-      const { detail } = linkProfile(normalizeProfiles(store.state.resourceProfiles), from, to, targetKey)
-      store.update((draft) => {
-        draft.resourceProfiles = linkProfile(normalizeProfiles(draft.resourceProfiles), from, to, targetKey).profiles
-        draft.audits.unshift({ id: crypto.randomUUID(), timestamp: new Date().toISOString(), actor: 'u-owner', action: 'Update', entity: 'Resource', entityId: to, detail: detail.slice(0, 2000) })
-        return draft
-      })
-      recordJob('people-profile', `Same person · ${to}`, { text: `${detail} Saved with the planning data; Save to Git shares it with everyone.` })
-      setLinked(true)
+      const base = normalizeProfiles(store.state.resourceProfiles)
+      const { detail, profiles } = linkProfile(base, from, to, targetKey)
+      await git.savePeople({ message: `People & access: Same person as… ${from} → ${to}`, profiles: { base, mine: profiles, link: { from, to } }, emailOf: (name) => settings.azureEmails?.[name] })
+      store.update((draft) => { draft.audits.unshift({ id: crypto.randomUUID(), timestamp: new Date().toISOString(), actor: 'u-owner', action: 'Update', entity: 'Resource', entityId: to, detail: detail.slice(0, 2000) }); return draft })
+      recordJob('people-profile', `Same person · ${to}`, { text: `${detail} Saved to Git with its change log entries.` })
+      setLinking(null)
     } catch (failure) {
       recordJob('people-profile', `Same person · ${to}`, { text: `Not linked: ${failure instanceof Error ? failure.message : String(failure)}`, failed: true })
     }
-    setLinking(null)
   }
   // PUB-11: the filters as set, for a published file (Team member: names — PUB-09).
   const publishFilters = [{ label: 'Region', values: [...(filter.regions ?? [])] }, { label: 'Role', values: [...(filter.roles ?? [])] }, { label: 'Team member', values: [...(filter.people ?? [])], person: true }, { label: 'Stream', values: [...(filter.streams ?? [])] }, { label: 'Status', values: [...statusValue] }]
@@ -190,7 +191,6 @@ export function TeamCapacityPage({ azure, store, month, git, team, historyCutoff
         <ul className="team-capacity-unmatched-list">{model.unmatchedProfiles.map(entry => <li key={entry.name}><strong>{entry.name}</strong> ({datesText(entry)}){' '}
           <button type="button" className="ghost" disabled={Boolean(blocked)} title={blocked || undefined} aria-label={`Same person as… ${entry.name}`} onClick={() => setLinking(entry.name)}>Same person as…</button></li>)}</ul>
       </Notice>}
-      {linked && git?.connected && git.dirty && <GitSyncBar git={git} />}
       <DataTable className="team-capacity-striped" id="team-capacity" columns={columns} rows={model.rows} rowKey={row => row.name} exportName="Team capacity" publishPeople={{ kind: 'rows' }}
         rowClassName={row => row.planningNotCompleted ? 'tvl-hl tvl-hl-amber' : undefined}
         // CAP-66, CAP-80, UI-37: the page's one filter (the tiles and the Total / team row follow it) as the table's
@@ -219,6 +219,6 @@ export function TeamCapacityPage({ azure, store, month, git, team, historyCutoff
     </TablePanel>}
     {linking && source && <SamePersonDialog eyebrow="TEAM CAPACITY · SAME PERSON" from={linking} profile={source} blocked={blocked}
       targets={model.linkTargets.filter(name => name !== linking).map(name => ({ name, profile: profileOf(name, settings) }))}
-      onClose={() => setLinking(null)} onLink={to => link(linking, to)} />}
+      onClose={() => setLinking(null)} onLink={to => { void link(linking, to) }} />}
   </Page>
 }
