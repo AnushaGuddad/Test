@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Modal, Notice, WriteBlocked } from './ui'
+import { Modal, Notice, RequiredLegend, RequiredMark, WriteBlocked } from './ui'
 import { downloadCsv, downloadXlsx } from '../download'
 import { errorReportCsv, maxUploadBytes, maxUploadChanges, maxUploadRows, multiSeparator, pickSheet, planSummary, previewRowCount, readSheets, rowIdHeader, templateFileName, templateWorkbook, uploadAccept, uploadName, type UploadPlan } from '../bulkUpload'
 import { writeXlsx, type WorkbookSheet } from '../xlsx'
@@ -112,8 +112,9 @@ export function UploadDialog({ eyebrow, page, locked, rowFiles, setupReason, onS
   const tick = (index: number, on: boolean) => setTicked((set) => { const next = new Set(set); if (on) next.add(index); else next.delete(index); return next })
   return <Modal eyebrow={eyebrow} title="Upload Excel" wide onClose={() => { if (!busy) onCancel() }}>
     <form className="replace-form bulk-upload-form" onSubmit={(event) => void save(event)} aria-label="Upload Excel">
-      <label>Excel or CSV file
-        <input type="file" autoFocus accept={uploadAccept} aria-label="Excel or CSV file" disabled={busy} onChange={(event) => void choose(event.target.files?.[0])} />
+      <RequiredLegend />
+      <label><span className="field-label">Excel or CSV file<RequiredMark /></span>
+        <input type="file" autoFocus accept={uploadAccept} aria-label="Excel or CSV file" aria-required="true" disabled={busy} onChange={(event) => void choose(event.target.files?.[0])} />
         <small>The template from ⋯ → Download Excel template…, filled in. Rows with a {rowIdHeader} update that row; rows without one are added. At most {maxUploadBytes / 1024 / 1024} MB and {fmt(maxUploadRows)} rows; one upload adds or updates up to {fmt(maxUploadChanges)} rows.</small>
       </label>
       {reading && <p className="muted" role="status">Reading {reading}…</p>}

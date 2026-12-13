@@ -220,7 +220,7 @@ test('TC-DPF-18: Create Feature on a DP release row starts like DP Create Featur
   assert.equal(await form.getByLabel(/^Acceptance Criteria \(Feature DoD\)/).inputValue(), 'DT is finished.')
   // TC-BKL-42 (BKL-53): the DP form has that one acceptance field too; the fold holds the optional Description only.
   assert.equal(await form.getByRole('textbox', { name: /^Acceptance criteria$/i }).count(), 0, 'no optional Acceptance criteria field')
-  assert.equal((await form.getByRole('region', { name: 'Section 2: Acceptance Criteria (Feature DoD)' }).locator('details.nf-more summary').textContent()).trim(), 'Description (optional)')
+  assert.equal((await form.getByRole('region', { name: 'Section 2: Acceptance Criteria (Feature DoD)' }).locator('details.nf-more summary').textContent()).trim(), 'Description')
   // DoD, then the stories with their Sprints.
   await form.getByRole('button', { name: 'Continue' }).click()
   const storySection = form.getByRole('region', { name: 'Section 3: User Stories' })

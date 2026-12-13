@@ -4,7 +4,7 @@ import type { AccessBase } from '../accessSave'
 import type { Access } from '../useAccess'
 import type { GitStorage } from '../useGitStorage'
 import { MultiSelect } from './MultiSelect'
-import { Modal, Notice, Panel, Pill, WriteBlocked } from './ui'
+import { Modal, Notice, Panel, Pill, RequiredLegend, RequiredMark, WriteBlocked } from './ui'
 
 // Admin → People & access → Role rights: the default role and what each role sees and may do, and the app access of
 // emails that are not a person in Azure DevOps. Shown to everyone; changed and saved to Git (access.json) only by a
@@ -140,8 +140,9 @@ function GiveAccessDialog({ path, known, onClose, onGive }: { path: string; know
   const missing = !isEmail(typed) ? 'Enter an email address.' : !chosen.length ? 'Choose at least one app access role.' : ''
   return <Modal eyebrow="ROLE RIGHTS · APP ACCESS" title="Give access by email" onClose={onClose}>
     <form aria-label="Give access by email" onSubmit={(event) => { event.preventDefault(); if (missing) return; setBusy(true); setError(''); void onGive(typed, chosen).catch((failure: unknown) => setError(failureText(failure))).finally(() => setBusy(false)) }}>
-      <label>Email<input type="email" aria-label="Email" required value={email} onChange={(event) => setEmail(event.target.value)} /><small>{known.includes(typed) ? 'This person is in Azure DevOps: their roles can also be set in People.' : 'For someone who is not a person in Azure DevOps. The email gets exactly the roles chosen.'} Saved to {path || 'access.json'} in Git at once.</small></label>
-      <MultiSelect label="App access roles" emptyLabel="Choose roles" options={roles.map((role) => [role, role])} value={chosen} selectAll={false} onChange={(value) => setChosen(value as Role[])} />
+      <RequiredLegend />
+      <label><span className="field-label">Email<RequiredMark /></span><input type="email" aria-label="Email" required value={email} onChange={(event) => setEmail(event.target.value)} /><small>{known.includes(typed) ? 'This person is in Azure DevOps: their roles can also be set in People.' : 'For someone who is not a person in Azure DevOps. The email gets exactly the roles chosen.'} Saved to {path || 'access.json'} in Git at once.</small></label>
+      <MultiSelect label="App access roles" required emptyLabel="Choose roles" options={roles.map((role) => [role, role])} value={chosen} selectAll={false} onChange={(value) => setChosen(value as Role[])} />
       {error && <Notice tone="error">{error}</Notice>}
       <WriteBlocked reason={missing} />
       <div className="modal-actions"><button type="button" className="ghost" onClick={onClose}>Cancel</button><button className="primary" disabled={busy || Boolean(missing)}>{busy ? 'Saving…' : 'Save to Git'}</button></div>

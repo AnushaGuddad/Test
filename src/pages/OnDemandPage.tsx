@@ -8,7 +8,7 @@ import { usePageNameClash } from '../usePageNames'
 import { recordJob, runInBackground } from '../backgroundJobs'
 import { DataTable, type DataColumn } from '../components/DataTable'
 import { ResultTabs } from '../components/ResultTabs'
-import { Drawer, EmptyState, Info, Modal, Notice, Page, Pill, SaveQueueStatus, TablePanel, WriteBlocked } from '../components/ui'
+import { Drawer, EmptyState, Info, Modal, Notice, Page, Pill, RequiredLegend, RequiredMark, SaveQueueStatus, TablePanel, WriteBlocked } from '../components/ui'
 import { outcomeText, type QueuedOutcome } from '../gitSaveQueue'
 import { formatDateTime } from '../format'
 import { applyColumns, hasTable, isRowHidden, withoutHidden, hasRowKeys, setKeyPrefix, cellProblem, cellSortValue, cellText, columnDrafts, columnEffects, columnsError, currencyCodes, defaultCurrency, displayText, filterRows, hasOptions, lastUpdate, maxLog, maxLongValue, moneyOf, newId, onDemandPath, pageFileBytes, suggestRowFiles, renamePage, rowError, rowId, rowSave, valuesOf, type ColumnDraft, type OnDemandColumn, type OnDemandPage as PageFile, type OnDemandRow, type OnDemandValue } from '../onDemand'
@@ -565,6 +565,7 @@ function RowDrawer({ page, row, isNew, startEditing, canEdit, editReason, queueF
       {!isNew && <div><dt>Added</dt><dd>{row.addedAt ? `${formatDateTime(row.addedAt)} by ${row.addedBy || 'unknown'}` : <span className="muted">— (before this was recorded)</span>}</dd></div>}
     </dl>
     {editing ? <form id="od-row-form" className="od-row-form" noValidate onSubmit={(event) => { event.preventDefault(); void save() }}>
+      {page.columns.some((column) => column.required) && <RequiredLegend />}
       {page.columns.map((column, index) => <Field key={`${column.id}:${restored}`} column={column} value={form.cells[column.id]} first={index === 0} onChange={(value) => set(column.id, value)} />)}
       {!page.columns.length && <EmptyState title="No columns yet." detail="Set up the page’s columns first." />}
     </form> : <dl className="od-row-values">{page.columns.map((column) => { const value = row.cells[column.id], problem = cellProblem(column, value); return <div key={column.id}>
@@ -645,7 +646,7 @@ function History({ page, row }: { page: PageFile; row: OnDemandRow }) {
 }
 
 function Field({ column, value, first, onChange }: { column: OnDemandColumn; value: OnDemandValue | undefined; first: boolean; onChange: (value: OnDemandValue) => void }) {
-  const label = `${column.name}${column.required ? '' : ' (optional)'}`
+  const label = <span className="field-label">{column.name}{column.required && <RequiredMark />}</span>
   const problem = cellProblem(column, value)
   const extra = valuesOf(value).filter((entry) => !column.options.includes(entry))
   // OND-25: the column's description under the field, as help (UI-STANDARDS §3).
@@ -673,7 +674,7 @@ function Field({ column, value, first, onChange }: { column: OnDemandColumn; val
 }
 
 // OND-23: an amount and its currency, the column's default currency to start with.
-function CurrencyField({ column, label, value, first, onChange, help, flag }: { column: OnDemandColumn; label: string; value: OnDemandValue | undefined; first: boolean; onChange: (value: OnDemandValue) => void; help: React.ReactNode; flag: React.ReactNode }) {
+function CurrencyField({ column, label, value, first, onChange, help, flag }: { column: OnDemandColumn; label: React.ReactNode; value: OnDemandValue | undefined; first: boolean; onChange: (value: OnDemandValue) => void; help: React.ReactNode; flag: React.ReactNode }) {
   const money = moneyOf(value, column.currency)
   const [amount, setAmount] = useState(money ? String(money.amount) : '')
   const [code, setCode] = useState(money?.currency ?? column.currency ?? defaultCurrency)
@@ -716,12 +717,13 @@ function ColumnsDialog({ page, onCancel, onSave }: { page: PageFile; onCancel: (
   }
   return <Modal eyebrow={eyebrowOf(page)} title="Set up columns" wide onClose={() => { if (!busy) onCancel() }}>
     <form onSubmit={(event) => void submit(event)} className="od-columns-form">
+      {!effects && <RequiredLegend />}
       {effects ? <div className="od-effects" role="alert">
         <p><strong>Saving the columns changes values already in the rows:</strong></p>
         <ul>{effects.map((line) => <li key={line}>{line}</li>)}</ul>
         <p className="muted">Nothing is lost by a type change or a removed option: those values are kept and marked. Saved to Git for everyone at once.</p>
       </div> : <>
-        <label className="od-prefix">Row key prefix<input aria-label="Row key prefix" required maxLength={8} pattern="[A-Za-z0-9]{1,8}" value={prefix} disabled={prefixFixed} onChange={(event) => { setPrefix(event.target.value.toUpperCase()); setError('') }} />
+        <label className="od-prefix"><span className="field-label">Row key prefix<RequiredMark /></span><input aria-label="Row key prefix" required maxLength={8} pattern="[A-Za-z0-9]{1,8}" value={prefix} disabled={prefixFixed} onChange={(event) => { setPrefix(event.target.value.toUpperCase()); setError('') }} />
           <small>{prefixFixed ? `Fixed: rows already have keys such as ${page.rows.find((row) => row.key)?.key}.` : `Every row gets a key such as ${prefix || page.keyPrefix}-261123-K7Q2 (prefix, date, 4 random characters) the moment it is added. 1 to 8 letters or digits; it cannot change once rows have keys.`}</small></label>
         {/* OND-05, OND-06: the shared column-list editor (also the PI Review form setup's, PIR-22). */}
         <ColumnListEditor drafts={drafts} lists={lists} onChange={(next, change) => { setDrafts(next); if (change === 'edit' || change === 'remove') setError(''); setEffects(null) }}
@@ -743,7 +745,7 @@ function CurrencyDefault({ index, value, onChange }: { index: number; value: str
   const [other, setOther] = useState(!currencyCodes.includes(value))
   return <div className="form-row od-currency-default">
     <label>Default currency<select aria-label={`Column ${index + 1} default currency`} value={other ? 'other' : value} onChange={(event) => { if (event.target.value === 'other') { setOther(true); onChange('') } else { setOther(false); onChange(event.target.value) } }}>{currencyCodes.map((code) => <option key={code} value={code}>{code}</option>)}<option value="other">Other code…</option></select><small>Each row may choose another; Insights show one currency at a time.</small></label>
-    {other && <label>Currency code<input aria-label={`Column ${index + 1} currency code`} required maxLength={3} pattern="[A-Za-z]{3}" placeholder="e.g. THB" value={value} onChange={(event) => onChange(event.target.value.toUpperCase())} /><small>3 letters (ISO 4217).</small></label>}
+    {other && <label><span className="field-label">Currency code<RequiredMark /></span><input aria-label={`Column ${index + 1} currency code`} required maxLength={3} pattern="[A-Za-z]{3}" placeholder="e.g. THB" value={value} onChange={(event) => onChange(event.target.value.toUpperCase())} /><small>3 letters (ISO 4217).</small></label>}
   </div>
 }
 
@@ -764,8 +766,9 @@ export function PageNameDialog({ title, action, name = '', description = '', not
   }
   return <Modal eyebrow="ON-DEMAND · PAGES" title={title} onClose={() => { if (!busy) onCancel() }}>
     <form onSubmit={(event) => void submit(event)}>
+      <RequiredLegend />
       <PageNameField value={value} clash={clash} onChange={(next) => { setValue(next); setError('') }} />
-      <label>Description (optional)<input maxLength={300} value={text} onChange={(event) => setText(event.target.value)} /><small>Shown under the page name, e.g. “Cost of Non-Quality”.</small></label>
+      <label>Description<input maxLength={300} value={text} onChange={(event) => setText(event.target.value)} /><small>Shown under the page name, e.g. “Cost of Non-Quality”.</small></label>
       {note && <p className="muted">{note}</p>}
       {error && <Notice tone="error">{error}</Notice>}
       <div className="modal-actions"><button type="button" className="ghost" disabled={busy} onClick={onCancel}>Cancel</button><button className="primary" disabled={busy || Boolean(clash)}>{busy ? 'Saving to Git…' : action}</button></div>

@@ -1,5 +1,5 @@
 import { useContext, useDeferredValue, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react'
-import { EmptyState, Modal, Notice, Page, Panel, Pill, Segmented, WriteBlocked } from '../components/ui'
+import { EmptyState, Modal, Notice, Page, Panel, Pill, RequiredLegend, RequiredMark, Segmented, WriteBlocked } from '../components/ui'
 import { PersonPicker } from '../components/PersonPicker'
 import { useRecordFeatures, type RecordsAzure } from '../components/RecordFeatures'
 import { isRunning, runInBackground, subscribeJobs } from '../backgroundJobs'
@@ -492,7 +492,7 @@ function KindTable({ name, records, manage, azure, kindKey, kind, kindStore: sto
 // PRT-09: up to three focus areas for the next PI.
 function FocusEditor({ notes, change }: { notes: PiNotes; change: (next: (value: PiNotes) => PiNotes) => void }) {
   const set = (at: number, text: string) => change((value) => { const focus = [...value.focus]; while (focus.length <= at) focus.push(''); focus[at] = text; while (focus.length && !focus[focus.length - 1]) focus.pop(); return { ...value, focus } })
-  return <div className="prt-focus">{Array.from({ length: maxFocus }, (_, at) => <label key={at}>Focus area {at + 1}{at ? ' (optional)' : ''}
+  return <div className="prt-focus">{Array.from({ length: maxFocus }, (_, at) => <label key={at}>Focus area {at + 1}
     <input type="text" maxLength={maxFocusText} value={notes.focus[at] ?? ''} onChange={(event) => set(at, event.target.value)} />
   </label>)}</div>
 }
@@ -530,10 +530,11 @@ function ItemDialog({ item, people, name, onClose, onDone }: { item: ActionItem 
   const next: ActionItem = { id: item?.id ?? '', action: action.trim(), owner: who.trim(), ...(due ? { due } : {}), ...(feature.trim() ? { feature: Number(feature.trim()) } : {}) }
   const why = !action.trim() ? 'Write the action.' : !who.trim() ? 'Choose the owner.' : feature.trim() && !/^\d{1,9}$/.test(feature.trim()) ? 'The QMS-0025 item is its ID (a number).' : notesProblem({ ...emptyNotes('PI'), items: [{ ...next, id: 't-000000000000' }] }).replace(/^Action 1:? ?/, '')
   return <Modal eyebrow="PI REVIEW TESTING · ACTION LIST" title={item ? 'Change action' : 'Add action'} onClose={onClose}>
-    <label>Action<textarea maxLength={maxItemText} value={action} onChange={(event) => setAction(event.target.value)} /></label>
-    <label>Owner<PersonPicker label="Owner" value={owner} people={people} onChange={setOwner} meLabel={name || 'Choose a person…'} /></label>
-    <label>Due date (optional)<input type="date" value={due} onChange={(event) => setDue(event.target.value)} /></label>
-    <label>QMS-0025 item ID (optional)<input type="text" inputMode="numeric" value={feature} placeholder="e.g. a Feature created with Create Feature…" onChange={(event) => setFeature(event.target.value)} /></label>
+    <RequiredLegend />
+    <label><span className="field-label">Action<RequiredMark /></span><textarea required maxLength={maxItemText} value={action} onChange={(event) => setAction(event.target.value)} /></label>
+    <label><span className="field-label">Owner<RequiredMark /></span><PersonPicker label="Owner" required value={owner} people={people} onChange={setOwner} meLabel={name || 'Choose a person…'} /></label>
+    <label>Due date<input type="date" value={due} onChange={(event) => setDue(event.target.value)} /></label>
+    <label>QMS-0025 item ID<input type="text" inputMode="numeric" value={feature} placeholder="e.g. a Feature created with Create Feature…" onChange={(event) => setFeature(event.target.value)} /></label>
     <div className="modal-actions">
       {why && <WriteBlocked reason={why} />}
       <button type="button" className="ghost" onClick={onClose}>Cancel</button>
