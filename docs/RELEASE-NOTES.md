@@ -2,6 +2,15 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v19.3.0 — 2026-12-13
+
+**Added**
+- **Check the Agenda and the groups before the PI Review Meeting is built** — Conduct PI Meeting, Download .pptx and Open PI Meeting with the whole deck (PI Review, and PI Review Testing) first open a pop-up: the Agenda sentence with its placeholders filled, the groups in their order with their Epics and Features in the PI (moved Features included: with groups the pop-up first reads which Features moved to a later PI, with the build's own history read, which the build then does not repeat; a failed read says how many were not checked and why), General / Misc last with its ticked Epics, and the Epics of the PI in no group (their Features fall into General / Misc); without groups it says there is no Agenda slide. **Continue** builds as before, **Cancel** builds nothing; **Edit groups…** and **Edit meeting presentation…** open the existing editors for the holders of "PI Review: set up the review form" (disabled with the reason for everyone else), and the pop-up shows the values saved. A scoped deck (a Team Member's or Product Owner's own slides, My PI Review) opens at once without it (PIR-234…PIR-238; PIR-40, PIR-181 and PRT-15 changed).
+
+TC-PIR-327…TC-PIR-332; DF-1113…DF-1123; R-69; SM-653…SM-656; LIM-564, LIM-565.
+
+PR #189.
+
 ## v19.2.0 — 2026-12-13
 
 **Added**
