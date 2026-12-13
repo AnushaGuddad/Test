@@ -4590,6 +4590,16 @@ Test data for this section (TD-DSC): Git storage connected with a write token (a
 
 **TC-DSC-45 An emoji-heavy title stays within the strict read** — Req DSC-02, DSC-03, DSC-09 — L1 `pi-review-store.test.mjs` ("DSC-02, DSC-03, DSC-09: a Feature title is capped like the strict read (300 UTF-16 units), never inside an emoji, and the check reads each file back before the commit — an emoji-heavy title is stored in a file that stays usable (TC-DSC-45)"): `capUnits` cuts by UTF-16 units and ends before an emoji it would split; a Feature titled 200 × "🙂" plus text gives a title of exactly 300 units (150 emoji) with no half surrogate pair; the check stores the review, the written file passes `parsePersonFile` and the Feature is recorded (KB-288, review M10-034).
 
+**TC-DSC-46 A review comment not stored, and the form setup in use** — Req DSC-02, DSC-04 — L1 `pi-review-store-gaps.test.mjs` ("DSC-02, DSC-04: entryFromComment — a heading without a PI number, a comment without a valid date, a secret in the Feature title, and the fields of the form setup in use (TC-DSC-46)"): "Feature Review for PI 26" is not stored (no PI number, `no-pi`); a written or edited date that is not a valid time is not stored (`no-date`); a clean comment on a Feature whose title holds a token is not stored (`secret`); with a form setup that adds "Customer impact" the entry holds its text under `extra` by the field's id, without the setup it does not (M10-043).
+
+**TC-DSC-47 The strict reads refuse what they must; checked.json merged as the record** — Req DSC-03, DSC-07 — L1 `pi-review-store-gaps.test.mjs` ("DSC-03, DSC-07: the strict reads refuse what they must — parsePersonFile, parseChecked and the limits of mergeChecked; mergeStoreText hands checked.json to the record merge (TC-DSC-47)"): a person's file that is not an object or has no list of reviews is refused; `checked.json` is refused, each with its reason, when it is over 900,000 bytes, not JSON, not an object, of another schema or kind or with another member, with an unusable last check (not an object, a date that is not valid, another member, a name that is not a display name), without Features, or with a record whose ID, members, count, changed date, time or not-stored count is not usable; a merge of more than 10,000 Features, or of more than 900,000 bytes, refuses the save (10,000 exactly is saved); `mergeStoreText` merges a text of kind `pi-review-checked` as the check record (the same text as `mergeCheckedText`) and refuses one over an unusable record in Git (M10-044).
+
+**TC-DSC-48 The check's result text** — Req DSC-09 — L1 `pi-review-store-gaps.test.mjs` ("DSC-09: the check's result text — more than 10 not stored, Discussions not read, the stops for access and Git, and a record that could not be written (TC-DSC-48)"): the exact text of each branch — the first 10 Features not stored named and "and 2 more" (the same Feature and reason once; exactly 10 without "more"), "1 Discussion / 2 Discussions could not be read: checked again next time.", the stops for a refused read and for Git with its error, and a check record that could not be written, alone and together in that order (M10-045).
+
+**TC-DSC-49 The reads are not repeated; a read after a switch of Git storage is not kept** — Req DSC-08 — L1 `pi-review-store-gaps.test.mjs` ("DSC-08: the reads are not repeated — two loads of a folder or of the check record while one runs make one request, a ready copy none; a read that ends after a switch to another Git storage is not kept (TC-DSC-49)"): two `loadFolder` calls while one runs share one listing, two `loadChecked` calls one read, and a ready folder or record is not read again; a folder and record read of one Git storage that end after the app switched to another are not kept — the new storage's are (M10-046; the race of a fresh and an older read of the same storage, M10-079, is not covered).
+
+**TC-DSC-50 The store hook's problems** — Req DSC-08 — L1 `pi-review-store-hook.test.mjs` ("DSC-08: usePiReviewStore — a folder that cannot be read and an unusable checked.json are both in its problems, in its words; nothing is ready; with sample data the store is off (TC-DSC-50)"): the hook rendered in node (React DOM's client renderer into a stub container; the component renders nothing) with a fake PI review Git: a folder listing that fails and a `checked.json` of the wrong kind give exactly two problems — "pi-review/discussions/checked.json is not used: … The weekly check does not start until it is repaired; Check now still works." and "The PI reviews could not be read from Git storage (…): they are read from Azure DevOps as before." — with nothing ready; a readable folder and record give none and ready; with sample data the store is off with its reason and nothing is read (M10-049).
+
 ### 6.43 Risks, Improvements and AI Initiatives as pages
 
 Test data for this section (TD-REC): TD-RSK and TD-IMP, with a few risks, improvements and AI initiatives of different people in Git storage; three people on three browsers — a Tool Owner or Admin (holds "Shared setup in Git …"), a Team Member and a Product Owner who did not record the entries; for TC-REC-05 an `access.json` saved before this version (permissions 13) with a Scrum Master that holds PI Review Meeting: conduct. Synthetic names and texts only.
@@ -4678,6 +4688,8 @@ Test data for this section (TD-REC): TD-RSK and TD-IMP, with a few risks, improv
 **TC-REC-16 The Risks slide in the order set** — Req REC-16 — L1 `records-on-demand.test.mjs` ("REC-16: the Risks slide keeps the order the managers set; without one by the recorder, then the day (TC-REC-16)"); E2E `records-on-demand.e2e.mjs` ("TC-REC-11: …", the slide's rows in the order set).
 
 **TC-REC-17 The Insights tab loaded on demand** — Req REC-17 — L1 `records-on-demand.test.mjs` ("REC-17: the Insights tab is loaded on demand — the page imports it only with import(), and the main script does not import the records page or its Insights (TC-REC-17)"); E2E `main-script-size.e2e.mjs` (the main script within NFR-08); browser check: `pnpm build:web` lists `RecordsInsights-*.js` as its own chunk; KNOWN-ISSUES LIM-493 (an older version and schema 3).
+
+**TC-REC-18 The records' remaining branches** — Req REC-02, RSK-02, RSK-06, RSK-07, RFE-02 — L1 `records-gaps.test.mjs` ("REC-02, RSK-02, RSK-06, RSK-07, RFE-02: the records branches — a base that cannot be read in the merge, a new id drawn again on a collision, a Feature without a usable ID, an Epic without a usable ID, the list while it is read, the save's failure text and time stamp (TC-REC-18)"): a merge whose base cannot be read keeps both sides' records; a new id already in the file, or taken by an earlier draft of the same save, is drawn again; a Feature with an ID that is not a positive safe integer refuses the save; Epic for created Features refuses an ID that is not a work item ID and clears with none; the list says "Reading the improvements from Git storage…" while the file is read; a failed save's text starts with "Not saved" once; the save's time is UTC to the second (M10-047).
 
 ### 6.44 Content / Model Releases
 
@@ -4833,6 +4845,8 @@ Test data for this section (TD-RCF): Git storage connected with a write token an
 **TC-RCF-20 Paste values…: "No" is a value below the first row** — Req RCF-22 — L1 `records-fields.test.mjs` ("RCF-22: a pasted "No" or "Nr" is a number heading only in the first row above a numbered row — a Yes/No list keeps "No" (TC-RCF-20)"): tab-separated and pipe rows "Yes", "No", "#" further down are values with their examples; a first row "No" above an unnumbered row is a value; a first row "Nr" or "#" above a row numbered "1" or "1." is skipped and the number column dropped (independent review M10-038, KB-289).
 
 **TC-RCF-21 Adaptive renames in one save do not chain** — Req RCF-03 — L1 `records-fields.test.mjs` ("RCF-03: Adaptive values renamed in one save are applied from the values before it — A→B and B→C turn A into B and B into C (TC-RCF-21)"): with "Supplier" renamed "Vendor" and "Vendor" renamed "Partner" in one save, the entry that had Supplier holds Vendor, the one that had Vendor holds Partner and another value is untouched; each rename is counted from the entries before the save; two values swapping names swap on the entries (independent review M10-039, KB-290).
+
+**TC-RCF-22 The fields' remaining branches** — Req RCF-07, RCF-09, RCF-10 — L1 `records-gaps.test.mjs` ("RCF-07, RCF-09, RCF-10: the fields branches — the built-in Features, Tool and Benefit removed empty an entry, a merge with one side without a setup, the order when a move meets an added field, a setup with changedAt but no changedBy (TC-RCF-22)"): an AI initiative loses its Features, Tool or Benefit when that built-in field is removed (the same entry when nothing is removed; a kind without the Tool keeps them); a merge where one side has no setup takes the other's; a move on one side and an added field on the other give the mover's order with the added field after it, whichever side moved, and the later change says who and when; a setup with `changedAt` but no `changedBy`, or the other way round, is refused (M10-048).
 
 ### 6.46 Create Feature from records
 
@@ -6213,12 +6227,12 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | DMS-22 | TC-DMS-16, TC-DMS-01 |
 | DMS-23 | TC-DMS-17, TC-DMS-01 |
 | RSK-01 | TC-RSK-01, TC-RSK-02, TC-IMP-01 |
-| RSK-02 | TC-RSK-01, TC-RSK-03 |
+| RSK-02 | TC-RSK-01, TC-RSK-03, TC-REC-18 |
 | RSK-03 | TC-RSK-01, TC-RSK-04 |
 | RSK-04 | TC-RSK-01, TC-RSK-05 |
 | RSK-05 | TC-RSK-06, TC-IMP-03, TC-AII-04 |
-| RSK-06 | TC-RSK-01, TC-RSK-07, TC-RSK-13 |
-| RSK-07 | TC-RSK-08 |
+| RSK-06 | TC-RSK-01, TC-RSK-07, TC-RSK-13, TC-REC-18 |
+| RSK-07 | TC-RSK-08, TC-REC-18 |
 | RSK-08 | TC-RSK-01, TC-RSK-09, TC-REC-01 |
 | RSK-09 | TC-RSK-01, TC-RSK-10, TC-REC-02 |
 | RSK-10 | TC-RSK-01, TC-RSK-11, TC-REC-03 |
@@ -6237,7 +6251,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | AII-06 | TC-AII-01, TC-AII-06, TC-REC-02 |
 | AII-07 | TC-AII-07 |
 | REC-01 | TC-REC-01, TC-REC-09 |
-| REC-02 | TC-REC-01, TC-REC-02 |
+| REC-02 | TC-REC-01, TC-REC-02, TC-REC-18 |
 | REC-03 | TC-REC-01 |
 | REC-04 | TC-REC-04, TC-REC-05 |
 | REC-05 | TC-REC-01, TC-REC-02, TC-REC-04, TC-REC-05 |
@@ -6254,14 +6268,14 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | REC-16 | TC-REC-16, TC-REC-11 |
 | REC-17 | TC-REC-17, TC-REC-13 |
 | DSC-01 | TC-DSC-01 |
-| DSC-02 | TC-DSC-02, TC-DSC-15, TC-DSC-45 |
-| DSC-03 | TC-DSC-03, TC-DSC-20, TC-DSC-21, TC-DSC-27, TC-DSC-40, TC-DSC-45 |
-| DSC-04 | TC-DSC-04 |
+| DSC-02 | TC-DSC-02, TC-DSC-15, TC-DSC-45, TC-DSC-46 |
+| DSC-03 | TC-DSC-03, TC-DSC-20, TC-DSC-21, TC-DSC-27, TC-DSC-40, TC-DSC-45, TC-DSC-47 |
+| DSC-04 | TC-DSC-04, TC-DSC-46 |
 | DSC-05 | TC-DSC-05, TC-DSC-15, TC-DSC-39, TC-DSC-41, TC-DSC-42 |
 | DSC-06 | TC-DSC-06, TC-DSC-35, TC-DSC-39, TC-DSC-40 |
-| DSC-07 | TC-DSC-07, TC-DSC-15, TC-DSC-24, TC-DSC-25, TC-DSC-26, TC-DSC-28, TC-DSC-36, TC-DSC-37 |
-| DSC-08 | TC-DSC-08, TC-DSC-15, TC-DSC-17, TC-DSC-20, TC-DSC-21, TC-DSC-22, TC-DSC-32, TC-DSC-33 |
-| DSC-09 | TC-DSC-09, TC-DSC-16, TC-DSC-18, TC-DSC-23, TC-DSC-24, TC-DSC-26, TC-DSC-27, TC-DSC-29, TC-DSC-34, TC-DSC-37, TC-DSC-44, TC-DSC-45 |
+| DSC-07 | TC-DSC-07, TC-DSC-15, TC-DSC-24, TC-DSC-25, TC-DSC-26, TC-DSC-28, TC-DSC-36, TC-DSC-37, TC-DSC-47 |
+| DSC-08 | TC-DSC-08, TC-DSC-15, TC-DSC-17, TC-DSC-20, TC-DSC-21, TC-DSC-22, TC-DSC-32, TC-DSC-33, TC-DSC-49, TC-DSC-50 |
+| DSC-09 | TC-DSC-09, TC-DSC-16, TC-DSC-18, TC-DSC-23, TC-DSC-24, TC-DSC-26, TC-DSC-27, TC-DSC-29, TC-DSC-34, TC-DSC-37, TC-DSC-44, TC-DSC-45, TC-DSC-48 |
 | DSC-10 | TC-DSC-10, TC-DSC-19, TC-DSC-28, TC-DSC-34, TC-DSC-35, TC-DSC-36, TC-DSC-37 |
 | DSC-11 | TC-DSC-11, TC-DSC-15 |
 | DSC-12 | TC-DSC-12 |
@@ -6294,10 +6308,10 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | RCF-04 | TC-RCF-03, TC-RCF-12 |
 | RCF-05 | TC-RCF-05, TC-RCF-12 |
 | RCF-06 | TC-RCF-11, TC-REC-01 |
-| RCF-07 | TC-RCF-07, TC-RCF-12 |
+| RCF-07 | TC-RCF-07, TC-RCF-12, TC-RCF-22 |
 | RCF-08 | TC-RCF-07 |
-| RCF-09 | TC-RCF-02 |
-| RCF-10 | TC-RCF-09 |
+| RCF-09 | TC-RCF-02, TC-RCF-22 |
+| RCF-10 | TC-RCF-09, TC-RCF-22 |
 | RCF-11 | TC-RCF-06, TC-RCF-08, TC-RCF-12 |
 | RCF-12 | TC-RCF-08, TC-RCF-12 |
 | RCF-13 | TC-RCF-10, TC-RCF-12 |
@@ -6311,7 +6325,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | RCF-21 | TC-RCF-16, TC-RCF-18 |
 | RCF-22 | TC-RCF-16, TC-RCF-19, TC-RCF-20 |
 | RFE-01 | TC-RFE-06, TC-RFE-07, TC-IMP-01 |
-| RFE-02 | TC-RFE-02, TC-RFE-06, TC-RFE-07 |
+| RFE-02 | TC-RFE-02, TC-RFE-06, TC-RFE-07, TC-REC-18 |
 | RFE-03 | TC-RFE-01, TC-RFE-07 |
 | RFE-04 | TC-RFE-01, TC-RFE-07 |
 | RFE-05 | TC-RFE-02, TC-RFE-03, TC-RFE-07 |
