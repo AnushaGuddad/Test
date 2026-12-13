@@ -272,7 +272,7 @@ test('PIR-85: settings — default 6 months, months written under their own keys
   assert.equal(sameMeetingSettings(loaded, { ...loaded, oldPiLimits: undefined }), false)
 })
 
-test('PIR-51: topics for discussion — every point of a Discuss during Meeting review with who raised it (display name) and when (TC-PIR-52)', () => {
+test('PIR-51, PIR-247: topics for discussion — the points of a Discuss during Meeting review grouped per person, without who raised them or when (TC-PIR-52)', () => {
   // PIR-246, PIR-247 (changed 13 Dec 2026): one table per Assigned To, the points grouped; no Raised by, no date.
   const [slide, ...more] = topicSlides(meetingOf())
   assert.equal(more.length, 0)

@@ -99,7 +99,7 @@ test('PIR-195: the Feature slide shows only the part its advice names — Learni
   assert.deepEqual([301, 302, 303].map((id) => featureSlide(meeting, id).eyebrow), ['DISCUSS DURING MEETING · 1 OF 3', 'DISCUSS DURING MEETING · 2 OF 3', 'DISCUSS DURING MEETING · 3 OF 3'])
 })
 
-test('PIR-195: the template pages and the .pptx follow the same rule — {Learnings} / {Struggles} empty when not shown, no Feature slide for Review Offline; Topics only the part shown (TC-PIR-263)', () => {
+test('PIR-195: the template pages and the .pptx follow the same rule — {Learnings} / {Struggles} empty when not shown, no Feature slide for Review Offline; Topics only the advice meaning Discuss during Meeting (TC-PIR-263)', () => {
   const meeting = meetingOf(['Discuss Learnings in Review Meeting', 'Discuss Struggles in Review Meeting', 'Discuss during Meeting', 'Review Offline'])
   const plan = deckPlan(meeting).filter((entry) => entry.from === 'feature')
   assert.deepEqual(plan.map((entry) => entry.values.FeatureId), ['301', '302', '303'], 'Review Offline: no Feature slide in the .pptx nor in the HTML deck’s template pages (the same plan)')

@@ -208,7 +208,7 @@ test('PIR-166: without groups the Feature slides are grouped per Assigned To too
   assert.match(await buildMeetingHtml(flat), /Ana Silva/)
 })
 
-test('PIR-99: Topics for discussion grouped by Assigned To, without When; Raised by only when someone else wrote the review (TC-PIR-102)', () => {
+test('PIR-99, PIR-247: Topics for discussion — one table per Assigned To, the same points joined with the Features’ titles, without When or Raised by; a long table runs on with nothing cut (TC-PIR-102)', () => {
   // PIR-246, PIR-247 (changed 13 Dec 2026): one table per Assigned To on a slide of their own, the points grouped as on
   // Learnings and Struggles per person; no Raised by (the review is the Assigned To's), no date.
   const slides = meetingSlides(meetingOf()).filter((entry) => entry.kind === 'topics')
@@ -357,7 +357,7 @@ test('PM-14: with a Product Owner the four facts of a Feature slide sit on four 
   assert.match(three.body, /<dl class="facts"><div><dt>Epic/)
 })
 
-test('PM-15: the tooltip of a clamped Feature cell in Topics for discussion reads "#id Title", no filler (TC-PIR-221)', () => {
+test('PM-15, PIR-247: a long Feature title in Topics for discussion is shown whole in the Features column, no filler (TC-PIR-221)', () => {
   const long = 'Calibration of every rig in the lab with the vendor before the audit week and the spares ordered for each line of the plant'
   const slide = meetingSlides(plainMeeting([plainFeature(201, 'Rita Gomez', { title: long, review: reviewOf('Discuss during Meeting') })])).find((entry) => entry.kind === 'topics')
   // PIR-247 (changed 13 Dec 2026): the Features column holds the titles (no ID box); the whole title, no filler.
