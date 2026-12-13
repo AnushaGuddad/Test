@@ -29,6 +29,7 @@ import { ExportNoteContext, sampleExportNote } from '../exportNote'
 import { PublishDialog } from '../components/PublishDialog'
 import { ReplaceDialog } from '../components/ReplaceDialog'
 import { ColumnListEditor } from '../components/ColumnListEditor'
+import { ChangeHistory, type ChangeHistoryItem } from '../components/ChangeHistory'
 import { applyOnDemandReplace, distinctValues, onDemandReplaceCommit, onDemandReplacePlan, replaceError, replaceMessage, replaceableColumns } from '../replaceValues'
 import { prepareTable, useSchedules, viewerChoice } from '../publishRun'
 import { TemplateDialog, UploadDialog } from '../components/BulkUploadDialogs'
@@ -629,20 +630,17 @@ function RemoveRowDialog({ page, row, path, onCancel, onRemove }: { page: PageFi
 }
 
 // OND-21: the row's update log, newest first — when (the viewer's time zone), who and what changed (old → new). A
-// comment written into an entry by hand (or by an earlier build) is shown as well.
+// comment written into an entry by hand (or by an earlier build) is shown as well. The shared ChangeHistory block.
 function History({ page, row }: { page: PageFile; row: OnDemandRow }) {
   const log = [...(row.log ?? [])].reverse()
   const nameOf = (id: string) => page.columns.find((column) => column.id === id)?.name ?? '(removed column)'
   const shown = (id: string, text: string) => { const column = page.columns.find((entry) => entry.id === id); return text === '' ? '(empty)' : column ? displayText(column, text) : text }
-  return <section className="od-history" aria-label="History">
-    <h3>History</h3>
-    {log.length ? <ol>{log.map((entry) => <li key={entry.id}>
-      <p className="od-history-head"><strong>{entry.added ? 'Added' : entry.action === 'hidden' ? 'Hidden' : entry.action === 'shown' ? 'Shown again' : 'Changed'}</strong> · {formatDateTime(entry.at)} · {entry.by}</p>
-      {entry.changes.length > 0 && <ul>{entry.changes.map((change) => <li key={change.column}><span className="od-history-field">{nameOf(change.column)}</span>: {entry.added ? shown(change.column, change.to) : <><del>{shown(change.column, change.from)}</del> → <ins>{shown(change.column, change.to)}</ins></>}</li>)}</ul>}
-      {entry.comment && <p className="od-history-comment">{entry.comment}</p>}
-    </li>)}</ol> : <p className="muted">No changes recorded yet: the row was added before its History was kept. Its next saved change is the first entry.</p>}
-    <small className="muted">Every saved change is logged on its own. The last {maxLog} changes of a row are kept, each value up to 500 characters; saved with the page in Git.</small>
-  </section>
+  const items: ChangeHistoryItem[] = log.map((entry) => ({
+    id: entry.id, head: entry.added ? 'Added' : entry.action === 'hidden' ? 'Hidden' : entry.action === 'shown' ? 'Shown again' : 'Changed', at: entry.at, by: entry.by,
+    lines: entry.changes.map((change) => entry.added ? { key: change.column, field: nameOf(change.column), text: shown(change.column, change.to) } : { key: change.column, field: nameOf(change.column), old: shown(change.column, change.from), new: shown(change.column, change.to) }),
+    ...(entry.comment ? { comment: entry.comment } : {}),
+  }))
+  return <ChangeHistory items={items} empty="No changes recorded yet: the row was added before its History was kept. Its next saved change is the first entry." footer={`Every saved change is logged on its own. The last ${maxLog} changes of a row are kept, each value up to 500 characters; saved with the page in Git.`} />
 }
 
 function Field({ column, value, first, onChange }: { column: OnDemandColumn; value: OnDemandValue | undefined; first: boolean; onChange: (value: OnDemandValue) => void }) {

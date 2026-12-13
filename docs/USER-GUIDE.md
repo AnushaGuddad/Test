@@ -498,7 +498,7 @@ What the team shares lives in a private GitHub repository: the planning data, th
 
 - Use a **fine-grained GitHub token** for that one repository: **Contents: Read-only** if you only read, **Read and write** if you save (for example rows, charts, baselines or people).
 - With a read-only token the app shows the shared data, but saving buttons are greyed out with the reason.
-- **The planning data is one file per part.** People, capacity settings, baseline rules, release scopes, setup links, Table defaults and the release-source settings each have their own file in the folder `setup/` next to the data file. The first **Save to Git** after the update moves them there in one commit (Background jobs: *Planning data moved to one file per part*) and leaves `planning-data.json` as it was, so older apps still open; update every computer, because an older app shows the data as it was at the move. After that, a save writes only the files you changed — a People change saves only `setup/people.json`. If a file is missing in Git, the Git storage notice names it and the next save writes it again.
+- **The planning data is one file per part.** People, capacity settings, baseline rules, release scopes, setup links, Table defaults and the release-source settings each have their own file in the folder `setup/` next to the data file. The first **Save to Git** after the update moves them there in one commit (Background jobs: *Planning data moved to one file per part*) and leaves `planning-data.json` as it was, so older apps still open; update every computer, because an older app shows the data as it was at the move. After that, a save writes only the files you changed — a People change saves only `setup/people.json` (at once, with its change log entry). If a file is missing in Git, the Git storage notice names it and the next save writes it again.
 - The token stays in your browser, like the PAT.
 - **"… was not found, or the token cannot access it."** means your token cannot read the repository (or the branch is wrong). The app then keeps everything you had — your streams, connections and PATs — and changes nothing until the token works; ask for access to the repository. After you change the repository, your connections are kept: the first start only adds the new repository's connections. **My settings → Servers and PATs** and **Admin → Data & history → Connections in Git** tell you what differs.
 
@@ -1070,7 +1070,7 @@ The **Status** filter offers both, for example **Plan: Planning not completed** 
 
 Example: in a month of 20 weekdays at 8 h, 160 h less 8 h regional holiday and 16 h standard deductions leaves 136 h; an 8 h PTO plan lowers it to 128 h until the actual is booked, and a booked 0 brings it back to 136 h. In **Admin → Capacity & time → Capacity**, **Edit…** on **Standard deductions** sets the monthly hours for travel, breaks and meetings (each 0 by default; you need *Capacity and absence, calculation profiles*), then Save to Git. The rows of both tables are shaded alternately, so a long row is easy to follow.
 
-**Counted from** shows the day each member's capacity starts: their own Time tracking started "(own)" — "(saved as Example, Joy)" when it was found under another spelling — or the default Time tracking started "(default)". A joiner who shows up in months before their start with "(default)" has their date saved in People under a name Azure DevOps does not use. Team Capacity then warns "Dates saved for names with no work in Azure DevOps: …". Choose **Same person as…** next to the saved name, choose the person's Azure DevOps name (only people counted from the default are offered) and **Link to {name}**: the profile moves to that name with its dates, region, role and reporting line (fields the person already has are kept), and the months before the start are no longer counted. You need *Edit people*; then **Save to Git** to share the change. The same button is in the drawer of a person with Status **Not in Azure DevOps** in **Admin → People & access → People**.
+**Counted from** shows the day each member's capacity starts: their own Time tracking started "(own)" — "(saved as Example, Joy)" when it was found under another spelling — or the default Time tracking started "(default)". A joiner who shows up in months before their start with "(default)" has their date saved in People under a name Azure DevOps does not use. Team Capacity then warns "Dates saved for names with no work in Azure DevOps: …". Choose **Same person as…** next to the saved name, choose the person's Azure DevOps name (only people counted from the default are offered) and **Link to {name}**: the profile moves to that name with its dates, region, role and reporting line (fields the person already has are kept), and the months before the start are no longer counted. You need *Edit people*; the link is saved to Git at once, with its change log entry. The same button is in the drawer of a person with Status **Not in Azure DevOps** in **Admin → People & access → People**.
 
 **Who is listed.** Team workload lists everyone in the team for the month: the members of the Time Writing connection's team (read from Azure DevOps once per session), the people with Tasks in the month and the people added in People — also a member who has not written any time yet, with the full month of capacity. People marked **Not part of the team**, in a team role not counted, or not employed in the month (before their Time tracking started, after their Left on) are left out. A person the team list spells differently from Assigned To ("Example , Joy" and "Example, Joy", or the same work e-mail) is one row.
 
@@ -1748,6 +1748,8 @@ You see only the settings you may change; a Team Member sees no ⚙. In View as 
 - Filter by **Region**, **Role**, **Access role** and **Status**, search, sort and export.
 - **Click a person** to open their drawer: email and status, **Access**, **Profile** and **Employment**. **Edit** turns them into fields — app access roles, region, role, People manager, reports to, Time tracking started and Left on — and **Save** saves what changed. **‹ ›** go through the list.
 - **Mark as left…**, **Not part of the team** and **Restore** are at the bottom of the drawer.
+- **Every save goes to Git at once**: the profile, the app access roles and their change log entries in one commit; there is no separate **Save to Git** for People. The result is in **Background jobs**; if a save fails, the drawer keeps your edit with the reason and **Retry**. Without Git storage that can save, with the sample, in View as or before the roles are loaded, the buttons are greyed out with the reason. If the planning data in Git is still one file (from an older version), choose **Move to one file per part** above the list once.
+- **History** (at the end of the drawer, for people with *Edit people* or *Edit roles and members*): every saved change of this person, newest first — *Changed · 13 Dec 2026, 10:15 · ben.example@example.com*, then one line per field, e.g. *Region: ~~India~~ → Netherlands* or *Added to Scrum Master*. Entries filled from the Git history carry the note *from Git history*.
 
 ![A person's drawer](user-guide/images/person-drawer.png)
 
@@ -1755,7 +1757,7 @@ To change several people at once (**bulk edit**):
 
 1. Tick the people (or the heading box for everyone shown).
 2. In the bar that appears, choose **Set region…**, **Set role…** or **Set access role…**.
-3. Choose the value and press **Save**. It is saved for everyone selected in one go; **Clear selection** ends it.
+3. Choose the value and press **Save**. It is saved to Git for everyone selected in one commit; **Clear selection** ends it.
 
 ![Two people selected for a bulk edit](user-guide/images/people-bulk.png)
 
@@ -1778,6 +1780,16 @@ The reporting lines (the **Team tree**) are in **Admin → PO & Team mapping →
 - **Check access** picks a person and a permission and says whether it is allowed and why.
 - **Access for emails not in Azure DevOps** lists the app access of emails that nobody in Azure DevOps has. **Give access by email…** adds an email with its roles; **Remove…** on a row takes that access away after a confirmation. Both are saved to Git at once.
 - The roles are kept in Git as `access.json`, so changing them needs a GitHub token that can write. You cannot remove *Manage access* from yourself.
+
+### Change log
+
+**People & access → Change log** (for people with *Edit people* or *Edit roles and members*) lists the changes that are not about one person's profile: role rights, the default role, who was added to or removed from an app access role, who became or stopped being Tool Owner or an access manager, **Default Time tracking started** and the **Capacity roles** — with **When**, **Who**, **What** and **Change** (old → new), newest first. Filter by **What**, **Role** and **Who**; **Reset filters** clears them; **Export** gives Excel or CSV (a value that would run as a formula is kept as text).
+
+![The Change log](user-guide/images/change-log.png)
+
+- The log is kept in the Git data repository, one file per year (`people-access-log/2026.json`, then `2026-2.json` when a file is full), and nothing is deleted.
+- The **ⓘ** says what the log proves: the changes saved by this app; *who* is the work email set on the saver's computer (not checked); anyone who can write to the data repository can edit the files outside the app (its Git history shows that); and anyone who can read the repository can read them.
+- **Fill the log from Git history…** (Tool Owner): fills the log once with the changes made before, read from the Git history of `access.json` and the people files. A pop-up says how many commits it reads and about how many GitHub requests on your token; **Fill the log** runs it in **Background jobs** (with **Stop**). A long history is read 1,500 versions per run — run it again later for the rest. Running it again adds nothing twice.
 
 ### Streams and custom streams
 
