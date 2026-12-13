@@ -2,6 +2,15 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v18.13.14 — 2026-12-13
+
+**Tests**
+- **Saving a PI review to Git after its post is tested on its other paths** — the PI's folder that cannot be listed, a folder of more than 1,000 files (and exactly 1,000), the comment read back from Azure DevOps (stored with its author's display name and dates; a failed read back falls back to the text posted) and a text without the review heading: nothing is written where it must not be, and the job says why (independent review M10-006; DSC-03, DSC-05, DSC-06). Test-only change; no code changed.
+
+TC-DSC-39…TC-DSC-42.
+
+PR #172.
+
 ## v18.13.13 — 2026-12-13
 
 **Dependencies**
