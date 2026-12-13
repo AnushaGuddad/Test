@@ -137,3 +137,10 @@ test('MON-26, ACT-43: before the planning lock a new Task is created and its hou
   await assert.rejects(ensureMonthTask(config, pat, 7, 'ana@example.com', 'January 2026', failing, false, 6, open, 2), (failure) => failure.message === 'TF401320: refused' && failure.createdItems.length === 1 && failure.createdItems[0].workItemType === 'Task' && !failure.createdItems[0].tags.includes('ad-hoc'))
   assert.deepEqual(fake.requests.map((entry) => [entry.op, entry.plan]), [['create-child', undefined]], 'planned months: no hours in the create request')
 })
+
+test('MON-26: the refusal for an ad-hoc Task says its estimate is set when it is created — never "unlock the period" (TC-MON-12)', async () => {
+  const { planLockedMessage } = await import('../src/workItemEdit.ts')
+  assert.equal(planLockedMessage(true), 'Original Estimate of a Task tagged ad-hoc is set when the Task is created and cannot be changed afterwards.')
+  assert.doesNotMatch(planLockedMessage(true), /Unlock the period/)
+  assert.match(planLockedMessage(false), /Unlock the period in Settings/)
+})
