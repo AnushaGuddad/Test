@@ -1,6 +1,6 @@
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
-import { openPage, startApp } from './helpers.mjs'
+import { openPage, startApp, clickMeeting } from './helpers.mjs'
 import { fakeGitHub } from './fakeGitHub.mjs'
 import { syntheticDeckTemplate } from './deckTemplate.mjs'
 import { defaultPolicy, serializeAccess } from '../src/access.ts'
@@ -136,7 +136,7 @@ test('TC-PIR-319: Open PI Meeting with hostile markup in a Feature title and in 
   const { page, context, errors } = await open()
   await go(page, 'PI Review')
   await page.locator('.pir-table tr[data-row-key="example/project/201"]').waitFor()
-  await page.getByRole('button', { name: 'Open PI Meeting', exact: true }).click()
+  await clickMeeting(page.getByRole('button', { name: 'Open PI Meeting', exact: true }))
   const dialog = page.getByRole('dialog', { name: /^PI Review Meeting — PI 2026\.4 · / })
   await dialog.locator('.pir-deck-slide').waitFor()
   const slides = await slidesOnScreen(dialog)
@@ -153,7 +153,7 @@ test('TC-PRT-17: PI Review Testing — Open PI Meeting with hostile markup in a 
   await until(() => page.getByRole('combobox', { name: 'PI' }).inputValue().then((value) => value.endsWith('PI 2026.4')), 'PI 2026.4 chosen')
   const opener = page.locator('.page-actions').getByRole('button', { name: 'Open PI Meeting', exact: true })
   await until(() => opener.isEnabled(), 'Open PI Meeting enabled')
-  await opener.click()
+  await clickMeeting(opener)
   const dialog = page.getByRole('dialog', { name: /^PI Review Meeting — PI 2026\.4 · / })
   await dialog.locator('.pir-deck-slide').waitFor()
   // The Action is typed under its slide; the slides follow what is typed (a deferred value): wait until the slide shows it.
