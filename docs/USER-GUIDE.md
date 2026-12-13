@@ -154,7 +154,7 @@ The **Person** picker in the top bar and on My PI Review no longer lists people 
 
 **New Feature: one acceptance field, and Priority** [v12.7.0, v13.1.0]
 
-**Acceptance Criteria (Feature DoD)** is the one required acceptance field. **Description (optional)** is below it. Section 1 has **Priority** (1–4, default 2).
+**Acceptance Criteria (Feature DoD)** is the one required acceptance field. **Description (optional)** is below it. The Feature section has **Priority** (1–4, default 2).
 
 **Your own User Story templates** [v13.2.0]
 
@@ -680,7 +680,7 @@ If you leave while a save runs, the save goes on in the background. A row of it 
 - **How your Capacity is worked out** (CAP-63, ACT-28): your working days in the month × the hours per day (contractual), less your **leave** (PTO, sick, unplanned and other leave) and the **public holidays** of your region. Each leave or holiday Task counts its **actual if recorded, else planned**: the Completed Work once you book it, the Original Estimate until then — so leave you plan ahead lowers your capacity straight away. The Capacity card spells it out, e.g. "168h contractual − 88h leave − 16h holiday". **Planned hours** and **Actual hours** do **not** include leave and holidays (they are already taken off the capacity); trainings, other NPRA and common activities such as PI Planning do count. Leave you no longer take: set its Original Estimate to 0. Example (November 2026, 21 working days): 88 h of leave planned, a 16 h regional holiday and 40 h of work planned → Capacity 64 h, Planned 40 h = 63 % of capacity.
 - **Leave and training rows say what they are.** Under your Feature of the Team Holidays and Training Epic every row has the same Feature title, so the pill next to it names the type: **PTO**, **Sick Leave**, **Unplanned Leave** or **Training** — read from the row's User Story title, else from the month Task's title. It says only "Leave" when neither title names the type; rename the User Story in Azure DevOps (e.g. "<Your name> | Sick Leave | Time Writing") to have it named. A User Story with a title of its own, such as a named training, shows that title in the small line under the row.
 - **Close Features** and **Close Tasks** (next to Save) let you tick items and close your own open work after one confirmation.
-- Each month has a last day for the plan and one for the actuals (by default the 5th of the month and the 4th of the next month). After the plan's last day the Planned hours are greyed out and only Actual can be changed; after the actuals' last day the month is locked.
+- Each month has a last day for the plan and one for the actuals (by default the 5th of the month and the 4th of the next month). After the plan's last day the Planned hours of your existing Tasks are greyed out and only Actual can be changed; after the actuals' last day the month is locked. A Task you **add** after the plan's last day is tagged **ad-hoc** and can still get its Planned hours (Original Estimate) as you add it — the hours you type, else the stream's default — and they count in the month's plan; once it is added, its Planned hours are locked like the others. Ad-hoc Tasks carry an **Ad-hoc** mark in Your activities, and the line under the table shows your ad-hoc planned and actual hours with their share of all your planned and actual hours (the same figures are on My dashboard and, for the team, on Team Capacity).
 - **New Time Writing items go in the current PI + Sprint.** A new Time Writing story or month Task is created in the PI and Sprint of the day it is created, and is not moved later. Without a current Sprint it goes to the project root, and the result says so (see [Sprint check](#sprint-check)).
 - **Month Task states are kept for you.** Saving hours on a New Task sets it, its Time Writing story and a New Feature to Active (a Closed item is never reopened). After each fetch, the background job **Month Task states** (Jobs done) closes your own Tasks of a month whose actuals are locked, or whose Feature is finished, and your Time Writing story once all its Tasks are Closed. Other people's Tasks are never changed.
 
@@ -733,16 +733,16 @@ Your templates are kept in **this browser** under your work email (My settings):
 
 Every page creates a Feature with the same **New Feature** form: QMS-0025, My Tasks [Board], Time Writing and Create Feature on a Release page.
 
-1. Press **＋ New Feature**.
-2. **1 Feature** — choose the **Parent Epic** first, then fill in the title (or the title fields of that Epic), Assigned to, PI → Sprint, Start date, Target date and **Priority** (1–4, default 2; Azure DevOps Priority field).
-3. **2 Acceptance Criteria (Feature DoD)** — the Acceptance Criteria (Feature DoD) is required (it is saved at the top of the Description as “Feature DoD: …”) and is the Feature's only acceptance field; **Description (optional)** below it adds more text under the DoD. Check it and press **Continue**.
-4. **3 User Stories** — tick the stories to create, add your own, and press **Continue**.
-5. **4 Estimates for the month** — the hours of each month's Time Writing Task.
-6. Press **Save**. The Feature and its children are created in the background.
+1. Press **＋ New Feature**. The form opens with only the **Parent Epic**: choose it first (choosing another Epic later starts its fields again).
+2. **Feature** — fill in the Epic's title fields; the **Feature title** is built from them (you can still change it: once changed by hand it no longer follows the fields). Then Assigned to and **Priority** (1–4, default 2; Azure DevOps Priority field), **PI → Sprint** (loaded by itself when your PAT is saved; otherwise enter your PAT in the line shown there and press **Load Sprints**; **Use another PAT** beside it loads them with another PAT), Start date and Target date. The Feature is created as New, in the Area of the Parent Epic.
+3. **Acceptance Criteria (Feature DoD)** — required (it is saved at the top of the Description as “Feature DoD: …”) and the Feature's only acceptance field; **Description** below it adds more text under the DoD.
+4. **User Stories** — tick the stories to create, add your own; the ⓘ beside the heading says where they go.
+5. **Time Writing** — one row per month from the Start date to the Target date, with Original Estimate and Completed Work. A month gets a Time Writing Task **only when it has hours**; the Epic's default estimate is filled in, so clear a month that needs no Task (Create Feature on a DP release fills in the first month only). A month whose planning has locked gets its Task tagged ad-hoc, with its estimate set when it is created.
+6. Press **Create Feature** (a line beside it says what is still missing while it is greyed out). The Feature and its children are created in the background.
 
 ![The New Feature form](user-guide/images/new-feature.png)
 
-- A Target date in a later month creates one Time Writing Task per month up to that date, and asks the hours of each.
+- The Time Writing User Story is always created, also when no month has hours; add month Tasks later with **＋ Time Writing Task**.
 - A new Feature stays **New** until one of its User Stories is Active.
 - New work is always assigned — to the person chosen, else to you.
 - The Time Writing story and the month Tasks of a new Feature are created in the PI + Sprint current on the day they are created.
@@ -754,7 +754,7 @@ Normally a Feature's month Time Writing Tasks sit under one Time Writing story. 
 **For a new Feature**
 
 1. In **New Feature**, tick **Track hours per User Story** (not ticked by default).
-2. Save the Feature as usual.
+2. Create the Feature as usual.
 
 **For an existing Feature or a whole Epic** (roles with *Edit the shared Feature setup*: Tool Owner, Admin and Scrum Master to start with)
 
@@ -795,6 +795,7 @@ A Feature switched off on its own stays off when its Epic is switched on. Closed
 ![＋ Add block… and Customize outlined](user-guide/images/qs-my-dashboard.png)
 
 - Each section links to the page where you act on it (Time Writing, My Tasks [Board]).
+- **My hours** shows **Overrun** (recorded above the estimate) and **Ad-hoc planned · recorded**: your hours on Tasks tagged ad-hoc, with their share of your planned and recorded hours; the six-month table has the same figures for each month ("—" when there is nothing to share, or for a month of Historical hours). A Task can count in both.
 - My dashboard is **yours**: nobody else sees your blocks or your layout. An Admin's **View as** shows the default My dashboard of the viewed role, not yours.
 
 #### Edit My dashboard
@@ -1065,6 +1066,8 @@ The Product owner filter is gone (v15.22.0): use **Stream**.
 - **Actual status** — **Actuals not completed**, **Overloaded**, **Balanced**, **Capacity** or **No capacity**, from the actual work against the available hours.
 
 The **Status** filter offers both, for example **Plan: Planning not completed** or **Actual: Overloaded**; Group by and Export offer both too.
+
+**Ad-hoc plan and actual.** The tiles **Ad-hoc plan (h)** (next to Planned work) and **Ad-hoc actual (h)** (next to Actual work) show the hours of the month Tasks tagged ad-hoc — Tasks added after the month's planning lock — in their own colour, with their share of all planned or actual work ("—" when there is none). Team workload has the same four columns — **Ad-hoc plan (h)**, **Ad-hoc plan (%)**, **Ad-hoc actual (h)**, **Ad-hoc actual (%)** — per member, in each group's subtotal and in the Total / team row, and Export (CSV) includes them. The ad-hoc hours stay inside Planned work and Actual work; a month that comes from Historical hours shows "—" for them.
 
 **Actual hours highlighted.** The **Actual work (h)**, **Actual utilization (%)** and **Actual free (h)** cells are tinted by their band (red or green), and amber when actuals are not completed. The **Actual work (h)** tile is tinted the same way for the team.
 

@@ -2,6 +2,85 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v19.0.0 — 2026-12-13
+
+**Changed**
+- **An ad-hoc Task gets its Original Estimate when it is created** — a month Time Writing Task created after its month's planning lock is still tagged `ad-hoc`, and is now created with an Original Estimate: the hours typed for the month, else the Epic setup's default, on every path that creates a month Task (New Feature and Complete children, ＋ Time Writing Task, Time Writing's rows to add and Add a new activity, DP / IOCC / Content bulk creation). The estimate and any typed Completed Work go in the create request itself (web app and desktop app) and are read back; afterwards the estimate is locked like every Task's in that month, and a Task made before the lock keeps its locked estimate. Ad-hoc estimates count in the month's planned hours. Planned Tasks and the actuals lock are unchanged (MON-26; changes MON-20, MON-25, BKL-28, BKL-32, BKL-34, BKL-56, DPF-16, ACT-03, ACT-04).
+
+**Added**
+- **Ad-hoc plan and actual, with their share** — Team Capacity shows the tiles Ad-hoc plan (h) and Ad-hoc actual (h) next to Planned work and Actual work and four Team workload columns (per member, group subtotals, Total row and CSV export) (CAP-86); My dashboard's My hours shows Overrun on its own and the ad-hoc planned and recorded hours with their share, also per month of its table (MYD-32); Time Writing marks ad-hoc Tasks — also a row to add after the lock, before Save — and shows the ad-hoc totals of the saved hours under Your activities (ACT-53). A share is "—" when its total is 0 h, and every ad-hoc figure is "—" for a month of Historical hours. The figures use one new colour token, `--adhoc`.
+
+DF-1090…DF-1093 (new); DF-08, DF-35, DF-37, DF-119, DF-372, DF-832, DF-1072 revisited; SM-640 (new), SM-06, SM-39, SM-621; TC-MON-12, TC-MON-13, TC-CAP-57, TC-MYD-17, TC-ACT-47.
+
+PR #186.
+
+**Changed**
+- **Every mandatory field is marked** — in every form (pop-ups, drawer edits, inline forms, settings editors) the label of a required field ends with a red **\***, and a form with a required field shows **"\* Required"** once at its top; the "(optional)" tag on labels is gone (a field without \* is optional), as are "— required" and "(required)". A required box is tinted until it has a value (`--required-soft`, light and dark) and, left empty after use, gets a red border and "Required: fill this in."; screen readers announce the field as required, the \* is not read out. What a form checks, saves and refuses is unchanged. UI-STANDARDS §3 "Required and optional" is replaced by **Required fields**, approved by the product owner on 2026-12-12; new shared blocks `RequiredMark` and `RequiredLegend`; the Backlog column choice says "Title (always shown)" (UI-41).
+
+TC-UI-37.
+
+PR #186.
+
+**Changed**
+- **New Feature on one page, Epic first** — New Feature opens with only the **Parent Epic**; once it is chosen the sections **Feature**, **Acceptance Criteria (Feature DoD)**, **User Stories** and **Time Writing** appear below it on the same page. There are no steps or Continue buttons any more; the footer has Cancel and **Create Feature**, and while it is greyed out one line says what is missing. Enter in a field never creates the Feature; choosing another Epic starts its fields again. Complete Feature children keeps its form (BKL-63; changes BKL-13, BKL-23, NAV-36, QV-31; retires BKL-16, BKL-29, BKL-30).
+- **The Epic's title fields before the title** — the Feature section shows the Epic setup's title fields first, then the **Feature title built from them** (still editable: changed by hand it no longer follows the fields, and a line says so; an Epic without title fields asks you to type it), then Assigned to | Priority, PI → Sprint, Start | Target date and the line "Created as New, in the Area of the Parent Epic". No State or Area fields and no FEATURE marker (BKL-64; changes BKL-52).
+- **The PAT out of the form** — with a saved PAT the PI → Sprint list loads by itself (no ↻ Reload); without one, or when the saved one cannot read the Sprints, one line with a password PAT field and **Load Sprints** stands in place of the Sprint list; **Use another PAT** beside PI → Sprint loads them with another one. The PAT stays in this browser's or the desktop app's storage only (BKL-65).
+- **Time Writing months: a Task only for a month with hours** — the month Tasks tick box is gone. The Time Writing section lists one row per month from the Start date's month to the Target date's month with Original Estimate (h), Completed Work (h), the Task each month gets and a Total. A month gets its Task only when it has hours; the Epic's default estimate is filled in and counts, so clear a month that needs no Task. The Time Writing User Story is always created, also when no month has hours. A month whose planning has locked works the same way: its Task is tagged ad-hoc and gets its estimate when it is created. **Before, a new Feature always got the first month's Task, even without hours: under an Epic without a default estimate it now gets one only when you type hours** — add later months with ＋ Time Writing Task (BKL-66; changes BKL-14, BKL-28, BKL-31, BKL-32, ACT-16; retires BKL-48).
+- **Create Feature on a DP release** — no tick box: the Time Writing rows follow the same rule, with the Epic's default filled in for the first month only (editable); kept as filled in that is one month Task, as DP Create Features without its tick box (DPF-17, DPF-18).
+- **User Stories with one ⓘ** — the Epic's stories to tick, Track hours per User Story and Your own User Story; the former "Always: …" sentence and the Paths and assignment chip are one ⓘ beside the heading (BKL-67).
+
+DF-1094 (new); DF-82, DF-119, DF-64, DF-61, DF-390, DF-372, DF-08 revisited; SM-641 (new), R-01, R-02, SM-02, SM-36, SM-40, SM-232, SM-640 reviewed; TC-BKL-52…TC-BKL-56 (new), TC-BKL-07, TC-BKL-19, TC-BKL-37 retired.
+
+PR #186.
+
+**Added**
+- **Formula columns on On-Demand tables** — a new column type **Formula** in Set up columns… of the Table and Table with Insights pages: a value computed for each row from other columns of the row, typed like in Excel — `+ − * /` (also `×`, `÷`) and brackets on Number and Currency columns, dates (`[Date A] - [Date B]` days between, `[Date] + n`, `TODAY()`), conditions (`IF`, `= <> < <= > >=`, `AND`, `OR`, `NOT`) and `&` to join texts (OND-145, OND-146). Those who may set up the page's columns type the formula, click the table's columns into it and see a live preview on the first 3 rows (OND-147); a formula that is not valid — syntax, unknown column, wrong types, a cycle between formula columns — is refused with a plain reason (OND-148). A row without a value shows "—" with why (empty input, division by zero) (OND-149). The values show in the table only — sorted, filtered, exported (CSV / Excel) and in the published interactive HTML page, not in Insights or Dashboards (OND-150). Only the formula is saved to Git, with the columns by id; a malformed formula read from a file is named with its reason (OND-151). Update every app before using Formula columns: an older version drops the formula when it saves the page (LIM-555, LIM-556).
+
+DF-1075…DF-1080, SM-622; TC-OND-146…TC-OND-155.
+
+PR #186.
+
+**Fixed**
+- **Slides on screen sanitised before they are shown** — the PI Review Meeting deck and PI Review Testing's deck now run every slide through one sanitiser before it is shown in the app: only the elements and attributes the slides are made of are kept, and anything that could run or load (scripts, frames, forms, pictures, links, `on…` handlers, URLs other than the template's own pictures) is removed, even if a Feature title, a typed note or a text of the team template held such markup. The slides look exactly as before (PIR-189, PRT-15; independent review finding M10-036; KB-294).
+
+DF-1095, SM-642, R-64; TC-PIR-319, TC-PRT-17.
+
+PR #186.
+
+**Changed**
+- **Tests only: the low-severity gaps of the M10 review** — new unit tests for the PI review store (entryFromComment's refusals and the form setup, the strict reads of a person's file and `checked.json`, the limits of the record merge and `mergeStoreText`'s dispatch of `checked.json`, the exact texts of the check's result, the request de-duplication and scope guards of the reads, and the `usePiReviewStore` hook's problems; DSC-02, DSC-03, DSC-04, DSC-07, DSC-08, DSC-09), for the shared records (a merge over an unreadable base, an id drawn again, a Feature or Epic without a usable ID, the list while it is read, the failure text and time stamp of a save; REC-02, RSK-02, RSK-06, RSK-07, RFE-02) and for their fields (the built-in Features, Tool and Benefit removed, a merge with one side without a setup, a move meeting an added field, changedAt without changedBy; RCF-07, RCF-09, RCF-10). M10-043 to M10-049. No change to the app.
+
+TC-DSC-46…TC-DSC-50, TC-REC-18, TC-RCF-22.
+
+PR #186.
+
+**Changed**
+- **Tests only: three test-design findings of the M10 review** — TC-PRT-02 fixes the browser's clock and runs both outcomes in known states: the sample's meeting opens with Save to Git refused (PRT-12), and a role without the conduct / post rights sees the disabled Open PI Meeting with its reason (PRT-15; M10-031). TC-DSC-14 scans every `.ts` / `.tsx` file under `src/` for static imports of the PI review store, follows the static import graph from the main script and holds the known list of static importers, naming `piReviewReminder.ts` and `piReviewMove.ts` as exceptions still to be decided (DSC-14; M10-032, M10-067). TC-PRT-01 seeds the last weekly check and asserts every write to Git, not only two folders (PRT-21, DSC-13; M10-037). No change to the app.
+
+TC-PRT-01, TC-PRT-02, TC-DSC-14.
+
+PR #186.
+
+## v18.13.18 — 2026-12-13
+
+**Fixed**
+- **PI Review Testing: ↑ / ↓ keep the keyboard focus** — in Conduct, moving a section or a slide to the top or the bottom no longer drops the focus to the page: it moves to the other arrow, as in the PI Review Meeting, which now shares the same code (independent review M10-035; PRT-17, KB-292).
+
+TC-PRT-16.
+
+PR #177.
+
+## v18.13.17 — 2026-12-13
+
+**Fixed**
+- **Paste values… keeps a "No" row** — "No.", "Nr." or "#" is taken for a number heading only in the first row above a numbered row, so a pasted Yes/No list keeps "No" (independent review M10-038; RCF-22, KB-289).
+- **Adaptive dropdown renames no longer chain** — renaming A to B and B to C in one save turns A into B and B into C, never A into C (independent review M10-039; RCF-03, KB-290).
+- **A full records file says what helps** — "The risks file is full (1,000 entries, removed ones included, or 900,000 bytes): ask the Tool Owner." (the same for improvements and AI initiatives); the old advice to remove entries and save again freed nothing, because removed entries still count. The limits are unchanged (independent review M10-040; RSK-06, IMP-04, AII-05, LIM-445, KB-291).
+
+DF-993, DF-953, DF-895; TC-RCF-20, TC-RCF-21, TC-RSK-13.
+
+PR #176.
+
 ## v18.13.16 — 2026-12-13
 
 **Fixed**
