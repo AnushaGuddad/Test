@@ -232,7 +232,7 @@ test('RCF-11, RCF-12: CSV cells of the fields are formula-neutralised; the page 
   assert.match(page, /<MultiSelect key=\{field\.key\} label=\{field\.label\} search/)
   assert.match(page, /setSearch\(''\); setChosen\(\{\}\)/, 'Reset filters resets them all')
   const dialog = readFileSync(new URL('../src/components/RecordDialog.tsx', import.meta.url), 'utf8')
-  assert.match(dialog, /<PersonPicker label=\{aria\} value=\{value\} people=/, 'Assigned To: the shared person picker of display names')
+  assert.match(dialog, /<PersonPicker label=\{aria\} required=\{required\} value=\{value\} people=/, 'Assigned To: the shared person picker of display names')
   const app = appShellSource()
   assert.match(app, /people=\{my\.people\}/, 'the team people (display names) as the person lists get them')
 })

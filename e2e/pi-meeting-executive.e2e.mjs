@@ -512,11 +512,11 @@ test('TC-PIR-108: the Scrum Master sets up the groups with General / Misc and th
   await dialog.getByRole('button', { name: 'Edit General / Misc' }).click()
   const general = page.getByRole('dialog', { name: 'Edit General / Misc' })
   assert.equal(await general.getByLabel('Short name', { exact: true }).count(), 0, 'General / Misc has no short name')
-  await general.getByRole('button', { name: 'Epics (optional): None' }).click()
+  await general.getByRole('button', { name: 'Epics: None' }).click()
   // An Epic of a group cannot be ticked for General / Misc.
   assert.equal(await general.getByRole('checkbox', { name: /^Tools \(#100\)/ }).isDisabled(), true)
   await general.getByRole('checkbox', { name: 'Business Management (#130)' }).check()
-  await general.getByRole('button', { name: /^Epics \(optional\): Business Management/ }).click()
+  await general.getByRole('button', { name: /^Epics: Business Management/ }).click()
   await general.getByRole('button', { name: 'Update group', exact: true }).click()
   await general.waitFor({ state: 'hidden' })
   await dialog.getByRole('table', { name: 'Groups' }).getByText('Business Management (#130), every Epic in no group, and Features without an Epic').waitFor()
