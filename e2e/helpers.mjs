@@ -290,3 +290,17 @@ export async function openGitStorage(page) {
   await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab', { name: 'Servers and PATs' }).click()
   await page.locator('.connection-panel', { hasText: 'Git storage' }).first().waitFor()
 }
+
+// PIR-234…PIR-238: Conduct PI Meeting, Download .pptx and Open PI Meeting with the whole deck (PI Review, PI Review
+// Testing) first open the confirmation of the Agenda and the groups — click the button, then Continue once it is enabled
+// (it waits for the moved Features' history read), and wait for the pop-up to close. A scoped deck (Team Member,
+// Product Owner, My PI Review) has no pop-up: click its button directly.
+export const meetingConfirm = (page) => page.getByRole('dialog', { name: /^Check the Agenda and the groups of / })
+export async function clickMeeting(button) {
+  const page = button.page()
+  await button.click()
+  const dialog = meetingConfirm(page)
+  await dialog.waitFor({ timeout: 60000 })
+  await dialog.getByRole('button', { name: 'Continue', exact: true }).click({ timeout: 60000 })
+  await dialog.waitFor({ state: 'detached', timeout: 60000 })
+}

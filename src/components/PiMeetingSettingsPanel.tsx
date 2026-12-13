@@ -118,6 +118,24 @@ export function PiGroupsPanel({ store, block, by, items = [] }: { store: PiFormS
       onClose={() => setEditing(false)} />}
   </Panel>
 }
+// PIR-237: the same two editors opened from the confirmation before the PI Review Meeting is built (src/components/
+// PiMeetingConfirm.tsx) — the same right and reason (block), the same Save to Git of pi-review-form.json and the same
+// commit messages as Admin → PI Review setup; the pop-up stays open underneath and shows the values written.
+export function PiGroupsEditorFor({ store, block, by, items = [], onClose }: { store: PiFormStore; block: string; by: string; items?: AzureWorkItem[]; onClose: () => void }) {
+  const settings = setupOf(store).meeting ?? defaultMeetingSettings()
+  const epicTitle = useEpicTitle(items)
+  const knownEpics = useMemo(() => items.filter((item) => item.workItemType === 'Epic').map((item) => item.id), [items])
+  const save = saver(store, by)
+  return <GroupsEditor settings={settings} blocked={block} knownEpics={knownEpics} epicTitle={epicTitle} onSave={async (next, changes) => { await save(next, changes); onClose() }} onClose={onClose} />
+}
+export function PiMeetingSettingsEditorFor({ store, block, by, items = [], onClose }: { store: PiFormStore; block: string; by: string; items?: AzureWorkItem[]; onClose: () => void }) {
+  const settings = setupOf(store).meeting ?? defaultMeetingSettings()
+  const releaseSettings = useContext(ReleaseSettingsContext)
+  const epicTitle = useEpicTitle(items)
+  const save = saver(store, by)
+  return <MeetingSettingsEditor settings={settings} blocked={block} streamEpics={(streams) => meetingStreamEpics(streams, releaseSettings)} epicTitle={epicTitle} onSave={async (next, changes) => { await save(next, changes); onClose() }} onClose={onClose} />
+}
+
 // PIR-97: General / Misc as the summary names it.
 const generalSummary = (general: GeneralGroup) => `${general.name} (${general.epics.length ? `${general.epics.length} Epic${general.epics.length === 1 ? '' : 's'} and ` : ''}the Features of no group, last)`
 

@@ -1,7 +1,7 @@
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync } from 'node:fs'
-import { cachedRoles, loadSample, openPage, startApp, text } from './helpers.mjs'
+import { cachedRoles, loadSample, openPage, startApp, text, clickMeeting } from './helpers.mjs'
 import { fakeGitHub } from './fakeGitHub.mjs'
 import { syntheticDeckTemplate } from './deckTemplate.mjs'
 import { defaultPolicy, serializeAccess } from '../src/access.ts'
@@ -156,7 +156,7 @@ test('TC-PRT-01: PI Review Testing (preview) — the Scrum Master opens the full
   // The real PI Review Meeting of PI 2026.4 (PI Review → Open PI Meeting): its slides, for comparison.
   await go(page, 'PI Review')
   await page.locator('.pir-table tr[data-row-key="example/project/203"]').waitFor()
-  await page.getByRole('button', { name: 'Open PI Meeting', exact: true }).click()
+  await clickMeeting(page.getByRole('button', { name: 'Open PI Meeting', exact: true }))
   const real = page.getByRole('dialog', { name: /^PI Review Meeting — PI 2026\.4 · / })
   await real.locator('.pir-deck-slide').waitFor()
   const meetingLabels = await labelsShown(real)
@@ -174,7 +174,7 @@ test('TC-PRT-01: PI Review Testing (preview) — the Scrum Master opens the full
   await until(() => page.getByRole('combobox', { name: 'PI' }).inputValue().then((value) => value.endsWith('PI 2026.4')), 'PI 2026.4 chosen')
   const opener = page.locator('.page-actions').getByRole('button', { name: 'Open PI Meeting', exact: true })
   await until(() => opener.isEnabled(), 'Open PI Meeting enabled')
-  await opener.click()
+  await clickMeeting(opener)
   const dialog = page.getByRole('dialog', { name: /^PI Review Meeting — PI 2026\.4 · / })
   await dialog.locator('.pir-deck-slide').waitFor()
   assert.equal(await text(dialog.locator('.modal-heading .eyebrow')), 'PI REVIEW TESTING · REVIEW')
@@ -306,7 +306,7 @@ test('TC-PRT-02: PI Review Testing with the synthetic sample — the meeting wit
   const opener = page.locator('.page-actions').getByRole('button', { name: 'Open PI Meeting', exact: true })
   await until(() => opener.isEnabled(), 'Open PI Meeting enabled')
   assert.equal(await page.locator('.page-actions .write-blocked').count(), 0)
-  await opener.click()
+  await clickMeeting(opener)
   const dialog = page.getByRole('dialog', { name: /^PI Review Meeting — PI 2026\.4 · / })
   await dialog.locator('.pir-deck-slide').waitFor()
   await slideTo(dialog, 'Did we do what we committed to?')
@@ -347,7 +347,7 @@ test('TC-PRT-13: PI Review Testing — an Action typed while the file of the PI 
   await until(() => held > 0, 'the read of the PI’s file started (and held)')
   const opener = page.locator('.page-actions').getByRole('button', { name: 'Open PI Meeting', exact: true })
   await until(() => opener.isEnabled(), 'Open PI Meeting enabled')
-  await opener.click()
+  await clickMeeting(opener)
   const dialog = page.getByRole('dialog', { name: /^PI Review Meeting — PI 2026\.4 · / })
   await dialog.locator('.pir-deck-slide').waitFor()
   await slideTo(dialog, 'Did we serve the teams, within our capacity?')

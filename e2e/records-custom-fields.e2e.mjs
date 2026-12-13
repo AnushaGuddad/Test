@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { navigate, startApp, text } from './helpers.mjs'
+import { navigate, startApp, text, clickMeeting } from './helpers.mjs'
 import { fakeGitHub } from './fakeGitHub.mjs'
 import { openFor, openRecord, openRecordsPage, policy, tom, until } from './recordFixture.mjs'
 
@@ -233,7 +233,7 @@ test('TC-RCF-12: a manager adds a Fixed dropdown, an Adaptive dropdown and a Dat
   await navigate(page, 'PI Review')
   await page.locator('.pir-table tr[data-row-key="example/project/205"]').waitFor()
   const button = page.getByRole('button', { name: 'Conduct PI Meeting', exact: true })
-  const [download] = await Promise.all([page.waitForEvent('download'), button.click()])
+  const [download] = await Promise.all([page.waitForEvent('download'), clickMeeting(button)])
   const html = readFileSync(await download.path(), 'utf8')
   const { file, close } = await openFile(html)
   const total = await file.locator('.slide').count()

@@ -1,4 +1,4 @@
-import { useContext, useDeferredValue, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react'
+import { Suspense, lazy, useContext, useDeferredValue, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react'
 import { EmptyState, Modal, Notice, Page, Panel, Pill, RequiredLegend, RequiredMark, Segmented, WriteBlocked } from '../components/ui'
 import { useArrowRefocus } from '../components/useArrowRefocus'
 import { PersonPicker } from '../components/PersonPicker'
@@ -41,6 +41,11 @@ import type { PageProps } from './types'
 import { toolsReader } from '../piMeetingTools'
 import { showSlide } from '../slideHtml'
 import '../piReviewTesting.css'
+import { asksFirst, type ConfirmSource } from '../piMeetingConfirm'
+import type { PiFormStore } from '../usePiFormSetup'
+
+// PIR-234: the PI Review Meeting's confirmation (its own chunk, loaded at the click).
+const PiMeetingConfirm = lazy(() => import('../components/PiMeetingConfirm'))
 
 // PRT-01…PRT-21 PI Review Testing (preview): the FULL PI Review Meeting of the chosen PI — built as PI Review → Open PI
 // Meeting / Conduct PI Meeting builds it (prepareMeeting: the same Features, Discussions, PI review store, executive
@@ -58,6 +63,8 @@ export interface PiReviewTestingProps {
   name: string; viewingAs: boolean; isSample: boolean; people: string[]; version: number
   records: Record<Kinds, { on: boolean; fields: RecordFields }>; manage: Record<Kinds, boolean>
   onRecordRisk: () => void; onRecordImprovement: () => void
+  // PIR-237: the PI Review form setup for the confirmation's editors; piFormBlock (formSetupBlock) is required: fail closed.
+  piForm: PiFormStore; piFormBlock: string; by: string
 }
 interface FileState { key: string; loaded: boolean; base: PiNotes; error: string }
 // PRT-15: the meeting as built (a snapshot at the click, PIR-42), for the PI it was built for.
@@ -112,7 +119,7 @@ function kindList(kind: AnyRecords, store: Pick<RecordStore, 'file' | 'ready' | 
 }
 
 export function PiReviewTestingPage(props: PiReviewTestingProps) {
-  const { azure, store, git, history, windchill, name, viewingAs, isSample, records } = props
+  const { azure, store, git, history, windchill, name, viewingAs, isSample, records, piForm, piFormBlock, by } = props
   const { config, pat, items } = azure
   const poster = useReviewViewer()
   const setup = formSetupOf(poster.env)
@@ -159,6 +166,10 @@ export function PiReviewTestingPage(props: PiReviewTestingProps) {
   // PM-01: a deck built for another PI is never shown, saved or downloaded on this PI's page.
   if (deck && deck.pi !== label) setDeck(null)
   const opener = useRef<HTMLButtonElement>(null)
+  // PIR-234, PIR-238: with the whole deck Open PI Meeting first opens the PI Review Meeting's confirmation (the build's own
+  // inputs; a scoped deck is built at the click).
+  const [asking, setAsking] = useState(false)
+  const confirmSource: ConfirmSource = { pi, rows, settings: setup.meeting, context, config, pat, readBlocked, builtBy: poster.env?.name?.trim() || 'Unknown', team: context.team }
   const openDeck = () => {
     if (openWhy) return
     const scoped = !scope.full, at = new Date(), forPi = label
@@ -251,7 +262,7 @@ export function PiReviewTestingPage(props: PiReviewTestingProps) {
       {options.map((entry) => <option key={entry} value={entry}>{piLabel(entry)}{samePi(entry, current) ? ' (current)' : ''}</option>)}
     </select></label>}
     actions={<>
-      <button ref={opener} type="button" className="ghost" disabled={Boolean(openWhy)} title={openWhy || 'Build the PI Review Meeting of this PI with the question → action slides and show it: Review (look only) or Conduct (arrange, hide, download).'} onClick={openDeck}>Open PI Meeting</button>
+      <button ref={opener} type="button" className="ghost" disabled={Boolean(openWhy)} title={openWhy || 'Build the PI Review Meeting of this PI with the question → action slides and show it: Review (look only) or Conduct (arrange, hide, download).'} onClick={() => { if (asksFirst(scope)) setAsking(true); else openDeck() }}>Open PI Meeting</button>
       {openWhy && !building && openWhy !== 'Choose a PI first.' && <WriteBlocked reason={openWhy} />}
       {dirty && <small className="muted" role="status">Changes not saved yet</small>}
       {blockedNote && <WriteBlocked reason={saveBlock || problem} />}
@@ -265,6 +276,7 @@ export function PiReviewTestingPage(props: PiReviewTestingProps) {
     {deck && <DeckView key={deck.at.getTime()} deck={deck} notes={notes} change={change} lists={lists} canConduct={Boolean(deck.full && conductor)} conductWhy={!conductor ? 'Conduct is for people with the “PI Review Meeting: conduct” right (by default Scrum Master, Admin, Tool Owner and People Manager).' : !deck.full ? 'This deck holds your slides only: Conduct needs the whole deck.' : ''}
       scope={scope} saveButton={saveButton} saveWhy={dirty ? saveBlock || problem : ''} dirty={dirty} onClose={() => setDeck(null)} restoreFocus={() => opener.current}
       editors={{ ...props, base: config ? projectApiBase(config) : '', improvementStore, initiativeStore }} />}
+    {asking && asksFirst(scope) && <Suspense fallback={null}><PiMeetingConfirm source={confirmSource} editors={{ store: piForm, block: piFormBlock, by }} actionWhy={openWhy} onContinue={() => { setAsking(false); if (!openWhy) openDeck() }} onClose={() => setAsking(false)} /></Suspense>}
     {askPi && <Modal eyebrow="PI REVIEW TESTING" title="Discard the changes not saved?" form={false} onClose={() => setAskPi('')}>
       <p>The Actions, focus areas, action list or slide arrangement of {label} have changes not saved to Git yet.</p>
       <div className="modal-actions"><button type="button" className="ghost" onClick={() => setAskPi('')}>Keep editing</button><button type="button" className="danger-button" onClick={() => { const next = askPi; setAskPi(''); setDraft(null); choose(next) }}>Discard changes</button></div>
