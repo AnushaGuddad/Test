@@ -335,7 +335,7 @@ test('DSC-11: Check now checks only the Features given and never changes lastChe
   assert.match(storeOffReason({ isSample: false }), /not connected/)
 })
 
-test('DSC-05, DSC-06: after a post the poster\'s own file gets the review (as read back), never "You"; a failed Git save does not throw and says the review is in Azure DevOps; nothing with a read-only token (TC-DSC-05, TC-DSC-06)', async () => {
+test('DSC-05, DSC-06: after a post the poster\'s own file gets the review (as read back; a read-back comment without a display name under the known name), never "You"; a failed Git save does not throw and says the review is in Azure DevOps; nothing with a read-only token (TC-DSC-05, TC-DSC-06)', async () => {
   resetStore(); clearDiscussions()
   const gh = fakeGitHub()
   const git = storeGit(gh)
@@ -350,6 +350,12 @@ test('DSC-05, DSC-06: after a post the poster\'s own file gets the review (as re
   const posted = await saveAfterPost({ ...env, name: 'Ben Okafor' }, [{ item: { id: 502, key: 'k502', title: 'X' }, commentId: 78, text: reviewText() }, { item: { id: 503, key: 'k503', title: 'Y' }, commentId: 79, text: reviewText() }])
   assert.match(posted.text, /ben-okafor\.json/)
   assert.match(gh.writes.at(-1).message, /^PI reviews: 2 by Ben Okafor/)
+  // KB-285: a comment read back with no author display name ("Unknown") is stored under the poster's known name.
+  setDiscussion('k505', { state: 'done', comments: [{ id: 81, text: reviewText(), author: 'Unknown', date: '2026-12-08T10:00:00Z' }], capped: false, readAt: '' })
+  const unnamed = await saveAfterPost({ ...env, name: 'Cara Diaz' }, [{ item: { id: 505, key: 'k505', title: 'W' }, commentId: 81, text: '' }])
+  assert.equal(unnamed.failed, false)
+  assert.match(unnamed.text, /Stored in Git \(pi-review\/discussions\/PI-26.4\/cara-diaz.json\)/)
+  assert.equal(gh.writes.at(-1).message.replace(/ \[saved .*$/, ''), 'PI review: #505 by Cara Diaz')
   const noName = await saveAfterPost({ ...env, name: '' }, [{ item: { id: 504, key: 'k504', title: 'Z' }, commentId: 80, text: reviewText() }])
   assert.match(noName.text, /no display name/)
   assert.ok(!Object.keys(gh.files()).some((path) => /you\.json|unknown\.json/.test(path)))

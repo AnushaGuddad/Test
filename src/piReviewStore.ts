@@ -667,7 +667,8 @@ export async function saveAfterPost(env: ReviewEnv, posted: readonly PostedRevie
     let comment = commentIn(one)
     if (!comment && readBack) { try { await readBack(one.item) } catch { /* built from the text below */ } comment = commentIn(one) }
     const name = (comment?.author && usableAuthor(comment.author) ? comment.author : env.name ?? '').trim()
-    const made = entryFromComment(comment ?? { id: one.commentId, text: commentText(one.text), author: name, date: new Date().toISOString() }, { id: one.item.id, title: one.item.title }, env.formSetup)
+    // DSC-05 (KB-285): a comment read back without a usable author name is stored under the poster's known display name.
+    const made = entryFromComment(comment ? { ...comment, author: name } : { id: one.commentId, text: commentText(one.text), author: name, date: new Date().toISOString() }, { id: one.item.id, title: one.item.title }, env.formSetup)
     if (!made) { skipped.push(`#${one.item.id}: the review has no heading`); continue }
     if ('notStored' in made) { skipped.push(`#${one.item.id}: ${notStoredText[made.notStored]}`); continue }
     const entry = comment ? made.entry : { ...made.entry, by: name }
