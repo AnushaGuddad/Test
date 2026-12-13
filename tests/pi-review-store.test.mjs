@@ -415,12 +415,13 @@ test('DSC-14: the store is loaded on demand — no module reachable from the mai
   const importers = [...graph].filter(([, targets]) => targets.includes(store)).map(([file]) => name(file)).sort()
   // The allow-list as it is today (M10-032, M10-067):
   //  - pages/PiReviewPage.tsx, pages/MyPiReviewPage.tsx: lazy pages (checked below);
-  //  - components/PiReviewMove.tsx, components/PiReviewReminder.tsx: the app-wide pop-ups, loaded with lazy() in appModules.ts;
+  //  - components/PiReviewCompletion.tsx (PIR-230…PIR-233), components/PiReviewMove.tsx, components/PiReviewReminder.tsx: the
+  //    app-wide pop-ups, loaded with lazy() in appModules.ts;
   //  - piReviewMove.ts and piReviewReminder.ts: KNOWN EXCEPTIONS TO DECIDE ON (M10-032 / M10-067). These helpers import
   //    combinedComments from the store statically, so every chunk that loads them (the pop-ups, PiFormSetupPanel,
   //    PiReviewSummary, My PI Review) loads the store as well, against the store header's "loaded on demand" claim.
   //    A new static importer fails here; removing one of the two exceptions means removing it from this list.
-  assert.deepEqual(importers, ['components/PiReviewMove.tsx', 'components/PiReviewReminder.tsx', 'pages/MyPiReviewPage.tsx', 'pages/PiReviewPage.tsx', 'piReviewMove.ts', 'piReviewReminder.ts'])
+  assert.deepEqual(importers, ['components/PiReviewCompletion.tsx', 'components/PiReviewMove.tsx', 'components/PiReviewReminder.tsx', 'pages/MyPiReviewPage.tsx', 'pages/PiReviewPage.tsx', 'piReviewMove.ts', 'piReviewReminder.ts'])
   // NFR-08: nothing the main script (src/main.tsx) reaches by static imports — the shell and all it imports — imports the
   // store, so it is never in the main chunk.
   const reached = new Map([[path('main.tsx'), null]]), queue = [path('main.tsx')]
@@ -432,7 +433,7 @@ test('DSC-14: the store is loaded on demand — no module reachable from the mai
   for (const file of appShellFiles) assert.ok(reached.has(path(file)), `${file} is in the main script’s graph`)
   const app = appShellSource()
   for (const page of ['PiReviewPage', 'MyPiReviewPage']) assert.match(app, new RegExp(`lazy\\(\\(\\) => import\\('\\./pages/${page}'\\)`), `${page} is a lazy page`)
-  for (const component of ['PiReviewReminder', 'PiReviewMove']) assert.match(app, new RegExp(`${component} = lazy\\(\\(\\) => import\\('\\./components/${component}'\\)`), `${component} is a lazy pop-up`)
+  for (const component of ['PiReviewReminder', 'PiReviewMove', 'PiReviewCompletion']) assert.match(app, new RegExp(`${component} = lazy\\(\\(\\) => import\\('\\./components/${component}'\\)`), `${component} is a lazy pop-up`)
 })
 
 test('DSC-08: a change to a file of the PI review store in Git never raises a "newer file" notice — the pages read the store again when they show the PI (TC-DSC-08)', async () => {
