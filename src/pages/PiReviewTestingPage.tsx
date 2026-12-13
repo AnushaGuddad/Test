@@ -39,6 +39,7 @@ import type { HistoryFile } from '../history'
 import type { WindchillInput } from '../cumulativeReleases'
 import type { PageProps } from './types'
 import { toolsReader } from '../piMeetingTools'
+import { showSlide } from '../slideHtml'
 import '../piReviewTesting.css'
 
 // PRT-01…PRT-21 PI Review Testing (preview): the FULL PI Review Meeting of the chosen PI — built as PI Review → Open PI
@@ -286,7 +287,8 @@ function ActionsOverview({ notes }: { notes: PiNotes }) {
 type Mode = 'review' | 'conduct'
 type Size = 'fit' | 'actual'
 interface Shown { style: string; slides: { html: string; label: string }[]; units: (Unit | undefined)[] }
-// PIR-189: the slides on screen are the slides of the HTML file itself, each in a shadow root with the file's own styles.
+// PIR-189: the slides on screen are the slides of the HTML file itself, each in a shadow root with the file's own styles,
+// each slide through the one slide sanitiser first (src/slideHtml.ts, M10-036; KB-294).
 async function shownOf(meeting: Meeting, template: Uint8Array | null): Promise<Shown> {
   const look = template ? (await meetingLook(meeting, template)).look : undefined
   const html = await buildMeetingHtml(meeting, look), doc = new DOMParser().parseFromString(html, 'text/html')
@@ -300,7 +302,8 @@ function SlideFrame({ style, html, label, actual }: { style: string; html: strin
     const element = host.current
     if (!element) return
     const root = element.shadowRoot ?? element.attachShadow({ mode: 'open' })
-    root.innerHTML = `<style>${style}${frameStyle}</style><div class="stage">${html}</div>`
+    // M10-036 (KB-294): through the one slide sanitiser (src/slideHtml.ts), never set as HTML.
+    showSlide(root, `${style}${frameStyle}`, html)
   }, [style, html])
   useEffect(() => {
     const element = host.current

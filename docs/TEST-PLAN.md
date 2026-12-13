@@ -3806,6 +3806,8 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 
 **TC-PIR-318 The Scrum Master opens the PI meeting with the Tools slides** — Req PIR-227, PIR-228, PIR-229, PIR-184 — E2E `pi-meeting-tools.e2e.mjs` ("TC-PIR-318: the Scrum Master opens the PI meeting — two Tools slides before the Risks show the total, the tools per source, the validations completed in the PI and the 8 most urgent expiring tools, overdue first, and the HTML file and the .pptx hold them"): a mocked Git with tool-validations.json (30-day window; the Tool Validations query, a Windchill export with four tools — one also in the query — and a Validation Documents query; three tools validated in the PI from its first day, one the day before; four overdue, six due soon, one without a due date) and this PI's arrangement saved before the slides existed; Open PI Meeting: the arrangement kept, Tools and Tool expiry right before Risks; Total tools 14, Completed in the PI 3 (latest first), Tool Validations 13 and Lab export 4 with the note, no documents source; the tiles 4 / 6 / 1, eight rows from 60 days overdue to 14 days left, "+ 2 more"; Conduct PI Meeting's file and Download .pptx hold both; tool-validations.json is not written; browser check: the slides' look on the released build.
 
+**TC-PIR-319 Slide HTML sanitised before it is shown: hostile markup cannot run** — Req PIR-189, PIR-43 — L1 `slide-html.test.mjs` ("M10-036: hostile markup loses every element and attribute that could run or load — img onerror, a javascript: link, svg onload, script (TC-PIR-319)", "M10-036: the slides with a hostile Feature title, typed note and template text — inert after the sanitiser, the rest of each slide identical (the deck’s own look) (TC-PIR-319, TC-PRT-17)" and the same "(team template)", "M10-036: the style sheet keeps data:image pictures and the meeting’s own rules, and loses expression(), javascript:/vbscript:/data: URLs, @import (TC-PIR-319)", "M10-036: every place that shows slide HTML uses the one sanitiser — no innerHTML, outerHTML set, insertAdjacentHTML, srcdoc or dangerouslySetInnerHTML elsewhere in src (TC-PIR-319, TC-PRT-17)"): `<img src=x onerror=…>`, `<a href="javascript:…">`, `<svg onload=…>`, `<script>`, `<iframe>`, `<object>`, `<embed>`, `<link>`, `<meta>`, `<base>`, `<form>`, `xlink:href`, `data:` URLs, upper-case handlers, `style` attributes, `<template>`, foreign content and comments lose everything that could run or load, and their text stays; with the escaping of a Feature title, a typed Action and a template text missed on purpose, every slide is inert after the sanitiser and still shows the words around the markup; every slide the app writes (the deck's own look and the team template) is unchanged by the sanitiser; the style sheet keeps its `data:image` pictures and loses `expression(`, `javascript:` / `vbscript:` / `data:text` URLs, web URLs and `@import`; both decks fill their shadow roots with `showSlide` and nothing else in `src` sets HTML (KB-294). E2E `pi-deck-hostile-text.e2e.mjs` ("TC-PIR-319: Open PI Meeting with hostile markup in a Feature title and in the team template — no handler runs, no slide holds markup that could run or load, the slides show the text"): the Scrum Master opens the meeting on PI Review with the hostile title from the fake Azure DevOps and the hostile text in the template; on every slide the shadow root holds no script, frame, picture, link or form and no `on*`, URL or style attribute, a window flag stays unset and the page reports no refused inline script, and the slides show the title and the template text as text.
+
 
 **TC-PIR-268 The new placeholders in the one list and the upload warning** — Req PIR-196, PIR-197, PIR-195, PIR-111 — L1 `pi-meeting-feature-texts.test.mjs` ("PIR-196, PIR-197: the placeholders are in the one list (the setup’s table, the upload check); a {Field:Name} the form does not have is named in the upload warning (TC-PIR-268)"): the six entries ({ReviewedOffline} of PIR-195 too) are in the list once; a template using {Field:Nope} is warned "Unknown placeholders, left as written: {Field:Nope}." with the form's fields, the others known.
 
@@ -4952,6 +4954,8 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 
 **TC-PRT-16 ↑ / ↓ keep the keyboard focus at the top and bottom** — Req PRT-17 — E2E `pi-review-testing.e2e.mjs` ("TC-PRT-01: …", the step "TC-PRT-16 (KB-292)"): in Conduct, ↑ of the second section pressed with the keyboard (Enter) moves it to the top; its ↑ is then disabled and `document.activeElement` is its ↓ (never the page body); Enter again moves it back to where it was and the focus stays on that ↓ — each step waited for by polling; browser check: the same with a single slide inside an expanded section (its ↑ at the first slide, its ↓ at the last) (independent review M10-035, KB-292).
 
+**TC-PRT-17 The deck with hostile text: slide HTML sanitised before it is shown** — Req PRT-15, PIR-189 — L1 `slide-html.test.mjs` ("M10-036: the slides with a hostile Feature title, typed note and template text — inert after the sanitiser, the rest of each slide identical (the deck’s own look) (TC-PIR-319, TC-PRT-17)" and the same "(team template)", "M10-036: every place that shows slide HTML uses the one sanitiser — no innerHTML, outerHTML set, insertAdjacentHTML, srcdoc or dangerouslySetInnerHTML elsewhere in src (TC-PIR-319, TC-PRT-17)"): the question → action slides with a hostile typed Action, next to the meeting's slides with a hostile Feature title and template text, are inert after the sanitiser and otherwise unchanged; this page's deck fills its shadow roots with the one sanitiser (KB-294). E2E `pi-deck-hostile-text.e2e.mjs` ("TC-PRT-17: PI Review Testing — Open PI Meeting with hostile markup in a Feature title, a typed Action and the team template — no handler runs, no slide holds markup that could run or load, the slides show the text"): the Scrum Master opens the meeting on PI Review Testing and types the hostile Action under its slide; on every slide nothing could run or load, no handler ran and nothing was refused, and the slides show the title, the Action and the template text as text.
+
 ## 7. Requirements coverage matrix
 
 | Requirement | Test cases |
@@ -5974,7 +5978,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | PIR-40 | TC-PIR-42, TC-PIR-46, TC-PIR-47, TC-PIR-184 |
 | PIR-41 | TC-PIR-43, TC-PIR-46, TC-PIR-111, TC-PIR-168, TC-PIR-262, TC-PIR-269, TC-PIR-278 |
 | PIR-42 | TC-PIR-42, TC-PIR-46, TC-PIR-50, TC-PIR-240, TC-DSC-13 |
-| PIR-43 | TC-PIR-44, TC-PIR-222 |
+| PIR-43 | TC-PIR-44, TC-PIR-222, TC-PIR-319 |
 | PIR-44 | TC-PIR-43, TC-PIR-46, TC-PIR-262, TC-PIR-269 |
 | PIR-45 | TC-PIR-42, TC-PIR-43, TC-PIR-64, TC-PIR-240, TC-PIR-262, TC-PIR-277 |
 | PIR-46 | TC-PIR-46, TC-PIR-64, TC-PIR-236 |
@@ -6085,7 +6089,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | PIR-186 | TC-PIR-181, TC-PIR-187, TC-PIR-191, TC-PIR-231, TC-PIR-232, TC-PIR-234, TC-PIR-242, TC-PIR-247 |
 | PIR-187 | TC-PIR-183, TC-PIR-184, TC-PIR-187, TC-PIR-192, TC-PIR-193, TC-PIR-194, TC-PIR-200 |
 | PIR-188 | TC-PIR-186, TC-PIR-187, TC-PIR-192, TC-CON-111, TC-PIR-247 |
-| PIR-189 | TC-PIR-187, TC-PIR-188, TC-PIR-190 |
+| PIR-189 | TC-PIR-187, TC-PIR-188, TC-PIR-190, TC-PIR-319 |
 | PIR-190 | TC-PIR-255, TC-PIR-257 |
 | PIR-194 | TC-PIR-260, TC-PIR-261, TC-PIR-264, TC-PIR-269 |
 | PIR-195 | TC-PIR-262, TC-PIR-263, TC-PIR-264, TC-PIR-267, TC-PIR-268, TC-PIR-269 |
@@ -6415,7 +6419,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | PRT-12 | TC-PRT-01, TC-PRT-02, TC-PRT-09, TC-PRT-13 |
 | PRT-13 | retired: see PRT-15 |
 | PRT-14 | retired: see PRT-21 |
-| PRT-15 | TC-PRT-01, TC-PRT-02, TC-PRT-04, TC-PRT-05, TC-PRT-14 |
+| PRT-15 | TC-PRT-01, TC-PRT-02, TC-PRT-04, TC-PRT-05, TC-PRT-14, TC-PRT-17 |
 | PRT-16 | TC-PRT-01, TC-PRT-03, TC-PRT-05 |
 | PRT-17 | TC-PRT-01, TC-PRT-06, TC-PRT-16 |
 | PRT-18 | TC-PRT-01 |
@@ -6466,7 +6470,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | UC-37 | TC-OND-01…34, TC-OND-40…65, TC-OND-90…103, TC-OND-120…126, TC-OND-128, TC-OND-129, TC-OND-131…155, TC-CHT-01…42, TC-CHT-50…72, TC-UI-20, TC-UI-25 |
 | UC-38 | TC-PGB-01…30, TC-OND-129, TC-OND-131, TC-OND-133, TC-OND-135…137, TC-DSH-01…23, TC-CHT-02, TC-CHT-11, TC-CHT-13…27, TC-CHT-29…37, TC-CHT-39, TC-CHT-40, TC-CHT-42, TC-CHT-50…57, TC-CHT-59, TC-CHT-60…69, TC-CHT-71, TC-CHT-72, TC-TVL-12, TC-TVL-23 |
 | UC-39 | TC-TVL-01…33 |
-| UC-40 | TC-PIR-01…61, TC-PIR-64…68, TC-PIR-75…79, TC-PIR-81…119, TC-PIR-140…145, TC-PIR-150…175, TC-PIR-180…195, TC-EPS-10, TC-UI-27, TC-UI-29, TC-SET-21, TC-SET-24, TC-SET-25, TC-SET-27, TC-PIR-210…214, TC-PIR-220…226, TC-PIR-230…238, TC-PIR-240…257, TC-CON-110, TC-CON-111, TC-PIR-260…315, TC-REC-16 |
+| UC-40 | TC-PIR-01…61, TC-PIR-64…68, TC-PIR-75…79, TC-PIR-81…119, TC-PIR-140…145, TC-PIR-150…175, TC-PIR-180…195, TC-EPS-10, TC-UI-27, TC-UI-29, TC-SET-21, TC-SET-24, TC-SET-25, TC-SET-27, TC-PIR-210…214, TC-PIR-220…226, TC-PIR-230…238, TC-PIR-240…257, TC-CON-110, TC-CON-111, TC-PIR-260…315, TC-REC-16, TC-PIR-319 |
 | UC-41 | TC-LST-01…11, TC-OND-98, TC-OND-99 |
 | UC-42 | TC-PUB-01…13 |
 | UC-43 | TC-TOUR-01…06 |
@@ -6479,7 +6483,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | UC-50 | TC-CMR-01…21, TC-QV-16, TC-QV-26, TC-QV-33, TC-QV-45, TC-CNB-01, TC-STR-08, TC-PCK-01 |
 | UC-51 | TC-RCF-01…19, TC-REC-01 |
 | UC-52 | TC-RFE-01…07 |
-| UC-53 | TC-PRT-01…12 |
+| UC-53 | TC-PRT-01…12, TC-PRT-17 |
 
 ## 8. Result record
 
