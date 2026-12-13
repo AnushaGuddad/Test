@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Modal, Notice, Pill, Segmented, WriteBlocked } from './ui'
+import { useArrowRefocus } from './useArrowRefocus'
 import { buildMeetingHtml, deckSlides, meetingSlides, meetingStageStyle, meetingTitle, setupHiddenKinds } from '../piMeeting'
 import { arrangeRows, deckModel, gitCopyChoice, gitCopyLabel, isEmptyArrangement, moveItem, moveSection, scopeText, showItem, showSection, unitOf, emptyArrangement, type ArrangeRow, type MeetingArrangement, type Unit } from '../piMeetingArrange'
 import type { PiMeeting } from '../usePiMeeting'
@@ -59,18 +60,8 @@ export function MeetingDeck({ meeting, reviewOnly = false, restoreFocus }: { mee
   const [base, setBase] = useState(deck?.arrangement)
   // A newer arrangement read or saved (Save, or kept from someone else) replaces the draft.
   if (deck && base !== deck.arrangement) { setBase(deck.arrangement); setDraft(deck.arrangement) }
-  // KB-223: after ↑ / ↓ the focus stays on the moved row's button (React may re-insert the row, which drops the focus),
-  // or on its other button when this one is now disabled (first or last).
-  const arrangeBox = useRef<HTMLElement>(null)
-  const refocus = useRef<[string, string] | null>(null)
-  const setRefocus = (names: [string, string]) => { refocus.current = names }
-  useEffect(() => {
-    const names = refocus.current
-    if (!names) return
-    refocus.current = null
-    const find = (name: string) => [...(arrangeBox.current?.querySelectorAll<HTMLButtonElement>('button[aria-label]') ?? [])].find((button) => button.getAttribute('aria-label') === name && !button.disabled)
-    ;(find(names[0]) ?? find(names[1]))?.focus()
-  }, [draft])
+  // KB-223: after ↑ / ↓ the focus stays on the moved row's button, or on its other button when this one is now disabled.
+  const { box: arrangeBox, refocus: setRefocus } = useArrowRefocus(draft)
   const [at, setAt] = useState(0)
   const [open, setOpen] = useState<string[]>([])
   const [saving, setSaving] = useState(false)

@@ -4886,6 +4886,8 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 
 **TC-PRT-15 The overview says loading, or why nothing is read** — Req PRT-20 — L1 `pi-review-testing.test.mjs` ("PRT-20: the overview says loading, or why the file of the PI is not read, until it is read (TC-PRT-15)"): while the file is read the overview is replaced by "Loading the file of this PI from Git…"; with the synthetic sample or without Git a line says the file is not read and why; once read, no line (KB-284); E2E `pi-review-testing.e2e.mjs` (TC-PRT-02) shows the sample line.
 
+**TC-PRT-16 ↑ / ↓ keep the keyboard focus at the top and bottom** — Req PRT-17 — E2E `pi-review-testing.e2e.mjs` ("TC-PRT-01: …", the step "TC-PRT-16 (KB-292)"): in Conduct, ↑ of the second section pressed with the keyboard (Enter) moves it to the top; its ↑ is then disabled and `document.activeElement` is its ↓ (never the page body); Enter again moves it back to where it was and the focus stays on that ↓ — each step waited for by polling; browser check: the same with a single slide inside an expanded section (its ↑ at the first slide, its ↓ at the last) (independent review M10-035, KB-292).
+
 ## 7. Requirements coverage matrix
 
 | Requirement | Test cases |
@@ -6334,7 +6336,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | PRT-14 | retired: see PRT-21 |
 | PRT-15 | TC-PRT-01, TC-PRT-02, TC-PRT-04, TC-PRT-05, TC-PRT-14 |
 | PRT-16 | TC-PRT-01, TC-PRT-03, TC-PRT-05 |
-| PRT-17 | TC-PRT-01, TC-PRT-06 |
+| PRT-17 | TC-PRT-01, TC-PRT-06, TC-PRT-16 |
 | PRT-18 | TC-PRT-01 |
 | PRT-19 | TC-PRT-01, TC-PRT-05, TC-PRT-12 |
 | PRT-20 | TC-PRT-01, TC-PRT-02, TC-PRT-15 |
