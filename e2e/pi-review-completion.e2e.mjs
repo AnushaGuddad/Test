@@ -101,6 +101,7 @@ async function open({ email = 'sam.rivera@example.com', when = monday, world = b
 const completionDialog = (page) => page.getByRole('dialog').filter({ has: page.getByRole('button', { name: 'Open PI Review', exact: true }) })
 const reminderDialog = (page) => page.getByRole('dialog').filter({ has: page.getByRole('button', { name: 'Open My PI Review', exact: true }) })
 const shownKey = 'demand-planning-pir-completion-shown-v1'
+const doneKey = 'demand-planning-pir-completion-done-v1'
 // The pop-up's module has been loaded in this page load (it decides before any read whether to show).
 // The pop-up's module requested by the browser (it decides before any read whether to show); after: the count before a
 // reload. (The pinned clock replaces performance, so the resource timings cannot tell.)
@@ -205,9 +206,10 @@ test('TC-PIR-326: a Scrum Master also due their own reminder sees one start pop-
   await context.close()
 })
 
-test('TC-PIR-325: with every Feature reviewed the pop-up still shows, at 100%, with "Every Feature of PI 2026.4 has its review." instead of the list', async () => {
-  // Every Feature reviewed in Azure DevOps; none in the check record (so each is read).
-  const { page, context, errors } = await open({ comments: { ...reviewed, 302: [review(32, alex)], 303: [review(33, alex)], 304: [review(34, jordan)] }, checkedIds: [] })
+test('TC-PIR-325: with every Feature reviewed the pop-up shows once, at 100%, with "Every Feature of PI 2026.4 has its review." instead of the list — and not again on the next window day', async () => {
+  // Every Feature reviewed in Azure DevOps; none in the check record (so each is read). Friday 11 Dec, a window day.
+  const friday = at('2026-12-11')
+  const { page, context, errors, state } = await open({ when: friday, comments: { ...reviewed, 302: [review(32, alex)], 303: [review(33, alex)], 304: [review(34, jordan)] }, checkedIds: [] })
   const dialog = completionDialog(page)
   await dialog.waitFor()
   assert.equal(await text(dialog.locator('h2')), 'Review completion for PI 2026.4: 100%')
@@ -216,9 +218,26 @@ test('TC-PIR-325: with every Feature reviewed the pop-up still shows, at 100%, w
   assert.doesNotMatch(await text(dialog), /Not reviewed yet/)
   assert.equal(await dialog.locator('.pir-completion-list').count(), 0)
   await shot(page, 'pi-review-completion-popup-100')
+  // PIR-230: the done mark kept beside the day — work email and PI only.
+  const stored = (key) => page.evaluate((name) => JSON.parse(localStorage.getItem(name) ?? 'null'), key)
+  await until(async () => (await stored(doneKey))?.['sam.rivera@example.com|PI 2026.4'] === '2026-12-11', 'the done mark kept')
+  assert.deepEqual(await stored(doneKey), { 'sam.rivera@example.com|PI 2026.4': '2026-12-11' })
   // ×, as Close, closes it.
   await dialog.locator('.modal-heading').getByRole('button', { name: 'Close' }).click()
   await dialog.waitFor({ state: 'detached' })
+  // The next window day (Monday 14 Dec, the pinned clock moved on): the store and the Discussions are read again (to see a
+  // drop below 100%), every Feature is still reviewed, and the pop-up does not come back.
+  await context.clock.setFixedTime(monday)
+  const loadsBefore = state.moduleLoads, readsBefore = state.reads.length
+  await page.reload()
+  await page.locator('.sidebar nav').waitFor()
+  await moduleLoaded(state, loadsBefore)
+  await until(async () => [301, 302, 303, 304, 305, 306].every((id) => state.reads.slice(readsBefore).includes(id)), 'every Discussion of PI 2026.4 read again on Monday')
+  await navigate(page, 'PI Review')
+  await sections(page).waitFor()
+  assert.equal(await completionDialog(page).count(), 0, 'not shown again at 100%')
+  assert.deepEqual(await stored(shownKey), { 'sam.rivera@example.com|PI 2026.4': '2026-12-11' }, 'Monday not used up as a shown day')
+  assert.deepEqual(await stored(doneKey), { 'sam.rivera@example.com|PI 2026.4': '2026-12-11' }, 'the done mark kept')
   assert.deepEqual(errors, [])
   await context.close()
 })

@@ -10,6 +10,7 @@ import {
   completionShownKey, completionSlotId, completionTitle, inCompletionWindow, isWorkingDay, notReviewedHeading, parseShownDays, readShownDays,
   rememberShownDay, shownEntryOf, shownOn, uncoveredFeatures, withShownDay,
 } from '../src/piReviewCompletion.ts'
+import * as completionModule from '../src/piReviewCompletion.ts'
 
 // PIR-230…PIR-233: the Scrum Master's review completion pop-up — the window (last 3 working days before the meeting),
 // who, once a day per person and PI, the figures (PI Review → Summary's rule), the words and the start slot. Synthetic
@@ -62,6 +63,23 @@ test('PIR-230: which PI — the meeting date found by its number; with two, the 
   const two = { meetingDates: { 'PI 27.1': '2026-12-16', 'PI 26.4': '2026-12-15' } }
   assert.equal(completionPiOf(options, two, '2026-12-14').pi, 'Q\\PI 2026.4')
   assert.equal(completionPiOf(options, two, '2026-12-15').pi, 'Q\\PI 2027.1', 'on PI 26.4\'s meeting day, PI 27.1 (meeting the next day)')
+})
+
+test('PIR-230: which PI — only a PI that PI Review offers: a PI before "PI Review starts from" (PIR-33) is never picked, even with its meeting date in the window (TC-PIR-320)', () => {
+  const options = ['Q\\PI 2026.4', 'Q\\PI 2027.1']
+  // PI Review starts from 4 Jan 2027: PI 26.4 is before it (by its number, as PI Review judges a PI without dates).
+  const later = { ...builtInFormSetup(), reviewStart: '2027-01-04', meetingDates: { 'PI 26.4': '2026-12-15' } }
+  assert.equal(completionPiOf(options, later, '2026-12-14'), undefined, 'PI 26.4 before the cutoff: no pop-up although Monday 14 Dec is in its window')
+  assert.equal(completionPiOf(options, later, '2026-12-10'), undefined)
+  // The cutoff left out first, then the sooner meeting: PI 27.1 (meeting Wednesday 16 Dec) is picked instead of PI 26.4.
+  const both = { ...later, meetingDates: { 'PI 26.4': '2026-12-15', 'PI 27.1': '2026-12-16' } }
+  assert.equal(completionPiOf(options, both, '2026-12-14')?.pi, 'Q\\PI 2027.1')
+  // The default (21 Sep 2026) keeps PI 26.4; a start on the PI's own quarter keeps it too.
+  assert.equal(completionPiOf(options, { ...later, reviewStart: '' }, '2026-12-14')?.pi, 'Q\\PI 2026.4', 'the default start')
+  assert.equal(completionPiOf(options, { ...later, reviewStart: '2026-12-01' }, '2026-12-14')?.pi, 'Q\\PI 2026.4', 'PI 26.4 is the start date\'s PI')
+  // No second iteration-tree read: the cutoff is judged on the PI names and the start date only.
+  const component = readFileSync(new URL('../src/components/PiReviewCompletion.tsx', import.meta.url), 'utf8')
+  assert.doesNotMatch(component, /usePiIterations|readAzureIterations/)
 })
 
 test('PIR-230: who — the Scrum Master role (listed, by the default role, with other roles) and the right to open PI Review; nobody else (TC-PIR-321)', () => {
@@ -124,6 +142,86 @@ test('PIR-230: once a day per person and PI on this computer — kept when shown
   assert.equal(rememberShownDay('sam.rivera@example.com', 'Q\\PI 2026.4', '2026-12-14', { getItem: () => null, setItem: () => { throw new Error('quota') } }), false)
   assert.equal(rememberShownDay('sam.rivera@example.com', 'Q\\PI 2026.4', '2026-12-14', null), false)
   assert.deepEqual(readShownDays({ getItem: () => { throw new Error('blocked') } }), {})
+})
+
+// PIR-230 (changed 13 Dec 2026): at 100% once per person and PI — an opening of the tool on a window day as the
+// component decides it: not shown today (the daily key) and due by the figures and the done marks; when it opens, the
+// day and the mark (set at 100%, cleared below) are kept.
+const { completionDoneKey, completionDue, readDoneMarks, rememberDone, parseDoneMarks, withDoneMark } = completionModule
+const sam = 'sam.rivera@example.com', pi26 = 'Q\\PI 2026.4'
+const allReviewed = { known: true, features: 6, reviewed: 6, pending: 0, percent: 100, people: [] }
+const halfReviewed = { known: true, features: 6, reviewed: 3, pending: 3, percent: 50, people: [{ person: 'Alex Morgan', pending: 3, unassigned: false }] }
+const opening = (storage, completion, today) => {
+  if (shownOn(readShownDays(storage), sam, pi26, today)) return false
+  if (!completionDue(completion, readDoneMarks(storage), sam, pi26)) return false
+  rememberShownDay(sam, pi26, today, storage)
+  rememberDone(sam, pi26, today, completion.pending === 0, storage)
+  return true
+}
+
+test('PIR-230: at 100% the pop-up shows once per person and PI — not again on a later window day (TC-PIR-322)', () => {
+  assert.equal(typeof completionDue, 'function', 'completionDue exists')
+  const storage = memory()
+  assert.equal(opening(storage, allReviewed, '2026-12-10'), true, 'the first window day at 100%: shown')
+  assert.deepEqual(JSON.parse(storage.data[completionDoneKey]), { 'sam.rivera@example.com|PI 2026.4': '2026-12-10' }, 'work email and PI → the day it showed at 100%; no names, no figures')
+  assert.equal(opening(storage, allReviewed, '2026-12-10'), false, 'not again that day')
+  assert.equal(opening(storage, allReviewed, '2026-12-11'), false, 'not on the next window day')
+  assert.equal(opening(storage, allReviewed, '2026-12-14'), false, 'nor on the last one')
+  assert.equal(completionDue(allReviewed, readDoneMarks(storage), sam, 'Other\\PI 26.4'), false, 'the same PI by its number')
+  assert.equal(completionDue(allReviewed, readDoneMarks(storage), 'casey.kim@example.com', pi26), true, 'another person on the same computer: once for them too')
+  assert.equal(completionDue(allReviewed, readDoneMarks(storage), sam, 'Q\\PI 2027.1'), true, 'another PI')
+  // Nothing while the figures are unknown, whatever the marks.
+  assert.equal(completionDue({ known: false, why: 'reading' }, {}, sam, pi26), false)
+  assert.equal(completionDue(null, {}, sam, pi26), false)
+  // The component reads the marks beside the days, decides with completionDue and keeps the mark when it opens.
+  const component = readFileSync(new URL('../src/components/PiReviewCompletion.tsx', import.meta.url), 'utf8')
+  assert.match(component, /useState\(readDoneMarks\)/)
+  assert.match(component, /completionDue\(completion, done, person, /)
+  assert.match(component, /rememberDone\(person, target\.pi, today, /)
+})
+
+test('PIR-230: below 100% the pop-up still shows once a day — again on the next window day, no done mark (TC-PIR-322)', () => {
+  assert.equal(typeof completionDue, 'function', 'completionDue exists')
+  const storage = memory()
+  assert.equal(opening(storage, halfReviewed, '2026-12-10'), true)
+  assert.equal(opening(storage, halfReviewed, '2026-12-10'), false, 'not again that day')
+  assert.equal(opening(storage, halfReviewed, '2026-12-11'), true, 'the next window day: again')
+  // 100% by rounding with a Feature still pending is not "every Feature reviewed": still daily.
+  const almost = { known: true, features: 200, reviewed: 199, pending: 1, percent: 100, people: [{ person: 'Alex Morgan', pending: 1, unassigned: false }] }
+  assert.equal(opening(storage, almost, '2026-12-14'), true)
+  assert.deepEqual(readDoneMarks(storage), {}, 'no mark below 100%')
+})
+
+test('PIR-230: dropping below 100% after the 100% pop-up — shown again once a day and the done mark cleared, so a return to 100% shows once more (TC-PIR-322)', () => {
+  assert.equal(typeof completionDue, 'function', 'completionDue exists')
+  const storage = memory()
+  assert.equal(opening(storage, allReviewed, '2026-12-10'), true)
+  assert.equal(opening(storage, allReviewed, '2026-12-11'), false, 'still 100%: not again')
+  // A review deleted, the weekly check takes it out: below 100% on Monday.
+  assert.equal(opening(storage, halfReviewed, '2026-12-14'), true, 'dropped below 100%: shown again')
+  assert.deepEqual(readDoneMarks(storage), {}, 'the done mark cleared when it showed below 100%')
+  assert.equal(opening(storage, halfReviewed, '2026-12-14'), false, 'once a day still')
+  // Reviewed again the same week (a later window day of the next meeting, say): 100% shows once more.
+  assert.equal(opening(storage, allReviewed, '2026-12-15'), true, 'back at 100%: shown once more')
+  assert.equal(opening(storage, allReviewed, '2026-12-16'), false)
+})
+
+test('PIR-230: the done mark follows the daily key\'s storage rules — its own key, bad values ignored, at most 20, a refusing browser gives false (TC-PIR-322)', () => {
+  assert.equal(completionDoneKey, 'demand-planning-pir-completion-done-v1')
+  assert.notEqual(completionDoneKey, completionShownKey, 'a separate mark next to the daily key')
+  for (const bad of ['not json', '[1,2]', 'null', '"2026-12-10"', '{"a|PI 26.4":true}', '{"a|PI 26.4":"tomorrow"}']) assert.deepEqual(parseDoneMarks(bad), {}, bad)
+  const broken = memory({ [completionDoneKey]: '{oops' })
+  assert.equal(completionDue(allReviewed, readDoneMarks(broken), sam, pi26), true, 'a bad stored value is ignored')
+  assert.equal(rememberDone(sam, pi26, '2026-12-14', true, broken), true)
+  assert.deepEqual(readDoneMarks(broken), { 'sam.rivera@example.com|PI 2026.4': '2026-12-14' })
+  let many = {}
+  for (let index = 0; index < 25; index += 1) many = withDoneMark(many, `p${index}@example.com`, pi26, `2026-11-${String(index + 1).padStart(2, '0')}`)
+  assert.equal(Object.keys(many).length, 20)
+  assert.equal(many['p24@example.com|PI 2026.4'], '2026-11-25')
+  assert.equal(many['p0@example.com|PI 2026.4'], undefined, 'the oldest dropped')
+  assert.equal(rememberDone(sam, pi26, '2026-12-14', true, { getItem: () => null, setItem: () => { throw new Error('quota') } }), false)
+  assert.equal(rememberDone(sam, pi26, '2026-12-14', true, null), false)
+  assert.deepEqual(readDoneMarks({ getItem: () => { throw new Error('blocked') } }), {})
 })
 
 test('PIR-231, PIR-232: the figures equal PI Review → Summary; Not reviewed yet most first, then by name, Unassigned last (TC-PIR-323)', () => {

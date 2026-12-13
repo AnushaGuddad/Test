@@ -9,6 +9,7 @@ import { daysUntil, meetingDateOf, reminderMeeting, reviewStatusOf } from './piR
 import { piReviewSummaryOf, type SummaryInput } from './piReviewSummary.ts'
 import { comparable, piParts, reviewPeriodOf } from './piReviewPost.ts'
 import { piName } from './myWork.ts'
+import { piCutoff, reviewStartOf, shownFrom } from './piReviewStart.ts'
 import type { Discussion } from './piReview.ts'
 import type { PiFormSetup } from './piReviewSetup.ts'
 import type { StoredComment } from './piReviewStore.ts'
@@ -45,9 +46,15 @@ export const inCompletionWindow = (today: string, meeting: string | undefined) =
 
 // Which PI: of the PIs (the PI picker's, PIR-02) the one whose meeting date (found by its number, PIR-218) puts today in
 // the window; with two, the sooner meeting.
+// Changed 13 Dec 2026 (product owner): only a PI that PI Review offers — a PI before "PI Review starts from" (PIR-33,
+// the setup's reviewStart, else the default) is never picked, even with its meeting date in the window. The app has only
+// the PIs of the fetched items here (no second read of the iteration tree on app start), so the PI is judged as PI Review
+// judges it when no PI has dates: by its number against the start date's place in its year (piCutoff without
+// iterations; a name without a PI number is kept). LIM-563.
 export type CompletionPi = { pi: string; meeting: string; daysToMeeting: number }
-export function completionPiOf(options: readonly string[], setup: Pick<PiFormSetup, 'meetingDates'> | null | undefined, today: string): CompletionPi | undefined {
-  return options.flatMap((pi) => { const meeting = meetingDateOf(setup, pi); return meeting && inCompletionWindow(today, meeting) ? [{ pi, meeting, daysToMeeting: daysUntil(today, meeting) }] : [] })
+export function completionPiOf(options: readonly string[], setup: (Pick<PiFormSetup, 'meetingDates'> & Partial<Pick<PiFormSetup, 'reviewStart'>>) | null | undefined, today: string): CompletionPi | undefined {
+  const cutoff = piCutoff(reviewStartOf(setup), null, options)
+  return options.flatMap((pi) => { const meeting = meetingDateOf(setup, pi); return meeting && shownFrom(pi, cutoff) && inCompletionWindow(today, meeting) ? [{ pi, meeting, daysToMeeting: daysUntil(today, meeting) }] : [] })
     .sort((a, b) => a.meeting.localeCompare(b.meeting))[0]
 }
 
@@ -83,6 +90,42 @@ export function readShownDays(storage: DayStorage | null = storageOf()): ShownDa
 // Kept as soon as the pop-up opens (whichever way it is closed); false when the browser refused it.
 export function rememberShownDay(person: string, pi: string, today: string, storage: DayStorage | null = storageOf()): boolean {
   try { if (!storage) return false; storage.setItem(completionShownKey, JSON.stringify(withShownDay(readShownDays(storage), person, pi, today))); return true } catch { return false }
+}
+
+// ---- at 100%, once (PIR-230, changed 13 Dec 2026 by the product owner) ----
+// When every Feature of the PI is reviewed the pop-up shows once per person and PI ("Every Feature of {PI} has its
+// review.") and then not again on a later window day: a separate "done shown" mark per work email (else name) and PI,
+// next to the daily key — the same rules (only the day it showed, no names, no figures; bad values ignored; at most the
+// latest 20 entries). Below 100% it shows once a day as before. When it shows below 100% (the PI dropped, e.g. a
+// review deleted and taken out by the weekly check) the mark is cleared, so a later return to 100% shows once more.
+// "Every Feature reviewed" is no Pending Feature (not a share rounded to 100%).
+export const completionDoneKey = 'demand-planning-pir-completion-done-v1'
+export type DoneMarks = ShownDays
+export const parseDoneMarks = parseShownDays
+export const doneShown = (marks: DoneMarks, person: string, pi: string) => { const key = shownEntryOf(person, pi); return Boolean(key) && isDay(marks[key]) }
+export const withDoneMark = withShownDay
+export function withoutDoneMark(marks: DoneMarks, person: string, pi: string): DoneMarks {
+  const key = shownEntryOf(person, pi)
+  if (!key || !(key in marks)) return marks
+  return Object.fromEntries(Object.entries(marks).filter((entry) => entry[0] !== key))
+}
+export const everyFeatureReviewed = (completion: Completion | null | undefined) => Boolean(completion?.known && completion.pending === 0)
+// Whether the pop-up is due by its figures: known, and not 100% already shown to this person for this PI.
+export const completionDue = (completion: Completion | null | undefined, marks: DoneMarks, person: string, pi: string) =>
+  Boolean(completion?.known) && !(everyFeatureReviewed(completion) && doneShown(marks, person, pi))
+export function readDoneMarks(storage: DayStorage | null = storageOf()): DoneMarks {
+  try { return parseDoneMarks(storage?.getItem(completionDoneKey)) } catch { return {} }
+}
+// Kept as soon as the pop-up opens: at 100% the mark (the day), below 100% the mark removed; false when the browser
+// refused it.
+export function rememberDone(person: string, pi: string, today: string, allReviewed: boolean, storage: DayStorage | null = storageOf()): boolean {
+  try {
+    if (!storage) return false
+    const marks = readDoneMarks(storage)
+    const next = allReviewed ? withDoneMark(marks, person, pi, today) : withoutDoneMark(marks, person, pi)
+    if (next !== marks) storage.setItem(completionDoneKey, JSON.stringify(next))
+    return true
+  } catch { return false }
 }
 
 // ---- the reads (PIR-232) ----
