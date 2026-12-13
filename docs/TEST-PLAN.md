@@ -4576,6 +4576,14 @@ Test data for this section (TD-DSC): Git storage connected with a write token (a
 
 **TC-DSC-37 The weekly check at app start, end to end** — Req DSC-10, DSC-09, DSC-07 — E2E `pi-review-weekly-check.e2e.mjs` ("TC-DSC-37: with a last check 8 days ago the app starts the weekly check by itself on Home — it stores a review written in Azure DevOps and writes the new lastCheck, shown in Background jobs"): the check record's last check 8 days ago; Rita only opens the app on Home: the check reads each Discussion of the offered PIs once, stores the review of 202 written in Azure DevOps in her file, writes the new `lastCheck` by Rita Gomez and nothing to Azure DevOps; Background jobs shows "Weekly check: 2 Features changed since the last check · 2 Discussions read · 1 review stored …", and My PI Review shows 202 Reviewed with "Last checked … by Rita Gomez" (the first part of TC-DSC-10's browser check).
 
+**TC-DSC-39 The save after a post when the folder cannot be read** — Req DSC-06, DSC-05 — L1 `pi-review-save-after-post.test.mjs` ("DSC-06, DSC-05: when the PI's folder cannot be listed nothing is written — the save fails without throwing and says the review is in Azure DevOps (TC-DSC-39)"): the listing of the PI's folder fails: nothing is queued or written, the save does not throw and the job says "Not stored in Git ({file}: the PI review store of PI 26.4 could not be read (…)): the review is in Azure DevOps and the next check stores it.".
+
+**TC-DSC-40 The save after a post in a folder of more than 1,000 files** — Req DSC-03, DSC-06 — L1 `pi-review-save-after-post.test.mjs` ("DSC-03, DSC-06: a PI folder of more than 1,000 files is not used — the save after a post writes nothing and says why; at 1,000 files it is saved (TC-DSC-40)"): with 1,001 files in the PI's folder the store of the PI is not used: nothing is queued or written and the job names the folder and the limit; with 1,000 files the review is saved.
+
+**TC-DSC-41 The review read back after a post** — Req DSC-05 — L1 `pi-review-save-after-post.test.mjs` ("DSC-05: the review read back from Azure DevOps after the post (readDiscussionInto, as piReviewWriter passes it) is stored with its author's display name and dates; a read back that fails or misses the comment stores it from the text with the known name (TC-DSC-41)"): the comment read back through the real readDiscussionInto (as piReviewWriter passes it, with a fake transport) is stored in its author's file with the display name and the written and updated dates Azure DevOps gives — not the app's known name, no e-mail address — and the pages get the Discussion; a comment already in memory is not read again; a read back that fails or does not hold the comment stores the review from the text posted with the known name.
+
+**TC-DSC-42 A posted text without the review heading** — Req DSC-05 — L1 `pi-review-save-after-post.test.mjs` ("DSC-05: a posted text without the review heading is not stored — nothing written, the job names the Feature; the other reviews of the same post are stored (TC-DSC-42)"): a text without "Feature Review for PI …" (posted or read back) is not stored: nothing is queued or written and the job says "Not stored in Git (#{id}: the review has no heading)."; in a bulk post the headed review is still stored.
+
 ### 6.43 Risks, Improvements and AI Initiatives as pages
 
 Test data for this section (TD-REC): TD-RSK and TD-IMP, with a few risks, improvements and AI initiatives of different people in Git storage; three people on three browsers — a Tool Owner or Admin (holds "Shared setup in Git …"), a Team Member and a Product Owner who did not record the entries; for TC-REC-05 an `access.json` saved before this version (permissions 13) with a Scrum Master that holds PI Review Meeting: conduct. Synthetic names and texts only.
@@ -6237,10 +6245,10 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | REC-17 | TC-REC-17, TC-REC-13 |
 | DSC-01 | TC-DSC-01 |
 | DSC-02 | TC-DSC-02, TC-DSC-15 |
-| DSC-03 | TC-DSC-03, TC-DSC-20, TC-DSC-21, TC-DSC-27 |
+| DSC-03 | TC-DSC-03, TC-DSC-20, TC-DSC-21, TC-DSC-27, TC-DSC-40 |
 | DSC-04 | TC-DSC-04 |
-| DSC-05 | TC-DSC-05, TC-DSC-15 |
-| DSC-06 | TC-DSC-06, TC-DSC-35 |
+| DSC-05 | TC-DSC-05, TC-DSC-15, TC-DSC-39, TC-DSC-41, TC-DSC-42 |
+| DSC-06 | TC-DSC-06, TC-DSC-35, TC-DSC-39, TC-DSC-40 |
 | DSC-07 | TC-DSC-07, TC-DSC-15, TC-DSC-24, TC-DSC-25, TC-DSC-26, TC-DSC-28, TC-DSC-36, TC-DSC-37 |
 | DSC-08 | TC-DSC-08, TC-DSC-15, TC-DSC-17, TC-DSC-20, TC-DSC-21, TC-DSC-22, TC-DSC-32, TC-DSC-33 |
 | DSC-09 | TC-DSC-09, TC-DSC-16, TC-DSC-18, TC-DSC-23, TC-DSC-24, TC-DSC-26, TC-DSC-27, TC-DSC-29, TC-DSC-34, TC-DSC-37 |
