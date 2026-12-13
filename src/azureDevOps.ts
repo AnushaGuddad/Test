@@ -672,7 +672,9 @@ export async function createAzureReleaseHierarchy(config: AzureConfig, pat: stri
 // {version}, {month}). Existing children with the same title are reused, so it can also complete a Feature.
 // EPS-10: a story's iterationPath — the Sprint of its milestone date — wins over the Sprint chosen.
 export interface SetupChildren { stories: { title: string; description: string; iterationPath?: string }[]; reviewStory?: boolean; titleFields?: TitleField[]; fieldValues?: string[]; timeWritingStory?: { title: string; description: string; assignedTo: string; areaPath: string; iterationPath: string }; task: { title: string; description: string; originalEstimate?: number; assignedTo: string; areaPath: string; iterationPath: string } }
-export async function completeFeatureFromSetup(config: AzureConfig, pat: string, featureId: number, setup: SetupChildren, monthLabel = utcMonthLabel(), transport: AzureTransport = requestAzure, storyIterationPath?: string, assignee?: string, adhoc = false) {
+// monthTask (BKL-66): false on New Feature — the Time Writing story is made (or found) without a month Task; the months
+// with hours get theirs afterwards (createFeatureWithMonthHours). Complete children and bulk keep the month's Task.
+export async function completeFeatureFromSetup(config: AzureConfig, pat: string, featureId: number, setup: SetupChildren, monthLabel = utcMonthLabel(), transport: AzureTransport = requestAzure, storyIterationPath?: string, assignee?: string, adhoc = false, monthTask = true) {
   const items: AzureWorkItem[] = []
   try {
     if (!pat.trim()) throw new Error('Enter a Work Items (Read & Write) PAT.')
@@ -700,6 +702,12 @@ export async function completeFeatureFromSetup(config: AzureConfig, pat: string,
     const reviewTitle = reviewStoryTitle(feature.title)
     if (setup.reviewStory !== false && reviewTitle.length > 255) throw new Error('The Review of Deliverables title exceeds 255 characters. Shorten the Feature title.')
     if (setup.reviewStory !== false && !stories.some((story) => story.title === reviewTitle)) items.push(await ensureChild(config, pat, feature, 'User Story', reviewTitle, children, owner, transport, storyIterationPath || feature.iterationPath, undefined, undefined, { anyPlace: true }))
+    // BKL-66: New Feature — the Time Writing story always, its month Tasks only for the months with hours (added after).
+    if (!monthTask) {
+      const timeWriting = await ensureTimeWritingStory(config, pat, feature.id, owner, transport)
+      items.push(timeWriting.story)
+      return { feature, items, ...(timeWriting.iterationNote ? { iterationNote: timeWriting.iterationNote } : {}) }
+    }
     // BKL-28: the Time Writing story and the month Task by the one rule of every page; only the setup's default hours.
     const month = await ensureMonthTask(config, pat, feature.id, owner, monthLabel, transport, adhoc, setup.task.originalEstimate)
     items.push(month.story)
@@ -711,13 +719,61 @@ export async function completeFeatureFromSetup(config: AzureConfig, pat: string,
   }
 }
 
-export async function createFeatureFromSetup(config: AzureConfig, pat: string, input: FeatureInput, setup: SetupChildren, monthLabel = utcMonthLabel(), transport: AzureTransport = requestAzure, adhoc = false) {
+export async function createFeatureFromSetup(config: AzureConfig, pat: string, input: FeatureInput, setup: SetupChildren, monthLabel = utcMonthLabel(), transport: AzureTransport = requestAzure, adhoc = false, monthTask = true) {
   const feature = await createAzureFeature(config, pat, input, transport)
-  try { return await completeFeatureFromSetup(config, pat, feature.id, setup, monthLabel, transport, input.storyIterationPath, input.assignedTo, adhoc) }
+  try { return await completeFeatureFromSetup(config, pat, feature.id, setup, monthLabel, transport, input.storyIterationPath, input.assignedTo, adhoc, monthTask) }
   catch (failure) {
     const partial = failure instanceof HierarchyCreationError ? failure.createdItems : []
     throw new HierarchyCreationError(`Feature #${feature.id} exists. ${failure instanceof Error ? failure.message : 'Child creation stopped.'} Use Complete children on that Feature after checking the source; do not recreate the Feature.`, mergeAzureWorkItems([feature], partial))
   }
+}
+
+// BKL-66: a month of the New Feature form gets its Time Writing Task only when it has hours — an Original Estimate above
+// 0, or Completed Work above 0 (the form sends none for a future month).
+export const monthHasHours = (entry: Pick<MonthHours, 'originalEstimate' | 'completedWork'>) => (entry.originalEstimate ?? 0) > 0 || (entry.completedWork ?? 0) > 0
+// BKL-66 (BKL-14, BKL-28, BKL-32, MON-26): New Feature — the Feature and its children, the Time Writing story always
+// (also when no month has hours), and a month Task only for each month with hours, created with the hours typed for it
+// (the form pre-fills the Epic setup's default; an emptied month is skipped — no default is applied to it here). A Task of
+// a month whose planning has locked is tagged ad-hoc and gets its hours in the create request (newMonthTask). Hours
+// refused by the month locks are refused before anything is created. A failure part-way keeps what was made.
+export async function createFeatureWithMonthHours(config: AzureConfig, pat: string, input: FeatureInput, setup: SetupChildren, months: MonthHours[], transport: AzureTransport = requestAzure, progress?: (text: string) => void, rules: EditLockRules = appLockRules) {
+  if (!months.length) throw new Error('No Time Writing month to create a Task for.')
+  const refused = months.map((entry) => { const problem = typedHoursProblem(entry.month, entry, rules); return problem ? `${entry.month}: ${problem}` : '' }).find(Boolean)
+  if (refused) throw new Error(refused)
+  const withHours = months.filter(monthHasHours)
+  const bundle = await createFeatureFromSetup(config, pat, input, setup, months[0].month, transport, false, false)
+  if (!withHours.length) return { ...bundle, tasks: 0 }
+  try {
+    const added = await addMonthTasks(config, pat, bundle.feature.id, input.assignedTo ?? '', withHours, undefined, transport, progress, undefined, rules)
+    return { ...bundle, items: mergeAzureWorkItems(bundle.items, added), tasks: withHours.length }
+  } catch (failure) {
+    const made = failure instanceof HierarchyCreationError ? failure.createdItems : []
+    throw new HierarchyCreationError(`Feature #${bundle.feature.id} and its Time Writing story exist. ${failure instanceof Error ? failure.message : 'A month Task failed.'} Add the missing months with ＋ Time Writing Task.`, mergeAzureWorkItems(bundle.items, made))
+  }
+}
+
+// BKL-66: the Time Writing story "<Feature> - Time Writing" of the person under a Feature, without a month Task — found
+// by the one rule of BKL-28 (planMonthStory: the person's own story first, an unassigned one is given the person) or
+// created in the current PI + Sprint (BKL-60; the project root when none is found).
+export async function ensureTimeWritingStory(config: AzureConfig, pat: string, featureId: number, assignee: string, transport: AzureTransport = requestAzure): Promise<{ story: AzureWorkItem; storyCreated: boolean; iterationNote?: string }> {
+  const email = assignee.trim().toLowerCase()
+  if (!isAssignee(email)) throw new Error('Choose who the Time Writing story is assigned to (an email).')
+  const source = await transport({ ...config, pat, operation: 'items', ids: [featureId] }) as { value?: RawItem[] }
+  const raw = source.value?.find((item) => item.id === featureId)
+  if (!raw || raw.fields['System.WorkItemType'] !== 'Feature') throw new Error(`#${featureId} is not an accessible Feature.`)
+  const feature = mapAzureWorkItem(raw, config)
+  const storyTitle = `${feature.title.trim()} - Time Writing`
+  if (storyTitle.length > 255) throw new Error(`#${feature.id}: the Feature title is too long for an automatic child title.`)
+  const children = await directChildren(config, pat, feature.id, transport)
+  const stories = []
+  for (const story of children.filter((item) => item.workItemType === 'User Story' && item.state.toLowerCase() !== 'removed')) stories.push({ story, tasks: await directChildren(config, pat, story.id, transport) })
+  const plan = planMonthStory(stories, children.filter((item) => item.workItemType === 'Task'), '', storyTitle, (item) => item.assignedToEmail === email)
+  if (plan.status === 'conflict') throw new Error(`#${feature.id} has ${plan.stories.length} possible Time Writing stories (${plan.stories.map((item) => `#${item.id}`).join(', ')}).`)
+  if (plan.status === 'use') return { story: plan.story.assignedToEmail ? plan.story : await assignStory(config, pat, plan.story.id, email, transport), storyCreated: false }
+  if (plan.status === 'exists' && plan.story) return { story: plan.story, storyCreated: false }
+  const place = await timeWritingPlace(config, pat, transport)
+  const story = await createChildItem(config, pat, feature, 'User Story', storyTitle, place.path, email, transport)
+  return { story, storyCreated: true, ...(place.note ? { iterationNote: place.note } : {}) }
 }
 
 // DPF-16: a Feature with its children and a Time Writing Task for each of several months, by New Feature's path
