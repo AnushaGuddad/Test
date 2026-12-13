@@ -4536,7 +4536,7 @@ Test data for this section (TD-DSC): Git storage connected with a write token (a
 
 **TC-DSC-17 A file not used: nothing taken from the store** — Req DSC-08, DSC-03 — L1 `pi-review-store.test.mjs` ("DSC-09, DSC-03, DSC-08: the check never writes over a file that cannot be used, …; while a file of the PI is not used the store covers none of its Features …": a usable file holds a review of the Feature, another file of the PI is not used — `storedFor` gives no stored list, so the Feature is read from Azure DevOps).
 
-**TC-DSC-18 A review not written: the Feature checked again** — Req DSC-09, DSC-03 — L1 `pi-review-store.test.mjs` ("DSC-09, DSC-03, DSC-08: the check never writes over a file that cannot be used, …; a Feature whose review was not written is not recorded as checked (TC-DSC-09, TC-DSC-17, TC-DSC-18)": the Feature whose file is not used is left out of checked.json and named once; once the file is repaired the next check reads only that Feature and stores its review).
+**TC-DSC-18 A review not written: the Feature checked again** — Req DSC-09, DSC-03 — L1 `pi-review-store.test.mjs` ("DSC-09, DSC-03, DSC-08: the check never writes over a file that cannot be used, …; a Feature whose review was not written is not recorded as checked (TC-DSC-09, TC-DSC-17, TC-DSC-18)": the Feature whose file is not used is left out of checked.json and named once for its file; while that file is not used the other Feature, whose review was written, is not recorded either (KB-287, TC-DSC-44); once the file is repaired the next check reads only the Features not recorded, stores the review and records both).
 
 **TC-DSC-19 No weekly check on an unusable check record** — Req DSC-10, DSC-07 — L1 `pi-review-store.test.mjs` ("DSC-10: the weekly check does not start by itself while the check record cannot be used, and says why; it starts when due with a usable record (TC-DSC-19)": a broken checked.json starts nothing and its problem says the weekly check waits; a usable record 8 days old starts it, 6 days old does not).
 
@@ -4583,6 +4583,10 @@ Test data for this section (TD-DSC): Git storage connected with a write token (a
 **TC-DSC-41 The review read back after a post** — Req DSC-05 — L1 `pi-review-save-after-post.test.mjs` ("DSC-05: the review read back from Azure DevOps after the post (readDiscussionInto, as piReviewWriter passes it) is stored with its author's display name and dates; a read back that fails or misses the comment stores it from the text with the known name (TC-DSC-41)"): the comment read back through the real readDiscussionInto (as piReviewWriter passes it, with a fake transport) is stored in its author's file with the display name and the written and updated dates Azure DevOps gives — not the app's known name, no e-mail address — and the pages get the Discussion; a comment already in memory is not read again; a read back that fails or does not hold the comment stores the review from the text posted with the known name.
 
 **TC-DSC-42 A posted text without the review heading** — Req DSC-05 — L1 `pi-review-save-after-post.test.mjs` ("DSC-05: a posted text without the review heading is not stored — nothing written, the job names the Feature; the other reviews of the same post are stored (TC-DSC-42)"): a text without "Feature Review for PI …" (posted or read back) is not stored: nothing is queued or written and the job says "Not stored in Git (#{id}: the review has no heading)."; in a bulk post the headed review is still stored.
+
+**TC-DSC-44 The check reads the store fresh and never records what it could not compare** — Req DSC-09 — L1 `pi-review-store.test.mjs` ("DSC-09: the check reads the PI folders fresh — an entry stored by someone else since the folder was read gets its removal marker — and never records a Feature it could not compare while a folder or file of the store cannot be used (TC-DSC-44)"): (a) with the PI's folder already in memory, another person's entry stored afterwards, whose comment is gone from Azure DevOps, gets its removal marker and the Feature is recorded; (b) with another PI folder whose read fails, the Features read in full and the one with a count of 0 are not recorded as checked, each is named "not recorded as checked: pi-review/discussions/PI-26.3 could not be read", the usable folder still gets its marker, and the next check (the folder readable) reads them again and records them; a person file that cannot be used gives "1 file of … not used" and no record (KB-287, review M10-033).
+
+**TC-DSC-45 An emoji-heavy title stays within the strict read** — Req DSC-02, DSC-03, DSC-09 — L1 `pi-review-store.test.mjs` ("DSC-02, DSC-03, DSC-09: a Feature title is capped like the strict read (300 UTF-16 units), never inside an emoji, and the check reads each file back before the commit — an emoji-heavy title is stored in a file that stays usable (TC-DSC-45)"): `capUnits` cuts by UTF-16 units and ends before an emoji it would split; a Feature titled 200 × "🙂" plus text gives a title of exactly 300 units (150 emoji) with no half surrogate pair; the check stores the review, the written file passes `parsePersonFile` and the Feature is recorded (KB-288, review M10-034).
 
 ### 6.43 Risks, Improvements and AI Initiatives as pages
 
@@ -6244,14 +6248,14 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | REC-16 | TC-REC-16, TC-REC-11 |
 | REC-17 | TC-REC-17, TC-REC-13 |
 | DSC-01 | TC-DSC-01 |
-| DSC-02 | TC-DSC-02, TC-DSC-15 |
-| DSC-03 | TC-DSC-03, TC-DSC-20, TC-DSC-21, TC-DSC-27, TC-DSC-40 |
+| DSC-02 | TC-DSC-02, TC-DSC-15, TC-DSC-45 |
+| DSC-03 | TC-DSC-03, TC-DSC-20, TC-DSC-21, TC-DSC-27, TC-DSC-40, TC-DSC-45 |
 | DSC-04 | TC-DSC-04 |
 | DSC-05 | TC-DSC-05, TC-DSC-15, TC-DSC-39, TC-DSC-41, TC-DSC-42 |
 | DSC-06 | TC-DSC-06, TC-DSC-35, TC-DSC-39, TC-DSC-40 |
 | DSC-07 | TC-DSC-07, TC-DSC-15, TC-DSC-24, TC-DSC-25, TC-DSC-26, TC-DSC-28, TC-DSC-36, TC-DSC-37 |
 | DSC-08 | TC-DSC-08, TC-DSC-15, TC-DSC-17, TC-DSC-20, TC-DSC-21, TC-DSC-22, TC-DSC-32, TC-DSC-33 |
-| DSC-09 | TC-DSC-09, TC-DSC-16, TC-DSC-18, TC-DSC-23, TC-DSC-24, TC-DSC-26, TC-DSC-27, TC-DSC-29, TC-DSC-34, TC-DSC-37 |
+| DSC-09 | TC-DSC-09, TC-DSC-16, TC-DSC-18, TC-DSC-23, TC-DSC-24, TC-DSC-26, TC-DSC-27, TC-DSC-29, TC-DSC-34, TC-DSC-37, TC-DSC-44, TC-DSC-45 |
 | DSC-10 | TC-DSC-10, TC-DSC-19, TC-DSC-28, TC-DSC-34, TC-DSC-35, TC-DSC-36, TC-DSC-37 |
 | DSC-11 | TC-DSC-11, TC-DSC-15 |
 | DSC-12 | TC-DSC-12 |
