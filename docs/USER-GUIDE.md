@@ -185,7 +185,7 @@ On My PI Review, **My Epics (as Product Owner)** lists the Features of the Epics
 **Conduct the PI Review meeting** [v12.9.0, v14.20.0, v14.25.0, v14.29.0]
 
 1. On **PI Review**, choose **Conduct PI Meeting** to build the meeting as one HTML file, or **Download .pptx** for a PowerPoint deck.
-   A pop-up first shows the **Agenda sentence**, the **groups** with their Epics and Features, **General / Misc** and the Epics in no group: check them, use **Edit groups…** or **Edit meeting presentation…** to correct them (Scrum Master, Tool Owner), then **Continue** (PIR-234…PIR-237).
+   A pop-up first shows the **Agenda sentence**, the **groups** with their Epics and Features, **General / Misc** and the Epics in no group: check them, use **Edit groups…** or **Edit meeting presentation…** to correct them (Scrum Master, Tool Owner), then **Continue** (PIR-234…PIR-238). With groups, the Features moved to a later PI are read first; Continue waits until they are.
 2. **Open PI Meeting** shows it in the app. In **Conduct**, use **Arrange slides** to move and hide slides, then **Save arrangement to Git**.
 3. **Download HTML** saves a copy in Git while **Also save a copy to Git** is ticked.
 
