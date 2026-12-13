@@ -3611,7 +3611,7 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 
 **TC-PIR-255 The Template check** — Req PIR-190 — L1 `pi-meeting-template-text.test.mjs` ("PIR-190: the Template check — per template slide used the shapes, text boxes, table cells, paragraphs with text, the placeholders recognised and unknown, and structure notes, never the slide’s own text (TC-PIR-255)"): the counts per slide (Title 1, Person divider 2, Feature 3, Closing 5), the placeholder names, the notes for prefixes, Strict, groups, AlternateContent, placeholders placed by the layout, split placeholders, spell-check marks and tags with attributes; no slide text in the report of four variants; no report for a refused file; a slide without text: 0 paragraphs. L1 `pi-meeting-pptx.test.mjs` ("PIR-110: …", TC-PIR-115): the built-in template's report.
 
-**TC-PIR-256 Reading the template's XML as untrusted input** — Req PIR-110, PIR-111 — L1 `pi-meeting-template-text.test.mjs` ("PIR-111: the spelling of a part is normalised by one linear scan of untrusted text — renamed prefixes, quotes, CDATA, character references, mc: prefix lists; a part that is not well formed is kept as it is (TC-PIR-256)"): a Strict part with a prefix that collides with a: renamed (also in mc:Ignorable), single quotes, true / false, CDATA and a character reference as escaped text, a reference to NUL kept as written; five broken parts kept unchanged; 200,000 tags with attributes in under 5 s; mc:AlternateContent Choice / Fallback / none.
+**TC-PIR-256 Reading the template's XML as untrusted input** — Req PIR-110, PIR-111 — L1 `pi-meeting-template-text.test.mjs` ("PIR-111: the spelling of a part is normalised by one linear scan of untrusted text — renamed prefixes, quotes, CDATA, character references, mc: prefix lists; a part that is not well formed is kept as it is (TC-PIR-256)"): a Strict part with a prefix that collides with a: renamed (also in mc:Ignorable), single quotes, true / false, CDATA and a character reference as escaped text, a reference to NUL kept as written; five broken parts kept unchanged; 200,000 tags with attributes scanned in linear time (CPU time at most 12 × that of 50,000 tags; changed 13 Dec 2026, KB-293: no wall-clock limit, which failed at random on a busy machine); mc:AlternateContent Choice / Fallback / none.
 
 **TC-PIR-257 The Scrum Master uploads a template saved with other prefixes and sees the Template check** — Req PIR-190, PIR-110, PIR-111, PIR-168 — **UAT** — E2E `pi-meeting-template-check.e2e.mjs` ("TC-PIR-257: the Scrum Master uploads a template saved with other namespace prefixes — the Template check names the placeholders found on each slide, and Open PI Meeting shows the slides’ text with the Title’s first line in view"): the template (d: / pr: prefixes, the Title's 20 pt and 48 pt runs) uploaded in Admin → PI Review setup → PowerPoint template; the Template check: 4 template slides, slides 1, 2, 3 and 5, the prefixes named, {FeatureTitle} on the Feature slide, {Mystery} unknown on the Title, no "No text was found" warning, none of the slides' own text; Open PI Meeting: both lines of the Title inside the slide, the first smaller; the Feature slide shows its title, facts, Learnings and Struggles; no console error; also at `E2E_CPU_SLOWDOWN=4`. UAT (day 4): the Scrum Master uploads the team's template, shares a screenshot of the Template check and checks the slides' text in Open PI Meeting.
 
@@ -4545,6 +4545,18 @@ Test data for this section (TD-DSC): Git storage connected with a write token (a
 **TC-DSC-21 A file that cannot be read: not used** — Req DSC-03, DSC-08 — L1 `pi-review-store.test.mjs` ("DSC-03, DSC-08: a file of the PI whose blob cannot be read is named as not used and every Feature of the PI is read from Azure DevOps (TC-DSC-21)": with every blob read both Features are covered; when one file's blob does not come back the store reports one unusable file with the problem "… ana-silva.json is not used: it could not be read.", keeps the file it read, and `storedFor` gives no stored list for either Feature — also the one whose review is in the file read, KB-279).
 
 **TC-DSC-22 The PI folder cannot be listed: read from Azure DevOps** — Req DSC-08 — L1 `pi-review-store.test.mjs` ("DSC-08: when the PI's folder cannot be listed the store reports the error and every Feature of the PI is read from Azure DevOps; the next read that works uses the store again (TC-DSC-22)": a failing listing gives the folder status "error" with the failure's text, `storedFor` gives no stored list for a stored or a checked Feature; the next load lists the folder again and the store covers them).
+
+**TC-DSC-23 The check stopped by a refused commit** — Req DSC-09 — L1 `pi-review-check-failures.test.mjs` ("DSC-09: a commit Git refuses stops the check — the batches written before are kept, the result says it stopped and why, and the progress is cleared (TC-DSC-23)"): the second batch's commit is refused: the check stops with "Stopped: the PI reviews could not be saved to Git (…). The batches saved before are kept; the next check goes on from there.", the first batch stays written and recorded, the second is not recorded, a weekly check sets no `lastCheck`, and the progress is cleared.
+
+**TC-DSC-24 A check record that cannot be read** — Req DSC-07, DSC-09 — L1 `pi-review-check-failures.test.mjs` ("DSC-07, DSC-09: a check record that cannot be read stops the check before anything is read or written; the reason names the file (TC-DSC-24)"): the read of checked.json fails: the check is refused with "pi-review/discussions/checked.json could not be read: …", no Discussion is read, nothing is written and no progress is left.
+
+**TC-DSC-25 A check record not used at the start** — Req DSC-07 — L1 `pi-review-check-failures.test.mjs` ("DSC-07: a check record that cannot be used at the start is not written over — the reviews are stored, the record is left as it is and the result says so (TC-DSC-25)"): with a broken checked.json the reviews are stored in one commit without the record, the record stays as it was and the result ends with the record's problem and "The check record was not written.".
+
+**TC-DSC-26 A check record broken before the commit** — Req DSC-07, DSC-09 — L1 `pi-review-check-failures.test.mjs` ("DSC-07, DSC-09: a check record that became unusable before the commit stops the check — nothing of the batch is written and the record is not written over (TC-DSC-26)"): checked.json is written broken while the Discussions are read: the commit is not made (no review file, the broken record kept) and the check stops with "… checked.json is not used (…): nothing was written to it.".
+
+**TC-DSC-27 A merge past the limits** — Req DSC-03, DSC-09 — L1 `pi-review-check-failures.test.mjs` ("DSC-03, DSC-09: a merge past the limits is not written — a person's file past 500 entries leaves its Feature unrecorded and named; a record past 10,000 Features stops the check with nothing written (TC-DSC-27)"): a person's file at 500 entries is not written, its Feature is named with "would pass its limits" and not recorded while another person's review is stored; a record at 10,000 Features stops the check with "The check record would pass its limits …" and nothing written.
+
+**TC-DSC-28 The last check without a display name** — Req DSC-07, DSC-10 — L1 `pi-review-check-failures.test.mjs` ("DSC-07, DSC-10: a weekly check run without a usable display name writes lastCheck with its date only and its commit "by someone" (TC-DSC-28)"): run with no name, an e-mail address or an untrimmed name, the weekly check writes `lastCheck` `{ at }` without `by`, "Last checked against Azure DevOps on {date}" names nobody and the commit message says "by someone".
 
 ### 6.43 Risks, Improvements and AI Initiatives as pages
 
@@ -6207,14 +6219,14 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | REC-17 | TC-REC-17, TC-REC-13 |
 | DSC-01 | TC-DSC-01 |
 | DSC-02 | TC-DSC-02, TC-DSC-15 |
-| DSC-03 | TC-DSC-03, TC-DSC-20, TC-DSC-21 |
+| DSC-03 | TC-DSC-03, TC-DSC-20, TC-DSC-21, TC-DSC-27 |
 | DSC-04 | TC-DSC-04 |
 | DSC-05 | TC-DSC-05, TC-DSC-15 |
 | DSC-06 | TC-DSC-06 |
-| DSC-07 | TC-DSC-07, TC-DSC-15 |
+| DSC-07 | TC-DSC-07, TC-DSC-15, TC-DSC-24, TC-DSC-25, TC-DSC-26, TC-DSC-28 |
 | DSC-08 | TC-DSC-08, TC-DSC-15, TC-DSC-17, TC-DSC-20, TC-DSC-21, TC-DSC-22 |
-| DSC-09 | TC-DSC-09, TC-DSC-16, TC-DSC-18 |
-| DSC-10 | TC-DSC-10, TC-DSC-19 |
+| DSC-09 | TC-DSC-09, TC-DSC-16, TC-DSC-18, TC-DSC-23, TC-DSC-24, TC-DSC-26, TC-DSC-27 |
+| DSC-10 | TC-DSC-10, TC-DSC-19, TC-DSC-28 |
 | DSC-11 | TC-DSC-11, TC-DSC-15 |
 | DSC-12 | TC-DSC-12 |
 | DSC-13 | TC-DSC-13 |
