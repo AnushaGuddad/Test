@@ -804,7 +804,7 @@ function FormulaEditor({ index, draft, drafts, rows, label, onChange }: { index:
     requestAnimationFrame(() => { if (!input) return; input.focus(); input.setSelectionRange(from + piece.length, from + piece.length) })
   }
   return <div className="od-formula">
-    <label>Formula<textarea ref={field} aria-label={`Column ${index + 1} formula`} rows={2} required maxLength={maxFormulaLength} spellCheck={false} value={text} placeholder="e.g. [Cost] * [Quantity]" onChange={(event) => onChange(event.target.value)} />
+    <label><span className="field-label">Formula<RequiredMark /></span><textarea ref={field} aria-label={`Column ${index + 1} formula`} rows={2} required maxLength={maxFormulaLength} spellCheck={false} value={text} placeholder="e.g. [Cost] * [Quantity]" onChange={(event) => onChange(event.target.value)} />
       <small>Like Excel: + − * / and ( ) on Number and Currency columns; [Date] - [Date] gives the days between, [Date] + 7 a date 7 days later, TODAY() today; IF(condition, value if true, value if false) with = &lt;&gt; &lt; &lt;= &gt; &gt;=, AND(…), OR(…), NOT(…); &amp; joins texts, "text" in double quotes. Up to {maxFormulaLength} characters.</small></label>
     {others.length > 0 && <div className="od-formula-columns" role="group" aria-label={`Columns to insert into the formula of ${draft.name.trim() || `column ${index + 1}`}`}><small>Insert a column:</small>{' '}
       {others.map((entry) => <button key={entry.id} type="button" className="text-button" aria-label={`Insert ${columnRef(entry.name.trim())}`} onClick={() => insert(entry.name)}>{columnRef(entry.name.trim())}</button>)}</div>}
