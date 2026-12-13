@@ -124,7 +124,7 @@ test('TC-PIR-330: PIR-237 — Continue runs the clicked action, is disabled with
   assert.match(component, /className="ghost" onClick=\{onClose\}>Cancel<\/button><button type="button" className="primary" disabled=\{Boolean\(why\)\} onClick=\{onContinue\}>Continue</)
   // The pages take the formSetupBlock reason as a required prop (fail closed).
   assert.match(readFileSync(new URL('../src/pages/PiReviewPage.tsx', import.meta.url), 'utf8'), /piForm: PiFormStore; piFormBlock: string; by: string \}/)
-  assert.match(readFileSync(new URL('../src/pages/PiReviewTestingPage.tsx', import.meta.url), 'utf8'), /piForm: PiFormStore; piFormBlock: string; by: string\n/)
+  assert.match(readFileSync(new URL('../src/pages/PiReviewTestingPage.tsx', import.meta.url), 'utf8'), /piForm: PiFormStore; piFormBlock: string; by: string\r?\n/)
 })
 
 test('TC-PIR-331: PIR-238 — the moved Features are counted in their group and in General / Misc; the build then reads none of them again', async () => {
