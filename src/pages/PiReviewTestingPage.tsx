@@ -1,5 +1,6 @@
 import { useContext, useDeferredValue, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react'
 import { EmptyState, Modal, Notice, Page, Panel, Pill, RequiredLegend, RequiredMark, Segmented, WriteBlocked } from '../components/ui'
+import { useArrowRefocus } from '../components/useArrowRefocus'
 import { PersonPicker } from '../components/PersonPicker'
 import { useRecordFeatures, type RecordsAzure } from '../components/RecordFeatures'
 import { isRunning, runInBackground, subscribeJobs } from '../backgroundJobs'
@@ -351,6 +352,8 @@ function DeckView({ deck, notes, change, lists, canConduct, conductWhy, scope, s
     event.preventDefault()
   }
   const toggle = (section: string) => setOpen((list) => list.includes(section) ? list.filter((entry) => entry !== section) : [...list, section])
+  // M10-035 (KB-292): ↑ / ↓ keep the keyboard focus at the top and bottom, as in the PI Review Meeting (KB-223).
+  const { box: arrangeBox, refocus } = useArrowRefocus(arrangement)
   const rowLabel = (row: ArrangeRow) => { const testing = testingKeyOf(row.section); return testing ? slideTitles[testing].question : row.label }
   // PRT-19: Download HTML / .pptx in Conduct — the same snapshot with the typed text, in this page's arrangement; never
   // saved to Git (neither the real meeting's folder nor pi-review-testing/).
@@ -373,8 +376,8 @@ function DeckView({ deck, notes, change, lists, canConduct, conductWhy, scope, s
     })
   }
   const rowControls = (row: ArrangeRow, index: number) => row.fixed ? <small className="muted">always first and shown</small> : <span className="button-row">
-    <button type="button" className="text-button" aria-label={`Move ${rowLabel(row)} up`} disabled={index <= 1} onClick={() => setArrangement(moveSection(model, arrangement, row.section, -1))}>↑</button>
-    <button type="button" className="text-button" aria-label={`Move ${rowLabel(row)} down`} disabled={index === rows.length - 1} onClick={() => setArrangement(moveSection(model, arrangement, row.section, 1))}>↓</button>
+    <button type="button" className="text-button" aria-label={`Move ${rowLabel(row)} up`} disabled={index <= 1} onClick={() => { setArrangement(moveSection(model, arrangement, row.section, -1)); refocus([`Move ${rowLabel(row)} up`, `Move ${rowLabel(row)} down`]) }}>↑</button>
+    <button type="button" className="text-button" aria-label={`Move ${rowLabel(row)} down`} disabled={index === rows.length - 1} onClick={() => { setArrangement(moveSection(model, arrangement, row.section, 1)); refocus([`Move ${rowLabel(row)} down`, `Move ${rowLabel(row)} up`]) }}>↓</button>
     <label className="check"><input type="checkbox" aria-label={`Show ${rowLabel(row)}`} checked={!row.hidden} onChange={(event) => setArrangement(showSection(arrangement, row.section, event.target.checked, row.bySetup))} />Show</label>
   </span>
   const sum = (row: ArrangeRow) => row.items.reduce((count, item) => count + item.slides, 0)
@@ -387,7 +390,7 @@ function DeckView({ deck, notes, change, lists, canConduct, conductWhy, scope, s
       </div>
       {deck.readNote && <Notice tone="warning">{deck.readNote.trim()}</Notice>}
       <div className={`pir-deck${conducting ? ' conducting' : ''}`}>
-        {conducting && <section className="pir-deck-arrange" aria-label="Arrange slides">
+        {conducting && <section ref={arrangeBox} className="pir-deck-arrange" aria-label="Arrange slides">
           <h3>Arrange slides</h3>
           <small className="muted">{isEmptyArrangement(arrangement) ? 'The setup order, with the question → action slides near their topic.' : 'This page’s arrangement (not the real meeting’s).'}{dirty ? ' Changes not saved yet: shown here and used by Download.' : ''}</small>
           <ol className="pir-deck-list">
@@ -405,8 +408,8 @@ function DeckView({ deck, notes, change, lists, canConduct, conductWhy, scope, s
                   <button type="button" className="text-button pir-deck-name" disabled={row.hidden || item.hidden} onClick={() => goTo(row.section, item.item)}>{item.label}</button>
                   {item.hidden && <Pill tone="neutral">Hidden</Pill>}
                   <span className="button-row">
-                    <button type="button" className="text-button" aria-label={`Move ${item.label} up`} disabled={place === 0} onClick={() => setArrangement(moveItem(model, arrangement, row.section, item.item, -1))}>↑</button>
-                    <button type="button" className="text-button" aria-label={`Move ${item.label} down`} disabled={place === row.items.length - 1} onClick={() => setArrangement(moveItem(model, arrangement, row.section, item.item, 1))}>↓</button>
+                    <button type="button" className="text-button" aria-label={`Move ${item.label} up`} disabled={place === 0} onClick={() => { setArrangement(moveItem(model, arrangement, row.section, item.item, -1)); refocus([`Move ${item.label} up`, `Move ${item.label} down`]) }}>↑</button>
+                    <button type="button" className="text-button" aria-label={`Move ${item.label} down`} disabled={place === row.items.length - 1} onClick={() => { setArrangement(moveItem(model, arrangement, row.section, item.item, 1)); refocus([`Move ${item.label} down`, `Move ${item.label} up`]) }}>↓</button>
                     <label className="check"><input type="checkbox" aria-label={`Show ${item.label}`} checked={!item.hidden} onChange={(event) => setArrangement(showItem(arrangement, row.section, item.item, event.target.checked))} />Show</label>
                   </span>
                 </div></li>)}

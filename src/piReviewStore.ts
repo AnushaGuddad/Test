@@ -43,6 +43,13 @@ const emailPattern = /[^\s@]+@[^\s@]+\.[^\s@]+/
 const emailsPattern = /[^\s@]+@[^\s@]+\.[^\s@]+/g
 const bytesOf = (text: string) => new TextEncoder().encode(text).length
 const plural = (count: number, word: string, many = `${word}s`) => `${count.toLocaleString('en-US')} ${count === 1 ? word : many}`
+// DSC-02, DSC-03: a text cut to at most `max` UTF-16 units — the measure of the strict read (`.length`) — never between
+// the two halves of a surrogate pair (an emoji): a cut that would split one ends before it (KB-288).
+export function capUnits(text: string, max: number): string {
+  if (text.length <= max) return text
+  const code = text.charCodeAt(max - 1)
+  return text.slice(0, code >= 0xd800 && code <= 0xdbff ? max - 1 : max)
+}
 
 // DSC-01: the person's display name as a file name — Unicode NFC, lower case, every run of characters other than letters
 // and digits (any script; a letter's combining marks count with it) replaced by one "-", "-" removed at both ends, cut to
@@ -167,12 +174,12 @@ export function entryFromComment(comment: Pick<WorkItemComment, 'id' | 'text' | 
   if (!isDate(comment.date) || (comment.updated && !isDate(comment.updated))) return { notStored: 'no-date' }
   const masked = maskEmails(comment.text)
   const split = reviewSplit(masked, setup)
-  const cap = (text: string | undefined) => text === undefined ? undefined : text.slice(0, maxText)
-  const extra = split.extra && Object.keys(split.extra).length ? Object.fromEntries(Object.entries(split.extra).map(([key, text]) => [key.slice(0, 100), text.slice(0, maxText)])) : undefined
+  const cap = (text: string | undefined) => text === undefined ? undefined : capUnits(text, maxText)
+  const extra = split.extra && Object.keys(split.extra).length ? Object.fromEntries(Object.entries(split.extra).map(([key, text]) => [capUnits(key, 100), capUnits(text, maxText)])) : undefined
   const review = split.reviewMode ?? split.review
   const entry: StoredReview = {
-    featureId: feature.id, commentId: comment.id, featureTitle: Array.from(maskEmails(feature.title)).slice(0, maxFeatureTitle).join(''), pi: piOfFolder(folder), by, written: comment.date,
-    ...(comment.updated ? { updated: comment.updated } : {}), text: masked.slice(0, maxText),
+    featureId: feature.id, commentId: comment.id, featureTitle: capUnits(maskEmails(feature.title), maxFeatureTitle), pi: piOfFolder(folder), by, written: comment.date,
+    ...(comment.updated ? { updated: comment.updated } : {}), text: capUnits(masked, maxText),
     ...(split.learnings ? { learnings: cap(split.learnings) } : {}), ...(split.struggles ? { struggles: cap(split.struggles) } : {}), ...(split.move ? { move: cap(split.move) } : {}),
     ...(split.moveValue ? { moveValue: split.moveValue } : {}), ...(split.movePi ? { movePi: split.movePi } : {}), ...(review ? { reviewMode: cap(review) } : {}), ...(split.remarks ? { remarks: cap(split.remarks) } : {}),
     ...(extra ? { extra } : {}), ...(masked.length > maxText ? { cut: true as const } : {}),
@@ -500,7 +507,13 @@ export async function runCheck(input: CheckInput): Promise<CheckResult> {
   const result: CheckResult = { planned: todo.length, read: 0, empty: plan.empty.length, stored: 0, markers: 0, failed: 0, notStored: [], stopped: '', error: '', commits: 0, lastCheck: false, text: '', isFailed: false }
   // The stored entries of the Features to check, wherever they are filed (every PI folder of the store).
   const folderNames = todo.length ? (await git.list(storeRoot)).filter((entry) => entry.type === 'dir' && /^PI-\d+(?:\.\d+)*$/.test(entry.name)).map((entry) => entry.name) : []
-  for (const folder of folderNames) await loadFolder(git, folder)
+  // DSC-09: read fresh (never the copy in memory, which may miss entries stored since by others); a folder that cannot
+  // be compared — its read failed, more than 1,000 files, or a file not used — may hold entries of any Feature, so a
+  // Feature whose stored entries would be compared is not recorded as checked while one exists (KB-287).
+  const stores = new Map<string, FolderState>()
+  for (const folder of folderNames) stores.set(folder, await loadFolder(git, folder, { fresh: true }))
+  const notCompared = [...stores].flatMap(([folder, state]) => state.status !== 'ready' ? [`${folderPath(folder)} could not be read`] : state.tooMany ? [`${folderPath(folder)} holds more than ${maxFolderFiles.toLocaleString('en-US')} files`] : state.unusable ? [`${plural(state.unusable, 'file')} of ${folderPath(folder)} not used`] : [])
+  const notComparedWhy = notCompared.length ? `not recorded as checked: ${notCompared.join(', ')}` : ''
   progressNow = { done: 0, total: todo.length, firstTime }
   emit()
   const total = todo.length, touched = new Set<string>()
@@ -541,14 +554,17 @@ export async function runCheck(input: CheckInput): Promise<CheckResult> {
         // only from a Discussion read here in full, never from a count of 0 (a marker is permanent, DSC-05).
         if (comments.has(item.id) && !discussion.capped) {
           const present = new Set(discussion.comments.map((comment) => comment.id))
-          for (const [folder, state] of folders) {
-            if (state.status !== 'ready') continue
+          for (const [folder, state] of stores) {
+            if (state.status !== 'ready' || state.tooMany) continue
             for (const [path, file] of state.files) for (const entry of file.reviews) {
               if (entry.featureId !== item.id || isMarker(entry) || present.has(entry.commentId) || (start && entry.written.slice(0, 10) < start)) continue
               add(path, folder, file.person, { featureId: entry.featureId, commentId: entry.commentId, removedAt: stamp })
             }
           }
         }
+        // DSC-09: compared against the store (a Discussion read in full, or a count of 0 not read) while a folder or file
+        // of the store cannot be used: named, and left unchecked so the next check tries again (KB-287).
+        if (notComparedWhy && !discussion.capped) { result.notStored.push({ id: item.id, why: notComparedWhy }); continue }
         records[String(item.id)] = { ...(item.commentCount !== undefined ? { count: item.commentCount } : {}), changed: item.changedDate ?? '', at: stamp, ...(skipped ? { notStored: skipped } : {}) }
       }
       const last = index >= batches.length - 1
@@ -573,6 +589,8 @@ export async function runCheck(input: CheckInput): Promise<CheckResult> {
             const revived = new Set(changes.filter((entry) => revives(current.get(pairKey(entry)), entry)).map(pairKey))
             let text: string
             try { text = checkLimits({ ...file, reviews: mergeEntries(file.reviews.filter((entry) => !revived.has(pairKey(entry))), changes) }, path) } catch (failure) { for (const id of target.features) lost.push({ id, why: failure instanceof Error ? failure.message : String(failure) }); continue }
+            // DSC-03: read back as the pages read it — a file the strict read would refuse is not written (KB-288).
+            try { parsePersonFile(text, target.folder) } catch (failure) { for (const id of target.features) lost.push({ id, why: `${path} would not be usable (${failure instanceof Error ? failure.message : String(failure)}): nothing was written to it` }); continue }
             written[path] = text
             for (const entry of changes) counted[isMarker(entry) ? 'markers' : 'stored'] += 1
           }
@@ -649,7 +667,8 @@ export async function saveAfterPost(env: ReviewEnv, posted: readonly PostedRevie
     let comment = commentIn(one)
     if (!comment && readBack) { try { await readBack(one.item) } catch { /* built from the text below */ } comment = commentIn(one) }
     const name = (comment?.author && usableAuthor(comment.author) ? comment.author : env.name ?? '').trim()
-    const made = entryFromComment(comment ?? { id: one.commentId, text: commentText(one.text), author: name, date: new Date().toISOString() }, { id: one.item.id, title: one.item.title }, env.formSetup)
+    // DSC-05 (KB-285): a comment read back without a usable author name is stored under the poster's known display name.
+    const made = entryFromComment(comment ? { ...comment, author: name } : { id: one.commentId, text: commentText(one.text), author: name, date: new Date().toISOString() }, { id: one.item.id, title: one.item.title }, env.formSetup)
     if (!made) { skipped.push(`#${one.item.id}: the review has no heading`); continue }
     if ('notStored' in made) { skipped.push(`#${one.item.id}: ${notStoredText[made.notStored]}`); continue }
     const entry = comment ? made.entry : { ...made.entry, by: name }

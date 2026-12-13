@@ -2,6 +2,104 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v18.13.18 — 2026-12-13
+
+**Fixed**
+- **PI Review Testing: ↑ / ↓ keep the keyboard focus** — in Conduct, moving a section or a slide to the top or the bottom no longer drops the focus to the page: it moves to the other arrow, as in the PI Review Meeting, which now shares the same code (independent review M10-035; PRT-17, KB-292).
+
+TC-PRT-16.
+
+PR #177.
+
+## v18.13.17 — 2026-12-13
+
+**Fixed**
+- **Paste values… keeps a "No" row** — "No.", "Nr." or "#" is taken for a number heading only in the first row above a numbered row, so a pasted Yes/No list keeps "No" (independent review M10-038; RCF-22, KB-289).
+- **Adaptive dropdown renames no longer chain** — renaming A to B and B to C in one save turns A into B and B into C, never A into C (independent review M10-039; RCF-03, KB-290).
+- **A full records file says what helps** — "The risks file is full (1,000 entries, removed ones included, or 900,000 bytes): ask the Tool Owner." (the same for improvements and AI initiatives); the old advice to remove entries and save again freed nothing, because removed entries still count. The limits are unchanged (independent review M10-040; RSK-06, IMP-04, AII-05, LIM-445, KB-291).
+
+DF-993, DF-953, DF-895; TC-RCF-20, TC-RCF-21, TC-RSK-13.
+
+PR #176.
+
+## v18.13.16 — 2026-12-13
+
+**Fixed**
+- **The PI review check compares against the store as it is in Git** — the check reads every PI folder fresh, so a review stored by someone else since the page read the folder gets its removal marker when its comment is gone from Azure DevOps; and while a PI folder cannot be read, holds more than 1,000 files or has a file that is not used, the Features it compares are not recorded as checked: the result names them ("not recorded as checked: …") and the next check tries them again (KB-287, independent review M10-033; DSC-09).
+
+TC-DSC-44.
+
+PR #175.
+
+**Fixed**
+- **A Feature title with many emoji no longer makes a PI review file unusable** — titles (300), review texts (20,000) and form-setup field names (100) are cut the way the strict read counts them (UTF-16 units), never inside an emoji, and the check reads each person's file back strictly before its commit: a file the read would refuse is not written, and its Features are named in the result and checked again next time (KB-288, independent review M10-034; DSC-02, DSC-03, DSC-09).
+
+TC-DSC-45.
+
+PR #175.
+
+## v18.13.15 — 2026-12-13
+
+**Fixed**
+- **A PI review you post is stored in Git even when Azure DevOps returns it without your name** — it is stored under your display name as the app knows it, instead of being left in Azure DevOps only (DSC-05, KB-285).
+
+TC-DSC-05.
+
+PR #173.
+
+## v18.13.14 — 2026-12-13
+
+**Tests**
+- **Saving a PI review to Git after its post is tested on its other paths** — the PI's folder that cannot be listed, a folder of more than 1,000 files (and exactly 1,000), the comment read back from Azure DevOps (stored with its author's display name and dates; a failed read back falls back to the text posted) and a text without the review heading: nothing is written where it must not be, and the job says why (independent review M10-006; DSC-03, DSC-05, DSC-06). Test-only change; no code changed.
+
+TC-DSC-39…TC-DSC-42.
+
+PR #172.
+
+## v18.13.13 — 2026-12-13
+
+**Dependencies**
+- postcss 8.5.34 → 8.5.35 (patch update within range).
+- Not fixed: glob 7.2.3 (moderate, GHSA-c6wh-w8c3-cv3g), used only at build time by @electron/asar through electron-builder. The patched glob (14.0.6+) drops the callback API that @electron/asar 3.4.1 calls, so an override would break desktop packaging. It goes away when electron-builder moves to @electron/asar 4.
+
+PR #181.
+
+## v18.13.12 — 2026-12-13
+
+**Tests**
+- **The weekly check of the PI reviews at app start is tested** — started when due (no check record, 7 or 8 days) with its new lastCheck written; not started when not due, with sample data, in View as, without the PAT or Git storage, with a read-only token or while a check runs; one commit of the check record only when nothing changed; and end to end, with the last check 8 days ago, opening the app stores a review written in Azure DevOps and shows the result in Background jobs (independent review M10-005; DSC-10, DSC-09, DSC-07, DSC-06). Test-only change; no code changed.
+
+TC-DSC-34…TC-DSC-37.
+
+PR #171.
+
+## v18.13.11 — 2026-12-13
+
+**Tests**
+- **The PI Review Meeting's use of the PI review store is tested** — the check that cannot run (View as, no PAT, a read-only Git token), stops or cannot start, the check that ends, the Discussion taken from the store and which Features the store covers; before, only the happy path ran, through the meeting's E2E (independent review M10-019; DSC-13, DSC-08, DSC-09). Test-only change; no code changed.
+
+TC-DSC-29…TC-DSC-33.
+
+PR #170.
+
+## v18.13.10 — 2026-12-13
+
+**Fixed**
+- **A unit test no longer fails at random on a busy machine** — the template-scan speed test checks that the time grows linearly instead of a fixed 5-second limit (PIR-111, KB-293; test only).
+
+TC-PIR-256.
+
+PR #180.
+
+## v18.13.9 — 2026-12-12
+
+**Tests**
+- **The PI review check's failure paths are tested** — a commit Git refuses, a check record that cannot be read, is not used at the start or breaks before the commit, a person's file or the record past its limits, and a weekly check without a display name: each checks whether the check stopped, its result text, the writes made and that the progress is cleared (independent review M10-018; DSC-03, DSC-07, DSC-09, DSC-10). Test-only change; no code changed.
+
+TC-DSC-23…TC-DSC-28.
+
+PR #169.
+
 ## v18.13.8 — 2026-12-12
 
 **Fixed**

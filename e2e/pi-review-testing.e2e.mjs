@@ -195,6 +195,19 @@ test('TC-PRT-01: PI Review Testing (preview) — the Scrum Master opens the full
   assert.equal(await arrange.locator('.pill', { hasText: /^Action$/ }).count(), 8)
   await arrange.getByRole('button', { name: 'Move Action list up', exact: true }).click()
   await until(async () => { const rows = (await arrange.locator('.pir-deck-list > li .pir-deck-name').allInnerTexts()).map((row) => row.trim()); return rows.indexOf('Action list') === rows.indexOf('Focus areas for the next PI') - 1 }, 'the Action list above Focus areas')
+  // TC-PRT-16 (KB-292): ↑ with the keyboard moves the second section to the top — its ↑ is then disabled and the focus is
+  // on its ↓, not lost to the page; ↓ moves it back and keeps the focus.
+  const sectionNames = async () => (await arrange.locator('.pir-deck-list > li > .pir-deck-row .pir-deck-name').allInnerTexts()).map((row) => row.trim())
+  const before = await sectionNames()
+  const second = before[2]
+  const focused = () => page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.tagName ?? '')
+  await arrange.getByRole('button', { name: `Move ${second} up`, exact: true }).focus()
+  await page.keyboard.press('Enter')
+  await until(async () => (await sectionNames())[1] === second, `${second} at the top`)
+  await until(async () => (await focused()) === `Move ${second} down`, `the focus on Move ${second} down (now ${await focused()})`)
+  await page.keyboard.press('Enter')
+  await until(async () => JSON.stringify(await sectionNames()) === JSON.stringify(before), 'the order back as it was')
+  await until(async () => (await focused()) === `Move ${second} down`, `the focus kept on Move ${second} down`)
   await dialog.evaluate((modal) => { modal.scrollTop = 0; modal.scrollLeft = 0; modal.querySelector('.pir-deck-arrange').scrollLeft = 0 })
   await shot(dialog, '1-review-arrange')
   // PRT-18: a focus area and an action of the action list.
