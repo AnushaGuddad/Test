@@ -698,7 +698,22 @@ Cases marked **UAT** are also run in acceptance testing.
 
 **TC-MON-10 Month locks over the month change and in Git** — Req MON-06, MON-07, MON-22, MON-24 — L1 `planning-lock.test.mjs` ("month locks: by default November planning locks after 5 November and November actuals after 4 December…", "month locks reset when the month rolls over…", "month locks: each month can have its own dates…", "month locks are kept with the capacity settings in the Git planning data…"); browser check: keep Monthly Time Writing open over midnight at a lock date — the pill changes within a minute.
 
-**TC-MON-11 Month locks enforced where hours and Tasks are written** — Req MON-25, MON-14, MON-20, MON-22, BKL-28, BKL-32, BKL-56 — L1 `month-lock-writers.test.mjs` ("MON-25: updateAzureTimeWritingEffort refuses 40 h Original Estimate and 8 h Completed Work in a month locked for plan and actuals…", "MON-25 (M05-004): an emptied hours field — 0 h — into a locked field is refused…", "MON-25: the writers use the app's lock settings at the moment of the write when no rules are given…", "MON-25 (M05-001, M06-007): ＋ Time Writing Task / New Feature months — typed hours for a locked month are refused before its Task is made…", "MON-25 (M06-006): a Task created in a planning-locked month is tagged ad-hoc and gets no default Original Estimate…", "MON-25: allowed — an open month is written; the same value is no change…"): with January 2026 locked early for planning and actuals in Settings, 40 h Original Estimate and 8 h Completed Work (and 0 h, an emptied field) are refused by the writer with the Edit form's reason and nothing reaches Azure DevOps, also without rules passed (the app's lock settings); ＋ Time Writing Task with typed hours for the locked month creates nothing; a Task created there is tagged ad-hoc without the setup's default hours; an open month, a month reopened by a later lock date and the value already held are written. Shown failing on the code before the fix (no check in the writer). Browser check: in Settings → Month locks lock the previous month early for planning and actuals; on Time Writing empty the Actual of a Task of that month and Save — "Actuals for {Month} are locked." and nothing is written; ＋ Time Writing Task for that month with 40 h — refused with "Original Estimate of a month Task is locked (planning has locked for the month)…", no Task made; New Feature from Time Writing in that month with Completed Work — refused at Save before the Feature is created.
+**TC-MON-11 Month locks enforced where hours and Tasks are written** — Req MON-25, MON-14, MON-20, MON-22, BKL-28, BKL-32, BKL-56 — L1 `month-lock-writers.test.mjs` ("MON-25: updateAzureTimeWritingEffort refuses 40 h Original Estimate and 8 h Completed Work in a month locked for plan and actuals…", "MON-25 (M05-004): an emptied hours field — 0 h — into a locked field is refused…", "MON-25: the writers use the app's lock settings at the moment of the write when no rules are given…", "MON-25 (M06-007), MON-26: ＋ Time Writing Task / New Feature months — typed Completed Work for an actuals-locked month is refused before its Task is made…", "MON-25: allowed — an open month is written; the same value is no change…"): with January 2026 locked early for planning and actuals in Settings, 40 h Original Estimate and 8 h Completed Work (and 0 h, an emptied field) are refused by the writer with the Edit form's reason and nothing reaches Azure DevOps, also without rules passed (the app's lock settings); ＋ Time Writing Task with typed Completed Work for the actuals-locked month creates nothing (*changed 12 Dec 2026 by MON-26:* a typed Original Estimate for a planning-locked month now goes on the new ad-hoc Task, TC-MON-12); an open month, a month reopened by a later lock date and the value already held are written. Shown failing on the code before the fix (no check in the writer). Browser check: in Settings → Month locks lock the previous month early for planning and actuals; on Time Writing empty the Actual of a Task of that month and Save — "Actuals for {Month} are locked." and nothing is written; ＋ Time Writing Task for that month with 40 h — refused with "Original Estimate of a month Task is locked (planning has locked for the month)…", no Task made; New Feature from Time Writing in that month with Completed Work — refused at Save before the Feature is created.
+
+**TC-MON-12 An ad-hoc Task gets its Original Estimate when it is created** — Req MON-26, MON-20, MON-25, BKL-28, BKL-32, BKL-34, BKL-56, DPF-16 — **UAT** — L1 `month-lock-writers.test.mjs` ("MON-25 (M06-007), MON-26: ＋ Time Writing Task / New Feature months — typed Completed Work for an actuals-locked month is refused before its Task is made; a typed Original Estimate makes the new ad-hoc Task with it…", "MON-26: a Task created in a planning-locked month is tagged ad-hoc and created with its Original Estimate — typed, else the setup default — in the create request…", "MON-26: a month Task that existed before the lock is reused, not tagged, and keeps its locked Original Estimate…"), `adhoc-estimate.test.mjs` ("MON-26: the create-child patch of a new Task carries Original Estimate and Completed Work — web transport and desktop proxy alike…", "MON-26: the web transport refuses hours on a new User Story and hours out of range…", "MON-26: every create path makes the ad-hoc Task with its typed estimate, else the setup default, in one create request read back and verified…", "MON-26: a create request whose hours are not read back is reported (verification), and the estimate is locked once the Task exists…", "MON-26, ACT-43: before the planning lock a new Task is created and its hours written after it; when they fail, the error carries the new Task…"), `dp-bulk-dates.test.mjs` ("DPF-16: a bulk Feature gets its dates and one Time Writing Task per chosen month, by New Feature’s path…": the ad-hoc month's setup default in its create request); E2E `time-writing-row-lock.e2e.mjs` ("TC-ACT-36: …": run with the month's planning open, as the case of a Task added whose hours then fail exists only before the lock), `ad-hoc-estimate.e2e.mjs` ("TC-MON-12: Time Writing after the planning lock — a new Task takes its planned hours, is tagged ad-hoc and created with its Original Estimate in one request; then its estimate is locked and the footer shows the ad-hoc figures").
+- Pre: a month whose planning has locked (Settings → Month locks: Lock now) and whose actuals are open; the person has a Feature without a Task of the month and a Feature with a Task made before the lock.
+- Steps:
+  1. Time Writing: Add the suggestion, type Planned 6 and Actual 1, Save.
+  2. ＋ Time Writing Task on a Feature for the locked month with Original Estimate 8 (a month without a Task), and on the Feature that already has its Task with Original Estimate 12.
+  3. New Feature for the locked month with Original Estimate 5 (and once with none: the Epic setup's default).
+  4. Open the new Task in the Edit form, and its row in Time Writing.
+- Expected:
+  - Step 1: the row is marked **Ad-hoc** before Save and its Planned field is open; the new Task is tagged `ad-hoc` with Original Estimate 6 and Completed Work 1, written in the create request itself (no second request writes the estimate).
+  - Step 2: the new month's Task is tagged ad-hoc with 8 h; the existing Task's Original Estimate field is disabled ("Original Estimate locked (planning has locked)") and a typed estimate for it is refused with the Edit form's reason.
+  - Step 3: the month Task is tagged ad-hoc with 5 h (else the setup's default); Completed Work typed for a month whose actuals have locked is refused before anything is created.
+  - Step 4: the Original Estimate is disabled in the Edit form and in Time Writing (MON-25): no edits after creation.
+
+**TC-MON-13 Planned hours of a row to add after the planning lock** — Req MON-26, MON-25, ACT-03, ACT-04 — L1 `month-lock-writers.test.mjs` ("MON-25 (M05-004): an emptied hours field — 0 h — into a locked field is refused by the writer and before the Time Writing save starts…": a row to add takes Planned hours after the planning lock, Actual follows the actuals lock, an existing row of the same save is still refused), `time-writing-save.test.mjs` ("ACT-41: MyActivitiesPage disables the hour fields and the tick box per row key…": the Planned field of a row to add is not disabled by the planning lock, that of an existing Task is; "ACT-43: a new row whose Task was added but whose hours were not saved carries the typed hours under the key of the new Task…": a new Task is created with its hours, a Task that existed meanwhile takes them through the writer); browser check: after the planning lock, Add a new activity on a Feature without a Task of the month — Planned hours is open and the hint says the new task is tagged ad-hoc and gets them as its Original Estimate; on a Feature with a Task of the month Planned hours is disabled and the hint says its planned hours cannot be changed.
 
 **TC-MON-07 Gaps panel** — *(Retired — see TC-ACT-11)* Req MON-18
 - Expected (TD-02a, October 2026):
@@ -1322,7 +1337,7 @@ TC-OVR-01 to TC-OVR-03 tested the earlier Overview and are **retired** with OVR-
 
 **TC-CAP-49 Historical hours on Team Capacity** — Req CAP-79, HIS-05, HIS-09, HIS-12, HIS-13, CAP-72 — **UAT** — L1 `team-capacity.test.mjs` ("TC-CAP-49: a month before the cut-off counts the imported planned and actual hours, PTO and holidays, and leaves out the Azure DevOps Time Writing Tasks of that month (CAP-79, HIS-05, HIS-09, HIS-12, HIS-13)"; "TC-CAP-49: a month from the cut-off on is unchanged by the Historical hours (CAP-79, HIS-05)"; "TC-CAP-49: Planning not completed (no planned work) is not shown for a person with imported Expected hours; a person without an imported row is flagged as before (CAP-79, CAP-72)"): August (cut-off October) counts Ana's imported 100 h planned / 90 h actual, her imported 16 h leave as PTO and the All-BLR holiday, not her 99 h Azure DevOps Task; a leaver of the history is listed with the region and role of People in August and not after Left on; the member's table marks the imported rows, without a link or stand-in IDs; October gives the same rows, tiles and totals with and without the history; imported Expected hours are planned work (not flagged), a team member without an imported row is flagged; E2E `team-capacity-history.e2e.mjs` ("TC-CAP-49: Team Capacity shows the Historical hours for a month before the cut-off and Azure DevOps from it on, never both"): with history-hours.json in a fake Git (cut-off May), April shows 42 h planned / 35 h actual from the history (not the Azure DevOps April Tasks), the intro names the Historical hours, the leaver listed, Planning not updated only for the person with no imported row, the member's Time Writing row "(Historical hours)" with no link; May shows the Azure DevOps hours only. Browser check (UAT): with the team's real history file, compare a month before the cut-off on Team Capacity with the same month on the Team overview (planned, actual, PTO per person).
 
-**TC-CAP-50 Team Capacity fits the window, even tiles, utilization and status colours** — Req CAP-66, UI-37 — E2E `team-capacity.e2e.mjs` ("TC-CAP-50: Team Capacity fits the window at 1280 and 1920 px, with even tiles and utilization colours"): with synthetic members (one planned far above the month's capacity, one far below), at 1280 and 1920 px the page does not scroll sideways (also at 390 px), the filter fields, Reset filters, the table's toolbar controls and the tiles stay inside the panel and page, the first filter field and the notice line up with the panel title, Reset filters sits on the fields' line at their height, **Group by** follows Reset filters on the filters' line with the same vertical middle as a filter field (within 3 px; *added 3 Dec 2026*, UI-37), Columns, the density pick list and Export share one height (36 px), and the eight tiles stand in two rows of four of one width; in the light and the dark theme the over-planned member's Plan utilization (%) reads "↑ n.n" in the danger colour and the other's "↓ n.n" in the series blue, the Planned work (h) tile hint keeps its band colour, and the statuses are the danger pill (Overloaded) and the info pill (Capacity); the Total / team row's utilizations read with their band arrow (TC-CAP-37's first scenario). Fails on the build before KB-241 (Reset filters ran past the panel at 1280 px) ; browser check: Team Capacity at 1280, 1536 and 1920 px and on a phone in both themes — compared with Team overview.
+**TC-CAP-50 Team Capacity fits the window, even tiles, utilization and status colours** — Req CAP-66, UI-37 — E2E `team-capacity.e2e.mjs` ("TC-CAP-50: Team Capacity fits the window at 1280 and 1920 px, with even tiles and utilization colours"): with synthetic members (one planned far above the month's capacity, one far below), at 1280 and 1920 px the page does not scroll sideways (also at 390 px), the filter fields, Reset filters, the table's toolbar controls and the tiles stay inside the panel and page, the first filter field and the notice line up with the panel title, Reset filters sits on the fields' line at their height, **Group by** follows Reset filters on the filters' line with the same vertical middle as a filter field (within 3 px; *added 3 Dec 2026*, UI-37), Columns, the density pick list and Export share one height (36 px), and the tiles stand in even rows of one width (*changed 12 Dec 2026 by CAP-86:* ten tiles, two rows of five); in the light and the dark theme the over-planned member's Plan utilization (%) reads "↑ n.n" in the danger colour and the other's "↓ n.n" in the series blue, the Planned work (h) tile hint keeps its band colour, and the statuses are the danger pill (Overloaded) and the info pill (Capacity); the Total / team row's utilizations read with their band arrow (TC-CAP-37's first scenario). Fails on the build before KB-241 (Reset filters ran past the panel at 1280 px) ; browser check: Team Capacity at 1280, 1536 and 1920 px and on a phone in both themes — compared with Team overview.
 
 **TC-CAP-51 Group by on Team Capacity with group subtotals** — Req CAP-80, UI-35, UI-37, UI-25, UI-27, UI-28 — L1 `team-capacity.test.mjs` ("CAP-80: group subtotals are the sums of their members and add up to the Total / team row; utilizations from the sums (TC-CAP-51)", "CAP-80: a group of one member’s Tasks sums the Original estimate and Completed work that are recorded; none recorded stays empty (TC-CAP-51)"); E2E `team-capacity.e2e.mjs` ("TC-CAP-51: Team workload groups by Region with subtotals that add up to the Total / team row, and groups close and open"): with synthetic members in two regions, grouped by **Role, then Region** by default with the groups open (*changed 3 Dec 2026*: "Role: QE 2 rows" with India and US under it, then "Role: QMS"), Group by offers Role, Region and Status only and there is no Filter by column; grouped by Region each group row shows its count and, under every hour column, the sum of its members, the utilizations recomputed from the sums with a band colour and Status empty; the groups add up to the Total / team row; a group closes and opens, Collapse all leaves the group rows, Expand all brings the rows back; the grouping stays after a reload, No grouping brings the plain list back and a chosen No grouping is still there after a reload — not replaced by the default (also with `E2E_CPU_SLOWDOWN=4`); browser check: group the one-member Time Writing table by Type — each group row sums its Original estimate and Completed work; Export of a grouped Team workload writes the member rows and the Total / team row, no group rows.
 
@@ -1355,6 +1370,19 @@ TC-OVR-01 to TC-OVR-03 tested the earlier Overview and are **retired** with OVR-
   - Step 4: one group "Actual status: Capacity" with both members.
 
 **TC-CAP-56 One "not completed" bucket for plan and actuals** — Req CAP-85, CAP-72, CAP-82, CAP-83, CAP-84 — L1 `team-capacity.test.mjs` ("CAP-71, CAP-72, CAP-85: every team member listed, Planning not completed for available hours without (enough) planned work (TC-CAP-42)", "CAP-84, CAP-85: Planning not completed below the set share of the available hours, no planned work included, before the bands (TC-CAP-54)", "CAP-82, CAP-85: a member is Actuals not completed in the window only, after Planning not completed and before the load statuses; the team flag on the totals (TC-CAP-53)"), `targeted-settings.test.mjs` ("SET-52: the current value of a setting in short"); E2E `team-capacity.e2e.mjs` ("TC-CAP-37: every team member is listed and a member without planned work is highlighted as Planning not completed", "TC-CAP-53: Actuals not completed in its window — the pill, the amber actual-hours block and tile, the split tile, and the threshold from the Actual work tile"), `team-capacity-history.e2e.mjs` ("TC-CAP-49: Team Capacity shows the Historical hours for a month before the cut-off and Azure DevOps from it on, never both"): no planned work and planned work below the share are one Plan status **Planning not completed** (the flag, the status and the row highlight agree for every row; at 1 % a member without planned work is still in it); the Plan statuses are Planning not completed, Overloaded, Balanced, Capacity, No capacity — no Planning not updated; the Actual status **Actuals not completed** in its window; the tile **Not completed (people)** counts each bucket (Planning 2 for April's Ada and Sam, Actuals 1 in the window); the setting label *Actuals not completed below (% of plan)* and the summaries; a member planning above the share (120 h) is not highlighted.
+
+**TC-CAP-57 Ad-hoc plan and actual on Team Capacity** — Req CAP-86, MON-26, CAP-65, CAP-66, CAP-79, CAP-80 — **UAT** — L1 `adhoc-figures.test.mjs` ("CAP-86: Team Capacity — each member's ad-hoc plan and actual with their share of the member's planned and actual work; leave left out; \"—\" when a total is 0 h…", "CAP-86: the Total / team row, the tiles and the group subtotals use the same sums; the Stream filter narrows the ad-hoc hours with the work hours…", "CAP-86: a month whose hours come from imported Historical hours shows every ad-hoc figure as \"—\"…", "CAP-86: Team Capacity page — two tiles next to Planned work / Actual work, four Team workload columns…", "CAP-86, MYD-32, ACT-53: one ad-hoc colour token in the light and both dark theme blocks…"); E2E `ad-hoc-estimate.e2e.mjs` ("TC-CAP-57: Team Capacity — Ad-hoc plan and Ad-hoc actual tiles with their share, four Team workload columns with the Total row, and the CSV export").
+- Pre: synthetic sample (every role counted in Capacity & time → Capacity, so the leads' ad-hoc Tasks count); Team Capacity for the current month.
+- Steps:
+  1. Look at the tiles and at the Team workload columns.
+  2. Stream: choose one stream; then Reset filters. Group by Region.
+  3. Export → CSV.
+  4. Choose a month before the cut-off of the Historical hours (when a history file is loaded).
+- Expected:
+  - Step 1: **Ad-hoc plan (h)** after Planned work (h) and **Ad-hoc actual (h)** after Actual work (h), each in the ad-hoc colour with "n % of planned work" / "n % of actual work"; the columns **Ad-hoc plan (h)**, **Ad-hoc plan (%)**, **Ad-hoc actual (h)** and **Ad-hoc actual (%)** per member, in the Total / team row and in each group's subtotal; a member with no planned (or actual) work shows "—" for the share.
+  - Step 2: the ad-hoc figures follow the Stream filter with the work hours; the groups add up to the Total / team row.
+  - Step 3: the file has the four columns with the same values as the page, the Total / team row included; a formula-like cell is neutralised as in every column.
+  - Step 4: every ad-hoc figure shows "—"; the imported hours still count in Planned work and Actual work.
 
 **TC-CAP-52 Status on the Utilization bands** — Req CAP-81, CAP-66, CAP-72 — L1 `team-capacity.test.mjs` ("CAP-81: Overloaded, Balanced and Capacity follow the Utilization bands of the settings, as the colour of the plan utilization (TC-CAP-52)"): with synthetic members and the bands 100 / 80, 5 / 2, 120 / 1 and 1 / 0, every member with available hours and planned work has the Status of the band of their plan utilization (bandOf), the default unchanged and a lower *Overloaded above* making a member Overloaded sooner; E2E `team-capacity.e2e.mjs` ("TC-CAP-50: …": Overloaded in the danger pill beside the ↑ red utilization with the default bands); browser check: set *Overloaded above* to 90 % in Admin → Capacity & time — a member planned at 95 % shows ↑ red and Overloaded.
 
@@ -2187,6 +2215,8 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 
 **TC-MYD-16 Release counts and Signed by me removed from My dashboard** — Req MYD-31 — L1 `my-dashboard.test.mjs` ("MYD-31: Release counts and Signed by me are gone for everyone; a saved layout that still names them loads cleanly, without a warning (TC-MYD-16)"); E2E `shell.e2e.mjs` ("TC-MYD-01: My dashboard — my hours, my open work and my streams, no Release counts or Signed by me; Pulse Check offers quarter, half-year and year": only the sections hours, work and streams; "TC-MYD-04: a person hides and moves the sections of My dashboard and pins a page to the menu; both survive a reload"; "TC-QV-39: an Admin enters CP release counts for a month without data; Pulse Check shows them as entered, the others as placeholders"), `my-dashboard.e2e.mjs` ("TC-MYD-07: My dashboard with blocks of my own from every data source — added, moved, resized, kept, private, per role, reset": no Release counts or Signed by me heading); browser check: with a personal views file written before the change (its `mydash` order and hidden list naming `releasecounts` and `signed`, and a size for each), My dashboard opens with My hours, My open work, My streams and releases and the person's blocks in their order, no warning notice; Customize lists neither section; View as a Team Member shows the default My dashboard without them; the CP / DP / IOCC pages, Pulse Check and Admin → Streams → Release counts still show the release counts.
 
+**TC-MYD-17 Ad-hoc plan and actual on My dashboard** — Req MYD-32, MON-26, MYD-02 — L1 `adhoc-figures.test.mjs` ("MYD-32: My dashboard — the person's ad-hoc planned and recorded hours of the header month and each month of the table, with their share; Stream narrowing; \"—\" for 0 h and for a month of Historical hours…", "MYD-32: My hours replaces the ad-hoc part of \"Overrun · ad-hoc\" with the ad-hoc planned and recorded figures and their share; the six-month table has four ad-hoc columns with the unit in the header…"); browser check with the synthetic sample (every role counted) as Ana Costa: My hours shows **Overrun** on its own and **Ad-hoc planned · recorded** in the ad-hoc colour with "n % of planned · n % of recorded"; the six-month table has Ad-hoc planned (h), Ad-hoc planned (%), Ad-hoc recorded (h) and Ad-hoc recorded (%) for each month; a month with no hours shows "—" for the shares.
+
 **TC-HIS-01 Historical hours page** — Req HIS-01 — E2E `shell.e2e.mjs` ("TC-HIS-01: Settings → Historical hours explains the import and needs Git storage to upload"); browser check with Git storage and the real planning workbook: Upload Excel… reads TransformedData; the counts (rows May–Sep 2026, people, recorded hours, rows not imported with their reasons) match the workbook; Save to Git writes `history-hours.json` to the data repository (not to the app's repository); the page shows the source, cut-off and the Azure DevOps Tasks left out; Remove history removes the file.
 
 **TC-HIS-02 Reading the workbook** — Req HIS-02, HIS-03 — L1 `history.test.mjs` ("historical hours: the TransformedData sheet read before the cut-off; every other row listed with its reason (HIS-02, HIS-03)").
@@ -2500,6 +2530,8 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
   4. The same box; after Stay nothing is reloaded and the hour is kept.
   5. The window closes; opened again, the typed hour is gone (it was not saved).
   6. The same box; after Stay the job runs to its end.
+
+**TC-ACT-47 Ad-hoc mark and footer on Time Writing** — Req ACT-53, MON-26, ACT-03, ACT-11 — L1 `adhoc-figures.test.mjs` ("ACT-53: Time Writing — the footer's ad-hoc planned and actual hours are the saved hours of the KPI cards (without leave and holidays) and their share; the Ad-hoc mark on ad-hoc rows, also before Save…"); E2E `ad-hoc-estimate.e2e.mjs` ("TC-MON-12: …": the mark before and after Save and the footer's figures); browser check with the synthetic sample as Ana Costa: the ad-hoc Task rows carry the **Ad-hoc** mark next to the title (as Leave and Training), a row to add after the planning lock carries it before Save, and the footer under the table shows Ad-hoc planned (h) and Ad-hoc actual (h) with "n % of planned hours" / "n % of actual hours" of the saved hours; typed, unsaved hours do not change the footer.
 
 **TC-ACT-44 Leaving while a save runs** — Req ACT-50, ACT-41, ACT-42, ACT-43 — L1 `leave-guard.test.mjs` ("ACT-50: while rows of a running save still count the question adds the sentence about the save going on in the background; not when none counts (TC-ACT-44)") ; `time-writing-save.test.mjs` ("ACT-50: after Discard changes a row of the running save that fails keeps no typed hours and the result of the job names it with the reason (TC-ACT-44)") ; E2E `time-writing-row-lock.e2e.mjs` ("TC-ACT-34: Close Tasks and Add a new activity lock only the row of the Task they write; the lock holds when the page is left and opened again while the save runs": the page is left while the write is held — the question with the sentence about the running save, Discard changes — and opened again: the row reads Saving… until the write is answered) ; `time-writing-leave.e2e.mjs` ("TC-ACT-44: a write that fails after Discard changes — the row keeps no typed hours and Background jobs names it with the reason") ; browser check with the Time Writing connection, DevTools Network set to Slow 3G.
 - Pre: this month, not locked; month Tasks A, B and E of yours, E not writable with this PAT (or removed in Azure DevOps after the fetch).
@@ -5033,12 +5065,13 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | MON-13 | TC-MON-05 |
 | MON-15 | TC-MON-06 |
 | MON-18 | TC-MON-07 |
-| MON-20 | TC-MON-08, TC-MON-11 |
+| MON-20 | TC-MON-08, TC-MON-11, TC-MON-12 |
 | MON-21 | TC-MON-09 |
 | MON-22 | TC-MON-10, TC-MON-11 |
 | MON-23 | TC-MON-09 |
 | MON-24 | TC-MON-10 |
-| MON-25 | TC-MON-11 |
+| MON-25 | TC-MON-11, TC-MON-12, TC-MON-13 |
+| MON-26 | TC-MON-12, TC-MON-13 |
 | ATM-01…03 | TC-ATM-01 |
 | ATM-04, ATM-05 | TC-ATM-02, TC-ATM-24, TC-ATM-27 |
 | ATM-06 | TC-ATM-03, TC-ATM-08, TC-SPD-07, TC-SPD-08 |
@@ -5082,13 +5115,13 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | BKL-25 | TC-BKL-15 |
 | BKL-26 | TC-BKL-16 |
 | BKL-27 | TC-BKL-17 |
-| BKL-28 | TC-BKL-18, TC-BKL-49, TC-MON-11 |
+| BKL-28 | TC-BKL-18, TC-BKL-49, TC-MON-11, TC-MON-12 |
 | BKL-29 | TC-BKL-19 |
 | BKL-30 | TC-BKL-19 |
 | BKL-31 | TC-BKL-20, TC-BKL-21 |
-| BKL-32 | TC-BKL-21, TC-MON-11 |
+| BKL-32 | TC-BKL-21, TC-MON-11, TC-MON-12 |
 | BKL-33 | TC-BKL-22 |
-| BKL-34 | TC-BKL-23 |
+| BKL-34 | TC-BKL-23, TC-MON-12 |
 | BKL-35 | TC-BKL-24 |
 | BKL-36 | TC-BKL-25, TC-BKL-43, TC-CON-105 |
 | BKL-37 | TC-BKL-26 |
@@ -5110,7 +5143,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | BKL-53 | TC-BKL-42 |
 | BKL-54 | TC-BKL-43 |
 | BKL-55 | TC-BKL-44, TC-BKL-46 |
-| BKL-56 | TC-BKL-45, TC-BKL-49, TC-BKL-51, TC-MON-11 |
+| BKL-56 | TC-BKL-45, TC-BKL-49, TC-BKL-51, TC-MON-11, TC-MON-12 |
 | BKL-57 | TC-BKL-46, TC-BKL-51 |
 | BKL-58 | TC-BKL-47 |
 | BKL-59 | TC-BKL-48 |
@@ -5243,6 +5276,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | CAP-83 | TC-CAP-53, TC-UI-32 |
 | CAP-84 | TC-CAP-54, TC-CAP-55, TC-CAP-56 |
 | CAP-85 | TC-CAP-56 |
+| CAP-86 | TC-CAP-57 |
 | BAS-01…04 | TC-BAS-01 |
 | BAS-05…07 | TC-BAS-02 |
 | BAS-08…10 | TC-BAS-03 |
@@ -5414,6 +5448,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | MYD-26 | TC-MYD-11 |
 | MYD-30 | TC-MYD-15 |
 | MYD-31 | TC-MYD-16 |
+| MYD-32 | TC-MYD-17 |
 | HIS-01 | TC-HIS-01 |
 | HIS-02 | TC-HIS-02, TC-PIR-158 |
 | HIS-03 | TC-HIS-02 |
@@ -5432,8 +5467,8 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | HIS-16 | TC-HIS-11 |
 | ACT-01 | retired: see NAV-56 (TC-NAV-56; TC-ACT-01 no longer tests a Testing heading) |
 | ACT-02 | TC-ACT-01, TC-ACT-09, TC-ACT-24 |
-| ACT-03 | TC-ACT-02, TC-ACT-33 |
-| ACT-04 | TC-ACT-03, TC-ACT-09, TC-ACT-27, TC-ACT-34 |
+| ACT-03 | TC-ACT-02, TC-ACT-33, TC-MON-13 |
+| ACT-04 | TC-ACT-03, TC-ACT-09, TC-ACT-27, TC-ACT-34, TC-MON-13 |
 | ACT-05 | TC-ACT-02, TC-ACT-06, TC-ACT-09 |
 | ACT-06 | TC-ACT-02, TC-ACT-03, TC-ACT-32, TC-ACT-34, TC-ACT-36, TC-ACT-37 |
 | ACT-07 | TC-ACT-01 |
@@ -5482,6 +5517,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | ACT-50 | TC-ACT-44 |
 | ACT-51 | TC-ACT-45 |
 | ACT-52 | TC-ACT-46 |
+| ACT-53 | TC-ACT-47 |
 | OVW-01 | TC-OVW-01, TC-OVW-02, TC-OVW-03 |
 | OVW-02 | TC-OVW-02 |
 | OVW-03 | TC-OVW-01 |
@@ -5516,7 +5552,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | DPF-13 | TC-DPF-12, TC-DPF-16 |
 | DPF-14 | TC-DPF-13, TC-DPF-16 |
 | DPF-15 | TC-DPF-14, TC-DPF-16 |
-| DPF-16 | TC-DPF-15, TC-DPF-16, TC-DPF-18 |
+| DPF-16 | TC-DPF-15, TC-DPF-16, TC-DPF-18, TC-MON-12 |
 | DPF-17 | TC-DPF-17, TC-DPF-18 |
 | DPF-18 | TC-DPF-18 |
 | CNB-01 | TC-CNB-01, TC-QV-40, TC-CMR-08 |
@@ -6352,12 +6388,12 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | UC-01 | TC-NAV-01…06, TC-NAV-33, TC-NAV-37, TC-UI-01, TC-UI-02, TC-UI-03, TC-CON-36, TC-CON-38, TC-NAV-38, TC-NAV-39, TC-NAV-40, TC-NAV-41, TC-NAV-42, TC-NAV-45, TC-NAV-46, TC-NAV-47, TC-NAV-48, TC-UI-09, TC-UI-10, TC-UI-11, TC-UI-12, TC-NAV-50, TC-SET-08, TC-NAV-51, TC-NAV-52, TC-NAV-53, TC-NAV-54, TC-NAV-56, TC-NAV-57, TC-UI-37 |
 | UC-02 | TC-CON-01…07, TC-CON-17…19, TC-CON-44, TC-CON-28, TC-NAV-02, TC-NAV-34, TC-QV-14, TC-QV-16, TC-QV-23, TC-QV-24, TC-CON-46, TC-QV-25, TC-CON-47, TC-QV-38, TC-QV-39, TC-QV-40, TC-FET-11, TC-FET-13, TC-FET-14, TC-STR-02, TC-STR-03, TC-CON-75, TC-CON-76, TC-CON-77, TC-CON-78, TC-CON-79, TC-CON-80, TC-CON-100, TC-CON-101, TC-CON-103 |
 | UC-03 | TC-CON-03, TC-FET-01…06, TC-FET-09, TC-FET-12 |
-| UC-04 | TC-TWN-01, TC-TWN-02, TC-MON-01…06, TC-MON-09, TC-MON-10, TC-MON-11, TC-ATM-19, TC-BKL-18, TC-ACT-14, TC-ACT-15, TC-ACT-16, TC-ACT-17, TC-ACT-18…22, TC-ACT-23, TC-CAP-35, TC-BKL-29, TC-BKL-30, TC-BKL-31, TC-BKL-33, TC-NAV-51, TC-SPD-07, TC-SPD-08 |
+| UC-04 | TC-TWN-01, TC-TWN-02, TC-MON-01…06, TC-MON-09, TC-MON-10, TC-MON-11, TC-ATM-19, TC-BKL-18, TC-ACT-14, TC-ACT-15, TC-ACT-16, TC-ACT-17, TC-ACT-18…22, TC-ACT-23, TC-CAP-35, TC-BKL-29, TC-BKL-30, TC-BKL-31, TC-BKL-33, TC-NAV-51, TC-SPD-07, TC-SPD-08, TC-MON-12, TC-MON-13 |
 | UC-05 | TC-MON-07, TC-FET-11, TC-FET-13, TC-FET-14 |
 | UC-06 | TC-ATM-01…11, TC-ATM-21, TC-ATM-22, TC-ATM-23, TC-ATM-24, TC-ATM-25, TC-ATM-26, TC-ATM-27, TC-BKL-50, TC-TWN-03, TC-CON-20, TC-CON-33, TC-CON-34, TC-CON-43, TC-BKL-30, TC-BKL-31, TC-BKL-32, TC-SPD-07, TC-SPD-08 |
-| UC-07 | TC-BKL-01…09, TC-BKL-34, TC-BKL-35, TC-BKL-36, TC-BKL-37, TC-BKL-38, TC-BKL-39, TC-BKL-40, TC-BKL-41, TC-BKL-42, TC-BKL-15, TC-BKL-16, TC-BKL-17, TC-BKL-18, TC-BKL-19, TC-BKL-20, TC-BKL-21, TC-BKL-22, TC-BKL-23, TC-BKL-24, TC-BKL-25, TC-BKL-26, TC-BKL-27, TC-BKL-28, TC-DPF-06, TC-NAV-36, TC-CON-23, TC-CON-25…27, TC-CON-29…32, TC-CON-35, TC-BKL-43, TC-BKL-47, TC-BKL-48, TC-BKL-49, TC-BKL-50, TC-BKL-51, TC-UI-35, TC-SET-37 |
+| UC-07 | TC-BKL-01…09, TC-BKL-34, TC-BKL-35, TC-BKL-36, TC-BKL-37, TC-BKL-38, TC-BKL-39, TC-BKL-40, TC-BKL-41, TC-BKL-42, TC-BKL-15, TC-BKL-16, TC-BKL-17, TC-BKL-18, TC-BKL-19, TC-BKL-20, TC-BKL-21, TC-BKL-22, TC-BKL-23, TC-BKL-24, TC-BKL-25, TC-BKL-26, TC-BKL-27, TC-BKL-28, TC-DPF-06, TC-NAV-36, TC-CON-23, TC-CON-25…27, TC-CON-29…32, TC-CON-35, TC-BKL-43, TC-BKL-47, TC-BKL-48, TC-BKL-49, TC-BKL-50, TC-BKL-51, TC-UI-35, TC-SET-37, TC-MON-12 |
 | UC-08 | TC-QV-01…05, TC-FET-07, TC-CON-08, TC-CON-11…16, TC-QV-08, TC-QV-09, TC-QV-10, TC-QV-11, TC-QV-12, TC-QV-13, TC-QV-14, TC-QV-15, TC-QV-16, TC-CON-37, TC-CON-38, TC-CON-39, TC-CON-40, TC-CON-41, TC-QV-18, TC-QV-19, TC-QV-20, TC-QV-21, TC-QV-22, TC-CON-42, TC-QV-41, TC-QV-42, TC-CON-61, TC-NAV-51, TC-QV-43, TC-QV-44, TC-QV-45, TC-QV-46, TC-STR-01…10, TC-QV-53, TC-QV-54, TC-CON-104, TC-UI-13…16, TC-TVL-14…18, TC-CON-68, TC-CON-69, TC-UI-18, TC-UI-19 |, TC-UI-20…25, TC-CON-72, TC-CON-74, TC-QV-55 |
-| UC-09 | TC-OV-11…15, TC-CAP-35, TC-CAP-01, TC-CAP-02, TC-CAP-03, TC-CAP-08, TC-CAP-10, TC-CAP-11, TC-CAP-12, TC-CAP-13, TC-CAP-14, TC-CAP-15, TC-CAP-16, TC-CAP-17, TC-CAP-18, TC-CAP-19, TC-CAP-20, TC-CAP-21, TC-CAP-22, TC-CAP-23, TC-CAP-24, TC-CAP-25, TC-CAP-26, TC-CAP-27, TC-QV-17, TC-CON-21, TC-QV-10, TC-QV-11, TC-QV-21, TC-CHT-17, TC-CHT-19, TC-CAP-36, TC-CAP-37, TC-CAP-38, TC-CAP-39, TC-CAP-42, TC-CAP-43, TC-CAP-44, TC-CAP-45, TC-CAP-46, TC-CAP-47, TC-CAP-48, TC-CAP-49, TC-CAP-50, TC-CAP-51, TC-UI-31, TC-CAP-52, TC-CAP-53, TC-UI-32, TC-UI-33, TC-CAP-54, TC-CAP-55, TC-UI-34, TC-CAP-56 |
+| UC-09 | TC-OV-11…15, TC-CAP-35, TC-CAP-01, TC-CAP-02, TC-CAP-03, TC-CAP-08, TC-CAP-10, TC-CAP-11, TC-CAP-12, TC-CAP-13, TC-CAP-14, TC-CAP-15, TC-CAP-16, TC-CAP-17, TC-CAP-18, TC-CAP-19, TC-CAP-20, TC-CAP-21, TC-CAP-22, TC-CAP-23, TC-CAP-24, TC-CAP-25, TC-CAP-26, TC-CAP-27, TC-QV-17, TC-CON-21, TC-QV-10, TC-QV-11, TC-QV-21, TC-CHT-17, TC-CHT-19, TC-CAP-36, TC-CAP-37, TC-CAP-38, TC-CAP-39, TC-CAP-42, TC-CAP-43, TC-CAP-44, TC-CAP-45, TC-CAP-46, TC-CAP-47, TC-CAP-48, TC-CAP-49, TC-CAP-50, TC-CAP-51, TC-UI-31, TC-CAP-52, TC-CAP-53, TC-UI-32, TC-UI-33, TC-CAP-54, TC-CAP-55, TC-UI-34, TC-CAP-56, TC-CAP-57 |
 | UC-10 | TC-OV-11 (Months, Streams), TC-OV-13 |
 | UC-11 | TC-BAS-01…04 |
 | UC-12 | TC-GIT-01…04, TC-GIT-05, TC-GIT-06, TC-GIT-07, TC-GIT-08, TC-ACC-03…05, TC-GIT-09, TC-GIT-10, TC-GIT-11, TC-GIT-12, TC-GIT-13, TC-GIT-14, TC-GIT-15, TC-GIT-16, TC-GIT-17, TC-GIT-18, TC-GIT-19, TC-GIT-20, TC-GIT-21, TC-GIT-22, TC-CON-62, TC-GIT-23, TC-GIT-24, TC-GIT-25, TC-GIT-26, TC-GIT-27, TC-GIT-28, TC-GIT-29, TC-GIT-30, TC-GIT-35, TC-GIT-36, TC-GIT-37, TC-GIT-31, TC-GIT-38, TC-GIT-39, TC-GIT-40, TC-GIT-41, TC-GIT-42, TC-GIT-43, TC-GIT-44, TC-GIT-45, TC-GIT-47 |
@@ -6374,13 +6410,13 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | UC-23 | *(Retired — QE Mapping removed, see TC-NAV-54)* TC-QEM-01…10 |
 | UC-24 | TC-PCK-01…10 |
 | UC-25 | TC-WSP-01…07 |
-| UC-26 | TC-MYD-01…05, TC-QV-31, TC-QV-47, TC-QV-48, TC-QV-32, TC-QV-33, TC-QV-34, TC-QV-35, TC-QV-36, TC-QV-37, TC-MYD-06, TC-UI-17, TC-MYD-07, TC-MYD-08, TC-MYD-09, TC-QV-49, TC-MYD-10, TC-MYD-11, TC-MYD-15, TC-MYD-16, TC-CON-102 |
+| UC-26 | TC-MYD-01…05, TC-QV-31, TC-QV-47, TC-QV-48, TC-QV-32, TC-QV-33, TC-QV-34, TC-QV-35, TC-QV-36, TC-QV-37, TC-MYD-06, TC-UI-17, TC-MYD-07, TC-MYD-08, TC-MYD-09, TC-QV-49, TC-MYD-10, TC-MYD-11, TC-MYD-15, TC-MYD-16, TC-CON-102, TC-MYD-17 |
 | UC-27 | TC-HIS-01…11, TC-PIR-158, TC-CAP-49 |
-| UC-28 | TC-ACT-01…12, TC-ACT-24, TC-ACT-25, TC-ACT-30, TC-ACT-31, TC-ACT-32…45, TC-BKL-16, TC-BKL-17, TC-BKL-18, TC-ATM-21, TC-BKL-49 |
+| UC-28 | TC-ACT-01…12, TC-ACT-24, TC-ACT-25, TC-ACT-30, TC-ACT-31, TC-ACT-32…45, TC-BKL-16, TC-BKL-17, TC-BKL-18, TC-ATM-21, TC-BKL-49, TC-MON-13, TC-ACT-47 |
 | UC-29 | *(Retired — Planning Overview removed, see TC-NAV-56)* TC-OVW-01…03 |
 | UC-30 | *(Retired — Capacity vs Actual removed, see TC-NAV-56)* TC-CVA-01…03 |
 | UC-31 | TC-KPT-01…03 |
-| UC-32 | TC-DPF-01…04, TC-DPF-05, TC-DPF-06, TC-DPF-07, TC-DPF-08, TC-DPF-09, TC-DPF-10, TC-DPF-11, TC-DPF-12…16, TC-DPF-17, TC-DPF-18, TC-UI-26 |
+| UC-32 | TC-DPF-01…04, TC-DPF-05, TC-DPF-06, TC-DPF-07, TC-DPF-08, TC-DPF-09, TC-DPF-10, TC-DPF-11, TC-DPF-12…16, TC-DPF-17, TC-DPF-18, TC-UI-26, TC-MON-12 |
 | UC-33 | TC-CNB-01, TC-CNB-02 |
 | UC-34 | TC-EPS-01, TC-EPS-02, TC-EPS-03, TC-EPS-04, TC-EPS-05, TC-EPS-06, TC-EPS-07, TC-EPS-08, TC-EPS-09, TC-EPS-10 |
 | UC-35 | TC-ADM-01, TC-ADM-02, TC-ADM-03 |

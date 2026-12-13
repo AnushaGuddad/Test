@@ -470,6 +470,9 @@ table.resizable.wrap th,table.resizable.wrap td{white-space:pre-wrap;overflow-wr
 .act-hours{width:68px;text-align:right;padding:7px 8px}
 .act-done{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--success-soft);color:var(--success-text);font-size:12px;font-weight:800}
 .act-kind{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:700;vertical-align:1px}.act-leave .act-kind,.act-kind.act-leave{background:var(--warning-soft);color:var(--warning-text)}.act-kind.act-training{background:var(--accent-soft);color:var(--accent-text)}
+/* CAP-86, MYD-32, ACT-53: the ad-hoc figures and the Ad-hoc mark in the one ad-hoc colour (--adhoc, light and dark). */
+.adhoc-figure,.metric-grid strong .adhoc-figure{color:var(--adhoc)}.act-kind.act-adhoc{background:var(--adhoc-soft);color:var(--adhoc)}
+.act-adhoc-footer{margin-top:12px}.my-hours-table .num{text-align:right}
 .act-table td strong .act-kind,.act-table td strong+.act-kind{display:inline-block}
 /* ACT-31, ACT-33: the section "Leave and holidays" of Your activities (training stays with the work rows) — a divider row, then the absence rows in
    the table's own columns, drawn as one grouped block in one contrasting colour.
