@@ -116,7 +116,7 @@ Leave and holidays count as *actual if recorded, else planned*. Leave you plan a
 
 **New Time Writing items go in the current PI + Sprint** [v15.10.0]
 
-A new Time Writing story or month Task is created in the PI and Sprint of the day it is created. Without a current Sprint it goes to the project root, and the result says so.
+A new Time Writing story or month Task is created in the PI and Sprint of the day it is created. When today is between Sprints, it goes to the last Sprint that ended (if it ended at most 30 days ago), and the result says so. Otherwise it goes to the project root, and the result says so.
 
 **Month Task states kept for you** [v12.8.0]
 
@@ -682,7 +682,7 @@ If you leave while a save runs, the save goes on in the background. A row of it 
 - **Leave and training rows say what they are.** Under your Feature of the Team Holidays and Training Epic every row has the same Feature title, so the pill next to it names the type: **PTO**, **Sick Leave**, **Unplanned Leave** or **Training** — read from the row's User Story title, else from the month Task's title. It says only "Leave" when neither title names the type; rename the User Story in Azure DevOps (e.g. "<Your name> | Sick Leave | Time Writing") to have it named. A User Story with a title of its own, such as a named training, shows that title in the small line under the row.
 - **Close Features** and **Close Tasks** (next to Save) let you tick items and close your own open work after one confirmation.
 - Each month has a last day for the plan and one for the actuals (by default the 5th of the month and the 4th of the next month). After the plan's last day the Planned hours of your existing Tasks are greyed out and only Actual can be changed; after the actuals' last day the month is locked. A Task you **add** after the plan's last day is tagged **ad-hoc** and can still get its Planned hours (Original Estimate) as you add it — the hours you type, else the stream's default — and they count in the month's plan; once it is added, its Planned hours are locked like the others. Ad-hoc Tasks carry an **Ad-hoc** mark in Your activities, and the line under the table shows your ad-hoc planned and actual hours with their share of all your planned and actual hours (the same figures are on My dashboard and, for the team, on Team Capacity).
-- **New Time Writing items go in the current PI + Sprint.** A new Time Writing story or month Task is created in the PI and Sprint of the day it is created, and is not moved later. Without a current Sprint it goes to the project root, and the result says so (see [Sprint check](#sprint-check)).
+- **New Time Writing items go in the current PI + Sprint.** A new Time Writing story or month Task is created in the PI and Sprint of the day it is created, and is not moved later. When today is between Sprints it goes to the last Sprint that ended, if that was at most 30 days ago. Without such a Sprint it goes to the project root, and the result says so (see [Sprint check](#sprint-check)).
 - **Month Task states are kept for you.** Saving hours on a New Task sets it, its Time Writing story and a New Feature to Active (a Closed item is never reopened). After each fetch, the background job **Month Task states** (Jobs done) closes your own Tasks of a month whose actuals are locked, or whose Feature is finished, and your Time Writing story once all its Tasks are Closed. Other people's Tasks are never changed.
 
 #### Leave and holidays
@@ -780,7 +780,7 @@ A Feature switched off on its own stays off when its Epic is switched on. Closed
 
 ![Sprint check](user-guide/images/sprint-check.png)
 
-1. **Find current Sprint** works out today's PI and Sprint from the team's iteration dates.
+1. **Find current Sprint** works out today's PI and Sprint from the team's iteration dates. When today is between Sprints, it offers the last Sprint that ended (at most 30 days ago), marked "(today is between Sprints)". Before a move writes, the Sprint is checked again: if a new Sprint has started meanwhile, nothing is moved and the result names the Sprint now in use.
 2. **Move to current PI + Sprint** lists your User Stories still in a past Sprint, in the states you choose (**New**, **Active** or **Both**). Confirm to move them.
 3. **Time Writing items at the project root** counts your open Time Writing stories and month Tasks of this month and later that are still at the project root, without a Sprint. Choose **Move Time Writing items to the current Sprint…**: a pop-up names the items and the Sprint, and the move runs in Background jobs (only the Iteration Path changes; you need the right to move items to another Sprint).
 4. **State checks** list your Features and User Stories whose state does not match their children. Open a row (**›**) to set a New User Story **Active** right there; an Active Feature in an older PI than its stories offers **Move Feature to <PI>**.
