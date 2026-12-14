@@ -309,7 +309,7 @@ test('TC-PIR-364: PIR-260, PIR-47 — the HTML copy of a deck with the maximum a
   assert.ok(bytes < maxMeetingBytes, `the HTML copy is ${bytes} bytes, the limit ${maxMeetingBytes}`)
 })
 
-test('TC-PIR-366: PIR-262 — Record risk…, Record improvement… and Create Feature… are offered in Conduct only to the holders of each pop-up’s own right, never in Review mode or on a scoped deck', () => {
+test('TC-PIR-366: PIR-262 — Record risk…, Record improvement… and Create Feature… are offered in Conduct only (never in Review mode or on a scoped deck); Create Feature… also needs its kind’s manage right and the Record pop-ups keep their own refusals, as on the records pages', () => {
   // Create Feature… (RFE-01): the holders of the kind’s manage right, on an open entry without a Feature.
   assert.equal(offersCreateFeature({ manage: true, hasFeature: false, ended: false }), true)
   assert.equal(offersCreateFeature({ manage: false, hasFeature: false, ended: false }), false)
