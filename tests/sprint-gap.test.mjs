@@ -113,6 +113,9 @@ test('TC-NAV-59: the re-check before a job writes stops it when the Sprint chang
   assert.equal(await sprintRecheck(config, 'pat', s6.path, transport, gapDay), '', 'still the last ended Sprint')
   assert.equal(await sprintRecheck(config, 'pat', s6.path, transport, new Date('2027-01-04T00:00:01Z')), 'Nothing was written: Quality\\PI 26.4\\Sprint 6 is no longer today’s or a future Sprint (the Sprint now in use is PI 27.1 › Sprint 1). Open it again and review it.', 'after midnight UTC the next Sprint started')
   assert.match(await sprintRecheck(config, 'pat', s5.path, transport, gapDay), /the Sprint now in use is PI 26\.4 › Sprint 6 \(today is between Sprints\)/)
+  assert.equal(await sprintRecheck(config, 'pat', n1.path, transport, gapDay), '', 'a future Sprint is still valid')
+  // The iterations cannot be read: the re-check throws, so the background job fails before its first write (never writes).
+  await assert.rejects(sprintRecheck(config, 'pat', s6.path, async () => { throw new Error('Azure DevOps did not answer') }, gapDay))
   const jobs = { 'src/components/DpBulkCreate.tsx': 'token, pair.sprint.path', 'src/components/IoccBulkCreate.tsx': 'token, pair.sprint.path', 'src/components/ContentBulkCreate.tsx': 'token, pair.sprint.path', 'src/components/RecordFeatureDialogs.tsx': 'pat, form.sprintPath', 'src/components/MoveTimeWritingItems.tsx': 'pat, to', 'src/pages/SprintCheckPage.tsx': 'pat, target' }
   for (const [file, args] of Object.entries(jobs)) {
     const source = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')
