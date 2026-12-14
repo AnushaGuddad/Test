@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { actionKeyOf, actionKeys, actionPlace, actionSection, actionSlides, actionTopics, actionsNotRead, addedKind, emptyNotes, hiddenTopics, isActionSection, isNotesPath, itemLink, kindList, maxEntries, maxFocus, maxItems, mergeNotes, draftNotes, newItemId, noActionYet, notReadLine, notesPath, notesProblem, notesSaveBlock, parseNotes, qualityNote, sameNotes, saveNotes, serializeNotes, slideKeys, slideTitles, withActions } from '../src/piMeetingActions.ts'
+import { actionKeyOf, actionKeys, actionPlace, actionSection, actionSlides, actionTopics, actionsNotRead, addedKind, emptyNotes, hiddenTopics, isActionSection, isNotesPath, itemLink, kindList, maxActionText, maxEntries, maxFocus, maxFocusText, maxItemText, maxItems, mergeNotes, draftNotes, newItemId, noActionYet, notReadLine, notesPath, notesProblem, notesSaveBlock, parseNotes, qualityNote, sameNotes, saveNotes, serializeNotes, slideKeys, slideTitles, withActions } from '../src/piMeetingActions.ts'
 import { buildMeetingHtml, deckSlides, meetingFeatures, meetingSlides, setupHiddenKinds } from '../src/piMeeting.ts'
 import { arrangedPlan, buildMeetingPptx, deckPlan } from '../src/piMeetingPptx.ts'
 import { meetingLook } from '../src/piMeetingHtmlTemplate.ts'
@@ -16,6 +16,9 @@ import { pageFor, pages, retiredPages } from '../src/pages/registry.ts'
 import { loadUsage, usageKey } from '../src/usageCounts.ts'
 import { parseViews } from '../src/personalViews.ts'
 import { improvementRecords } from '../src/improvements.ts'
+import { maxMeetingBytes } from '../src/piMeetingFile.ts'
+import { maxRecordName, maxRecordTitle } from '../src/records.ts'
+import { offersCreateFeature } from '../src/recordFeature.ts'
 
 // PIR-255…PIR-262 (TC-PIR-359…TC-PIR-366): the team's actions in the PI Review Meeting — the question → action slides of
 // the whole deck (none in a scoped deck), added through the meeting's one extension point (Meeting.extra, none by default:
@@ -291,6 +294,46 @@ test('TC-PIR-365: PIR-261 — PI Review Testing retired: no page, no area, no Ro
 })
 
 // PIR-262: the open improvements and AI initiatives on the Improvements question slide.
+test('TC-PIR-364: PIR-260, PIR-47 — the HTML copy of a deck with the maximum actions (50 in the action list, six focus areas / the longest texts the strict read allows, 6 improvements and 6 AI initiatives) stays under the PIR-47 size limit (maxMeetingBytes) and builds', async () => {
+  // The longest texts the strict read allows, made of characters that grow most when escaped ("<" becomes "&lt;").
+  const long = (max) => '<'.repeat(max)
+  const notes = { ...emptyNotes('PI 26.4'), actions: Object.fromEntries(actionKeys.map((key) => [key, long(maxActionText)])), focus: Array.from({ length: maxFocus }, () => long(maxFocusText)),
+    items: Array.from({ length: maxItems }, (_, at) => ({ id: `t-${String(at).padStart(12, '0')}`, action: long(maxItemText), owner: 'R'.repeat(maxRecordName), due: '2027-01-15', feature: 2_000_000_000 })) }
+  assert.equal(notesProblem(notes), '', 'the file is within what the strict read allows')
+  const rowsOf = () => Array.from({ length: maxEntries }, (_, at) => ({ title: long(maxRecordTitle), status: 'In progress', feature: 2_000_000_000 - at }))
+  const full = { labels: slideKindLabel, improvements: { label: 'Improvements', one: 'Improvement', rows: rowsOf(), total: 1000 }, initiatives: { label: 'AI Initiatives', one: 'AI Initiative', rows: rowsOf(), total: 1000 } }
+  const meeting = withActions(meetingOf(), { full: true }, notes, full)
+  const html = await buildMeetingHtml(meeting)
+  const bytes = new TextEncoder().encode(html).length
+  assert.ok(html.includes('&lt;&lt;&lt;'), 'built, the texts escaped')
+  assert.ok(bytes < maxMeetingBytes, `the HTML copy is ${bytes} bytes, the limit ${maxMeetingBytes}`)
+})
+
+test('TC-PIR-366: PIR-262 — Record risk…, Record improvement… and Create Feature… are offered in Conduct only to the holders of each pop-up’s own right, never in Review mode or on a scoped deck', () => {
+  // Create Feature… (RFE-01): the holders of the kind’s manage right, on an open entry without a Feature.
+  assert.equal(offersCreateFeature({ manage: true, hasFeature: false, ended: false }), true)
+  assert.equal(offersCreateFeature({ manage: false, hasFeature: false, ended: false }), false)
+  const editors = readFileSync(new URL('../src/components/PiMeetingActions.tsx', import.meta.url), 'utf8')
+  assert.match(editors, /manage: manage\[kindKey\]/, 'Create Feature… takes the kind’s manage right')
+  // Record risk… / Record improvement…: only where the kind is on, opening the app’s own pop-up with its own refusals.
+  assert.match(editors, /slide === 'risks' && records\.risks\.on && .*onClick=\{onRecordRisk\}>Record risk…/)
+  assert.match(editors, /slide === 'improvements' && records\.improvements\.on && .*onClick=\{onRecordImprovement\}>Record improvement…/)
+  // They live in ActionEditor, drawn by the deck only in Conduct (never Review, never reviewOnly) and only with editors,
+  // which only a whole deck with actions has (a scoped deck reads none).
+  const deck = readFileSync(new URL('../src/components/PiMeetingDeck.tsx', import.meta.url), 'utf8')
+  assert.match(deck, /const canConduct = Boolean\(deck\?\.full && meeting\.shown && !reviewOnly\)/)
+  assert.match(deck, /const conducting = mode === 'conduct' && canConduct/)
+  assert.match(deck, /const slideKey = conducting && editors && notes && unit && isActionSection\(unit\.section\)/)
+  assert.match(deck, /\{slideKey && editors && notes && <ActionEditor /)
+  assert.match(deck, /if \(props\.meeting\.deck\?\.actions && props\.actions\) return <WithMeetingLists/)
+  assert.match(deck, /return <DeckView \{\.\.\.props\} lists=\{noLists\} editors=\{null\} \/>/)
+  const hook = readFileSync(new URL('../src/usePiMeeting.ts', import.meta.url), 'utf8')
+  assert.match(hook, /const actions = scoped \? null : await readActions\(filePi\)/)
+  // The wiring hands over the manage rights of the viewer (access.can), never a constant.
+  const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
+  assert.match(app, /const manageOf = \{ risks: access\.can\('risks\.manage'\), improvements: access\.can\('improvements\.manage'\), initiatives: access\.can\('initiatives\.manage'\) \}/)
+})
+
 test('TC-PIR-366: PIR-262 — the open improvements on the Improvements slide: at most six in the order of their page, Status and Feature, the list note instead of rows; the page actions read the records files in the build job', () => {
   const kind = improvementRecords.any, fields = {}
   const file = kind.empty()
