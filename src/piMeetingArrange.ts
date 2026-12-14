@@ -51,7 +51,8 @@ const titleFirst = (order: string[]) => order.includes(titleSection) ? [titleSec
 export interface DeckItem { item: string; label: string; slides: number }
 export interface DeckSection { section: string; kind: SlideKind; label: string; items: DeckItem[] }
 export type DeckModel = DeckSection[]
-const sectionLabel = (kind: SlideKind, section: string, first: string) => section.startsWith('person:') ? `Assigned To · ${first}` : slideKindLabel[kind]
+// PIR-256: an action slide's section is labelled by its question (the first slide's title).
+const sectionLabel = (kind: SlideKind, section: string, first: string) => section.startsWith('person:') ? `Assigned To · ${first}` : section.startsWith('actions:') ? first : slideKindLabel[kind]
 export function deckModel<T>(entries: readonly T[], unit: (entry: T) => Unit, title: (entry: T) => string): DeckModel {
   const model: DeckModel = [], at = new Map<string, DeckSection>()
   for (const entry of entries) {

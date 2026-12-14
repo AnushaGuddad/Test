@@ -1,23 +1,28 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { actionKeys, actionPlace, actionTopics, addedKind, emptyNotes, isNotesPath, isTestingSection, itemLink, maxEntries, maxFocus, maxItems, mergeNotes, draftNotes, newItemId, noActionYet, notInGit, notesPath, notesProblem, notesReadNote, notesSaveBlock, parseNotes, qualityNote, sameNotes, saveNotes, serializeNotes, slideKeys, slideTitles, testingFileName, testingKeyOf, testingSection, testingSlides } from '../src/piReviewTesting.ts'
+import { actionKeyOf, actionKeys, actionPlace, actionSection, actionSlides, actionTopics, actionsNotRead, addedKind, emptyNotes, hiddenTopics, isActionSection, isNotesPath, itemLink, kindList, maxEntries, maxFocus, maxItems, mergeNotes, draftNotes, newItemId, noActionYet, notReadLine, notesPath, notesProblem, notesSaveBlock, parseNotes, qualityNote, sameNotes, saveNotes, serializeNotes, slideKeys, slideTitles, withActions } from '../src/piMeetingActions.ts'
 import { buildMeetingHtml, deckSlides, meetingFeatures, meetingSlides, setupHiddenKinds } from '../src/piMeeting.ts'
 import { arrangedPlan, buildMeetingPptx, deckPlan } from '../src/piMeetingPptx.ts'
 import { meetingLook } from '../src/piMeetingHtmlTemplate.ts'
-import { arrangeRows, deckModel, emptyArrangement, moveSection, showSection, unitOf } from '../src/piMeetingArrange.ts'
+import { arrangeRows, deckModel, emptyArrangement, moveSection, readArrangement, serializeArrangement, showSection, unitOf } from '../src/piMeetingArrange.ts'
 import { slideKindLabel, hiddenKindsOf } from '../src/piMeetingSlides.ts'
 import { builtInFormSetup } from '../src/piReviewSetup.ts'
 import { defaultMeetingSettings } from '../src/piMeetingSettings.ts'
 import { unzip } from '../src/xlsx.ts'
 import { syntheticDeckTemplate } from '../e2e/deckTemplate.mjs'
 import { areas, defaultPolicy, parseAccess, serializeAccess } from '../src/access.ts'
-import { pages } from '../src/pages/registry.ts'
+import { pageFor, pages, retiredPages } from '../src/pages/registry.ts'
+import { loadUsage, usageKey } from '../src/usageCounts.ts'
+import { parseViews } from '../src/personalViews.ts'
+import { improvementRecords } from '../src/improvements.ts'
 
-// PRT-01…PRT-21 PI Review Testing (preview; TC-PRT-03…TC-PRT-16): the full PI Review Meeting with the question → action
-// slides added through the meeting's one extension point (Meeting.extra, none by default: the meeting is byte for byte
-// the same), their places and texts, this page's own arrangement, the file of the PI (pi-review-testing/PI-<pi>.json:
-// strict read, stable write, merge, refusals), the downloads' names, the menu area. Synthetic data only.
+// PIR-255…PIR-262 (TC-PIR-359…TC-PIR-366): the team's actions in the PI Review Meeting — the question → action slides of
+// the whole deck (none in a scoped deck), added through the meeting's one extension point (Meeting.extra, none by default:
+// the meeting is byte for byte the same), their places and texts, their sections in the meeting's arrangement, the file of
+// the PI (pi-review-testing/PI-<pi>.json: strict read, stable write, merge, refusals, the not-read line), the downloads,
+// the improvements and AI initiatives on the slide, and the retired PI Review Testing page read tolerantly. Moved from the
+// tests of PI Review Testing (TC-PRT-03…TC-PRT-15, retired). Synthetic data only.
 
 const base = { organization: 'o', project: 'p', areaPath: 'p', tags: '', url: '', syncedAt: '' }
 const wi = (id, workItemType, title, extra = {}) => ({ ...base, key: `o/prt/${id}`, id, workItemType, title, state: 'Active', assignedTo: 'Rita Gomez', iterationPath: 'p\\PI 26.4', ...extra })
@@ -28,11 +33,11 @@ const start = '2026-09-01'
 const meetingOf = (settings = {}, extra = {}) => ({ pi: 'PI 26.4', builtAt: '30 Nov 2026, 10:00 CET', builtBy: 'Rita Gomez', start, features: meetingFeatures(rows, () => review, builtInFormSetup(), start, 'PI 26.4'), settings: { ...defaultMeetingSettings(), hiddenSlides: [], ...settings }, ...extra })
 const typed = () => ({ ...emptyNotes('PI 26.4'), actions: { service: 'Ask for two more testers', objectives: '<b>Finish</b> the audit pack', risks: 'Decide on the vendor by 15 Jan' }, focus: ['Shorter rig bookings'], items: [{ id: 't-aaaaaaaaaaaa', action: 'Book the rig for PI 27.1', owner: 'Rita Gomez', due: '2027-01-15', feature: 4711 }] })
 const lists = { labels: slideKindLabel, improvements: { label: 'Improvements', one: 'Improvement', rows: [{ title: 'Faster rig booking', status: 'Open', feature: 900 }], total: 1 }, initiatives: { label: 'AI Initiatives', one: 'AI Initiative', note: 'Synthetic sample data is loaded: the AI initiatives are not read from Git.', rows: [], total: 0 } }
-const withExtra = (meeting, notes = typed()) => ({ ...meeting, extra: testingSlides(notes, lists) })
+const withExtra = (meeting, notes = typed()) => withActions(meeting, { full: true }, notes, lists)
 const titles = (slides) => slides.map((slide) => slide.title)
 const now = new Date('2026-11-30T09:00:00Z')
 
-test('PRT-06, PRT-16: the question → action slides — six questions with an Action, Focus areas and the Action list, each near its topic (TC-PRT-03)', () => {
+test('TC-PIR-359: PIR-255 — the question → action slides: six questions with an Action, Focus areas and the Action list, each after its topic; a topic not shown sends its question to the end; none in a scoped deck', () => {
   assert.deepEqual([...slideKeys], ['service', 'objectives', 'quality', 'learnings', 'risks', 'improvements', 'focus', 'actions'])
   assert.deepEqual([...actionKeys], ['service', 'objectives', 'quality', 'learnings', 'risks', 'improvements'])
   assert.equal(slideTitles.service.question, 'Did we serve the teams, within our capacity?')
@@ -40,14 +45,14 @@ test('PRT-06, PRT-16: the question → action slides — six questions with an A
   assert.equal(slideTitles.quality.question, 'Is quality getting better or worse?')
   assert.equal(slideTitles.learnings.question, 'What do we keep, what do we change?')
   assert.deepEqual(actionPlace, { service: 'utilization', objectives: 'repeat', quality: 'long-running', learnings: 'struggles', risks: 'risks', improvements: 'risks', focus: 'end', actions: 'end' })
-  // PRT-16: the meeting's own slides are named, not drawn again.
+  // PIR-255: the meeting's own slides are named, not drawn again.
   assert.deepEqual(actionTopics.service, ['releases', 'hours', 'utilization'])
   assert.deepEqual(actionTopics.quality, [])
-  const extra = testingSlides(typed(), lists)
-  assert.deepEqual([...new Set(extra.map((entry) => unitOf(entry.slide).section))], slideKeys.map(testingSection))
-  assert.ok(extra.every((entry) => entry.slide.kind === addedKind && isTestingSection(entry.slide.section)))
-  assert.equal(testingKeyOf('testing:focus'), 'focus'); assert.equal(testingKeyOf('kind:summary'), undefined)
-  const bodyOf = (key) => extra.filter((entry) => entry.slide.section === testingSection(key)).map((entry) => entry.slide.body).join('\n')
+  const extra = actionSlides(typed(), lists)
+  assert.deepEqual([...new Set(extra.map((entry) => unitOf(entry.slide).section))], slideKeys.map(actionSection))
+  assert.ok(extra.every((entry) => entry.slide.kind === addedKind && isActionSection(entry.slide.section)))
+  assert.equal(actionKeyOf('actions:focus'), 'focus'); assert.equal(actionKeyOf('kind:summary'), undefined)
+  const bodyOf = (key) => extra.filter((entry) => entry.slide.section === actionSection(key)).map((entry) => entry.slide.body).join('\n')
   assert.match(bodyOf('service'), /On the meeting’s slides: Releases in the PI, Hours per Epic, Utilization\./)
   assert.match(bodyOf('service'), /<h3>Action<\/h3><p[^>]*>Ask for two more testers<\/p>/)
   assert.match(bodyOf('objectives'), /&lt;b&gt;Finish&lt;\/b&gt; the audit pack/, 'typed text is escaped, never markup')
@@ -56,14 +61,26 @@ test('PRT-06, PRT-16: the question → action slides — six questions with an A
   assert.match(bodyOf('improvements'), /Faster rig booking[\s\S]*#900[\s\S]*Synthetic sample data is loaded: the AI initiatives/)
   assert.match(bodyOf('focus'), /Shorter rig bookings/)
   assert.match(bodyOf('actions'), /Book the rig for PI 27\.1[\s\S]*Rita Gomez[\s\S]*#4711/)
-  // PRT-18: at most six of each kind, the rest named.
-  const many = testingSlides(emptyNotes('PI 26.4'), { labels: slideKindLabel, improvements: { label: 'Improvements', one: 'Improvement', rows: Array.from({ length: 9 }, (_, at) => ({ title: `I${at}`, status: 'Open' })), total: 9 } })
-  const improvementText = many.filter((entry) => entry.slide.section === 'testing:improvements').map((entry) => entry.slide.body).join('')
+  // PIR-262: at most six of each kind, the rest named.
+  const many = actionSlides(emptyNotes('PI 26.4'), { labels: slideKindLabel, improvements: { label: 'Improvements', one: 'Improvement', rows: Array.from({ length: 9 }, (_, at) => ({ title: `I${at}`, status: 'Open' })), total: 9 } })
+  const improvementText = many.filter((entry) => entry.slide.section === 'actions:improvements').map((entry) => entry.slide.body).join('')
   assert.ok(improvementText.includes('I5') && !improvementText.includes('I6'))
   assert.match(improvementText, new RegExp(`The first ${maxEntries} of 9 open improvements`))
+  // A topic hidden by the setup (and not shown again) or by the arrangement: its question goes to the end, before Focus areas.
+  assert.deepEqual(hiddenTopics(['utilization', 'team'], emptyArrangement()), ['utilization'])
+  assert.deepEqual(hiddenTopics(['utilization'], { ...emptyArrangement(), shown: ['kind:utilization'], hidden: ['kind:risks'] }), ['risks'])
+  const moved = meetingSlides(withExtra(meetingOf({ hiddenSlides: ['utilization'] }))), movedTitles = titles(moved)
+  assert.deepEqual(movedTitles.slice(-3), [slideTitles.service.question, slideTitles.focus.question, slideTitles.actions.question])
+  const hiddenRisks = { ...emptyArrangement(), hidden: ['kind:risks'] }
+  const arrangedTitles = titles(meetingSlides(withExtra(meetingOf({}, { arrangement: hiddenRisks }))))
+  assert.deepEqual(arrangedTitles.slice(-4), [slideTitles.risks.question, slideTitles.improvements.question, slideTitles.focus.question, slideTitles.actions.question])
+  // PIR-255 (LIM-576): a scoped deck (My PI Review, Review of a person's own slides) has no action slides at all.
+  const scoped = meetingOf({}, { only: ['title', 'team', 'person-themes', 'not-reviewed', 'risks'] })
+  assert.equal(withActions(scoped, { full: false }, typed(), lists), scoped)
+  assert.ok(!titles(meetingSlides(withActions(scoped, { full: false }, typed(), lists))).some((title) => slideKeys.some((key) => slideTitles[key].question === title)))
 })
 
-test('PRT-15: the extension point — with no extra slides (left out, undefined or none) the deck, the HTML file, the template look and the .pptx are byte for byte the same (TC-PRT-04)', async () => {
+test('TC-PIR-364: PIR-260 — without action slides (a scoped deck: extra left out, undefined or none) the deck, the HTML file, the template look and the .pptx are byte for byte the same', async () => {
   const template = syntheticDeckTemplate({ look: true })
   for (const settings of [{}, { hiddenSlides: ['team', 'summary'] }]) {
     const plain = meetingOf(settings)
@@ -79,7 +96,7 @@ test('PRT-15: the extension point — with no extra slides (left out, undefined 
   }
 })
 
-test('PRT-15, PRT-16: the full meeting with the action slides — after their topic in the setup order (hidden kinds too), Focus areas and the Action list last, before the template’s closing slide; in the HTML, on screen and in the .pptx (TC-PRT-05)', async () => {
+test('TC-PIR-364: PIR-260 — the whole deck with the action slides: after their topic in the setup order, Focus areas and the Action list last, before the template’s closing slide; the texts escaped in the HTML, in the template look and in the .pptx', async () => {
   const plain = meetingOf(), meeting = withExtra(plain)
   const slides = meetingSlides(meeting), all = titles(slides)
   // Every slide of the meeting is there, in its order; the action slides in between.
@@ -91,14 +108,11 @@ test('PRT-15, PRT-16: the full meeting with the action slides — after their to
   assert.equal(at(slideTitles.risks.question), lastOf('risks') + 1)
   assert.equal(at(slideTitles.improvements.question), at(slideTitles.risks.question) + 1)
   assert.deepEqual(all.slice(-2), [slideTitles.focus.question, slideTitles.actions.question])
-  // The setup's own order moves them with their topic; a kind hidden by the setup does not hide its question.
+  // The setup's own order moves them with their topic; a kind hidden by the setup sends its question to the end.
   const moved = meetingSlides(withExtra(meetingOf({ slideOrder: ['title', 'risks', 'summary'], hiddenSlides: ['utilization'] })))
   assert.equal(titles(moved).indexOf(slideTitles.risks.question), moved.map((slide) => slide.kind).lastIndexOf('risks') + 1)
   assert.ok(titles(moved).includes(slideTitles.service.question))
   assert.ok(!moved.some((slide) => slide.kind === 'utilization'))
-  // A scoped Review (PIR-181): the questions whose topic is not in the deck go to the end.
-  const scoped = meetingSlides(withExtra(meetingOf({}, { only: ['title', 'team', 'person-themes', 'not-reviewed', 'risks'] })))
-  assert.deepEqual(titles(scoped).slice(-6), [slideTitles.service.question, slideTitles.objectives.question, slideTitles.quality.question, slideTitles.learnings.question, slideTitles.focus.question, slideTitles.actions.question])
   // The HTML file: the typed texts, escaped.
   const html = await buildMeetingHtml(meeting)
   assert.ok(html.includes('Ask for two more testers') && html.includes('&lt;b&gt;Finish&lt;/b&gt;') && !html.includes('<b>Finish'))
@@ -112,24 +126,32 @@ test('PRT-15, PRT-16: the full meeting with the action slides — after their to
   assert.ok(labels.some((label) => label.startsWith('feature:')) && labels.some((label) => label.startsWith('divider:')))
   // The .pptx: as many slides as the plan (and the closing slide), the typed text on its native slides.
   const plain_ = await buildMeetingPptx(plain, template, now), deck = await buildMeetingPptx(meeting, template, now)
-  assert.equal(deck.slides, plain_.slides + testingSlides(typed(), lists).length)
-  assert.equal(deckPlan(meeting).length, deckPlan(plain).length + testingSlides(typed(), lists).length)
+  assert.equal(deck.slides, plain_.slides + actionSlides(typed(), lists).length)
+  assert.equal(deckPlan(meeting).length, deckPlan(plain).length + actionSlides(typed(), lists).length)
   const files = await unzip(deck.bytes), text = [...files].filter(([name]) => /^ppt\/slides\/slide\d+\.xml$/.test(name)).map(([, bytes]) => new TextDecoder().decode(bytes)).join('')
   for (const typedText of ['Ask for two more testers', 'Decide on the vendor by 15 Jan', 'Shorter rig bookings', 'Book the rig for PI 27.1']) assert.ok(text.includes(typedText), typedText)
 })
 
-test('PRT-17: this page’s own arrangement — the action slides move and hide like any slide, the meeting’s sections too; the setup order by default (TC-PRT-06)', () => {
+test('TC-PIR-360: PIR-256 — the action slides in the meeting’s arrangement: sections of their own labelled by the question, moved and hidden like any section, kept in arrangement.json, never setup kinds, shown by default', () => {
   const meeting = withExtra(meetingOf()), slides = deckSlides(meeting), model = deckModel(slides, unitOf, (slide) => slide.title)
   const rows_ = arrangeRows(model, emptyArrangement(), setupHiddenKinds(meeting))
-  assert.ok(rows_.filter((row) => isTestingSection(row.section)).every((row) => !row.hidden && !row.bySetup), 'never hidden by the setup')
-  let value = moveSection(model, emptyArrangement(), testingSection('actions'), -1)
-  value = showSection(value, testingSection('quality'), false, false)
+  assert.ok(rows_.filter((row) => isActionSection(row.section)).every((row) => !row.hidden && !row.bySetup), 'never hidden by the setup')
+  let value = moveSection(model, emptyArrangement(), actionSection('actions'), -1)
+  value = showSection(value, actionSection('quality'), false, false)
   value = showSection(value, 'kind:summary', false, false)
   const shown = titles(meetingSlides({ ...meeting, arrangement: value }))
   assert.deepEqual(shown.slice(-2), [slideTitles.actions.question, slideTitles.focus.question])
   assert.ok(!shown.includes(slideTitles.quality.question) && !shown.includes('Summary'))
-  // Kept in the notes of the PI, written only when not empty, read back strictly, merged.
+  // Each action section is labelled by its question (the pill Action in Conduct), never hidden by the setup.
+  assert.deepEqual(rows_.filter((row) => isActionSection(row.section)).map((row) => row.label).sort(), slideKeys.map((key) => slideTitles[key].question).sort())
+  assert.ok(!Object.keys(slideKindLabel).some((kind) => kind.startsWith('actions')), 'not kinds of the setup’s Slides list')
+  // Kept in the meeting's own arrangement.json (PIR-183), read back as written.
+  const file = serializeArrangement('PI 26.4', value, 'Rita Gomez'), read = readArrangement(file, 'PI 26.4')
+  assert.deepEqual(read.arrangement, value)
+  assert.deepEqual(titles(meetingSlides({ ...meeting, arrangement: read.arrangement })), shown)
+  // An arrangement left in the actions file by PI Review Testing (PRT-17) is still read strictly, kept on save and never used.
   const notes = { ...typed(), arrangement: value }
+  assert.deepEqual(titles(meetingSlides(withActions(meetingOf(), { full: true }, notes, lists))), titles(meetingSlides(withExtra(meetingOf()))), 'the file’s arrangement is not used')
   assert.deepEqual(parseNotes(serializeNotes(notes), 'PI 26.4').arrangement, value)
   assert.ok(!('arrangement' in JSON.parse(serializeNotes({ ...typed(), arrangement: emptyArrangement() }))))
   const bad = (arrangement, why) => assert.throws(() => parseNotes(JSON.stringify({ ...JSON.parse(serializeNotes(typed())), arrangement }), 'PI 26.4'), why)
@@ -145,7 +167,7 @@ test('PRT-17: this page’s own arrangement — the action slides move and hide 
   assert.deepEqual(hiddenKindsOf(undefined), ['team'])
 })
 
-test('PRT-10, PRT-11: the file of the PI — its own path, strict read, stable write, display names only; a file without an arrangement as before (TC-PRT-08)', () => {
+test('TC-PIR-361: PIR-257 — the same file per PI (path, kind, schema, strict read, stable write, display names only); not read: the fixed line on every action slide, never a Git error', () => {
   assert.equal(notesPath('PI 2026.4'), 'pi-review-testing/PI-2026.4.json')
   assert.ok(isNotesPath(notesPath('PI 26.4')))
   for (const bad of ['pi-review/meetings/PI-26.4.json', 'pi-review/meetings/PI-26.4/arrangement.json', 'pi-review-testing/../access.json', 'pi-review-testing/PI-.json', 'risks.json']) assert.equal(isNotesPath(bad), false, bad)
@@ -157,7 +179,7 @@ test('PRT-10, PRT-11: the file of the PI — its own path, strict read, stable w
   assert.ok(!/@/.test(text))
   const refuse = (value, why) => assert.throws(() => parseNotes(typeof value === 'string' ? value : JSON.stringify(value), 'PI 26.4'), why)
   refuse('not json', /not valid JSON/)
-  refuse({ schema: 1, kind: 'records', pi: 'PI 26.4' }, /not a PI Review Testing file/)
+  refuse({ schema: 1, kind: 'records', pi: 'PI 26.4' }, /not an actions file of the PI Review Meeting/)
   refuse({ schema: 2, kind: 'pi-review-testing', pi: 'PI 26.4' }, /schema 1/)
   refuse({ schema: 1, kind: 'pi-review-testing', pi: 'PI 26.3' }, /for PI 26.3, not PI 26.4/)
   refuse({ schema: 1, kind: 'pi-review-testing', pi: 'PI 26.4', token: 'x' }, /unknown entry/)
@@ -172,9 +194,24 @@ test('PRT-10, PRT-11: the file of the PI — its own path, strict read, stable w
   assert.match(notesProblem({ ...emptyNotes('PI 26.4'), items: Array.from({ length: maxItems + 1 }, () => ({ id: newItemId(), action: 'a', owner: 'Rita' })) }), /At most 50/)
   assert.match(newItemId(), /^t-[a-z0-9]{12}$/)
   assert.ok(sameNotes({ ...notes, changedBy: 'Someone' }, notes), 'who saved last is not a change')
+  // Not read (sample, no Git, the read failed, unusable): each action slide says so with a fixed line instead of the texts.
+  assert.equal(notReadLine('PI 26.4', actionsNotRead.failed), 'The team’s actions of PI 26.4 were not read: the read failed.')
+  for (const reason of Object.values(actionsNotRead)) {
+    const extra = actionSlides(typed(), { ...lists, notRead: { pi: 'PI 26.4', reason } })
+    assert.equal([...new Set(extra.map((entry) => entry.slide.section))].length, slideKeys.length)
+    for (const entry of extra) {
+      assert.ok(entry.slide.body.includes(`were not read: ${reason}.`), `${reason}: ${entry.slide.title}`)
+      assert.ok(!entry.slide.body.includes(noActionYet) && !entry.slide.body.includes('Ask for two more testers') && !entry.slide.body.includes('Book the rig'), 'no text of the file, no “No action written yet.”')
+    }
+  }
+  // The meeting hook reads the file in the build's job and names only these fixed reasons on a slide.
+  const hook = readFileSync(new URL('../src/usePiMeeting.ts', import.meta.url), 'utf8')
+  assert.match(hook, /notRead: \{ pi: actions\.pi, reason: actions\.notRead \}/)
+  assert.match(hook, /return none\(actionsNotRead\.failed, /)
+  assert.match(hook, /const actions = scoped \? null : await readActions\(filePi\)/)
 })
 
-test('PRT-12: a save merges with what someone else saved, retries once on a conflict, and refuses where nothing may be saved (TC-PRT-09)', async () => {
+test('TC-PIR-363: PIR-259 — Save actions to Git merges with what someone else saved, retries once on a conflict, signs “PI Review Meeting <PI>: actions saved by <name>” and refuses where nothing may be saved', async () => {
   const base_ = { ...emptyNotes('PI 26.4'), actions: { service: 'A' }, focus: ['F1'], items: [{ id: 't-aaaaaaaaaaaa', action: 'one', owner: 'Rita' }, { id: 't-bbbbbbbbbbbb', action: 'two', owner: 'Ken' }] }
   const mine = { ...base_, actions: { service: 'A', risks: 'mine' }, items: [{ id: 't-aaaaaaaaaaaa', action: 'one changed', owner: 'Rita' }, { id: 't-cccccccccccc', action: 'three', owner: 'Ana' }] }
   const theirs = { ...base_, actions: { service: 'B' }, focus: ['F1', 'F2'], items: [...base_.items, { id: 't-dddddddddddd', action: 'four', owner: 'Lee' }] }
@@ -188,7 +225,7 @@ test('PRT-12: a save merges with what someone else saved, retries once on a conf
   const io = { read: async () => files.shift(), write: async (text, sha, message) => { writes.push({ text, sha, message }); if (writes.length === 1) throw new Conflict('409') }, isConflict: (failure) => failure instanceof Conflict }
   const saved = await saveNotes(io, base_, mine, 'Ken Ito', '2026-12-10T09:00:00Z')
   assert.deepEqual(writes.map((write) => write.sha), ['s1', 's2'])
-  assert.equal(writes[1].message, 'PI Review Testing PI 26.4: actions saved by Ken Ito')
+  assert.equal(writes[1].message, 'PI Review Meeting PI 26.4: actions saved by Ken Ito')
   assert.equal(saved.changedBy, 'Ken Ito')
   assert.deepEqual(parseNotes(writes[1].text, 'PI 26.4'), saved)
   await assert.rejects(saveNotes(io, base_, mine, 'ken.ito@example.com', '2026-12-10T09:00:00Z'), /display name is not known/)
@@ -202,47 +239,78 @@ test('PRT-12: a save merges with what someone else saved, retries once on a conf
   assert.equal(notesSaveBlock({ ...ok, rightWhy: 'You need PI Review Meeting: conduct.' }), 'You need PI Review Meeting: conduct.')
   assert.match(notesSaveBlock({ ...ok, fileError: 'the file is not valid JSON.' }), /cannot be used/)
   assert.match(notesSaveBlock({ ...ok, loaded: false }), /Reading/)
+  // The writer of Git storage writes only the actions file (isNotesPath), never with the sample or a read-only token.
+  const git = readFileSync(new URL('../src/useGitMeetings.ts', import.meta.url), 'utf8')
+  assert.match(git, /if \(!isNotesPath\(path\)\) throw/)
+  assert.match(git, /if \(isSample\) throw new Error\('Synthetic sample data is loaded\. Saving to Git is disabled\.'\)\n\s*if \(readOnly\) throw/)
+  // The deck: the job "PI Review Meeting · <PI> · actions", the right checked again before the write.
+  const hook = readFileSync(new URL('../src/usePiMeeting.ts', import.meta.url), 'utf8')
+  assert.match(hook, /runInBackground\(actionsJob\(current\.pi\), `\$\{meetingName\} · \$\{current\.pi\} · actions`/)
+  assert.match(hook, /const why = actionsSaveWhy\(current\)\n\s*if \(why/)
 })
 
-test('PRT-09: a QMS-0025 item links to its work item (TC-PRT-10)', () => {
+test('TC-PIR-362: PIR-258 — a QMS-0025 item of the action list links to its work item', () => {
   assert.equal(itemLink(7, [{ id: 7, url: 'https://dev.azure.com/o/p/_workitems/edit/7' }], ''), 'https://dev.azure.com/o/p/_workitems/edit/7')
   assert.equal(itemLink(8, [], 'https://dev.azure.com/o/QMS-0025/'), 'https://dev.azure.com/o/QMS-0025/_workitems/edit/8')
   assert.equal(itemLink(8, [{ id: 8, url: 'javascript:alert(1)' }], ''), '')
   assert.equal(itemLink(8, [], ''), '')
 })
 
-test('PRT-19: the downloads are named apart from the real meeting’s files and are not saved to Git (TC-PRT-12)', () => {
-  const name = testingFileName('PI 26.4', new Date(2026, 10, 30, 9, 5))
-  assert.equal(name, 'PI-Review-Testing-PI-26.4-2026-11-30-0905')
-  assert.ok(!/^PI-Review-Meeting-/.test(name))
-  assert.match(notInGit, /not saved to Git/)
-})
-
-test('PRT-01, PRT-21: the menu area — Tool Owner, Admin and Scrum Master by default; the page never writes the real meeting’s files (TC-PRT-11)', () => {
-  assert.deepEqual(areas.find((area) => area.key === 'pitesting'), { key: 'pitesting', label: 'PI Review Testing (preview)', since: 15 })
-  const policy = defaultPolicy()
-  assert.deepEqual(Object.entries(policy.roles).filter(([, rights]) => rights.areas.includes('pitesting')).map(([role]) => role), ['Tool Owner', 'Admin', 'Scrum Master'])
-  const v14 = JSON.parse(serializeAccess(policy)); v14.permissions = 14
-  for (const rights of Object.values(v14.roles)) rights.areas = rights.areas.filter((area) => area !== 'pitesting')
-  delete v14.roles.Admin
-  const read = parseAccess(JSON.stringify(v14))
-  assert.deepEqual(Object.entries(read.roles).filter(([, rights]) => rights.areas.includes('pitesting')).map(([role]) => role), ['Tool Owner', 'Scrum Master'], 'a role the file does not list gets nothing')
-  read.roles['Scrum Master'].areas = read.roles['Scrum Master'].areas.filter((area) => area !== 'pitesting')
-  assert.ok(!parseAccess(serializeAccess(read)).roles['Scrum Master'].areas.includes('pitesting'))
-  const insights = pages.filter((page) => page.group === 'Data Insights').map((page) => page.id)
-  assert.equal(insights[insights.indexOf('pireview') + 1], 'pitesting')
-  // PRT-21: the page builds the meeting from its exported functions and writes only its own file — never a saved meeting,
-  // the real arrangement.json, the records or Azure DevOps.
-  const page = readFileSync(new URL('../src/pages/PiReviewTestingPage.tsx', import.meta.url), 'utf8'), pure = readFileSync(new URL('../src/piReviewTesting.ts', import.meta.url), 'utf8')
-  for (const write of ['writeMeeting', 'writeMeetingArrangement', 'readMeetingArrangement', 'saveDeckArrangementTo', 'arrangementPath', 'meetingPath', 'writeRecords', 'writeRisks', 'piReviewGit', 'usePiMeeting', 'addComment', 'requestAzure']) assert.ok(!page.includes(write) && !pure.includes(write), write)
-  assert.equal((page.match(/writeTextFile\(/g) ?? []).length, 1, 'one write: the file of the PI')
-  assert.match(page, /siblingConfig\(git\.config, notesPath\(/)
-  // PRT-15: the one extension point of the meeting modules is additive (an optional field, none by default).
+test('TC-PIR-365: PIR-261 — PI Review Testing retired: no page, no area, no Role rights row; an access.json, pin, hidden entry or count naming it is read without an error; its key opens PI Review', () => {
+  assert.equal(pages.some((page) => page.id === 'pitesting' || /PI Review Testing/.test(page.label)), false, 'not in the registry the menu, Home, Customize menu and Ctrl K are built from')
+  assert.equal(areas.some((area) => area.key === 'pitesting'), false, 'no menu area, no row in Role rights')
+  assert.equal(Object.values(defaultPolicy().roles).some((rights) => rights.areas.includes('pitesting')), false)
+  // An access.json of v18.x (permissions 15) that names the area in areas and deny: read without an error, the entry left
+  // out, no other right changed; saved again it is gone; the permissions number stays 15 (CON-103).
+  const policy = defaultPolicy(), old = JSON.parse(serializeAccess(policy))
+  old.roles['Scrum Master'].areas.push('pitesting'); old.roles['Team Member'].deny = ['pitesting']
+  const read = parseAccess(JSON.stringify(old))
+  assert.deepEqual(read.roles['Scrum Master'], policy.roles['Scrum Master'])
+  assert.deepEqual(read.roles['Team Member'], policy.roles['Team Member'])
+  const saved = serializeAccess(read)
+  assert.doesNotMatch(saved, /pitesting/)
+  assert.match(saved, /"permissions": 15/)
+  // A pin, hidden entry or page count of it is left out where it is read; a key of it opens PI Review.
+  const views = parseViews(JSON.stringify({ schema: 1, kind: 'personal-views', sections: {}, menu: { pinned: ['pitesting', 'snapshots'], hidden: ['pitesting'] }, filters: {} }))
+  const known = (id) => pages.find((page) => page.id === id)
+  assert.deepEqual(views.menu.pinned.flatMap((id) => known(id) ? [known(id).label] : []), ['Snapshots'])
+  assert.deepEqual(views.menu.hidden.flatMap((id) => known(id) ? [id] : []), [])
+  const stored = { [usageKey]: JSON.stringify({ enabled: true, since: '2026-11-01', counts: { pitesting: 4, pireview: 2 } }) }
+  assert.deepEqual(loadUsage({ getItem: (key) => stored[key] ?? null }).counts, { pireview: 2 })
+  assert.deepEqual(retiredPages, { pitesting: 'pireview' })
+  assert.equal(pageFor('pitesting'), 'pireview')
+  assert.equal(pageFor('pireview'), 'pireview')
+  assert.equal(pageFor('planover'), null)
+  const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
+  assert.match(app, /const setPage = \(asked: Page\) => \{ const next = pageFor\(asked\) \?\? 'home'/)
+  // The actions file stays the store of the meeting's actions: the same path as the preview's (nothing deleted or moved).
+  assert.equal(notesPath('PI 2026.4'), 'pi-review-testing/PI-2026.4.json')
+  // PIR-255: the meeting's one extension point is additive (an optional field, none by default).
   const meeting = readFileSync(new URL('../src/piMeeting.ts', import.meta.url), 'utf8')
   assert.match(meeting, /export interface Meeting \{ extra\?: readonly ExtraSlide\[\];/)
 })
 
-test('PRT-12: a draft typed before the file was read is merged onto it, never saved over it (TC-PRT-13)', async () => {
+// PIR-262: the open improvements and AI initiatives on the Improvements question slide.
+test('TC-PIR-366: PIR-262 — the open improvements on the Improvements slide: at most six in the order of their page, Status and Feature, the list note instead of rows; the page actions read the records files in the build job', () => {
+  const kind = improvementRecords.any, fields = {}
+  const file = kind.empty()
+  assert.deepEqual(kindList(kind, { file, ready: true, note: '' }, fields), { label: 'Improvements', one: 'Improvement', rows: [], total: 0 })
+  assert.equal(kindList(kind, { file, ready: false, note: 'Synthetic sample data is loaded: the improvements in Git storage are not read.' }, fields).note, 'Synthetic sample data is loaded: the improvements in Git storage are not read.')
+  assert.match(kindList(kind, { file, ready: false, note: '' }, fields).note, /not read yet/)
+  // The note for a file that cannot be read or used is a fixed text (never a Git error on a slide).
+  assert.equal(kind.listNote({ isSample: false, connected: true, loaded: true, fileError: 'it could not be read or used' }), 'The improvements file in Git storage cannot be used (it could not be read or used).')
+  const hook = readFileSync(new URL('../src/usePiMeeting.ts', import.meta.url), 'utf8')
+  assert.match(hook, /catch \{ lists\[key\] = kindList\(kind, \{ file: kind\.empty\(\), ready: false, note: note\('it could not be read or used'\) \}/)
+  // The deck on screen offers the app's own record pop-ups and Create Feature… in Conduct only, never on a slide.
+  const editors = readFileSync(new URL('../src/components/PiMeetingActions.tsx', import.meta.url), 'utf8')
+  assert.match(editors, /useRecordFeatures\(\{ kindKey, kind, store, name, manage: manage\[kindKey\], setup, azure: azure as RecordsAzure \}\)/)
+  assert.match(editors, /onClick=\{onRecordRisk\}>Record risk…/)
+  assert.match(editors, /onClick=\{onRecordImprovement\}>Record improvement…/)
+  const deck = readFileSync(new URL('../src/components/PiMeetingDeck.tsx', import.meta.url), 'utf8')
+  assert.match(deck, /const slideKey = conducting && editors && notes/)
+})
+
+test('TC-PIR-362: PIR-258 — the actions typed in Conduct are a draft on the file as the deck read it: merged onto a newer file, never saved over it', async () => {
   // The team's file, as Git holds it; the draft was typed while the page still showed empty notes (the file not read
   // yet, or Git storage connected later), then the file arrived.
   const team = { ...emptyNotes('PI 26.4'), actions: { service: 'Ask for two more testers', risks: 'Decide on the vendor' }, focus: ['Shorter rig bookings'], items: [{ id: 't-aaaaaaaaaaaa', action: 'Book the rig', owner: 'Rita Gomez' }, { id: 't-bbbbbbbbbbbb', action: 'Audit plan', owner: 'Ken Ito' }], arrangement: { sections: ['risks'], items: {}, hidden: [], shown: [] } }
@@ -274,21 +342,11 @@ test('PRT-12: a draft typed before the file was read is merged onto it, never sa
   const next = { notes: { ...shown, focus: [...shown.focus, 'Fewer handovers'] }, from: team }
   assert.deepEqual(draftNotes(next, team).items, team.items)
   assert.deepEqual(draftNotes(next, team).focus, ['Shorter rig bookings', 'Fewer handovers'])
-  // The page holds the draft with the notes it was typed on, and saves what is shown.
-  const page = readFileSync(new URL('../src/pages/PiReviewTestingPage.tsx', import.meta.url), 'utf8')
-  assert.match(page, /setDraft\(\{ notes: next\(notes\), from: base \}\)/)
-  assert.match(page, /const notes = mine \? draftNotes\(mine, base\) : base/)
-})
-
-// KB-284 (M10-015): the overview shows loading or why the file is not read — never "No action written yet." for it.
-test('PRT-20: the overview says loading, or why the file of the PI is not read, until it is read (TC-PRT-15)', () => {
-  assert.deepEqual(notesReadNote({ isSample: false, connected: true, loaded: false }), { loading: true, text: 'Loading the file of this PI from Git…' })
-  assert.equal(notesReadNote({ isSample: false, connected: true, loaded: true }), null)
-  const noGit = notesReadNote({ isSample: false, connected: false, loaded: false })
-  assert.equal(noGit.loading, false)
-  assert.match(noGit.text, /^Git storage is not connected: the file of this PI is not read/)
-  const sample = notesReadNote({ isSample: true, connected: true, loaded: false })
-  assert.equal(sample.loading, false)
-  assert.match(sample.text, /^Synthetic sample data is loaded: the file of this PI is not read/)
-  assert.notEqual(sample.text, noActionYet)
+  // The deck holds the draft with the notes it was typed on, and saves and downloads what is shown.
+  const deck = readFileSync(new URL('../src/components/PiMeetingDeck.tsx', import.meta.url), 'utf8')
+  assert.match(deck, /setNotesDraft\(\{ notes: next\(notes\), from: notesBase \}\)/)
+  assert.match(deck, /const notes = notesBase \? notesDraft \? draftNotes\(notesDraft, notesBase\) : notesBase : null/)
+  assert.match(deck, /meeting\.saveDeckActions\(notes\)/)
+  // Close, × and Escape ask first with actions or an arrangement not saved.
+  assert.match(deck, /const close = \(\) => \{ if \(dirty \|\| notesDirty\) setAsking\(true\)/)
 })

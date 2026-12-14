@@ -488,7 +488,7 @@ export function arrangedPlan(meeting: Meeting): { slide: DeckSlide; unit: Unit }
         for (const feature of byPersonOrder({ ...meeting, features: section.features })) { const group = groups.get(feature.id); plan.push({ slide: { from: 'feature', kind: 'team', values: featureValues(meeting, feature, group ? group.team?.name ?? group.label : '') }, unit: { kind, section: key, item: `feature:${feature.id}` } }) }
       }
     } else for (const slide of slideMakers[kind](meeting)) plan.push({ slide: { from: 'native', slide }, unit: unitOf(slide) })
-    // PRT-15: the extra slides of the meeting after this kind (none by default), as the deck's own slides.
+    // PIR-255: the extra slides of the meeting after this kind (none by default), as the deck's own slides.
     for (const slide of extraAfter(meeting, kind)) plan.push({ slide: { from: 'native', slide }, unit: unitOf(slide) })
   }
   for (const slide of extraAtEnd(meeting)) plan.push({ slide: { from: 'native', slide }, unit: unitOf(slide) })
