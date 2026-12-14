@@ -189,6 +189,12 @@ test('TC-PIR-346: the lead filters the PI Review Features and Summary by review;
   const resetSummary = page.getByRole('group', { name: 'Summary filters' }).getByRole('button', { name: 'Reset filters' })
   await until(async () => (await summaryStatus()) === '3 of 3 people · 6 Features' && (await total())[4] === '0', 'every Discussion read')
   assert.equal(await resetSummary.isDisabled(), true)
+  // PI Review filter row (product owner, 14 Dec 2026: "all the filters of the same height, aligned in the same row, neat"): the PI picker,
+  // Person, Review and Reset filters are 36 px high, on one row, their bottoms aligned — on the Summary and on the Features tab.
+  const rowOf = async (group) => group.locator('select, .multi-button, > button').evaluateAll((controls) => controls.map((control) => { const box = control.getBoundingClientRect(); return { height: Math.round(box.height), bottom: Math.round(box.bottom) } }))
+  const summaryRow = await rowOf(page.getByRole('group', { name: 'Summary filters' }))
+  assert.equal(summaryRow.length, 4, 'PI, Person, Review and Reset filters')
+  assert.ok(summaryRow.every((box) => box.height === 36 && box.bottom === summaryRow[0].bottom), `one height, one row: ${JSON.stringify(summaryRow)}`)
   await toggleFilter(page, 'Person', 'Rita Gomez')
   await until(async () => (await summaryStatus()) === '1 of 3 people · 3 Features', 'Rita’s row only')
   assert.deepEqual(await people(), ['Rita Gomez'])
