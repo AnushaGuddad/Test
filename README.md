@@ -399,7 +399,7 @@ Each ADS configuration now carries a **role**: *Time tracking (Read & Write)* â€
 
 **Required fields** (UI-41). In every form the label of a **required** field ends with a **red \***, and a form with one shows **\* Required** at its top; a field without \* may stay empty (no "(optional)" any more). A required box is lightly tinted until it has a value, and left empty after you used it it turns red with "Required: fill this in." under it. Screen readers announce the field as required; the \* itself is not read out. What a form checks and saves is unchanged.
 
-**Alternating section highlight on Admin pages** (UI-42). On every Admin page or tab with two or more panels, every second panel has a light background tint (light and dark mode), so the sections are easy to tell apart.
+**Alternating section highlight on Admin pages** (UI-42). On every Admin page or tab with two or more panels, every second panel has a light background tint (light and dark mode), so the sections are easy to tell apart. My settings and Look & feel keep plain panels.
 
 **Buttons.** Every action button is raised and coloured by what it does: indigo for the main action, outlined indigo for secondary ones, tinted pills for small inline actions, green for Save to Git and red for Delete / Remove; disabled buttons are flat and grey.
 
