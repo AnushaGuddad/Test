@@ -2117,6 +2117,18 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
   - Step 1: every block defines `--section-alt`; `--text` and `--text-2` reach at least 4.5:1 and `--field-border` at least 3:1 on it; it differs from `--surface` (contrast above 1.05); the two dark blocks hold the same value; `var(--section-alt)` is used once, in `.panel[data-section-alt]{background:var(--section-alt)}` of `fresh.css`, and not in `App.css`; `Page` counts the top-level `article.panel`s in document order (a panel inside a panel not counted) and marks index 1, 3, …; only `AdminPage.tsx` passes `alternatePanels`, and not for My settings or Look & feel.
   - Step 2: on each Admin page or tab with two or more panels the 1st, 3rd, … panel has the plain surface and the 2nd, 4th, … the tint (carrying `data-section-alt`), in light and dark; Dates and reminders has 4 panels, the 2nd and 4th tinted; text and field borders stay readable on the tint; My settings has no tinted panel; pop-ups and drawers are not tinted; no page error.
 
+**TC-UI-39 One control height in every filter bar, controls row and toolbar** — Req UI-43, UI-40, PIR-250 — L1 `ui-control-height.test.mjs` ("UI-43: --control-height is 36 px and defined once, in :root (TC-UI-39)", "UI-43: the shared rule gives the controls of the filter rows --control-height and no other height (TC-UI-39)", "UI-43: the buttons of a table row’s Actions column share --row-action-height, defined once (TC-UI-39)", "UI-43: the PI Review filter rows have no height of their own and keep their labels above (TC-UI-39)", "UI-43: the rows the E2E sweep measures are the rows the shared rule lists (TC-UI-39)"); E2E `ui-filter-rows.e2e.mjs` ("TC-UI-39: every filter bar, controls row and toolbar of the pages of the sample has one control height (36 px) and one line (light)", "… (dark)", "TC-UI-39: the Tool Validations Expiry list, Master list, Tool List, a manual list and Setup, and the manual list’s table page with its Edit and Hide, have one control height (36 px) and one line"): at 1440 px every page of the menu and every tab of a page in the synthetic sample (light and dark), and the Tool Validations tabs against a mocked GitHub and Azure DevOps, are visited; every filter bar, controls row and toolbar found by the list of row classes of the shared rule has every field, select, filter button, segmented control and button 36 px high and, on each line of the row, the same bottom within 1 px (waiting for the page to settle, never for a time); in every table the heading labels share a bottom with their ⓘ beside them and, in the first body row, every button of the Actions column is 28 px high and has the vertical centre of the row and of its text cells within 1.5 px; pop-ups, drawers and table cells in pop-ups are not measured ; browser check: the Tool Validations Expiry list and Tool List, a table toolbar with Group by, People, PI Review, Insights, a Release page and Pulse Check at 1440, 1280 and 390 px in light and dark — one height, one line, labels never wrapped, wrapping only where the window is narrow.
+- Pre: L1 none (`src/index.css`, `src/fresh.css`); E2E: synthetic sample and mocked servers, a Tool Owner.
+- Steps:
+  1. `pnpm test` and `pnpm test:e2e` (`ui-filter-rows.e2e.mjs`).
+  2. Browser: open the pages named above at 1440, 1280 and 390 px in light and dark.
+- Expected:
+  - Step 1: the token is one value (36 px), the shared rule sets it and no other height, and every measured row is uniform.
+  - Step 2: every control of a row is one height on one line; labels never wrap; narrow windows wrap rows without raggedness.
+
+**TC-UI-40 Tabs look like tabs** — Req UI-44, UI-32 — L1 `ui-tabs-look.test.mjs` ("UI-44: the tab rows are drawn with tokens only and have the rule, the boxed tab, the chosen tab, hover and focus (TC-UI-40)", "UI-44: the tab colours keep their contrast in the light and both dark themes (TC-UI-40)"); E2E `ui-filter-rows.e2e.mjs` ("TC-UI-40: a tab has a hover tint and a focus ring, and the chosen tab is marked (light and dark)" on PI Review; and the sweep of TC-UI-39, which on every page and tab checks that each tab row has its rule, boxed tabs and a chosen tab that stands out) ; browser check (1440 and 390 px, light and dark): PI Review, Pulse Check, Team overview, Backlog Health, Documentation, Tool Validations and an Admin page — the tabs read as tabs, the chosen one is marked, hover and keyboard focus are visible.
+- Pre: L1 none (`src/index.css`, `src/fresh.css`); E2E: synthetic sample.
+
 **TC-INS-03 Accessibility markup** — Req UI-03, UI-04
 - Inspect the components.
 - Expected:
@@ -5595,6 +5607,8 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | UI-40 | TC-UI-36, TC-RFE-07 |
 | UI-41 | TC-UI-37 |
 | UI-42 | TC-UI-38, TC-SET-27 |
+| UI-43 | TC-UI-39, TC-PIR-346 |
+| UI-44 | TC-UI-40 |
 | CI-01…04 | TC-INS-04, TC-CI-01 |
 | CI-05 | TC-UPD-01 |
 | CI-06 | TC-CI-02 |
