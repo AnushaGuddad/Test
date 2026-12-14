@@ -10,7 +10,7 @@ import { builtInFormSetup, serializePiFormSetup } from '../src/piReviewSetup.ts'
 import { improvementRecords } from '../src/improvements.ts'
 import { unzip } from '../src/xlsx.ts'
 
-// The team's actions in the PI Review Meeting (PIR-255…PIR-262; TC-PIR-367 UAT, TC-PIR-369, TC-PIR-370) against a mocked
+// The team's actions in the PI Review Meeting (PIR-255…PIR-262; TC-PIR-367 UAT, TC-PIR-369, TC-PIR-375) against a mocked
 // GitHub (access.json — still naming the retired area `pitesting` —, pi-review-form.json with the start date, the team's
 // PowerPoint template in Storage, an open improvement; no actions file yet) and a fake dev.azure.com dated around today
 // (the Features 201…203 of PI 2026.4 and their Discussions). Rita Gomez is the Scrum Master (conducts), Ken Ito a lead
@@ -339,7 +339,7 @@ test('TC-PIR-369: PIR-257, PIR-259 — with the synthetic sample the action slid
   await context.close()
 })
 
-test('TC-PIR-370: PIR-259 — an Action saved while someone else saved the file since the meeting was opened is merged: the team’s other Actions, focus areas and action list are kept', async () => {
+test('TC-PIR-375: PIR-259 — an Action saved while someone else saved the file since the meeting was opened is merged: the team’s other Actions, focus areas and action list are kept', async () => {
   const team = { schema: 1, kind: 'pi-review-testing', pi: 'PI 2026.4', actions: { risks: 'Decide on the vendor by 15 Jan' }, focus: ['Shorter rig bookings'], items: [{ id: 't-aaaaaaaaaaaa', action: 'Book the rig for PI 2027.1', owner: 'Ken Ito' }] }
   const gh = fakeGitHub({ files: seeded({ [path]: `${JSON.stringify(team, null, 1)}\n` }) })
   const { page, context, errors, state } = await open(gh, rita.uniqueName)
