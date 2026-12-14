@@ -42,6 +42,13 @@ a Notice as intro); the Windchill pages (S&S IT, ECP) have no `Page` wrapper.
 - **Chart header** (approved 2026-11-23): a chart or table panel's heading shows the **title** and **ⓘ** — no type
   eyebrow; what the chart measures, its type, its filters and the rows counted go in ⓘ; a neutral **"Filtered"** pill
   when its own filters or a filter row narrow it; warnings that affect the numbers stay visible on the chart.
+- **Alternating section highlight** (approved 2026-12-14, UI-42): on every page of the menu group **Admin** and on each
+  of its tabs and sub-section tabs that shows **two or more panels** (`Panel`, `TablePanel`) one under the other,
+  **every second panel** (2nd, 4th, …) has the background `--section-alt` (§11). It is set once: the Admin page's `Page`
+  has `alternatePanels`, which marks every second panel (in document order, a panel inside another not counted)
+  with `data-section-alt`, and the one rule `.panel[data-section-alt]` in `src/fresh.css` paints it — never a
+  background per page or per panel. Not on a page or tab with one panel, not in pop-ups or drawers, not on My settings
+  or Look & feel; the panels' content, order and actions do not change.
 
 **Today:** hand-built cards (Time Writing, Dashboard sections);
 ~35 headings outside panels; 13 loose ⓘ and one fake ⓘ (a tooltip on `<small>`).
@@ -373,6 +380,10 @@ no rule for them — Content: Completed and Supported; Tool Validations, S&S IT,
   amber `--warning` in each theme and is used by `settings-gear` only. Disabled: the muted colour of every disabled button.
 - **Required fields** (approved 2026-12-12, §3): `--required-soft` (light #fff7e0, dark #2b2410) is the tint of a
   required control until it has a value; the \* and the reason use `--danger-text`, the border of one left empty `--danger`.
+- **Alternating section highlight** (approved 2026-12-14, §2, UI-42): `--section-alt` (light #f4f6fa, dark #1e222b) is the
+  tint of every second panel on the Admin pages. Measured on it: `--text` 16.40:1 light / 13.22:1 dark, `--text-2`
+  6.98:1 / 6.82:1 (at least 4.5:1), `--field-border` 3.48:1 / 4.07:1 (at least 3:1, UI-32); against `--surface`
+  1.08:1 / 1.09:1 — a light tint, visibly different from a plain panel, not a colour of its own.
 - **Control height** (2026-12-08, UI-40): `--control-height` (36 px, `src/index.css`) is the height of a toolbar's
   fields and buttons — Columns, the density list and Export (KB-241) and the whole line of a `oneLine` table. A size,
   not a colour: it is the same in both themes and set once in `:root`.
@@ -422,6 +433,7 @@ wrong for a real case as an Improvement to the standard.
 
 | Date | Change | Approved by |
 |---|---|---|
+| 2026-12-14 | §2 Panels: **Alternating section highlight** — on every Admin menu page, tab and sub-section tab with two or more panels, every second panel tinted (`Page` `alternatePanels`, `.panel[data-section-alt]`), not on one-panel tabs, pop-ups, drawers, My settings or Look & feel; §11: the token `--section-alt` with its measured contrasts. (Product owner: "an alternating light background on every second panel of every Admin page"; UI-42.) | Product owner, 2026-12-14 |
 | 2026-12-12 | §3 Forms: **Required fields** replaces "Required and optional" — a red \* (`RequiredMark`) at the end of every required field's label, the legend "\* Required" (`RequiredLegend`) once at the top of each form with a required field, no "(optional)" tag any more; a required control tinted (`--required-soft`) until it has a value and, left empty after use (`:user-invalid`), a red border and its reason; §11: the token `--required-soft`. ("In general highlight all mandatory Fields.. it is not clear today.. add this to ui standards" — chose "Red \* + legend" and "Standard + all forms now"; "I want the input boxes to have different colour so that are cleanly indicative" — chose "Required tinted until filled"; UI-41.) | Product owner, 2026-12-12 |
 | 2026-12-09 | §5 Tables: on the one line of a table's controls (UI-40) **the table's own actions** (`DataTable` `actions`) stand first among its actions on the right — first ↻ "Read the created Features again" of Improvements and AI Initiatives, before on a line of its own above the table (RFE-06). | Product owner, 2026-12-09 |
 | 2026-12-08 | §5 Tables: **a table's controls on one line** (`DataTable` `oneLine`, first the records pages) — filters, Search, Reset filters, Filter by column, Group by, then the table's actions on the right, one wrapping line, a filter's label inside its button (`MultiSelect` `inlineLabel`), 12 px fields on that line; §11: **control height** `--control-height` (36 px). ("Fix the sizing, arrange it in 1 row." — UI-40, REC-10.) | Product owner, 2026-12-08 (asked for the one row on Risks; the rule written with it) |

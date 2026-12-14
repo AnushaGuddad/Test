@@ -2,6 +2,59 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v19.10.0 — 2026-12-14
+
+**Added**
+- **PI Review Meeting: a divider per group** — with groups, the Sections per person get a group divider in front of the first person of each group, in the groups' order (General / Misc last): the group's name and short name, its Epics and its people; each person keeps one section, after the divider of their first group, and the people now follow their first group, then their name (PIR-270, PIR-271; changes PIR-158). Without groups nothing changes (PIR-166).
+- **Show the counts on group dividers** — a new tick box in Admin → PI Review setup → Meeting presentation, off by default, adds the four numbers of Features per group (In the PI, Created during the PI, Closed, Carried forward) to each group divider (PIR-272; changes PIR-58).
+- In the .pptx and in the team template's look the group dividers are the deck's own slides on the Feature slide's layout; slide 2 stays the person divider, and there are no new placeholders (PIR-273; changes PIR-159, PIR-171). The dividers move and hide with the person section they stand in front of, show and hide with Sections per person, and are not in a scoped Review (PIR-274; LIM-580). TC-PIR-370…374 (UAT 370; the changed cases); DFMEA and security rows: see the PR; LIM-580.
+
+PR #197.
+
+## v19.9.0 — 2026-12-14
+
+**Changed**
+- **PI Review leaves out the Features in the State New** — a PI review is due only for Features that have started, so a
+  Feature in the State "New" (letter case ignored) is no longer listed, counted or reviewable anywhere in PI Review: the
+  Features tab and its Summary, My PI Review, the review reminder, the Scrum Master's completion pop-up, the move after
+  the meeting, the PI review store's check and PI Review Testing. Every other State counts; a Feature appears with the
+  next fetch once it leaves New (PIR-253; PIR-03, PIR-17, PIR-216, PIR-223, PIR-232 changed).
+- **The PI Review Meeting counts without them** — Features in the PI, review completion, Features not reviewed, Features
+  per group, Closed in the PI, Carried forward, Created during the PI, Repeat carry-overs, the moved Features, the
+  previous PI's figures and the Long-running Features slide leave the New Features out; hours, releases and tools are
+  unchanged. A deck built again can show lower counts than one saved before (PIR-254; PIR-52, PIR-57, PIR-91, PIR-235 changed).
+- Only the State named "New" is left out; a team's own not-started State under another name still counts (LIM-574).
+
+TC-PIR-355…TC-PIR-357 (TC-PIR-357 UAT; TC-PIR-06, TC-PIR-289, TC-PIR-293 changed); DF-1150…DF-1153; KB-296 (open, left for later); LIM-574; no security rows (no trust boundary, write path or format changed).
+
+PR #196.
+
+## v19.8.0 — 2026-12-14
+
+**Changed**
+- **PI Review setup: Dates and reminders** — the tab Review start is now **Dates and reminders** (its links still open it) with the panels **PI Review start date (locked)**, **Team reminder — complete your reviews** (its summary names both ends: from N days before the PI ends, until the day before the PI Review meeting), **PI Review meeting dates** and the new read-only **Completion reminder — Scrum Master, Admin, Tool Owner**, which states the fixed rules of the completion pop-up (SET-42, PIR-217, PIR-218, PIR-252).
+- **The PI Review start date is locked** — shown read-only with "Locked"; nobody has Edit start date… any more; the saved date (21 Sep 2026 by default) is still used (PIR-33, PIR-29, PIR-251; LIM-573).
+- **Alternating section highlight on Admin pages** — every second panel of an Admin page or tab with two or more panels has a light tint, in light and dark mode — not on My settings or Look & feel (UI-42; UI-STANDARDS §2, §11). Test cases: TC-SET-42, TC-PIR-347, TC-PIR-348, TC-UI-38 (new); TC-SET-13, TC-SET-27, TC-PIR-34, TC-PIR-298, TC-PIR-306 (changed). DFMEA and security rows: see the PR.
+
+PR #195.
+
+## v19.7.1 — 2026-12-14
+
+**Fixed**
+- **The Risks slide of the PI Review Meeting no longer cuts a risk's text** — the Description, the Features and the set-up fields wrap to their full text, up to 12 lines a cell (until now 4, then "…"); only longer text is cut, with the full text as its tooltip (PIR-204; KB-297; TC-PIR-358).
+
+PR #194.
+
+## v19.7.0 — 2026-12-14
+
+**Added**
+- **PI Review: Review filter on the Features tab** — Reviewed / Not reviewed / Not read, by the Summary's one shared rule (the Assigned To's own review headed for the PI); cleared by Reset filters (PIR-249).
+- **PI Review → Summary: Person and Review filters** — Person (Unassigned included) and Review (Reviewed = every Feature reviewed; Not reviewed = at least one pending or not read) with Reset filters; the table, its Total row ("Total of the people shown"), the status line, Export, the first three tiles and the charts follow the filters, Days to the PI Review meeting and the not-read warning stay for the whole PI (PIR-250).
+
+TC-PIR-344…TC-PIR-346; DF-1145; no security rows (read-only filters on data already shown: nothing read, written or stored for them).
+
+PR #193.
+
 ## v19.6.0 — 2026-12-14
 
 **Changed**
