@@ -124,7 +124,7 @@ test('PIR-203: the per-person slides take the place of the Feature slides — Se
   assert.deepEqual([defaultSlideOrder.indexOf('person-themes') - defaultSlideOrder.indexOf('team'), defaultSlideOrder.at(-1)], [1, 'risks'])
   const defaults = defaultMeetingSettings()
   assert.deepEqual([defaults.hiddenSlides, [...defaultHiddenSlides]], [['team'], ['team']])
-  assert.equal(slideKindNote.team, 'one divider per Assigned To and their Features, as one block — hidden by default')
+  assert.equal(slideKindNote.team, 'one divider per Assigned To and their Features, as one block (with groups, a divider before each group’s people) — hidden by default')
   assert.equal(slideKindLabel.risks, 'Risks')
   // The default deck (a setup never saved, or no settings at all): no divider and no Feature slide, the per-person tables.
   for (const meeting of [meetingOf(), meetingOf(undefined)]) {
