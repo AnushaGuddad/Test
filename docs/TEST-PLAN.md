@@ -368,6 +368,29 @@ Cases marked **UAT** are also run in acceptance testing.
 
 **TC-NAV-58 Menu and Home: QMS-0025 under Home, My dashboard in My Work, sidebar headings, plain tile links, record buttons** — Req NAV-58, NAV-53, NAV-42, RSK-01, IMP-01, AII-01 — L1 `format.test.mjs` ("NAV-53, NAV-58: QMS-0025 under Home …", "page registry …": My Work starts with My dashboard, the backlog is in group Home), ("NAV-58: the sidebar headings in sentence case with the area square, plain tile links and the coloured record buttons (TC-NAV-58)"); E2E `record-improvement.e2e.mjs` ("TC-IMP-01": the Home buttons read Risk, Improvement, AI Initiative; the profile menu of the classic view keeps "Record …"); browser check: the sidebar headings in sentence case with their colour square, the tile links without pill or underline, the three buttons red, green and multi-colour, in light and dark mode.
 
+**TC-NAV-59 Between Sprints: the last ended Sprint** — Req NAV-59, NAV-51, ATM-07, ATM-08, BKL-08, BKL-26, BKL-27, BKL-60, BKL-61, DPF-04, CNB-02, RFE-03 — **UAT** — L1 `sprint-gap.test.mjs` ("TC-NAV-59: a Sprint that holds today wins over an ended one; between Sprints the latest finish before today, under its PI, marked between"; "TC-NAV-59: two Sprints ending on the latest day are both offered; the team’s Sprints first"; "TC-NAV-59: today is decided at midnight UTC (NAV-51)"; "TC-NAV-59: no dated Sprint or only future Sprints → none (the old behaviour)"; "TC-NAV-59: the pop-ups offer the last ended Sprint first and the next dated Sprint between Sprints; only today’s Sprint on a normal day"; "TC-NAV-59: a milestone day in a finished Sprint still gives no Sprint (EPS-10 unchanged)"; "TC-NAV-59: Time Writing between Sprints goes to the last ended Sprint with a note; the place cache keeps the note"; "TC-NAV-59: the write check accepts an ended Sprint only when no Sprint holds today"; "TC-NAV-59: the last ended Sprint only when it ended at most 30 days before today (UTC); older → none"; "TC-NAV-59: the New Feature / Complete children check (PI and Sprint) accepts the last ended Sprint only between Sprints"; "TC-NAV-59: the re-check before a job writes stops it when the Sprint changed, naming the Sprint now in use"; "TC-NAV-59: every form and pop-up that shows today’s Sprint shows \"(today is between Sprints)\"; the bulk and Record Feature pop-ups take the pop-up rule with the last ended Sprint preselected"), `time-writing-sprint.test.mjs` ("BKL-60: …" with only future Sprints, TC-BKL-49); E2E `sprint-gap-last-ended.e2e.mjs` ("TC-NAV-59: between Sprints the last ended Sprint — Time Writing creates in it and says so, the User Story form preselects it marked \"(today is between Sprints)\", Sprint check targets it, and DP Create Features offers it and the next dated Sprint"); browser check on a team between two Sprints; UAT day 3.
+- Pre: a dev.azure.com connection with a PAT and a role that may create and move work items (`work.move`); the team's iterations under PI 99: Sprint 99.0 (ended 16 days ago), Sprint 99.1 (ended 2 days ago), Sprint 99.2 (starts in 3 days), Sprint 99.3 (after it) — no Sprint holds today (UTC); a Feature "Data hub" under an Epic with a Feature setup; the DP stream with a DP bulk creation Epic mapped (QV-59) and one release. For steps 7–9 (L1): Sprint lists where (a) a Sprint holds today, (b) two Sprints end on the latest day before today, one of them the team's, (c) the last Sprint ended 31 days ago, (d) only future or undated Sprints.
+- Steps:
+  1. Time Writing: Add the suggested Feature "Data hub" and Save.
+  2. ＋ Add a new activity → User Story: open the Sprint list.
+  3. Backlogs → New Feature under the Epic: read the PI → Sprint preselected; create the Feature.
+  4. Sprint check: Find current Sprint; read the Target; open Move Time Writing items to the current Sprint… with an item at the project root.
+  5. Release Details → DP: Select all shown → Create Features (1): open PI / Sprint. Do the same on Create Features of IOCC and Content, Record Feature and Create Feature from an improvement.
+  6. Open the DP Create Features pop-up with Sprint 99.1 chosen, then, before pressing Create, let the next Sprint start (in the test: the iterations change so a Sprint holds today) and press Create; likewise Move n items on Sprint check.
+  7. L1: pick today's Sprint for (a) and (b), also at 23:59 and 00:00 UTC.
+  8. L1: pick today's Sprint for (c) and (d); place a new Time Writing item for each.
+  9. L1: a milestone date inside Sprint 99.1 (EPS-10 / DMS rule).
+- Expected:
+  - Step 1: the message reads "Today is between Sprints: the new Time Writing item is in PI 99 › Sprint 99.1, the last Sprint that ended (<d Mon yyyy> of 2 days ago)."; in Azure DevOps the "Data hub - Time Writing" story and the "<Month> | Data hub" Task have System.IterationPath Quality\PI 99\Sprint 99.1; every write goes to dev.azure.com.
+  - Step 2: "PI 99 → Sprint 99.1 (today is between Sprints)" is preselected; PI 99 → Sprint 99.2 and 99.3 are still offered; Sprint 99.0 is not.
+  - Step 3: PI 99 → Sprint 99.1 "(today is between Sprints)" is preselected and Create is accepted (no "The selected PI/Sprint is no longer current" message); the Feature's Iteration Path is PI 99 and its User Stories' Sprint 99.1.
+  - Step 4: the Target is "PI 99 › Sprint 99.1 (…) (today is between Sprints)" — not "No current Sprint found"; the Move pop-up names PI 99 › Sprint 99.1 "(today is between Sprints)" and Move is enabled.
+  - Step 5: PI / Sprint offers exactly "PI 99 / Sprint 99.1 (today is between Sprints)" (preselected) and "PI 99 / Sprint 99.2"; nothing later. The form fields elsewhere still offer the future Sprints.
+  - Step 6: the job writes nothing; its result in Background jobs says the Sprint chosen is no longer valid and names the Sprint now in use (PI 99 › Sprint 99.2); no work item is created or moved in Azure DevOps.
+  - Step 7: (a) only the Sprint that holds today, with no "(today is between Sprints)"; the pop-ups offer only it; (b) both Sprints, the team's first; Time Writing takes the first; today changes at midnight UTC.
+  - Step 8: (c) and (d) give no Sprint: Time Writing items go to the project root with "No current Sprint was found …: the new Time Writing item is at the project root.", Sprint check shows "No current Sprint found: …".
+  - Step 9: the milestone still gets no Sprint by this rule (EPS-10 unchanged); PI Review's current and next PI are unchanged (PIR-02, PIR-25).
+
 **TC-NAV-50 Pages fill the width inside a border, with set margins** — Req NAV-50 — L1 `page-layout.test.mjs` ("NAV-50: the page margins default to 10 / 20 / 10 / 20 px with a border"; "NAV-50: each side is kept between 0 and 64 px; anything else falls back to its default"; "NAV-50: a saved layout is read back; a broken saved value gives the defaults"; "NAV-50: applying sets one CSS variable per side and turns the border off only when asked"); E2E `shell.e2e.mjs` ("TC-NAV-50: every page fills the width beside the menu inside a border, with the margins of Look & feel, also when the menu is folded"); browser check in the desktop app: fold the menu — the page widens; set Left to 40 — the gap grows at once.
 
 **TC-NAV-45 My page usage** — Req NAV-45 — L1 `usage-counts.test.mjs` ("NAV-45: page usage is off until turned on; nothing is counted or stored while off (TC-NAV-45)"; "NAV-45: on, each opening of a page counts; off deletes the counts; most used first (TC-NAV-45)"; "NAV-45: a tampered or broken entry is read safely (TC-NAV-45)"); E2E `shell.e2e.mjs` ("TC-NAV-45: My page usage is off by default; turned on, it counts the pages opened in this browser; off deletes the counts"); inspection: an exported JSON backup and a Git snapshot contain no usage counts.
@@ -974,9 +997,9 @@ Cases marked **UAT** are also run in acceptance testing.
 
 **TC-BKL-48 The hours confirmation stands out** — Req BKL-59 — E2E `shell.e2e.mjs` ("TC-BKL-47, TC-BKL-48: Close shows the hours of each Time Writing Task being closed and a confirmation that stands out until ticked"): the confirmation is a highlighted group "Confirm your Time Writing hours", not ticked; "Tick “I have updated my Time Writing hours” to close." is next to Close; ticking it turns the box calm and the reason goes. Browser check: light and dark theme, the box is readable and stands out.
 
-**TC-BKL-49 Time Writing story and month Task created in the current PI + Sprint** — Req BKL-60, BKL-28, BKL-14, BKL-56 — L1 `time-writing-sprint.test.mjs` ("BKL-60: the place of a new Time Writing item is the Sprint of today under its PI; without one the project root, with a note (TC-BKL-49)", "BKL-60: ensureMonthTask creates the Time Writing story and the month Task in the current PI + Sprint; the iterations are read once per connection (TC-BKL-49)", "BKL-60: without a current Sprint, or with the iterations unreadable, the items go to the project root and the result says so — the creation never fails for it (TC-BKL-49)", "BKL-60 (BKL-28: one rule): a month Task under a chosen story, and a leave story with its Task, go to the current Sprint as well (TC-BKL-49)"); E2E `time-writing-sprint.e2e.mjs` ("TC-BKL-50: … TC-BKL-49: a new month Task and its Time Writing story are created in the current Sprint (POST bodies checked)"): against a mocked dev.azure.com serving a past and a current Sprint under PI 99, adding a suggested Feature on Time Writing sends the validated and the real create of "<Feature> - Time Writing" and "<Month> \| <Feature>" with System.IterationPath = the current Sprint, and the result names no fallback; browser check: with a team without a Sprint around today, ＋ Time Writing Task says the Task is at the project root, and the Edit form still keeps the iteration locked.
+**TC-BKL-49 Time Writing story and month Task created in the current PI + Sprint** — Req BKL-60, BKL-28, BKL-14, BKL-56 — L1 `time-writing-sprint.test.mjs` ("BKL-60: the place of a new Time Writing item is the Sprint of today under its PI; without one the project root, with a note (TC-BKL-49)", "BKL-60: ensureMonthTask creates the Time Writing story and the month Task in the current PI + Sprint; the iterations are read once per connection (TC-BKL-49)", "BKL-60: without a current Sprint, or with the iterations unreadable, the items go to the project root and the result says so — the creation never fails for it (TC-BKL-49)", "BKL-60 (BKL-28: one rule): a month Task under a chosen story, and a leave story with its Task, go to the current Sprint as well (TC-BKL-49)"); E2E `time-writing-sprint.e2e.mjs` ("TC-BKL-50: … TC-BKL-49: a new month Task and its Time Writing story are created in the current Sprint (POST bodies checked)"): against a mocked dev.azure.com serving a past and a current Sprint under PI 99, adding a suggested Feature on Time Writing sends the validated and the real create of "<Feature> - Time Writing" and "<Month> \| <Feature>" with System.IterationPath = the current Sprint, and the result names no fallback; browser check: with a team without a Sprint around today and none ended in the last 30 days, ＋ Time Writing Task says the Task is at the project root, and the Edit form still keeps the iteration locked. *(Changed 14 Dec 2026 by NAV-59: the "project root" cases of `time-writing-sprint.test.mjs` now use only future Sprints — between Sprints the last ended Sprint is taken, see TC-NAV-59.)*
 
-**TC-BKL-50 Move Time Writing items to the current Sprint** — Req BKL-61, ATM-33 — **UAT** — L1 `time-writing-sprint.test.mjs` ("BKL-61: the one-off move takes my open Time Writing stories and month Tasks of this month and later still at the project root (TC-BKL-50)"); E2E `time-writing-sprint.e2e.mjs` ("TC-BKL-50: Sprint check moves my open Time Writing items at the project root to the current PI + Sprint (PATCH bodies checked) and lists Time Writing items marked not counted (TC-ATM-26, TC-CON-112); TC-BKL-49: a new month Task and its Time Writing story are created in the current Sprint (POST bodies checked)"): on Sprint check the panel Time Writing items at the project root names 3 items (1 story, 2 month Tasks); Move Time Writing items to the current Sprint… opens the pop-up naming PI 99 › Sprint 99.2 and listing #201–#203 only; Move 3 items runs in Background jobs ("3 of 3 moved …"), each PATCH to dev.azure.com sets only System.IterationPath; afterwards the panel says nothing is left. Browser check: without `work.move`, with the sample or without a PAT the button is disabled with the reason; a team without a current Sprint gets "No current Sprint found." and Move disabled.
+**TC-BKL-50 Move Time Writing items to the current Sprint** — Req BKL-61, ATM-33 — **UAT** — L1 `time-writing-sprint.test.mjs` ("BKL-61: the one-off move takes my open Time Writing stories and month Tasks of this month and later still at the project root (TC-BKL-50)"); E2E `time-writing-sprint.e2e.mjs` ("TC-BKL-50: Sprint check moves my open Time Writing items at the project root to the current PI + Sprint (PATCH bodies checked) and lists Time Writing items marked not counted (TC-ATM-26, TC-CON-112); TC-BKL-49: a new month Task and its Time Writing story are created in the current Sprint (POST bodies checked)"): on Sprint check the panel Time Writing items at the project root names 3 items (1 story, 2 month Tasks); Move Time Writing items to the current Sprint… opens the pop-up naming PI 99 › Sprint 99.2 and listing #201–#203 only; Move 3 items runs in Background jobs ("3 of 3 moved …"), each PATCH to dev.azure.com sets only System.IterationPath; afterwards the panel says nothing is left. Browser check: without `work.move`, with the sample or without a PAT the button is disabled with the reason; a team without a current Sprint and without a Sprint ended in the last 30 days gets "No current Sprint found." and Move disabled. *(Changed 14 Dec 2026 by NAV-59: between Sprints the pop-up names the last ended Sprint, marked "(today is between Sprints)", and the move re-checks the Sprint before writing, see TC-NAV-59.)*
 
 **TC-BKL-14 Release number without "v" in Feature titles** — Req BKL-24 — L1 `release-source.test.mjs` ("Create Feature title from a release: \"Stream | Name | Release\" without a \"v\", mapping back to the release (BKL-24)"), `dp-board-match.test.mjs`, `cp-reporting.test.mjs`; browser check: Create Feature on a DP, CP and Windchill row pre-fills the title with the number and no "v".
 
@@ -5084,7 +5107,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | NAV-48 | TC-NAV-48 |
 | NAV-49 | TC-NAV-48 |
 | NAV-50 | TC-NAV-50 |
-| NAV-51 | TC-NAV-51, TC-NAV-03, TC-MON-03 |
+| NAV-51 | TC-NAV-51, TC-NAV-03, TC-MON-03, TC-NAV-59 |
 | NAV-52 | TC-NAV-52 |
 | NAV-53 | TC-NAV-53 |
 | NAV-54 | TC-NAV-54 |
@@ -5092,6 +5115,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | NAV-56 | TC-NAV-56 |
 | NAV-57 | TC-NAV-57 |
 | NAV-58 | TC-NAV-58 |
+| NAV-59 | TC-NAV-59 |
 | CON-01…03 | TC-CON-01 |
 | CON-04…08, CON-19 | TC-CON-02 |
 | CON-09 | TC-CON-03 |
@@ -5201,7 +5225,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | ATM-01…03 | TC-ATM-01 |
 | ATM-04, ATM-05 | TC-ATM-02, TC-ATM-24, TC-ATM-27 |
 | ATM-06 | TC-ATM-03, TC-ATM-08, TC-SPD-07, TC-SPD-08 |
-| ATM-07…09 | TC-ATM-04, TC-ATM-20, TC-ATM-26, TC-SPD-07 (ATM-09), TC-SPD-08 (ATM-09) |
+| ATM-07…09 | TC-ATM-04, TC-ATM-20, TC-ATM-26, TC-SPD-07 (ATM-09), TC-SPD-08 (ATM-09), TC-NAV-59 (ATM-07, ATM-08) |
 | ATM-10…12 | TC-ATM-05 |
 | ATM-13, ATM-14 | TC-ATM-06 |
 | ATM-15, ATM-16 | TC-ATM-07 |
@@ -5224,7 +5248,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | ATM-33 | TC-ATM-26, TC-BKL-50 |
 | ATM-34 | TC-ATM-27 |
 | BKL-01…03, BKL-12 | TC-BKL-01, TC-BKL-34 |
-| BKL-04…09, BKL-11 | TC-BKL-02 |
+| BKL-04…09, BKL-11 | TC-BKL-02, TC-NAV-59 (BKL-08) |
 | BKL-10 | TC-BKL-03, TC-ATM-11 |
 | BKL-13 | TC-BKL-04, TC-BKL-52 |
 | BKL-14 | TC-BKL-05, TC-BKL-16, TC-BKL-18, TC-BKL-49, TC-BKL-55 |
@@ -5239,8 +5263,8 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | BKL-23 | TC-BKL-13, TC-DPF-17, TC-BKL-52, TC-BKL-53 |
 | BKL-24 | TC-BKL-14 |
 | BKL-25 | TC-BKL-15 |
-| BKL-26 | TC-BKL-16 |
-| BKL-27 | TC-BKL-17 |
+| BKL-26 | TC-BKL-16, TC-NAV-59 |
+| BKL-27 | TC-BKL-17, TC-NAV-59 |
 | BKL-28 | TC-BKL-18, TC-BKL-49, TC-MON-11, TC-MON-12, TC-BKL-55 |
 | BKL-29 | TC-BKL-19 (retired) |
 | BKL-30 | TC-BKL-19 (retired) |
@@ -5273,8 +5297,8 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | BKL-57 | TC-BKL-46, TC-BKL-51 |
 | BKL-58 | TC-BKL-47 |
 | BKL-59 | TC-BKL-48 |
-| BKL-60 | TC-BKL-49 |
-| BKL-61 | TC-BKL-50 |
+| BKL-60 | TC-BKL-49, TC-NAV-59 |
+| BKL-61 | TC-BKL-50, TC-NAV-59 |
 | BKL-62 | TC-BKL-51 |
 | BKL-63 | TC-BKL-52 |
 | BKL-64 | TC-BKL-53 |
@@ -5671,7 +5695,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | DPF-01 | TC-DPF-01 |
 | DPF-02 | TC-DPF-02 |
 | DPF-03 | TC-DPF-03 |
-| DPF-04 | TC-DPF-04, TC-QV-40 |
+| DPF-04 | TC-DPF-04, TC-QV-40, TC-NAV-59 |
 | DPF-06 | TC-DPF-05 |
 | DPF-05 | TC-DPF-04, TC-CNB-01, TC-CMR-08 |
 | DPF-07 | TC-DPF-06, TC-DPF-07 |
@@ -5687,7 +5711,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | DPF-17 | TC-DPF-17, TC-DPF-18, TC-BKL-55 |
 | DPF-18 | TC-DPF-18 |
 | CNB-01 | TC-CNB-01, TC-QV-40, TC-CMR-08 |
-| CNB-02 | TC-CNB-02 |
+| CNB-02 | TC-CNB-02, TC-NAV-59 |
 | EPS-01 | TC-EPS-01, TC-EPS-02 |
 | EPS-02 | TC-EPS-01, TC-EPS-02 |
 | EPS-03 | TC-EPS-03 |
@@ -6510,7 +6534,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | RCF-22 | TC-RCF-16, TC-RCF-19, TC-RCF-20 |
 | RFE-01 | TC-RFE-06, TC-RFE-07, TC-IMP-01 |
 | RFE-02 | TC-RFE-02, TC-RFE-06, TC-RFE-07, TC-REC-18 |
-| RFE-03 | TC-RFE-01, TC-RFE-07 |
+| RFE-03 | TC-RFE-01, TC-RFE-07, TC-NAV-59 |
 | RFE-04 | TC-RFE-01, TC-RFE-07 |
 | RFE-05 | TC-RFE-02, TC-RFE-03, TC-RFE-07 |
 | RFE-06 | TC-RFE-04, TC-RFE-07 |
@@ -6560,8 +6584,8 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | UC-03 | TC-CON-03, TC-FET-01…06, TC-FET-09, TC-FET-12 |
 | UC-04 | TC-TWN-01, TC-TWN-02, TC-MON-01…06, TC-MON-09, TC-MON-10, TC-MON-11, TC-ATM-19, TC-BKL-18, TC-ACT-14, TC-ACT-15, TC-ACT-16, TC-ACT-17, TC-ACT-18…22, TC-ACT-23, TC-CAP-35, TC-BKL-29, TC-BKL-30, TC-BKL-31, TC-BKL-33, TC-NAV-51, TC-SPD-07, TC-SPD-08, TC-MON-12, TC-MON-13, TC-BKL-55 |
 | UC-05 | TC-MON-07, TC-FET-11, TC-FET-13, TC-FET-14 |
-| UC-06 | TC-ATM-01…11, TC-ATM-21, TC-ATM-22, TC-ATM-23, TC-ATM-24, TC-ATM-25, TC-ATM-26, TC-ATM-27, TC-BKL-50, TC-TWN-03, TC-CON-20, TC-CON-33, TC-CON-34, TC-CON-43, TC-BKL-30, TC-BKL-31, TC-BKL-32, TC-SPD-07, TC-SPD-08 |
-| UC-07 | TC-BKL-01…09, TC-BKL-34, TC-BKL-35, TC-BKL-36, TC-BKL-37, TC-BKL-38, TC-BKL-39, TC-BKL-40, TC-BKL-41, TC-BKL-42, TC-BKL-15, TC-BKL-16, TC-BKL-17, TC-BKL-18, TC-BKL-19, TC-BKL-20, TC-BKL-21, TC-BKL-22, TC-BKL-23, TC-BKL-24, TC-BKL-25, TC-BKL-26, TC-BKL-27, TC-BKL-28, TC-DPF-06, TC-NAV-36, TC-CON-23, TC-CON-25…27, TC-CON-29…32, TC-CON-35, TC-BKL-43, TC-BKL-47, TC-BKL-48, TC-BKL-49, TC-BKL-50, TC-BKL-51, TC-UI-35, TC-SET-37, TC-MON-12, TC-BKL-52, TC-BKL-53, TC-BKL-54, TC-BKL-55, TC-BKL-56 |
+| UC-06 | TC-ATM-01…11, TC-ATM-21, TC-ATM-22, TC-ATM-23, TC-ATM-24, TC-ATM-25, TC-ATM-26, TC-ATM-27, TC-BKL-50, TC-TWN-03, TC-CON-20, TC-CON-33, TC-CON-34, TC-CON-43, TC-BKL-30, TC-BKL-31, TC-BKL-32, TC-SPD-07, TC-SPD-08, TC-NAV-59 |
+| UC-07 | TC-BKL-01…09, TC-BKL-34, TC-BKL-35, TC-BKL-36, TC-BKL-37, TC-BKL-38, TC-BKL-39, TC-BKL-40, TC-BKL-41, TC-BKL-42, TC-BKL-15, TC-BKL-16, TC-BKL-17, TC-BKL-18, TC-BKL-19, TC-BKL-20, TC-BKL-21, TC-BKL-22, TC-BKL-23, TC-BKL-24, TC-BKL-25, TC-BKL-26, TC-BKL-27, TC-BKL-28, TC-DPF-06, TC-NAV-36, TC-CON-23, TC-CON-25…27, TC-CON-29…32, TC-CON-35, TC-BKL-43, TC-BKL-47, TC-BKL-48, TC-BKL-49, TC-BKL-50, TC-BKL-51, TC-UI-35, TC-SET-37, TC-MON-12, TC-BKL-52, TC-BKL-53, TC-BKL-54, TC-BKL-55, TC-BKL-56, TC-NAV-59 |
 | UC-08 | TC-QV-01…05, TC-FET-07, TC-CON-08, TC-CON-11…16, TC-QV-08, TC-QV-09, TC-QV-10, TC-QV-11, TC-QV-12, TC-QV-13, TC-QV-14, TC-QV-15, TC-QV-16, TC-CON-37, TC-CON-38, TC-CON-39, TC-CON-40, TC-CON-41, TC-QV-18, TC-QV-19, TC-QV-20, TC-QV-21, TC-QV-22, TC-CON-42, TC-QV-41, TC-QV-42, TC-CON-61, TC-NAV-51, TC-QV-43, TC-QV-44, TC-QV-45, TC-QV-46, TC-STR-01…10, TC-QV-53, TC-QV-54, TC-CON-104, TC-UI-13…16, TC-TVL-14…18, TC-CON-68, TC-CON-69, TC-UI-18, TC-UI-19 |, TC-UI-20…25, TC-CON-72, TC-CON-74, TC-QV-55 |
 | UC-09 | TC-OV-11…15, TC-CAP-35, TC-CAP-01, TC-CAP-02, TC-CAP-03, TC-CAP-08, TC-CAP-10, TC-CAP-11, TC-CAP-12, TC-CAP-13, TC-CAP-14, TC-CAP-15, TC-CAP-16, TC-CAP-17, TC-CAP-18, TC-CAP-19, TC-CAP-20, TC-CAP-21, TC-CAP-22, TC-CAP-23, TC-CAP-24, TC-CAP-25, TC-CAP-26, TC-CAP-27, TC-QV-17, TC-CON-21, TC-QV-10, TC-QV-11, TC-QV-21, TC-CHT-17, TC-CHT-19, TC-CAP-36, TC-CAP-37, TC-CAP-38, TC-CAP-39, TC-CAP-42, TC-CAP-43, TC-CAP-44, TC-CAP-45, TC-CAP-46, TC-CAP-47, TC-CAP-48, TC-CAP-49, TC-CAP-50, TC-CAP-51, TC-UI-31, TC-CAP-52, TC-CAP-53, TC-UI-32, TC-UI-33, TC-CAP-54, TC-CAP-55, TC-UI-34, TC-CAP-56, TC-CAP-57 |
 | UC-10 | TC-OV-11 (Months, Streams), TC-OV-13 |
@@ -6582,7 +6606,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | UC-25 | TC-WSP-01…07 |
 | UC-26 | TC-MYD-01…05, TC-QV-31, TC-QV-47, TC-QV-48, TC-QV-32, TC-QV-33, TC-QV-34, TC-QV-35, TC-QV-36, TC-QV-37, TC-MYD-06, TC-UI-17, TC-MYD-07, TC-MYD-08, TC-MYD-09, TC-QV-49, TC-MYD-10, TC-MYD-11, TC-MYD-15, TC-MYD-16, TC-CON-102, TC-MYD-17 |
 | UC-27 | TC-HIS-01…11, TC-PIR-158, TC-CAP-49 |
-| UC-28 | TC-ACT-01…12, TC-ACT-24, TC-ACT-25, TC-ACT-30, TC-ACT-31, TC-ACT-32…45, TC-BKL-16, TC-BKL-17, TC-BKL-18, TC-ATM-21, TC-BKL-49, TC-MON-13, TC-ACT-47 |
+| UC-28 | TC-ACT-01…12, TC-ACT-24, TC-ACT-25, TC-ACT-30, TC-ACT-31, TC-ACT-32…45, TC-BKL-16, TC-BKL-17, TC-BKL-18, TC-ATM-21, TC-BKL-49, TC-MON-13, TC-ACT-47, TC-NAV-59 |
 | UC-29 | *(Retired — Planning Overview removed, see TC-NAV-56)* TC-OVW-01…03 |
 | UC-30 | *(Retired — Capacity vs Actual removed, see TC-NAV-56)* TC-CVA-01…03 |
 | UC-31 | TC-KPT-01…03 |

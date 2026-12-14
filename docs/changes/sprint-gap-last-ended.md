@@ -7,4 +7,4 @@ bump: minor
 **Fixed**
 - Between two Sprints, new Time Writing items went to the project root and the forms found no current Sprint (KB-295; LIM-572).
 
-TC-NAV-59.
+TC-NAV-59 (UAT; TC-BKL-49, TC-BKL-50 changed); DF-1133 ff.; SM-659…SM-661; KB-295; LIM-572.
