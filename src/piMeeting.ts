@@ -431,7 +431,7 @@ export function teamSectionOrder(meeting: Meeting): { sections: PersonSection[];
   if (!first.size) return { sections, first }
   return { sections: [...sections].sort((a, b) => (first.get(a.key) ?? Infinity) - (first.get(b.key) ?? Infinity) || comparePeople(a.name, b.name) || a.key.localeCompare(b.key)), first }
 }
-// PIR-274: the arrangement item of a group divider (the group's name, lower-cased; at most 60 characters, KB-231).
+// PIR-274: the arrangement item of a group divider (the group's name, lower-cased; a group name is at most 60 characters by its setup, PIR-86, so the id stays far under KB-231's 400).
 export const groupItem = (group: GroupSection) => `group:${(group.team?.name ?? group.label).trim().toLowerCase()}`
 // PIR-271: a group divider — eyebrow "GROUP · n OF N", the group's name, its short name, its Epics (a group's as set up,
 // General / Misc those of its Features, "No Epic" last; in the chosen Epic order), its people (name order, "Unassigned"
@@ -461,7 +461,7 @@ export function teamParts(meeting: Meeting): TeamPart[] {
   const { sections, first } = teamSectionOrder(meeting), groups = meeting.only || !first.size ? [] : groupSections(meeting)
   const parts: TeamPart[] = [], waiting: { group: GroupSection; at: number }[] = []
   const dividers = (key: string) => waiting.splice(0).map(({ group, at }) => {
-    const earlier = [...new Set(group.features.map((feature) => personSectionKey(feature.assignedTo)).filter((person) => (first.get(person) ?? at) < at))].map((person) => sections.find((section) => section.key === person)!.name).sort(comparePeople)
+    const earlier = [...new Set(group.features.map((feature) => personSectionKey(feature.assignedTo)).filter((person) => (first.get(person) ?? at) < at))].flatMap((person) => sections.find((section) => section.key === person)?.name ?? []).sort(comparePeople)
     return { divider: groupDividerSlides(meeting, group, at, groups.length, earlier).map((slide) => ({ ...slide, section: key, item: groupItem(group) })) }
   })
   let next = 0
