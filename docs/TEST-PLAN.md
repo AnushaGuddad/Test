@@ -3289,7 +3289,7 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 **TC-TVL-35 A manual list on a new table page from ＋ Add source…** — Req TVL-38, TVL-37, TVL-07 — L1 `tool-validations.test.mjs` ("TVL-15, TVL-16: the owners’ tabs in tool-validations.json — validated strictly (page id, name, page type; twice refused), written only when there are some; after the source tabs and before Setup, in their order; add, rename, move ← →, remove (TC-TVL-10)", its TVL-38 part); E2E `tool-validations.e2e.mjs` ("TC-TVL-35: the Tool Owner adds a manual list as a new table page from ＋ Add source… — the page is created hidden with the Tool List columns, mapped, and is one tab to enter rows; a row entered there is read by the source").
 - Pre: Tool Owner; Tool Validations without manual lists.
 - Steps: Setup → Sources → ＋ Add source… → Manual list; keep New table page; Page name "Other sources"; Tool List; Add source; open its tab; ＋ Add row, a tool and version, Save.
-- Expected: New table page chosen first, no page to pick; the page in Git with Tool, Version, Validation date, Validity (months), hidden from the menu; the source mapped to those columns and the page a tab in one save; one tab "Other sources"; the row entered in its table is listed by the source above it.
+- Expected: New table page chosen first, no page to pick; the page in Git with Tool, Version, Validation date, Validity (months), hidden from the menu; the source mapped to those columns and the page a tab in one save; one tab "Other sources"; the row entered in its table is listed by the source above it. *Changed 14 Dec 2026 by TVL-41:* the E2E also checks that the row is then merged into the master list without a click — one write of tool-validations.json ("merge Other sources automatically — 1 new, 0 updated"), the source's tab showing "Merged", nothing else written (TC-TVL-38).
 
 **TC-TVL-36 A tool in no source any more is removed from the master list** — Req TVL-39, TVL-04, TVL-05, TVL-32 — L1 `tool-validations.test.mjs` ("TVL-04, TVL-05, TVL-39: a source merged in — new tools appended, values updated (not those changed by hand), a tool gone from every source removed, one another source holds kept; nothing changed gives the same file (TC-TVL-02)", "TVL-32, TVL-39: a Validation Documents source never adds to or updates the master list; changed to it, the tools only it fed are removed, those another source holds stay (TC-TVL-29)"); E2E `tool-validation-queries.e2e.mjs` ("TC-TVL-27: tools from Azure DevOps are validated on their completion date (TC-TVL-26) and locked — Edit and Remove disabled with the reason, Edit notes… saved; a tool gone from the query removed; a Windchill tool edited; no ＋ Add tool…, a legacy tool added by hand removed at the fetch (TC-TVL-37)"), `tool-validations.e2e.mjs` (TC-TVL-31).
 - Pre: Tool Owner; the master list holds a tool only the Tool Validations query lists and a tool two sources list.
@@ -3300,6 +3300,21 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 - Pre: Tool Owner; tool-validations.json in Git with a tool added by hand by an older version (no source) and a manual list that alone holds one tool.
 - Steps: open Master list; fetch the Tool Validations query (or Merge into master list… any source); Setup → Sources → Remove the manual list.
 - Expected: no ＋ Add tool… anywhere; before the fetch the legacy tool shows "Added by hand" with the notice that it is removed at the next fetch or merge, and the "Added by hand (n)" filter; after the fetch it is gone from tool-validations.json, the filter and the notice are gone; the remove-source pop-up names the tool only the list holds, and it is removed in the same save; Edit of a listed tool works as before; the logic refuses a new tool ("Tools come from the sources only: add it to a source, e.g. a manual list (Setup → Sources).").
+**TC-TVL-38 Other sources merge into the master list by themselves — adding and updating only** — Req TVL-41, TVL-05, TVL-12, TVL-11, TVL-42 — L1 `tool-validations.test.mjs` ("TC-TVL-38: the trigger — a confirmed Tool List source with data and a change gives one merge; a Guessed mapping, Validation Documents, a source without data and the stream give none; idempotent after markMerged", "TC-TVL-38: one commit per source — two changed sources give one merge at a time, the second after the first is saved; a changed row updates the known tool", "TC-TVL-38: add and update only — a row removed from the source gives no change, nothing is marked \"Not in source now\" or removed; the manual merge still does", "TC-TVL-38: only an allowed person saves — the written file changes only tools and the merged stamp of the source (nothing else of the list)"); E2E `tool-validations.e2e.mjs` ("TC-TVL-35: the Tool Owner adds a manual list as a new table page from ＋ Add source… — …", its automatic-merge part; "TC-TVL-38: a Team Member sees what waits for the Tool Owner; the Tool Owner opening the page merges it without a click; a Guessed mapping is not merged until it is saved").
+- Pre: Tool Owner and a Team Member; a manual list (table page) with a confirmed mapping, holding Polyspace that the master list does not have yet and LabVIEW that it has; a second manual list with a Guessed mapping.
+- Steps: (1) as the Tool Owner add a row MATLAB to the manual list and Save; (2) as a Team Member open Tool Validations and its tab; (3) as the Tool Owner open Tool Validations; (4) remove a row from a source that the master list already holds, in a unit scenario, and Merge into master list… for the same source.
+- Expected: (1) without a click one write of tool-validations.json, message "Tool Validations: merge Other sources automatically — 1 new, 0 updated", the source's `mergedAt` set, the tab showing "Merged", no second commit, nothing else written; (2) the Team Member writes nothing and the tab reads "Not merged yet: the next Tool Owner or co-owner who opens Tool Validations merges it"; (3) Polyspace is added by one commit "… merge Tool register automatically — 1 new, 0 updated" and the Guessed list's tool is not; (4) the automatic merge gives no change (no "Not in source now", nothing removed), while Merge into master list… still marks and removes (TVL-39). The saved file differs only in tools and the source's merged stamp (owners, default days, tabs, highlights, mappings unchanged). Not on a UAT day: the E2E covers the user path.
+
+**TC-TVL-39 A Guessed mapping waits; what the source's tab says** — Req TVL-42, TVL-41, TVL-07 — L1 `tool-validations.test.mjs` ("TC-TVL-39: the tab states — Guessed: confirm the mapping; merged automatically when and by whom; pending without the right: the next owner who opens merges it; nothing to merge"); E2E `tool-validations.e2e.mjs` ("TC-TVL-38: a Team Member sees what waits for the Tool Owner; the Tool Owner opening the page merges it without a click; a Guessed mapping is not merged until it is saved", its Guessed and Edit mapping… part).
+- Pre: Tool Owner; a source with a Guessed mapping holding a tool not yet in the master list.
+- Steps: open Tool Validations and the source's tab; Edit mapping… → Save to Git.
+- Expected: before the save nothing of that source is written to tool-validations.json and the tab and the row in Setup → Sources say "Not merged yet: confirm the mapping"; after the save one commit "Tool Validations: merge Second list automatically — 1 new, 0 updated" with the tool added, no second commit; a merged source reads "Merged automatically {date, time} by {who}", one with nothing pending "Nothing to merge".
+
+**TC-TVL-40 A failed save, one merge at a time, an older app** — Req TVL-43, TVL-41, TVL-12 — L1 `tool-validations.test.mjs` ("TC-TVL-40: a failed save — the merge result is the same for the same data (the app tries once per source and list version), the list in Git is unchanged until a retry; an older app reads the file unchanged"). Unit-only (accepted): there is no E2E for the failed-save path; the one-at-a-time rule is also shown by TC-TVL-38 ("one commit per source" and the E2E "one commit, no loop").
+- Pre: a confirmed source with a change to merge; the save to Git fails.
+- Steps: run the merge twice over the same data and list; write the merged list; read it back as an older app does.
+- Expected: the same data and list give the same saved file (one signature, so the app does not try again by itself for the same source and list version; the error stays under Background jobs with Retry and the list in Git is unchanged until a retry or a later change); the file read and written back by the older reader is byte-identical; the file has no new field (keys owners, defaultDays, sources, tools, kind, schema) and the source carries only `mergedAt` and `mergedBy` in addition.
+
 ### 6.34 PI Review
 
 **TC-PIR-01 The PI list and the default PI** — Req PIR-02 — L1 `pi-review.test.mjs` ("PIR-02: the PI list merges the iterations and the fetched items, ignoring case, newest first (TC-PIR-01)", "PIR-02: the default PI is the current one (UTC); overlapping PIs choose nothing; without iterations the latest PI with Features, said (TC-PIR-01)"); browser check with a test project: the PI list matches the iteration tree, the current PI is chosen with the Current PI chip, the last choice is kept after a reload.
@@ -6080,13 +6095,13 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | TVL-01 | TC-TVL-04, TC-TVL-07 |
 | TVL-02 | TC-TVL-01 |
 | TVL-03 | TC-TVL-02 |
-| TVL-04, TVL-05 | TC-TVL-02, TC-TVL-07 |
+| TVL-04, TVL-05 | TC-TVL-02, TC-TVL-07, TC-TVL-38 |
 | TVL-06 | TC-TVL-03, TC-TVL-20, TC-TVL-24, TC-TVL-26 |
 | TVL-07 | TC-TVL-04, TC-TVL-26 |
 | TVL-08 | TC-TVL-03, TC-TVL-07, TC-TVL-09, TC-TVL-20 |
 | TVL-09 | TC-TVL-05, TC-TVL-07, TC-TVL-09 |
 | TVL-10 | TC-TVL-06, TC-TVL-07, TC-TVL-09, TC-TVL-20, TC-TVL-27, TC-TVL-37 |
-| TVL-11, TVL-12 | TC-TVL-06 |
+| TVL-11, TVL-12 | TC-TVL-06, TC-TVL-38, TC-TVL-40 |
 | TVL-13 | TC-TVL-08 |
 | TVL-14 | TC-TVL-09, TC-TVL-07, TC-TVL-11, TC-TVL-18 |
 | TVL-15, TVL-16 | TC-TVL-10, TC-TVL-11 |
@@ -6113,6 +6128,9 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | TVL-38 | TC-TVL-35 |
 | TVL-39 | TC-TVL-36, TC-TVL-02, TC-TVL-27, TC-TVL-29, TC-TVL-37 |
 | TVL-40 | TC-TVL-37, TC-TVL-06, TC-TVL-07, TC-TVL-27 |
+| TVL-41 | TC-TVL-38, TC-TVL-35, TC-TVL-39 |
+| TVL-42 | TC-TVL-39, TC-TVL-38 |
+| TVL-43 | TC-TVL-40, TC-TVL-38 |
 | PIR-01 | TC-PIR-06, TC-PIR-16, TC-DSC-05 |
 | PIR-02 | TC-PIR-01, TC-PIR-06, TC-PIR-26, TC-PIR-34 |
 | PIR-03 | TC-PIR-02, TC-PIR-06, TC-PIR-355, TC-PIR-357 |
@@ -6684,7 +6702,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | UC-36 | TC-STT-01, TC-STT-02, TC-STT-03, TC-STT-04, TC-STT-05, TC-STT-06 |
 | UC-37 | TC-OND-01…34, TC-OND-40…65, TC-OND-90…103, TC-OND-120…126, TC-OND-128, TC-OND-129, TC-OND-131…155, TC-CHT-01…42, TC-CHT-50…72, TC-UI-20, TC-UI-25 |
 | UC-38 | TC-PGB-01…30, TC-OND-129, TC-OND-131, TC-OND-133, TC-OND-135…137, TC-DSH-01…23, TC-CHT-02, TC-CHT-11, TC-CHT-13…27, TC-CHT-29…37, TC-CHT-39, TC-CHT-40, TC-CHT-42, TC-CHT-50…57, TC-CHT-59, TC-CHT-60…69, TC-CHT-71, TC-CHT-72, TC-TVL-12, TC-TVL-23 |
-| UC-39 | TC-TVL-01…33 |
+| UC-39 | TC-TVL-01…40 |
 | UC-40 | TC-CON-110, TC-CON-111, TC-EPS-10, TC-PIR-01…61, TC-PIR-64…68, TC-PIR-75…79, TC-PIR-81…119, TC-PIR-140…145, TC-PIR-150…175, TC-PIR-180…195, TC-PIR-210…214, TC-PIR-220…226, TC-PIR-230…238, TC-PIR-240…257, TC-PIR-260…315, TC-PIR-319…343, TC-PIR-319…346, TC-PIR-347, TC-PIR-348, TC-PIR-355…357, TC-REC-16, TC-SET-21, TC-SET-24, TC-SET-25, TC-SET-27, TC-SET-42, TC-UI-27, TC-UI-29 |
 | UC-41 | TC-LST-01…11, TC-OND-98, TC-OND-99 |
 | UC-42 | TC-PUB-01…13 |
