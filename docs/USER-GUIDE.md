@@ -1325,6 +1325,25 @@ People who may set up the page use **Set up columns…** to add, rename, reorder
 
 Nothing is lost silently: values that no longer fit are kept and marked (for example *not in the list*) until someone changes them.
 
+### Formula columns
+
+A column of the type **Formula** (in **Set up columns…**, OND-145) is computed for each row from the other columns of the row; nobody types it. Write the formula as in Excel, with `[Column name]` for a column (click a column under the field to insert it); the preview shows the first 3 rows, and a formula that is not valid is refused with the reason.
+
+| You want | Formula | Result |
+| --- | --- | --- |
+| Days between two dates | `=[Closed on] - [Opened on]` | a number |
+| A date n days later | `=[Due] + 14` | a date (also `[Due] + [Days]`: days, not months) |
+| **The next validation date** | `=EDATE([Validation date], [Frequency (months)])` | a date |
+| A date 6 months earlier | `=EDATE([Due], -6)` | a date |
+| A date n years later | `=EDATE([Due], 12 * [Years])` | a date |
+| The last day of the month 3 months on | `=EOMONTH([Due], 3)` | a date |
+| Year, month, day of a date | `=YEAR([Due])`, `=MONTH([Due])`, `=DAY([Due])` | numbers |
+| A date from three numbers | `=DATE([Year], [Month], 1)` | a date |
+| Whole months, years or days between | `=DATEDIF([Start], [End], "M")` (also `"Y"`, `"D"`) | a number |
+| Overdue? | `=IF(EDATE([Validation date], [Frequency (months)]) < TODAY(), "Overdue", "OK")` | text |
+
+Like Excel, `EDATE` keeps a month-end inside the month (31 Jan + 1 month is 28 Feb, or 29 in a leap year) and cuts a decimal number of months to whole months (1.9 becomes 1). `DATE` refuses an impossible date such as 31 April; `DATEDIF` gives no value when the end is before the start. A row whose date or number is empty shows **"—"** with the reason on hover. The months and numbers are Number or Currency columns (or calculations); a Text column there is refused with the reason (OND-152).
+
 ### Start a table from a file
 
 A new Table (Build your own) page can take its columns and rows from an Excel or CSV file.

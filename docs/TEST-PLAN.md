@@ -2909,6 +2909,14 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 
 **TC-OND-155 A Tool Owner adds Formula columns: preview, refusal, saved as ids, table sorted** — Req OND-145, OND-146, OND-147, OND-148, OND-149, OND-150 — **UAT** — E2E `on-demand-formula.e2e.mjs` ("TC-OND-155: a Tool Owner adds Formula columns [Cost] * [Quantity] and an IF — preview, a wrong formula refused with the reason, saved as ids, the table shows and sorts the computed values"); browser check: as the E2E, and the row drawer shows the values read only, recomputed while a field is edited.
 
+**TC-OND-156 Date functions give the Excel values** — Req OND-152, OND-146, OND-150 — L1 `on-demand-formula.test.mjs` ("TC-OND-156: EDATE, EOMONTH, YEAR, MONTH, DAY, DATE and DATEDIF give the Excel values — month-end clamping, leap years, decimals cut, nesting, days unchanged, export and published value"); browser check: a Formula column `=EDATE([Validation date], [Frequency (months)])` on a row with Validation date 31 Jan 2026 and Frequency 1 shows 28 Feb 2026 (Date type, sorts as a date); `=EOMONTH([Validation date], 0)` shows the last day of that month; `=DATEDIF([Validation date], TODAY(), "M")` shows a whole number; `[Validation date] + 30` still adds 30 days; Export (Excel) writes the dates as dates and the published HTML shows the same values.
+Pre: a table page with a Date column "Validation date" and a Number column "Frequency (months)". Steps: add the Formula columns above and read the rows. Expected: the values listed, EDATE of 31 Jan + 1 month is 28 Feb (29 Feb in 2028), a decimal number of months cut towards zero, YEAR/MONTH/DAY give numbers, nested calls (`YEAR(EDATE(...))`) give the same as Excel.
+
+**TC-OND-157 Date functions refuse what is not valid and show "—" with the reason** — Req OND-152, OND-148, OND-149 — L1 `on-demand-formula.test.mjs` ("TC-OND-157: wrong kinds, wrong argument count, unknown unit and impossible dates are refused; empty or out-of-range inputs give “—” with the reason; huge month counts are bounded"); browser check: typing `=EDATE([Frequency (months)], 1)` in Set up columns… shows the reason under the field (a Number where a date is needed) and Save is refused; `=DATE(2026, 4, 31)` shows "—" with "31 April 2026 is not a date" on hover; a row with an empty Validation date shows "—" with "“Validation date” is empty"; `=DATEDIF(end, start, "M")` with the end before the start shows "—" with "the end date is before the start date"; `=EDATE([Validation date], 99999999)` shows "—" (date out of range) without freezing the page; a unit other than M, Y or D is refused.
+Pre: as TC-OND-156. Steps: enter each formula and read the field and the rows. Expected: the reasons quoted above; no rolling over to the next month.
+
+**TC-OND-158 A Tool Owner adds the "Next validation date" Formula column** — Req OND-152, OND-145, OND-146, OND-147, OND-148, OND-149, OND-150 — **UAT** — E2E `on-demand-formula.e2e.mjs` ("TC-OND-158: a Tool Owner adds the Formula column “Next validation date” = EDATE([Validation date], [Frequency (months)]) — live preview, a wrong kind refused with the reason, the table shows and sorts the dates"); browser check: as the E2E — Set up columns… → add "Next validation date", type Formula, `=EDATE([Validation date], [Frequency (months)])`: the preview on the first rows shows the dates, a wrong kind (`=EDATE([Frequency (months)], 1)`) is refused with the reason, Save keeps the formula with column ids in the page file, and the table shows and sorts the dates.
+
 **TC-OND-103 Grouped and filtered On-Demand rows: drawer, search and Export** — Req OND-132, UI-25, UI-26 — E2E `table-group-filter.e2e.mjs` ("TC-OND-103: on a grouped and filtered On-Demand table a row opens in the drawer with Previous / Next in the order shown, a text filter works with the search, and Export writes the filtered rows in the order of the groups"); browser check: group an On-Demand page by a Multi-select column and filter a text column; a row opens in the drawer with "n of m" over the rows shown; Edit and Hide in the row and a row locked by someone else (TC-OND-30) behave as without grouping; Export (Excel and CSV) holds the filtered rows shown once each, in the order of the groups (rows in closed groups left out, TC-UI-25), with a hidden grouped-by column included; the sticky scroll bar (TC-UI-18) follows the table when groups open and close.
 
 ### 6.28a Page file names
@@ -5920,13 +5928,14 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | OND-142 | TC-OND-140, TC-OND-141 |
 | OND-143 | TC-OND-144, TC-OND-145 |
 | OND-144 | TC-OND-145 |
-| OND-145 | TC-OND-146, TC-OND-154, TC-OND-155 |
-| OND-146 | TC-OND-146, TC-OND-147, TC-OND-150, TC-OND-151, TC-OND-152, TC-OND-155 |
-| OND-147 | TC-OND-150, TC-OND-153, TC-OND-155 |
-| OND-148 | TC-OND-148, TC-OND-151, TC-OND-155 |
-| OND-149 | TC-OND-149, TC-OND-155 |
-| OND-150 | TC-OND-154, TC-OND-155 |
+| OND-145 | TC-OND-146, TC-OND-154, TC-OND-155, TC-OND-158 |
+| OND-146 | TC-OND-146, TC-OND-147, TC-OND-150, TC-OND-151, TC-OND-152, TC-OND-155, TC-OND-156, TC-OND-158 |
+| OND-147 | TC-OND-150, TC-OND-153, TC-OND-155, TC-OND-158 |
+| OND-148 | TC-OND-148, TC-OND-151, TC-OND-155, TC-OND-157, TC-OND-158 |
+| OND-149 | TC-OND-149, TC-OND-155, TC-OND-157, TC-OND-158 |
+| OND-150 | TC-OND-154, TC-OND-155, TC-OND-156, TC-OND-158 |
 | OND-151 | TC-OND-152 |
+| OND-152 | TC-OND-156, TC-OND-157, TC-OND-158 |
 | CON-103 | TC-OND-06, TC-OND-07, TC-OND-13, TC-PUB-01 |
 | CON-104 | TC-CON-65 |
 | CON-105 | TC-CON-66, TC-CON-113 |
@@ -6697,7 +6706,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | UC-34 | TC-EPS-01, TC-EPS-02, TC-EPS-03, TC-EPS-04, TC-EPS-05, TC-EPS-06, TC-EPS-07, TC-EPS-08, TC-EPS-09, TC-EPS-10 |
 | UC-35 | TC-ADM-01, TC-ADM-02, TC-ADM-03 |
 | UC-36 | TC-STT-01, TC-STT-02, TC-STT-03, TC-STT-04, TC-STT-05, TC-STT-06 |
-| UC-37 | TC-OND-01…34, TC-OND-40…65, TC-OND-90…103, TC-OND-120…126, TC-OND-128, TC-OND-129, TC-OND-131…155, TC-CHT-01…42, TC-CHT-50…72, TC-UI-20, TC-UI-25 |
+| UC-37 | TC-OND-01…34, TC-OND-40…65, TC-OND-90…103, TC-OND-120…126, TC-OND-128, TC-OND-129, TC-OND-131…158, TC-CHT-01…42, TC-CHT-50…72, TC-UI-20, TC-UI-25 |
 | UC-38 | TC-PGB-01…30, TC-OND-129, TC-OND-131, TC-OND-133, TC-OND-135…137, TC-DSH-01…23, TC-CHT-02, TC-CHT-11, TC-CHT-13…27, TC-CHT-29…37, TC-CHT-39, TC-CHT-40, TC-CHT-42, TC-CHT-50…57, TC-CHT-59, TC-CHT-60…69, TC-CHT-71, TC-CHT-72, TC-TVL-12, TC-TVL-23 |
 | UC-39 | TC-TVL-01…33 |
 | UC-40 | TC-CON-110, TC-CON-111, TC-EPS-10, TC-PIR-01…61, TC-PIR-64…68, TC-PIR-75…79, TC-PIR-81…119, TC-PIR-140…145, TC-PIR-150…175, TC-PIR-180…195, TC-PIR-210…214, TC-PIR-220…226, TC-PIR-230…238, TC-PIR-240…257, TC-PIR-260…315, TC-PIR-319…343, TC-PIR-319…346, TC-PIR-347, TC-PIR-348, TC-PIR-355…357, TC-PIR-370…374, TC-REC-16, TC-SET-21, TC-SET-24, TC-SET-25, TC-SET-27, TC-SET-42, TC-UI-27, TC-UI-29 |
