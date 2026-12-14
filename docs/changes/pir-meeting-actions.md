@@ -7,4 +7,4 @@ bump: minor
 **Removed**
 - **PI Review Testing** — the preview page, its menu entry and its row in Admin → Role rights are retired now that its actions are in the real meeting; an old link opens PI Review, an access.json that still names it is read without error, and nothing is deleted from Git (PIR-261; PRT-01…PRT-21, UR-50, SR-57 and UC-53 retired).
 
-LIM-575, LIM-576; LIM-547 closed; LIM-542, LIM-543, LIM-548 changed.
+LIM-575, LIM-576; LIM-547 closed; LIM-542, LIM-543, LIM-548 changed. Test cases TC-PIR-359…TC-PIR-369 and TC-PIR-375 (TC-PRT-01…17 retired into them); DFMEA and security rows: see the PR.
