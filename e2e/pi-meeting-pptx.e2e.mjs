@@ -206,9 +206,13 @@ test('TC-PIR-167: the Scrum Master builds the PI Review Meeting with sections pe
   // PIR-167: with the template in Storage the dividers and Feature slides are drawn from it (no eyebrow of the HTML deck).
   const deck = [...html.matchAll(/<section class="slide slide-([\w-]+)( tpl tpl-\w+)?"[^>]*aria-label="\d+ of \d+: ([^"]*)">\s*(?:<header[^>]*><p class="eyebrow">([^<]*)<\/p>)?/g)].map((found) => ({ kind: found[1], title: found[3], eyebrow: found[4] ?? (found[2] ?? '').replace(' tpl tpl-', 'template ') }))
   const sections = deck.filter((slide) => ['team', 'discuss', 'reviewed', 'epic-releases'].includes(slide.kind)).map((slide) => `${slide.title} · ${slide.eyebrow}`)
+  // PIR-270, PIR-273: with groups a divider per group before its first person, as the deck's own slide (not the template's
+  // slide 2); Platform Services' people were all shown under Quality Tools, so its divider ends the sections.
   assert.deepEqual(sections, [
+    'Quality Tools · GROUP · 1 OF 2',
     'Ken Ito · template divider', '#202 Fixture library refresh · template feature', '#211 Supplier audit pack · template feature',
     'Rita Gomez · template divider', '#201 Lab rig upgrade · template feature',
+    'Platform Services · GROUP · 2 OF 2',
     'Tools (#100) · RELEASES PER EPIC · QUALITY TOOLS (QTL)', 'Audits (#110) · RELEASES PER EPIC · PLATFORM SERVICES (PLS)',
   ])
   assert.match(deck.at(-1).title, /^Thank you · Example Quality Org · PI 2026\.4$/, 'PIR-160, PIR-171: the closing slide closes the HTML deck too')

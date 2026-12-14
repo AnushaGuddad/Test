@@ -422,7 +422,58 @@ function personSlides(meeting: Meeting, section: PersonSection, at: number, tota
   const key = section.key
   return [...divider.map((slide) => ({ ...slide, section: key, item: 'divider' })), ...byPersonSlides({ ...meeting, features }, { heading: false, prefix: (feature) => groupPrefix(groups.get(feature.id)) }).map((slide) => ({ ...slide, section: key }))]
 }
-const teamSlides = (meeting: Meeting): Slide[] => { const sections = personSections(meeting), groups = groupOfFeature(meeting); return sections.flatMap((section, at) => personSlides(meeting, section, at, sections.length, groups)) }
+// PIR-270: the person sections in the deck's order — without groups by name (personSections); with groups by the first of
+// their groups in the groups' order (General / Misc last), then by name. first: the index of that group, by person key.
+export function teamSectionOrder(meeting: Meeting): { sections: PersonSection[]; first: Map<string, number> } {
+  const first = new Map<string, number>()
+  groupSections(meeting).forEach((group, at) => { for (const feature of group.features) { const key = personSectionKey(feature.assignedTo); if (!first.has(key)) first.set(key, at) } })
+  const sections = personSections(meeting)
+  if (!first.size) return { sections, first }
+  return { sections: [...sections].sort((a, b) => (first.get(a.key) ?? Infinity) - (first.get(b.key) ?? Infinity) || comparePeople(a.name, b.name) || a.key.localeCompare(b.key)), first }
+}
+// PIR-274: the arrangement item of a group divider (the group's name, lower-cased; at most 60 characters, KB-231).
+export const groupItem = (group: GroupSection) => `group:${(group.team?.name ?? group.label).trim().toLowerCase()}`
+// PIR-271: a group divider — eyebrow "GROUP · n OF N", the group's name, its short name, its Epics (a group's as set up,
+// General / Misc those of its Features, "No Epic" last; in the chosen Epic order), its people (name order, "Unassigned"
+// last), the people whose section is under an earlier group, and the four counts of PIR-98 only when the setting is on
+// (PIR-272). Every value goes through text() (paragraph, tiles).
+export function groupDividerSlides(meeting: Meeting, group: GroupSection, at: number, total: number, earlier: readonly string[]): Slide[] {
+  const order = epicOrderOf(meeting)
+  const named = (id: number) => meeting.features.find((feature) => feature.epicId === id)?.epic || `#${id}`
+  const rank = epicRank(meeting.features, settingsOf(meeting).epicOrder)
+  const epics = group.team
+    ? [...group.team.epics].sort((a, b) => rank({ epicId: a, epic: '' }) - rank({ epicId: b, epic: '' }) || a - b).map(named)
+    : [...new Set([...group.features].sort(order).map(epicName))].sort((a, b) => Number(a === noEpic) - Number(b === noEpic))
+  const people = [...new Set(group.features.map((feature) => assigneeOf(feature.assignedTo)))].sort(comparePeople)
+  return flowSlides('team', `GROUP · ${at + 1} OF ${total}`, group.team?.name ?? group.label, [
+    ...(group.team?.short ? [paragraph('big', group.team.short, { font: 20, lineHeight: 28, max: 1 })] : []),
+    ...(settingsOf(meeting).groupDividerCounts ? [tiles(groupTiles(meeting, group.features))] : []),
+    paragraph('', `Epics: ${epics.join(', ') || 'none'}`, { max: 4 }),
+    paragraph('', `People: ${people.join(', ') || 'none'}`, { max: 4 }),
+    ...(earlier.length ? [paragraph('muted', `Their section is under an earlier group: ${earlier.join(', ')}`, { max: 3 })] : []),
+  ])
+}
+// PIR-270, PIR-274: the sections per person in their order, each group divider in front of the first person section of its
+// group as that section's first item(s); a divider with no person section after it is the last item of the section
+// before it. No dividers without groups or in a scoped Review (PIR-181). The HTML deck and the .pptx both use this.
+export type TeamPart = { divider: Slide[] } | { person: PersonSection; at: number; total: number }
+export function teamParts(meeting: Meeting): TeamPart[] {
+  const { sections, first } = teamSectionOrder(meeting), groups = meeting.only || !first.size ? [] : groupSections(meeting)
+  const parts: TeamPart[] = [], waiting: { group: GroupSection; at: number }[] = []
+  const dividers = (key: string) => waiting.splice(0).map(({ group, at }) => {
+    const earlier = [...new Set(group.features.map((feature) => personSectionKey(feature.assignedTo)).filter((person) => (first.get(person) ?? at) < at))].map((person) => sections.find((section) => section.key === person)!.name).sort(comparePeople)
+    return { divider: groupDividerSlides(meeting, group, at, groups.length, earlier).map((slide) => ({ ...slide, section: key, item: groupItem(group) })) }
+  })
+  let next = 0
+  groups.forEach((group, at) => {
+    waiting.push({ group, at })
+    for (; next < sections.length && first.get(sections[next].key) === at; next += 1) parts.push(...dividers(sections[next].key), { person: sections[next], at: next, total: sections.length })
+  })
+  for (; next < sections.length; next += 1) parts.push(...dividers(sections[next].key), { person: sections[next], at: next, total: sections.length })
+  if (sections.length) parts.push(...dividers(sections.at(-1)!.key))
+  return parts
+}
+const teamSlides = (meeting: Meeting): Slide[] => { const groups = groupOfFeature(meeting); return teamParts(meeting).flatMap((part) => 'divider' in part ? part.divider : personSlides(meeting, part.person, part.at, part.total, groups)) }
 // PIR-163: Releases per Epic, by group (General / Misc last) then Epic.
 const epicReleasesOf = (meeting: Meeting): Slide[] => epicReleaseSlides(meeting, groupSections(meeting))
 const why = (feature: MeetingFeature, start: string) => feature.status === 'none' ? `No review headed for this PI since ${formatDate(start)}` : feature.status === 'error' ? 'The Discussion could not be read' : 'The Discussion was not read'
