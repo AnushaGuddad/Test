@@ -2,6 +2,16 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v19.6.0 — 2026-12-14
+
+**Changed**
+- **Between Sprints: the last ended Sprint** — when no Sprint's dates hold today (UTC), every place that picks today's Sprint takes the Sprint that ended last (the latest finish date before today, the team's Sprints first), marked "(today is between Sprints)": the Sprint preselected on New Feature, New User Story, Time Writing's User Story and work Task, Create Feature from an improvement or AI initiative and the Create Features pop-ups of DP, IOCC and Content; the Sprint of new Time Writing stories and month Tasks (before: the project root); Sprint check's Find current Sprint and Move Time Writing items to the current Sprint. Between Sprints the Create Features and Record Feature pop-ups offer the last ended Sprint (preselected) and the next dated Sprint. Only a Sprint that ended at most 30 days ago is used; without one, nothing changes. The moves and the Create Features / Record Feature jobs check the Sprint again right before writing and write nothing, naming the Sprint now in use, when it is no longer valid (NAV-59; changed NAV-51, ATM-07, BKL-08, BKL-26, BKL-27, BKL-60, BKL-61, DPF-04, CNB-02, RFE-03).
+
+**Fixed**
+- Between two Sprints, new Time Writing items went to the project root and the forms found no current Sprint (KB-295; LIM-572).
+
+TC-NAV-59 (UAT; TC-BKL-49, TC-BKL-50 changed); DF-1133 ff.; SM-659…SM-661; KB-295; LIM-572.
+
 ## v19.5.0 — 2026-12-14
 
 **Changed**
