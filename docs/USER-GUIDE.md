@@ -1034,6 +1034,20 @@ The file is a **snapshot**: reviews written after you built it are not in it —
 - **Learnings and Struggles per person** follow the Struggles: one slide per Assigned To with their Learnings and Struggles side by side. A point written for several Features shows once, with all their Feature IDs. Each person gets at most two such slides. Hide them in the meeting presentation setup if you do not want them.
 - **Saved meetings**: the **PI Review Meetings** panel on PI Review lists the meetings saved in Git for the PI, newest first, with **Download** and **Open**.
 
+**The team's actions in the meeting** (Scrum Master, Admin, Tool Owner, People Manager — the right **PI Review Meeting: conduct**)
+
+The whole meeting has **question → action slides**, each right after its topic: **Service and capacity** after Utilization, **Our objectives** after Repeat carry-overs, **Quality health** after Long-running Features (not in the tool yet: a notice, no figures), **Learnings** after Struggles, **Risks** and **Improvements and AI initiatives** after Risks. Each ends in an **Action**. **Focus areas for the next PI** and the **Action list** come last, before the template's closing slide.
+
+1. On **PI Review**, choose the PI, press **Open PI Meeting**, then **Continue**, and choose **Conduct**.
+2. Go to a question slide and type its **Action** in the box under the slide. On **Focus areas for the next PI**, type up to three focus areas. On the **Action list**, choose **＋ Add action…**: the action, its owner (empty = you), a due date and, if there is one, the QMS-0025 item ID. **Change…** and **Remove…** are on each row. Under the **Risks** slide, **Record risk…** records a risk; under the **Improvements and AI initiatives** slide, the open improvements and AI initiatives are listed with **Create Feature…** on each row and **Record improvement…** below (each for the people with that right, as on its own page). The slide itself, and the downloads, show the open entries as a table.
+3. Press **Save actions to Git**. The actions are kept for the PI in `pi-review-testing/PI-<pi>.json` (display names only) and everyone sees them the next time the meeting is opened or built. If someone else saved actions meanwhile, both are kept.
+4. To move or hide an action slide, use **Arrange slides** (each action slide is a row with the pill **Action**) and **Save arrangement to Git**.
+
+- **Conduct PI Meeting**, **Download .pptx** and the downloads in Conduct hold the action slides; the HTML copy in Git holds them too.
+- In **Review**, and for everyone without the right, the action slides are read only. A deck of your own slides only (My PI Review) has no action slides.
+- With the synthetic sample or without Git storage, the action slides say that the actions were not read, and **Save actions to Git** says why it is disabled.
+- **PI Review Testing**, the preview page where the actions were first tried, is retired. What was saved there shows in the meeting.
+
 **The team's PowerPoint template** (Scrum Master, Tool Owner)
 
 1. Open **Admin → PI Review setup → PowerPoint template**.
