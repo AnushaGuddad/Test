@@ -2,6 +2,18 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v19.14.0 — 2026-12-14
+
+**Added**
+- **The team's actions in the PI Review Meeting** — the whole meeting (Open PI Meeting on PI Review, Conduct PI Meeting's HTML file and its copy in Git, Download .pptx and the downloads in Conduct) has question → action slides near their topics (Service and capacity, Our objectives, Quality health, Learnings, Risks, Improvements and AI initiatives), then Focus areas for the next PI and the Action list. In Conduct the holders of PI Review Meeting: conduct type the Actions, focus areas and actions under the slides and keep them with **Save actions to Git** in `pi-review-testing/PI-<pi>.json` (what was saved on PI Review Testing shows here); everyone else sees them read only; a deck of your own slides has none. The action slides move and hide in Arrange slides like any section. The Improvements and AI initiatives slide lists the open improvements and AI initiatives, and Conduct offers Record risk…, Record improvement… and Create Feature… under the slides (PIR-255…PIR-260, PIR-262).
+
+**Removed**
+- **PI Review Testing** — the preview page, its menu entry and its row in Admin → Role rights are retired now that its actions are in the real meeting; an old link opens PI Review, an access.json that still names it is read without error, and nothing is deleted from Git (PIR-261; PRT-01…PRT-21, UR-50, SR-57 and UC-53 retired).
+
+LIM-575, LIM-576; LIM-547 closed; LIM-542, LIM-543, LIM-548 changed. Test cases TC-PIR-359…TC-PIR-369 and TC-PIR-375 (TC-PRT-01…17 retired into them); DFMEA and security rows: see the PR.
+
+PR #198.
+
 ## v19.13.0 — 2026-12-14
 
 **Changed**
