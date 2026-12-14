@@ -244,7 +244,7 @@ both ⟳ and ↻, both ✕ and ×, both ＋ and +.
 - **Sections of a page**: `SectionTabs`; **views of one result** (Releases / Source data): `ResultTabs`. One look for
   both, with the chosen tab clearly highlighted; the choice is remembered per page.
 - **Filters**: one filter bar under the panel heading: `MultiSelect` for a filter with several values, a segmented
-  control for two to four exclusive options, a search box last, and **Reset filters** (ghost) at the end.
+  control for two to four exclusive options, a search box last, and **Reset filters** (ghost) at the end. Every control of the bar is **36 px high**, with its label (PI, Person, Review …) **above** it, on one row with the bottoms aligned (product owner, 14 Dec 2026: "all the filters of the same height, aligned in the same row, neat"; the PI Review filter rows, class `pir-filters`).
   An **Epic** filter is the Epic picker of §3: `MultiSelect`, options "#id title".
 - **A table's filters** (approved 2026-12-03): the filter bar of a `DataTable` is passed as its **`toolbar`** — one
   `button-row` with `role="group"` and an `aria-label` ("{Table} filters"), on the table's toolbar line left of

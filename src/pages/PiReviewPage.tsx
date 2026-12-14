@@ -237,7 +237,7 @@ export function PiReviewPage({ azure, store, self, git, history, windchill, piFo
 
   // PIR-02: the page's PI picker — in the Features table's filter row and, for the same PI, in the Summary's (PIR-223).
   const piPicker = <>
-    <label className="inline-select">PI<select aria-label="PI" value={pi} onChange={(event) => choose(event.target.value)}>
+    <label className="inline-select"><span className="multi-label">PI</span><select aria-label="PI" value={pi} onChange={(event) => choose(event.target.value)}>
       {!pi && <option value="">Choose a PI…</option>}
       {options.map((entry) => <option key={entry} value={entry}>{piLabel(entry)}{samePi(entry, current) ? ' (current)' : ''}</option>)}
     </select></label>
