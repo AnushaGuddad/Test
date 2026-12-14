@@ -2,6 +2,18 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v19.11.0 — 2026-12-14
+
+**Added**
+- **Date functions in Formula columns** — a formula of an On-Demand table can add months to a date:
+  `=EDATE([Validation date], [Frequency (months)])` gives the next validation date. Also `EOMONTH(date, months)`,
+  `YEAR`, `MONTH`, `DAY`, `DATE(year, month, day)` and `DATEDIF(start, end, "M" / "Y" / "D")`, as in Excel; a month-end
+  stays in the month (31 Jan + 1 month is 28 Feb), an impossible date or a wrong kind of value is refused with the
+  reason, and an empty input shows "—" (OND-152; OND-146 changed: `[Date] + n` still adds days). An older app version
+  does not know the functions and refuses such a formula (LIM-555). Tests TC-OND-156…158; DFMEA and security rows: see the PR.
+
+PR #199.
+
 ## v19.10.0 — 2026-12-14
 
 **Added**
