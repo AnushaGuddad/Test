@@ -2,6 +2,34 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v19.12.0 — 2026-12-14
+
+**Changed**
+- **The other sources of the Tool Validations master list merge by themselves** — another Azure DevOps query, a Windchill export or a manual list has its new and changed tools added to the master list as soon as its data changes (a row added, changed or hidden, an export imported, the query fetched, **Edit mapping…** saved), by whoever may change the list; if someone without the right changed it, the next Tool Owner or co-owner who opens Tool Validations merges it. Tools gone from a source are never marked or removed automatically — that stays with **Merge into master list…**. Saved to Git as a background job (Retry after a failure), one merge at a time. A source whose mapping is still **Guessed** waits ("Not merged yet: confirm the mapping"); its tab shows "Merged automatically …" afterwards. **Merge into master list…** stays for on-demand use (TVL-41, TVL-42, TVL-43; TVL-05 and TVL-12 changed; LIM-581). Tests TC-TVL-38…40; DFMEA and security rows: see the PR.
+
+PR #200.
+
+## v19.11.0 — 2026-12-14
+
+**Added**
+- **Date functions in Formula columns** — a formula of an On-Demand table can add months to a date:
+  `=EDATE([Validation date], [Frequency (months)])` gives the next validation date. Also `EOMONTH(date, months)`,
+  `YEAR`, `MONTH`, `DAY`, `DATE(year, month, day)` and `DATEDIF(start, end, "M" / "Y" / "D")`, as in Excel; a month-end
+  stays in the month (31 Jan + 1 month is 28 Feb), an impossible date or a wrong kind of value is refused with the
+  reason, and an empty input shows "—" (OND-152; OND-146 changed: `[Date] + n` still adds days). An older app version
+  does not know the functions and refuses such a formula (LIM-555). Tests TC-OND-156…158; DFMEA and security rows: see the PR.
+
+PR #199.
+
+## v19.10.0 — 2026-12-14
+
+**Added**
+- **PI Review Meeting: a divider per group** — with groups, the Sections per person get a group divider in front of the first person of each group, in the groups' order (General / Misc last): the group's name and short name, its Epics and its people; each person keeps one section, after the divider of their first group, and the people now follow their first group, then their name (PIR-270, PIR-271; changes PIR-158). Without groups nothing changes (PIR-166).
+- **Show the counts on group dividers** — a new tick box in Admin → PI Review setup → Meeting presentation, off by default, adds the four numbers of Features per group (In the PI, Created during the PI, Closed, Carried forward) to each group divider (PIR-272; changes PIR-58).
+- In the .pptx and in the team template's look the group dividers are the deck's own slides on the Feature slide's layout; slide 2 stays the person divider, and there are no new placeholders (PIR-273; changes PIR-159, PIR-171). The dividers move and hide with the person section they stand in front of, show and hide with Sections per person, and are not in a scoped Review (PIR-274; LIM-580). TC-PIR-370…374 (UAT 370; the changed cases); DFMEA and security rows: see the PR; LIM-580.
+
+PR #197.
+
 ## v19.9.0 — 2026-12-14
 
 **Changed**
