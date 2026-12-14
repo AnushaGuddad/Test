@@ -557,12 +557,12 @@ const riskSlides = (meeting: Meeting): Slide[] => {
   type Row = typeof risks[number]
   // RCF-13: the fields set up for risks, in their order — the title first, then at most five fields (the Description
   // and the Features where they are shown, then the further fields), then Recorded by and Recorded; the fields beyond
-  // five are named under the table. Each column's width follows its type; a cell shows at most four lines.
+  // five are named under the table. Each column's width follows its type; a cell wraps to its full text, up to maxClamp (12) lines (product owner, 14 Dec 2026: "It's getting cut.. Do a proper text wrapping"; until then four lines).
   if (meeting.risksFields) {
     const widthOf: Record<string, number> = { longtext: 30, features: 20, text: 16, adaptive: 12, fixed: 10, person: 12, date: 9, number: 8 }
     const columnsOf = [
       { column: { label: meeting.risksTitle || 'Risk', width: 20, lines: 2 }, cell: (risk: Row) => cellOf(risk.title) },
-      ...meeting.risksFields.slice(0, maxRiskSlideFields).map((field) => ({ column: { label: field.label, width: widthOf[field.type] ?? 12, lines: 4, ...(field.type === 'number' ? { num: true } : {}) },
+      ...meeting.risksFields.slice(0, maxRiskSlideFields).map((field) => ({ column: { label: field.label, width: widthOf[field.type] ?? 12, lines: maxClamp, ...(field.type === 'number' ? { num: true } : {}) },
         cell: (risk: Row) => cellOf(field.key === 'description' ? risk.description : field.key === 'features' ? risk.features : risk.values[field.key] || '—') })),
       { column: { label: 'Recorded by', width: 11 }, cell: (risk: Row) => cellOf(risk.by) },
       { column: { label: 'Recorded', width: 9 }, cell: (risk: Row) => cellOf(risk.day) },
@@ -578,8 +578,8 @@ const riskSlides = (meeting: Meeting): Slide[] => {
   const hidden = new Set(meeting.risksHidden ?? [])
   const all = [
     { key: 'title', column: { label: 'Risk', width: 22, lines: 2 }, cell: (risk: typeof risks[number]) => cellOf(risk.title) },
-    { key: 'description', column: { label: 'Description', width: 34, lines: 4 }, cell: (risk: typeof risks[number]) => cellOf(risk.description) },
-    { key: 'features', column: { label: 'Features', width: 22, lines: 4 }, cell: (risk: typeof risks[number]) => cellOf(risk.features) },
+    { key: 'description', column: { label: 'Description', width: 34, lines: maxClamp }, cell: (risk: typeof risks[number]) => cellOf(risk.description) },
+    { key: 'features', column: { label: 'Features', width: 22, lines: maxClamp }, cell: (risk: typeof risks[number]) => cellOf(risk.features) },
     { key: 'by', column: { label: 'Recorded by', width: 12 }, cell: (risk: typeof risks[number]) => cellOf(risk.by) },
     { key: 'day', column: { label: 'Recorded', width: 10 }, cell: (risk: typeof risks[number]) => cellOf(risk.day) },
   ].filter((entry) => !hidden.has(entry.key as 'description' | 'features'))
