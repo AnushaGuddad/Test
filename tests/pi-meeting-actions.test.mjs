@@ -5,7 +5,7 @@ import { actionKeyOf, actionKeys, actionPlace, actionSection, actionSlides, acti
 import { buildMeetingHtml, deckSlides, meetingFeatures, meetingSlides, setupHiddenKinds } from '../src/piMeeting.ts'
 import { arrangedPlan, buildMeetingPptx, deckPlan } from '../src/piMeetingPptx.ts'
 import { meetingLook } from '../src/piMeetingHtmlTemplate.ts'
-import { arrangeRows, deckModel, emptyArrangement, moveSection, readArrangement, serializeArrangement, showSection, unitOf } from '../src/piMeetingArrange.ts'
+import { arrangeRows, deckModel, emptyArrangement, mergeOrder, moveSection, readArrangement, serializeArrangement, showSection, unitOf } from '../src/piMeetingArrange.ts'
 import { slideKindLabel, hiddenKindsOf } from '../src/piMeetingSlides.ts'
 import { builtInFormSetup } from '../src/piReviewSetup.ts'
 import { defaultMeetingSettings } from '../src/piMeetingSettings.ts'
@@ -297,6 +297,13 @@ test('TC-PIR-366: PIR-262 — the open improvements on the Improvements slide: a
   assert.deepEqual(kindList(kind, { file, ready: true, note: '' }, fields), { label: 'Improvements', one: 'Improvement', rows: [], total: 0 })
   assert.equal(kindList(kind, { file, ready: false, note: 'Synthetic sample data is loaded: the improvements in Git storage are not read.' }, fields).note, 'Synthetic sample data is loaded: the improvements in Git storage are not read.')
   assert.match(kindList(kind, { file, ready: false, note: '' }, fields).note, /not read yet/)
+  // A record's title is text on the slide, escaped like every other slide text (PIR-43, PIR-260).
+  const hostile = actionSlides(emptyNotes('PI 26.4'), { labels: slideKindLabel, improvements: { label: 'Improvements', one: 'Improvement', rows: [{ title: '<img src=x onerror=alert(1)> Faster rig booking', status: 'Open' }], total: 1 } })
+  const body = hostile.filter((entry) => entry.slide.section === 'actions:improvements').map((entry) => entry.slide.body).join('')
+  assert.ok(body.includes('&lt;img src=x onerror=alert(1)&gt; Faster rig booking') && !body.includes('<img'), 'escaped, never markup')
+  // An arrangement saved by a version without the action sections drops their ids when it moves a section (mergeOrder
+  // keeps only the sections of its deck): the action slides then fall back to their default places (LIM-575).
+  assert.deepEqual(mergeOrder(['actions:focus', 'kind:summary'], ['kind:title', 'kind:summary']), ['kind:title', 'kind:summary'])
   // The note for a file that cannot be read or used is a fixed text (never a Git error on a slide).
   assert.equal(kind.listNote({ isSample: false, connected: true, loaded: true, fileError: 'it could not be read or used' }), 'The improvements file in Git storage cannot be used (it could not be read or used).')
   const hook = readFileSync(new URL('../src/usePiMeeting.ts', import.meta.url), 'utf8')

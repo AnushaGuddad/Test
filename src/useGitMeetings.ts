@@ -1,8 +1,8 @@
 import { useCallback } from 'react'
-import { historyUrl, listEntries, listFolder, readBinaryFile, readRawFile, readTextAt, readTextFile, siblingConfig, writeTextFile, type GitConfig } from './gitStorage'
+import { historyUrl, listEntries, listFolder, readBinaryFile, readRawFile, readTextAt, readTextFile, siblingConfig, type GitConfig } from './gitStorage'
 import { packTemplateFile } from './fileNames'
 import { meetingTemplateFile } from './piMeetingFile'
-import { arrangementTarget, writeMeetingFile, writeTemplateBytes, type MeetingWriter } from './meetingWrites'
+import { arrangementTarget, writeActionsFile, writeMeetingFile, writeTemplateBytes, type MeetingWriter } from './meetingWrites'
 import { arrangementPath, isArrangementPath, isMeetingPath, isNotesPath, notesPath } from './piMeetingFile'
 import { commitFiles, readBlobs } from './gitTrees'
 import type { GitTracking } from './useGitTracking'
@@ -74,21 +74,15 @@ export function useGitMeetings({ isSample, config, token, readOnly, trackRead, q
     return queueText(target, key, text, commitMessage, { load: async () => (await import('./piMeetingArrange')).mergeArrangementText }, undefined, base)
   }
   // PIR-257, PIR-259: the team's actions of a PI (pi-review-testing/PI-<pi>.json) — read by everyone who builds or opens
-  // the whole deck; written (with the version read, the merge in saveNotes) only to that path (isNotesPath), never with
-  // the synthetic sample or a read-only token, never in View as (writeTextFile refuses); the right is checked by the caller.
-  const actionsTarget = (pi: string) => {
+  // the whole deck; written only to that path with the version read (the merge in saveNotes), through the one guard of
+  // the meeting writers (PM-49: never with the sample or a read-only token, never in View as, only with the right).
+  async function readMeetingActions(pi: string) {
     const path = notesPath(pi)
     if (!isNotesPath(path)) throw new Error('Not a file of the PI Review Meeting’s actions.')
     if (!config || !token) throw new Error('Connect Git storage first.')
-    return siblingConfig(config, path)
+    return readTextFile(siblingConfig(config, path), token)
   }
-  const readMeetingActions = (pi: string) => readTextFile(actionsTarget(pi), token)
-  async function writeMeetingActions(pi: string, text: string, sha: string | null, commitMessage: string) {
-    const target = actionsTarget(pi)
-    if (isSample) throw new Error('Synthetic sample data is loaded. Saving to Git is disabled.')
-    if (readOnly) throw new Error('Your Git token is read-only: it cannot save the meeting’s actions.')
-    return writeTextFile(target, token, text, sha, commitMessage)
-  }
+  const writeMeetingActions = (pi: string, text: string, sha: string | null, commitMessage: string) => writeActionsFile(meetingWriter(), pi, text, sha, commitMessage)
   // The PowerPoint templates — the Monthly pack's (monthly-pack-template.pptx, PCK-08) and the PI Review Meeting's
   // (pi-meeting-template.pptx, PIR-110): kept only in this private data repository, never in the app's source; read when
   // the deck is exported, replaced or removed from their Admin panel. One read and one queued write for both; the write
