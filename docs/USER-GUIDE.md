@@ -1252,11 +1252,11 @@ A tool from **Azure DevOps** (the Tool Validations query or another Azure DevOps
 
 **Keep the master list (Tool Owner and the list's co-owners)**
 
-1. Fetch the Tool Validations query (**↻**): its tools are added to the master list by themselves.
+1. Fetch the Tool Validations query (**↻**): its tools are added to the master list by themselves. So are the new and changed tools of the **other sources** — another query, a Windchill export, a manual list: they are added and updated as soon as their data changes (a row added, changed or hidden, an export imported, the query fetched, **Edit mapping…** saved), by whoever may change the list; if someone else changed it, the next Tool Owner or co-owner who opens Tool Validations merges it (from the data that browser holds: a manual list is shared; a query or an export imported only on another computer is merged from that computer). A tool gone from a source is never marked or removed automatically — use **Merge into master list…** for that. The result is saved to Git as a background job (**Retry** after a failure). A source whose mapping is still **Guessed** waits until you save the mapping.
 2. Tools come **from the sources only** — nothing is added by hand: for a tool validated elsewhere, add a row to a manual list (a table page under Setup → Sources) and merge it. A tool added by hand by an earlier version (no source) shows **Added by hand**, with a warning above the table: it is removed at the next fetch or merge unless you put it in a source. On **Master list**, **Edit** corrects a tool's dates or notes — a date changed by hand is kept when the sources are read again; **Remove** takes it off the list. A tool that comes from **Azure DevOps** is changed there: its **Edit** and **Remove** are greyed out (hover them for the reason), and **Edit notes…** changes only its notes. Once Azure DevOps no longer returns it (**Not in source now**) you can **Remove** it; Edit stays greyed out. Dates you entered by hand on such a tool are replaced by Azure DevOps' at the next fetch. Renaming a tool (Edit) to the name and version of one from Azure DevOps is refused with the reason.
 3. On **Setup**, under **Sources**, **＋ Add source…** adds another Azure DevOps query, a Windchill export or a Table page you keep by hand (add one with **＋ Add page…**, with columns such as Tool, Version, Validation date, Validity period and Due date). Answer **Category**: **Tool List** (one row per tool — its tools go into the master list) or **Validation Documents** (documents of the validations — listed on its own tab with every column, never added to the master list); nothing is chosen until you pick. The source's tab appears at once, before Setup, and Setup → Sources shows its category. **Remove** of a source asks first and names the tools only that source holds: they are removed from the master list in the same save; a tool another source holds stays.
 4. For a Tool List, check **Edit mapping…** (on Setup or on the source's tab): which column gives the tool name, version and dates. The app's guesses are marked **Guessed** until you save the mapping. A Validation Documents source needs no mapping. **Edit mapping…** is also where you change the category: changed to Validation Documents, the source stops feeding the master list and the tools it brought stay, marked **Not in source now** (nothing is deleted); changed back to Tool List, merge it again to link them.
-5. Open the source's own tab to see its rows as read; for a Tool List, **Merge into master list…** (on that tab or under **Setup → Sources**) shows what changes, then saves it to Git. A Validation Documents tab lists its rows with every column and has no Merge.
+5. Open the source's own tab to see its rows as read and whether it is merged (**Merged {when} by {who}**, or **Not merged yet: confirm the mapping**). A Tool List adds and updates by itself; **Merge into master list…** (on that tab or under **Setup → Sources**) is still there for on-demand use: it shows what changes, then saves it to Git. A Validation Documents tab lists its rows with every column and has no Merge.
 6. **Setup → Team settings → Edit…** sets the team's window (also possible on the Expiry list, see above) and names the list's co-owners (a Tool Owner names them).
 
 **Highlight tools by due date**
@@ -1338,6 +1338,25 @@ People who may set up the page use **Set up columns…** to add, rename, reorder
 4. Press **Save**. If the change touches values already in the rows, the pop-up first lists what happens and asks.
 
 Nothing is lost silently: values that no longer fit are kept and marked (for example *not in the list*) until someone changes them.
+
+### Formula columns
+
+A column of the type **Formula** (in **Set up columns…**, OND-145) is computed for each row from the other columns of the row; nobody types it. Write the formula as in Excel, with `[Column name]` for a column (click a column under the field to insert it); the preview shows the first 3 rows, and a formula that is not valid is refused with the reason.
+
+| You want | Formula | Result |
+| --- | --- | --- |
+| Days between two dates | `=[Closed on] - [Opened on]` | a number |
+| A date n days later | `=[Due] + 14` | a date (also `[Due] + [Days]`: days, not months) |
+| **The next validation date** | `=EDATE([Validation date], [Frequency (months)])` | a date |
+| A date 6 months earlier | `=EDATE([Due], -6)` | a date |
+| A date n years later | `=EDATE([Due], 12 * [Years])` | a date |
+| The last day of the month 3 months on | `=EOMONTH([Due], 3)` | a date |
+| Year, month, day of a date | `=YEAR([Due])`, `=MONTH([Due])`, `=DAY([Due])` | numbers |
+| A date from three numbers | `=DATE([Year], [Month], 1)` | a date |
+| Whole months, years or days between | `=DATEDIF([Start], [End], "M")` (also `"Y"`, `"D"`) | a number |
+| Overdue? | `=IF(EDATE([Validation date], [Frequency (months)]) < TODAY(), "Overdue", "OK")` | text |
+
+Like Excel, `EDATE` keeps a month-end inside the month (31 Jan + 1 month is 28 Feb, or 29 in a leap year) and cuts a decimal number of months to whole months (1.9 becomes 1). `DATE` refuses an impossible date such as 31 April; `DATEDIF` gives no value when the end is before the start. A row whose date or number is empty shows **"—"** with the reason on hover. The months and numbers are Number or Currency columns (or calculations); a Text column there is refused with the reason (OND-152).
 
 ### Start a table from a file
 
