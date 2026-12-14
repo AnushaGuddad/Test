@@ -2,6 +2,17 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v19.13.0 — 2026-12-14
+
+**Changed**
+- **Every filter bar, controls row and toolbar has one control height** — on all pages (the table toolbars with Columns / Wrap text / density / Export and Group by, the filters of Tool Validations, People, PI Review, My PI Review, Insights, Pulse Check, Team overview and the Release pages, the page actions and the panel headings' buttons) every field, select, filter button, segmented control and button is 36 px high, stands on the line of its row with the bottoms aligned, and a button's label never wraps; the row wraps onto a further line only when it must. One shared rule replaces the PI Review-only one; in every table the cells are vertically centred, the headings stand on one bottom line with their ⓘ beside the label, and the Edit / Hide buttons of a row are one height (28 px) on one line; nothing a page shows, filters or exports changes (UI-43, UI-40; UI-STANDARDS §6, §7; KB-298; TC-UI-39).
+- **Tabs look like tabs** — the section and result tabs of every page (PI Review, Pulse Check, Team overview, Backlog Health, Documentation, Tool Validations, the Admin pages …) are boxed tabs on a visible rule, the chosen tab on the page surface with an accent bar, with a hover tint and a visible focus ring, in light and dark (UI-44; TC-UI-40).
+
+**Fixed**
+- **The PI Review filters are one height on one row** — the PI picker, Person, Review and Reset filters of the Summary (and the Features tab) are 36 px high with their label above and their bottoms aligned, instead of a ragged row with Reset filters on two lines (PIR-250; KB-298; TC-PIR-346).
+
+PR #201.
+
 ## v19.12.0 — 2026-12-14
 
 **Changed**
