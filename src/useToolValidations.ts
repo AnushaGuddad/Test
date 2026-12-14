@@ -119,7 +119,7 @@ export function useToolValidations(git: GitStorage, stream: StreamData, writer: 
     merging.current = true
     const { source, result } = nextMerge
     const at = new Date().toISOString().slice(0, 19) + 'Z'
-    void save(tv.markMerged(result.file, source.id, at, by || undefined), `Tool Validations: merge ${source.name} automatically — ${result.added.length} new, ${result.updated.length} updated`, `Tool Validations · merge ${source.name}`).catch(() => undefined).finally(() => { merging.current = false })
+    void save(tv.markMerged(result.file, source.id, at, by || undefined), `Tool Validations: merge ${source.name.replace(/\s+/g, ' ').slice(0, 80)} automatically — ${result.added.length} new, ${result.updated.length} updated`, `Tool Validations · merge ${source.name}`).catch(() => undefined).finally(() => { merging.current = false })
   }, [tv, nextMerge, allowed, pending, queued.waiting, queued.failed, state.file, save, by])
 
   return {

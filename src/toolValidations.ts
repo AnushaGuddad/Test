@@ -608,7 +608,7 @@ export function pendingMerges(file: ToolValidationsFile, read: (source: ToolSour
 export function mergeStateOf(source: Pick<ToolSource, 'mapping' | 'mergedAt' | 'mergedBy'>, pending: boolean, reason: string, hasData: boolean, when: (iso: string) => string = (iso) => iso): { text: string; waiting: boolean } {
   if (!source.mapping.confirmed) return { text: 'Not merged yet: confirm the mapping', waiting: true }
   if (pending) return reason ? { text: 'Not merged yet: the next Tool Owner or co-owner who opens Tool Validations merges it', waiting: true } : { text: 'Merging automatically…', waiting: true }
-  if (source.mergedAt) return { text: `Merged automatically ${when(source.mergedAt)}${source.mergedBy ? ` by ${source.mergedBy}` : ''}`, waiting: false }
+  if (source.mergedAt) return { text: `Merged ${when(source.mergedAt)}${source.mergedBy ? ` by ${source.mergedBy}` : ''}`, waiting: false }
   return { text: hasData ? 'Nothing to merge' : '', waiting: false }
 }
 export const markMerged = (file: ToolValidationsFile, sourceId: string, at: string, by?: string): ToolValidationsFile => ({ ...file, sources: file.sources.map((source) => source.id === sourceId ? { ...source, mergedAt: at, ...(by ? { mergedBy: by } : {}) } : source) })

@@ -1146,7 +1146,7 @@ test('TC-TVL-38: a Team Member sees what waits for the Tool Owner; the Tool Owne
   assert.match(merged.message, /^Tool Validations: merge Tool register automatically — 1 new, 0 updated( \[saved .*\])?$/)
   assert.equal(merged.data.tools.some((tool) => tool.name === 'Guesswork'), false, 'the Guessed mapping is not merged')
   await tabs.getByRole('tab', { name: 'Tool register' }).click()
-  await page.getByText(/Merged automatically .* by /).first().waitFor()
+  await page.getByText(/Merged .* by /).first().waitFor()
   await tabs.getByRole('tab', { name: 'Second list' }).click()
   await page.getByText('Not merged yet: confirm the mapping').first().waitFor()
   assert.deepEqual(writes.map((entry) => entry.path), ['tool-validations.json'], 'one commit and nothing else')

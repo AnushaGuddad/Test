@@ -769,10 +769,10 @@ test('TVL-34: the four values kept in tool-validations.json — read strictly, w
     assert.deepEqual(saved.sources.map((source) => source.mapping), file.sources.map((source) => source.mapping), 'mappings untouched')
     assert.equal(saved.tools[0].addedBy, 'Diya Sharma')
   })
-  test('TC-TVL-39: the tab states — Guessed: confirm the mapping; merged automatically when and by whom; pending without the right: the next owner who opens merges it; nothing to merge', () => {
+  test('TC-TVL-39: the tab states — Guessed: confirm the mapping; merged when and by whom; pending without the right: the next owner who opens merges it; nothing to merge', () => {
     const source = (confirmed, extra = {}) => ({ mapping: mapping(confirmed), ...extra })
     assert.deepEqual(mergeStateOf(source(false), true, '', true), { text: 'Not merged yet: confirm the mapping', waiting: true })
-    assert.deepEqual(mergeStateOf(source(true, { mergedAt: at, mergedBy: 'Diya Sharma' }), false, '', true), { text: `Merged automatically ${at} by Diya Sharma`, waiting: false })
+    assert.deepEqual(mergeStateOf(source(true, { mergedAt: at, mergedBy: 'Diya Sharma' }), false, '', true), { text: `Merged ${at} by Diya Sharma`, waiting: false })
     assert.deepEqual(mergeStateOf(source(true), true, 'Only the Tool Owner changes the list', true), { text: 'Not merged yet: the next Tool Owner or co-owner who opens Tool Validations merges it', waiting: true })
     assert.equal(mergeStateOf(source(true), true, '', true).waiting, true, 'allowed: about to merge')
     assert.deepEqual(mergeStateOf(source(true), false, '', true), { text: 'Nothing to merge', waiting: false })
