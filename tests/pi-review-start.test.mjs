@@ -125,6 +125,8 @@ test('PIR-33: the next PI is never suggested before the date — the Close pop-u
 })
 
 test('TC-PIR-347: PIR-251 the PI Review start date is locked — read-only with a Locked pill, no Edit start date… for anyone, the app never writes a new reviewStart, the other saves and the merge keep it, a date set in Git is still read', async () => {
+  // A setup with no saved date uses the default: locked too, so the default itself must not move (DF-1146).
+  assert.equal(defaultReviewStart, '2026-09-21', 'the locked default is 21 Sep 2026')
   const { readFileSync, readdirSync } = await import('node:fs')
   const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
   const panels = read('src/components/PiFormSetupPanel.tsx')
