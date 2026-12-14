@@ -2,6 +2,15 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v19.8.0 — 2026-12-14
+
+**Changed**
+- **PI Review setup: Dates and reminders** — the tab Review start is now **Dates and reminders** (its links still open it) with the panels **PI Review start date (locked)**, **Team reminder — complete your reviews** (its summary names both ends: from N days before the PI ends, until the day before the PI Review meeting), **PI Review meeting dates** and the new read-only **Completion reminder — Scrum Master, Admin, Tool Owner**, which states the fixed rules of the completion pop-up (SET-42, PIR-217, PIR-218, PIR-252).
+- **The PI Review start date is locked** — shown read-only with "Locked"; nobody has Edit start date… any more; the saved date (21 Sep 2026 by default) is still used (PIR-33, PIR-29, PIR-251; LIM-573).
+- **Alternating section highlight on Admin pages** — every second panel of an Admin page or tab with two or more panels has a light tint, in light and dark mode — not on My settings or Look & feel (UI-42; UI-STANDARDS §2, §11). Test cases: TC-SET-42, TC-PIR-347, TC-PIR-348, TC-UI-38 (new); TC-SET-13, TC-SET-27, TC-PIR-34, TC-PIR-298, TC-PIR-306 (changed). DFMEA and security rows: see the PR.
+
+PR #195.
+
 ## v19.7.1 — 2026-12-14
 
 **Fixed**
