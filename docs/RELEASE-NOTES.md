@@ -2,6 +2,23 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v19.7.1 — 2026-12-14
+
+**Fixed**
+- **The Risks slide of the PI Review Meeting no longer cuts a risk's text** — the Description, the Features and the set-up fields wrap to their full text, up to 12 lines a cell (until now 4, then "…"); only longer text is cut, with the full text as its tooltip (PIR-204; KB-297; TC-PIR-358).
+
+PR #194.
+
+## v19.7.0 — 2026-12-14
+
+**Added**
+- **PI Review: Review filter on the Features tab** — Reviewed / Not reviewed / Not read, by the Summary's one shared rule (the Assigned To's own review headed for the PI); cleared by Reset filters (PIR-249).
+- **PI Review → Summary: Person and Review filters** — Person (Unassigned included) and Review (Reviewed = every Feature reviewed; Not reviewed = at least one pending or not read) with Reset filters; the table, its Total row ("Total of the people shown"), the status line, Export, the first three tiles and the charts follow the filters, Days to the PI Review meeting and the not-read warning stay for the whole PI (PIR-250).
+
+TC-PIR-344…TC-PIR-346; DF-1145; no security rows (read-only filters on data already shown: nothing read, written or stored for them).
+
+PR #193.
+
 ## v19.6.0 — 2026-12-14
 
 **Changed**
