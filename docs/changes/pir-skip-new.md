@@ -12,3 +12,5 @@ bump: minor
   previous PI's figures and the Long-running Features slide leave the New Features out; hours, releases and tools are
   unchanged. A deck built again can show lower counts than one saved before (PIR-254; PIR-52, PIR-57, PIR-91, PIR-235 changed).
 - Only the State named "New" is left out; a team's own not-started State under another name still counts (LIM-574).
+
+TC-PIR-355…TC-PIR-357 (TC-PIR-357 UAT; TC-PIR-06, TC-PIR-289, TC-PIR-293 changed); DF-1150…DF-1153; KB-296 (open, left for later); LIM-574; no security rows (no trust boundary, write path or format changed).

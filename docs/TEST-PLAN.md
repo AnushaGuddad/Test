@@ -3294,7 +3294,7 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 
 **TC-PIR-05 The Discussion page token in both transports** — Req DSK-11, PIR-05 — L1 `pi-review.test.mjs` ("DSK-11, PIR-05: the web transport sends the page token URL-encoded on the read only, at most 2,048 characters; 429 names Retry-After (TC-PIR-05)"), `azure-devops.test.mjs` ("DSK-11: the desktop proxy accepts a Discussion page token on the read only — a text of at most 2,048 characters, URL-encoded on the fixed host and path; 429 names Retry-After (TC-PIR-05)").
 
-**TC-PIR-06 A lead reviews a PI's Features and their Discussions** — Req PIR-01, PIR-02, PIR-03, PIR-04, PIR-05, PIR-06 — **UAT** — E2E `pi-review.e2e.mjs` ("TC-PIR-06: the current PI is preselected, its Features listed, a Discussion read in the drawer as plain text from both pages, and Read all Discussions completes": against a mocked Azure DevOps — the Time Writing fetch, the iterations with PI 2026.4 current and the Comments API in two pages — PI 2026.4 is chosen with the Current PI chip and is the only PI offered (PI 2026.3, its Sprint dated in 2000, ended before PI Review starts, PIR-33); its two Features are listed by ID, the toggle adds the Feature with a User Story in the PI; the drawer shows the four comments of both pages newest first as text, "@Ana Costa" and "[image]", no markup rendered, the second page asked with the URL-encoded token; Comments shows 4; ↻ Read all Discussions ends with "1 of 1 read." and fills the column); UAT: on the released build a lead opens PI Review on the current PI, reads two Features' Discussions and runs Read all Discussions. *Changed 8 Dec 2026 (DSC-05, DSC-08):* the columns are filled from the PI review store in Git at once (TC-DSC-08); the Discussion read in the drawer or by Read all Discussions is still kept in memory only and writes nothing to the store.
+**TC-PIR-06 A lead reviews a PI's Features and their Discussions** — Req PIR-01, PIR-02, PIR-03, PIR-04, PIR-05, PIR-06 — **UAT** — E2E `pi-review.e2e.mjs` ("TC-PIR-06: the current PI is preselected, its Features listed, a Discussion read in the drawer as plain text from both pages, and Read all Discussions completes": against a mocked Azure DevOps — the Time Writing fetch, the iterations with PI 2026.4 current and the Comments API in two pages — PI 2026.4 is chosen with the Current PI chip and is the only PI offered (PI 2026.3, its Sprint dated in 2000, ended before PI Review starts, PIR-33); its two Features are listed by ID, the toggle adds the Feature with a User Story in the PI; the drawer shows the four comments of both pages newest first as text, "@Ana Costa" and "[image]", no markup rendered, the second page asked with the URL-encoded token; Comments shows 4; ↻ Read all Discussions ends with "1 of 1 read." and fills the column); UAT: on the released build a lead opens PI Review on the current PI, reads two Features' Discussions and runs Read all Discussions. *Changed 8 Dec 2026 (DSC-05, DSC-08):* the columns are filled from the PI review store in Git at once (TC-DSC-08); the Discussion read in the drawer or by Read all Discussions is still kept in memory only and writes nothing to the store. *Changed 14 Dec 2026 (PIR-253):* the second Feature of PI 2026.4, 202, is Resolved, and a Feature 205 of PI 2026.4 in the State New is not listed ("2 of 2 Features" still; TC-PIR-357).
 
 **TC-PIR-07 The latest comment by date and time** — Req PIR-07 — L1 `pi-review.test.mjs` ("PIR-07: the latest comment is the newest by date and time, whoever wrote it; the same time: the higher ID (TC-PIR-07)": not the first in the list nor by author, UTC offsets compared as instants, the higher ID at the same time, an unreadable date as the oldest, none for an empty Discussion). *Changed 8 Dec 2026 (DSC-08):* the same rule picks the latest review from the store combined with the comments read in this page load (TC-DSC-08).
 
@@ -3771,7 +3771,7 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 
 **TC-PIR-288 Release Classification of a Windchill row** — Req PIR-210, PIR-54, PIR-244, PIR-248 — L1 `pi-meeting-sources.test.mjs` ("PIR-210: a Windchill row’s Release Classification is "—" without a note; the Azure DevOps streams keep theirs (TC-PIR-288)"): S&S IT's figures with no classes, nothing unclassified and no note; a classified Azure DevOps stream and one without a Release Classification list unchanged; the slide's cells "S&S IT | 3 | —" and "Platform | 1 | Release 1" and the note's Windchill rule. The existing TC-PIR-57 (DP, IOCC) passes unchanged. *Changed 13 Dec 2026 (PIR-244, PIR-248):* S&S IT's figures Completed 3, Supported 3, months "2 / 2" (Oct) and "1 / 1" (Nov), an empty breakdown with no note; Platform ("Like DP") Supported "—" with "Counts releases only, no Supported (STR-03).", its Release Classification kept; Platform without a list keeps "No Epic of Platform has a Release Classification list".
 
-**TC-PIR-289 My PI Review: the State filter** — Req PIR-211, PIR-24, PIR-36 — L1 `pi-review-form.test.mjs` ("PIR-211: the State filter of My PI Review — the distinct States of the Features listed, sorted; nothing ticked keeps every Feature, else only the ticked States (TC-PIR-289)"): the options sorted and once each, none for no Features; nothing ticked keeps every Feature, one or two States keep those, a State none has keeps nothing; E2E `pi-review-form.e2e.mjs` ("TC-PIR-289: My PI Review filters my Features by State — only the ticked States shown, counted and tickable; Reset filters shows them all again"): Rita's Features 201 (Active) and 205 (New) of PI 2026.4; State shows All and Reset filters is disabled; the list offers Active and New only (not Ben's Feature nor the other PI's); New ticked: only 205, "0 of 2 reviewed · 1 shown", Reset filters enabled; the heading's tick box ticks 1 Feature; another PI with the State still ticked: "No Feature matches the filters." / "Change the filters, or Reset filters."; Reset filters: the current PI, 201 and 205, State All, Reset filters disabled; nothing posted, no page error.
+**TC-PIR-289 My PI Review: the State filter** — Req PIR-211, PIR-24, PIR-36 — L1 `pi-review-form.test.mjs` ("PIR-211: the State filter of My PI Review — the distinct States of the Features listed, sorted; nothing ticked keeps every Feature, else only the ticked States (TC-PIR-289)"): the options sorted and once each, none for no Features; nothing ticked keeps every Feature, one or two States keep those, a State none has keeps nothing; E2E `pi-review-form.e2e.mjs` ("TC-PIR-289: My PI Review filters my Features by State — only the ticked States shown, counted and tickable; Reset filters shows them all again"): Rita's Features 201 (Active) and 205 (New) of PI 2026.4; State shows All and Reset filters is disabled; the list offers Active and New only (not Ben's Feature nor the other PI's); New ticked: only 205, "0 of 2 reviewed · 1 shown", Reset filters enabled; the heading's tick box ticks 1 Feature; another PI with the State still ticked: "No Feature matches the filters." / "Change the filters, or Reset filters."; Reset filters: the current PI, 201 and 205, State All, Reset filters disabled; nothing posted, no page error. *Changed 14 Dec 2026 (PIR-253):* a Feature in the State New is no longer listed, so Rita's 205 is Resolved: the list offers Active and Resolved; Resolved ticked shows only 205 and the State button reads "State: Resolved".
 
 **TC-PIR-290 My PI Review: the review filter** — Req PIR-212, PIR-211, PIR-24, PIR-36 — L1 `pi-review-form.test.mjs` ("PIR-212: the review filter of My PI Review — the review statuses of the Features listed in a fixed order (Reviewed, Not reviewed, for another PI, Not read, Reading…); nothing ticked keeps every Feature, else only the ticked statuses (TC-PIR-290)"): the options in the fixed order, each once, only those present, none for no Features; an error and a Discussion not read yet both "Not read"; nothing ticked keeps every Feature; "Not reviewed" keeps the Features without a review, not the one reviewed for another PI; two statuses keep both; a status none has keeps nothing; E2E `pi-review-form.e2e.mjs` ("TC-PIR-290: My PI Review filters my Features by the review column — Not reviewed shows only those, counted and tickable; Reset filters shows them all again"): Rita's 301 (Reviewed), 302 (reviewed for PI 2026.3) and 304 (no review) of PI 2026.4; "My review" right after State, All, Reset filters disabled; the list offers Reviewed, Not reviewed, Not reviewed — review for another PI in that order; Not reviewed ticked: only 304, "1 of 3 reviewed · 1 shown", Reset filters enabled; Select every row shown ticks 1 Feature; PI 2026.5 with the status still ticked: only its Not reviewed 305; Reset filters: the current PI, 301, 302 and 304, All, Reset filters disabled; nothing posted, no page error.
 
@@ -3779,7 +3779,7 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 
 **TC-PIR-292 The reminder window and the closing PI** — Req PIR-216 — L1 `pi-review-reminder.test.mjs` ("PIR-216: the window — N+1 days before the end date no, N days before yes, the end date yes, after the end no; the local day (TC-PIR-292)"; "PIR-216: the closing PI — by the PI end date of the iteration tree, only dated PIs, not before "PI Review starts from", soonest end first (TC-PIR-292)"): with the end date 20 Dec 2026 and N 10: 9 Dec no, 10 Dec yes (10 days left), 20 Dec yes (0), 21 Dec no; N 1; across a year; the local calendar day; PI 26.4 ends with its last Sprint; an undated tree and no iterations give no closing PI; a PI before the start date none; two overlapping PIs soonest end first.
 
-**TC-PIR-293 The reminder counts what My PI Review shows** — Req PIR-216, PIR-17, PIR-49 — L1 `pi-review-reminder.test.mjs` ("PIR-216: the count is My PI Review’s — the Features assigned to me in the PI, each with the status the page shows; unknown while read, none after a failed read (TC-PIR-293)"): the Features are My PI Review's "Features assigned to me" (not Removed, not another person's, not another PI's; by name without an email); reviewed for the PI, none, a review by someone else and a review for another PI counted as on the page; a stored review fills the status (DSC-08); not read or being read: unknown; a failed read or one that did not answer: no count.
+**TC-PIR-293 The reminder counts what My PI Review shows** — Req PIR-216, PIR-17, PIR-49 — L1 `pi-review-reminder.test.mjs` ("PIR-216: the count is My PI Review’s — the Features assigned to me in the PI, each with the status the page shows; unknown while read, none after a failed read (TC-PIR-293)"): the Features are My PI Review's "Features assigned to me" (not Removed, not another person's, not another PI's; by name without an email); reviewed for the PI, none, a review by someone else and a review for another PI counted as on the page; a stored review fills the status (DSC-08); not read or being read: unknown; a failed read or one that did not answer: no count. *Changed 14 Dec 2026 (PIR-253):* Rita's Feature 202 is Resolved (a New Feature would not be counted, TC-PIR-355); the Features counted stay 201, 202, 203.
 
 **TC-PIR-294 The reminder's words** — Req PIR-214, PIR-215 — L1 `pi-review-reminder.test.mjs` ("PIR-214, PIR-215: the reminder’s words (TC-PIR-294)"): "3 Features to review for PI 26.4", "1 Feature …", "PI 26.4 closes on {date} — in 5 days.", "in 1 day", "today".
 
@@ -3878,6 +3878,12 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 **TC-PIR-342 Topics for discussion takes only the advice meaning Discuss during Meeting** — Req PIR-246, PIR-194, PIR-60, PIR-195 — L1 `pi-meeting-repeat-releases.test.mjs` ("TC-PIR-342: Topics takes only the advice meaning Discuss during Meeting — a renamed built-in value counts; Learnings-only, Struggles-only, offline, none and not reviewed do not"); `pi-review-advice.test.mjs` (TC-PIR-263). Pre: Ana Silva's Features 501 (show both), 502 (renamed value "Talk it through", show both), 503 (Learnings only), 504 (Struggles only), 505 (Review Offline), 506 (no advice), 507 (show both, not reviewed), 508 (the built-in "Discuss during Meeting" without a stored meaning). Steps: `topicSlides`; then only 503…507. Expected: the rows "both point | Feature 501", "renamed point | Feature 502", "words | Feature 508" on the Learnings colour and nothing from 503…507; with only those one slide "Topics for discussion" with "No point was raised in a review marked “Discuss during Meeting”.". The Summary's "Discuss" counts are not changed (LIM-568).
 
 **TC-PIR-343 Topics for discussion: one page per person, the points grouped, nothing cut** — Req PIR-247, PIR-99, PIR-60, PIR-202, PIR-183, PIR-43 — **UAT** — L1 `pi-meeting-repeat-releases.test.mjs` ("TC-PIR-343: Topics — one page per person in name order, grouped as Learnings and Struggles per person with the Additional Remarks, nothing cut, "(n of N)", every point once, escaped, one arrangement item"); E2E `pi-meeting-repeat-releases.e2e.mjs` ("TC-PIR-343: Topics for discussion — one page per person in name order, the points grouped with the Features’ titles, Additional Remarks, a long table running on "(n of N)" with nothing cut, inside 16:9"). Pre: L1 Ken Ito's 601 ("book the rig early", `<script>alert(1)</script>`, "vendor late", remarks "order spares" and "None") and 602 ("Book the rig early.", "vendor late"), Ana Silva's 603 with 40 Learnings, a Struggle and a Remark, an unassigned 604; E2E Rita Gomez's 701 with 36 long Learnings, Ken Ito's 702, 703 (similar points, a hostile Struggle) and 704 (Learnings only), titles holding `<b>bold</b>`. Steps: `topicSlides` and `meetingSlides`; open the HTML deck at 1366 × 768 and step through every slide. Expected: people in name order "Ana Silva", "Ken Ito", "Unassigned" with the eyebrows "TOPICS FOR DISCUSSION · 1 OF 3" … "3 OF 3"; Ana's table runs on to "Ana Silva (1 of n)", "(2 of n)" with the heading row "Learnings (continued)" and each of her 40 points once (47 rows in all, "None" left out); Ken's rows "book the rig early | Feature 601, Feature 602", "&lt;script&gt;alert(1)&lt;/script&gt; | Feature 601", "vendor late | Feature 601, Feature 602", the remark "order spares | Feature 601" under "Additional Remarks"; no "Raised by" and no `<script>`; every slide carries the one item "slide:topics for discussion" and `meetingSlides` shows the same slides; in the browser Ken Ito's page first, its rows "Learnings", "Book the rig early Feature 702 <b>bold</b>, Feature 703 <b>bold</b>", "Struggles", "Vendor late Feature 702 <b>bold</b>", "Parts <script>x</script> late Feature 703 <b>bold</b>", "Additional Remarks", "Ask the lab Feature 703 <b>bold</b>" (as text, no `b` or `script` element), Rita Gomez on "(1 of n)" … "(n of n)" with each of her 36 points once, 704's point absent, every slide inside 16:9 with no scrolling, no request leaves the file and no page error. UAT: on the released build the Scrum Master conducts the meeting and checks for two people that every point of their reviews marked Discuss during Meeting is on their page once and nothing of a Learnings-only or Review Offline review is.
+
+**TC-PIR-355 A Feature in the State New is left out of every PI Review list and count** — Req PIR-253, PIR-254, PIR-03, PIR-17, PIR-57, PIR-91, PIR-216, PIR-223, PIR-232 — L1 `pi-review-skip-new.test.mjs` ("TC-PIR-355: PIR-253, PIR-254 — a Feature in the State New (trimmed, letter case ignored) is left out everywhere it is used: PI Review rows and toggle, the PI picker fallback, Summary, reminder, completion pop-up, moved Features and the meeting's Long-running slide; every other State is kept"). Pre: synthetic data — Epic Tools #100, the absence Epic #999; in PI 26.4 Rita Gomez's Features 201 Active, 205 Resolved, 206 Closed, 207 Done, 208 "Ready for review", 209 "Renewed" and 202 "New", 203 "new", 204 " NEW "; 210 New and 211 Active in PI 26.3, each with a User Story in PI 26.4; 260 Active and 261 New in PI 27.1; 270 New, alone in PI 27.2; 280 Active and 281 New outside any PI, created 1 Jan 2025. Steps: `isNew` on the spellings; `reviewableFeature`, `piFeatures` with and without "Also Features with User Stories in this PI"; `defaultPi` without iterations; `piReviewSummaryOf` and `completionOf`; `myReviewFeatures` for Rita; `movedCandidates`; `longRunning` for the stream DP. Expected: "New", "new", " NEW ", "New\t" are New; Active, Resolved, Closed, Done, Removed, "Ready for review", "Renewed", "New Feature" and an empty State are not; the PI's Features are 201, 205, 206, 207, 208, 209 (the toggle adds 211, not 210); the fallback PI is PI 27.1 ("fallback"), and with only a New Feature "none"; Summary and pop-up: 6 Features, 6 Pending, 0 Reviewed (0 %); the reminder's Features 201, 205…209; the moved candidates only 260; the Long-running rows only 280 and the stream count "DP 1".
+
+**TC-PIR-356 The PI Review Meeting counts without the New Features; a saved meeting keeps its snapshot** — Req PIR-254, PIR-52, PIR-91, PIR-235, PIR-42 — L1 `pi-review-skip-new.test.mjs` ("TC-PIR-356: PIR-254 — the meeting's figures follow (Features in the PI, moved, previous PI), a saved meeting keeps its snapshot"). Pre: the data of TC-PIR-355, a review "Feature Review for PI 26.4" (PI 26.3 for PI 26.3's Features) on every Feature, the history of 260 and 261 showing the Iteration Path PI 26.4 → PI 27.1, the iterations PI 26.3…PI 27.2 with dates. Steps: `prepareMeeting` for PI 26.4 from the rows of `piFeatures`; `meetingSlides`; then build it from rows that still hold 202…204 (a meeting saved before this version) and `buildMeetingHtml`. Expected: the deck's Features are 201, 205…209 and the moved Active 260 — no New Feature (261 is not moved in); the previous PI "PI 26.3" with 1 Closed and 0 ad-hoc (the New ad-hoc 151 not counted); no slide shows "Feature 202", 203, 204, 151 or 261; the old-rows build still lists Feature 202 and its HTML is a meeting file holding "Feature 202", with more Features than the new build (a deck built again can count fewer).
+
+**TC-PIR-357 A New Feature is not in PI Review, its Summary or My PI Review until it leaves New** — Req PIR-253, PIR-03, PIR-17, PIR-223 — **UAT** — E2E `pi-review-skip-new.e2e.mjs` ("TC-PIR-357: a Feature in the State New is not in PI Review, its Summary or My PI Review; once a fetch shows it Active it appears in all three"). Pre: a mocked Azure DevOps with Epic 100 and Rita Gomez's Features 201 (Active, PI 2026.4) and 205 "Gauge study kick-off" (New, PI 2026.4\Sprint 2); Tool Owner, the Time Writing connection, work email rita.gomez@example.com. Steps: PI Review → Features; the Summary tab; My PI Review; set 205 to Active in Azure DevOps and ⟳ Time Writing; My PI Review, PI Review → Features and Summary again. Expected: before — PI Review lists only 201 with "1 of 1 Feature", the Summary's Total row shows 1 Feature, My PI Review lists only 201; after the fetch — My PI Review lists 201 and 205, PI Review lists 201 and 205, the Summary's Total shows 2; no page error. UAT: on the released build the tester notes a Feature in the State New in the current PI, sees it in none of PI Review, its Summary and My PI Review, sets it to Active in Azure DevOps, fetches, and sees it listed and counted in all three.
 
 
 **TC-PIR-268 The new placeholders in the one list and the upload warning** — Req PIR-196, PIR-197, PIR-195, PIR-111 — L1 `pi-meeting-feature-texts.test.mjs` ("PIR-196, PIR-197: the placeholders are in the one list (the setup’s table, the upload check); a {Field:Name} the form does not have is named in the upload warning (TC-PIR-268)"): the six entries ({ReviewedOffline} of PIR-195 too) are in the list once; a template using {Field:Nope} is warned "Unknown placeholders, left as written: {Field:Nope}." with the form's fields, the others known.
@@ -6054,7 +6060,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | TVL-40 | TC-TVL-37, TC-TVL-06, TC-TVL-07, TC-TVL-27 |
 | PIR-01 | TC-PIR-06, TC-PIR-16, TC-DSC-05 |
 | PIR-02 | TC-PIR-01, TC-PIR-06, TC-PIR-26, TC-PIR-34 |
-| PIR-03 | TC-PIR-02, TC-PIR-06 |
+| PIR-03 | TC-PIR-02, TC-PIR-06, TC-PIR-355, TC-PIR-357 |
 | PIR-04 | TC-PIR-06 |
 | PIR-05 | TC-PIR-03, TC-PIR-05, TC-PIR-06, TC-PIR-34, TC-DSC-08 |
 | PIR-06 | TC-PIR-04, TC-PIR-06 |
@@ -6068,7 +6074,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | PIR-14 | TC-PIR-13, TC-PIR-16, TC-PIR-28, TC-PIR-29, TC-PIR-48 |
 | PIR-15 | TC-PIR-15, TC-PIR-16, TC-PIR-260 |
 | PIR-16 | TC-PIR-16 |
-| PIR-17 | TC-PIR-17, TC-PIR-26, TC-PIR-27, TC-PIR-35, TC-PIR-38, TC-PIR-50, TC-PIR-51, TC-PIR-62, TC-PIR-291 |
+| PIR-17 | TC-PIR-17, TC-PIR-26, TC-PIR-27, TC-PIR-35, TC-PIR-38, TC-PIR-50, TC-PIR-51, TC-PIR-62, TC-PIR-291, TC-PIR-355, TC-PIR-357 |
 | PIR-18 | TC-PIR-14, TC-PIR-18, TC-PIR-25, TC-PIR-28, TC-PIR-33, TC-PIR-48, TC-PIR-309 |
 | PIR-19 | TC-PIR-19, TC-PIR-22, TC-PIR-23, TC-PIR-30, TC-PIR-34 |
 | PIR-20 | TC-PIR-20, TC-PIR-23, TC-PIR-24, TC-PIR-33 |
@@ -6103,12 +6109,12 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | PIR-49 | TC-PIR-27, TC-PIR-49, TC-PIR-50, TC-PIR-51 |
 | PIR-50 | TC-PIR-50, TC-PIR-51 |
 | PIR-51 | TC-PIR-52, TC-PIR-61 |
-| PIR-52 | TC-PIR-56, TC-PIR-61 |
+| PIR-52 | TC-PIR-56, TC-PIR-61, TC-PIR-356 |
 | PIR-53 | TC-PIR-56, TC-PIR-61, TC-PIR-283, TC-PIR-284, TC-PIR-335, TC-PIR-336 |
 | PIR-54 | TC-PIR-57, TC-PIR-61, TC-PIR-243, TC-PIR-285, TC-PIR-288, TC-PIR-337, TC-PIR-338, TC-PIR-340 |
 | PIR-55 | TC-PIR-54, TC-PIR-61, TC-PIR-244 |
 | PIR-56 | TC-PIR-55, TC-PIR-61, TC-PIR-244 |
-| PIR-57 | TC-PIR-58, TC-PIR-61, TC-PIR-85, TC-PIR-243, TC-PIR-284 |
+| PIR-57 | TC-PIR-58, TC-PIR-61, TC-PIR-85, TC-PIR-243, TC-PIR-284, TC-PIR-355 |
 | PIR-58 | TC-PIR-59, TC-PIR-60, TC-PIR-61, TC-PIR-86, TC-PIR-109, TC-PIR-110, TC-PIR-210, TC-PIR-211, TC-PIR-212, TC-PIR-237, TC-PIR-283, TC-PIR-333, TC-PIR-334, TC-PIR-336 |
 | PIR-59 | TC-PIR-59, TC-PIR-60, TC-PIR-61, TC-PIR-214 |
 | PIR-60 | TC-PIR-52, TC-PIR-60, TC-PIR-61, TC-PIR-263, TC-PIR-342, TC-PIR-343 |
@@ -6138,7 +6144,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | PIR-88 | TC-PIR-87, TC-PIR-91, TC-PIR-92, TC-PIR-161 |
 | PIR-89 | TC-PIR-90, TC-PIR-92, TC-SET-25 |
 | PIR-90 | TC-PIR-89, TC-PIR-92, TC-SET-25 |
-| PIR-91 | TC-PIR-93, TC-PIR-94, TC-PIR-98, TC-PIR-270 |
+| PIR-91 | TC-PIR-93, TC-PIR-94, TC-PIR-98, TC-PIR-270, TC-PIR-355, TC-PIR-356 |
 | PIR-92 | TC-PIR-97, TC-PIR-98 |
 | PIR-93 | TC-PIR-95, TC-PIR-98 |
 | PIR-94 | TC-PIR-96, TC-PIR-98 |
@@ -6229,14 +6235,14 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | PIR-213 | TC-PIR-291 |
 | PIR-214 | TC-PIR-294, TC-PIR-296, TC-PIR-298, TC-PIR-300, TC-PIR-307 |
 | PIR-215 | TC-PIR-294, TC-PIR-296, TC-PIR-300, TC-PIR-307 |
-| PIR-216 | TC-PIR-292, TC-PIR-293, TC-PIR-296, TC-PIR-297, TC-PIR-299 |
+| PIR-216 | TC-PIR-292, TC-PIR-293, TC-PIR-296, TC-PIR-297, TC-PIR-299, TC-PIR-355 |
 | PIR-217 | TC-PIR-295, TC-PIR-298 |
 | PIR-218 | TC-PIR-301, TC-PIR-306 |
 | PIR-219 | TC-PIR-299, TC-PIR-300, TC-PIR-304, TC-PIR-307, TC-PIR-326 |
 | PIR-220 | TC-PIR-302, TC-PIR-303, TC-PIR-308 |
 | PIR-221 | TC-PIR-304, TC-PIR-308, TC-PIR-326 |
 | PIR-222 | TC-PIR-305, TC-PIR-308 |
-| PIR-223 | TC-PIR-310, TC-PIR-311, TC-PIR-314, TC-PIR-315 |
+| PIR-223 | TC-PIR-310, TC-PIR-311, TC-PIR-314, TC-PIR-315, TC-PIR-355, TC-PIR-357 |
 | PIR-224 | TC-PIR-310, TC-PIR-312, TC-PIR-315 |
 | PIR-225 | TC-PIR-313, TC-PIR-315 |
 | PIR-226 | TC-PIR-313, TC-PIR-314, TC-PIR-315 |
@@ -6245,10 +6251,10 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | PIR-229 | TC-PIR-316, TC-PIR-317, TC-PIR-318 |
 | PIR-230 | TC-PIR-320, TC-PIR-321, TC-PIR-322, TC-PIR-324, TC-PIR-325 |
 | PIR-231 | TC-PIR-323, TC-PIR-324, TC-PIR-325 |
-| PIR-232 | TC-PIR-323, TC-PIR-324 |
+| PIR-232 | TC-PIR-323, TC-PIR-324, TC-PIR-355 |
 | PIR-233 | TC-PIR-326 |
 | PIR-234 | TC-PIR-327, TC-PIR-332 |
-| PIR-235 | TC-PIR-328, TC-PIR-332 |
+| PIR-235 | TC-PIR-328, TC-PIR-332, TC-PIR-356 |
 | PIR-236 | TC-PIR-329, TC-PIR-332 |
 | PIR-237 | TC-PIR-330, TC-PIR-332 |
 | PIR-238 | TC-PIR-331, TC-PIR-332 |
@@ -6262,6 +6268,8 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | PIR-246 | TC-PIR-342, TC-PIR-263 |
 | PIR-247 | TC-PIR-343, TC-PIR-52, TC-PIR-102, TC-PIR-108, TC-PIR-221 |
 | PIR-248 | TC-PIR-341, TC-PIR-288 |
+| PIR-253 | TC-PIR-355, TC-PIR-357 |
+| PIR-254 | TC-PIR-355, TC-PIR-356 |
 | CON-115 | TC-LST-07, TC-LST-10 |
 | CON-116 | TC-CON-72 |
 | CON-117 | TC-CON-73 |
@@ -6618,7 +6626,7 @@ Test data for this section (TD-PRT): synthetic only — Git storage connected wi
 | UC-37 | TC-OND-01…34, TC-OND-40…65, TC-OND-90…103, TC-OND-120…126, TC-OND-128, TC-OND-129, TC-OND-131…155, TC-CHT-01…42, TC-CHT-50…72, TC-UI-20, TC-UI-25 |
 | UC-38 | TC-PGB-01…30, TC-OND-129, TC-OND-131, TC-OND-133, TC-OND-135…137, TC-DSH-01…23, TC-CHT-02, TC-CHT-11, TC-CHT-13…27, TC-CHT-29…37, TC-CHT-39, TC-CHT-40, TC-CHT-42, TC-CHT-50…57, TC-CHT-59, TC-CHT-60…69, TC-CHT-71, TC-CHT-72, TC-TVL-12, TC-TVL-23 |
 | UC-39 | TC-TVL-01…33 |
-| UC-40 | TC-PIR-01…61, TC-PIR-64…68, TC-PIR-75…79, TC-PIR-81…119, TC-PIR-140…145, TC-PIR-150…175, TC-PIR-180…195, TC-EPS-10, TC-UI-27, TC-UI-29, TC-SET-21, TC-SET-24, TC-SET-25, TC-SET-27, TC-PIR-210…214, TC-PIR-220…226, TC-PIR-230…238, TC-PIR-240…257, TC-CON-110, TC-CON-111, TC-PIR-260…315, TC-REC-16, TC-PIR-319…343 |
+| UC-40 | TC-PIR-01…61, TC-PIR-64…68, TC-PIR-75…79, TC-PIR-81…119, TC-PIR-140…145, TC-PIR-150…175, TC-PIR-180…195, TC-EPS-10, TC-UI-27, TC-UI-29, TC-SET-21, TC-SET-24, TC-SET-25, TC-SET-27, TC-PIR-210…214, TC-PIR-220…226, TC-PIR-230…238, TC-PIR-240…257, TC-CON-110, TC-CON-111, TC-PIR-260…315, TC-REC-16, TC-PIR-319…343, TC-PIR-355…357 |
 | UC-41 | TC-LST-01…11, TC-OND-98, TC-OND-99 |
 | UC-42 | TC-PUB-01…13 |
 | UC-43 | TC-TOUR-01…06 |
