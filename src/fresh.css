@@ -36,6 +36,8 @@ body{background:var(--bg)}
 /* Cards */
 .panel,.metric-grid article{background:var(--surface);border:1px solid var(--card-border);border-radius:12px;box-shadow:var(--card-shadow)}
 .panel{padding:22px 24px}
+/* UI-42: every second panel of an Admin menu page or tab with 2+ panels (marked by Page alternatePanels) */
+.panel[data-section-alt]{background:var(--section-alt)}
 .table-panel{padding:0}
 .table-panel .panel-heading{padding:24px 32px 16px}
 .panel-heading{margin-bottom:16px}
