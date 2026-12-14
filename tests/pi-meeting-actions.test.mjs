@@ -245,11 +245,11 @@ test('TC-PIR-363: PIR-259 — Save actions to Git merges with what someone else 
   // The writer of Git storage writes only the actions file (isNotesPath), never with the sample or a read-only token.
   const git = readFileSync(new URL('../src/useGitMeetings.ts', import.meta.url), 'utf8')
   assert.match(git, /if \(!isNotesPath\(path\)\) throw/)
-  assert.match(git, /if \(isSample\) throw new Error\('Synthetic sample data is loaded\. Saving to Git is disabled\.'\)\n\s*if \(readOnly\) throw/)
+  assert.match(git, /if \(isSample\) throw new Error\('Synthetic sample data is loaded\. Saving to Git is disabled\.'\)\r?\n\s*if \(readOnly\) throw/)
   // The deck: the job "PI Review Meeting · <PI> · actions", the right checked again before the write.
   const hook = readFileSync(new URL('../src/usePiMeeting.ts', import.meta.url), 'utf8')
   assert.match(hook, /runInBackground\(actionsJob\(current\.pi\), `\$\{meetingName\} · \$\{current\.pi\} · actions`/)
-  assert.match(hook, /const why = actionsSaveWhy\(current\)\n\s*if \(why/)
+  assert.match(hook, /const why = actionsSaveWhy\(current\)\r?\n\s*if \(why/)
 })
 
 test('TC-PIR-362: PIR-258 — a QMS-0025 item of the action list links to its work item', () => {
