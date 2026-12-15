@@ -185,6 +185,11 @@ test('TC-PIR-380: General / Misc is not in the meeting by default — the pop-up
   const { page, context, errors } = await open(gh)
   await navigate(page, 'PI Review')
   await page.locator('.pir-table tr[data-row-key="example/project/203"]').waitFor()
+  // PIR-278 (TC-PIR-377): the deck leaves General / Misc out, the Summary keeps counting its Features — read before and after.
+  const sections = page.getByRole('tablist', { name: 'PI Review sections' })
+  const summary = async () => { await sections.getByRole('tab', { name: 'Summary', exact: true }).click(); await page.locator('main .metric-grid article').first().waitFor(); return (await page.locator('main .metric-grid article').allInnerTexts()).map((tile) => tile.replace(/\s+/g, ' ').trim()) }
+  const before = await summary()
+  await sections.getByRole('tab', { name: 'Features', exact: true }).click()
   await page.getByRole('button', { name: 'Conduct PI Meeting', exact: true }).click()
   const dialog = meetingConfirm(page)
   await dialog.locator('table[aria-label="Groups"]').waitFor()
@@ -204,6 +209,9 @@ test('TC-PIR-380: General / Misc is not in the meeting by default — the pop-up
   assert.equal(JSON.parse(gh.read('pi-review-form.json')).meeting.general.include, true)
   await dialog.locator('tr.pir-general-row td.num', { hasText: /^1$/ }).waitFor()
   assert.equal(await dialog.locator('.pir-confirm-left').count(), 0)
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await dialog.waitFor({ state: 'detached' })
+  assert.deepEqual(await summary(), before, 'the Summary counts the same Features whether or not the deck includes General / Misc (PIR-278)')
   assert.deepEqual(errors, [])
   await context.close()
 })

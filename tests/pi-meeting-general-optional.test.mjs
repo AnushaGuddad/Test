@@ -1,6 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { groupSections, meetingFeatures, meetingSlides, personSections, teamParts, teamSectionOrder } from '../src/piMeeting.ts'
+import { meetingExec } from '../src/piMeetingData.ts'
+import { arrangedPlan } from '../src/piMeetingPptx.ts'
+import { buildMeetingPptx } from '../src/piMeetingPptx.ts'
+import { itemKey, unitOf } from '../src/piMeetingArrange.ts'
+import { unzip } from '../src/xlsx.ts'
 import { epicReleaseFigures } from '../src/piMeetingEpicReleases.ts'
 import { meetingConfirmModel, notIncludedText } from '../src/piMeetingConfirm.ts'
 import { defaultMeetingSettings, leaveOutGeneral, meetingSettingsChanges, parseMeetingSettings, readGeneral, serializeMeetingSettings } from '../src/piMeetingSettings.ts'
@@ -84,4 +89,85 @@ test('PIR-276, PIR-278: the confirmation names what is left out — Features and
   const included = model(on).general
   assert.deepEqual([included.included, included.shown, included.leftOut], [true, true, null])
   assert.equal(model({ ...base, teams: [] }).general.leftOut, null, 'no groups: nothing is left out')
+})
+
+// ---- DF-1266: the executive figures built from all the items (hours, trends, long-running) leave General / Misc out too ----
+const node = (path, start, end) => ({ name: path.split('\\').at(-1), path: `\\Project\\Iteration\\${path}`, ...(start ? { attributes: { startDate: `${start}T00:00:00Z`, finishDate: `${end}T00:00:00Z` } } : {}) })
+const iterations = [node('PI 26.3'), node('PI 26.3\\Sprint 1', '2026-06-08', '2026-09-06'), node('PI 26.4'), node('PI 26.4', '2026-09-07', '2026-11-29'), node('PI 26.4\\Sprint 1', '2026-09-07', '2026-11-29')]
+const xi = (id, workItemType, title, extra = {}) => ({ organization: 'o', project: 'p', areaPath: 'p', tags: '', url: '', syncedAt: '', key: `o/p/${id}`, id, workItemType, title, state: 'Active', assignedTo: 'Rita Gomez', iterationPath: 'p', ...extra })
+const xEpics = { 100: xi(100, 'Epic', 'Epic 100'), 130: xi(130, 'Epic', 'Epic 130') }
+const xFeature = (id, parent, extra = {}) => xi(id, 'Feature', `Feature ${id}`, { parentId: parent, iterationPath: 'p\\PI 26.4', createdDate: '2026-08-01T00:00:00Z', ...extra })
+let nextTask = 1000
+const hoursTask = (month, parent, hours) => xi(nextTask++, 'Task', `${month} | Time Writing`, { parentId: parent, originalEstimate: hours, completedWork: hours })
+const xPi = [xFeature(201, 100), xFeature(203, 100, { assignedTo: 'Ana Silva' }), xFeature(204, 130, { assignedTo: 'Lee Park' }), xFeature(205, 130, { assignedTo: 'Lee Park', state: 'Closed', closedDate: '2026-10-10T08:00:00Z' })]
+const xItems = [...Object.values(xEpics), ...xPi, xFeature(300, 100, { iterationPath: 'p', createdDate: '2025-01-01T00:00:00Z' }), xFeature(304, 130, { iterationPath: 'p', createdDate: '2025-01-01T00:00:00Z' }),
+  hoursTask('October 2026', 201, 30), hoursTask('October 2026', 204, 50), hoursTask('November 2026', 204, 20)]
+const xRows = xPi.map((item) => ({ item, epic: xEpics[item.parentId] }))
+const capacity = { absenceEpicId: 999, hoursPerDay: 8, overloadedAt: 100, availableBelow: 80, npraHoursPerMonth: 0, defaultJoinedOn: '2026-01-01' }
+const xSetup = builtInFormSetup()
+const xFeatures = meetingFeatures(xRows, () => undefined, xSetup, '2026-09-01', 'PI 26.4')
+// What prepareMeeting does: the deck's Features without those of General / Misc, then the executive figures from all the items.
+const deckOf = (settings, previous = []) => {
+  const kept = leaveOutGeneral(settings, xFeatures, (feature) => feature.epicId).kept
+  const exec = meetingExec({ pi: 'PI 26.4', features: kept, iterations, items: xItems, capacity, today: '2026-11-26', start: '2026-09-01', setup: xSetup, settings, pis: ['p\\PI 26.4', 'p\\PI 26.3'], previousFeatures: previous, discussionOf: () => undefined, releases: [], streamEpics: { DP: [100, 130] }, moveOf: () => 'No' })
+  return { pi: 'PI 26.4', builtAt: '27 Nov 2026, 10:00 CET', builtBy: 'Rita Gomez', start: '2026-09-01', features: kept, settings, exec, team: 'Quality' }
+}
+const execSettings = (settings) => ({ ...settings, streams: ['DP'] })
+const slideText = (meeting) => meetingSlides(meeting).map((slide) => `${slide.eyebrow} ${slide.title} ${slide.body}`).join('\n')
+const left = /Epic 130|#130|\bFeature 204\b|\bFeature 205\b|\bFeature 304\b/
+
+test('TC-PIR-379: no slide of the deck — hours per Epic, trends, long-running Features — names an Epic or Feature of General / Misc when it is not included (DF-1266)', () => {
+  const offSettings = execSettings(base), onSettings = execSettings(on)
+  const off = deckOf(offSettings)
+  assert.equal(left.test(slideText(off)), false, 'no General / Misc Epic or Feature title on any slide')
+  assert.deepEqual(off.exec.hours.byEpic.map((entry) => entry.epicId), [100], 'Hours per Epic: Epic 100 only')
+  assert.equal(off.exec.hours.total, 30, 'the total is of the Epics kept (the rows add up)')
+  assert.deepEqual(off.exec.long.rows.map((entry) => entry.id), [300])
+  assert.deepEqual(off.exec.long.byStream.map((entry) => [entry.stream, entry.count]), [['DP', 1]], 'the count of the stream follows the rows')
+  assert.match(slideText(off), /Epic 100/, 'the Epics of the groups stay')
+  // Control: with General / Misc included the same fixture does reach those slides, so the check above can fail.
+  const included = deckOf(onSettings)
+  assert.match(slideText(included), /Epic 130/)
+  assert.match(slideText(included), /Feature 304/)
+  assert.deepEqual(included.exec.hours.byEpic.map((entry) => entry.epicId).sort(), [100, 130])
+  assert.equal(included.exec.hours.total, 100)
+})
+
+test('TC-PIR-379: the previous PI’s comparison figures leave the Features of General / Misc out too, like this PI’s (DF-1266)', () => {
+  const earlier = [{ id: 150, title: 'Old 150', epic: 'Epic 100', epicId: 100, state: 'Closed', closedDate: '2026-07-01', status: 'none' }, { id: 151, title: 'Old 151', epic: 'Epic 130', epicId: 130, state: 'Closed', closedDate: '2026-07-02', status: 'none' }]
+  assert.equal(deckOf(execSettings(base), earlier).exec.previous.closed, 1, 'only Feature 150 (Epic 100, in a group)')
+  assert.equal(deckOf(execSettings(on), earlier).exec.previous.closed, 2, 'included: both count')
+})
+
+test('TC-PIR-379: the .pptx leaves General / Misc out when it is not included', async () => {
+  const names = (bytes) => unzip(bytes).then((files) => [...files].filter(([name]) => /^ppt\/slides\/slide\d+\.xml$/.test(name)).map(([, data]) => new TextDecoder().decode(data)).join('\n'))
+  // As prepareMeeting builds it: the Features of General / Misc are not in the list.
+  const raw = meetingOf(base, leaveOutGeneral(base, features, (feature) => feature.epicId).kept)
+  const offText = await names((await buildMeetingPptx(raw, null)).bytes), onText = await names((await buildMeetingPptx(meetingOf(on), null)).bytes)
+  assert.doesNotMatch(offText, /General \/ Misc/, 'no slide of the .pptx names it')
+  assert.doesNotMatch(offText, /Feature (202|204)\b/, 'nor the Features of it (202 has no Epic, 204 is in Epic 130)')
+  assert.match(offText, /Feature 201\b/, 'the Features of the group stay')
+  assert.match(onText, /General \/ Misc/, 'control: ticked, the .pptx names it')
+  assert.match(onText, /Feature 204\b/)
+  const planOf = (meeting) => arrangedPlan(meeting).map((entry) => entry.unit.item)
+  assert.equal(planOf(raw).some((item) => /general/i.test(item)), false)
+  assert.equal(planOf(meetingOf(on)).some((item) => /general/i.test(item)), true)
+})
+
+test('TC-PIR-379: a saved arrangement naming group:general / misc still opens when it is not included', () => {
+  const generalUnits = meetingSlides(meetingOf(on)).map(unitOf).filter((unit) => /general \/ misc/i.test(`${unit.section} ${unit.item}`))
+  assert.ok(generalUnits.length > 0, 'ticked, the deck has units named for General / Misc')
+  const kept = leaveOutGeneral(base, features, (feature) => feature.epicId).kept
+  const other = meetingSlides(meetingOf(base, kept)).map(unitOf)
+  const section = generalUnits[0].section
+  const arrangement = { sections: [section], items: { [section]: generalUnits.map((unit) => unit.item) }, hidden: generalUnits.map((unit) => itemKey(unit.section, unit.item)), shown: [] }
+  const opened = { ...meetingOf(base, kept), arrangement }
+  let slides
+  assert.doesNotThrow(() => { slides = meetingSlides(opened) })
+  assert.doesNotThrow(() => arrangedPlan(opened))
+  assert.equal(slides.some((slide) => /general \/ misc/i.test(`${slide.eyebrow} ${slide.title} ${slide.body}`)), false, 'the item is simply not listed')
+  assert.deepEqual(slides.map((slide) => slide.title), meetingSlides(meetingOf(base, kept)).map((slide) => slide.title), 'the other slides keep their order')
+  assert.equal(other.some((unit) => generalUnits.some((entry) => entry.section === unit.section && entry.item === unit.item)), false)
+  // The same arrangement with it ticked finds its items again.
+  assert.ok(meetingSlides({ ...meetingOf(on), arrangement }).length > 0)
 })
