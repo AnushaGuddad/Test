@@ -186,6 +186,7 @@ On My PI Review, **My Epics (as Product Owner)** lists the Features of the Epics
 
 1. On **PI Review**, choose **Conduct PI Meeting** to build the meeting as one HTML file, or **Download .pptx** for a PowerPoint deck.
    A pop-up first shows the **Agenda sentence**, the **groups** with their Epics and Features, **General / Misc** and the Epics in no group: check them, use **Edit groups…** or **Edit meeting presentation…** to correct them (Scrum Master, Tool Owner), then **Continue** (PIR-234…PIR-238). With groups, the Features moved to a later PI are read first; Continue waits until they are.
+   General / Misc is **not included by default**: the meeting leaves out its Features, and the pop-up then says "Not included in the meeting: n Features, m people" (they stay in the Summary and the review). Tick **Include General / Misc in the PI Review Meeting** in **Admin → PI Review setup → Groups** to include it (PIR-275…PIR-278).
 2. **Open PI Meeting** shows it in the app. In **Conduct**, use **Arrange slides** to move and hide slides, then **Save arrangement to Git**.
 3. **Download HTML** saves a copy in Git while **Also save a copy to Git** is ticked.
 
