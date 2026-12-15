@@ -1,7 +1,8 @@
 import { compileFormula, formulaCell, formulaContext, formulaFromStored, formulaResultType, formulaToStored, localToday, maxFormulaLength, sameName, type Evaluated, type FormulaColumn, type FormulaContext, type FormulaRow, type ResultType } from './onDemandFormula.ts'
 import { mergeKeyed, type Merge } from './gitSaveQueue.ts'
+import { textProblem } from './secretText.ts'
 
-// QFC-01…QFC-17 Formula columns in the tables of the Azure DevOps views (Source data) and of the Release pages
+// QFC-01…QFC-18 Formula columns in the tables of the Azure DevOps views (Source data) and of the Release pages
 // (Releases): one shared file, table-formulas.json, kept in the Git data repository, and the adapter that gives a
 // table's columns and rows to the On-Demand formula engine (src/onDemandFormula.ts — ONE parser, one evaluation, QFC-02).
 // This module is pure (no React, no DOM) so every rule is tested on its own (tests/table-formulas.test.mjs).
@@ -40,9 +41,12 @@ function cleanColumns(list: unknown, cut: string[], key: string): FormulaSetup[]
     const entry = record(raw), id = typeof entry?.id === 'string' ? entry.id.trim() : '', name = clean(entry?.name, maxName)
     if (!entry || !idPattern.test(id) || seen.has(id) || !name) continue
     if (out.length >= maxColumns) { cut.push(`${key}: only the first ${maxColumns} Formula columns are kept`); break }
+    const description = clean(entry.description, maxDescription), formula = formulaOfFile(entry.formula)
+    // QFC-18: a column whose name, description or formula looks like a secret or is an e-mail address is dropped (as STT-06
+    // drops it) and named without its text; the rest of the file is kept.
+    if ([name, description, formula].some((text) => textProblem(text))) { cut.push(`${key}: a Formula column (${id}) was dropped — its name, description or formula holds an e-mail address or what looks like a PAT or token`); continue }
     seen.add(id)
-    const description = clean(entry.description, maxDescription)
-    out.push({ id, name, formula: formulaOfFile(entry.formula), ...(description ? { description } : {}) })
+    out.push({ id, name, formula, ...(description ? { description } : {}) })
   }
   return out
 }
@@ -176,6 +180,13 @@ function setupProblems(base: FormulaColumn[], setups: FormulaSetup[], columns: F
   })
   return problems
 }
+// QFC-18: why a column's name, description or formula cannot be kept ('' when it can) — an e-mail address or what looks like a
+// PAT or token (the check of STT-06); the text itself is never in the message, the name only when it is not the offender.
+export function secretProblem(setup: FormulaSetup): string {
+  const parts: [string, string][] = [['name', setup.name], ['description', setup.description ?? ''], ['formula', setup.formula]]
+  const found = parts.find(([, text]) => textProblem(text))
+  return found ? `${found[0] === 'name' ? 'A Formula column' : `“${setup.name.trim().replace(/\s+/g, ' ')}”`}: its ${found[0]} ${textProblem(found[1])}. Never put an e-mail address, a PAT or a token in a Formula column.` : ''
+}
 // QFC-09: the first reason a set of Formula columns cannot be saved, '' when it can: a name that is empty, longer than 60
 // characters or a clash; a description longer than 200; more than 10 columns; a formula that is not valid.
 export function setupError(base: FormulaColumn[], setups: FormulaSetup[]): string {
@@ -186,6 +197,8 @@ export function setupError(base: FormulaColumn[], setups: FormulaSetup[]): strin
     if (!name) return 'Every Formula column needs a name.'
     if (name.length > maxName) return `“${name.slice(0, 20)}…”: a name is at most ${maxName} characters.`
     if ((setup.description ?? '').length > maxDescription) return `“${name}”: a description is at most ${maxDescription} characters.`
+    const secret = secretProblem(setup)
+    if (secret) return secret
     if (!setup.formula.trim()) return `“${name}” has no formula.`
     if (setup.formula.length > maxFormulaLength) return `“${name}”: the formula is longer than ${maxFormulaLength} characters.`
     const problem = problems.get(setup.id)

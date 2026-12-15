@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { recordJob } from './backgroundJobs'
 import { outcomeText } from './gitSaveQueue'
-import { emptyTableFormulas, parseTableFormulas, serializeTableFormulas, tableFormulasFile, withTable, type FormulaSetup, type ReadTableFormulas } from './tableFormulas'
+import { emptyTableFormulas, parseTableFormulas, secretProblem, serializeTableFormulas, tableFormulasFile, withTable, type FormulaSetup, type ReadTableFormulas } from './tableFormulas'
 import type { GitStorage } from './useGitStorage'
 
 // QFC-05, QFC-06: the Formula columns of the view and Release tables from Git (table-formulas.json), read when Git
@@ -35,6 +35,9 @@ export function useTableFormulas(git: GitStorage) {
   const save = useCallback(async (key: string, columns: FormulaSetup[], what: string) => {
     const label = `Formula columns · ${what} · Save to Git`
     try {
+      // QFC-18: refused here too, whatever called the save — nothing is written.
+      const secret = columns.map(secretProblem).find(Boolean)
+      if (secret) throw new Error(secret)
       const read = await readTableFormulas()
       const current = read.text == null ? emptyTableFormulas() : parseTableFormulas(read.text)
       const result = await git.writeTableFormulas(serializeTableFormulas(withTable(current, key, columns)), `Formula columns: ${what}`)

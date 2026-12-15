@@ -1213,10 +1213,10 @@ To switch it on or off, see [Streams and custom streams](#streams-and-custom-str
 
 ### Formula columns in a view's table and in the Releases table
 
-Add a column that the app **computes for each row** to the **Source data** table of an Azure DevOps view (QMS-0025, a stream's query output, another view) or to the **Releases** table of a stream's Release page (QFC-01…QFC-17). It is the same **Formula column** as in an On-Demand table (see *Formula columns* below), with the same language — `[Column name]`, `+ − * /`, `IF`, `TODAY()`, `EDATE`, `DATEDIF` and the other date functions — so a formula works in both.
+Add a column that the app **computes for each row** to the **Source data** table of an Azure DevOps view (QMS-0025, a stream's query output, another view) or to the **Releases** table of a stream's Release page (QFC-01…QFC-18). It is the same **Formula column** as in an On-Demand table (see *Formula columns* below), with the same language — `[Column name]`, `+ − * /`, `IF`, `TODAY()`, `EDATE`, `DATEDIF` and the other date functions — so a formula works in both.
 
 1. Open the table's **Columns** panel and choose **Formula columns…**. You need the right to set up table defaults (the right of *Save view for everyone*); without it you can read the formulas but not change them, and the button says why.
-2. **Add**: give the column a **Name**, optionally a **Description**, and type the formula in the **Formula** field. Click a column of the table to insert `[Name]`; the **preview** shows the result for the first 3 rows. Every column of the view can be used, also one you have hidden, and the other formula columns of the same table (not the column itself, and not two that use each other). Up to **10** formula columns per table and 500 characters per formula.
+2. **Add**: give the column a **Name**, optionally a **Description**, and type the formula in the **Formula** field. Click a column of the table to insert `[Name]`; the **preview** shows the result for the first 3 rows. Every column of the view can be used, also one you have hidden, and the other formula columns of the same table (not the column itself, and not two that use each other). Up to **10** formula columns per table and 500 characters per formula. A name, description or formula that is an e-mail address or looks like a PAT or token is refused with the reason (never put one there; QFC-18).
 3. **Save to Git**. Everyone sees the column — after the next start or **Load from Git** — after the table's own columns, with the mark **ƒx** and, behind ⓘ, its description and formula. It is **never** written to Azure DevOps and never changes the query.
 
 What a formula can use:
@@ -1230,7 +1230,7 @@ Examples: `=[Closed Date] - [Created Date]` (days from creation to closing), `=I
 
 A row that cannot be computed shows **—** with the reason when you point at it (an empty date, division by zero, text where a number is needed). A formula that is not valid is refused when you type it. A name that is already a column of the table, or another formula column, is refused. If someone later removes a column from the query that a formula uses, the formula column shows a warning and **—** until it is corrected.
 
-The column can be **sorted** (as a number, a date or a text), found with **Search all columns** and **exported** (Excel or CSV; a text that starts with `=` is made safe). It is not a field in Insights or the dashboards, and these tables have no Group by or Filter by column yet (LIM-588). An older app version does not show the column (LIM-587). Windchill tables, Tool Validations and My views have no formula columns in this version.
+The column can be **sorted** (as a number, a date or a text), found with **Search all columns** and **exported** (Excel or CSV; a text that starts with `=`, `+`, `-` or `@` is made safe — in the CSV with a leading `'`, in Excel as a plain text cell). It is not a field in Insights or the dashboards, and these tables have no Group by or Filter by column yet (LIM-588). An older app version does not show the column (LIM-587). Windchill tables, Tool Validations and My views have no formula columns in this version.
 
 ### Windchill exports
 

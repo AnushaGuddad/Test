@@ -5,9 +5,9 @@ import { tableCsv, tableSheet } from '../src/tableDefaults.ts'
 import { readXlsx, unzip, writeXlsx } from '../src/xlsx.ts'
 import { readFileSync } from 'node:fs'
 import { compileFormula, formulaCell, formulaContext, formulaFromStored, formulaText, localToday } from '../src/onDemandFormula.ts'
-import { calendarDate, compareResults, emptyTableFormulas, engineColumns, engineId, formulaTable, inferType, keyPattern, maxColumns, mergeTableFormulasText, parseTableFormulas, removalProblem, serializeTableFormulas, setupError, tableKey, withTable } from '../src/tableFormulas.ts'
+import { calendarDate, compareResults, emptyTableFormulas, engineColumns, engineId, formulaTable, inferType, keyPattern, maxColumns, mergeTableFormulasText, parseTableFormulas, removalProblem, secretProblem, serializeTableFormulas, setupError, tableKey, withTable } from '../src/tableFormulas.ts'
 
-// QFC-01…QFC-17 (unit level). Synthetic data only.
+// QFC-01…QFC-18 (unit level). Synthetic data only.
 const today = '2026-12-12'
 const setup = (id, name, formula, description) => ({ id, name, formula, ...(description ? { description } : {}) })
 const raw = [
@@ -289,4 +289,40 @@ test('QFC-12 / DF-1330 computed text that starts like a spreadsheet formula is e
   assert.ok(!/<f[ >]/.test(xml), 'no formula element in the sheet')
   const back = await readXlsx(bytes)
   assert.equal(back[0].rows[2][1], '=cmd|calc')
+})
+
+test('QFC-18 / DF-1336 a name, description or formula that is an e-mail address or looks like a PAT or token is refused at save, without showing it', () => {
+  const pat = 'a'.repeat(52), token = 'ghp_' + 'A1'.repeat(20)
+  const cases = [
+    [setup('a', 'me@example.com', '[Price]'), /name/],
+    [setup('a', 'Total', '[Price]', `token ${pat}`), /description/],
+    [setup('a', 'Total', `"Bearer ${'x'.repeat(24)}" & [Title]`), /formula/],
+    [setup('a', 'Total', `[Title] & "${token}"`), /formula/],
+    [setup('a', 'Total', '[Price]', '-----BEGIN RSA PRIVATE KEY-----'), /description/],
+  ]
+  const model = formulaTable(raw, rows, [], today)
+  for (const [bad, part] of cases) {
+    const message = setupError(model.base, [bad])
+    assert.match(message, part)
+    assert.match(message, /Never put an e-mail address, a PAT or a token/)
+    assert.ok(!message.includes(pat) && !message.includes(token) && !message.includes('example.com'), 'the text is never in the message')
+    assert.equal(secretProblem(bad), message)
+  }
+  assert.equal(setupError(model.base, [setup('a', 'Total', '[Price] * 2', 'plain words')]), '')
+  assert.equal(secretProblem(setup('a', 'Total', '[Price]')), '')
+})
+
+test('QFC-18 a file that already holds such text is read with that column dropped and named (as STT-06 drops it); the rest is kept', () => {
+  const pat = 'b'.repeat(52)
+  const file = JSON.stringify({ schema: 1, kind: 'table-formulas', tables: { 'v1/source': { columns: [
+    { id: 'ok', name: 'Fine', formula: '1+1' },
+    { id: 'n', name: 'who@example.com', formula: '1+1' },
+    { id: 'd', name: 'Desc', formula: '1+1', description: pat },
+    { id: 'f', name: 'Form', formula: `"${pat}"` },
+  ] } } })
+  const read = parseTableFormulas(file)
+  assert.deepEqual(read.tables['v1/source'].map((column) => column.id), ['ok'])
+  assert.equal(read.cut.length, 3)
+  assert.ok(read.cut.every((line) => line.includes('v1/source') && !line.includes(pat) && !line.includes('example.com')))
+  assert.ok(!serializeTableFormulas(read).includes(pat))
 })

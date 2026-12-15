@@ -5277,7 +5277,9 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 
 **TC-QFC-14 Not in the dashboards, Insights, Monthly pack, Pulse Check and published pages** — Req QFC-13 — inspection and browser check: in a dashboard's Azure DevOps query source, an Insights chart, KPI card or filter, the Monthly pack and the published HTML page, no Formula column is offered as a field; the limits are KNOWN-ISSUES LIM-587, LIM-588. Expected: no Formula column in these lists.
 
-**TC-QFC-15 Formula columns in a view's table and a Release page, end to end** — Req QFC-01…QFC-17 — **UAT** (UC-55) — E2E `query-formula-columns.e2e.mjs` ("TC-QFC-UAT: as Tool Owner add Formula columns to the Source data table of a Release page — preview, a wrong formula refused, saved to Git as formulas only, shown with the ƒx mark, sorted by their result, exported formula-safe; a viewer sees them read only"); UAT (day 6): on a copy of the team's data repository, the Tool Owner opens a stream's Release page → Source data, Columns → Formula columns…, adds "Hours x2" = `[Hours] * 2` (the preview shows the first 3 rows) and a column with `[Title] * 2` (refused under the field and on Save to Git), corrects it and saves — GitHub shows one commit "Formula columns: …" with `table-formulas.json` holding formulas and no value; the columns are after the table's own with the ƒx mark; sorting by "Hours x2" orders by number; Export CSV has no cell starting with =; in the Releases tab "Booked (h) − Planned (h)" shows "—" for a release without hours; a Product Owner on another computer sees the columns and the pop-up read only with the reason. Expected: as written; no change in Azure DevOps.
+**TC-QFC-16 No e-mail address, PAT or token in a Formula column** — Req QFC-18 — L1 `table-formulas.test.mjs` ("QFC-18 / DF-1336 a name, description or formula that is an e-mail address or looks like a PAT or token is refused at save, without showing it"; "QFC-18 a file that already holds such text is read with that column dropped and named (as STT-06 drops it); the rest is kept"); browser check: in Formula columns… type a PAT-like text (52 characters a–z, 2–7) or `name@example.com` as the name, then as the description or inside a formula, and choose Save to Git. Expected: the pop-up stays open and names the part (name, description or formula) and what was found, without repeating the text; nothing is written to Git; a `table-formulas.json` that holds such a column is read with that column missing and the notice naming the table and the column's id.
+
+**TC-QFC-15 Formula columns in a view's table and a Release page, end to end** — Req QFC-01…QFC-18 — **UAT** (UC-55) — E2E `query-formula-columns.e2e.mjs` ("TC-QFC-UAT: as Tool Owner add Formula columns to the Source data table of a Release page — preview, a wrong formula refused, saved to Git as formulas only, shown with the ƒx mark, sorted by their result, exported formula-safe; a viewer sees them read only"); UAT (day 6): on a copy of the team's data repository, the Tool Owner opens a stream's Release page → Source data, Columns → Formula columns…, adds "Hours x2" = `[Hours] * 2` (the preview shows the first 3 rows) and a column with `[Title] * 2` (refused under the field and on Save to Git), corrects it and saves — GitHub shows one commit "Formula columns: …" with `table-formulas.json` holding formulas and no value; the columns are after the table's own with the ƒx mark; sorting by "Hours x2" orders by number; Export CSV has no cell starting with =; in the Releases tab "Booked (h) − Planned (h)" shows "—" for a release without hours; a Product Owner on another computer sees the columns and the pop-up read only with the reason. Expected: as written; no change in Azure DevOps.
 
 ## 7. Requirements coverage matrix
 
@@ -6836,6 +6838,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | QFC-15 | TC-QFC-07, TC-QFC-12, TC-QFC-15 |
 | QFC-16 | TC-QFC-13 |
 | QFC-17 | TC-QFC-01, TC-QFC-15 |
+| QFC-18 | TC-QFC-16, TC-QFC-15 |
 | GIT-17 (People and access, PAL-04) | TC-PAL-04, TC-PAL-14 |
 
 ### Use-case coverage
@@ -6896,7 +6899,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-52 | TC-RFE-01…07 |
 | UC-53 | retired: see UC-40, TC-PIR-359…369, TC-PIR-375 |
 | UC-54 | TC-PAL-01…14, TC-CAP-31, TC-CAP-32, TC-CAP-37 |
-| UC-55 | TC-QFC-01…15 |
+| UC-55 | TC-QFC-01…16 |
 
 ## 8. Result record
 
