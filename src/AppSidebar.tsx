@@ -2,6 +2,7 @@ import { BrandMark } from './components/BrandMark'
 import { navKeyOf, pages, pageGroups, pageMeta, type Page } from './pages/registry'
 import { settingsPagesFor, type SettingsTab } from './settingsTabs'
 import { profileForStream, releaseMenuEntries } from './streams'
+import { isReleasePinId, releasePins } from './releasePins'
 import { addPageReason, builtInGroupOf, isHidden, placementOf, type menuGroups, type Viewer } from './menuLayout'
 import type { StartView } from './homeTiles'
 import type { BacklogView, otherMenuViews } from './backlogViews'
@@ -51,7 +52,15 @@ export function AppSidebar({ page, meta, startView, setPage, allowed, menuMini, 
       <div className="nav-fold" role="group" aria-label="Menu headings"><button type="button" className="text-button" disabled={!collapsed.length} onClick={() => setCollapsed(saveCollapsed([]))}>Expand all</button><button type="button" className="text-button" disabled={allCollapsed} onClick={() => setCollapsed(saveCollapsed(navKeys))}>Collapse all</button></div>
       <nav aria-label="Primary navigation"><div className="nav-section nav-home"><div className="nav-items">{startView === 'tiles' && navButton('home', pageMeta('home').icon, 'Home', page === 'home', () => setPage('home'))}{access.sees('board') && !personalViews.menu.hidden.includes('board') ? views.filter((entry) => !entry.readOnly).map((entry) => navButton(`view:${entry.id}`, pageMeta('board').icon, entry.name, page === 'board' && view.id === entry.id, () => openView(entry.id))) : null}</div></div>{(() => {
         // MYD-08, PGB-04: pinned pages — built-in ones by their id, added pages as ondemand:<page id>.
+        // MYD-36: a pinned Release Details entry (release:<stream>, view:<id>, windchill:<id>) opens its view; one not set up or not allowed is shown nowhere.
+        const releaseEntries = releasePins({ windchillViews, profiles: azure.connectionProfiles, views, others, sees: access.sees })
         const pinned = personalViews.menu.pinned.flatMap((id) => {
+          if (isReleasePinId(id)) {
+            const entry = releaseEntries.find((item) => item.id === id), target = entry?.target
+            if (!entry || !target) return []
+            return target.page === 'board' ? [{ key: id, icon: pageMeta('board').icon, label: entry.label, active: page === 'board' && view.id === target.viewId, open: () => openView(target.viewId) }]
+              : [{ key: id, icon: pageMeta('windchill').icon, label: entry.label, active: page === 'windchill' && windchillView?.id === target.viewId, open: () => openWindchill(target.viewId) }]
+          }
           const added = id.startsWith('ondemand:') ? onDemand.pages.find((entry) => `ondemand:${entry.id}` === id) : undefined
           if (added) return allowed('ondemand') && !isHidden(menu.layout, added.id) ? [{ key: id, icon: placementOf(menu.layout, added.id).icon, label: added.name, active: page === 'ondemand' && onDemandPage?.id === added.id, open: () => openOnDemand(added.id) }] : []
           const item = pages.find((entry) => entry.id === id)

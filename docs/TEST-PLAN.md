@@ -2280,6 +2280,8 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 
 **TC-MYD-16 Release counts and Signed by me removed from My dashboard** — Req MYD-31 — L1 `my-dashboard.test.mjs` ("MYD-31: Release counts and Signed by me are gone for everyone; a saved layout that still names them loads cleanly, without a warning (TC-MYD-16)"); E2E `shell.e2e.mjs` ("TC-MYD-01: My dashboard — my hours, my open work and my streams, no Release counts or Signed by me; Pulse Check offers quarter, half-year and year": only the sections hours, work and streams; "TC-MYD-04: a person hides and moves the sections of My dashboard and pins a page to the menu; both survive a reload"; "TC-QV-39: an Admin enters CP release counts for a month without data; Pulse Check shows them as entered, the others as placeholders"), `my-dashboard.e2e.mjs` ("TC-MYD-07: My dashboard with blocks of my own from every data source — added, moved, resized, kept, private, per role, reset": no Release counts or Signed by me heading); browser check: with a personal views file written before the change (its `mydash` order and hidden list naming `releasecounts` and `signed`, and a size for each), My dashboard opens with My hours, My open work, My streams and releases and the person's blocks in their order, no warning notice; Customize lists neither section; View as a Team Member shows the default My dashboard without them; the CP / DP / IOCC pages, Pulse Check and Admin → Streams → Release counts still show the release counts.
 
+**TC-MYD-18 Release Details entries can be pinned** — Req MYD-36, MYD-07 — L1 `release-pins.test.mjs` ("MYD-36: pin id of a stream is its lower-case name, valid for the personal-views file and stable") ; L1 `release-pins.test.mjs` ("MYD-36: pins resolve for a stream that is set up, are not set up otherwise, and follow the person's access") ; L2 `e2e/shell.e2e.mjs` ("TC-MYD-18: a Release Details entry (DP) is pinned in Customize menu with the Pinned box only…")
+
 **TC-MYD-17 Ad-hoc plan and actual on My dashboard** — Req MYD-32, MON-26, MYD-02 — L1 `adhoc-figures.test.mjs` ("MYD-32: My dashboard — the person's ad-hoc planned and recorded hours of the header month and each month of the table, with their share; Stream narrowing; \"—\" for 0 h and for a month of Historical hours…", "MYD-32: My hours replaces the ad-hoc part of \"Overrun · ad-hoc\" with the ad-hoc planned and recorded figures and their share; the six-month table has four ad-hoc columns with the unit in the header…"); browser check with the synthetic sample (every role counted) as Ana Costa: My hours shows **Overrun** on its own and **Ad-hoc planned · recorded** in the ad-hoc colour with "n % of planned · n % of recorded"; the six-month table has Ad-hoc planned (h), Ad-hoc planned (%), Ad-hoc recorded (h) and Ad-hoc recorded (%) for each month; a month with no hours shows "—" for the shares.
 
 **TC-HIS-01 Historical hours page** — Req HIS-01 — E2E `shell.e2e.mjs` ("TC-HIS-01: Settings → Historical hours explains the import and needs Git storage to upload"); browser check with Git storage and the real planning workbook: Upload Excel… reads TransformedData; the counts (rows May–Sep 2026, people, recorded hours, rows not imported with their reasons) match the workbook; Save to Git writes `history-hours.json` to the data repository (not to the app's repository); the page shows the source, cut-off and the Azure DevOps Tasks left out; Remove history removes the file.
@@ -5762,7 +5764,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | MYD-04 | TC-MYD-01 |
 | MYD-05 | TC-MYD-02, TC-CON-110 |
 | MYD-06 | TC-MYD-03, TC-MYD-04 |
-| MYD-07 | TC-MYD-04 |
+| MYD-07 | TC-MYD-04, TC-MYD-18 |
 | MYD-08 | TC-MYD-04, TC-UI-17 |
 | MYD-09 | TC-MYD-03 |
 | MYD-10 | TC-MYD-05 |
@@ -5785,6 +5787,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | MYD-30 | TC-MYD-15 |
 | MYD-31 | TC-MYD-16 |
 | MYD-32 | TC-MYD-17 |
+| MYD-36 | TC-MYD-18 |
 | HIS-01 | TC-HIS-01 |
 | HIS-02 | TC-HIS-02, TC-PIR-158 |
 | HIS-03 | TC-HIS-02 |
@@ -6820,7 +6823,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-23 | *(Retired — QE Mapping removed, see TC-NAV-54)* TC-QEM-01…10 |
 | UC-24 | TC-PCK-01…10 |
 | UC-25 | TC-WSP-01…07 |
-| UC-26 | TC-MYD-01…05, TC-QV-31, TC-QV-47, TC-QV-48, TC-QV-32, TC-QV-33, TC-QV-34, TC-QV-35, TC-QV-36, TC-QV-37, TC-MYD-06, TC-UI-17, TC-MYD-07, TC-MYD-08, TC-MYD-09, TC-QV-49, TC-MYD-10, TC-MYD-11, TC-MYD-15, TC-MYD-16, TC-CON-102, TC-MYD-17 |
+| UC-26 | TC-MYD-01…05, TC-MYD-18, TC-QV-31, TC-QV-47, TC-QV-48, TC-QV-32, TC-QV-33, TC-QV-34, TC-QV-35, TC-QV-36, TC-QV-37, TC-MYD-06, TC-UI-17, TC-MYD-07, TC-MYD-08, TC-MYD-09, TC-QV-49, TC-MYD-10, TC-MYD-11, TC-MYD-15, TC-MYD-16, TC-CON-102, TC-MYD-17 |
 | UC-27 | TC-HIS-01…11, TC-PIR-158, TC-CAP-49 |
 | UC-28 | TC-ACT-01…12, TC-ACT-24, TC-ACT-25, TC-ACT-30, TC-ACT-31, TC-ACT-32…45, TC-BKL-16, TC-BKL-17, TC-BKL-18, TC-ATM-21, TC-BKL-49, TC-MON-13, TC-ACT-47, TC-NAV-59 |
 | UC-29 | *(Retired — Planning Overview removed, see TC-NAV-56)* TC-OVW-01…03 |
