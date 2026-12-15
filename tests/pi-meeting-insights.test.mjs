@@ -227,6 +227,18 @@ test('PIS-08: the .pptx writes an Insight slide as native shapes — the figures
   assert.ok(!found.includes('<p:pic'))
 })
 
+test('PIS-12: an e-mail-like “Conducted by” name never reaches the line or the {ConductedBy} value — the display name or nothing', () => {
+  const email = meetingOf({ conductedBy: 'rita.gomez@example.com' })
+  assert.equal(conductedLine(email), '', 'only an e-mail address: Unknown, so no line')
+  assert.equal(commonValues(email, 1, 1).ConductedBy, '')
+  const mixed = meetingOf({ conductedBy: 'Rita Gomez <rita.gomez@example.com>' })
+  assert.equal(conductedLine(mixed), 'Conducted by Rita Gomez')
+  assert.equal(commonValues(mixed, 1, 1).ConductedBy, 'Conducted by Rita Gomez')
+  const inline = meetingOf({ conductedBy: 'Rita rita.gomez@example.com 0f8fad5b-d9cb-469f-a165-70867728950e' })
+  for (const value of [conductedLine(inline), commonValues(inline, 1, 1).ConductedBy]) assert.ok(!/@|\[email\]|\[id\]|[0-9a-f]{8}-[0-9a-f]{4}/.test(value), value)
+  assert.ok(!meetingSlides(email).some((slide) => /rita\.gomez|example\.com/.test(slide.body)))
+})
+
 test('PIS-07, PIS-11: the build reads the file with the conductor’s rights — a scoped build reads nothing, sample data and a failed read give no slides, a role-blind builder gets the fixed sentence', async () => {
   const file = JSON.stringify({ schema: 1, kind: 'dashboard', id: 'builtin-pireviewsummary', tabs: [], filters: [], blocks: [
     { id: 'b1', title: 'Open tools', type: 'kpi', source: 'tools:master', measure: 'count', slide: true, slideTopic: 'Tool Validation', slidePage: 1 },
