@@ -1547,3 +1547,11 @@ input[type=color].pir-colour{width:64px;height:36px;padding:2px !important;min-w
 .data-table-head{display:inline-flex;align-items:center;gap:4px;max-width:100%}.data-table-head>.info-button{flex:none;margin-left:0}
 .data-table td .button-row{align-items:center;flex-wrap:nowrap}
 .data-table td .button-row>button,.data-table td>button.ghost{box-sizing:border-box;height:var(--row-action-height);min-height:var(--row-action-height);padding-block:0;white-space:nowrap}
+/* QV-74: the columns that come from the QMS-0025 board (Time Writing Feature, Planned (h), Booked (h), QMS-0025 match) share one
+   soft tint: the heading (th.qms-head) with a line under it, the body cells (td.qms-cell, so never the Total or group rows). The
+   cell rule is more specific than a row tint (tr.tvl-hl-*), so the group stays visible on a tinted row; a hovered row mixes its
+   hover colour into the tint. Colour only explains the group: the heading's hint says it too, and Export carries no colour. */
+.data-table th.qms-head{background:var(--qms-soft);color:var(--text-2);box-shadow:inset 0 -2px 0 var(--qms-line)}
+.data-table tbody tr td.qms-cell{background:var(--qms-soft)}
+.data-table tbody tr:hover td.qms-cell{background:color-mix(in srgb,var(--accent-soft) 45%,var(--qms-soft))}
+@media print{.data-table th.qms-head,.data-table tbody tr td.qms-cell{background:transparent;box-shadow:none}}

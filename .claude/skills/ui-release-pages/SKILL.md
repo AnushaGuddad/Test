@@ -11,6 +11,7 @@ description: How to build or change a stream's Release page in the Demand Planni
 - `Metrics` — `src/components/ui.tsx`, `Metric` — `src/components/ui.tsx`
 - `DataTable` — `src/components/DataTable.tsx`, `TablePanel` — `src/components/ui.tsx`
 - `runInBackground` — `src/backgroundJobs.ts`, `recordJob` — `src/backgroundJobs.ts`
+- `--qms-soft` — `src/index.css` (with `--qms-line`: the tint of the QMS-0025 columns, QV-74), `qmsColumn` — `src/components/matchedFeatureColumns.tsx` (spread it into each of the four columns: `className`, `cellClassName`, `hint`)
 
 Start from the existing shared Release page code (`src/components/ReleasePage.tsx`, `src/components/ReleaseView.tsx`)
 rather than a new page; a stream only adds its own columns and rules.
@@ -47,7 +48,7 @@ A stream leaves out a part it cannot have; it never reorders them.
 | then | Planned (h), Booked (h) | Right-aligned |
 | last | QMS-0025 match | Link to the Feature, or ＋ Create Feature |
 
-- The four columns from the QMS-0025 board (Time Writing Feature, Planned (h), Booked (h), QMS-0025 match) are one group (QV-74): the soft tint tokens of `ui-tokens` on heading and cells through the column's `className` and `cellClassName`, and the hint "From QMS-0025 (the Time Writing board)" on each heading (`hint`). Never a colour alone, never in Export.
+- The four columns from the QMS-0025 board (Time Writing Feature, Planned (h), Booked (h), QMS-0025 match) are one group (QV-74): the soft tint tokens of `ui-tokens` on heading and cells through `...qmsColumn` (the column's `className`, `cellClassName` and `hint`), and the hint "From QMS-0025 (the Time Writing board)" on each heading (`hint`). Never a colour alone, never in Export.
 - Results of the page's actions (Refresh, Import, Load from Git, Save to Git) → **Background jobs** (`ui-messages`).
 
 ## Do not

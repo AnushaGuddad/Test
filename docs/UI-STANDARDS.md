@@ -383,7 +383,8 @@ order; a stream leaves out a part it cannot have, and adds its own columns only 
   group — heading and body cells carry the one soft tint `--qms-soft` with a `--qms-line` line under the heading (§11),
   set with `className` and `cellClassName` of the column (§5, UI-36), and each heading has the hint "From QMS-0025
   (the Time Writing board)" (`hint`, ⓘ) so the colour is never the only cue. A row's status or due-date tint and the work-item
-  colours stay on the other cells; Total and group rows, Export and published tables carry no tint.
+  colours stay on the other cells (the QMS tint stays on a tinted row); a hovered row mixes its hover colour into the tint;
+  Total and group rows, the Source data tabs, Export, published tables and the Monthly pack carry no tint, and the tint is not printed.
 - The results of the page's actions (Refresh, Import, Load from Git, Save to Git) go to **Background jobs** (§8); the
   source bar keeps only the warnings about the data shown.
 
@@ -414,10 +415,11 @@ no rule for them — Content: Completed and Supported; Tool Validations, S&S IT,
   6.98:1 / 6.82:1 (at least 4.5:1), `--field-border` 3.48:1 / 4.07:1 (at least 3:1, UI-32); against `--surface`
   1.08:1 / 1.09:1 — a light tint, visibly different from a plain panel, not a colour of its own.
 - **QMS-0025 columns** (2026-12-15, QV-74, §10): `--qms-soft` is the tint of the heading and cells of the columns that
-  come from the QMS-0025 board and `--qms-line` the line under their heading (proposed light #eceefb / #4f46e5, dark
-  #1f2340 / #818cf8; to be measured in both themes: `--text` and `--text-2` on the tint at 4.5:1 or more, the line at 3:1,
-  and the tint visibly different from the status bands `--hl-*`, `--section-alt` and the stripes). Used by the table
-  columns of §10 only.
+  come from the QMS-0025 board and `--qms-line` the line under their heading (light #e1e5fb / #4f46e5, dark #252a5a /
+  #818cf8). Measured on the tint, light / dark: `--text` 14.19:1 / 11.19:1, `--text-2` 6.05:1 / 5.78:1 (at least 4.5:1),
+  `--qms-line` 5.03:1 / 4.52:1 (at least 3:1); against `--surface` 1.25:1 / 1.29:1; colour distance (CIE76 ΔE) from the
+  status bands `--hl-blue-bg` / `--hl-purple-bg` / `--hl-grey-bg` 6.3 / 5.1 / 10.5 light and 16.3 / 11.0 / 27.4 dark,
+  from `--section-alt` 10.9 / 27.1. Used by the table columns of §10 only; the product owner may change the hue.
 - **Control height** (2026-12-08, UI-40): `--control-height` (36 px, `src/index.css`) is the height of a toolbar's
   fields and buttons — Columns, the density list and Export (KB-241), the whole line of a `oneLine` table and (UI-43) every control of every filter bar, controls row and toolbar. A size,
   not a colour: it is the same in both themes and set once in `:root`.
