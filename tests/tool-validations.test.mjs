@@ -805,3 +805,34 @@ test('TVL-34: the four values kept in tool-validations.json — read strictly, w
     assert.deepEqual(Object.keys(JSON.parse(text).sources[1]).sort(), ['id', 'kind', 'mapping', 'mergedAt', 'mergedBy', 'name', 'ref'].sort(), 'mergedAt and mergedBy only')
   })
 }
+
+// DF-1304 (TC-TVL-52): a tab of an owner stored with the reserved name "Tool List [Other Source]" (written by hand or
+// by an older version) is read and shown; it does not take the place of the source tab — the keys differ.
+test('TVL-15, TVL-51: an owner’s tab already stored as “Tool List [Other Source]” is read and shown beside the source tab — two tabs, distinct keys, each remembered key opens its own tab; a new tab of that name is still refused (TC-TVL-52)', () => {
+  const stored = JSON.parse(serializeToolValidations(emptyFile()))
+  stored.tabs = [{ pageId: 'old-tab', name: 'Tool List [Other Source]', kind: 'table' }]
+  let file = parseToolValidations(JSON.stringify(stored)).file
+  assert.deepEqual(file.tabs.map((tab) => tab.name), ['Tool List [Other Source]'], 'read, not refused')
+  file = addSource(file, { kind: 'windchill', name: 'Windchill tools', ref: 'wc-1', mapping: guessMapping('windchill', []) })
+  const tabs = toolTabs(file, customToolTabs(file))
+  const same = tabs.filter((tab) => tab.label === 'Tool List [Other Source]')
+  assert.deepEqual(same.map((tab) => tab.key), ['tool-other', 'tool-tab:old-tab'], 'two tabs, the source tab first, distinct keys')
+  assert.ok(same[0].sources && !same[0].custom, 'the source tab carries the sub tabs')
+  assert.ok(same[1].custom && !same[1].sources, 'the owner’s tab carries its page')
+  assert.equal(new Set(tabs.map((tab) => tab.key)).size, tabs.length, 'every key once')
+  const keys = tabs.map((tab) => tab.key)
+  assert.equal(openToolTab('tool-other', keys), 'tool-other')
+  assert.equal(openToolTab('tool-tab:old-tab', keys), 'tool-tab:old-tab')
+  assert.equal(openToolTab('tool-source:windchill-tools', keys), 'tool-other', 'the old per-source key opens the source tab, not the owner’s tab')
+  assert.match(tabNameProblem(file, 'tool list [other source]'), /already has a tab named/)
+  assert.match(tabNameProblem(file, ' Tool  List [Other Source] ', 'other-page'), /already has a tab named/)
+})
+
+// DF-1305 (TC-TVL-52): a Validation Documents source is a sub tab, but never a source of the master list.
+test('TVL-32, TVL-52: a Validation Documents source has a sub tab of Tool List [Other Source] but feeds no master list — no merge offered (TC-TVL-52)', () => {
+  let file = addSource(emptyFile(), { kind: 'windchill', name: 'Signed documents', ref: 'wc-docs', mapping: guessMapping('windchill', []) })
+  file = setCategory(file, file.sources.at(-1).id, 'documents', '2026-12-15T10:00:00Z').file
+  const tab = toolTabs(file).find((entry) => entry.key === 'tool-other').sources[0]
+  assert.equal(tab.label, 'Signed documents')
+  assert.equal(feedsMasterList(tab.source), false, 'the Source sub tab offers no Merge into master list…')
+})

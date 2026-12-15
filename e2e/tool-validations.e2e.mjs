@@ -1327,3 +1327,83 @@ test('TC-TVL-43: a damaged column set in Git is listed as not used and nothing c
   assert.equal(savedList(writes), undefined, 'nothing was written to Git')
   assert.deepEqual(errors, [], 'no console errors')
 })
+
+// TVL-52, TVL-54 (DF-1300, DF-1305): the sub tabs of Tool List [Other Source] share one place, so each source keeps its own
+// Table / Source choice and pop-up; a Validation Documents source has no Merge into master list….
+const twoSources = () => {
+  const source = (id, name, category) => ({ id, kind: 'ondemand', name, ref: id, ...(category ? { category } : {}), mapping: { name: 'c-tool', version: 'c-version', periodUnit: 'months', confirmed: true }, ...(category ? {} : { mergedAt: '2026-01-05T10:00:00Z', mergedBy: 'Diya Sharma' }) })
+  const base = JSON.parse(listWith())
+  base.sources.push(source('tool-register', 'Tool register'), source('lab-tools', 'Lab tools'), source('signed-docs', 'Signed documents register', 'documents'))
+  return { 'azure-views.json': sharedViews, 'tool-validations.json': JSON.stringify(base), 'on-demand/tool-register.json': toolRegister(), 'on-demand/lab-tools.json': toolRegister().replace('"id":"tool-register"', '"id":"lab-tools"').replace('"name":"Tool register"', '"name":"Lab tools"'), 'on-demand/signed-docs.json': signedDocs() }
+}
+
+test('TC-TVL-52: the Source sub tab belongs to its source — switching sources shows the other source’s own sub tab and no pop-up; a Validation Documents source has no Merge into master list…', async () => {
+  assert.ok(sharedViews, 'the first scenario shared the connection setup')
+  const { page, context, errors } = await openPage(app, { init: setupOwnTabs, width: 1440, height: 1000 })
+  page.addLocatorHandler(page.getByRole('dialog', { name: /Could not fetch from Azure DevOps/ }), async (dialog) => { await dialog.getByRole('button', { name: /Close|Not now|Dismiss/ }).first().click() })
+  await mock(context, twoSources())
+  await page.reload()
+  const tabs = await openToolValidations(page)
+  await tabs.getByRole('tab', { name: 'Tool List [Other Source]' }).click()
+  const sourceTabs = page.getByRole('tablist', { name: 'Other sources' })
+  const views = page.getByRole('tablist', { name: 'Table or source' })
+  assert.deepEqual(await tabLabels(sourceTabs), ['Tool register', 'Lab tools', 'Signed documents register'])
+
+  // Source of the first source: its pop-up opens and is cancelled.
+  await openSource(page, tabs, 'Tool register', 'Source')
+  assert.equal(await selectedTab(views), 'Source')
+  const source = panelTitled(page, 'Source')
+  await source.getByRole('button', { name: 'Remove…' }).click()
+  const removeFirst = page.getByRole('dialog', { name: 'Remove the source Tool register' })
+  await removeFirst.getByRole('button', { name: 'Cancel' }).click()
+  await removeFirst.waitFor({ state: 'detached' })
+
+  // The second source opens on its own Table sub tab (not on the Source of the first one), without any pop-up.
+  await sourceTabs.getByRole('tab', { name: 'Lab tools', exact: true }).click()
+  await panelTitled(page, 'Lab tools').waitFor()
+  assert.equal(await selectedTab(views), 'Table', 'the Source choice of Tool register does not carry over')
+  assert.equal(await page.getByRole('dialog').count(), 0, 'no pop-up of the other source')
+  await views.getByRole('tab', { name: 'Source', exact: true }).click()
+  assert.match(await text(source.locator('.settings-summary, dl').first()), /Lab tools|lab-tools/, 'its own reading')
+  assert.equal(await page.getByRole('dialog').count(), 0, 'no pop-up carried over')
+  await source.getByRole('button', { name: 'Remove…' }).click()
+  const removeSecond = page.getByRole('dialog', { name: 'Remove the source Lab tools' })
+  await removeSecond.waitFor()
+  assert.equal(await page.getByRole('dialog', { name: 'Remove the source Tool register' }).count(), 0, 'the pop-up names the source in view')
+  await removeSecond.getByRole('button', { name: 'Cancel' }).click()
+  await removeSecond.waitFor({ state: 'detached' })
+
+  // The first source keeps its own choice (Source); the Validation Documents source has no Merge into master list….
+  await sourceTabs.getByRole('tab', { name: 'Tool register', exact: true }).click()
+  assert.equal(await selectedTab(views), 'Source', 'each source keeps its own choice')
+  assert.deepEqual(await source.locator('.button-row button').allInnerTexts(), ['Edit mapping…', 'Merge into master list…', 'Remove…'])
+  await sourceTabs.getByRole('tab', { name: 'Signed documents register', exact: true }).click()
+  assert.equal(await selectedTab(views), 'Table', 'a source not opened before opens on Table')
+  await views.getByRole('tab', { name: 'Source', exact: true }).click()
+  assert.equal(await source.getByRole('button', { name: 'Merge into master list…' }).count(), 0)
+  assert.deepEqual(await source.locator('.button-row button').allInnerTexts(), ['Edit mapping…', 'Remove…'])
+  assert.deepEqual(errors, [])
+  await context.close()
+})
+
+test('TC-TVL-53: a Team Member cannot Remove… a source from its Source sub tab — disabled with the reason of Setup → Sources', async () => {
+  assert.ok(sharedViews, 'the first scenario shared the connection setup')
+  const { page, context, errors } = await openPage(app, { init: setupReader })
+  page.addLocatorHandler(page.getByRole('dialog', { name: /Could not fetch from Azure DevOps/ }), async (dialog) => { await dialog.getByRole('button', { name: /Close|Not now|Dismiss/ }).first().click() })
+  await mock(context, twoSources(), 'Team Member')
+  await page.reload()
+  const tabs = await openToolValidations(page)
+  await openSource(page, tabs, 'Tool register', 'Source')
+  const remove = panelTitled(page, 'Source').getByRole('button', { name: 'Remove…' })
+  assert.ok(await remove.isDisabled(), 'disabled without the right')
+  const reason = await remove.getAttribute('title')
+  assert.match(reason, /^Only a Tool Owner/)
+  assert.ok(await panelTitled(page, 'Source').getByRole('button', { name: 'Edit mapping…' }).isDisabled())
+  await tabs.getByRole('tab', { name: 'Setup' }).click()
+  const row = panelTitled(page, 'Sources').locator('tbody tr', { hasText: 'Tool register' })
+  await row.waitFor()
+  assert.ok(await row.getByRole('button', { name: 'Remove' }).isDisabled())
+  assert.equal(await row.getByRole('button', { name: 'Remove' }).getAttribute('title'), reason, 'the same reason as Setup → Sources')
+  assert.deepEqual(errors, [])
+  await context.close()
+})

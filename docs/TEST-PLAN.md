@@ -3392,6 +3392,16 @@ Pre: as TC-OND-156. Steps: enter each formula and read the field and the rows. E
 - Steps: (1) open Tool List [Other Source] → B → Source; open another page and come back; (2) open A; (3) reload with the old key set; (4) remove B on Setup and come back with the old key set; (5) with no other source and the old key set.
 - Expected: (1) Tool List [Other Source], B, Source are open again; (2) A opens on Table (the choice of B did not change A); (3) Tool List [Other Source] → B → Table; (4) the first source A (Table); (5) the Expiry list. The Expiry list, Master list, owners' tabs and Setup, `tool-validations.json` and the counts are as before.
 
+**TC-TVL-52 Each source keeps its own sub tab and pop-up; a documents source never merges; a reserved tab name already stored** — Req TVL-52, TVL-54, TVL-32, TVL-15, TVL-51 — L1 `tool-validations.test.mjs` ("TVL-15, TVL-51: an owner’s tab already stored as “Tool List [Other Source]” is read and shown beside the source tab — two tabs, distinct keys, each remembered key opens its own tab; a new tab of that name is still refused (TC-TVL-52)") (an owner's tab stored as "Tool List [Other Source]" is read and shown beside the source tab, the keys `tool-other` and `tool-tab:<id>` stay distinct and each opens its own tab, the old `tool-source:<id>` key opens the source tab), `tool-validations.test.mjs` ("TVL-32, TVL-52: a Validation Documents source has a sub tab of Tool List [Other Source] but feeds no master list — no merge offered (TC-TVL-52)"); E2E `tool-validations.e2e.mjs` ("TC-TVL-52: the Source sub tab belongs to its source — switching sources shows the other source’s own sub tab and no pop-up; a Validation Documents source has no Merge into master list…") (Source of the first source with its Remove… pop-up cancelled; the second source opens on Table, not on Source, with no pop-up, and its Remove… pop-up names it; back on the first source its Source choice is kept; the Validation Documents source offers Edit mapping… and Remove… and no Merge into master list…).
+- Pre: a Tool Owner; two Tool List sources and a Validation Documents source; for the stored name, an owners' tab named "Tool List [Other Source]" written by hand into `tool-validations.json`.
+- Steps: (1) open Tool List [Other Source] → first source → Source, press Remove…, Cancel; (2) open the second source; (3) open its Source, press Remove…, Cancel; (4) back to the first source; (5) open the Validation Documents source → Source.
+- Expected: (2) Table is open, no pop-up; (3) the pop-up reads "Remove the source" and the second source's name; (4) Source is still open; (5) the buttons are Edit mapping… and Remove… only. With the hand-written tab name the page shows both tabs and each opens its own content.
+
+**TC-TVL-53 Remove… on a Source sub tab needs the right** — Req TVL-52, TVL-11, TVL-40 — E2E `tool-validations.e2e.mjs` ("TC-TVL-53: a Team Member cannot Remove… a source from its Source sub tab — disabled with the reason of Setup → Sources") (Edit mapping… and Remove… on the Source sub tab are disabled with the same reason as Remove on Setup → Sources).
+- Pre: a Team Member; a Tool List source.
+- Steps: open Tool List [Other Source] → the source → Source; read Remove…; open Setup → Sources and read Remove.
+- Expected: both disabled, with the same reason (only a Tool Owner or a co-owner of the Tool Validations list can change it).
+
 ### 6.34 PI Review
 
 **TC-PIR-01 The PI list and the default PI** — Req PIR-02 — L1 `pi-review.test.mjs` ("PIR-02: the PI list merges the iterations and the fetched items, ignoring case, newest first (TC-PIR-01)", "PIR-02: the default PI is the current one (UTC); overlapping PIs choose nothing; without iterations the latest PI with Features, said (TC-PIR-01)"); browser check with a test project: the PI list matches the iteration tree, the current PI is chosen with the Current PI chip, the last choice is kept after a reload.
@@ -6227,10 +6237,10 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | TVL-08 | TC-TVL-03, TC-TVL-07, TC-TVL-09, TC-TVL-20 |
 | TVL-09 | TC-TVL-05, TC-TVL-07, TC-TVL-09 |
 | TVL-10 | TC-TVL-06, TC-TVL-07, TC-TVL-09, TC-TVL-20, TC-TVL-27, TC-TVL-37, TC-TVL-41, TC-TVL-47 |
-| TVL-11, TVL-12 | TC-TVL-06, TC-TVL-38, TC-TVL-40, TC-TVL-42 |
+| TVL-11, TVL-12 | TC-TVL-06, TC-TVL-38, TC-TVL-40, TC-TVL-42, TC-TVL-53 |
 | TVL-13 | TC-TVL-08 |
 | TVL-14 | TC-TVL-09, TC-TVL-07, TC-TVL-11, TC-TVL-18, TC-TVL-48, TC-TVL-51 |
-| TVL-15, TVL-16 | TC-TVL-10, TC-TVL-11 |
+| TVL-15, TVL-16 | TC-TVL-10, TC-TVL-11, TC-TVL-52 |
 | TVL-17 | TC-TVL-11, TC-TVL-13 |
 | TVL-18 | TC-TVL-12, TC-TVL-11, TC-TVL-20, TC-TVL-23, TC-TVL-47 |
 | TVL-19 | TC-TVL-16, TC-TVL-18 |
@@ -6245,7 +6255,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | TVL-29 | TC-TVL-26, TC-TVL-27 |
 | TVL-30 | TC-TVL-26, TC-TVL-27 |
 | TVL-31 | TC-TVL-28, TC-TVL-18 |
-| TVL-32 | TC-TVL-29, TC-TVL-31 |
+| TVL-32 | TC-TVL-29, TC-TVL-31, TC-TVL-52 |
 | TVL-33 | TC-TVL-30, TC-TVL-18 |
 | TVL-34 | TC-TVL-32, TC-TVL-18, TC-TVL-44 |
 | TVL-35 | TC-TVL-32, TC-TVL-18 |
@@ -6264,10 +6274,10 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | TVL-48 | TC-TVL-45 |
 | TVL-49 | TC-TVL-46 |
 | TVL-50 | TC-TVL-47 |
-| TVL-51 | TC-TVL-48 |
-| TVL-52 | TC-TVL-49 |
+| TVL-51 | TC-TVL-48, TC-TVL-52 |
+| TVL-52 | TC-TVL-49, TC-TVL-52, TC-TVL-53 |
 | TVL-53 | TC-TVL-50 |
-| TVL-54 | TC-TVL-51 |
+| TVL-54 | TC-TVL-51, TC-TVL-52 |
 | PIR-01 | TC-PIR-06, TC-PIR-16, TC-DSC-05 |
 | PIR-02 | TC-PIR-01, TC-PIR-06, TC-PIR-26, TC-PIR-34 |
 | PIR-03 | TC-PIR-02, TC-PIR-06, TC-PIR-355, TC-PIR-357 |
