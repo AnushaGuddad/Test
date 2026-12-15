@@ -67,26 +67,26 @@ export function ColumnDialog({ env, column, onClose }: { env: ToolValidationsEnv
     <form onSubmit={submit}>
       <RequiredLegend />
       <label><span className="field-label">Name<RequiredMark /></span><input required maxLength={maxColumnName} value={name} onChange={(event) => { setName(event.target.value); setError('') }} /><small>Up to {maxColumnName} characters; another column cannot have the same name.</small></label>
-      {column ? <p className="muted">Type: <strong>{kindText(column)}</strong> — the type of a column cannot be changed; add a new column instead.</p>
+      {column ? <Notice>Type: <strong>{kindText(column)}</strong> — the type of a column cannot be changed; add a new column instead.</Notice>
         : <label>Type<select value={type} onChange={(event) => { setType(event.target.value as ColumnType); setError('') }}>{columnTypes.map((entry) => <option key={entry.key} value={entry.key}>{entry.label}</option>)}</select><small>A list offers its own values; a calculated column shows a value the app works out.</small></label>}
       {!column && type === 'calculated' && <label>Calculated value<select value={calculated} onChange={(event) => setCalculated(event.target.value as Calc)}>{addableCalcs.map((entry) => <option key={entry} value={entry}>{calcLabel[entry]}</option>)}</select><small>Upcoming PRR = Last Validation Date + Frequency of Validation; Validation Status = Overdue, Due soon, Later or New validation; Source = where the tool comes from.</small></label>}
-      <label className="check-field"><input type="checkbox" checked={!hidden} onChange={(event) => setHidden(!event.target.checked)} />Shown in the master list<small>Hidden columns stay in the list's data and can be shown again.</small></label>
+      <div className="pgb-kind"><label className="check"><input type="checkbox" checked={!hidden} onChange={(event) => setHidden(!event.target.checked)} aria-describedby="column-shown-hint" />Shown in the master list</label><small id="column-shown-hint">Hidden columns stay in the list's data and can be shown again.</small></div>
       {type === 'list' && <>
-        <p className="field-label">Values</p>
-        {rows.length ? <ul className="plain-list">{rows.map((row, index) => <li key={row.uid} className="button-row">
-          <input aria-label={`Value ${index + 1}`} maxLength={maxListValue} value={row.text} onChange={(event) => { setError(''); const next = event.target.value; setAliases((current) => current.map((alias) => alias.to === row.text ? { ...alias, to: next } : alias)); setRows((current) => current.map((entry) => entry.uid === row.uid ? { ...entry, text: next } : entry)) }} />
+        <span className="field-label">Values</span>
+        {rows.length ? <div>{rows.map((row, index) => <div key={row.uid} className="button-row">
+          <label><input aria-label={`Value ${index + 1}`} maxLength={maxListValue} value={row.text} onChange={(event) => { setError(''); const next = event.target.value; setAliases((current) => current.map((alias) => alias.to === row.text ? { ...alias, to: next } : alias)); setRows((current) => current.map((entry) => entry.uid === row.uid ? { ...entry, text: next } : entry)) }} /></label>
           <button type="button" className="ghost" aria-label={`Remove value ${index + 1}`} onClick={() => { setError(''); setRows((current) => current.filter((entry) => entry.uid !== row.uid)) }}>✕</button>
-        </li>)}</ul> : <EmptyState title="No values yet." detail="＋ Add value adds one." />}
+        </div>)}</div> : <EmptyState title="No values yet." detail="＋ Add value adds one." />}
         <div className="button-row"><button type="button" className="ghost" disabled={rows.length >= maxListValues} title={rows.length >= maxListValues ? `At most ${maxListValues} values` : 'Add a value to the list'} onClick={() => setRows((current) => [...current, { uid: nextUid++, text: '' }])}>＋ Add value</button></div>
         {(rewrite.renamed.length > 0 || rewrite.removed.length > 0) && <Notice tone="warning">{rewrite.renamed.length > 0 && <>Renamed: {rewrite.renamed.map(([was, now]) => `“${was}” → “${now}”`).join(', ')}. </>}{rewrite.removed.length > 0 && <>Removed: {rewrite.removed.map((value) => `“${value}”`).join(', ')}. </>}Saving {rewrite.tools ? `rewrites ${rewrite.tools} tool${rewrite.tools === 1 ? '' : 's'} that ha${rewrite.tools === 1 ? 's' : 've'} ${rewrite.tools === 1 ? 'it' : 'them'} (a renamed value is renamed, a removed one cleared; a value read from Azure DevOps comes back with the next fetch)` : 'changes no tool'}.</Notice>}
-        <p className="field-label">Aliases</p>
-        <p className="muted">A value a source brings that is not in the list can stand for a value of the list (for example the Azure DevOps State “Closed” for Validated). The file keeps what the source gave; the list shows the value of the list. Up to {maxAliases}.</p>
-        {aliases.length > 0 && <ul className="plain-list">{aliases.map((alias, index) => <li key={alias.uid} className="button-row">
-          <input aria-label={`Source value ${index + 1}`} maxLength={200} placeholder="Source value" value={alias.from} onChange={(event) => { setError(''); setAliases((current) => current.map((entry) => entry.uid === alias.uid ? { ...entry, from: event.target.value } : entry)) }} />
+        <span className="field-label">Aliases</span>
+        <Notice>A value a source brings that is not in the list can stand for a value of the list (for example the Azure DevOps State “Closed” for Validated). The file keeps what the source gave; the list shows the value of the list. Up to {maxAliases}.</Notice>
+        {aliases.length > 0 && <div>{aliases.map((alias, index) => <div key={alias.uid} className="button-row">
+          <label><input aria-label={`Source value ${index + 1}`} maxLength={200} placeholder="Source value" value={alias.from} onChange={(event) => { setError(''); setAliases((current) => current.map((entry) => entry.uid === alias.uid ? { ...entry, from: event.target.value } : entry)) }} /></label>
           <span aria-hidden="true">→</span>
-          <select aria-label={`Value of the list for alias ${index + 1}`} value={alias.to} onChange={(event) => { setError(''); setAliases((current) => current.map((entry) => entry.uid === alias.uid ? { ...entry, to: event.target.value } : entry)) }}><option value="">Choose…</option>{[...new Set(targets)].map((value) => <option key={value} value={value}>{value}</option>)}</select>
+          <label><select aria-label={`Value of the list for alias ${index + 1}`} value={alias.to} onChange={(event) => { setError(''); setAliases((current) => current.map((entry) => entry.uid === alias.uid ? { ...entry, to: event.target.value } : entry)) }}><option value="">Choose…</option>{[...new Set(targets)].map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
           <button type="button" className="ghost" aria-label={`Remove alias ${index + 1}`} onClick={() => { setError(''); setAliases((current) => current.filter((entry) => entry.uid !== alias.uid)) }}>✕</button>
-        </li>)}</ul>}
+        </div>)}</div>}
         <div className="button-row"><button type="button" className="ghost" disabled={aliases.length >= maxAliases} title={aliases.length >= maxAliases ? `At most ${maxAliases} aliases` : 'Add an alias'} onClick={() => setAliases((current) => [...current, { uid: nextUid++, from: '', to: '' }])}>＋ Add alias</button></div>
       </>}
       {error && <Notice tone="error">{error}</Notice>}

@@ -24,6 +24,10 @@ export function listReason(viewer: Pick<Viewer, 'email' | 'readOnly' | 'manager'
   if (viewer.manager || (viewer.email && file.owners.includes(normalEmail(viewer.email)))) return ''
   return 'Only a Tool Owner (“Manage pages and menu groups”) or a co-owner of the Tool Validations list can change it. A Tool Owner names the co-owners in Team settings.'
 }
+// TVL-46 (DF-1272): a column set that was not used as a whole (a required column missing, not a list) is shown as the starting
+// set; a save would write that set over the team's columns in Git, so nobody changes the list until the file is fixed there.
+// (A single bad column is refused with its reason and left out; the others are kept.)
+export const columnsReason = (refused: readonly { name: string }[]) => refused.some((entry) => entry.name === 'Columns') ? `The columns in ${toolValidationsFile} in Git are not usable (see “Not used” on the page), so the list cannot be changed here: a save would replace the team's columns with the starting set. Correct the file in Git first.` : ''
 export const ownersReason = (viewer: Pick<Viewer, 'readOnly' | 'manager'>) => viewer.readOnly ? readOnlyListReason : viewer.manager ? '' : 'Only a Tool Owner (“Manage pages and menu groups”) can name the co-owners of the Tool Validations list.'
 
 // TVL-18: the master list in use, for the Tool Validations data sources (set by the app, read by toolQueries.ts).

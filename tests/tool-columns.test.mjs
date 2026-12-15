@@ -2,6 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { columnCell, columnsOf, dueSoonDays, editOf, editProblem, emptyFile, guessMapping, mappingFor, mergeSource, mergeToolValidationsText, parseToolValidations, saveTool, serializeToolValidations, startingColumns, validationStatus, withColumns, azureColumnLocked, draftOf, draftProblem, draftRewrite, listValue, moveColumn, removeColumn, saveColumn, valuesCount, mappableColumns, setHighlights } from '../src/toolValidations.ts'
 import { toolDatasets, toolColumnFields } from '../src/dashboardSources.ts'
+import { tableCsv } from '../src/tableDefaults.ts'
+import { fitTableView } from '../src/tableViews.ts'
+import { columnsReason, listReason } from '../src/toolValidationsBasics.ts'
 
 // TVL-44…TVL-50: the Tool Validations master list's columns (schema 2) — TC-TVL-41…TC-TVL-47.
 const at = '2026-12-01T10:00:00Z', today = '2026-12-15'
@@ -215,4 +218,68 @@ test('TVL-50: Export, Edit and the tools:master data source follow the columns �
   assert.ok(!dataset(file).page.columns.some((field) => field.id === 'tv-col-intended-use'))
   // the expiry list is unchanged
   assert.ok(!toolDatasets({ file, connected: true, loaded: true }, true, today).find((entry) => entry.key === 'tools:expiry').page.columns.some((field) => field.id.startsWith('tv-col-')))
+})
+
+test('TVL-50: a value typed or read into a custom column that looks like a formula is neutralised in the Export, with the column name and the origin too (TC-TVL-47, DF-1279)', () => {
+  let file = withColumns(parseToolValidations(text([entry('Minitab', '21')])).file)
+  file = saveColumn(file, { name: '=Risk', type: 'text', hidden: false, values: [], aliases: [] })
+  file = saveColumn(file, { name: 'Level', type: 'list', hidden: false, values: [{ text: '@HIGH' }, { text: '-2+3' }, { text: 'a,b' }], aliases: [] })
+  const risk = file.columns.find((column) => column.name === '=Risk'), level = file.columns.find((column) => column.id === 'level')
+  const tool = { ...file.tools[0], values: { [risk.id]: '=HYPERLINK("http://example.test","x")', [level.id]: '@HIGH', 'intended-use': '+cmd|calc' } }
+  const cells = [risk, level, file.columns.find((column) => column.id === 'intended-use')].map((column) => columnCell(file, tool, column, today).text)
+  assert.deepEqual(cells, ['=HYPERLINK("http://example.test","x")', '@HIGH', '+cmd|calc'], 'the value is kept as typed in the file and the table')
+  const csv = tableCsv([risk.name, level.name, 'Intended Use'], [cells]).split('\r\n')
+  assert.equal(csv[0], "'=Risk,Level,Intended Use", 'the column name is neutralised too')
+  assert.equal(csv[1], `"'=HYPERLINK(""http://example.test"",""x"")",'@HIGH,'+cmd|calc`, 'each cell starts with an apostrophe; a quote and a comma stay in one cell')
+  assert.equal(tableCsv(['List'], [[columnCell(file, { ...tool, values: { [level.id]: 'a,b' } }, level, today).text]]), 'List\r\n"a,b"', 'a comma does not split the row')
+  assert.equal(tableCsv(['N'], [['-12']]).split('\r\n')[1], '-12', 'a plain negative number is a number')
+})
+
+test('TVL-44: a column named Constructor (id constructor) shows its own value, an empty one nothing, and is counted right — object keys are never read from the prototype (TC-TVL-41, TC-TVL-42)', () => {
+  let file = withColumns(parseToolValidations(text([entry('Minitab', '21'), entry('JMP', '17')])).file)
+  file = saveColumn(file, { name: 'Constructor', type: 'text', hidden: false, values: [], aliases: [] })
+  const column = file.columns.find((found) => found.name === 'Constructor')
+  assert.equal(column.id, 'constructor')
+  const [jmp, minitab] = file.tools
+  const typed = saveTool(file, { ...editOf(minitab, file.columns), columns: { ...editOf(minitab, file.columns).columns, constructor: 'Bob' } }, at, 'owner@example.test', minitab.key)
+  const after = (name) => typed.tools.find((tool) => tool.name === name)
+  assert.equal(columnCell(typed, after('Minitab'), column, today).text, 'Bob', 'its own value')
+  assert.equal(columnCell(typed, after('JMP'), column, today).text, '', 'a tool without one shows nothing, never “function Object() { [native code] }”')
+  assert.equal(valuesCount(typed, 'constructor'), 1, 'one tool has a value, not both')
+  assert.equal(valuesCount(file, 'constructor'), 0)
+  assert.equal(valuesCount(typed, 'toString'), 0)
+  assert.equal(editOf(after('JMP'), typed.columns).columns.constructor, '', 'the Edit pop-up starts empty for the tool without a value')
+  const back = parseToolValidations(serializeToolValidations(typed)).file
+  assert.deepEqual(back.tools.find((tool) => tool.name === 'Minitab').values, { constructor: 'Bob' }, 'written and read back')
+  assert.equal(back.tools.find((tool) => tool.name === 'JMP').values, undefined)
+  const removed = removeColumn(typed, 'constructor')
+  assert.equal(valuesCount(removed, 'constructor'), 0)
+  assert.ok(removed.tools.every((tool) => !tool.values || !Object.hasOwn(tool.values, 'constructor')), 'the value goes with the column')
+  assert.equal(parseToolValidations(JSON.stringify({ ...JSON.parse(serializeToolValidations(file)), columns: [{ id: '__proto__', name: 'P', type: 'text' }, ...file.columns] })).refused.length, 1, 'an id that could be an object-key trick is refused')
+})
+
+test('TVL-46: while the column set was not used as a whole the list cannot be changed, so the starting set never replaces the team’s columns; one bad column does not block (TC-TVL-43, DF-1272)', () => {
+  const written = JSON.parse(serializeToolValidations(withColumns(parseToolValidations(text([entry('Minitab', '21')])).file)))
+  const owner = { email: 'owner@example.test', readOnly: false, manager: true }
+  const damaged = parseToolValidations(JSON.stringify({ ...written, columns: written.columns.filter((column) => column.id !== 'upcoming-prr') }))
+  assert.deepEqual(damaged.file.columns, startingColumns(), 'shown as the starting set')
+  assert.match(columnsReason(damaged.refused), /cannot be changed here.*replace the team's columns with the starting set/)
+  assert.equal(listReason(owner, damaged.file), '', 'the Tool Owner would be allowed: the columns reason is what stops the save')
+  const notList = parseToolValidations(JSON.stringify({ ...written, columns: 'x' }))
+  assert.match(columnsReason(notList.refused), /not usable/)
+  const oneBad = parseToolValidations(JSON.stringify({ ...written, columns: [...written.columns, { id: 'x', name: 'X', type: 'weird' }] }))
+  assert.equal(oneBad.refused.length, 1)
+  assert.equal(columnsReason(oneBad.refused), '', 'one refused column is left out, the others are kept')
+  assert.equal(columnsReason(parseToolValidations(JSON.stringify(written)).refused), '')
+  assert.equal(columnsReason(parseToolValidations(text()).refused), '', 'schema 1: the starting set is the file’s own')
+})
+
+test('TVL-50: a saved view of the Master list that names a removed column is fitted — nothing hidden, no filter or sort on a column that is gone (TC-TVL-47, DF-1282)', () => {
+  let file = withColumns(parseToolValidations(text([entry('Minitab', '21', { values: { 'ai-tool': 'Yes' } })])).file)
+  file = saveColumn(file, { name: 'Risk', type: 'text', hidden: false, values: [], aliases: [] })
+  const view = { order: ['name', 'risk', 'ai-tool'], hidden: ['risk', 'intended-use'], widths: { risk: 200, 'ai-tool': 120 }, sort: { id: 'risk', desc: true }, groupBy: ['risk'], filters: { risk: 'High', 'ai-tool': 'Yes' } }
+  file = removeColumn(file, 'risk')
+  const fitted = fitTableView(view, file.columns.map((column) => column.id))
+  assert.deepEqual([fitted.order, fitted.hidden, fitted.widths, fitted.sort, fitted.groupBy, fitted.filters], [['ai-tool'], ['intended-use'], { 'ai-tool': 120 }, undefined, [], { 'ai-tool': 'Yes' }])
+  assert.equal(valuesCount(file, 'ai-tool'), 1)
 })
