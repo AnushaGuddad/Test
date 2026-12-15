@@ -112,7 +112,7 @@ test('MYD-32: My dashboard — the person\'s ad-hoc planned and recorded hours o
   assert.equal(adhocFigures({ planned: september.plan, actual: september.actual, adhocPlanned: september.adhocPlan, adhocActual: september.adhocActual, history: september.imported }).plannedHours, null)
 })
 
-test('MYD-32: My hours keeps the ad-hoc planned and recorded figures and their share as a tile; the six-month table has the ad-hoc columns of Team Capacity (TC-MYD-17)', () => {
+test('MYD-32: My hours keeps the ad-hoc planned and recorded figures and their share as a tile; the six-month table has the ad-hoc columns of Team Capacity (TC-MYD-17, TC-MYD-21)', () => {
   const page = readFileSync(new URL('../src/pages/MyDashboardPage.tsx', import.meta.url), 'utf8')
   assert.doesNotMatch(page, /label="Overrun · ad-hoc"/)
   assert.match(page, /<Metric label="Overrun" value=\{`\$\{formatHours\(problems\.overrun\.total\)\}h`\}/, 'Overrun stays its own figure')

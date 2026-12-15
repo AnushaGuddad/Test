@@ -1547,3 +1547,9 @@ input[type=color].pir-colour{width:64px;height:36px;padding:2px !important;min-w
 .data-table-head{display:inline-flex;align-items:center;gap:4px;max-width:100%}.data-table-head>.info-button{flex:none;margin-left:0}
 .data-table td .button-row{align-items:center;flex-wrap:nowrap}
 .data-table td .button-row>button,.data-table td>button.ghost{box-sizing:border-box;height:var(--row-action-height);min-height:var(--row-action-height);padding-block:0;white-space:nowrap}
+
+/* MYD-33 (DF-1317): the My hours table has about twenty columns — it scrolls sideways inside its panel (the DataTable's own
+   scroll area) and the Month column stays in view, on the stripe, the highlight and the hover of its row. */
+.my-hours-table th:first-child, .my-hours-table td:first-child { position: sticky; left: 0; z-index: 2; }
+.my-hours-table thead th:first-child { background: var(--surface); }
+.my-hours-table td:first-child { box-shadow: 1px 0 0 var(--line); }

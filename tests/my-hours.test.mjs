@@ -29,7 +29,7 @@ const now = new Date('2026-10-20T10:00:00Z')
 const context = { settings, planBelow: 50, actualsBelow: 50, actualsWindow: { from: '2026-10-25', until: '2026-11-10' } }
 const specs = teamCapacityColumnSpecs(context)
 
-test('MYD-33: the shared column list is every column of Team Capacity except Team member, in Team Capacity\'s order, with the units in the headers (TC-MYD-18)', () => {
+test('MYD-33: the shared column list is every column of Team Capacity except Team member, in Team Capacity\'s order, with the units in the headers (TC-MYD-19)', () => {
   assert.deepEqual(specs.map((spec) => spec.label), ['Role', 'Region', 'Counted from', 'Full capacity (h)', 'PTO (h)', 'Holiday (h)', 'Standard deductions (h)', 'Available (h)', 'Planned work (h)', 'Plan utilization (%)', 'Free / gap (h)', 'Plan status', 'Ad-hoc plan (h)', 'Ad-hoc plan (%)', 'Actual work (h)', 'Actual utilization (%)', 'Actual free (h)', 'Actual status', 'Ad-hoc actual (h)', 'Ad-hoc actual (%)'])
   assert.equal(new Set(specs.map((spec) => spec.id)).size, specs.length, 'ids are unique')
   assert.ok(specs.filter((spec) => spec.label.endsWith('(h)') || spec.label.endsWith('(%)')).every((spec) => spec.align === 'right'), 'numbers right-aligned')
@@ -37,7 +37,7 @@ test('MYD-33: the shared column list is every column of Team Capacity except Tea
   assert.match(specs.find((spec) => spec.id === 'actualStatus').hint, /Actuals not completed: actual work below 50%/)
 })
 
-test('MYD-33, MYD-34: both pages draw the one builder — Team Capacity adds only Team member; My hours adds only Month (TC-MYD-18)', () => {
+test('MYD-33, MYD-34: both pages draw the one builder — Team Capacity adds only Team member; My hours adds only Month (TC-MYD-19, TC-MYD-21)', () => {
   const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8')
   const team = read('../src/pages/TeamCapacityPage.tsx'), mine = read('../src/pages/MyHoursTable.tsx'), builder = read('../src/teamCapacityColumns.tsx')
   assert.match(team, /\{ id: 'person', label: 'Team member'[^\n]*\n\s*\.\.\.teamCapacityColumns\(/, 'Team member first, then the shared columns')
@@ -51,7 +51,7 @@ test('MYD-33, MYD-34: both pages draw the one builder — Team Capacity adds onl
   assert.match(dashboard, /<Metric label="Ad-hoc planned · recorded"/)
 })
 
-test('MYD-34: the My hours row of a person and month equals their Team Capacity row cell by cell — also for a month of Historical hours (TC-MYD-19)', () => {
+test('MYD-34: the My hours row of a person and month equals their Team Capacity row cell by cell — also for a month of Historical hours (TC-MYD-20)', () => {
   const { rows } = myHoursRows({ items, month: '2026-10', settings, names: ['Ana'], now })
   assert.deepEqual(rows.map((entry) => entry.month), ['2026-10', '2026-09', '2026-08', '2026-07', '2026-06', '2026-05', '2026-04'], 'the header month, then the six before it, newest first')
   for (const entry of rows) {
@@ -68,9 +68,34 @@ test('MYD-34: the My hours row of a person and month equals their Team Capacity 
   assert.equal(specs.find((spec) => spec.id === 'adhocPlanned').text(october), '10')
 })
 
-test('MYD-34: a month without a row gives the reason of CAP-56 instead of 0 h; a person with no Tasks still gets Team Capacity\'s row (CAP-71) (TC-MYD-19)', () => {
+test('MYD-34: a month without a row gives the reason of CAP-56 instead of 0 h; a person with no Tasks still gets Team Capacity\'s row (CAP-71) (TC-MYD-20)', () => {
   const removed = myHoursRows({ items, month: '2026-10', settings, names: ['Gus'], now }).rows
   assert.ok(removed.every((entry) => !entry.row && /No month Time Writing Task of yours/.test(entry.reason)), 'marked removed in People: no row, the reason of CAP-56')
   const nobody = myHoursRows({ items, month: '2026-10', settings, names: ['Zed'], now }).rows
   assert.ok(nobody.every((entry) => entry.row && entry.row.plannedHours === 0 && entry.row.planStatus === 'Planning not completed'), 'no Tasks: the row with 0 h and Planning not completed')
+})
+
+test('MYD-34: a person under two Assigned To spellings that Team Capacity keeps apart gets a row for each, named — no spelling\'s hours dropped (TC-MYD-20)', () => {
+  const two = [...items, task(35, 21, 'Ana C.', 'October 2026', 12, 9)]
+  const rows = myHoursRows({ items: two, month: '2026-10', settings, names: ['Ana', 'Ana C.'], now }).rows
+  const october = rows.filter((entry) => entry.month === '2026-10')
+  assert.deepEqual(october.map((entry) => [entry.name, entry.row.plannedHours, entry.row.actualHours]), [['Ana', 30, 16], ['Ana C.', 12, 9]], 'both spellings, their hours not added into one capacity and not dropped')
+  const august = rows.filter((entry) => entry.month === '2026-08')
+  assert.deepEqual(august.map((entry) => [entry.name, entry.row.plannedHours]), [['Ana', 40], ['Ana C.', 0]], 'a month of one spelling still shows both rows of the model')
+  // One name stays one row, with no name shown.
+  assert.ok(myHoursRows({ items: two, month: '2026-10', settings, names: ['Ana'], now }).rows.every((entry) => entry.name === undefined && entry.row))
+})
+
+test('MYD-34: another person\'s hours are never in My hours — a colleague sharing no name gets no row (TC-MYD-20)', () => {
+  const rows = myHoursRows({ items, month: '2026-10', settings, names: ['Ben'], now }).rows
+  assert.equal(rows.filter((entry) => entry.month === '2026-10').length, 1)
+  assert.deepEqual([rows[0].row.name, rows[0].row.plannedHours], ['Ben', 15])
+})
+
+test('MYD-34: My dashboard hands MyHoursTable the same report items as Team Capacity — the Historical hours merged in before the cut-off (CAP-79) (TC-MYD-20)', () => {
+  const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8')
+  const pages = read('../src/AppPages.tsx')
+  assert.match(pages, /<MyDashboardPage month=\{month\} azure=\{reportAzure\}/)
+  assert.match(pages, /<TeamCapacityPage azure=\{reportAzure\}/)
+  assert.match(read('../src/pages/MyDashboardPage.tsx'), /<MyHoursTable items=\{azure\.items\}/)
 })

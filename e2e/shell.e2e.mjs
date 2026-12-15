@@ -1,6 +1,6 @@
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
-import { actionRow, cachedRoles, loadSample, navigate, openGitStorage, openPage, openPerson, openSampleOnGit, openSection, peopleSource, profileItem, rolesFile, startApp, text, toggleFilter } from './helpers.mjs'
+import { actionRow, cachedRoles, infoText, loadSample, navigate, openGitStorage, openPage, openPerson, openSampleOnGit, openSection, peopleSource, profileItem, rolesFile, startApp, text, toggleFilter } from './helpers.mjs'
 import { fakeGitHub } from './fakeGitHub.mjs'
 
 // Shell, navigation and first-run scenarios of the UAT (TC-NAV-01, TC-NAV-03, TC-NAV-37, TC-NAV-52, TC-NAV-53, TC-HIS-01, TC-ACC-04, TC-NAV-31, TC-NAV-33, TC-UI-01, TC-SMP-01,
@@ -955,9 +955,9 @@ test('TC-MYD-01: My dashboard — my hours, my open work and my streams, no Rele
   await context.close()
 })
 
-// TC-MYD-18: My hours has the columns of Team Capacity (MYD-33…MYD-35) — seven month rows, this month first, and the
+// TC-MYD-19, TC-MYD-20, TC-MYD-21: My hours has the columns of Team Capacity (MYD-33…MYD-35) — seven month rows, this month first, and the
 // header month's figures equal the person's row on Team Capacity (MYD-34).
-test('TC-MYD-18: My hours — the Team Capacity columns without Team member, seven months newest first, the same figures as the person\'s Team Capacity row', async () => {
+test('TC-MYD-19, TC-MYD-20, TC-MYD-21: My hours — the Team Capacity columns without Team member, seven months newest first, the same figures as the person\'s Team Capacity row', async () => {
   const { page, context, errors } = await openPage(app, { init: () => { localStorage.setItem('demand-planning-my-name-v1', 'Chen Wei') } })
   await loadSample(page)
   await navigate(page, 'My dashboard')
@@ -975,6 +975,8 @@ test('TC-MYD-18: My hours — the Team Capacity columns without Team member, sev
   // Overrun and Ad-hoc planned · recorded stay above the table.
   assert.ok(await content.locator('.metric-grid article', { hasText: 'Overrun' }).count() > 0)
   assert.ok(await content.locator('.metric-grid article', { hasText: 'Ad-hoc planned · recorded' }).count() > 0)
+  // DF-1315: the information text names the training and NPRA hours the tiles count and the table leaves out.
+  assert.match(await infoText(page, content.locator('.table-panel', { hasText: 'My hours ·' }).first()), /Overrun and Ad-hoc count all your recorded work, training and NPRA hours too; the table's Planned work and Actual work leave those out/)
   await navigate(page, 'Team Capacity')
   const team = page.locator('.content .data-table').first()
   await team.locator('tbody tr').first().waitFor()
@@ -984,6 +986,26 @@ test('TC-MYD-18: My hours — the Team Capacity columns without Team member, sev
   await row.waitFor()
   const theirs = await cellsOf(row, teamHeads)
   for (const head of heads.slice(1)) assert.equal(mine[head], theirs[head], head)
+  assert.deepEqual(errors, [])
+  await context.close()
+})
+
+// DF-1317 (TC-MYD-19): at a phone width the My hours table scrolls sideways inside its panel, not the page, and the Month column stays in view.
+test('TC-MYD-19: My hours at a phone width scrolls inside its panel and keeps the Month column in view', async () => {
+  const { page, context, errors } = await openPage(app, { width: 390, height: 900, init: () => { localStorage.setItem('demand-planning-my-name-v1', 'Chen Wei') } })
+  await loadSample(page)
+  await page.getByRole('button', { name: 'Open menu' }).click()
+  await navigate(page, 'My dashboard')
+  const table = page.locator('.content .data-table').first()
+  await table.locator('tbody tr').first().waitFor()
+  const scroller = page.locator('.content .data-table-scroll').first()
+  const sizes = await page.evaluate(() => { const box = document.querySelector('.content .data-table-scroll'); return { page: document.documentElement.scrollWidth, window: innerWidth, scroll: box.scrollWidth, client: box.clientWidth } })
+  assert.equal(sizes.page, sizes.window, 'the page itself does not scroll sideways')
+  assert.ok(sizes.scroll > sizes.client, 'the table scrolls inside its panel')
+  await scroller.evaluate((box) => { box.scrollLeft = box.scrollWidth })
+  const month = table.locator('tbody tr').first().locator('td').first()
+  const [cell, box] = await Promise.all([month.boundingBox(), scroller.boundingBox()])
+  assert.ok(Math.abs(cell.x - box.x) <= 1, 'the Month cell stays at the left edge of the scrolled table')
   assert.deepEqual(errors, [])
   await context.close()
 })
