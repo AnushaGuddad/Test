@@ -74,7 +74,7 @@ export function ToolValidationsTabs({ id, toolList, toolListInfo, documents, doc
 // source added first; TVL-54: a top tab remembered from before ("tool-source:<id>") opens that source.
 function OtherSources({ id, env, sources }: { id: string; env: ToolValidationsEnv; sources: ReturnType<typeof toolTabs>[number][] }) {
   const [first, ...others] = sources
-  const node = (tab: typeof first) => tab.source ? <SourceTab id={`${id}:source:${tab.source.id}`} env={env} source={tab.source} page={tab.custom} /> : null
+  const node = (tab: typeof first) => tab.source ? <SourceTab key={tab.source.id} id={`${id}:source:${tab.source.id}`} env={env} source={tab.source} page={tab.custom} /> : null
   return <ResultTabs id={`${id}:sources`} label="Other sources" mainKey={first.key} mainLabel={first.label} main={node(first)} extra={others.map((tab) => ({ key: tab.key, label: tab.label, node: node(tab) }))} open={openToolSource(remembered(id))} />
 }
 // TVL-53: Tool List [TFS] and Validation Documents [TFS] — Table (opens first) | Source.
