@@ -797,7 +797,7 @@ A Feature switched off on its own stays off when its Epic is switched on. Closed
 ![＋ Add block… and Customize outlined](user-guide/images/qs-my-dashboard.png)
 
 - Each section links to the page where you act on it (Time Writing, My Tasks [Board]).
-- **My hours** shows **Overrun** (recorded above the estimate) and **Ad-hoc planned · recorded**: your hours on Tasks tagged ad-hoc, with their share of your planned and recorded hours; the six-month table has the same figures for each month ("—" when there is nothing to share, or for a month of Historical hours). A Task can count in both.
+- **My hours** has exactly the columns of **Team Capacity** except Team member — Role, Region, Counted from, Full capacity, PTO, Holiday, Standard deductions, Available, Planned work, Plan utilization, Free / gap, Plan status, Ad-hoc plan (h, %), Actual work, Actual utilization, Actual free, Actual status and Ad-hoc actual (h, %), in the same order, with the same colours and tooltips — one row per month: this month on top, then the six months before it. The figures are those of your row on Team Capacity; a month you are not counted in shows the reason. Above the table, **Overrun** (recorded above the estimate) and **Ad-hoc planned · recorded** (your hours on Tasks tagged ad-hoc, with their share of your planned and recorded hours; "—" when there is nothing to share, or for a month of Historical hours) stay as tiles.
 - My dashboard is **yours**: nobody else sees your blocks or your layout. An Admin's **View as** shows the default My dashboard of the viewed role, not yours.
 
 #### Edit My dashboard
