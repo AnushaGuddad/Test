@@ -11,7 +11,7 @@ import { defaultMeetingSettings } from '../src/piMeetingSettings.ts'
 import { emptyFile, emptyMapping, serializeToolValidations, toolKey } from '../src/toolValidations.ts'
 import { unzip } from '../src/xlsx.ts'
 
-// PIS-01…12 (TC-PIS-UAT): the Tool Owner ticks Insights of PI Review → Summary as slides; Conduct PI Meeting and Download .pptx hold
+// PIS-01…12 (TC-PIS-20): the Tool Owner ticks Insights of PI Review → Summary as slides; Conduct PI Meeting and Download .pptx hold
 // them. Against a mocked GitHub (access.json, pi-review-form.json, tool-validations.json) and a fake dev.azure.com dated around today.
 // Synthetic data only; every step waits for what it needs, never for a time (CI-12).
 let app
@@ -51,7 +51,7 @@ const toolsFile = serializeToolValidations({ ...emptyFile(), defaultDays: 30, to
 const until = async (check, what) => { for (const end = Date.now() + 60000; Date.now() < end;) { if (await check()) return; await new Promise((resolve) => setTimeout(resolve, 50)) } assert.fail(`timed out waiting for ${what}`) }
 const sections = (page) => page.getByRole('tablist', { name: 'PI Review sections' })
 
-test('TC-PIS-UAT: the Tool Owner ticks two Insights of PI Review → Summary as slides of one topic, and Conduct PI Meeting and Download .pptx hold them — “Tool Validation – Pg 1 / Pg 2”, “Conducted by” on the first slide, the .pptx with a figures table and no chart picture', async () => {
+test('TC-PIS-20: the Tool Owner ticks two Insights of PI Review → Summary as slides of one topic, and Conduct PI Meeting and Download .pptx hold them — “Tool Validation – Pg 1 / Pg 2”, “Conducted by” on the first slide, the .pptx with a figures table and no chart picture', async () => {
   // The meeting's Subtitle does not hold {builtBy}, so “Conducted by <name>” is not a duplicate (PIS-12).
   const meeting = { ...defaultMeetingSettings(), subtitle: 'Built {date}, {time}' }
   const gh = fakeGitHub({ files: { 'access.json': policy(), 'pi-review-form.json': serializePiFormSetup({ ...builtInFormSetup(), reviewStart: start, meeting }), 'tool-validations.json': toolsFile } })
