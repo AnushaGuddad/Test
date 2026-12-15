@@ -9,13 +9,13 @@ import { utcToday } from '../businessTime'
 import { formatDate, formatDateTime, monthName } from '../format'
 import { statusText, type ToolMonthStatus, type ToolStatusRow } from '../toolQueries'
 import { readSource, type SourceRead } from '../toolSources'
-import { columnCell, columnsOf, mappableColumns, notInList, rawValue, type ColumnDef, mergeStateOf, addSource, emptyMapping, toolListColumns, categoryLabel, categoryOf, categoryProblem, feedsMasterList, setCategory, sourceCategories, type SourceCategory, azureLock, completionDated, completionNote, dueFromText, isAzureKind, readsCompletion, cleanDays, daysLeftText, defaultValidityMonths, dueFromLabel, dueOf, editOf, editProblem, entryState, entryStateLabel, expiryRows, guessMapping, kindLabel, mappingFields, mappingFor, markMerged, maxExpiryDays, mergeSource, mergeSummary, nameLocked, removeSource, toolsOnlyIn, removeTool, saveTool, setMapping, setTeam, sourceKinds, sourceProblem, statusLabel, openToolTab, toolKey, toolTabDocuments, toolTabTools, toolTabExpiry, mapped, noField, isAzureField, toolTabMaster, toolTabSetup, toolTabs, toolValidationsFile, addTab, addTabReason, customToolTabs, hiddenPageChoices, listReason, parseToolValidations, tabOwnerCounts, tabOwnersBehind, tabOwnersLayout, maxCustomTabs, maxTabName, moveTab, removeTab, renameTab, tabNameProblem, validityOf, bandCounts, bandFor, bandLabel, bandShort, bandsOf, colourLabel, defaultHighlights, highlightColours, highlightsProblem, maxHighlightDays, maxHighlights, setHighlights, sortBands, type CustomTab, type EntryState, type ExpiryRow, type ExpiryStatus, type ToolEdit, type ToolEntry, type ToolInput, type ToolMapping, type ToolSource, type ToolSourceKind, type ToolValidationsFile, type HighlightBand, type HighlightColour } from '../toolValidations'
+import { columnCell, columnsOf, mappableColumns, notInList, rawValue, type ColumnDef, mergeStateOf, addSource, emptyMapping, toolListColumns, categoryLabel, categoryOf, categoryProblem, feedsMasterList, setCategory, sourceCategories, type SourceCategory, azureLock, completionDated, completionNote, dueFromText, isAzureKind, readsCompletion, cleanDays, daysLeftText, defaultValidityMonths, dueFromLabel, dueOf, editOf, editProblem, entryState, entryStateLabel, expiryRows, guessMapping, kindLabel, mappingFields, mappingFor, markMerged, maxExpiryDays, mergeSource, mergeSummary, nameLocked, removeSource, toolsOnlyIn, removeTool, saveTool, setMapping, setTeam, sourceKinds, sourceProblem, statusLabel, openToolTab, openToolSource, toolKey, toolTabDocuments, toolTabTools, toolTabExpiry, mapped, noField, isAzureField, toolTabMaster, toolTabSetup, toolTabs, toolValidationsFile, addTab, addTabReason, customToolTabs, hiddenPageChoices, listReason, parseToolValidations, tabOwnerCounts, tabOwnersBehind, tabOwnersLayout, maxCustomTabs, maxTabName, moveTab, removeTab, renameTab, tabNameProblem, validityOf, bandCounts, bandFor, bandLabel, bandShort, bandsOf, colourLabel, defaultHighlights, highlightColours, highlightsProblem, maxHighlightDays, maxHighlights, setHighlights, sortBands, streamSourceId, type CustomTab, type EntryState, type ExpiryRow, type ExpiryStatus, type ToolEdit, type ToolEntry, type ToolInput, type ToolMapping, type ToolSource, type ToolSourceKind, type ToolValidationsFile, type HighlightBand, type HighlightColour } from '../toolValidations'
 import { ownedMenu } from '../ownedMenu'
 import { useToolValidationsEnv, type CustomTabsEnv, type SourceData, type ToolValidationsEnv } from '../useToolValidations'
 import { DataTable, type DataColumn } from './DataTable'
 import { OwnersField, PageNameField } from './PageDialogs'
 import { usePageTypeChoice } from '../usePageTypeChoice'
-import { ResultTabs } from './ResultTabs'
+import { remembered, ResultTabs } from './ResultTabs'
 import { Actions, stampNow, useSaving } from './toolSaving'
 import { ColumnDialog, ColumnFields, ColumnsPanel, RemoveColumnDialog, type ColumnDialogState } from './ToolColumns'
 import { EmptyState, Metric, Metrics, Modal, Notice, Panel, Pill, RequiredLegend, RequiredMark, SaveQueueStatus, SettingsSummary, TablePanel, WriteBlocked } from './ui'
@@ -23,8 +23,8 @@ import { EmptyState, Metric, Metrics, Modal, Notice, Panel, Pill, RequiredLegend
 // TVL-08…TVL-12, TVL-14: the Tool Validations Release page's tabs — Expiry list (what is overdue or due soon in the
 // viewer's own window of N days: the tiles, then the expiry table; the owners set the team default there too), Master
 // list (every tool kept in Git, with its Current Month Status, TVL-35), Tool List [TFS] and Validation Documents [TFS]
-// (the two queries' rows, TVL-31), one tab per
-// other source (its rows as mapped, Edit mapping…, Merge into master list…) and Setup last (the sources and the team settings). Everyone reads them; the Tool Owner and the list's
+// (the two queries' rows, TVL-31, each with Table | Source), Tool List [Other Source] (a sub tab per
+// other source, each with Table | Source, TVL-51…TVL-53) and Setup last (the sources and the team settings). Everyone reads them; the Tool Owner and the list's
 // co-owners change them (TVL-11), each change saved to Git (GIT-17) with its result under Background jobs (UI-STANDARDS §8).
 
 
@@ -61,12 +61,35 @@ function Missing() { return <Panel><EmptyState title="The Tool Validations maste
 // TVL-23: `masterTop` (the month's Validations, Completed and Supported counts) shows on the Master list tab only.
 // TVL-35: `status` — the Current Month Status of the master list's tools in `month` (toolMonthStatus).
 export interface MonthStatus { month: string; status: ToolMonthStatus }
-export function ToolValidationsTabs({ id, toolList, documents, masterTop, status }: { id: string; toolList: ReactNode; documents?: ReactNode; masterTop?: ReactNode; status?: MonthStatus }) {
+// TVL-53: `toolListInfo` / `documentsInfo` — what the Source sub tab of Tool List [TFS] / Validation Documents [TFS] says
+// about the query it reads (its name, rows, when fetched), given by the page that fetches them.
+export function ToolValidationsTabs({ id, toolList, toolListInfo, documents, documentsInfo, masterTop, status }: { id: string; toolList: ReactNode; toolListInfo?: string; documents?: ReactNode; documentsInfo?: string; masterTop?: ReactNode; status?: MonthStatus }) {
   const env = useToolValidationsEnv()
   const file = env?.store.shown ?? { sources: [], tabs: [] }
   const extra = toolTabs(file, customToolTabs(file), documents !== undefined).filter((tab) => tab.key !== toolTabExpiry)
-    .map((tab) => ({ key: tab.key, label: tab.label, node: tab.key === toolTabMaster ? <>{masterTop}<ToolMasterList status={status} /></> : tab.key === toolTabTools ? toolList : tab.key === toolTabDocuments ? documents : tab.key === toolTabSetup ? <ToolSetup /> : env && tab.source ? <SourceTab env={env} source={tab.source} page={tab.custom} /> : env && tab.custom ? <CustomTabView env={env} tab={tab.custom} /> : <Missing /> }))
+    .map((tab) => ({ key: tab.key, label: tab.label, node: tab.key === toolTabMaster ? <>{masterTop}<ToolMasterList status={status} /></> : tab.key === toolTabTools ? <TfsTabs id={`${id}:tfs`} table={toolList} info={toolListInfo} category="tools" /> : tab.key === toolTabDocuments ? <TfsTabs id={`${id}:documents`} table={documents} info={documentsInfo} category="documents" /> : tab.key === toolTabSetup ? <ToolSetup /> : env && tab.sources ? <OtherSources id={id} env={env} sources={tab.sources} /> : env && tab.custom ? <CustomTabView env={env} tab={tab.custom} /> : <Missing /> }))
   return <ResultTabs id={id} mainKey={toolTabExpiry} mainLabel="Expiry list" main={<ToolExpiryTab status={status} />} extra={extra} open={openToolTab} />
+}
+// TVL-51: Tool List [Other Source] — a sub tab per other source (ResultTabs of its own, UI-STANDARDS §7), the first
+// source added first; TVL-54: a top tab remembered from before ("tool-source:<id>") opens that source.
+function OtherSources({ id, env, sources }: { id: string; env: ToolValidationsEnv; sources: ReturnType<typeof toolTabs>[number][] }) {
+  const [first, ...others] = sources
+  const node = (tab: typeof first) => tab.source ? <SourceTab id={`${id}:source:${tab.source.id}`} env={env} source={tab.source} page={tab.custom} /> : null
+  return <ResultTabs id={`${id}:sources`} label="Other sources" mainKey={first.key} mainLabel={first.label} main={node(first)} extra={others.map((tab) => ({ key: tab.key, label: tab.label, node: node(tab) }))} open={openToolSource(remembered(id))} />
+}
+// TVL-53: Tool List [TFS] and Validation Documents [TFS] — Table (opens first) | Source.
+function TfsTabs({ id, table, info, category }: { id: string; table: ReactNode; info?: string; category: 'tools' | 'documents' }) {
+  const env = useToolValidationsEnv()
+  return <ResultTabs id={id} label="Table or source" mainLabel="Table" rawLabel="Source" main={table} raw={env ? <TfsSource env={env} info={info} category={category} /> : <Missing />} />
+}
+// The Source sub tab of the two TFS queries: what the query reads and, for the Tool Validations query, what Setup →
+// Sources offers for it — its mapping and merge state and Edit mapping… (it cannot be removed or merged by hand, TVL-04).
+function TfsSource({ env, info, category }: { env: ToolValidationsEnv; info?: string; category: 'tools' | 'documents' }) {
+  const stream = env.store.shown.sources.find((entry) => entry.id === streamSourceId)
+  if (category === 'tools' && stream) return <SourceDetails env={env} source={stream} />
+  return <Panel title="Source" info="The Signed documents query of Tool Validations, read only: fetch it with ↻. Its rows are the Validation Documents [TFS] table; it never adds to or changes the master list (TVL-31).">
+    <SettingsSummary rows={[['Reads from', info || 'The Signed documents query'], ['Category', categoryLabel('documents')], ['Master list', 'Never adds to or changes it']]} />
+  </Panel>
 }
 
 // ---- TVL-35: the Current Month Status column — "Completed", "Supported" or both as pills; blank otherwise ----
@@ -275,7 +298,7 @@ export function ToolSetup() {
 
 function SourcesPanel({ env, why, open }: { env: ToolValidationsEnv; why: string; open: (dialog: Dialog) => void }) {
   const file = env.store.shown
-  return <Panel title="Sources" info={<ul><li><strong>Tool Validations query</strong>: the connection named “Tool Validations”; its tools are added to the master list whenever its data is fetched.</li><li><strong>Another Azure DevOps query</strong>, a <strong>Windchill export</strong> or a <strong>manual list</strong> (a Table page of the app, e.g. one added under On-Demand): read on its own page, shown on a tab of its own here (its rows as mapped) and merged into the master list <strong>by themselves</strong> once the field mapping is saved and whenever the data changes (new tools added, known ones updated; a tool gone from the source stays); <strong>Merge into master list…</strong> merges on demand, shows what changes before it saves, and also marks tools gone from the source.</li><li>Each source is read with its <strong>field mapping</strong> — which field or column gives the tool name, version, validation date, validity period and due date. Until the mapping is saved, the app's guesses are used (marked “Guessed”).</li><li><strong>Category</strong>, asked when a source is added and changed in its Edit mapping…: only a <strong>Tool List</strong> feeds the master list. A <strong>Validation Documents</strong> source keeps its own tab with every column of its rows and never adds to or changes the master list; changed to Validation Documents, the tools it fed stay, marked “Not in source now” for it.</li></ul>}
+  return <Panel title="Sources" info={<ul><li><strong>Tool Validations query</strong>: the connection named “Tool Validations”; its tools are added to the master list whenever its data is fetched.</li><li><strong>Another Azure DevOps query</strong>, a <strong>Windchill export</strong> or a <strong>manual list</strong> (a Table page of the app, e.g. one added under On-Demand): read on its own page, shown on a sub tab of its own under the tab <strong>Tool List [Other Source]</strong> (Table: its rows as mapped; Source: its details) and merged into the master list <strong>by themselves</strong> once the field mapping is saved and whenever the data changes (new tools added, known ones updated; a tool gone from the source stays); <strong>Merge into master list…</strong> merges on demand, shows what changes before it saves, and also marks tools gone from the source.</li><li>Each source is read with its <strong>field mapping</strong> — which field or column gives the tool name, version, validation date, validity period and due date. Until the mapping is saved, the app's guesses are used (marked “Guessed”).</li><li><strong>Category</strong>, asked when a source is added and changed in its Edit mapping…: only a <strong>Tool List</strong> feeds the master list. A <strong>Validation Documents</strong> source keeps its own sub tab with every column of its rows and never adds to or changes the master list; changed to Validation Documents, the tools it fed stay, marked “Not in source now” for it.</li></ul>}
     action={<button type="button" className="ghost" disabled={Boolean(why)} title={why || 'Add another source'} onClick={() => open({ kind: 'add-source' })}>＋ Add source…</button>}>
     <WriteBlocked reason={why} />
     <div className="azure-table tool-sources"><table><thead><tr><th>Source</th><th>Category</th><th>Reads</th><th>Field mapping</th><th className="num">Tools</th><th>Last merged</th><th>Actions</th></tr></thead><tbody>
@@ -305,39 +328,68 @@ function SourcesPanel({ env, why, open }: { env: ToolValidationsEnv; why: string
 const fieldsOf = (source: Pick<ToolSource, 'kind'>) => mappingFields.filter((field) => !field.azureOnly || isAzureKind(source.kind))
 const optionLabel = (options: [string, string][], key: string) => options.find(([value]) => value === key)?.[1].replace(/ \(.*\)$/, '') ?? key
 
-// ---- TVL-14: the tab of one other source — its rows as read with its field mapping, Edit mapping… and Merge ----
+// ---- TVL-51, TVL-52: the sub tab of one other source — Table (its rows as read with its field mapping) | Source (what it
+// reads from, category, mapping and merge state, Edit mapping…, Merge into master list…, Remove…) ----
 interface SourceRow { index: number; input: ToolInput; listed: boolean }
 const howToLoad = (source: ToolSource) => source.kind === 'azure' ? 'Open its page (Release Details or the menu group it is in) and fetch it there with ↻ — read only, nothing is written to Azure DevOps — then come back to this tab.'
   : source.kind === 'windchill' ? 'Import the Windchill export (Import Windchill export), or load it from Git on its page, then come back to this tab.'
   : 'Open the table page in the menu and add its rows (or wait until it is read from Git), then come back to this tab.'
-// TVL-37: `page` — the source's table page is also one of the owners' tabs: this one tab shows the source, then the page
-// itself to enter its rows (no second tab of the same page).
-function SourceTab({ env, source, page }: { env: ToolValidationsEnv; source: ToolSource; page?: CustomTab }) {
+// TVL-37: `page` — the source's table page is also one of the owners' tabs: its Table sub tab shows the source's rows, then
+// the page itself to enter its rows (no second tab of the same page).
+function SourceTab({ id, env, source, page }: { id: string; env: ToolValidationsEnv; source: ToolSource; page?: CustomTab }) {
   const detail = page ? 'Add its rows in the table below; they show here as soon as they are in the table.' : undefined
-  return <>
+  const table = <>
     {feedsMasterList(source) ? <ToolListSourceTab env={env} source={source} detail={detail} /> : <DocumentsSourceTab env={env} source={source} detail={detail} />}
     {page && <CustomTabView env={env} tab={page} />}
   </>
+  return <ResultTabs id={id} label="Table or source" mainLabel="Table" rawLabel="Source" main={table} raw={<SourceDetails env={env} source={source} />} />
 }
-// TVL-32: a Validation Documents source's tab — its rows with every column of the source, in its order; nothing is merged.
+// TVL-52: the Source sub tab — one panel with the source's details and its actions, each with the pop-up and the rights it
+// has on Setup → Sources (TVL-01, TVL-05, TVL-07, TVL-11). The Tool Validations query (TVL-53) has Edit mapping… only.
+function SourceDetails({ env, source }: { env: ToolValidationsEnv; source: ToolSource }) {
+  const [dialog, setDialog] = useState<'mapping' | 'merge' | 'remove' | null>(null)
+  const why = env.store.reason, file = env.store.shown
+  const read = useMemo(() => readSource(source, env.sources), [source, env.sources])
+  const feeds = feedsMasterList(source), stream = source.kind === 'stream'
+  const mapping = mappingFor(source, read.options, columnsOf(file)), state = mergeState(env, source, read)
+  const tools = file.tools.filter((entry) => entry.sources[source.id]?.inSource).length
+  const mappedText = fieldsOf(source).filter((field) => mapped(mapping, field.key)).map((field) => `${field.label}: ${optionLabel(read.options, mapping[field.key]!)}`).join(' · ')
+  const close = () => setDialog(null)
+  return <>
+    <Panel title="Source" info={<ul><li>What <strong>{source.name}</strong> reads from, its category and how it is merged into the master list; the same pop-ups and rights as <strong>Setup → Sources</strong>.</li><li>Its rows are on the <strong>Table</strong> sub tab.</li></ul>}
+      action={<div className="button-row">
+        <button type="button" className="ghost" disabled={Boolean(why)} title={why || `Set which fields of ${source.name} are read`} onClick={() => setDialog('mapping')}>Edit mapping…</button>
+        {!stream && feeds && <button type="button" className="primary" disabled={Boolean(why || read.missing)} title={why || read.missing || `Merge the tools of ${source.name} into the master list`} onClick={() => setDialog('merge')}>Merge into master list…</button>}
+        {!stream && <button type="button" className="text-button danger-text" disabled={Boolean(why)} title={why || `Remove the source ${source.name}`} onClick={() => setDialog('remove')}>Remove…</button>}
+      </div>}>
+      <SettingsSummary rows={[
+        ['Reads from', `${kindLabel(source.kind)} · ${read.target || '—'}${read.missing ? ` — ${read.missing}` : ` · ${read.rows} row${read.rows === 1 ? '' : 's'}`}`],
+        ['Category', categoryLabel(categoryOf(source))],
+        ['Field mapping', !feeds ? 'Not needed — every column is listed on the Table sub tab' : <>{source.mapping.confirmed ? <Pill tone="open">Confirmed</Pill> : <Pill tone="warning">Guessed</Pill>} {mappedText || 'Nothing mapped'}</>],
+        ['Master list', !feeds ? 'Never adds to or changes it' : stream ? (source.mergedAt ? `${formatDateTime(source.mergedAt)}${source.mergedBy ? ` · ${source.mergedBy}` : ''}` : 'Merged at each fetch') : state.text || 'Not yet'],
+        ...(feeds ? [['Tools from it', String(tools)] as [string, ReactNode]] : []),
+      ]} />
+      <WriteBlocked reason={why} />
+    </Panel>
+    {dialog === 'mapping' && <MappingDialog env={env} source={source} onClose={close} />}
+    {dialog === 'merge' && <MergeDialog env={env} source={source} onClose={close} />}
+    {dialog === 'remove' && <RemoveSourceDialog env={env} source={source} onClose={close} />}
+  </>
+}
+// TVL-32: a Validation Documents source's Table sub tab — its rows with every column of the source, in its order; nothing is merged.
 interface DocumentRow { index: number; cells: Record<string, string> }
 function DocumentsSourceTab({ env, source, detail }: { env: ToolValidationsEnv; source: ToolSource; detail?: string }) {
-  const [dialog, setDialog] = useState<'mapping' | null>(null)
-  const why = env.store.reason
   const read = useMemo(() => readSource(source, env.sources), [source, env.sources])
   const table = useMemo(() => read.missing ? { columns: [], rows: [] } : read.table(), [read])
   const rows: DocumentRow[] = table.rows.map((cells, index) => ({ index, cells }))
   const columns: DataColumn<DocumentRow>[] = table.columns.map(([key, label]) => ({ id: `c:${key}`, label, value: (row) => row.cells[key] ?? '' }))
   return <>
     <TablePanel title={source.name} detail={`${kindLabel(source.kind)} · ${categoryLabel('documents')} · reads ${read.target || '—'}`} count={read.missing ? undefined : `${rows.length} row${rows.length === 1 ? '' : 's'} · not in the master list`}
-      info={<ul><li>A <strong>Validation Documents</strong> source: its rows as they are read in this browser, with <strong>every column</strong> of the source in its order — no field mapping is needed.</li><li>It <strong>never adds to or changes the master list</strong>; only a Tool List source does. Change its category with <strong>Edit mapping…</strong> (Setup → Sources too).</li><li>The source is set up under Setup → Sources; removing it there removes this tab.</li></ul>}
-      action={<button type="button" className="ghost" disabled={Boolean(why)} title={why || `Change the category of ${source.name}`} onClick={() => setDialog('mapping')}>Edit mapping…</button>}>
-      <WriteBlocked reason={why} />
+      info={<ul><li>A <strong>Validation Documents</strong> source: its rows as they are read in this browser, with <strong>every column</strong> of the source in its order — no field mapping is needed.</li><li>It <strong>never adds to or changes the master list</strong>; only a Tool List source does. Change its category with <strong>Edit mapping…</strong> on the Source sub tab.</li><li>The source is set up under Setup → Sources; removing it (there or on the Source sub tab) removes its sub tab.</li></ul>}>
       {read.missing ? <EmptyState title={read.missing} detail={detail ?? howToLoad(source)} />
         : <DataTable id={`tool-validations:documents:${source.id}`} rows={rows} rowKey={(row) => String(row.index)} columns={columns} exportName={`${source.name} (validation documents)`}
           empty={<EmptyState title={`${read.target} has no rows here yet.`} />} />}
     </TablePanel>
-    {dialog === 'mapping' && <MappingDialog env={env} source={source} onClose={() => setDialog(null)} />}
   </>
 }
 const mergeState = (env: ToolValidationsEnv, source: ToolSource, read: SourceRead) => {
@@ -345,8 +397,7 @@ const mergeState = (env: ToolValidationsEnv, source: ToolSource, read: SourceRea
   return mergeStateOf(source, !read.missing && source.mapping.confirmed && mergeSource(file, source.id, read.read(mappingFor(source, read.options, columnsOf(file))), stampNow(), undefined, true).file !== file, env.store.reason, !read.missing, formatDateTime)
 }
 function ToolListSourceTab({ env, source, detail }: { env: ToolValidationsEnv; source: ToolSource; detail?: string }) {
-  const [dialog, setDialog] = useState<'mapping' | 'merge' | null>(null)
-  const why = env.store.reason, file = env.store.shown
+  const file = env.store.shown
   const read = useMemo(() => readSource(source, env.sources), [source, env.sources])
   const mapping = mappingFor(source, read.options, columnsOf(env.store.shown)), state = mergeState(env, source, read)
   const listed = new Set(file.tools.filter((entry) => entry.sources[source.id]?.inSource).map((entry) => entry.key))
@@ -361,23 +412,15 @@ function ToolListSourceTab({ env, source, detail }: { env: ToolValidationsEnv; s
     { id: 'due', label: 'Due date', value: (row) => dueOf({ ...row.input, manual: [] }).due ?? '', render: (row) => { const due = dueOf({ ...row.input, manual: [] }); return due.due ? <>{formatDate(due.due)} <small>({dueFromText(due.from, completion)})</small></> : '—' } },
     { id: 'listed', label: 'Master list', value: (row) => row.listed ? 'Merged' : 'Not merged yet', render: (row) => <Pill tone={row.listed ? 'open' : 'neutral'}>{row.listed ? 'Merged' : 'Not merged yet'}</Pill> },
   ]
-  const close = () => setDialog(null)
   return <>
-    {!source.mapping.confirmed && <Notice tone="warning">Not merged yet: confirm the mapping. The field mapping of {source.name} is still the app's guess: check it with Edit mapping… and save it — the tools are then merged into the master list by themselves.</Notice>}
+    {!source.mapping.confirmed && <Notice tone="warning">Not merged yet: confirm the mapping. The field mapping of {source.name} is still the app's guess: check it with Edit mapping… (Source sub tab) and save it — the tools are then merged into the master list by themselves.</Notice>}
     {source.mapping.confirmed && state.waiting && env.store.reason && <Notice tone="info">{state.text}.</Notice>}
     <TablePanel title={source.name} detail={`${kindLabel(source.kind)} · ${categoryLabel('tools')} · reads ${read.target || '—'}${state.text && source.mapping.confirmed && !state.waiting ? ` · ${state.text}` : ''}`} count={read.missing ? undefined : `${rows.length} row${rows.length === 1 ? '' : 's'} · ${tools} tool${tools === 1 ? '' : 's'}`}
-      info={<ul><li>The rows of this source as they are read in this browser with its <strong>field mapping</strong> (tool, version, validation date, validity period, due date) — the same rows that are merged into the master list by themselves (new tools added, known ones updated; <strong>Merge into master list…</strong> does it on demand and shows what changes).</li><li><strong>Master list</strong> says whether the tool is in the master list from this source (merged before). A row without a tool name is not read.</li><li>The source is set up under Setup → Sources; removing it there removes this tab, its tools stay in the list.</li></ul>}
-      action={<>
-        <button type="button" className="ghost" disabled={Boolean(why)} title={why || `Set which fields of ${source.name} are read`} onClick={() => setDialog('mapping')}>Edit mapping…</button>
-        <button type="button" className="primary" disabled={Boolean(why || read.missing)} title={why || read.missing || `Merge the tools of ${source.name} into the master list`} onClick={() => setDialog('merge')}>Merge into master list…</button>
-      </>}>
-      <WriteBlocked reason={why} />
+      info={<ul><li>The rows of this source as they are read in this browser with its <strong>field mapping</strong> (tool, version, validation date, validity period, due date) — the same rows that are merged into the master list by themselves (new tools added, known ones updated; <strong>Merge into master list…</strong> does it on demand and shows what changes).</li><li><strong>Master list</strong> says whether the tool is in the master list from this source (merged before). A row without a tool name is not read.</li><li>The source is set up under Setup → Sources; removing it there (or on the Source sub tab) removes its sub tab, its tools stay in the list.</li><li><strong>Edit mapping…</strong>, <strong>Merge into master list…</strong> and <strong>Remove…</strong> are on the Source sub tab.</li></ul>}>
       {read.missing ? <EmptyState title={read.missing} detail={detail ?? howToLoad(source)} />
         : <DataTable id="tool-validations:source" rows={rows} rowKey={(row) => String(row.index)} columns={columns} exportName={`${source.name} (tool validations source)`} defaultSort={{ id: 'name' }}
           empty={<EmptyState title={`No row of ${read.target} gives a tool name with this mapping.`} detail="Check the field mapping (Edit mapping…)." />} />}
     </TablePanel>
-    {dialog === 'mapping' && <MappingDialog env={env} source={source} onClose={close} />}
-    {dialog === 'merge' && <MergeDialog env={env} source={source} onClose={close} />}
   </>
 }
 
