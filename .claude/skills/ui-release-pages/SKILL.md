@@ -47,6 +47,7 @@ A stream leaves out a part it cannot have; it never reorders them.
 | then | Planned (h), Booked (h) | Right-aligned |
 | last | QMS-0025 match | Link to the Feature, or ＋ Create Feature |
 
+- The four columns from the QMS-0025 board (Time Writing Feature, Planned (h), Booked (h), QMS-0025 match) are one group (QV-74): the soft tint tokens of `ui-tokens` on heading and cells through the column's `className` and `cellClassName`, and the hint "From QMS-0025 (the Time Writing board)" on each heading (`hint`). Never a colour alone, never in Export.
 - Results of the page's actions (Refresh, Import, Load from Git, Save to Git) → **Background jobs** (`ui-messages`).
 
 ## Do not
@@ -61,4 +62,5 @@ A stream leaves out a part it cannot have; it never reorders them.
 - [ ] ≤ 3 tiles with ⓘ "What was counted".
 - [ ] Releases | Source data (n) tabs.
 - [ ] Column order as the table above.
+- [ ] The four QMS-0025 columns share the tint and each heading has the "From QMS-0025" hint; no other column has it.
 - [ ] Action results in Background jobs.
