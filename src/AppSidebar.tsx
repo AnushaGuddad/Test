@@ -1,8 +1,8 @@
 import { BrandMark } from './components/BrandMark'
 import { navKeyOf, pages, pageGroups, pageMeta, type Page } from './pages/registry'
 import { settingsPagesFor, type SettingsTab } from './settingsTabs'
-import { profileForStream, releaseMenuEntries } from './streams'
-import { isReleasePinId, releasePins } from './releasePins'
+import { releaseMenuEntries } from './streams'
+import { isReleasePinId, releaseEntryTarget, releasePins } from './releasePins'
 import { addPageReason, builtInGroupOf, isHidden, placementOf, type menuGroups, type Viewer } from './menuLayout'
 import type { StartView } from './homeTiles'
 import type { BacklogView, otherMenuViews } from './backlogViews'
@@ -77,8 +77,8 @@ export function AppSidebar({ page, meta, startView, setPage, allowed, menuMini, 
         const sections: { key: string; entries: React.ReactNode[] }[] = group === 'Release Details' ? [
           { key: 'release:root', entries: access.sees('release') ? [navButton('brite', pageMeta('brite').icon, 'BRITE', page === 'brite', () => setPage('brite'))] : [] },
           { key: 'release:streams', entries: access.sees('release') ? [...releaseMenuEntries(windchillViews).map((entry) => {
-            if (entry.kind === 'azure') { const profile = profileForStream(entry.stream, azure.connectionProfiles), found = profile && views.find((item) => item.id === profile.id); return found ? navButton(`view:${found.id}`, pageMeta('board').icon, entry.label, page === 'board' && view.id === found.id, () => openView(found.id)) : <button key={`stream:${entry.stream.name}`} className="nav-missing" title={`Not set up: add a connection named “${entry.stream.name}”`} onClick={openConnection}><span className="nav-icon">＋</span>{entry.label}</button> }
-            if (entry.kind === 'windchill') { const shown = entry.view; return shown ? navButton(shown.id, windchillMeta.icon, entry.label, page === 'windchill' && windchillView?.id === shown.id, () => openWindchill(shown.id)) : <button key={`stream:${entry.stream.name}`} className="nav-missing" title={`Not imported yet: import the ${entry.stream.name} export`} onClick={() => openWindchill('', entry.stream.name)}><span className="nav-icon">＋</span>{entry.label}</button> }
+            if (entry.kind === 'azure') { const found = releaseEntryTarget(entry, azure.connectionProfiles, views); return found ? navButton(`view:${found.viewId}`, pageMeta('board').icon, entry.label, page === 'board' && view.id === found.viewId, () => openView(found.viewId)) : <button key={`stream:${entry.stream.name}`} className="nav-missing" title={`Not set up: add a connection named “${entry.stream.name}”`} onClick={openConnection}><span className="nav-icon">＋</span>{entry.label}</button> }
+            if (entry.kind === 'windchill') { const shown = releaseEntryTarget(entry, azure.connectionProfiles, views); return shown ? navButton(shown.viewId, windchillMeta.icon, entry.label, page === 'windchill' && windchillView?.id === shown.viewId, () => openWindchill(shown.viewId)) : <button key={`stream:${entry.stream.name}`} className="nav-missing" title={`Not imported yet: import the ${entry.stream.name} export`} onClick={() => openWindchill('', entry.stream.name)}><span className="nav-icon">＋</span>{entry.label}</button> }
             // Several ECP exports (CON-87): "＋ ECP export" adds another with its own name and setup.
             return <button key={`stream:${entry.stream.name}:add`} className="nav-missing" title={`Import another ${entry.stream.name} export (its own name and project folder)`} onClick={() => openWindchill('', entry.stream.name)}><span className="nav-icon">＋</span>{entry.label}</button>
           }), ...(access.can('windchill.import') ? [navButton('windchill', '＋', windchillMeta.label, page === 'windchill' && !windchillView, () => openWindchill(''))] : [])] : [] },
