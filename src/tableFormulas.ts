@@ -53,7 +53,8 @@ export function parseTableFormulas(source: string): ReadTableFormulas {
   if (!input || input.schema !== 1 || input.kind !== tableFormulasKind || !record(input.tables)) throw new Error(`${tableFormulasFile} is not a table formulas file (schema 1, kind “${tableFormulasKind}”, tables).`)
   const cut: string[] = [], tables: Record<string, FormulaSetup[]> = {}
   for (const key of Object.keys(input.tables as object).sort()) {
-    if (!keyPattern.test(key)) continue
+    // a key is a view id and a table ("view/table"): a bare name such as __proto__ is never one (QFC-06)
+    if (!keyPattern.test(key) || !key.includes('/')) continue
     if (Object.keys(tables).length >= maxTables) { cut.push(`only the first ${maxTables} tables are kept`); break }
     const columns = cleanColumns(record((input.tables as Record<string, unknown>)[key])?.columns, cut, key)
     if (columns.length) tables[key] = columns
@@ -139,7 +140,7 @@ export function formulaTable<T extends object>(raw: RawColumn<T>[], rows: T[], s
   }
   const columns = engineColumns(base, setups)
   const context = formulaContext(columns, today)
-  const problems = setupProblems(base, setups, columns)
+  const problems = setupProblems(base, setups, columns, true)
   const clashes = new Set(setups.filter((_, index) => nameClash(base, setups, index)).map((setup) => setup.id))
   const byId = new Map(setups.map((setup) => [setup.id, columns.find((column) => column.id === engineId(setup.id))!]))
   return {
@@ -156,16 +157,17 @@ export const engineColumns = (base: FormulaColumn[], setups: FormulaSetup[]): Fo
 // Why a Formula column cannot be computed — a name that is also a column of the table (or another Formula column's), a
 // formula that is not valid (syntax, unknown column, wrong types, a cycle); '' when it can. Name clashes are checked
 // here because the engine would silently take the first column of that name.
-function nameClash(base: FormulaColumn[], setups: FormulaSetup[], index: number): string {
+// later: the table is already shown with the setup (the query gained the name afterwards, QFC-09's wording); not later: a save.
+function nameClash(base: FormulaColumn[], setups: FormulaSetup[], index: number, later = false): string {
   const setup = setups[index]
-  if (base.some((column) => sameName(column.name, setup.name))) return `“${setup.name}” is also a column of the table — rename the formula column.`
+  if (base.some((column) => sameName(column.name, setup.name))) return later ? `“${setup.name}” is now also a column of the query — rename the formula column.` : `“${setup.name}” is also a column of the table — rename the formula column.`
   if (setups.slice(0, index).some((other) => sameName(other.name, setup.name))) return `“${setup.name}” is also the name of another Formula column — rename one of them.`
   return ''
 }
-function setupProblems(base: FormulaColumn[], setups: FormulaSetup[], columns: FormulaColumn[]): Map<string, string> {
+function setupProblems(base: FormulaColumn[], setups: FormulaSetup[], columns: FormulaColumn[], later = false): Map<string, string> {
   const problems = new Map<string, string>()
   setups.forEach((setup, index) => {
-    const clash = nameClash(base, setups, index)
+    const clash = nameClash(base, setups, index, later)
     if (clash) { problems.set(setup.id, clash); return }
     const compiled = compileFormula(setup.formula, columns, columns[base.length + index].id)
     if (!compiled.ok) problems.set(setup.id, compiled.error)

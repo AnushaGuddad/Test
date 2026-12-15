@@ -1,5 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { assertCanChangeTableFormulas, setTableFormulasGuard, tableFormulasBlockedText } from '../src/accessSave.ts'
+import { tableCsv, tableSheet } from '../src/tableDefaults.ts'
+import { readXlsx, unzip, writeXlsx } from '../src/xlsx.ts'
+import { readFileSync } from 'node:fs'
 import { compileFormula, formulaCell, formulaContext, formulaFromStored, formulaText, localToday } from '../src/onDemandFormula.ts'
 import { calendarDate, compareResults, emptyTableFormulas, engineColumns, engineId, formulaTable, inferType, keyPattern, maxColumns, mergeTableFormulasText, parseTableFormulas, removalProblem, serializeTableFormulas, setupError, tableKey, withTable } from '../src/tableFormulas.ts'
 
@@ -105,7 +109,7 @@ test('QFC-09 cycles, self reference, name clash, limits and removal are refused 
 test('QFC-09 a column added to the query later whose name a Formula column already has: the formula shows its warning, cells "—"', () => {
   const later = [...raw, { id: 'Custom.Total', name: 'Total', value: () => 1 }]
   const model = formulaTable(later, rows, [setup('a', 'Total', '{Custom.Qty} * 2')], today)
-  assert.match(model.problems.get('a'), /also a column of the table/)
+  assert.match(model.problems.get('a'), /now also a column of the query/)
   assert.ok(model.valueOf(rows[0], 'a').error)
 })
 
@@ -222,4 +226,55 @@ test('QFC-05 / QFC-16 the watch knows table-formulas.json (a newer file is offer
   assert.equal(fileLabel('data/table-formulas.json', 'data/planning-data.json'), 'Formula columns of the tables')
   // an older app never reads the file, so it is not among the versions it remembers and a listing of the folder says nothing of it
   assert.deepEqual(changedFiles({ 'data/access.json': 'a' }, { data: [{ path: 'data/access.json', sha: 'a' }, { path: 'data/table-formulas.json', sha: 'z' }] }), [])
+})
+
+test('QFC-06 a table key without a "/" (__proto__, constructor) is never a key; the tables are read as own entries', () => {
+  const column = { columns: [{ id: 'a', name: 'Total', formula: '1' }] }
+  const text = `{"schema":1,"kind":"table-formulas","tables":{"__proto__":${JSON.stringify(column)},"constructor":${JSON.stringify(column)},"view-1/source":${JSON.stringify(column)}}}`
+  const file = parseTableFormulas(text)
+  assert.deepEqual(Object.keys(file.tables), ['view-1/source'])
+  assert.equal(Object.getPrototypeOf(file.tables), Object.prototype)
+  assert.equal({}.columns, undefined, 'Object.prototype is not polluted')
+  assert.deepEqual(Object.keys(JSON.parse(serializeTableFormulas(file)).tables), ['view-1/source'])
+  assert.equal(tableKey('__proto__', 'source'), '__proto__/source')
+})
+
+test('QFC-14 a computed text is cut at 2,000 characters by the engine, so chained [prev]&[prev] columns cannot grow without end (far below Excel\'s 32,767)', () => {
+  const long = [{ id: 'T', name: 'Text', value: (row) => row.text }]
+  const data = [{ text: 'x'.repeat(30000) }]
+  const chain = Array.from({ length: maxColumns }, (_, index) => setup(`c${index}`, `C${index}`, index ? `{${engineId(`c${index - 1}`)}} & {${engineId(`c${index - 1}`)}}` : '{T} & {T}'))
+  const model = formulaTable(long, data, chain, today)
+  for (const index of [0, 4, 9]) assert.equal(formulaText(model.valueOf(data[0], `c${index}`)).length, 2000, `c${index}`)
+  assert.ok(model.context.memo.size <= maxColumns, 'each column worked out once')
+})
+
+test('QFC-04 / DF-1332 the Formula columns are written only with "Table, chart and page defaults" and only once the policy is loaded', () => {
+  setTableFormulasGuard(false)
+  assert.throws(() => assertCanChangeTableFormulas(), (failure) => failure.message === tableFormulasBlockedText)
+  setTableFormulasGuard(true)
+  assert.doesNotThrow(() => assertCanChangeTableFormulas())
+  setTableFormulasGuard(false)
+  assert.throws(() => assertCanChangeTableFormulas(), (failure) => failure.message === tableFormulasBlockedText)
+  // useAccess opens the guard only with a loaded policy, outside View as, with layout.defaults (fails closed otherwise)
+  const access = readFileSync(new URL('../src/useAccess.ts', import.meta.url), 'utf8')
+  assert.match(access, /const formulasAllowed = Boolean\(current\.policy\) && !active && rights\.actions\.has\('layout\.defaults'\)\r?\n\s*useEffect\(\(\) => \{ setTableFormulasGuard\(formulasAllowed\) \}, \[formulasAllowed\]\)/)
+  // the writer checks it before anything is written
+  const writer = readFileSync(new URL('../src/useGitSharedFiles.ts', import.meta.url), 'utf8')
+  assert.match(writer, /assertCanChangeTableFormulas\(\)/)
+})
+
+test('QFC-12 / DF-1330 computed text that starts like a spreadsheet formula is exported as text (CSV neutralised, Excel a string cell, never a formula)', async () => {
+  const model = formulaTable(raw, rows, [setup('t', 'Echo', '[Title]'), setup('h', '=Head', '[Title]')], today)
+  const values = rows.map((row) => formulaText(model.valueOf(row, 't')))
+  assert.equal(values[1], '=cmd|calc')
+  const csv = tableCsv(['ID', '=Head'], rows.map((row, index) => [row.id, values[index]]))
+  assert.match(csv, /'=cmd\|calc/)
+  assert.match(csv, /'=Head/)
+  assert.ok(!csv.split('\r\n').some((line) => line.includes(',=') || line.startsWith('=')), 'no cell begins with =')
+  const sheet = tableSheet(['ID', '=Head'], rows.map((row, index) => [row.id, values[index]]))
+  const bytes = writeXlsx([{ name: 'Table', rows: sheet }])
+  const xml = new TextDecoder().decode((await unzip(bytes)).get('xl/worksheets/sheet1.xml'))
+  assert.ok(!/<f[ >]/.test(xml), 'no formula element in the sheet')
+  const back = await readXlsx(bytes)
+  assert.equal(back[0].rows[2][1], '=cmd|calc')
 })
