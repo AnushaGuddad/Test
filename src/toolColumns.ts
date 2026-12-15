@@ -4,6 +4,9 @@
 // Nothing here reads the master list itself; toolValidations.ts and the Tool Validations page use it (NFR-08: it is not in
 // the main script).
 
+/** A value stored under an owner-defined column id; never an inherited property such as `constructor`. */
+export function ownValue<V>(values: Record<string, V> | undefined, id: string): V | undefined { return values && Object.hasOwn(values, id) ? values[id] : undefined }
+
 export type ColumnType = 'text' | 'list' | 'date' | 'number' | 'calculated'
 export const columnTypes: { key: ColumnType; label: string }[] = [
   { key: 'text', label: 'Text' }, { key: 'list', label: 'List of values' }, { key: 'date', label: 'Date' }, { key: 'number', label: 'Number' }, { key: 'calculated', label: 'Calculated' },
@@ -89,9 +92,9 @@ export function listValue(column: Pick<ColumnDef, 'values' | 'aliases'>, raw: st
 // The entry's value of a column: its own field, or what is kept in `values`. (Tool ID: the Azure DevOps work item ID, else the typed text.)
 export interface EntryFields extends ColumnValues { name: string; version: string; validationDate?: string; validityMonths?: number; dueDate?: string; id?: number; usedBy?: string; validated?: string; type?: string; notes?: string }
 export function rawValue(entry: EntryFields, column: ColumnDef): CellValue | undefined {
-  if (column.field === 'id') return entry.id ?? entry.values?.[column.id]
+  if (column.field === 'id') return entry.id ?? ownValue(entry.values, column.id)
   if (column.field) return entry[column.field]
-  return entry.values?.[column.id]
+  return ownValue(entry.values, column.id)
 }
 
 // ---- reading and checking the set (TVL-46) ----
@@ -183,13 +186,13 @@ export interface ColumnFile<E extends EntryFields = EntryFields> { columns: Colu
 // How many tools have a value in the column (own fields count only for the columns that keep `values`; Tool ID: the typed ones).
 export function valuesCount(file: ColumnFile, id: string): number {
   const column = file.columns.find((entry) => entry.id === id)
-  return column ? file.tools.filter((entry) => (column.field && column.field !== 'id' ? rawValue(entry, column) : entry.values?.[column.id]) !== undefined).length : 0
+  return column ? file.tools.filter((entry) => (column.field && column.field !== 'id' ? rawValue(entry, column) : ownValue(entry.values, column.id)) !== undefined).length : 0
 }
 export const columnRemoveReason = (column: ColumnDef) => requiredColumnIds.includes(column.id) ? `${column.name} cannot be removed (the counts and due dates depend on it); it can be renamed, hidden and moved.` : ''
 export function removeColumn<E extends EntryFields, F extends ColumnFile<E>>(file: F, id: string): F {
   const column = file.columns.find((entry) => entry.id === id)
   if (!column || columnRemoveReason(column)) return file
-  const tools = file.tools.map((entry) => { if (!entry.values?.[id] && !entry.entered?.includes(id)) return entry; const { [id]: _gone, ...values } = entry.values ?? {}; const entered = (entry.entered ?? []).filter((found) => found !== id); const next: E = { ...entry }; if (Object.keys(values).length) next.values = values; else delete next.values; if (entered.length) next.entered = entered; else delete next.entered; return next })
+  const tools = file.tools.map((entry) => { if (!ownValue(entry.values, id) && !entry.entered?.includes(id)) return entry; const { [id]: _gone, ...values } = entry.values ?? {}; const entered = (entry.entered ?? []).filter((found) => found !== id); const next: E = { ...entry }; if (Object.keys(values).length) next.values = values; else delete next.values; if (entered.length) next.entered = entered; else delete next.entered; return next })
   return { ...file, columns: file.columns.filter((entry) => entry.id !== id), tools }
 }
 export function moveColumn<F extends { columns: ColumnDef[] }>(file: F, id: string, by: -1 | 1): F {

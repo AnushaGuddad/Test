@@ -262,7 +262,7 @@ const originOf: Record<DueFrom, PrrOrigin | ''> = { source: 'from the source', e
 // TVL-48: "Due soon" reaches as far as the largest due date highlight band; with no bands, as far as the team's window of days.
 export const dueSoonDays = (file: Pick<ToolValidationsFile, 'highlights' | 'defaultDays'>) => { const bands = file.highlights ?? defaultHighlights; return bands.length ? Math.max(...bands.map((band) => band.days)) : file.defaultDays }
 export function validationStatus(file: Pick<ToolValidationsFile, 'highlights' | 'defaultDays'>, entry: ToolEntry, today: string, columnId = statusColumnId): { value: string; origin: PrrOrigin; known: boolean } {
-  const given = entry.values?.[columnId]
+  const given = (entry.values && Object.hasOwn(entry.values, columnId) ? entry.values[columnId] : undefined)
   if (typeof given === 'string' && given) return { value: given, origin: entry.entered?.includes(columnId) ? 'entered by hand' : 'from the source', known: validationStatuses.includes(given) }
   const { due } = dueOf(entry)
   if (!due) return { value: 'New validation', origin: 'calculated', known: true }
@@ -367,7 +367,7 @@ function cleanTool(value: unknown, sources: Set<string>, columns: ColumnDef[] = 
   // TVL-46: the values of the columns that have no field of their own — a bad one is not kept and listed.
   const kept = cleanValues(raw.values, columns)
   problems.push(...kept.problems.map((problem) => `${name}: ${problem}`))
-  const entered = Array.isArray(raw.entered) ? (raw.entered as unknown[]).filter((id): id is string => typeof id === 'string' && id in kept.values) : []
+  const entered = Array.isArray(raw.entered) ? (raw.entered as unknown[]).filter((id): id is string => typeof id === 'string' && Object.hasOwn(kept.values, id)) : []
   return {
     key: toolKey(name, version), name, version,
     ...(isDay(raw.validationDate) ? { validationDate: raw.validationDate } : {}), ...(typeof months === 'number' ? { validityMonths: months } : {}), ...(isDay(raw.dueDate) ? { dueDate: raw.dueDate } : {}),
@@ -1000,7 +1000,7 @@ function mergeValues(tools: unknown[], base: Record<string, unknown> | null, min
     const key = toolKey(raw.name, typeof raw.version === 'string' ? raw.version : '')
     if (!m[key] || !t[key]) return tool
     const values = mergeKeyed(base ? (record(b[key]?.values) ?? {}) as Record<string, unknown> : null, (record(m[key].values) ?? {}) as Record<string, unknown>, (record(t[key].values) ?? {}) as Record<string, unknown>, mineLater)
-    const entered = [...new Set([...list(m[key].entered), ...list(t[key].entered)])].filter((id) => typeof id === 'string' && id in values)
+    const entered = [...new Set([...list(m[key].entered), ...list(t[key].entered)])].filter((id) => typeof id === 'string' && Object.hasOwn(values, id))
     const { values: _v, entered: _e, ...rest } = raw
     return { ...rest, ...(Object.keys(values).length ? { values } : {}), ...(entered.length ? { entered } : {}) }
   })
