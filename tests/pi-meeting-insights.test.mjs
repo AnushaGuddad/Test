@@ -274,3 +274,12 @@ test('PIS-02, PIS-03: hostile topic and title text is escaped in the slide title
   assert.equal(slides[0].title, `${cleanTopic(hostile)} – Pg 1`.slice(0, 200))
   assert.ok(slides[0].item.startsWith('insight:'))
 })
+
+test('PIS-02: the topic is cut by characters — no half of an emoji is kept in the file or on the slide', () => {
+  const topic = `a${'😀'.repeat(45)}`
+  const cut = cleanTopic(topic)
+  assert.equal([...cut].length, 40)
+  assert.ok(!/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/.test(cut), 'no lone surrogate')
+  const file = parseDashboard(JSON.stringify({ schema: 1, kind: 'dashboard', id: 'builtin-pireviewsummary', tabs: [], filters: [], blocks: [{ id: 'b1', title: 'K', type: 'kpi', source: 'builtin:pireviewsummary', measure: 'count', slide: true, slideTopic: topic, slidePage: 1 }] }), 'builtin-pireviewsummary', piReviewSourcePattern).dashboard
+  assert.equal(file.blocks[0].slideTopic, cut)
+})

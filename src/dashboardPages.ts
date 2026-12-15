@@ -172,7 +172,7 @@ export function parseDashboard(raw: string, expectedId?: string, pattern: RegExp
 // 40 characters (empty: none, the slide is then "Insights"); the page a whole number 1…20, else 1. Not ticked: nothing kept.
 export function slideFields(item: Record<string, unknown>): Pick<DashboardBlock, 'slide' | 'slideTopic' | 'slidePage'> {
   if (item.slide !== true) return {}
-  const topic = (typeof item.slideTopic === 'string' ? item.slideTopic : '').replace(/\s+/g, ' ').trim().slice(0, 40).trim()
+  const topic = [...(typeof item.slideTopic === 'string' ? item.slideTopic : '').replace(/\s+/g, ' ').trim()].slice(0, 40).join('').trim() // by characters: no half of an emoji
   const page = typeof item.slidePage === 'number' && Number.isInteger(item.slidePage) && item.slidePage >= 1 && item.slidePage <= 20 ? item.slidePage : 1
   return { slide: true, ...(topic ? { slideTopic: topic } : {}), slidePage: page }
 }

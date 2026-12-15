@@ -34,7 +34,7 @@ export interface MeetingInsight {
 export interface MeetingInsights { items: MeetingInsight[] }
 
 // PIS-02: the topic as typed → trimmed, spaces collapsed, at most 40 characters; empty: "Insights". The page: a whole number 1…20, else 1.
-export const cleanTopic = (value: unknown): string => (typeof value === 'string' ? value : '').replace(/\s+/g, ' ').trim().slice(0, maxInsightTopic).trim()
+export const cleanTopic = (value: unknown): string => [...(typeof value === 'string' ? value : '').replace(/\s+/g, ' ').trim()].slice(0, maxInsightTopic).join('').trim() // by characters: no half of an emoji
 export const topicKey = (value: string) => (cleanTopic(value) || defaultInsightTopic).toLowerCase()
 export const cleanPage = (value: unknown): number => typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= maxInsightPage ? value : 1
 export const slideTitleOf = (topic: string, page: number) => `${cleanTopic(topic) || defaultInsightTopic} – Pg ${cleanPage(page)}`
