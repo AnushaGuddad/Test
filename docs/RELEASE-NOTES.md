@@ -2,6 +2,16 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v20.0.0 — 2026-12-15
+
+**Added**
+- **Columns of the Tool Validations master list are configurable** — the Tool Owner and the list's co-owners add, rename, reorder, hide and remove columns under **Setup → Columns** (text, list of values, date, number or calculated). The list starts with Tool ID, Tool Name, Intended Use, Is Tool Validated, Validation Status, AI Tool?, Last Validation Date, Frequency of Validation, Upcoming PRR and Source (TVL-44, TVL-45). Is Tool Validated offers Validated, Not Validated and Validation In-Progress, AI Tool? Yes and No; a source value outside a list is shown as it is and marked unknown (TVL-49). Upcoming PRR and Validation Status are calculated and a source's value or an owner's replaces them (TVL-48). Edit mapping…, Export and the On-Demand data source follow the columns (TVL-47, TVL-50). A source value outside a list stays as it is and is marked unknown, or is read through the column's aliases (the owners define them, none are shipped); renaming or removing a list value rewrites the tools that have it (TVL-49). Version is hidden in the starting set and shown beside the tool name and in Export; a Tool ID can also be typed text (TVL-34, TVL-44). A tool without a Last Validation Date is a New validation (TVL-48, OI-28).
+
+**Changed**
+- **Breaking:** `tool-validations.json` becomes **schema 2** at the first save by this version (an automatic append or merge by an owner included): `columns`, `values`, `mapping.columns` (TVL-46). A schema 1 file is read as before and upgraded then. An older app version **cannot read the list any more** — it shows the list it read last and cannot save it, so it never overwrites the columns. Update every installed app first; one that read the file before the upgrade can still write the old format over it (LIM-583). The master list's saved table views (Version is now hidden) start again from the new columns.
+
+PR #204.
+
 ## v19.15.0 — 2026-12-15
 
 **Changed**
