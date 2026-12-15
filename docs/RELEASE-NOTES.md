@@ -2,6 +2,15 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v20.4.0 — 2026-12-15
+
+**Added**
+- **Formula columns in the tables of the Azure DevOps views and the Release pages** — the Source data table of a view (QMS-0025, a stream's query output, another view) and the Releases table of a stream's Release page take the same **Formula column** as an On-Demand table: one formula language and one evaluation (`[Column name]`, + − * /, IF, TODAY(), EDATE, EOMONTH, YEAR, MONTH, DAY, DATE, DATEDIF; OND-145…OND-152), the same Formula field with a preview of the first 3 rows. Those who may set up table defaults add, change and remove the columns in the table's Columns panel (Formula columns…); the formulas are shared with the team, kept as formulas only in the new file `table-formulas.json` of the Git data repository, by the view's id. The column shows after the table's own columns, sorts, is searched and exported (CSV formula-safe); a row that cannot be computed shows "—" with the reason; a formula that is not valid, uses an unknown column or forms a cycle is refused. Nothing is written to Azure DevOps. An older app version does not show the columns (LIM-587); Windchill tables, Tool Validations, My views, Group by / Filter by column on these tables and the dashboards' data sources are not included (LIM-588); a name, description or formula that is an e-mail address or looks like a PAT or token is refused at save and dropped when a file already holds it (QFC-18); two people changing the same column — the later save wins (LIM-590); a date-time is the viewer's local calendar date (LIM-591) (QFC-01…QFC-18, UR-52, SR-59, UC-55).
+
+OI-29, LIM-587, LIM-588, LIM-590, LIM-591.
+
+PR #209.
+
 ## v20.3.2 — 2026-12-15
 
 **Changed**
