@@ -2,6 +2,16 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v20.5.0 — 2026-12-15
+
+**Added**
+- **Your own slides from Insights** — in PI Review → Summary the Insights panel takes the Tool Validations master and expiry lists, the releases per stream, the completed releases and the people of the review as data sources (one source for each Insight, role-gated, read only; PIS-01). An Insight can be ticked **Show as a slide in the PI Review Meeting** with a free **Slide topic** and a **Page** number; Insights with the same topic and page share one slide titled "{Topic} – Pg {n}" (PIS-02, PIS-03). They are the new slide kind **Insights** — after Tools, before Risks, hideable and movable, not in a person's own Review, at most 10 slides (PIS-04), limited to the PI's dates (PIS-06), built with the conductor's rights and kept in the snapshot (PIS-07), in the .pptx as figures tables (PIS-08); Tools, Releases and Summary stay and can be hidden (PIS-09). Rights and the older-app limit: PIS-11, LIM-592.
+- **Who conducted** — the first slide of the deck made by Conduct PI Meeting or Download .pptx shows "Conducted by {name}", the person who clicked it (PIS-12).
+
+UR-53, SR-60, UC-56; PIS-01…PIS-12.
+
+PR #211.
+
 ## v20.4.0 — 2026-12-15
 
 **Added**
