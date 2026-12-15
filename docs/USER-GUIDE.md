@@ -1211,6 +1211,27 @@ To switch it on or off, see [Streams and custom streams](#streams-and-custom-str
 
 **Release Classification from the release number** (DP and IOCC). The Releases table of DP and IOCC starts with **Release name**, **Version** and **Release Classification (detected)** — the value of the bulk Epic's Release Classification list that its rules give for the version (— without a bulk Epic or a value). The Create Features pop-up shows the same three columns first and pre-fills each row's Release Classification, with *"detected from 5.2.1"* under it; change any row before creating. To set the rules (roles allowed *Edit the Epic setup*): **Admin → Feature setup → Setup per Epic**, choose the bulk Epic, and under its **Release Classification** field tick, for each value, the part of the release number that changes for it — **x.0** (first number only: 5.0, 5.0.0), **x.y** (second number: 5.2), **x.y.z** (third: 5.2.1), **x.y.z.w** (fourth: 5.2.1.3); the deepest non-zero part decides. For example Release ← x.0 and x.y, MLD ← x.y.z, PU ← x.y.z.w. A part can belong to one value only (the screen names a part ticked twice and does not save). **Fill with the usual rules** proposes Major, Minor, MLD and Platform Update (or PU) where your values are named so. Save to Git. Until rules are saved, the value named like the release type (Major, Minor, MLD, Platform Update) is pre-filled, as before. The fields of an Epic are listed Release name, Version, Release Classification first.
 
+### Formula columns in a view's table and in the Releases table
+
+Add a column that the app **computes for each row** to the **Source data** table of an Azure DevOps view (QMS-0025, a stream's query output, another view) or to the **Releases** table of a stream's Release page (QFC-01…QFC-17). It is the same **Formula column** as in an On-Demand table (see *Formula columns* below), with the same language — `[Column name]`, `+ − * /`, `IF`, `TODAY()`, `EDATE`, `DATEDIF` and the other date functions — so a formula works in both.
+
+1. Open the table's **Columns** panel and choose **Formula columns…**. You need the right to set up table defaults (the right of *Save view for everyone*); without it you can read the formulas but not change them, and the button says why.
+2. **Add**: give the column a **Name**, optionally a **Description**, and type the formula in the **Formula** field. Click a column of the table to insert `[Name]`; the **preview** shows the result for the first 3 rows. Every column of the view can be used, also one you have hidden, and the other formula columns of the same table (not the column itself, and not two that use each other). Up to **10** formula columns per table and 500 characters per formula.
+3. **Save to Git**. Everyone sees the column — after the next start or **Load from Git** — after the table's own columns, with the mark **ƒx** and, behind ⓘ, its description and formula. It is **never** written to Azure DevOps and never changes the query.
+
+What a formula can use:
+
+| Table | Numbers | Dates | Text |
+| --- | --- | --- | --- |
+| Source data | a column whose filled values are all numbers | a column whose filled values are all dates (the date as the table shows it) | everything else: State, Title, a person (by name), Tags, an empty column |
+| Releases | Documents, Planned (h), Booked (h) | Approved | Release name, Release, Type of Release, Time Writing Feature, QMS-0025 match |
+
+Examples: `=[Closed Date] - [Created Date]` (days from creation to closing), `=IF([State] = "Closed", "Done", "Open")`, `=[Booked (h)] - [Planned (h)]` on Releases, `=EDATE([Approved], 12)`.
+
+A row that cannot be computed shows **—** with the reason when you point at it (an empty date, division by zero, text where a number is needed). A formula that is not valid is refused when you type it. A name that is already a column of the table, or another formula column, is refused. If someone later removes a column from the query that a formula uses, the formula column shows a warning and **—** until it is corrected.
+
+The column can be **sorted** (as a number, a date or a text), found with **Search all columns** and **exported** (Excel or CSV; a text that starts with `=` is made safe). It is not a field in Insights or the dashboards, and these tables have no Group by or Filter by column yet (LIM-588). An older app version does not show the column (LIM-587). Windchill tables, Tool Validations and My views have no formula columns in this version.
+
 ### Windchill exports
 
 A Windchill search exported to CSV becomes a Release page.
