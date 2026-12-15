@@ -14,7 +14,7 @@ test('TVL-02: the master list read from Git — round trip, each source and tool
   assert.deepEqual(empty.file, emptyFile(), 'no file yet: an empty list with the Tool Validations query as its source')
   assert.equal(empty.file.defaultDays, 60, 'team default 60 days')
   assert.throws(() => parseToolValidations('{nope'), /not valid JSON/)
-  assert.throws(() => parseToolValidations(JSON.stringify({ schema: 2, kind: 'tool-validations' })), /not a Tool Validations master list/)
+  assert.throws(() => parseToolValidations(JSON.stringify({ schema: 3, kind: 'tool-validations' })), /not a Tool Validations master list/, 'a later schema is refused whole (TVL-46)')
   assert.throws(() => parseToolValidations(JSON.stringify({ schema: 1, kind: 'custom-streams' })), /not a Tool Validations master list/)
   const text = fileWith([
     tool('Minitab', '21', { validationDate: '2025-01-15', validityMonths: 24, notes: 'Annual check' }),
@@ -778,15 +778,17 @@ test('TVL-34: the four values kept in tool-validations.json — read strictly, w
     assert.deepEqual(mergeStateOf(source(true), false, '', true), { text: 'Nothing to merge', waiting: false })
     assert.equal(mergeStateOf(source(true), false, '', false).text, '', 'no data: the tab explains that instead')
   })
-  test('TC-TVL-40: a failed save — the merge result is the same for the same data (the app tries once per source and list version), the list in Git is unchanged until a retry; an older app reads the file unchanged', () => {
+  test('TC-TVL-40: a failed save — the merge result is the same for the same data (the app tries once per source and list version), the list in Git is unchanged until a retry; the file reads back unchanged (schema 2, TC-TVL-40)', () => {
     const file = withSources([listSource('a')])
     const data = { a: [{ name: 'Minitab', version: '21' }] }
     const one = pending(file, reader(data), at), two = pending(file, reader(data), at)
     assert.equal(serializeToolValidations(mark(one.result.file, 'a', at)), serializeToolValidations(mark(two.result.file, 'a', at)), 'same data and list: the same save (one signature: no loop)')
     const text = serializeToolValidations(mark(one.result.file, 'a', at, 'Diya Sharma'))
     const parsed = parseToolValidations(text)
-    assert.equal(serializeToolValidations(parsed.file), text, 'an older app reads and writes the file back unchanged')
-    assert.deepEqual(Object.keys(JSON.parse(text)).sort(), ['defaultDays', 'kind', 'owners', 'schema', 'sources', 'tools'].sort(), 'no new field in the file')
+    assert.equal(serializeToolValidations(parsed.file), text, 'the file reads and writes back unchanged')
+    // TVL-46: schema 2 — the columns are written; an older app (schema 1 only) refuses this file whole and so never overwrites it.
+    assert.deepEqual(Object.keys(JSON.parse(text)).sort(), ['columns', 'defaultDays', 'kind', 'owners', 'schema', 'sources', 'tools'].sort(), 'schema 2 adds the columns')
+    assert.equal(JSON.parse(text).schema, 2)
     assert.deepEqual(Object.keys(JSON.parse(text).sources[1]).sort(), ['id', 'kind', 'mapping', 'mergedAt', 'mergedBy', 'name', 'ref'].sort(), 'mergedAt and mergedBy only')
   })
 }

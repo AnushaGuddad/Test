@@ -3332,10 +3332,45 @@ Pre: as TC-OND-156. Steps: enter each formula and read the field and the rows. E
 - Steps: open Tool Validations and the source's tab; Edit mapping… → Save to Git.
 - Expected: before the save nothing of that source is written to tool-validations.json and the tab and the row in Setup → Sources say "Not merged yet: confirm the mapping"; after the save one commit "Tool Validations: merge Second list automatically — 1 new, 0 updated" with the tool added, no second commit; a merged source reads "Merged {date, time} by {who}", one with nothing pending "Nothing to merge".
 
-**TC-TVL-40 A failed save, one merge at a time, an older app** — Req TVL-43, TVL-41, TVL-12 — L1 `tool-validations.test.mjs` ("TC-TVL-40: a failed save — the merge result is the same for the same data (the app tries once per source and list version), the list in Git is unchanged until a retry; an older app reads the file unchanged"). Unit-only (accepted): there is no E2E for the failed-save path; the one-at-a-time rule is also shown by TC-TVL-38 ("one commit per source" and the E2E "one commit, no loop").
+**TC-TVL-40 A failed save, one merge at a time, an older app** — Req TVL-43, TVL-41, TVL-12 — L1 `tool-validations.test.mjs` ("TC-TVL-40: a failed save — the merge result is the same for the same data (the app tries once per source and list version), the list in Git is unchanged until a retry; the file reads back unchanged (schema 2, TC-TVL-40)"). Unit-only (accepted): there is no E2E for the failed-save path; the one-at-a-time rule is also shown by TC-TVL-38 ("one commit per source" and the E2E "one commit, no loop").
 - Pre: a confirmed source with a change to merge; the save to Git fails.
-- Steps: run the merge twice over the same data and list; write the merged list; read it back as an older app does.
-- Expected: the same data and list give the same saved file (one signature, so the app does not try again by itself for the same source and list version; the error stays under Background jobs with Retry and the list in Git is unchanged until a retry or a later change); the file read and written back by the older reader is byte-identical; the file has no new field (keys owners, defaultDays, sources, tools, kind, schema) and the source carries only `mergedAt` and `mergedBy` in addition.
+- Steps: run the merge twice over the same data and list; write the merged list; read it back and write it again.
+- Expected: the same data and list give the same saved file (one signature, so the app does not try again by itself for the same source and list version; the error stays under Background jobs with Retry and the list in Git is unchanged until a retry or a later change); the file read and written back is byte-identical; the file has schema 2 and the keys columns, defaultDays, kind, owners, schema, sources, tools (an older app refuses it whole and cannot overwrite it, TVL-46, TC-TVL-43) and the source carries only `mergedAt` and `mergedBy` in addition.
+
+**TC-TVL-41 The starting set of columns** — Req TVL-44, TVL-10 — **UAT** — L1 `tool-columns.test.mjs` ("TVL-44: the starting set — the ten columns in order, Version and the old columns hidden; a schema 1 file is the starting set (TC-TVL-41)"); E2E `tool-validations.e2e.mjs` ("TC-TVL-41: the Tool Owner defines the master list’s columns — adds a list column with values, renames a value, hides and moves it, types a value for a tool; the Master list follows; a Team Member sees every change disabled with the reason"); browser check.
+- Pre: a Tool Owner; a tool-validations.json of schema 1 (no `columns`) with tools from Azure DevOps and another source.
+- Steps: open Tool Validations → Master list; then Setup → Columns.
+- Expected: the Master list heads read, in order, Tool ID, Tool Name, Intended Use, Is Tool Validated, Validation Status, AI Tool?, Last Validation Date, Frequency of Validation, Upcoming PRR, Source; no Version head, and the Tool Name cell of "LabVIEW" reads "LabVIEW 2020" (the version after the name); Setup → Columns lists 17 rows — the ten shown, then Version, Used by, Type, Status, Current Month Status, Notes, Added in marked hidden; two tools of one name and different versions stay two rows; nothing was written to Git by opening.
+
+**TC-TVL-42 The Tool Owner defines the columns** — Req TVL-45, TVL-11, TVL-12 — **UAT** — L1 `tool-columns.test.mjs` ("TVL-45: columns added, renamed, hidden, moved and removed — limits, the five that cannot be removed (TC-TVL-42)", "TVL-44: a column named Constructor (id constructor) shows its own value, an empty one nothing, and is counted right — object keys are never read from the prototype (TC-TVL-41, TC-TVL-42)"); E2E `tool-validations.e2e.mjs` ("TC-TVL-41: the Tool Owner defines the master list’s columns — adds a list column with values, renames a value, hides and moves it, types a value for a tool; the Master list follows; a Team Member sees every change disabled with the reason"); browser check for Remove (the pop-up naming the number of tools is asserted by the E2E above).
+- Pre: a Tool Owner (and, in a second browser, a Team Member).
+- Steps: (1) Setup → Columns → ＋ Add column… "Risk level", type list of values, values High, Low → Add column; (2) Edit… it, rename the value High to Critical → Save to Git; (3) click "Move Risk level left"; (4) on a tool Edit and choose Risk level = Critical; (5) Edit… → untick "Shown in the master list" → Save to Git; (6) try a 41-character name, a 31st column, a value typed twice (a and A), a 61-character value, a 51st value; (7) Remove on Tool Name, Version, Last Validation Date, Frequency of Validation, Upcoming PRR, then Remove on a column with values; (8) as the Team Member open Setup → Columns.
+- Expected: (1) one commit "Tool Validations: add the column Risk level" with `schema` 2 and the column `{ id: "risk-level", name: "Risk level", type: "list", values: ["High", "Low"] }`; (2) the pop-up says "Saving changes no tool." before the save and the saved first value reads Critical; (3) the column sits one place left in the file; (4) the tool's `values` read `{ "risk-level": "Critical" }` and the Master list shows the column; (5) the column has `hidden: true` and the Master list loses its head; (6) each is refused in the pop-up above its buttons with the reason ("1 to 40", "At most 30 columns", "twice", "1 to 60", "At most 50 values") and nothing is saved; (7) the five have no working Remove; Remove of another column asks first, naming the column and the number of tools with a value, and the tools lose that value at the save (their own fields — Used by, Type, Validated — stay); (8) every control is disabled and the reason "Only a Tool Owner…" is shown next to them.
+
+**TC-TVL-43 Where the columns are kept: schema 2, strict reading, merged saves** — Req TVL-46, TVL-02, TVL-12 — L1 `tool-columns.test.mjs` ("TVL-46: schema 2 written, schema 1 read and upgraded, a later schema refused, bad columns and values refused with why, saves merged (TC-TVL-43)", "TVL-46: while the column set was not used as a whole the list cannot be changed, so the starting set never replaces the team’s columns; one bad column does not block (TC-TVL-43, DF-1272)"); E2E `tool-validations.e2e.mjs` ("TC-TVL-43: a damaged column set in Git is listed as not used and nothing can be saved over it — the Tool Owner’s Add column… and Edit… are disabled with the reason"); also: the schema 2 and the column in the saved file are asserted by TC-TVL-41 (above); the older-app refusal and the strict reading are unit-only (accepted: an older build cannot run in the same suite, the unit test models it by the old reader's rule).
+- Pre: a list of schema 1; a second file with bad columns; two saves of one base.
+- Steps: read the schema 1 list and save it; read it with an older app's rule; read a file of schema 3; read a file with a column of unknown type, a column named like another, a list value twice, a tool value not in its list, a missing required column; merge two saves that each added a column.
+- Expected: the saved file has `schema` 2 and 17 `columns`; an older app (schema 1 only) refuses it whole with "not a Tool Validations master list" and so cannot overwrite it; schema 3 is refused with the same reason; the bad columns are listed "Not used — tool-validations.json in Git: …" with "unknown type “weird”", "another column has this name", "the value “a” is in the list twice", the tool value with "AI Tool?" in the reason, the others used; a set without Upcoming PRR leaves the starting set and says "upcoming-prr is missing"; the merge keeps both added columns and every tool's values per column. Window of LIM-583 (an older app that read schema 1 before the upgrade) is a known limit, not tested.
+
+**TC-TVL-44 Mapping a source to the columns** — Req TVL-47, TVL-07, TVL-30, TVL-34, TVL-41 — L1 `tool-columns.test.mjs` ("TVL-47: columns without a field of their own mapped — guessed by name, merged, an owner value kept, Azure DevOps locked, a blank never clears (TC-TVL-44)"), `tool-validations.test.mjs` (the existing TC-TVL cases of the five and four mapping fields, unchanged); E2E not yet automated; browser check.
+- Pre: a Tool Owner; an Azure DevOps source with a field "Intended Use" and a Windchill source with the columns "Intended Use" and "AI Tool?"; the mapping not yet saved.
+- Steps: open Edit mapping… of each source; Save to Git; fetch again; as the owner type Intended Use and AI Tool? on a tool in Edit and fetch the Windchill source again; fetch a row with a blank Intended Use; open Edit of a tool that comes from Azure DevOps.
+- Expected: the pop-up has the rows Tool name, Version, Validation date, Validity period, Due date (and the four Azure DevOps fields) as before plus one row per fillable column, marked Guessed until saved (Intended Use guessed from "Intended Use"); the Windchill pop-up offers Intended Use, Validation Status and AI Tool? and not ID, Used by, Type, Validated; the Azure DevOps pop-up offers Intended Use and not AI Tool?; the value read replaces the tool's value; the value an owner typed is kept at the next Windchill read; a blank never clears a value; the Azure DevOps value of Intended Use is shown locked with the reason "Azure DevOps" in Edit while AI Tool? and Notes stay typable and are kept at every merge.
+
+**TC-TVL-45 Upcoming PRR and Validation Status** — Req TVL-48, TVL-06, TVL-09, TVL-27 — **UAT** — L1 `tool-columns.test.mjs` ("TVL-48: Upcoming PRR and Validation Status — calculated, overridden, New validation, the bands or the window (TC-TVL-45)", "TVL-48: a status from the source or typed by an owner replaces the calculated one; an unknown status is shown as read (TC-TVL-45)"); E2E: only the Overdue cell is asserted by TC-TVL-41 (above); the other statuses, the origin ⓘ and the override are not yet automated; browser check.
+- Pre: today 15 Dec 2026 (UTC) in the unit test; in the browser tools dated about 3 years ago, in 36 days, in 76 days, in 2 years, and one without date; the team's highlight bands at the default (largest 90 days), then turned off with the team window at 60 days.
+- Steps: read the Upcoming PRR and Validation Status columns; hover ⓘ; type a status "due soon" in Edit and then clear it; set a due date in a source of a tool without Last Validation Date; turn the bands off in Setup → Due date highlights.
+- Expected: Upcoming PRR = Last Validation Date + Frequency (2026-01-31 + 1 month = 2026-02-28); no frequency gives the date + 24 months with origin "default"; status Overdue (Upcoming PRR before today), Due soon (within 90 days; with the bands off within 60: the tool due in 76 days reads Later, the one due in 16 reads Due soon), Later; a tool with no date and no due date has an empty Upcoming PRR and the status "New validation"; a source's value (status "Later", a due date) replaces the calculated one with ⓘ "from the source", a typed one reads "entered by hand", clearing it returns to the calculated one; a source status "Closed" is shown as read with the Not in list mark; nothing calculated is in tool-validations.json.
+
+**TC-TVL-46 Columns with a list of values, aliases, rename and removal** — Req TVL-49, TVL-45, TVL-30 — **UAT** — L1 `tool-columns.test.mjs` ("TVL-49: a list column — its own values, an unknown source value shown as given, aliases, a rename or removal rewrites the tools (TC-TVL-46)"); E2E: the rename of a value with no tool is in TC-TVL-41 (above); the unknown mark, aliases and the rewrite are not yet automated; browser check.
+- Pre: a Tool Owner; tools with Is Tool Validated "Closed" (from Azure DevOps), "Validated", "Not Validated"; the starting lists.
+- Steps: read the column; Setup → Columns → Edit… Is Tool Validated; add the alias Closed → Validated and Save to Git; then rename Validated to Valid and remove Not Validated and read the pop-up before saving; try an alias to a value not in the list; filter the column.
+- Expected: Is Tool Validated offers exactly Validated, Not Validated, Validation In-Progress and AI Tool? Yes, No; "Closed" is shown as read with a "Not in list" mark (text and icon) and the filter offers "(not in list)" with its count; with the alias the cell reads Validated while the file still holds "Closed"; the pop-up says how many tools change (2) before it saves; after the save the tool holds Valid, the tool of the removed value has none, the alias reads Closed → Valid; the alias to a missing value is refused with "needs a value of the list"; Edit of a tool offers only the list's values and refuses others ("not in the list").
+
+**TC-TVL-47 Table, filters, Export and the tools:master data source** — Req TVL-50, TVL-10, TVL-08, TVL-18, TVL-26 — L1 `tool-columns.test.mjs` ("TVL-50: Export, Edit and the tools:master data source follow the columns — old fields unchanged, one field per column, a removed column gone (TC-TVL-47)"), `tool-columns.test.mjs` ("TVL-50: a value typed or read into a custom column that looks like a formula is neutralised in the Export, with the column name and the origin too (TC-TVL-47, DF-1279)", "TVL-50: a saved view of the Master list that names a removed column is fitted — nothing hidden, no filter or sort on a column that is gone (TC-TVL-47, DF-1282)"), `dashboard-sources.test.mjs`; E2E: the Master list heads and the Edit pop-up per type are asserted by TC-TVL-41 (above); Export, the filters and the data source are not yet automated; browser check.
+- Pre: a Tool Owner; a tool from Azure DevOps with ID 501, a tool with the typed Tool ID "T-1042"; an On-Demand block over Tool Validations → Master list.
+- Steps: filter the Master list by a list column and by "(not in list)", sort and search; Export to Excel and CSV; Edit the tool with "T-1042"; in Setup rename Intended Use to Use, then remove it; add a block field.
+- Expected: the table shows the shown columns in the set's order; list filters show the values with counts; the Tool ID cells read 501 and T-1042 and Edit shows the typed ID (never stored as the Azure DevOps ID); the export has the shown columns under their names in order, the Version beside Tool Name and, for Validation Status and Upcoming PRR, an extra origin column (calculated / from the source / entered by hand), and a value starting with =, +, - or @ is exported as text; the data source keeps its fields Tool, Version, Validation date, Validity (months), Due date, Due date from, Status, Days left, Sources, In source now and adds one `tv-col-<id>` field per column, hidden ones too; the rename changes the label, not the id; after the removal the field is gone; `tools:expiry` has no `tv-col-` field. **Not built (LIM-584)**: a date and number "from – to" filter; the date and number columns are filtered by the search and sorted only, and this case does not claim more.
 
 ### 6.34 PI Review
 
@@ -6168,16 +6203,16 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | TVL-03 | TC-TVL-02 |
 | TVL-04, TVL-05 | TC-TVL-02, TC-TVL-07, TC-TVL-38 |
 | TVL-06 | TC-TVL-03, TC-TVL-20, TC-TVL-24, TC-TVL-26 |
-| TVL-07 | TC-TVL-04, TC-TVL-26 |
+| TVL-07 | TC-TVL-04, TC-TVL-26, TC-TVL-44 |
 | TVL-08 | TC-TVL-03, TC-TVL-07, TC-TVL-09, TC-TVL-20 |
 | TVL-09 | TC-TVL-05, TC-TVL-07, TC-TVL-09 |
-| TVL-10 | TC-TVL-06, TC-TVL-07, TC-TVL-09, TC-TVL-20, TC-TVL-27, TC-TVL-37 |
-| TVL-11, TVL-12 | TC-TVL-06, TC-TVL-38, TC-TVL-40 |
+| TVL-10 | TC-TVL-06, TC-TVL-07, TC-TVL-09, TC-TVL-20, TC-TVL-27, TC-TVL-37, TC-TVL-41, TC-TVL-47 |
+| TVL-11, TVL-12 | TC-TVL-06, TC-TVL-38, TC-TVL-40, TC-TVL-42 |
 | TVL-13 | TC-TVL-08 |
 | TVL-14 | TC-TVL-09, TC-TVL-07, TC-TVL-11, TC-TVL-18 |
 | TVL-15, TVL-16 | TC-TVL-10, TC-TVL-11 |
 | TVL-17 | TC-TVL-11, TC-TVL-13 |
-| TVL-18 | TC-TVL-12, TC-TVL-11, TC-TVL-20, TC-TVL-23 |
+| TVL-18 | TC-TVL-12, TC-TVL-11, TC-TVL-20, TC-TVL-23, TC-TVL-47 |
 | TVL-19 | TC-TVL-16, TC-TVL-18 |
 | TVL-20 | TC-TVL-14, TC-TVL-17, TC-TVL-18 |
 | TVL-21 | TC-TVL-14, TC-TVL-15, TC-TVL-18 |
@@ -6192,7 +6227,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | TVL-31 | TC-TVL-28, TC-TVL-18 |
 | TVL-32 | TC-TVL-29, TC-TVL-31 |
 | TVL-33 | TC-TVL-30, TC-TVL-18 |
-| TVL-34 | TC-TVL-32, TC-TVL-18 |
+| TVL-34 | TC-TVL-32, TC-TVL-18, TC-TVL-44 |
 | TVL-35 | TC-TVL-32, TC-TVL-18 |
 | TVL-36 | TC-TVL-33, TC-TVL-18 |
 | TVL-37 | TC-TVL-34 |
@@ -6202,6 +6237,13 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | TVL-41 | TC-TVL-38, TC-TVL-35, TC-TVL-39 |
 | TVL-42 | TC-TVL-39, TC-TVL-38 |
 | TVL-43 | TC-TVL-40, TC-TVL-38 |
+| TVL-44 | TC-TVL-41 |
+| TVL-45 | TC-TVL-42 |
+| TVL-46 | TC-TVL-43 |
+| TVL-47 | TC-TVL-44 |
+| TVL-48 | TC-TVL-45 |
+| TVL-49 | TC-TVL-46 |
+| TVL-50 | TC-TVL-47 |
 | PIR-01 | TC-PIR-06, TC-PIR-16, TC-DSC-05 |
 | PIR-02 | TC-PIR-01, TC-PIR-06, TC-PIR-26, TC-PIR-34 |
 | PIR-03 | TC-PIR-02, TC-PIR-06, TC-PIR-355, TC-PIR-357 |
@@ -6790,8 +6832,8 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-35 | TC-ADM-01, TC-ADM-02, TC-ADM-03 |
 | UC-36 | TC-STT-01, TC-STT-02, TC-STT-03, TC-STT-04, TC-STT-05, TC-STT-06 |
 | UC-37 | TC-OND-01…34, TC-OND-40…65, TC-OND-90…103, TC-OND-120…126, TC-OND-128, TC-OND-129, TC-OND-131…158, TC-CHT-01…42, TC-CHT-50…72, TC-UI-20, TC-UI-25 |
-| UC-38 | TC-PGB-01…30, TC-OND-129, TC-OND-131, TC-OND-133, TC-OND-135…137, TC-DSH-01…23, TC-CHT-02, TC-CHT-11, TC-CHT-13…27, TC-CHT-29…37, TC-CHT-39, TC-CHT-40, TC-CHT-42, TC-CHT-50…57, TC-CHT-59, TC-CHT-60…69, TC-CHT-71, TC-CHT-72, TC-TVL-12, TC-TVL-23 |
-| UC-39 | TC-TVL-01…33, TC-TVL-01…40 |
+| UC-38 | TC-CHT-02, TC-CHT-11, TC-CHT-13…27, TC-CHT-29…37, TC-CHT-39, TC-CHT-40, TC-CHT-42, TC-CHT-50…57, TC-CHT-59, TC-CHT-60…69, TC-CHT-71, TC-CHT-72, TC-DSH-01…23, TC-OND-129, TC-OND-131, TC-OND-133, TC-OND-135…137, TC-PGB-01…30, TC-TVL-12, TC-TVL-23, TC-TVL-47 |
+| UC-39 | TC-TVL-01…47, TC-TVL-01…33, TC-TVL-01…40 |
 | UC-40 | TC-CON-110, TC-CON-111, TC-EPS-10, TC-PIR-01…61, TC-PIR-64…68, TC-PIR-75…79, TC-PIR-81…119, TC-PIR-140…145, TC-PIR-150…175, TC-PIR-180…195, TC-PIR-210…214, TC-PIR-220…226, TC-PIR-230…238, TC-PIR-240…257, TC-PIR-260…315, TC-PIR-319…343, TC-PIR-319…346, TC-PIR-347, TC-PIR-348, TC-PIR-355…357, TC-PIR-359…369, TC-PIR-370…374, TC-PIR-375, TC-PIR-376…380, TC-REC-16, TC-SET-21, TC-SET-24, TC-SET-25, TC-SET-27, TC-SET-42, TC-UI-27, TC-UI-29 |
 | UC-41 | TC-LST-01…11, TC-OND-98, TC-OND-99 |
 | UC-42 | TC-PUB-01…13 |

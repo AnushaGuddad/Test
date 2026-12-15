@@ -2,6 +2,7 @@ import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
 import { gitDataApi, navigate, openPage, rolesFile, startApp, text } from './helpers.mjs'
+import { startingColumns } from '../src/toolColumns.ts'
 
 // Tool Validations master list (TVL-01…TVL-14): the Tool Owner maps the Tool Validations query; its tools are added to
 // the master list in Git when it is fetched; the page opens on its Expiry list tab, which lists what is overdue, due within
@@ -151,7 +152,7 @@ test('TC-TVL-07: the Tool Owner maps the Tool Validations query — its tools la
   const minitab = first.data.tools.find((entry) => entry.name === 'Minitab')
   assert.deepEqual([minitab.validationDate, minitab.validityMonths, minitab.sources], [yearsBack(day(30), 2), 24, { stream: { inSource: true } }], 'the latest approval of its two documents and the period')
   assert.equal(first.data.tools.find((entry) => entry.name === 'LabVIEW').dueDate, day(-10))
-  assert.deepEqual([first.data.schema, first.data.kind, first.data.defaultDays, first.data.sources[0].mapping.confirmed], [1, 'tool-validations', 60, false])
+  assert.deepEqual([first.data.schema, first.data.kind, first.data.defaultDays, first.data.sources[0].mapping.confirmed], [2, 'tool-validations', 60, false])
 
   // Release Details → Tool Validations: TVL-14 the tabs Expiry list | Master list | Tool List [TFS] | Setup (one query:
   // no Validation Documents [TFS]); the Expiry list opens
@@ -381,9 +382,9 @@ test('TC-TVL-06: a Team Member reads the master list and the expiry view — eve
   await tabs.getByRole('tab', { name: 'Master list' }).click()
   const master = panelTitled(page, 'Master list')
   await master.locator('tbody tr', { hasText: 'LabVIEW' }).waitFor()
-  assert.match(await text(master.locator('tbody tr', { hasText: 'LabVIEW' })), /Not in source now/)
+  assert.match(await text(master.locator('tbody tr', { hasText: 'LabVIEW' })), /Tool Validations \(not in it now\)/, 'the Source column says the tool is no longer in it')
   // TVL-06: the Master list shows the period as "24 (default)" and the due date worked out with it.
-  assert.match(await text(master.locator('tbody tr', { hasText: 'SAS' })), new RegExp(`^SAS 9\\.4 — ${await longDate(page, sasValidated)} \\(completion date\\) 24 \\(default\\) ${await longDate(page, sasDue)} Overdue / today \\(completion date \\+ 24 months \\(default\\)\\) In source`), 'TVL-29: from the Tool Validations query, whose mapping names no validation date: the completion date')
+  assert.match(await text(master.locator('tbody tr', { hasText: 'SAS' })), new RegExp(`^SAS 9\\.4 Overdue ${await longDate(page, sasValidated)} \\(completion date\\) 24 \\(default\\) ${await longDate(page, sasDue)} Overdue / today \\(completion date \\+ 24 months \\(default\\)\\) Tool Validations`), 'TVL-29: from the Tool Validations query, whose mapping names no validation date: the completion date')
   assert.equal(await text(master.locator('.write-blocked')), reason)
   // TVL-40: no ＋ Add tool…; the two legacy entries added by hand (R, Excel Validator) are shown, with the notice that
   // they go at the next fetch or merge and the "Added by hand" filter while they remain.
@@ -764,11 +765,11 @@ test('TC-TVL-23: a dashboard block on the Tool Validations master list without t
   const toggle = dialog.getByRole('checkbox', { name: 'Show expiry status' })
   assert.equal(await toggle.isChecked(), true, 'shown unless switched off')
   assert.match(await text(dialog.locator('.dsh-status-toggle')), /team default window of 60 days/)
-  const offered = async () => (await dialog.getByLabel('Categories by').locator('option').allInnerTexts()).map((label) => label.trim())
-  assert.ok((await offered()).includes('Status (Dropdown)'))
+  const offered = async () => (await dialog.getByLabel('Categories by').locator('option').evaluateAll((options) => options.map((option) => option.value)))
+  assert.ok((await offered()).includes('tv-status'))
   await toggle.uncheck()
   await dialog.locator('.dsh-status-toggle', { hasText: 'Status and Days left are left out of this block.' }).waitFor()
-  assert.equal((await offered()).some((label) => /^Status|^Days left/.test(label)), false, 'Status and Days left not offered')
+  assert.equal((await offered()).some((id) => id === 'tv-status' || id === 'tv-days'), false, 'Status and Days left (the expiry status) not offered; the master list’s own columns, e.g. the Status column In source / Not in source, still are')
   assert.notEqual(await dialog.getByLabel('Categories by').inputValue(), 'tv-status', 'the category on Status replaced')
   await dialog.getByLabel('Categories by').selectOption({ label: 'In source now (Dropdown)' })
   await shot(page, 'tvl-hide-expiry-status')
@@ -1163,3 +1164,134 @@ test('TC-TVL-38: a Team Member sees what waits for the Tool Owner; the Tool Owne
   await context.close()
 })
 const errors0 = (opened) => opened.errors
+
+// TVL-44…TVL-50 (TC-TVL-41, UAT): the Tool Owner defines the master list's columns — Setup → Columns lists the starting set, a list
+// column is added with its values, a value renamed, the column hidden and moved, a value typed for a tool — saved to Git as
+// schema 2; the Master list follows. A Team Member reads the columns with every change disabled and the reason shown.
+const masterHeads = async (panel) => (await panel.locator('thead th').allTextContents()).map((head) => head.replace(/\s+/g, ' ').trim())
+test('TC-TVL-41: the Tool Owner defines the master list’s columns — adds a list column with values, renames a value, hides and moves it, types a value for a tool; the Master list follows; a Team Member sees every change disabled with the reason', async () => {
+  assert.ok(sharedViews, 'the first scenario shared the connection setup')
+  const files = { 'azure-views.json': sharedViews, 'tool-validations.json': listWith() }
+  const { page, context, errors } = await openPage(app, { init: setupOwnTabs, width: 1440, height: 1000 })
+  page.addLocatorHandler(page.getByRole('dialog', { name: /Could not fetch from Azure DevOps/ }), async (dialog) => { await dialog.getByRole('button', { name: /Close|Not now|Dismiss/ }).first().click() })
+  const writes = await mock(context, files)
+  await page.reload()
+  const tabs = await openToolValidations(page)
+
+  // The starting set: ten columns shown (Version and the older ones hidden) — a file of schema 1 is read as it is.
+  await tabs.getByRole('tab', { name: 'Master list' }).click()
+  const master = panelTitled(page, 'Master list')
+  await rowOf(master, 'LabVIEW').waitFor()
+  const heads = await masterHeads(master)
+  for (const name of ['Tool ID', 'Tool Name', 'Intended Use', 'Is Tool Validated', 'Validation Status', 'AI Tool?', 'Last Validation Date', 'Frequency of Validation', 'Upcoming PRR', 'Source']) assert.ok(heads.some((head) => head.startsWith(name)), `${name} is a column`)
+  assert.ok(!heads.some((head) => head.startsWith('Version')), 'Version is hidden to start with')
+  assert.match(await text(rowOf(master, 'LabVIEW')), /LabVIEW\s+2020.*Overdue/, 'the version after the name; Overdue calculated from the Upcoming PRR')
+
+  // Setup → Columns: ＋ Add column… a list with two values.
+  await tabs.getByRole('tab', { name: 'Setup' }).click()
+  const panel = panelTitled(page, 'Columns')
+  await panel.locator('tbody tr').first().waitFor()
+  assert.equal(await panel.locator('tbody tr').count(), 17)
+  await shot(page, 'tvl-setup-columns', panel)
+  assert.equal(await panel.locator('.write-blocked').count(), 0, 'nothing blocked for the Tool Owner')
+  await panel.getByRole('button', { name: '＋ Add column…' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Add column' })
+  await dialog.getByLabel(/^Name/).fill('Risk level')
+  await dialog.getByLabel('Type').selectOption('list')
+  await dialog.getByRole('button', { name: '＋ Add value' }).click()
+  await dialog.getByRole('textbox', { name: 'Value 1', exact: true }).fill('High')
+  await dialog.getByRole('button', { name: '＋ Add value' }).click()
+  await dialog.getByRole('textbox', { name: 'Value 2', exact: true }).fill('Low')
+  await shot(page, 'tvl-add-column', dialog)
+  await dialog.getByRole('button', { name: 'Add column' }).click()
+  await dialog.waitFor({ state: 'detached' })
+  const added = await until(() => savedList(writes, (entry) => entry.data.columns?.some((column) => column.id === 'risk-level')), 'the column saved to Git')
+  assert.equal(added.data.schema, 2, 'saved as schema 2')
+  assert.deepEqual(added.data.columns.find((column) => column.id === 'risk-level'), { id: 'risk-level', name: 'Risk level', type: 'list', values: ['High', 'Low'] })
+  assert.match(added.message, /^Tool Validations: add the column Risk level \[saved /)
+
+  // Edit…: rename High to Critical; the pop-up says no tool changes (none has a value).
+  await panel.locator('tbody tr', { hasText: 'Risk level' }).getByRole('button', { name: 'Edit…' }).click()
+  const edit = page.getByRole('dialog', { name: 'Edit Risk level' })
+  await edit.getByRole('textbox', { name: 'Value 1', exact: true }).fill('Critical')
+  await edit.getByText('Saving changes no tool.').waitFor()
+  await edit.getByRole('button', { name: 'Save to Git' }).click()
+  await edit.waitFor({ state: 'detached' })
+  await until(() => savedList(writes, (entry) => entry.data.columns?.find((column) => column.id === 'risk-level')?.values[0] === 'Critical'), 'the renamed value saved')
+
+  // ← moves it one place left.
+  await panel.getByRole('button', { name: 'Move Risk level left' }).click()
+  await until(() => savedList(writes, (entry) => entry.data.columns?.at(-2)?.id === 'risk-level'), 'the column moved')
+
+  // Master list: type a value for Python (in no Azure DevOps source) with Edit — the new column offers the list.
+  await tabs.getByRole('tab', { name: 'Master list' }).click()
+  await rowOf(master, 'Python').getByRole('button', { name: 'Edit', exact: true }).click()
+  const form = page.getByRole('dialog', { name: 'Edit Python' })
+  await form.getByLabel('Risk level').selectOption('Critical')
+  await form.getByLabel('AI Tool?').selectOption('Yes')
+  await form.getByRole('button', { name: 'Save to Git' }).click()
+  await form.waitFor({ state: 'detached' })
+  const typed = await until(() => savedList(writes, (entry) => entry.data.tools?.some((tool) => tool.name === 'Python' && tool.values)), 'the values saved to Git')
+  assert.deepEqual(typed.data.tools.find((tool) => tool.name === 'Python').values, { 'ai-tool': 'Yes', 'risk-level': 'Critical' })
+  assert.match(await text(rowOf(master, 'Python')), /Yes/, 'AI Tool? Yes in the table')
+  assert.ok((await masterHeads(master)).some((head) => head.startsWith('Risk level')), 'the new column is in the Master list')
+
+  // Hide it again: Edit… → Shown unticked.
+  await tabs.getByRole('tab', { name: 'Setup' }).click()
+  await panel.locator('tbody tr', { hasText: 'Risk level' }).getByRole('button', { name: 'Edit…' }).click()
+  const hide = page.getByRole('dialog', { name: 'Edit Risk level' })
+  await hide.getByLabel('Shown in the master list').uncheck()
+  await hide.getByRole('button', { name: 'Save to Git' }).click()
+  await hide.waitFor({ state: 'detached' })
+  await until(() => savedList(writes, (entry) => entry.data.columns?.find((column) => column.id === 'risk-level')?.hidden === true), 'the column hidden')
+  // Remove… asks first and names the number of tools whose value goes with the column (Python has one).
+  await panel.locator('tbody tr', { hasText: 'Risk level' }).getByRole('button', { name: 'Remove…' }).click()
+  const removal = page.getByRole('dialog', { name: 'Remove Risk level' })
+  await removal.getByText('1 tool has a value in it: it is deleted with the column.').waitFor()
+  await removal.getByRole('button', { name: 'Cancel' }).click()
+  await removal.waitFor({ state: 'detached' })
+  assert.equal(await savedList(writes, (entry) => !entry.data.columns?.some((column) => column.id === 'risk-level')), undefined, 'Cancel removes nothing')
+  await panel.locator('tbody tr', { hasText: 'Risk level' }).getByRole('button', { name: 'Remove…' }).click()
+  await removal.getByRole('button', { name: 'Remove Risk level' }).click()
+  await removal.waitFor({ state: 'detached' })
+  const removed = await until(() => savedList(writes, (entry) => !entry.data.columns?.some((column) => column.id === 'risk-level')), 'the column removed')
+  assert.deepEqual(removed.data.tools.find((tool) => tool.name === 'Python').values, { 'ai-tool': 'Yes' }, 'its values went with it, the others stayed')
+  assert.deepEqual(errors, [], 'no console errors')
+
+  // A Team Member: the columns are read only, with the reason.
+  const reader = await openPage(app, { init: setupOwnTabs, width: 1440, height: 1000 })
+  reader.page.addLocatorHandler(reader.page.getByRole('dialog', { name: /Could not fetch from Azure DevOps/ }), async (dialogue) => { await dialogue.getByRole('button', { name: /Close|Not now|Dismiss/ }).first().click() })
+  await mock(reader.context, { ...files }, 'Team Member')
+  await reader.page.reload()
+  const readerTabs = await openToolValidations(reader.page)
+  await readerTabs.getByRole('tab', { name: 'Setup' }).click()
+  const readerPanel = panelTitled(reader.page, 'Columns')
+  await readerPanel.locator('tbody tr').first().waitFor()
+  assert.equal(await readerPanel.getByRole('button', { name: '＋ Add column…' }).isDisabled(), true)
+  assert.equal(await readerPanel.getByRole('button', { name: 'Edit…' }).first().isDisabled(), true)
+  assert.match(await text(readerPanel), /Only a Tool Owner/, 'the reason is shown')
+})
+
+// TVL-46 (DF-1272, TC-TVL-43): a column set the app cannot use as a whole is shown as the starting set and listed as not used; the
+// Tool Owner cannot save over it — Add column… and Edit… are disabled with the reason — so the team's columns in Git stay.
+test('TC-TVL-43: a damaged column set in Git is listed as not used and nothing can be saved over it — the Tool Owner’s Add column… and Edit… are disabled with the reason', async () => {
+  assert.ok(sharedViews, 'the first scenario shared the connection setup')
+  const damaged = JSON.parse(listWith())
+  damaged.schema = 2
+  damaged.columns = startingColumns().filter((column) => column.id !== 'upcoming-prr')
+  const files = { 'azure-views.json': sharedViews, 'tool-validations.json': JSON.stringify(damaged) }
+  const { page, context, errors } = await openPage(app, { init: setupOwnTabs, width: 1440, height: 1000 })
+  page.addLocatorHandler(page.getByRole('dialog', { name: /Could not fetch from Azure DevOps/ }), async (dialog) => { await dialog.getByRole('button', { name: /Close|Not now|Dismiss/ }).first().click() })
+  const writes = await mock(context, files)
+  await page.reload()
+  const tabs = await openToolValidations(page)
+  await tabs.getByRole('tab', { name: 'Setup' }).click()
+  const panel = panelTitled(page, 'Columns')
+  await panel.locator('tbody tr').first().waitFor()
+  await page.getByText(/Not used — tool-validations\.json in Git: .*upcoming-prr is missing/).waitFor()
+  assert.equal(await panel.getByRole('button', { name: '＋ Add column…' }).isDisabled(), true)
+  assert.equal(await panel.getByRole('button', { name: 'Edit…' }).first().isDisabled(), true)
+  assert.match(await text(panel), /a save would replace the team's columns with the starting set/, 'the reason is shown')
+  assert.equal(savedList(writes), undefined, 'nothing was written to Git')
+  assert.deepEqual(errors, [], 'no console errors')
+})
