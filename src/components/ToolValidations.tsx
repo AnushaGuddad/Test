@@ -9,13 +9,15 @@ import { utcToday } from '../businessTime'
 import { formatDate, formatDateTime, monthName } from '../format'
 import { statusText, type ToolMonthStatus, type ToolStatusRow } from '../toolQueries'
 import { readSource, type SourceRead } from '../toolSources'
-import { mergeStateOf, addSource, emptyMapping, toolListColumns, categoryLabel, categoryOf, categoryProblem, feedsMasterList, setCategory, sourceCategories, type SourceCategory, azureLock, completionDated, completionNote, dueFromText, isAzureKind, readsCompletion, cleanDays, daysLeftText, defaultValidityMonths, dueFromLabel, dueOf, editOf, editProblem, entryState, entryStateLabel, expiryRows, guessMapping, kindLabel, mappingFields, mappingFor, markMerged, maxExpiryDays, mergeSource, mergeSummary, nameLocked, removeSource, toolsOnlyIn, removeTool, saveTool, setMapping, setTeam, sourceKinds, sourceProblem, statusLabel, openToolTab, toolKey, toolTabDocuments, toolTabTools, toolTabExpiry, mapped, noField, isAzureField, toolTabMaster, toolTabSetup, toolTabs, toolValidationsFile, addTab, addTabReason, customToolTabs, hiddenPageChoices, listReason, parseToolValidations, tabOwnerCounts, tabOwnersBehind, tabOwnersLayout, maxCustomTabs, maxTabName, moveTab, removeTab, renameTab, tabNameProblem, validityOf, bandCounts, bandFor, bandLabel, bandShort, bandsOf, colourLabel, defaultHighlights, highlightColours, highlightsProblem, maxHighlightDays, maxHighlights, setHighlights, sortBands, type CustomTab, type EntryState, type ExpiryRow, type ExpiryStatus, type ToolEdit, type ToolEntry, type ToolInput, type ToolMapping, type ToolSource, type ToolSourceKind, type ToolValidationsFile, type HighlightBand, type HighlightColour } from '../toolValidations'
+import { columnCell, columnsOf, mappableColumns, notInList, rawValue, type ColumnDef, mergeStateOf, addSource, emptyMapping, toolListColumns, categoryLabel, categoryOf, categoryProblem, feedsMasterList, setCategory, sourceCategories, type SourceCategory, azureLock, completionDated, completionNote, dueFromText, isAzureKind, readsCompletion, cleanDays, daysLeftText, defaultValidityMonths, dueFromLabel, dueOf, editOf, editProblem, entryState, entryStateLabel, expiryRows, guessMapping, kindLabel, mappingFields, mappingFor, markMerged, maxExpiryDays, mergeSource, mergeSummary, nameLocked, removeSource, toolsOnlyIn, removeTool, saveTool, setMapping, setTeam, sourceKinds, sourceProblem, statusLabel, openToolTab, toolKey, toolTabDocuments, toolTabTools, toolTabExpiry, mapped, noField, isAzureField, toolTabMaster, toolTabSetup, toolTabs, toolValidationsFile, addTab, addTabReason, customToolTabs, hiddenPageChoices, listReason, parseToolValidations, tabOwnerCounts, tabOwnersBehind, tabOwnersLayout, maxCustomTabs, maxTabName, moveTab, removeTab, renameTab, tabNameProblem, validityOf, bandCounts, bandFor, bandLabel, bandShort, bandsOf, colourLabel, defaultHighlights, highlightColours, highlightsProblem, maxHighlightDays, maxHighlights, setHighlights, sortBands, type CustomTab, type EntryState, type ExpiryRow, type ExpiryStatus, type ToolEdit, type ToolEntry, type ToolInput, type ToolMapping, type ToolSource, type ToolSourceKind, type ToolValidationsFile, type HighlightBand, type HighlightColour } from '../toolValidations'
 import { ownedMenu } from '../ownedMenu'
 import { useToolValidationsEnv, type CustomTabsEnv, type SourceData, type ToolValidationsEnv } from '../useToolValidations'
 import { DataTable, type DataColumn } from './DataTable'
 import { OwnersField, PageNameField } from './PageDialogs'
 import { usePageTypeChoice } from '../usePageTypeChoice'
 import { ResultTabs } from './ResultTabs'
+import { Actions, stampNow, useSaving } from './toolSaving'
+import { ColumnDialog, ColumnFields, ColumnsPanel, RemoveColumnDialog, type ColumnDialogState } from './ToolColumns'
 import { EmptyState, Metric, Metrics, Modal, Notice, Panel, Pill, RequiredLegend, RequiredMark, SaveQueueStatus, SettingsSummary, TablePanel, WriteBlocked } from './ui'
 
 // TVL-08…TVL-12, TVL-14: the Tool Validations Release page's tabs — Expiry list (what is overdue or due soon in the
@@ -179,28 +181,39 @@ export function ToolMasterList({ status }: { status?: MonthStatus }) {
   const countOf = (key: EntryState) => file.tools.filter((entry) => entryState(entry) === key).length
   // TVL-39, TVL-40: "Not in source now" and "Added by hand" are offered only while such (legacy) entries remain.
   const handCount = countOf('manual'), shownFilter: StateFilter = filter !== 'all' && filter !== 'in-source' && !countOf(filter) ? 'all' : filter
-  const rows = file.tools.filter((entry) => (shownFilter === 'all' || entryState(entry) === shownFilter) && (!needle || `${entry.name} ${entry.version} ${entry.notes ?? ''}`.toLowerCase().includes(needle)))
-  const bands = bandsOf(file), today = utcToday()
-  const columns: DataColumn<ToolEntry>[] = [
-    { id: 'name', label: 'Tool', value: (entry) => entry.name },
-    { id: 'version', label: 'Version', value: (entry) => entry.version },
-    // TVL-34: from the Tool List [TFS] query — the work item ID, its Source (Used by), State (Validated) and Type.
-    { id: 'azure-id', label: 'ID', align: 'right', value: (entry) => entry.id ?? '', render: (entry) => entry.id ?? '—' },
-    { id: 'used-by', label: 'Used by', value: (entry) => entry.usedBy ?? '' },
-    { id: 'azure-state', label: 'Validated', value: (entry) => entry.validated ?? '' },
-    { id: 'azure-type', label: 'Type', value: (entry) => entry.type ?? '' },
-    ...statusColumn<ToolEntry>(status, (entry) => entry),
-    { id: 'validated', label: 'Validation date', value: (entry) => entry.validationDate ?? '', render: (entry) => <ValidationDate file={file} entry={entry} /> },
-    { id: 'period', label: 'Validity (months)', align: 'right', value: (entry) => validityOf(entry).months ?? '', render: (entry) => <>{periodCell(entry)}{entry.manual.includes('validityMonths') && <small> (entered)</small>}</>, exportValue: (entry) => periodExport(entry) },
-    { id: 'due', label: 'Due date', value: (entry) => dueOf(entry).due ?? '', render: (entry) => { const due = dueOf(entry); return due.due ? <>{formatDate(due.due)} <BandPill band={bandFor(bands, due.due, today)} /> <small>({dueFromText(due.from, completionDated(file, entry))})</small></> : 'No due date' } },
-    { id: 'state', label: 'Status', value: (entry) => entryStateLabel[entryState(entry)], render: (entry) => <Pill tone={stateTone[entryState(entry)]}>{entryStateLabel[entryState(entry)]}</Pill> },
-    { id: 'sources', label: 'Sources', value: (entry) => sourceNames(file, entry) || '—' },
-    { id: 'notes', label: 'Notes', value: (entry) => entry.notes ?? '' },
-    { id: 'added', label: 'Added', value: (entry) => entry.addedAt, render: (entry) => <>{formatDateTime(entry.addedAt)}{entry.addedBy && <small> · {entry.addedBy}</small>}</>, defaultHidden: true },
-    // TVL-30: a tool from Azure DevOps is changed there — Edit disabled (Edit notes… for its notes), Remove too while
-    // Azure DevOps returns it.
-    { id: 'actions', label: 'Actions', sortable: false, export: false, render: (entry) => { const lock = azureLock(file, entry), noEdit = why || lock.edit, noRemove = why || lock.remove; return <div className="button-row nowrap"><button type="button" className="ghost" disabled={Boolean(noEdit)} title={noEdit || `Edit ${entry.name}`} onClick={() => setDialog({ kind: 'tool', editing: entry })}>Edit</button>{lock.edit && <button type="button" className="ghost" disabled={Boolean(why)} title={why || `Edit the notes of ${entry.name} (the rest comes from Azure DevOps)`} onClick={() => setDialog({ kind: 'notes', entry })}>Edit notes…</button>}<button type="button" className="text-button danger-text" disabled={Boolean(noRemove)} title={noRemove || `Remove ${entry.name}`} onClick={() => setDialog({ kind: 'remove', entry })}>Remove</button></div> } },
-  ]
+  const bands = bandsOf(file), today = utcToday(), set = columnsOf(file)
+  const cellOf = (entry: ToolEntry, column: ColumnDef) => columnCell(file, entry, column, today)
+  const versionShown = set.some((column) => column.field === 'version' && !column.hidden)
+  const rows = file.tools.filter((entry) => (shownFilter === 'all' || entryState(entry) === shownFilter) && (!needle || `${entry.name} ${entry.version} ${entry.notes ?? ''} ${set.map((column) => cellOf(entry, column).text).join(' ')}`.toLowerCase().includes(needle)))
+  // TVL-44, TVL-50: the columns of the team's set, in its order (a hidden one is hidden to start with).
+  const statusPill: Record<string, 'danger' | 'warning' | 'info' | 'neutral'> = { Overdue: 'danger', 'Due soon': 'warning', Later: 'info', 'New validation': 'neutral' }
+  const columns: DataColumn<ToolEntry>[] = set.flatMap((column): DataColumn<ToolEntry>[] => {
+    const common = { id: column.id, label: column.name, ...(column.hidden ? { defaultHidden: true } : {}) }
+    if (column.calculated === 'monthStatus') return statusColumn<ToolEntry>(status, (entry) => entry).map((found) => ({ ...found, ...common }))
+    const cell = (entry: ToolEntry) => cellOf(entry, column)
+    const value = (entry: ToolEntry) => cell(entry).sort
+    const choice = column.type === 'list' || column.calculated === 'validationStatus' || column.calculated === 'state' ? { shown: (entry: ToolEntry) => cell(entry).unknown ? notInList : cell(entry).text, ...(column.type === 'list' ? { filterOptions: [...(column.values ?? []), notInList] } : {}) } : {}
+    const unknown = (entry: ToolEntry) => cell(entry).unknown ? <> <Pill tone="warning">Not in list</Pill></> : null
+    if (column.field === 'name') return [{ ...common, value, render: (entry) => <>{entry.name}{!versionShown && entry.version && <small> {entry.version}</small>}</> }]
+    if (column.field === 'version') return [{ ...common, value, export: 'always' }]
+    if (column.field === 'validationDate') return [{ ...common, value: (entry) => entry.validationDate ?? '', render: (entry) => <ValidationDate file={file} entry={entry} /> }]
+    if (column.field === 'validityMonths') return [{ ...common, align: 'right', value: (entry) => validityOf(entry).months ?? '', render: (entry) => <>{periodCell(entry)}{entry.manual.includes('validityMonths') && <small> (entered)</small>}</>, exportValue: (entry) => periodExport(entry) }]
+    if (column.calculated === 'upcomingPrr') return [
+      { ...common, value, render: (entry) => { const due = dueOf(entry); return due.due ? <>{formatDate(due.due)} <BandPill band={bandFor(bands, due.due, today)} /> <small>({dueFromText(due.from, completionDated(file, entry))})</small></> : '—' } },
+      { id: `${column.id}-origin`, label: `${column.name} from`, value: (entry) => cell(entry).origin ?? '', export: 'always', defaultHidden: true, groupable: false },
+    ]
+    if (column.calculated === 'validationStatus') return [
+      { ...common, ...choice, value, render: (entry) => { const found = cell(entry); return <><Pill tone={statusPill[found.text] ?? 'warning'}>{found.text}</Pill>{unknown(entry)}{found.origin && found.origin !== 'calculated' && <small> ({found.origin})</small>}</> } },
+      { id: `${column.id}-origin`, label: `${column.name} from`, value: (entry) => cell(entry).origin ?? '', export: 'always', defaultHidden: true, groupable: false },
+    ]
+    if (column.calculated === 'state') return [{ ...common, ...choice, value, render: (entry) => <Pill tone={stateTone[entryState(entry)]}>{entryStateLabel[entryState(entry)]}</Pill> }]
+    if (column.calculated === 'added') return [{ ...common, value, render: (entry) => <>{formatDateTime(entry.addedAt)}{entry.addedBy && <small> · {entry.addedBy}</small>}</> }]
+    if (column.type === 'list') return [{ ...common, ...choice, value, render: (entry) => <>{cell(entry).text}{unknown(entry)}</>, title: (entry) => cell(entry).alias ? `Shown for the source value “${String(rawValue(entry, column))}” (alias)` : undefined }]
+    if (column.type === 'date') return [{ ...common, value, render: (entry) => cell(entry).text ? formatDate(cell(entry).text) : '—' }]
+    if (column.type === 'number') return [{ ...common, align: 'right', value }]
+    return [{ ...common, value, ...(column.field === 'id' ? { align: 'right' as const } : {}) }]
+  })
+  columns.push({ id: 'actions', label: 'Actions', sortable: false, export: false, render: (entry) => { const lock = azureLock(file, entry), noEdit = why || lock.edit, noRemove = why || lock.remove; const name = `${entry.name}${entry.version ? ` ${entry.version}` : ''}`; return <div className="button-row nowrap"><button type="button" className="ghost" disabled={Boolean(noEdit)} title={noEdit || `Edit ${name}`} onClick={() => setDialog({ kind: 'tool', editing: entry })}>Edit</button>{lock.edit && <button type="button" className="ghost" disabled={Boolean(why)} title={why || `Edit the notes and the values typed here of ${name} (the rest comes from Azure DevOps)`} onClick={() => setDialog({ kind: 'notes', entry })}>Edit notes…</button>}<button type="button" className="text-button danger-text" disabled={Boolean(noRemove)} title={noRemove || `Remove ${name}`} onClick={() => setDialog({ kind: 'remove', entry })}>Remove</button></div> } })
   const fromAzure = file.tools.some((entry) => azureLock(file, entry).edit)
   const close = () => setDialog(null)
   return <>
@@ -211,10 +224,10 @@ export function ToolMasterList({ status }: { status?: MonthStatus }) {
     <TablePanel title="Master list" count={`${rows.length} of ${file.tools.length} tools`}
       info={<ul><li>Every tool the team has validated, kept in Git ({toolValidationsFile}). A tool that is <strong>in no source any more</strong> — gone from every source it came from — is <strong>removed</strong> from the list at the next fetch or merge, with its dates and notes (TVL-39); a tool another source still holds stays.</li><li>Tools come <strong>from the sources only</strong> — nothing is added by hand: to list a tool, add it to a source, e.g. a manual list (a table page, Setup → Sources). A tool added by hand before (no source) is removed at the next fetch or merge.</li><li>The tools of the <strong>Tool Validations</strong> query are added whenever its data is fetched; the other Tool List sources are merged <strong>by themselves</strong> when their data changes (new tools added, known ones updated); <strong>Merge into master list…</strong> (on the source's own tab, or Setup → Sources) does it on demand and also marks the tools gone from the source.</li><li>The same tool from two sources is one entry: the same name (letter case, spaces and punctuation ignored) and version. A date or period changed by hand is kept when the sources are read again.</li><li>A tool from <strong>Azure DevOps</strong> (the Tool Validations query or another query) is changed there: <strong>Edit</strong> is disabled for it, and <strong>Remove</strong> until Azure DevOps no longer returns it (Not in source now). Its validation date is the <strong>completion date</strong> unless its source maps another, and its due date that date + {defaultValidityMonths} months unless the source gives a period or a due date.</li><li>Rows are <strong>highlighted</strong> by how soon they are due, in the colours of the team's bands (Setup → Due date highlights), with the band named in the Due date cell.</li><li>The Tool Owner and the list's co-owners change it; everyone else reads it.</li></ul>}>
       <WriteBlocked reason={why || (fromAzure ? 'Tools from Azure DevOps are changed there: Edit is disabled for them (Edit notes… changes their notes here), and Remove until Azure DevOps no longer returns them.' : '')} />
-      <DataTable id="tool-validations:master" rows={rows} rowKey={(entry) => entry.key} columns={columns} exportName="Tool validations master list" defaultSort={{ id: 'name' }} rowClassName={(entry) => bandClass(bandFor(bands, dueOf(entry).due, today))}
+      <DataTable id="tool-validations:master-columns" groupFilter rows={rows} rowKey={(entry) => entry.key} columns={columns} exportName="Tool validations master list" defaultSort={{ id: 'name' }} rowClassName={(entry) => bandClass(bandFor(bands, dueOf(entry).due, today))}
         toolbar={<div className="tool-filter-bar">
           <div className="segmented" role="group" aria-label="Status">{([['all', 'All'], ['in-source', `In source (${countOf('in-source')})`], ...(countOf('gone') ? [['gone', `Not in source now (${countOf('gone')})`]] : []), ...(handCount ? [['manual', `Added by hand (${handCount})`]] : [])] as [StateFilter, string][]).map(([key, label]) => <button key={key} type="button" aria-pressed={shownFilter === key} onClick={() => setFilter(key)}>{label}</button>)}</div>
-          <input className="search" type="search" aria-label="Search the master list" placeholder="Search tool, version or notes" value={search} onChange={(event) => setSearch(event.target.value)} />
+          <input className="search" type="search" aria-label="Search the master list" placeholder="Search every column" value={search} onChange={(event) => setSearch(event.target.value)} />
           <button type="button" className="ghost" disabled={shownFilter === 'all' && !search} onClick={() => { setFilter('all'); setSearch('') }}>Reset filters</button>
           <BandLegend bands={bands} />
         </div>}
@@ -227,7 +240,7 @@ export function ToolMasterList({ status }: { status?: MonthStatus }) {
 }
 
 // ---- TVL-01, TVL-07, TVL-09, TVL-11, TVL-14: the Setup tab — the sources and the team settings ----
-type Dialog = { kind: 'team' } | { kind: 'highlights' } | { kind: 'add-source' } | { kind: 'mapping'; source: ToolSource } | { kind: 'merge'; source: ToolSource } | { kind: 'remove-source'; source: ToolSource } | { kind: 'add-tab' } | { kind: 'add-existing-tab' } | { kind: 'rename-tab'; tab: CustomTab } | { kind: 'remove-tab'; tab: CustomTab }
+type Dialog = ColumnDialogState | { kind: 'team' } | { kind: 'highlights' } | { kind: 'add-source' } | { kind: 'mapping'; source: ToolSource } | { kind: 'merge'; source: ToolSource } | { kind: 'remove-source'; source: ToolSource } | { kind: 'add-tab' } | { kind: 'add-existing-tab' } | { kind: 'rename-tab'; tab: CustomTab } | { kind: 'remove-tab'; tab: CustomTab }
 export function ToolSetup() {
   const env = useToolValidationsEnv()
   const [dialog, setDialog] = useState<Dialog | null>(null)
@@ -236,6 +249,7 @@ export function ToolSetup() {
   const close = () => setDialog(null)
   return <>
     <StoreNotices env={env} />
+    <ColumnsPanel env={env} why={why} open={setDialog} />
     <SourcesPanel env={env} why={why} open={setDialog} />
     <TabsPanel env={env} why={why} open={setDialog} />
     <Panel title="Team settings" info="The team default of the expiry window and the co-owners of the list, kept in the master list's file in Git. Each person may look at their own window on the Expiry list tab, where the owners may also set the team default."
@@ -244,6 +258,8 @@ export function ToolSetup() {
       <WriteBlocked reason={why} />
     </Panel>
     <HighlightsPanel env={env} why={why} open={setDialog} />
+    {dialog?.kind === 'column' && <ColumnDialog env={env} column={dialog.column} onClose={close} />}
+    {dialog?.kind === 'remove-column' && <RemoveColumnDialog env={env} column={dialog.column} onClose={close} />}
     {dialog?.kind === 'team' && <TeamDialog env={env} onClose={close} />}
     {dialog?.kind === 'highlights' && <HighlightsDialog env={env} onClose={close} />}
     {dialog?.kind === 'add-source' && <AddSourceDialog env={env} onClose={close} />}
@@ -265,7 +281,7 @@ function SourcesPanel({ env, why, open }: { env: ToolValidationsEnv; why: string
     <div className="azure-table tool-sources"><table><thead><tr><th>Source</th><th>Category</th><th>Reads</th><th>Field mapping</th><th className="num">Tools</th><th>Last merged</th><th>Actions</th></tr></thead><tbody>
       {file.sources.map((source) => {
         const read = readSource(source, env.sources)
-        const mapping = mappingFor(source, read.options)
+        const mapping = mappingFor(source, read.options, columnsOf(file))
         const tools = file.tools.filter((entry) => entry.sources[source.id]?.inSource).length
         const feeds = feedsMasterList(source)
         return <tr key={source.id}>
@@ -326,13 +342,13 @@ function DocumentsSourceTab({ env, source, detail }: { env: ToolValidationsEnv; 
 }
 const mergeState = (env: ToolValidationsEnv, source: ToolSource, read: SourceRead) => {
   const file = env.store.file
-  return mergeStateOf(source, !read.missing && source.mapping.confirmed && mergeSource(file, source.id, read.read(mappingFor(source, read.options)), stampNow(), undefined, true).file !== file, env.store.reason, !read.missing, formatDateTime)
+  return mergeStateOf(source, !read.missing && source.mapping.confirmed && mergeSource(file, source.id, read.read(mappingFor(source, read.options, columnsOf(file))), stampNow(), undefined, true).file !== file, env.store.reason, !read.missing, formatDateTime)
 }
 function ToolListSourceTab({ env, source, detail }: { env: ToolValidationsEnv; source: ToolSource; detail?: string }) {
   const [dialog, setDialog] = useState<'mapping' | 'merge' | null>(null)
   const why = env.store.reason, file = env.store.shown
   const read = useMemo(() => readSource(source, env.sources), [source, env.sources])
-  const mapping = mappingFor(source, read.options), state = mergeState(env, source, read)
+  const mapping = mappingFor(source, read.options, columnsOf(env.store.shown)), state = mergeState(env, source, read)
   const listed = new Set(file.tools.filter((entry) => entry.sources[source.id]?.inSource).map((entry) => entry.key))
   const rows: SourceRow[] = read.missing ? [] : read.read(mapping).map((input, index) => ({ index, input, listed: listed.has(toolKey(input.name, input.version)) }))
   const tools = new Set(rows.map((row) => toolKey(row.input.name, row.input.version))).size
@@ -366,21 +382,9 @@ function ToolListSourceTab({ env, source, detail }: { env: ToolValidationsEnv; s
 }
 
 // A save of the list from a pop-up: the error stays in the pop-up (UI-STANDARDS §3) and in Background jobs.
-function useSaving(env: ToolValidationsEnv, onClose: () => void) {
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const run = async (next: ToolValidationsFile, message: string, label: string) => {
-    setBusy(true); setError('')
-    try { await env.store.save(next, message, label); onClose() } catch (failure) { setError(failure instanceof Error ? failure.message : String(failure)) } finally { setBusy(false) }
-  }
-  return { busy, error, setError, run }
-}
-const stampNow = () => new Date().toISOString().slice(0, 19) + 'Z'
-const Actions = ({ busy, onCancel, label, why, danger = false }: { busy: boolean; onCancel: () => void; label: string; why?: string; danger?: boolean }) => <div className="modal-actions">{why && <WriteBlocked reason={why} />}<button type="button" className="ghost" disabled={busy} onClick={onCancel}>Cancel</button><button className={danger ? 'danger-button' : 'primary'} disabled={busy || Boolean(why)}>{busy ? 'Saving to Git…' : label}</button></div>
-
 // TVL-10, TVL-40: Edit of a tool already listed — there is no adding by hand (tools come from the sources only).
 function ToolDialog({ env, editing, onClose }: { env: ToolValidationsEnv; editing: ToolEntry; onClose: () => void }) {
-  const [form, setForm] = useState<ToolEdit>(() => editOf(editing))
+  const [form, setForm] = useState<ToolEdit>(() => editOf(editing, columnsOf(env.store.file)))
   const { busy, error, setError, run } = useSaving(env, onClose)
   const locked = nameLocked(editing)
   const set = (patch: Partial<ToolEdit>) => setForm((current) => ({ ...current, ...patch }))
@@ -402,6 +406,7 @@ function ToolDialog({ env, editing, onClose }: { env: ToolValidationsEnv; editin
         <label>Validity period in months<input type="number" min={1} max={600} step={1} inputMode="numeric" value={form.validityMonths} onChange={(event) => set({ validityMonths: event.target.value })} /><small>E.g. 24 for two years. Leave empty for {defaultValidityMonths} months (default).</small></label>
       </div>
       <label>Due date<input type="date" value={form.dueDate} onChange={(event) => set({ dueDate: event.target.value })} /><small>Leave empty to use validation date + validity period ({defaultValidityMonths} months when none is given). An explicit due date wins. {preview.due ? `Due ${formatDate(preview.due)} (${dueFromLabel[preview.from === 'source' ? 'entered' : preview.from]}).` : 'No due date yet.'}</small></label>
+      <ColumnFields file={env.store.file} entry={editing} values={form.columns ?? {}} onChange={(id, value) => set({ columns: { ...form.columns, [id]: value } })} />
       <label>Notes<textarea maxLength={2000} rows={3} value={form.notes} onChange={(event) => set({ notes: event.target.value })} /></label>
       {error && <Notice tone="error">{error}</Notice>}
       <Actions busy={busy} onCancel={onClose} label="Save to Git" why={env.store.reason} />
@@ -412,17 +417,19 @@ function ToolDialog({ env, editing, onClose }: { env: ToolValidationsEnv; editin
 // TVL-30: the notes of a tool from Azure DevOps — the one field changed here; the rest is shown read only.
 function NotesDialog({ env, entry, onClose }: { env: ToolValidationsEnv; entry: ToolEntry; onClose: () => void }) {
   const [notes, setNotes] = useState(entry.notes ?? '')
+  const [typed, setTyped] = useState<Record<string, string>>(() => editOf(entry, columnsOf(env.store.file)).columns ?? {})
   const { busy, error, setError, run } = useSaving(env, onClose)
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    const form = { ...editOf(entry), notes }
+    const form = { ...editOf(entry, columnsOf(env.store.file)), notes, columns: typed }
     const problem = editProblem(env.store.file, form, entry.key)
     if (problem) { setError(problem); return }
     void run(saveTool(env.store.file, form, stampNow(), env.who, entry.key), `Tool Validations: notes of ${entry.name}${entry.version ? ` ${entry.version}` : ''}`, `Tool Validations · notes of ${entry.name}`)
   }
   return <Modal title={`Edit notes of ${entry.name}`} eyebrow="TOOL VALIDATIONS · MASTER LIST" onClose={() => { if (!busy) onClose() }}>
     <form onSubmit={submit}>
-      <p className="muted">{entry.name}{entry.version ? ` ${entry.version}` : ''} comes from Azure DevOps ({sourceNames(env.store.file, entry)}): its dates are changed there. Only the notes are kept here.</p>
+      <p className="muted">{entry.name}{entry.version ? ` ${entry.version}` : ''} comes from Azure DevOps ({sourceNames(env.store.file, entry)}): its dates are changed there. Only the notes and the columns no Azure DevOps field fills are kept here.</p>
+      <ColumnFields file={env.store.file} entry={entry} values={typed} onChange={(id, value) => setTyped((current) => ({ ...current, [id]: value }))} onlyUnlocked />
       <label>Notes<textarea maxLength={2000} rows={4} value={notes} onChange={(event) => setNotes(event.target.value)} /></label>
       {error && <Notice tone="error">{error}</Notice>}
       <Actions busy={busy} onCancel={onClose} label="Save to Git" why={env.store.reason} />
@@ -624,7 +631,7 @@ function AddSourceDialog({ env, onClose }: { env: ToolValidationsEnv; onClose: (
 
 function MappingDialog({ env, source, onClose }: { env: ToolValidationsEnv; source: ToolSource; onClose: () => void }) {
   const read = useMemo(() => readSource(source, env.sources), [source, env.sources])
-  const [mapping, setMappingDraft] = useState<ToolMapping>(() => mappingFor(source, read.options))
+  const [mapping, setMappingDraft] = useState<ToolMapping>(() => mappingFor(source, read.options, columnsOf(env.store.file)))
   // TVL-32: the category, changed here (the Tool Validations query stays a Tool List).
   const [category, setCategoryChoice] = useState<SourceCategory>(categoryOf(source))
   const { busy, error, setError, run } = useSaving(env, onClose)
@@ -656,6 +663,7 @@ function MappingDialog({ env, source, onClose }: { env: ToolValidationsEnv; sour
       {!source.mapping.confirmed && <Notice tone="warning">These are the app's guesses — check each field against the data, then save the mapping.</Notice>}
       {read.missing && <Notice tone="info">{read.missing} The fields offered are the saved ones only.</Notice>}
       {fieldsOf(source).map((field) => <label key={field.key}><span className="field-label">{field.label}{field.required && <RequiredMark />}</span><select required={field.required} value={mapped(mapping, field.key) ?? ''} onChange={(event) => setMappingDraft((current) => ({ ...current, [field.key]: event.target.value || (isAzureField(field.key) ? noField : undefined) }))}><option value="">{field.required ? 'Choose…' : field.key === 'validationDate' && isAzureKind(source.kind) ? 'None — the completion date' : 'None'}</option>{options(mapping[field.key]).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select><small>{field.help}{field.key === 'validationDate' && isAzureKind(source.kind) ? ' From Azure DevOps: the completion date (Stream mapping → Tool Validations queries) unless another field is chosen.' : ''}</small></label>)}
+      {mappableColumns(columnsOf(env.store.file), source.kind).map((column) => <label key={column.id}><span className="field-label">{column.name}</span><select value={mapping.columns?.[column.id] && mapping.columns[column.id] !== noField ? mapping.columns[column.id] : ''} onChange={(event) => setMappingDraft((current) => ({ ...current, columns: { ...current.columns, [column.id]: event.target.value || noField } }))}><option value="">None</option>{options(mapping.columns?.[column.id]).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select><small>{column.calculated === 'validationStatus' ? 'The source’s own status replaces the calculated Validation Status (Overdue, Due soon, Later, New validation).' : column.type === 'list' ? 'A value that is not in the column’s list is shown as it is, marked Not in list (or through an alias).' : `Fills the column ${column.name}; a value an owner typed is kept.`}</small></label>)}
       <label>Validity period numbers are in<select value={mapping.periodUnit} onChange={(event) => setMappingDraft((current) => ({ ...current, periodUnit: event.target.value === 'years' ? 'years' : 'months' }))}><option value="months">Months</option><option value="years">Years</option></select><small>For a plain number; a text with its unit (“2 years”, “24 months”) is read as written.</small></label>
       <p className="muted" role="status">{read.missing ? '' : `${read.rows} row${read.rows === 1 ? '' : 's'} read here give ${tools} tool${tools === 1 ? '' : 's'} with this mapping.`}</p>
       </>}
@@ -667,7 +675,7 @@ function MappingDialog({ env, source, onClose }: { env: ToolValidationsEnv; sour
 
 function MergeDialog({ env, source, onClose }: { env: ToolValidationsEnv; source: ToolSource; onClose: () => void }) {
   const read = useMemo(() => readSource(source, env.sources), [source, env.sources])
-  const mapping = mappingFor(source, read.options)
+  const mapping = mappingFor(source, read.options, columnsOf(env.store.file))
   const { busy, error, run } = useSaving(env, onClose)
   const result = useMemo(() => mergeSource(env.store.file, source.id, read.read(mapping), stampNow(), env.who || undefined), [env.store.file, source.id, read, mapping, env.who])
   const list = (names: string[]) => names.length > 8 ? `${names.slice(0, 8).join(', ')} and ${names.length - 8} more` : names.join(', ')

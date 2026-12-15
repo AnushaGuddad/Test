@@ -12,7 +12,7 @@ export const maxExpiryDays = 730
 export const streamSourceId = 'stream'
 export const emptyMapping = (): ToolMapping => ({ periodUnit: 'months', confirmed: false })
 export const streamSource = (): ToolSource => ({ id: streamSourceId, kind: 'stream', name: 'Tool Validations', mapping: emptyMapping() })
-export const emptyFile = (): ToolValidationsFile => ({ schema: 1, kind: toolValidationsKind, defaultDays: defaultExpiryDays, owners: [], sources: [streamSource()], tools: [], tabs: [] })
+export const emptyFile = (): ToolValidationsFile => ({ schema: 2, kind: toolValidationsKind, defaultDays: defaultExpiryDays, owners: [], sources: [streamSource()], tools: [], tabs: [] })
 // TVL-09: the number of days a viewer looks ahead — their own (personal views), else the team default from the file.
 export function cleanDays(value: unknown): number | undefined {
   const number = typeof value === 'string' && value.trim() ? Number(value) : value

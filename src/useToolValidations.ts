@@ -82,7 +82,7 @@ export function useToolValidations(git: GitStorage, stream: StreamData, writer: 
   const options = useMemo(() => tv ? tv.azureFieldOptions(items ?? []) : [], [tv, items])
   const auto = useMemo(() => {
     if (!tv || !items?.length || !streamSource) return null
-    const mapping = tv.mappingFor(streamSource, options)
+    const mapping = tv.mappingFor(streamSource, options, tv.columnsOf(state.file))
     if (!mapping.name) return null
     return tv.mergeSource(state.file, streamSourceId, tv.azureInputs(items, mapping, patterns, completionField), fetchedAt ?? openedAt, writer.by || undefined)
   }, [tv, items, streamSource, options, patterns, completionField, state.file, fetchedAt, openedAt, writer.by])

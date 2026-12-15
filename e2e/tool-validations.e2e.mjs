@@ -1163,3 +1163,96 @@ test('TC-TVL-38: a Team Member sees what waits for the Tool Owner; the Tool Owne
   await context.close()
 })
 const errors0 = (opened) => opened.errors
+
+// TVL-44…TVL-50 (TC-TVL-41, UAT): the Tool Owner defines the master list's columns — Setup → Columns lists the starting set, a list
+// column is added with its values, a value renamed, the column hidden and moved, a value typed for a tool — saved to Git as
+// schema 2; the Master list follows. A Team Member reads the columns with every change disabled and the reason shown.
+const masterHeads = async (panel) => (await panel.locator('thead th').allInnerTexts()).map((head) => head.replace(/\s+/g, ' ').trim())
+test('TC-TVL-41: the Tool Owner defines the master list’s columns — adds a list column with values, renames a value, hides and moves it, types a value for a tool; the Master list follows; a Team Member sees every change disabled with the reason', async () => {
+  assert.ok(sharedViews, 'the first scenario shared the connection setup')
+  const files = { 'azure-views.json': sharedViews, 'tool-validations.json': listWith() }
+  const { page, context, errors } = await openPage(app, { init: setupOwnTabs, width: 1440, height: 1000 })
+  page.addLocatorHandler(page.getByRole('dialog', { name: /Could not fetch from Azure DevOps/ }), async (dialog) => { await dialog.getByRole('button', { name: /Close|Not now|Dismiss/ }).first().click() })
+  const writes = await mock(context, files)
+  await page.reload()
+  const tabs = await openToolValidations(page)
+
+  // The starting set: ten columns shown (Version and the older ones hidden) — a file of schema 1 is read as it is.
+  await tabs.getByRole('tab', { name: 'Master list' }).click()
+  const master = panelTitled(page, 'Master list')
+  await rowOf(master, 'LabVIEW').waitFor()
+  const heads = await masterHeads(master)
+  for (const name of ['Tool ID', 'Tool Name', 'Intended Use', 'Is Tool Validated', 'Validation Status', 'AI Tool?', 'Last Validation Date', 'Frequency of Validation', 'Upcoming PRR', 'Source']) assert.ok(heads.some((head) => head.startsWith(name)), `${name} is a column`)
+  assert.ok(!heads.some((head) => head.startsWith('Version')), 'Version is hidden to start with')
+  assert.match(await text(rowOf(master, 'LabVIEW')), /LabVIEW\s+2020.*Overdue/, 'the version after the name; Overdue calculated from the Upcoming PRR')
+
+  // Setup → Columns: ＋ Add column… a list with two values.
+  await tabs.getByRole('tab', { name: 'Setup' }).click()
+  const panel = panelTitled(page, 'Columns')
+  await panel.locator('tbody tr').first().waitFor()
+  assert.equal(await panel.locator('tbody tr').count(), 17)
+  assert.equal(await panel.locator('.write-blocked').count(), 0, 'nothing blocked for the Tool Owner')
+  await panel.getByRole('button', { name: '＋ Add column…' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Add column' })
+  await dialog.getByLabel('Name', { exact: true }).fill('Risk level')
+  await dialog.getByLabel('Type').selectOption('list')
+  await dialog.getByRole('button', { name: '＋ Add value' }).click()
+  await dialog.getByLabel('Value 1').fill('High')
+  await dialog.getByRole('button', { name: '＋ Add value' }).click()
+  await dialog.getByLabel('Value 2').fill('Low')
+  await dialog.getByRole('button', { name: 'Add column' }).click()
+  await dialog.waitFor({ state: 'detached' })
+  const added = await until(() => savedList(writes, (entry) => entry.data.columns?.some((column) => column.id === 'risk-level')), 'the column saved to Git')
+  assert.equal(added.data.schema, 2, 'saved as schema 2')
+  assert.deepEqual(added.data.columns.find((column) => column.id === 'risk-level'), { id: 'risk-level', name: 'Risk level', type: 'list', values: ['High', 'Low'] })
+  assert.match(added.message, /^Tool Validations: add the column Risk level \[saved /)
+
+  // Edit…: rename High to Critical; the pop-up says no tool changes (none has a value).
+  await panel.locator('tbody tr', { hasText: 'Risk level' }).getByRole('button', { name: 'Edit…' }).click()
+  const edit = page.getByRole('dialog', { name: 'Edit Risk level' })
+  await edit.getByLabel('Value 1').fill('Critical')
+  await edit.getByText('Saving changes no tool.').waitFor()
+  await edit.getByRole('button', { name: 'Save to Git' }).click()
+  await edit.waitFor({ state: 'detached' })
+  await until(() => savedList(writes, (entry) => entry.data.columns?.find((column) => column.id === 'risk-level')?.values[0] === 'Critical'), 'the renamed value saved')
+
+  // ← moves it one place left.
+  await panel.getByRole('button', { name: 'Move Risk level left' }).click()
+  await until(() => savedList(writes, (entry) => entry.data.columns?.at(-2)?.id === 'risk-level'), 'the column moved')
+
+  // Master list: type a value for Python (in no Azure DevOps source) with Edit — the new column offers the list.
+  await tabs.getByRole('tab', { name: 'Master list' }).click()
+  await rowOf(master, 'Python').getByRole('button', { name: 'Edit', exact: true }).click()
+  const form = page.getByRole('dialog', { name: 'Edit Python' })
+  await form.getByLabel('Risk level').selectOption('Critical')
+  await form.getByLabel('AI Tool?').selectOption('Yes')
+  await form.getByRole('button', { name: 'Save to Git' }).click()
+  await form.waitFor({ state: 'detached' })
+  const typed = await until(() => savedList(writes, (entry) => entry.data.tools?.some((tool) => tool.name === 'Python' && tool.values)), 'the values saved to Git')
+  assert.deepEqual(typed.data.tools.find((tool) => tool.name === 'Python').values, { 'ai-tool': 'Yes', 'risk-level': 'Critical' })
+  assert.match(await text(rowOf(master, 'Python')), /Yes/, 'AI Tool? Yes in the table')
+  assert.ok((await masterHeads(master)).some((head) => head.startsWith('Risk level')), 'the new column is in the Master list')
+
+  // Hide it again: Edit… → Shown unticked.
+  await tabs.getByRole('tab', { name: 'Setup' }).click()
+  await panel.locator('tbody tr', { hasText: 'Risk level' }).getByRole('button', { name: 'Edit…' }).click()
+  const hide = page.getByRole('dialog', { name: 'Edit Risk level' })
+  await hide.getByLabel('Shown in the master list').uncheck()
+  await hide.getByRole('button', { name: 'Save to Git' }).click()
+  await hide.waitFor({ state: 'detached' })
+  await until(() => savedList(writes, (entry) => entry.data.columns?.find((column) => column.id === 'risk-level')?.hidden === true), 'the column hidden')
+  assert.deepEqual(errors, [], 'no console errors')
+
+  // A Team Member: the columns are read only, with the reason.
+  const reader = await openPage(app, { init: setupOwnTabs, width: 1440, height: 1000 })
+  reader.page.addLocatorHandler(reader.page.getByRole('dialog', { name: /Could not fetch from Azure DevOps/ }), async (dialogue) => { await dialogue.getByRole('button', { name: /Close|Not now|Dismiss/ }).first().click() })
+  await mock(reader.context, { ...files }, 'Team Member')
+  await reader.page.reload()
+  const readerTabs = await openToolValidations(reader.page)
+  await readerTabs.getByRole('tab', { name: 'Setup' }).click()
+  const readerPanel = panelTitled(reader.page, 'Columns')
+  await readerPanel.locator('tbody tr').first().waitFor()
+  assert.equal(await readerPanel.getByRole('button', { name: '＋ Add column…' }).isDisabled(), true)
+  assert.equal(await readerPanel.getByRole('button', { name: 'Edit…' }).first().isDisabled(), true)
+  assert.match(await text(readerPanel), /Only a Tool Owner/, 'the reason is shown')
+})
