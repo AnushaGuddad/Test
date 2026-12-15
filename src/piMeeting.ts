@@ -211,7 +211,7 @@ export const meetingFooterOrg = (meeting: Meeting) => titleField(meeting, 'orgNa
 // .pptx (meeting.conductedBy is set by those builds alone), never for an unknown name or a scoped Review, and not when the
 // title slide already shows the name through a field of the template (a Subtitle, Author, Dept … holding {builtBy}).
 export function conductedLine(meeting: Meeting): string {
-  const name = meeting.conductedBy?.trim()
+  const name = meeting.conductedBy?.trim() ? displayName(meeting.conductedBy) : '' // PIR-43: display name only, no e-mail address or id, also in the template path
   if (!name || name === unknownName || meeting.only) return ''
   const page = usesTitlePage(settingsOf(meeting))
   const shown = [page ? '' : fillPlaceholders(settingsOf(meeting).subtitle, meetingValues(meeting)), ...(page ? (['qms', 'author', 'dept', 'titleDate'] as const).map((key) => titleField(meeting, key)) : [])]
