@@ -1035,6 +1035,43 @@ test('TC-MYD-04: a person hides and moves the sections of My dashboard and pins 
   await context.close()
 })
 
+test('TC-MYD-18: a Release Details entry (DP) is pinned in Customize menu with the Pinned box only; it shows under Pinned with the same label, opens the same page, survives a reload, and unpins', async () => {
+  // DP has a connection (so its entry opens its view); CP and the others have none ("not set up").
+  const profile = { id: 'dp', url: 'https://azure.example.com/tfs/Collection/DP', baseUrl: 'https://azure.example.com/tfs', token: 'e2e-token-0123456789', reason: 'DP', viewName: 'DP', role: 'release-source', query: "SELECT [System.Id] FROM WorkItems WHERE [System.TeamProject] = @project", showInMenu: true }
+  const { page, context, errors } = await openPage(app, { width: 1440, height: 1000, roles: true, init: (list) => { localStorage.setItem('demand-planning-azure-connection-profiles-v1', JSON.stringify(list)) }, initArg: [profile] })
+  await context.route(/azure\.example\.com/, (route) => route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }))
+  for (const name of ['Get started', 'Could not fetch from Azure DevOps']) {
+    const dialog = page.getByRole('dialog').filter({ hasText: name })
+    await page.addLocatorHandler(dialog, () => dialog.getByRole('button', { name: 'Close', exact: true }).last().click())
+  }
+  const section = page.locator('.sidebar nav .nav-section', { hasText: 'RELEASE DETAILS' })
+  await section.locator('.nav-items button', { hasText: /(^|[^A-Za-z])DP$/ }).first().click()
+  await page.locator('.page-loading').waitFor({ state: 'detached' })
+  const title = await text(page.locator('h1'))
+  await navigate(page, 'My dashboard')
+  await profileItem(page, 'Customize menu')
+  const dialog = page.getByRole('dialog')
+  assert.equal(await dialog.getByRole('checkbox', { name: 'Show DP in the menu' }).count(), 0, 'Release Details entries have no In menu box')
+  assert.equal(await dialog.getByRole('checkbox', { name: 'Pin CP' }).isDisabled(), true, 'a stream that is not set up cannot be pinned')
+  assert.match(await text(dialog.locator('tr', { hasText: 'CP' })), /not set up/)
+  await dialog.getByRole('checkbox', { name: 'Pin DP' }).check()
+  await dialog.getByRole('button', { name: 'Done' }).click()
+  const pinned = page.locator('.nav-pinned')
+  assert.match(await text(pinned), /Pinned.*DP/s)
+  await pinned.getByRole('button', { name: /DP/ }).click()
+  assert.equal(await text(page.locator('h1')), title, 'opens the same page')
+  assert.equal(await pinned.locator('button.nav-active').count(), 1)
+  await page.reload()
+  await page.locator('.sidebar nav').waitFor()
+  assert.match(await text(page.locator('.nav-pinned')), /DP/, 'kept after a reload')
+  await profileItem(page, 'Customize menu')
+  await page.getByRole('dialog').getByRole('checkbox', { name: 'Pin DP' }).uncheck()
+  await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click()
+  assert.equal(await page.locator('.nav-pinned').count(), 0)
+  assert.deepEqual(errors, [])
+  await context.close()
+})
+
 test('TC-MYD-05: Team overview shows six headline tiles; each opens its analysis, with a trail back; Delivery opens Pulse Check', async () => {
   const { page, context, errors } = await openPage(app, { roles: true })
   await loadSample(page)

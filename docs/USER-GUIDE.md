@@ -539,7 +539,7 @@ The menu on the left groups the pages: **Data Insights**, **My Work** (ending wi
 - **Release Details** is one list: **BRITE**, then every stream — Azure DevOps and Windchill exports alike — from A to Z, then **＋ ECP export** and **Import Windchill export**.
 - Click a group heading to fold or unfold it; **Expand all** / **Collapse all** do every group at once. The app remembers your choice.
 - **«** in the menu header folds the menu to icons; **»** shows the names again.
-- **Customize menu** (profile menu) pins or hides pages in your own menu.
+- **Customize menu** (profile menu) pins or hides pages in your own menu. The entries of **Release Details** (DP, CP and the other streams, the Windchill exports) have the **Pinned** box only: tick it to see the entry under **Pinned**. A stream that is not set up yet is listed as "not set up" and shows nowhere until it is.
 - **Classic view** (profile menu) opens the app on My dashboard instead of Home; **Tile view** switches back.
 
 On a phone the menu is behind **☰** at the top left; it closes when you choose a page.
