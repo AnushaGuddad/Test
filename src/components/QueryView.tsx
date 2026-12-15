@@ -20,7 +20,7 @@ import type { RawColumn } from '../tableFormulas'
 // ← → in the chooser; the order is remembered per view too). extra: one more column after the query's (DP: the board match),
 // searched and exported with its text. actions: the table's own actions before the search box (DP: the bulk selection
 // toolbar "n selected · Select all shown · Clear · Create Features (n)", UI-STANDARDS §10).
-export interface ExtraColumn { name: string; text: (item: AzureWorkItem) => string; cell: (item: AzureWorkItem) => ReactNode }
+export interface ExtraColumn { name: string; text: (item: AzureWorkItem) => string; cell: (item: AzureWorkItem) => ReactNode; className?: string; cellClassName?: (item: AzureWorkItem) => string | undefined; hint?: string }
 const noMore: DataColumn<AzureWorkItem>[] = []
 export function QueryView({ name, items, columns, orderBy = [], unresolved = [], queryOnly = false, extra, lead = noMore, more = noMore, summary: withSummary = true, actions, formulaView }: { formulaView?: string; actions?: ReactNode; name: string; items: AzureWorkItem[]; columns?: QueryColumn[]; orderBy?: QueryOrder[]; unresolved?: string[]; queryOnly?: boolean; choose?: boolean; extra?: ExtraColumn; lead?: DataColumn<AzureWorkItem>[]; more?: DataColumn<AzureWorkItem>[]; summary?: boolean }) {
   const base = columns?.length ? columns : defaultViewColumns.map((ref) => ({ ref, name: columnName(ref) }))
@@ -62,7 +62,7 @@ export function QueryView({ name, items, columns, orderBy = [], unresolved = [],
   }))]
   // QV-53: computed columns after the query's (DP: Month & Year, Milestones), searched and exported like the others.
   tableColumns.push(...more)
-  if (extra) tableColumns.push({ id: extraColumnRef, label: extra.name, value: extra.text, render: extra.cell, sortable: false, className: 'extra-cell', title: extra.text })
+  if (extra) tableColumns.push({ id: extraColumnRef, label: extra.name, value: extra.text, render: extra.cell, sortable: false, className: ['extra-cell', extra.className].filter(Boolean).join(' '), cellClassName: extra.cellClassName, hint: extra.hint, title: extra.text })
   // QFC-11: the Formula columns come after the table's own columns.
   tableColumns.push(...formulas.columns)
   if (!items.length) return <EmptyState title={`“${name}” returned no work items.`} detail="Check the connection's query in Admin → Streams." />
