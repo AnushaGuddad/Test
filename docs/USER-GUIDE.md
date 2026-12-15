@@ -1146,7 +1146,7 @@ Every Release page looks the same, top to bottom:
 1. The **source bar** — on the right, **Show: Selected month / All months**, **↻** to refresh or import, and **⋯**. The first line of **⋯** says where the data comes from and when it was fetched or imported; then Load from Git, Connection settings, Remove, and **About this source…** for the details of the data (month filter, items fetched, DP's milestone names).
 2. The **counts** of the header month — **Releases in <month>**, **Completed**, **Supported** — with **What was counted**.
 3. Two tabs: **Releases** and **Source data** (the raw rows, with search and Export).
-4. The **Releases** table: Release name (▸ opens its documents), Release, the date, Documents, the stream's own columns, the Time Writing Feature with its planned and booked hours, and the **QMS-0025 match**.
+4. The **Releases** table: Release name (▸ opens its documents), Release, the date, Documents, the stream's own columns, the Time Writing Feature with its planned and booked hours, and the **QMS-0025 match**. These four columns come from the **QMS-0025** board, not from the release's own source, so their headings and cells share one **soft tint** (in the light and the dark theme); point to ⓘ on a heading to read "From QMS-0025 (the Time Writing board)". A row's own colour (status or due date) stays on the other cells, and Export and the published pages have no colour.
 
 **Create Feature** on a release without a match opens the New Feature form, titled for that release. Load the QMS-0025 board first.
 

@@ -18,7 +18,7 @@ import { readLayout, saveLayout } from '../tableDefaults'
 // ← → in the chooser; the order is remembered per view too). extra: one more column after the query's (DP: the board match),
 // searched and exported with its text. actions: the table's own actions before the search box (DP: the bulk selection
 // toolbar "n selected · Select all shown · Clear · Create Features (n)", UI-STANDARDS §10).
-export interface ExtraColumn { name: string; text: (item: AzureWorkItem) => string; cell: (item: AzureWorkItem) => ReactNode }
+export interface ExtraColumn { name: string; text: (item: AzureWorkItem) => string; cell: (item: AzureWorkItem) => ReactNode; className?: string; cellClassName?: (item: AzureWorkItem) => string | undefined; hint?: string }
 const noMore: DataColumn<AzureWorkItem>[] = []
 export function QueryView({ name, items, columns, orderBy = [], unresolved = [], queryOnly = false, extra, lead = noMore, more = noMore, summary: withSummary = true, actions }: { actions?: ReactNode; name: string; items: AzureWorkItem[]; columns?: QueryColumn[]; orderBy?: QueryOrder[]; unresolved?: string[]; queryOnly?: boolean; choose?: boolean; extra?: ExtraColumn; lead?: DataColumn<AzureWorkItem>[]; more?: DataColumn<AzureWorkItem>[]; summary?: boolean }) {
   const base = columns?.length ? columns : defaultViewColumns.map((ref) => ({ ref, name: columnName(ref) }))
@@ -51,7 +51,7 @@ export function QueryView({ name, items, columns, orderBy = [], unresolved = [],
   }))]
   // QV-53: computed columns after the query's (DP: Month & Year, Milestones), searched and exported like the others.
   tableColumns.push(...more)
-  if (extra) tableColumns.push({ id: extraColumnRef, label: extra.name, value: extra.text, render: extra.cell, sortable: false, className: 'extra-cell', title: extra.text })
+  if (extra) tableColumns.push({ id: extraColumnRef, label: extra.name, value: extra.text, render: extra.cell, sortable: false, className: ['extra-cell', extra.className].filter(Boolean).join(' '), cellClassName: extra.cellClassName, hint: extra.hint, title: extra.text })
   if (!items.length) return <EmptyState title={`“${name}” returned no work items.`} detail="Check the connection's query in Admin → Streams." />
   return <div className="query-view">
     {unresolved.length > 0 && <Notice tone="warning">{columns?.length ? "Not shown" : "Showing the default columns"}: {unresolved.map((entry) => `“${entry}”`).join(", ")} {unresolved.length === 1 ? "is" : "are"} not a field of this project. Check the spelling in the query (reference name such as System.Title, or the field name such as Assigned To), then refresh.</Notice>}
