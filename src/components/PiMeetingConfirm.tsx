@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { Modal, Notice, WriteBlocked } from './ui'
 import { PiGroupsEditorFor, PiMeetingSettingsEditorFor } from './PiMeetingSettingsPanel'
-import { type ConfirmSource, continueWhy, epicNameOf, everyFeatureGrouped, featuresIn, hiddenAgendaText, hiddenGroupsText, meetingConfirmModel, movedReadKey, noGroupsText, notIncludedRow, notIncludedText, notOnAgenda, readingText, sharedRead } from '../piMeetingConfirm'
+import { type ConfirmSource, continueWhy, insightsLineText, epicNameOf, everyFeatureGrouped, featuresIn, hiddenAgendaText, hiddenGroupsText, meetingConfirmModel, movedReadKey, noGroupsText, notIncludedRow, notIncludedText, notOnAgenda, readingText, sharedRead } from '../piMeetingConfirm'
 import { movedHere, movedReadBlock, movedResult, movedUnread, readMovedFeatures, withMoved } from '../piMeetingPrepare'
 import { movedReadNote } from '../piMeetingMoved'
 import { meetingPi } from '../piMeeting'
@@ -25,6 +25,10 @@ export default function PiMeetingConfirm({ source, editors, actionWhy, onContinu
   const withGroups = Boolean(settings?.teams.length)
   // PIR-238: the candidates exactly as the build finds them (movedOf.here); none without groups (nothing is counted).
   const candidates = useMemo(() => withGroups ? movedHere({ pi, rows, context }) : [], [withGroups, pi, rows, context])
+  // PIS-04: the Insight slides the panel gives, read once when the pop-up opens (a read of the Insights file, nothing written).
+  const [insightCount, setInsightCount] = useState<number | null>(null)
+  const readInsights = useEffectEvent(() => source.insightSlides?.())
+  useEffect(() => { let live = true; void readInsights()?.then((value) => { if (live) setInsightCount(value) }, () => undefined); return () => { live = false } }, [])
   const key = candidates.length ? movedReadKey(pi, candidates) : ''
   const blocked = movedReadBlock({ config, readBlocked })
   const [progress, setProgress] = useState<{ key: string; done: number; total: number } | null>(null)
@@ -55,6 +59,7 @@ export default function PiMeetingConfirm({ source, editors, actionWhy, onContinu
     <div className="pir-confirm">
       <p>The meeting is built when you continue. Check the Agenda and which Epics fall under its groups first.</p>
       <WriteBlocked reason={editBlock} />
+      {insightCount != null && insightCount > 0 && <p className="muted" role="status">{insightsLineText(insightCount)}</p>}
       {model.groupNotes && <Notice tone="warning">{model.groupNotes}</Notice>}
       {model.noGroups ? <>
         <p>{noGroupsText}</p>

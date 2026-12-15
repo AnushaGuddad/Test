@@ -21,7 +21,7 @@ import { piName } from './myWork.ts'
 import { formatDate, formatDateTime, formatShortDate } from './format.ts'
 import { shownDateOf } from './azureDevOps.ts'
 import type { AzureWorkItem } from './domain'
-import { assigneeOf, comparePeople, displayName, hasTag, lines, plural, text, unassigned } from './piMeetingText.ts'
+import { assigneeOf, comparePeople, displayName, hasTag, lines, plural, text, unassigned, unknown as unknownName } from './piMeetingText.ts'
 import { cellOf, clampClass, columnGap, columns, columnWidth, contentWidth, fixed, flowSlides, gap, headLine, maxClamp, padBottom, padTop, padX, paragraph, pointList, pointsOf, rowLine, section, sectionOf, slideHeight, slideWidth, table, tileHeight, tiles, titleAttr, titleCut, titleFont, titleLineHeight, titleLines, widthStyle, wrapLines, type Block, type Cell } from './piMeetingLayout.ts'
 import { epicRank, monthLabel, ownerOfEpic, showsOwners } from './piMeetingData.ts'
 import { editableText, isAdhocTask, splitDoD } from './workItemEdit.ts'
@@ -35,6 +35,7 @@ import { accentOf, completionSlides, execStyle, executiveSlides, featuresPerGrou
 import type { MeetingExec } from './piMeetingData.ts'
 import { epicReleaseSlides } from './piMeetingEpicReleases.ts'
 import { toolSlides, type MeetingTools } from './piMeetingTools.ts'
+import { insightSlides, type MeetingInsights } from './piMeetingInsights.ts'
 export { maxToolRows, moreToolsText, noToolsText, nothingExpiringText, toolSlides, toolsNotRead, type MeetingCompleted, type MeetingTool, type MeetingTools } from './piMeetingTools.ts'
 export { displayName, scrub, text } from './piMeetingText.ts'
 export { isMeetingPath, maxMeetingBytes, meetingBuiltOf, meetingBytes, meetingFileName, meetingFolder, meetingPath, meetingsFolder, meetingStamp, piSlug, savedMeetingsKey } from './piMeetingFile.ts'
@@ -95,7 +96,10 @@ export interface ExtraSlide { after: SlideKind | 'end'; slide: Slide }
 // REC-16: risksOrdered — the risks are in the order the managers set on the page Risks: the slide keeps it.
 // PIR-228: tools — the Tool Validations master list as read when the meeting was built (piMeetingTools.ts): its counts
 // with the team default window and the expiring tools; 'not-read': not read — toolsNote says why; undefined: no read.
-export interface Meeting { extra?: readonly ExtraSlide[]; tools?: MeetingTools | 'not-read'; toolsNote?: string; risks?: MeetingRisk[] | 'not-read'; risksNote?: string; risksOrdered?: boolean; risksHidden?: ('description' | 'features')[]; risksFields?: MeetingRiskField[]; risksTitle?: string; risksMore?: string[]; pi: string; builtAt: string; builtBy: string; start: string; features: MeetingFeature[]; exec?: MeetingExec; settings?: MeetingSettings; team?: string; owners?: Record<string, string>; streamOwners?: Record<string, string>; arrangement?: MeetingArrangement; only?: readonly SlideKind[]; scrumMasters?: string[] }
+// PIS-05, PIS-07: insights — the Insights ticked as slides, as figures worked out when the meeting was built (piMeetingInsights.ts).
+// PIS-12: conductedBy — the display name of the person who clicked Conduct PI Meeting or Download .pptx; set only by those
+// builds (never by Open PI Meeting, a scoped Review or an unknown name).
+export interface Meeting { extra?: readonly ExtraSlide[]; insights?: MeetingInsights; conductedBy?: string; tools?: MeetingTools | 'not-read'; toolsNote?: string; risks?: MeetingRisk[] | 'not-read'; risksNote?: string; risksOrdered?: boolean; risksHidden?: ('description' | 'features')[]; risksFields?: MeetingRiskField[]; risksTitle?: string; risksMore?: string[]; pi: string; builtAt: string; builtBy: string; start: string; features: MeetingFeature[]; exec?: MeetingExec; settings?: MeetingSettings; team?: string; owners?: Record<string, string>; streamOwners?: Record<string, string>; arrangement?: MeetingArrangement; only?: readonly SlideKind[]; scrumMasters?: string[] }
 
 
 export const meetingName = 'PI Review Meeting'
@@ -203,15 +207,25 @@ export const meetingFooterOrg = (meeting: Meeting) => titleField(meeting, 'orgNa
 // PIR-64: the title slide fits its canvas — the title at most 3 lines, the subtitle 2, each paragraph clamped (the full
 // text in a title). PIR-104: with the title page, the Org name (1 line) and the PI name (2 lines) in the header, then QMS
 // (2 lines), Author, Dept and Date (1 line each), each left out when empty.
+// PIS-12: "Conducted by {name}" on the first slide of the full deck — only for a deck built by Conduct PI Meeting or Download
+// .pptx (meeting.conductedBy is set by those builds alone), never for an unknown name or a scoped Review, and not when the
+// title slide already shows the name through a field of the template (a Subtitle, Author, Dept … holding {builtBy}).
+export function conductedLine(meeting: Meeting): string {
+  const name = meeting.conductedBy?.trim() ? displayName(meeting.conductedBy) : '' // PIR-43: display name only, no e-mail address or id, also in the template path
+  if (!name || name === unknownName || meeting.only) return ''
+  const page = usesTitlePage(settingsOf(meeting))
+  const shown = [page ? '' : fillPlaceholders(settingsOf(meeting).subtitle, meetingValues(meeting)), ...(page ? (['qms', 'author', 'dept', 'titleDate'] as const).map((key) => titleField(meeting, key)) : [])]
+  return shown.some((value) => value.toLowerCase().includes(name.toLowerCase())) ? '' : `Conducted by ${name}`
+}
 const titleSlide = (meeting: Meeting): Slide[] => {
   const unread = meeting.features.filter((feature) => feature.status === 'unread' || feature.status === 'error').length
   const page = usesTitlePage(settingsOf(meeting))
   const subtitle = page ? '' : fillPlaceholders(settingsOf(meeting).subtitle, meetingValues(meeting))
   const clamped = (className: string, value: string, max: number, font: number) => { const need = wrapLines(value, contentWidth, font), shown = Math.min(max, need); return `<p class="${className}${className ? ' ' : ''}${clampClass(shown)}"${titleAttr(value, need > shown)}>${text(value)}</p>` }
-  const qms = page ? titleField(meeting, 'qms') : ''
+  const qms = page ? titleField(meeting, 'qms') : '', conducted = conductedLine(meeting)
   const meta = page ? ([['Author', titleField(meeting, 'author')], ['Dept', titleField(meeting, 'dept')], ['Date', titleField(meeting, 'titleDate')]] as const).filter(([, value]) => value) : []
   const metaHtml = meta.length ? `<dl class="title-meta">${meta.map(([label, value]) => `<div><dt>${label}</dt><dd class="${clampClass(1)}"${titleAttr(value, wrapLines(value, contentWidth - 120, 18) > 1)}>${text(value)}</dd></div>`).join('')}</dl>\n` : ''
-  return [{ kind: 'title', eyebrow: 'PI REVIEW', title: meetingSlideTitle(meeting), ...(page ? { titlePage: { org: titleField(meeting, 'orgName'), name: titleField(meeting, 'piTitle') } } : {}), body: `${subtitle ? clamped('lead subtitle', subtitle, 2, 20) : ''}${qms ? clamped('lead qms', qms, 2, 20) : ''}${metaHtml}
+  return [{ kind: 'title', eyebrow: 'PI REVIEW', title: meetingSlideTitle(meeting), ...(page ? { titlePage: { org: titleField(meeting, 'orgName'), name: titleField(meeting, 'piTitle') } } : {}), body: `${subtitle ? clamped('lead subtitle', subtitle, 2, 20) : ''}${qms ? clamped('lead qms', qms, 2, 20) : ''}${metaHtml}${conducted ? clamped('lead conducted-by', conducted, 1, 20) : ''}
 ${clamped('', `A snapshot of the PI reviews at that moment: it does not update. Only the comments headed “Feature Review for ${meeting.pi}” and written on or after ${formatDate(meeting.start)} (when PI Review starts) count.`, 3, 15)}${unread ? clamped('warning', `${plural(unread, 'Discussion was', 'Discussions were')} not read when it was built: ${unread === 1 ? 'that Feature is' : 'those Features are'} listed as not reviewed.`, 2, 15) : ''}
 ${clamped('muted', 'Keys: → or Space next, ← back, Home first, End last, O the slide overview. Print: one 16:9 slide a page.', 2, 15)}` }]
 }
@@ -651,7 +665,7 @@ export const slideMakers: Record<SlideKind, (meeting: Meeting) => Slide[]> = {
   // or without groups; 'discuss' and 'reviewed' are not kinds of the list (each Feature slide once).
   team: teamSlides, discuss: () => [], reviewed: () => [], 'epic-releases': epicReleasesOf,
   'not-reviewed': notReviewedSlides, learnings: themeSlides('learnings', 'Learnings'), struggles: themeSlides('struggles', 'Struggles'),
-  'person-themes': personThemeSlides, tools: toolSlides, risks: riskSlides,
+  'person-themes': personThemeSlides, tools: toolSlides, insights: insightSlides, risks: riskSlides,
 }
 // PIR-106: the kinds in the setup's order (the Title always first); PIR-181: a scoped Review only its kinds.
 export const deckKinds = (meeting: Meeting): SlideKind[] => completeOrder(meeting.settings?.slideOrder ?? defaultSlideOrder).filter((kind) => !meeting.only || meeting.only.includes(kind))

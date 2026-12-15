@@ -120,7 +120,7 @@ test('PIR-201: Learnings and Struggles per person as a table — Point and Featu
 })
 
 test('PIR-203: the per-person slides take the place of the Feature slides — Sections per person hidden by default, Learnings and Struggles per person right after it, Risks last; a saved setup keeps its own', () => {
-  assert.deepEqual(slideOrder, ['title', 'agenda', 'groups', 'summary', 'summary-epics', 'executive', 'completion', 'pi-trend', 'repeat', 'topics', 'releases', 'hours', 'utilization', 'trends', 'long-running', 'team', 'person-themes', 'epic-releases', 'not-reviewed', 'learnings', 'struggles', 'tools', 'risks'])
+  assert.deepEqual(slideOrder, ['title', 'agenda', 'groups', 'summary', 'summary-epics', 'executive', 'completion', 'pi-trend', 'repeat', 'topics', 'releases', 'hours', 'utilization', 'trends', 'long-running', 'team', 'person-themes', 'epic-releases', 'not-reviewed', 'learnings', 'struggles', 'tools', 'insights', 'risks'])
   assert.deepEqual([defaultSlideOrder.indexOf('person-themes') - defaultSlideOrder.indexOf('team'), defaultSlideOrder.at(-1)], [1, 'risks'])
   const defaults = defaultMeetingSettings()
   assert.deepEqual([defaults.hiddenSlides, [...defaultHiddenSlides]], [['team'], ['team']])
@@ -156,7 +156,8 @@ test('PIR-203: the per-person slides take the place of the Feature slides — Se
   const older = completeOrder(['title', 'summary', 'learnings', 'team', 'struggles', 'not-reviewed'])
   assert.equal(older.indexOf('person-themes'), older.indexOf('team') + 1)
   // PIR-227: the Tools slide, which an older order never names, right before the Risks.
-  assert.deepEqual([older.indexOf('tools'), older.indexOf('risks')], [older.indexOf('struggles') + 1, older.indexOf('struggles') + 2])
+  assert.deepEqual([older.indexOf('tools'), older.indexOf('risks')], [older.indexOf('struggles') + 1, older.indexOf('struggles') + 3])
+  assert.equal(older.indexOf('insights'), older.indexOf('tools') + 1, 'PIS-04: a saved order without it gets Insights after Tools')
   // The texts no longer point to a Feature slide while the sections are hidden.
   const tiles = (meeting) => meetingSlides(meeting).find((slide) => slide.kind === 'summary').body
   const offline = features.map((entry) => entry.id === 204 ? { ...entry, review: { ...entry.review, mode: 'Review Offline', reviewMode: 'Review Offline' } } : entry)

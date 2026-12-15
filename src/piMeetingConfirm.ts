@@ -15,7 +15,9 @@ import type { AzureConfig } from './azureClient.ts'
 
 // What the pop-up counts from: the build's own inputs (the PI path, its rows, the context, the connection), the viewer's
 // display name ({builtBy}) and the Azure DevOps project ({team} when the settings name none).
-export interface ConfirmSource { pi: string; rows: readonly MeetingRow[]; settings: MeetingSettings | undefined; context?: MeetingContext; config: AzureConfig | null; pat: string; readBlocked: string; builtBy: string; team: string }
+export interface ConfirmSource { pi: string; rows: readonly MeetingRow[]; settings: MeetingSettings | undefined; context?: MeetingContext; config: AzureConfig | null; pat: string; readBlocked: string; builtBy: string; team: string
+  // PIS-04: the number of Insight slides the Insights panel gives (null: not known) — "Insights: n slides".
+  insightSlides?: () => Promise<number | null> }
 
 // PIR-234: the pop-up is shown only before the whole deck — a scoped deck (a Team Member's or Product Owner's own slides,
 // My PI Review) is built at the click without it. Fail closed: only an explicit full scope asks.
@@ -39,6 +41,7 @@ export interface ConfirmModel {
   // PIR-90: the groups of the file left out, as the Groups panel says it ('' when none).
   groupNotes: string
 }
+export const insightsLineText = (count: number) => `Insights: ${count.toLocaleString('en')} slide${count === 1 ? '' : 's'} (the Insights ticked as slides in PI Review → Summary).`
 export const noGroupsText = 'No groups are set up: the meeting has no Agenda slide and no Features per group slide.'
 export const noSentence = '(no sentence)'
 export const noEpicName = 'No Epic'
