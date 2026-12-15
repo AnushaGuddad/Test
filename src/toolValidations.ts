@@ -867,14 +867,16 @@ export function removeSource(file: ToolValidationsFile, id: string): ToolValidat
 // it — and Setup last (the sources and the team settings). Tabs of a later kind (e.g. custom pages of the owners) go in
 // `between`: after the source tabs, before Setup. There is no Releases table (TVL-14).
 export const toolTabExpiry = 'tool-expiry', toolTabMaster = 'tool-master', toolTabTools = 'tool-tfs-tools', toolTabDocuments = 'tool-tfs-documents', toolTabSetup = 'tool-setup'
-export const toolListTabLabel = 'Tool List [TFS]', documentsTabLabel = 'Validation Documents [TFS]'
+export const toolListTabLabel = 'Tool List [TFS]', documentsTabLabel = 'Validation Documents [TFS]', otherSourceTabLabel = 'Tool List [Other Source]'
+export const toolTabOther = 'tool-other'
 export const toolSourceTab = (id: string) => `tool-source:${id}`
 export const customTabKey = (pageId: string) => `tool-tab:${pageId}`
-export interface ToolTab { key: string; label: string; source?: ToolSource; custom?: CustomTab }
+// `sources`: the sub tabs of Tool List [Other Source] (TVL-51) — each its source (key toolSourceTab) and, TVL-37, its table page.
+export interface ToolTab { key: string; label: string; source?: ToolSource; custom?: CustomTab; sources?: ToolTab[] }
 // TVL-15: the owners' tabs in their order — passed to toolTabs as `between`.
 export const customToolTabs = (file: Pick<ToolValidationsFile, 'tabs'>): ToolTab[] => (file.tabs ?? []).map((tab) => ({ key: customTabKey(tab.pageId), label: tab.name, custom: tab }))
-// TVL-37: a table page that is both a manual-list source and one of the owners' tabs is ONE tab — the source's tab, which
-// also shows the page (`custom`) to enter its rows; the owners' tab of that page is left out.
+// TVL-37: a table page that is both a manual-list source and one of the owners' tabs is ONE sub tab — the source's, whose
+// Table sub tab also shows the page (`custom`) to enter its rows; the owners' tab of that page is left out.
 export const toolTabs = (file: Pick<ToolValidationsFile, 'sources'>, between: ToolTab[] = [], documents = true): ToolTab[] => {
   const pageOf = (source: ToolSource) => source.kind === 'ondemand' && source.ref ? between.find((tab) => tab.custom?.pageId === source.ref)?.custom : undefined
   const sources = file.sources.filter((source) => source.id !== streamSourceId)
@@ -882,7 +884,7 @@ export const toolTabs = (file: Pick<ToolValidationsFile, 'sources'>, between: To
   return [
     { key: toolTabExpiry, label: 'Expiry list' }, { key: toolTabMaster, label: 'Master list' }, { key: toolTabTools, label: toolListTabLabel },
     ...(documents ? [{ key: toolTabDocuments, label: documentsTabLabel }] : []),
-    ...sources.map((source): ToolTab => { const custom = pageOf(source); return { key: toolSourceTab(source.id), label: source.name, source, ...(custom ? { custom } : {}) } }),
+    ...(sources.length ? [{ key: toolTabOther, label: otherSourceTabLabel, sources: sources.map((source): ToolTab => { const custom = pageOf(source); return { key: toolSourceTab(source.id), label: source.name, source, ...(custom ? { custom } : {}) } }) }] : []),
     ...between.filter((tab) => !tab.custom || !joined.has(tab.custom.pageId)),
     { key: toolTabSetup, label: 'Setup' },
   ]
@@ -890,14 +892,18 @@ export const toolTabs = (file: Pick<ToolValidationsFile, 'sources'>, between: To
 // The tabs remembered before v10.13 (Releases "main", Source data "raw") and the Azure tab of v10.13…v10.22
 // ("tool-azure") open Tool List [TFS]; every other kept key that still exists opens its tab ("tool-expiry" the Expiry
 // list, "tool-master" the Master list, "tool-setup" Setup); a tab that no longer exists (a removed source, Validation
-// Documents [TFS] with one query) or an unknown key opens the Expiry list.
+// Documents [TFS] with one query) or an unknown key opens the Expiry list. TVL-54: the one tab per source of before
+// ("tool-source:<id>") opens Tool List [Other Source] (the sub tab row opens that source: openToolSource).
 const oldToolTabs: Record<string, string> = { main: toolTabTools, raw: toolTabTools, 'tool-azure': toolTabTools }
 export function openToolTab(chosen: string, keys: string[]): string {
-  const key = oldToolTabs[chosen] ?? chosen
+  const key = chosen.startsWith('tool-source:') ? toolTabOther : oldToolTabs[chosen] ?? chosen
   return keys.includes(key) ? key : toolTabExpiry
 }
+// TVL-51, TVL-54: the sub tab of Tool List [Other Source] that opens — the remembered one, else the source of an old
+// remembered top tab (`legacy`), else the first source added.
+export const openToolSource = (legacy: string) => (chosen: string, keys: string[]): string => keys.includes(chosen) ? chosen : keys.includes(legacy) ? legacy : keys[0]
 // ---- TVL-15, TVL-16: the owners' tabs — add, rename, reorder (← →), remove ----
-const fixedTabNames = ['expiry list', 'master list', toolListTabLabel.toLowerCase(), documentsTabLabel.toLowerCase(), 'setup']
+const fixedTabNames = ['expiry list', 'master list', toolListTabLabel.toLowerCase(), documentsTabLabel.toLowerCase(), otherSourceTabLabel.toLowerCase(), 'setup']
 // Why a tab name cannot be used ('' when it can): 1 to 40 characters, not the name of another tab of the page.
 export function tabNameProblem(file: Pick<ToolValidationsFile, 'tabs' | 'sources'>, name: string, except = '') {
   const clean = name.replace(/\s+/g, ' ').trim()
