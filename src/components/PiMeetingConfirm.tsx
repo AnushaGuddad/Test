@@ -59,7 +59,7 @@ export default function PiMeetingConfirm({ source, editors, actionWhy, onContinu
     <div className="pir-confirm">
       <p>The meeting is built when you continue. Check the Agenda and which Epics fall under its groups first.</p>
       <WriteBlocked reason={editBlock} />
-      {insightCount != null && insightCount > 0 && <p className="muted pir-confirm-insights" role="status">{insightsLineText(insightCount)}</p>}
+      {insightCount != null && insightCount > 0 && <p className="muted" role="status">{insightsLineText(insightCount)}</p>}
       {model.groupNotes && <Notice tone="warning">{model.groupNotes}</Notice>}
       {model.noGroups ? <>
         <p>{noGroupsText}</p>

@@ -80,7 +80,7 @@ function InsightsPanel({ page, dataset, env, sources, tools }: { page: BuiltinPa
   const tiles = dashboard.blocks.filter((entry) => entry.type === 'kpi')
   const panels = dashboard.blocks.filter((entry) => entry.type !== 'kpi')
   // PIS-02: the slide an Insight is on, visible without opening the editor (an older app version drops it, LIM-592).
-  const marked = (entry: DashboardBlock, actions: React.ReactNode) => { const mark = slideMarkOf(entry); return mark ? <>{<Pill>{mark}</Pill>}{actions}</> : actions }
+  const marked = (entry: DashboardBlock, actions: React.ReactNode) => { const mark = slideMarkOf(entry); return mark ? <><Pill>{mark}</Pill>{actions}</> : actions }
   const blockActions = (entry: DashboardBlock) => reason ? undefined : <ViewActions label={entry.title} items={[
     { key: 'edit', label: 'Edit…', onClick: () => setEditing({ block: entry, isNew: false }) },
     { key: 'up', label: 'Move up', disabled: dashboard.blocks.indexOf(entry) === 0, onClick: () => run(() => save(moveBlock(dashboard, entry.id, -1), 'Move chart', `${name} insights: move ${entry.title} up`)) },
