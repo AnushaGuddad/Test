@@ -69,7 +69,7 @@ test('PIR-41, PIR-166: the slides come in one fixed order — Title, Summary, a 
   const executive = ['executive', 'completion', 'pi-trend', 'repeat', 'topics', 'releases', 'hours', 'utilization', 'trends', 'long-running']
   // PIR-86…PIR-89: 'agenda' and 'groups' are empty without groups (TC-PIR-91). PIR-166: 'discuss' and 'reviewed' are no
   // longer kinds of the list — the Feature slides are in the sections per person ('team'), with or without groups.
-  assert.deepEqual(slideOrder, ['title', 'agenda', 'groups', 'summary', 'summary-epics', ...executive, 'team', 'person-themes', 'epic-releases', 'not-reviewed', 'learnings', 'struggles', 'tools', 'risks'])
+  assert.deepEqual(slideOrder, ['title', 'agenda', 'groups', 'summary', 'summary-epics', ...executive, 'team', 'person-themes', 'epic-releases', 'not-reviewed', 'learnings', 'struggles', 'tools', 'insights', 'risks'])
   assert.deepEqual(Object.keys(slideMakers).sort(), [...slideOrder, 'discuss', 'reviewed'].sort(), 'each slide type is one function')
   assert.deepEqual([slideMakers.discuss(meetingOf()), slideMakers.reviewed(meetingOf())], [[], []], 'the retired kinds give no slides: each Feature slide once')
   const slides = slidesOf(meetingOf()).filter((slide) => !executive.includes(slide.kind) && slide.kind !== 'epic-releases')

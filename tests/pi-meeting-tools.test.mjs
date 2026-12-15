@@ -145,14 +145,15 @@ test('PIR-228, PIR-229: the read — the master list with the team default windo
 })
 
 test('PIR-227, PIR-228: the Tools slides before the Risks, arrangeable and hidable as one kind, in the HTML deck and the .pptx; read once per full build with the PI’s dates, not for a scoped Review (TC-PIR-317)', async () => {
-  assert.deepEqual(defaultSlideOrder.slice(-3), ['struggles', 'tools', 'risks'])
+  assert.deepEqual(defaultSlideOrder.slice(-4), ['struggles', 'tools', 'insights', 'risks'])
   assert.equal(slideKindLabel.tools, 'Tools')
   assert.match(slideKindNote.tools, /at most 2 slides/)
   assert.equal(typeof slideMakers.tools, 'function')
   assert.ok(!scopedKinds.includes('tools'), 'a scoped Review has no Tools slide')
   // A saved setup order or a PI's saved arrangement from before: the Tools slides right before the Risks.
   const older = completeOrder(['title', 'summary', 'learnings', 'struggles', 'risks'])
-  assert.equal(older.indexOf('tools'), older.indexOf('risks') - 1)
+  assert.equal(older.indexOf('tools'), older.indexOf('risks') - 2)
+  assert.equal(older.indexOf('insights'), older.indexOf('risks') - 1, 'PIS-04: Insights between Tools and Risks')
   const tools = status(eleven)
   const savedArrangement = { ...emptyArrangement(), sections: ['kind:title', 'kind:summary', 'kind:struggles', 'kind:risks', 'kind:learnings'] }
   const kinds = meetingSlides(meetingOf({ tools, arrangement: savedArrangement })).map((slide) => slide.kind)
