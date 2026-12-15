@@ -2,6 +2,14 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v20.3.0 — 2026-12-15
+
+**Changed**
+- **My hours has exactly the columns of Team Capacity** — the table of My hours on My dashboard shows every column of Team Capacity's table except Team member (Role, Region, Counted from, the capacity and plan figures, Plan status, the ad-hoc plan, the actual figures, Actual free, Actual status and the ad-hoc actual) in the same order, with the same names, units, colours and tooltips, one row per month (this month on top, then the six months before it). The rows come from the same function and the columns from the same definition as Team Capacity, so the two cannot differ. The tiles Overrun and Ad-hoc planned · recorded stay; the tiles Planned, Recorded and Utilization are replaced by the table (MYD-33, MYD-34, MYD-35, MYD-02, MYD-32; LIM-585).
+- **My hours on a narrow screen and for two names** (MYD-33, MYD-34) — the table scrolls sideways inside its panel with the Month column kept in view; a person whose work sits under two Assigned To spellings that Team Capacity keeps apart sees a row for each, the name beside the month; the information text says the Overrun and Ad-hoc tiles count training and NPRA hours that the table leaves out.
+
+PR #208.
+
 ## v20.2.0 — 2026-12-15
 
 **Changed**
