@@ -239,16 +239,28 @@ test('QFC-06 a table key without a "/" (__proto__, constructor) is never a key; 
   assert.equal(tableKey('__proto__', 'source'), '__proto__/source')
 })
 
-test('QFC-14 a computed text is cut at 2,000 characters by the engine, so chained [prev]&[prev] columns cannot grow without end (far below Excel\'s 32,767)', () => {
+test('QFC-14 a text result longer than 32,767 characters is "—" with the reason, so chained [prev]&[prev] columns cannot grow without end; On-Demand still cuts at 2,000', () => {
   const long = [{ id: 'T', name: 'Text', value: (row) => row.text }]
-  const data = [{ text: 'x'.repeat(30000) }]
+  const data = [{ text: 'x'.repeat(1000) }]
   const chain = Array.from({ length: maxColumns }, (_, index) => setup(`c${index}`, `C${index}`, index ? `{${engineId(`c${index - 1}`)}} & {${engineId(`c${index - 1}`)}}` : '{T} & {T}'))
   const model = formulaTable(long, data, chain, today)
-  for (const index of [0, 4, 9]) assert.equal(formulaText(model.valueOf(data[0], `c${index}`)).length, 2000, `c${index}`)
+  assert.equal(formulaText(model.valueOf(data[0], 'c4')).length, 32000, 'under the cap the value is whole (1000 x 2^5)')
+  for (const id of ['c5', 'c6', 'c9']) assert.match(model.valueOf(data[0], id).error, /longer than 32,767 characters/, id)
+  assert.equal(model.valueOf(data[0], 'c5').value, undefined, 'shown as "—"')
   assert.ok(model.context.memo.size <= maxColumns, 'each column worked out once')
+  // exactly at the limit is kept, one more is refused
+  const one = [setup('e', 'Same', '[Text]')], at = { text: 'y'.repeat(32767) }, over = { text: 'y'.repeat(32768) }
+  assert.equal(formulaText(formulaTable(long, [at], one, today).valueOf(at, 'e')).length, 32767)
+  assert.match(formulaTable(long, [over], one, today).valueOf(over, 'e').error, /longer than 32,767/)
+  // On-Demand has no cap in its context: its text is cut at 2,000 as before
+  const od = engineColumns(model.base, [setup('a', 'Twice', '[Text] & [Text]')])
+  const context = formulaContext(od, today)
+  assert.equal(context.maxText, undefined)
+  assert.equal(formulaText(formulaCell(od[1], { cells: { T: 'z'.repeat(20000) } }, context)).length, 2000)
 })
 
 test('QFC-04 / DF-1332 the Formula columns are written only with "Table, chart and page defaults" and only once the policy is loaded', () => {
+  assert.throws(() => assertCanChangeTableFormulas(), (failure) => failure.message === tableFormulasBlockedText, 'closed until useAccess opens it (no policy loaded yet)')
   setTableFormulasGuard(false)
   assert.throws(() => assertCanChangeTableFormulas(), (failure) => failure.message === tableFormulasBlockedText)
   setTableFormulasGuard(true)

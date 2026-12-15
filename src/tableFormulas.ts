@@ -11,6 +11,8 @@ import { mergeKeyed, type Merge } from './gitSaveQueue.ts'
 
 export const tableFormulasFile = 'table-formulas.json'
 export const tableFormulasKind = 'table-formulas'
+// QFC-14: a text result longer than Excel's cell limit is "—" with the reason, so chained [prev]&[prev] columns cannot grow without end.
+export const maxResultText = 32767
 export const maxTables = 100, maxColumns = 10, maxKey = 80, maxName = 60, maxDescription = 200
 export type FormulaTable = 'source' | 'releases'
 export interface FormulaSetup { id: string; name: string; formula: string; description?: string }
@@ -139,7 +141,7 @@ export function formulaTable<T extends object>(raw: RawColumn<T>[], rows: T[], s
     return made
   }
   const columns = engineColumns(base, setups)
-  const context = formulaContext(columns, today)
+  const context = { ...formulaContext(columns, today), maxText: maxResultText }
   const problems = setupProblems(base, setups, columns, true)
   const clashes = new Set(setups.filter((_, index) => nameClash(base, setups, index)).map((setup) => setup.id))
   const byId = new Map(setups.map((setup) => [setup.id, columns.find((column) => column.id === engineId(setup.id))!]))

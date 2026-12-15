@@ -989,7 +989,7 @@ th .info-button{margin-left:4px;padding:0 6px;font-size:10px}
 .od-multi>.od-help{flex-basis:100%;font-size:11px;color:var(--muted)}
 .od-currency-default{max-width:32rem}.od-description textarea{min-height:2.6em}
 /* OND-147…OND-150: a Formula column — its formula field, the columns to insert, the preview, the read-only value in the row drawer */
-.column-mark{color:var(--accent-text,var(--accent));font-weight:600;font-style:italic;margin-right:4px;cursor:help}
+.column-mark{text-transform:none;color:var(--accent-text,var(--accent));font-weight:600;font-style:italic;margin-right:4px;cursor:help}
 .od-formula{display:grid;gap:6px}
 .od-formula textarea{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;min-height:2.6em}
 .od-formula-columns{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
