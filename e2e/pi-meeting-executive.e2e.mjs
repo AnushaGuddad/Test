@@ -589,10 +589,16 @@ test('TC-PIR-108: the Scrum Master sets up the groups with General / Misc and th
   const topicsAt = titles.indexOf('Rita Gomez')
   const go = async (title) => { const at = title === 'Topics for discussion' ? topicsAt : titles.indexOf(title, ['Ken Ito', 'Rita Gomez'].includes(title) ? from : 0); await file.keyboard.press('Home'); await file.locator('#counter', { hasText: `1 / ${total}` }).waitFor(); for (let step = 0; step < at; step += 1) await file.keyboard.press('ArrowRight'); await file.locator('#counter', { hasText: `${at + 1} / ${total}` }).waitFor() }
   const fits = async () => current(file).evaluate((slide) => { const body = slide.querySelector('.body'); const box = slide.getBoundingClientRect(); return body.scrollHeight <= body.clientHeight + 1 && [...slide.querySelectorAll('*')].every((node) => { const at = node.getBoundingClientRect(); return !at.width || (at.right <= box.right + 1 && at.bottom <= box.bottom + 1) }) })
-  // Features per group: the chart left, the table right, the four numbers and the totals; within the 16:9 slide.
+  // PIR-279: Features per group: one card In the PI, the pie left, the table right (In the PI and Share, the totals), no note; within the 16:9 slide.
   await go('Features per group')
-  assert.deepEqual((await current(file).locator('.side-table tbody tr').allInnerTexts()).map((row) => row.replace(/\s+/g, ' ').trim()), ['Quality Tools (QTL) 2 0 1 1', 'Platform Services (PLS) 3 0 0 1', 'General / Misc 2 1 0 0'])
-  assert.equal(await text(current(file).locator('.side-table tfoot tr')), 'All groups 7 1 1 2')
+  assert.deepEqual((await current(file).locator('.side-table tbody tr').allInnerTexts()).map((row) => row.replace(/\s+/g, ' ').trim()), ['Quality Tools (QTL) 2 29', 'Platform Services (PLS) 3 43', 'General / Misc 2 28']) 
+  assert.equal(await text(current(file).locator('.side-table tfoot tr')), 'All groups 7 100')
+  assert.deepEqual((await current(file).locator('.side-table thead th').allInnerTexts()).map((head) => head.trim()), ['Group', 'In the PI', 'Share (%)'])
+  assert.match(await text(current(file).locator('.tiles')), /^In the PI 7 /)
+  assert.equal(await current(file).locator('.tiles .tile').count(), 1)
+  assert.equal(await current(file).locator('.side-chart svg path').count(), 3, 'a slice per group')
+  assert.deepEqual((await current(file).locator('.side-chart svg text.label').allTextContents()).map((entry) => entry.trim()), ['QTL — 2 (29 %)', 'PLS — 3 (43 %)', 'General / Misc — 2 (28 %)'])
+  assert.equal(await current(file).locator('.body p').count(), 0, 'no note at the bottom')
   const [chart, sheet] = await Promise.all([current(file).locator('.side-chart').boundingBox(), current(file).locator('.side-table').boundingBox()])
   assert.ok(chart.x + chart.width <= sheet.x, 'the chart left of the table')
   assert.equal(await fits(), true)
