@@ -97,9 +97,9 @@ export default function PiMeetingConfirm({ source, editors, actionWhy, onContinu
             {model.groups.map((group) => <tr key={group.order}><td className="num">{group.order}</td><td>{group.label}</td><td>{group.epics.join(', ')}</td><td className="num">{group.count}</td></tr>)}
             <tr className="pir-general-row"><td className="num">Last</td><td>{model.general.name}</td><td>{model.general.epics.join(', ')}</td><td className="num">{model.general.included ? model.general.shown ? model.general.count : notOnAgenda(name) : notIncludedRow(model.general.name)}</td></tr>
           </tbody></table></div>
-          <label className="check"><input type="checkbox" checked={ticked} disabled={Boolean(editBlock) || saving || Boolean(after)} title={editBlock || undefined} onChange={(event) => { setPending(event.target.checked); setNotSaved('') }} />{groupDividerCountsLabel}</label>
+          <label className="check"><input type="checkbox" aria-describedby="pi-divider-counts-help" checked={ticked} disabled={Boolean(editBlock) || saving || Boolean(after)} title={editBlock || undefined} onChange={(event) => { setPending(event.target.checked); setNotSaved('') }} />{groupDividerCountsLabel}</label>
           {changed && <small className="muted" role="status">{savedOnContinueText}</small>}
-          <small>{groupDividerCountsHelp}</small>
+          <small id="pi-divider-counts-help">{groupDividerCountsHelp}</small>
           {model.hiddenTeam && <Notice tone="warning">{hiddenTeamText}</Notice>}
           {notSaved && <Notice tone="error">{notSaved}</Notice>}
           <h3>Epics of {name} in no group</h3>
