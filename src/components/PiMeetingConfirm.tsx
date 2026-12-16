@@ -66,7 +66,9 @@ export default function PiMeetingConfirm({ source, editors, actionWhy, onContinu
   useEffect(() => { if (after && source.settings !== after.before) goOn() }, [after, source.settings])
   const why = saving || after ? savingWhy : continueWhy({ pi: name, reading, actionWhy })
   async function cont() {
-    if (!changed || !editors.store) return onContinue()
+    if (!changed) return onContinue()
+    // Fail closed at the click too (the right may have gone since the tick): no write, no build.
+    if (editBlock || !editors.store) return setNotSaved(notSavedText(editBlock || 'The PI Review form setup is not available on this page.'))
     const { store, by } = editors, value = ticked
     setSaving(true); setNotSaved('')
     const result = await saveTickFirst(true, () => saveGroupDividerCounts(store, by, value))
