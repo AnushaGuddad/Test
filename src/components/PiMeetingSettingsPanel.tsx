@@ -5,7 +5,7 @@ import { ReleaseSettingsContext } from '../useStreamEpics'
 import { allStreams, sameStream } from '../streams'
 import { meetingStreamEpics } from '../piMeetingSources'
 import { MultiSelect } from './MultiSelect'
-import { colourNotesNote, defaultRepeatCarryPis, maxRepeatSkipTag, fieldNotesNote, maxRepeatCarryPis, minRepeatCarryPis, repeatCarryPisOf, tickStream, defaultAccent, defaultLearningsColour, defaultStrugglesColour, colourProblem, contrastRatio, deckText, defaultGeneralName, defaultLongRunning, defaultMeetingSettings, defaultPiTitle, defaultTitleDate, discussionColourProblem, epicOrderLabel, fillPlaceholders, generalProblem, groupLabel, groupNotesNote, groupProblem, isHexColour, maxAgenda, maxFooter, maxGroupName, maxGroups, maxLongRunning, maxShortName, maxSubtitle, maxTeam, maxTitle, meetingPlaceholders, meetingSettingsChanges, meetingSettingsProblems, monthsLabel, oldPiLimitsNote, slideNotesNote, titlePageFields, usesTitlePage, type EpicOrder, type GeneralGroup, type MeetingGroup, type MeetingSettings, type TitlePageKey, type TitleTheme } from '../piMeetingSettings'
+import { colourNotesNote, defaultRepeatCarryPis, maxRepeatSkipTag, fieldNotesNote, maxRepeatCarryPis, minRepeatCarryPis, repeatCarryPisOf, tickStream, defaultAccent, defaultLearningsColour, defaultStrugglesColour, colourProblem, contrastRatio, deckText, defaultGeneralName, defaultLongRunning, defaultMeetingSettings, defaultPiTitle, defaultTitleDate, discussionColourProblem, epicOrderLabel, fillPlaceholders, generalProblem, groupLabel, groupNotesNote, groupProblem, isHexColour, maxAgenda, maxFooter, maxGroupName, maxGroups, maxLongRunning, maxShortName, maxSubtitle, maxTeam, maxTitle, meetingPlaceholders, meetingDraftOf, groupDividerCountsHelp, groupDividerCountsLabel, meetingSettingsChanges, meetingSettingsProblems, withGroupDividerCounts, monthsLabel, oldPiLimitsNote, slideNotesNote, titlePageFields, usesTitlePage, type EpicOrder, type GeneralGroup, type MeetingGroup, type MeetingSettings, type TitlePageKey, type TitleTheme } from '../piMeetingSettings'
 import { completeHidden, completeOrder, defaultSlideOrder, moveKind, sameOrder, slideKindLabel, slideKindNote, type SlideKind } from '../piMeetingSlides'
 import type { PiFormStore } from '../usePiFormSetup'
 import type { AzureWorkItem } from '../domain'
@@ -46,6 +46,15 @@ const useKnownEpics = (items: AzureWorkItem[]) => useMemo(() => items.filter((it
 const repeatScope = (settings: MeetingSettings, epicTitle: (id: number) => string) => { const epics = settings.repeatEpics ?? [], tag = settings.repeatSkipTag ?? ''; return `${epics.length ? `${epics.length} Epic${epics.length === 1 ? '' : 's'}: ${epics.map(epicTitle).join(', ')}` : 'all Epics'}${tag ? `; Features tagged “${tag}” left out` : ''}` }
 const useEpicTitle = (items: AzureWorkItem[]) => useMemo(() => { const titles = new Map(items.filter((item) => item.workItemType === 'Epic').map((item) => [item.id, item.title])); return (id: number) => titles.get(id) ? `${titles.get(id)} (#${id})` : `Epic #${id}` }, [items])
 const saver = (store: PiFormStore, by: string) => async (next: MeetingSettings, changes: string[]) => { await store.save({ ...setupOf(store), meeting: next, changedAt: `${new Date().toISOString().slice(0, 19)}Z`, ...(by ? { changedBy: by } : {}) }, `PI Review Meeting presentation: ${changes.join(', ')}`) }
+
+// PIR-280: the Conduct PI Meeting pop-up saves its one tick with this — the editor's own saver (same store, same commit by
+// name, same merge with a save made meanwhile, GIT-17) and the editor's change-log rule; no second save path.
+export async function saveGroupDividerCounts(store: PiFormStore, by: string, value: boolean) {
+  const { next, changes } = withGroupDividerCounts(setupOf(store).meeting ?? defaultMeetingSettings(), value)
+  if (!changes.length) return false
+  await saver(store, by)(next, changes)
+  return true
+}
 
 // PIR-104: the title slide as the summary and the preview name it — the title-page fields filled (empty ones left out),
 // else the Title and Subtitle.
@@ -149,7 +158,7 @@ function MeetingSettingsEditor({ settings, blocked, streamEpics, epicTitle, know
   // PIR-85: the PI-based limits of an older file are dropped at this save (the note says so), so it can be saved as is.
   // PIR-90: so are the groups that could not be used; PIR-100: and the colours of the file that could not be used.
   // PIR-107: so are the slide order and the hidden slides of the file that could not be used (the default is shown).
-  const [draft, setDraft] = useState<MeetingSettings>(() => { const { oldPiLimits: _old, teamNotes: _notes, colourNotes: _colours, slideNotes: _slides, fieldNotes: _fields, ...rest } = settings; return { ...rest, slideOrder: completeOrder(rest.slideOrder ?? defaultSlideOrder), hiddenSlides: completeHidden(rest.hiddenSlides ?? []) } })
+  const [draft, setDraft] = useState<MeetingSettings>(() => meetingDraftOf(settings))
   const [busy, setBusy] = useState(false)
   const [tried, setTried] = useState(false)
   const [failure, setFailure] = useState('')
@@ -232,8 +241,8 @@ function MeetingSettingsEditor({ settings, blocked, streamEpics, epicTitle, know
           </tr> })}
         </tbody></table></div>
         <small>One row per kind of slide, in the order the deck shows them; a hidden kind is left out of the deck. The Title is always first and shown; the sections per person (a divider and the Feature slides of each Assigned To) move as one block. By default every kind but Sections per person is shown, in this order: Learnings and Struggles per person takes the place of the Feature slides. With groups (PI Review setup → Groups) the sections per person start with a divider per group, in the groups’ order, each person after the first of their groups.</small>
-        <label className="check"><input type="checkbox" checked={Boolean(draft.groupDividerCounts)} onChange={(event) => set({ groupDividerCounts: event.target.checked })} />Show the counts on group dividers</label>
-        <small>The four counts of the group (In the PI, Created during the PI, Closed, Carried forward) on each group divider of the sections per person. Off: the dividers show the group, its Epics and its people.</small>
+        <label className="check"><input type="checkbox" checked={Boolean(draft.groupDividerCounts)} onChange={(event) => set({ groupDividerCounts: event.target.checked })} />{groupDividerCountsLabel}</label>
+        <small>{groupDividerCountsHelp}</small>
         <h3>Order and streams</h3>
         <label>Order Epics by<select aria-label="Order Epics by" value={draft.epicOrder} onChange={(event) => set({ epicOrder: event.target.value as EpicOrder })}>{(Object.keys(epicOrderLabel) as EpicOrder[]).map((key) => <option key={key} value={key}>{epicOrderLabel[key]}</option>)}</select><small>Every per-Epic slide and chart; the tables of the file can be re-sorted while presenting.</small></label>
         <fieldset className="pir-streams"><legend>Release-based streams</legend>
