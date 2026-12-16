@@ -2,6 +2,15 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v20.6.0 — 2026-12-16
+
+**Changed**
+- **Features per group is a pie chart in the PI Review Meeting** — the slide after the Agenda now shows one KPI card **In the PI** and a **pie chart** of the Features per group (one slice per group, count and percentage, legend) beside a table **Group | In the PI | Share (%)** with an **All groups** row; the Created during the PI, Closed and Carried forward columns and bars and the note at the bottom of the slide are gone (HTML deck and .pptx). When fewer than two groups have Features, a fixed sentence replaces the pie (the table stays). The four counts on the group dividers (setting **Show the counts on group dividers**) are unchanged, and its help text no longer refers to the slide. This changes what a shared deck shows, so decks built after this release differ from earlier ones (PIR-279, PIR-98, PIR-108, PIR-109, PIR-116, PIR-272).
+
+DF-613, DF-614, DF-1350; TC-PIR-381, TC-PIR-382.
+
+PR #213.
+
 ## v20.5.1 — 2026-12-16
 
 **Dependencies**
