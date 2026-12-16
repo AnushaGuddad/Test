@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { asksFirst, continueWhy, epicNameOf, hiddenAgendaText, meetingConfirmModel, movedReadKey, noEpicName, noSentence, pendingReadCount, readingText, readingWhy, sharedRead } from '../src/piMeetingConfirm.ts'
+import { asksFirst, continueWhy, epicNameOf, hiddenAgendaText, hiddenTeamText, notSavedText, saveTickFirst, savedOnContinueText, meetingConfirmModel, movedReadKey, noEpicName, noSentence, pendingReadCount, readingText, readingWhy, sharedRead } from '../src/piMeetingConfirm.ts'
 import { movedHere, movedReadBlock, movedResult, readMovedFeatures, withMoved } from '../src/piMeetingPrepare.ts'
 import { clearHistories } from '../src/piMeetingMoved.ts'
 import { groupSections, meetingFeatures } from '../src/piMeeting.ts'
-import { defaultMeetingSettings, groupNotesNote } from '../src/piMeetingSettings.ts'
+import { defaultMeetingSettings, groupDividerCountsHelp, groupDividerCountsLabel, groupNotesNote, parseMeetingSettings, serializeMeetingSettings, withGroupDividerCounts } from '../src/piMeetingSettings.ts'
 import { builtInFormSetup } from '../src/piReviewSetup.ts'
 
 // PIR-234…PIR-238 (TC-PIR-327…TC-PIR-331): the confirmation of the Agenda and the groups before the full PI Review
@@ -118,7 +118,7 @@ test('TC-PIR-330: PIR-237 — Continue runs the clicked action, is disabled with
   assert.match(component, /<PiMeetingSettingsEditorFor /)
   assert.match(component, /eyebrow="PI REVIEW · MEETING"/)
   // Cancel (ghost) first, Continue (primary) last.
-  assert.match(component, /className="ghost" onClick=\{onClose\}>Cancel<\/button><button type="button" className="primary" disabled=\{Boolean\(why\)\} onClick=\{onContinue\}>Continue</)
+  assert.match(component, /className="ghost" onClick=\{onClose\}>Cancel<\/button><button type="button" className="primary" disabled=\{Boolean\(why\)\} onClick=\{\(\) => void cont\(\)\}>Continue</)
   // The pages take the formSetupBlock reason as a required prop (fail closed).
   assert.match(readFileSync(new URL('../src/pages/PiReviewPage.tsx', import.meta.url), 'utf8'), /piForm: PiFormStore; piFormBlock: string; by: string[;}]/)
 })
@@ -211,4 +211,105 @@ test('TC-PIR-331: PIR-238 — one pending read per PI and candidate set: open �
   assert.ok(seen.includes('b 0/3'))
   // Another candidate set (a refetch with a new Changed Date) is another key.
   assert.notEqual(movedReadKey('p\\PI 26.4', [{ ...candidates[0], changedDate: '2026-12-13T10:00:00Z' }]), movedReadKey('p\\PI 26.4', [candidates[0]]))
+})
+
+// PIR-280: the tick "Show the counts on group dividers" in the pop-up, saved by Continue.
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
+const component = () => read('src/components/PiMeetingConfirm.tsx')
+
+test('PIR-280: hiddenTeam — set with groups when Sections per person are hidden (the default), clear when shown and without groups', () => {
+  assert.equal(modelOf(groups()).hiddenTeam, true, 'hidden by default (defaultHiddenSlides)')
+  assert.equal(modelOf(groups({ hiddenSlides: [] })).hiddenTeam, false)
+  assert.equal(modelOf(groups({ hiddenSlides: ['agenda'] })).hiddenTeam, false)
+  assert.equal(modelOf(defaultMeetingSettings()).hiddenTeam, false, 'no groups: the no-groups text, no dividers to explain')
+  assert.equal(hiddenTeamText, 'The sections per person are hidden in the Slides list, so the deck has no group dividers (Edit meeting presentation…).')
+  assert.match(component(), /model\.hiddenTeam && <Notice tone="warning">\{hiddenTeamText\}<\/Notice>/)
+})
+
+test('PIR-280: the tick shows the saved value, one text with the editor, only in the groups branch; the pending line shows while it differs', () => {
+  const c = component()
+  assert.match(c, /const saved = Boolean\(source\.settings\?\.groupDividerCounts\)/)
+  assert.match(c, /const \[pending, setPending\] = useState<boolean \| null>\(null\)/, 'a pending choice, initialised from the saved value')
+  assert.match(c, /const ticked = pending \?\? saved, changed = ticked !== saved/)
+  assert.match(c, /\{changed && <small className="muted" role="status">\{savedOnContinueText\}<\/small>\}/)
+  assert.equal(savedOnContinueText, 'Saved for everyone when you continue')
+  assert.equal(groupDividerCountsLabel, 'Show the counts on group dividers')
+  assert.match(groupDividerCountsHelp, /In the PI, Created during the PI, Closed, Carried forward/)
+  const editor = read('src/components/PiMeetingSettingsPanel.tsx')
+  assert.match(editor, /\{groupDividerCountsLabel\}<\/label>\s*<small>\{groupDividerCountsHelp\}<\/small>/, 'the editor uses the same texts')
+  // Under the Groups table (before the Epics in no group), in the groups branch (after "model.noGroups ?"), not in the no-groups one.
+  const tick = c.indexOf('groupDividerCountsLabel}</label>'), noGroups = c.indexOf('{model.noGroups ? <>'), groupsBranch = c.indexOf('</> : <>', noGroups)
+  assert.ok(tick > groupsBranch && tick < c.indexOf('<h3>Epics of {name} in no group</h3>'))
+  assert.match(c, /checked=\{ticked\}/)
+})
+
+test('PIR-280: the saved value is read back (true only when ticked; written only when ticked, by the editor’s own serializer)', () => {
+  const off = withGroupDividerCounts(defaultMeetingSettings(), false)
+  assert.deepEqual(off.changes, [], 'unticked stays unticked: nothing to save')
+  const on = withGroupDividerCounts(defaultMeetingSettings(), true)
+  assert.deepEqual(on.changes, ['counts on group dividers'], 'the change log of the editor')
+  assert.equal(on.next.groupDividerCounts, true)
+  const written = serializeMeetingSettings(on.next)
+  assert.equal(written.groupDividerCounts, true)
+  assert.equal(parseMeetingSettings(JSON.parse(JSON.stringify(written))).groupDividerCounts, true, 'read back as ticked')
+  const cleared = withGroupDividerCounts(on.next, false)
+  assert.deepEqual(cleared.changes, ['counts on group dividers'])
+  assert.equal('groupDividerCounts' in serializeMeetingSettings(cleared.next), false, 'unticked again: the key is not written')
+  // The other values travel unchanged.
+  assert.deepEqual(on.next.teams, defaultMeetingSettings().teams)
+  assert.equal(on.next.agenda, defaultMeetingSettings().agenda)
+})
+
+test('PIR-280: Continue saves the changed tick first and only then builds; an unchanged tick writes nothing; a failed save builds nothing', async () => {
+  const log = []
+  const ok = await saveTickFirst(true, async () => { log.push('save'); return true })
+  assert.deepEqual(ok, { proceed: true, saved: true })
+  assert.deepEqual(log, ['save'])
+  const unchanged = await saveTickFirst(false, async () => { log.push('write!'); return true })
+  assert.deepEqual(unchanged, { proceed: true, saved: false })
+  assert.deepEqual(log, ['save'], 'no write')
+  const nothing = await saveTickFirst(true, async () => false)
+  assert.deepEqual(nothing, { proceed: true, saved: false }, 'the saved value already was the choice: no write, build')
+  const failed = await saveTickFirst(true, async () => { throw new Error('The write was refused (403).') })
+  assert.deepEqual(failed, { proceed: false, reason: 'The write was refused (403).' })
+  assert.equal(notSavedText(failed.reason), 'Not saved: The write was refused (403).')
+  const c = component()
+  // Continue: unchanged → the build as today; failed → "Not saved", pop-up open, no build; saved → the build only once the
+  // page holds the saved setup (a new `source.settings`), so it does not run on the old closure.
+  assert.match(c, /if \(!changed \|\| !editors\.store\) return onContinue\(\)/)
+  assert.match(c, /if \(!result\.proceed\) return setNotSaved\(notSavedText\(result\.reason\)\)/)
+  assert.match(c, /if \(result\.saved\) setAfter\(\{ before: source\.settings \}\); else onContinue\(\)/)
+  assert.match(c, /useEffect\(\(\) => \{ if \(after && source\.settings !== after\.before\) goOn\(\) \}, \[after, source\.settings\]\)/)
+  assert.match(c, /const goOn = useEffectEvent\(\(\) => onContinue\(\)\)/, 'the latest onContinue (and with it the build) is called')
+  assert.match(c, /\{notSaved && <Notice tone="error">\{notSaved\}<\/Notice>\}/)
+  // The build reads the setup of its own render (usePiMeeting's `setup`) — the same render as source.settings.
+  const hook = read('src/usePiMeeting.ts')
+  assert.match(hook, /settings: setup\.meeting/)
+  assert.match(hook, /prepareMeeting\(\{ pi, rows, setup,/)
+})
+
+test('PIR-280: the save is the editor’s own saver; Cancel, ×, Escape and the tick itself write nothing', () => {
+  const panel = read('src/components/PiMeetingSettingsPanel.tsx')
+  assert.match(panel, /export async function saveGroupDividerCounts\(store: PiFormStore, by: string, value: boolean\)/)
+  assert.match(panel, /await saver\(store, by\)\(next, changes\)/, 'same saver: same store, by-name commit, merge')
+  assert.equal((panel.match(/const saver = /g) ?? []).length, 1, 'no second save path')
+  const c = component()
+  // The only write in the component is Continue's save; the tick, Cancel and the Modal's × / Escape only change state or close.
+  assert.equal((c.match(/saveGroupDividerCounts\(/g) ?? []).length, 1)
+  assert.match(c, /onChange=\{\(event\) => \{ setPending\(event\.target\.checked\); setNotSaved\(''\) \}\}/)
+  assert.match(c, /<Modal wide [^>]*onClose=\{onClose\}/)
+  assert.match(c, /className="ghost" onClick=\{onClose\}>Cancel</)
+})
+
+test('PIR-280: a blocked editor disables the tick with the editors’ reason; Open PI Meeting without a store is disabled with the page reason', () => {
+  const c = component()
+  assert.match(c, /const editBlock = editors\.block \|\| \(editors\.store \? '' : 'The PI Review form setup is not available on this page\.'\)/)
+  assert.match(c, /disabled=\{Boolean\(editBlock\) \|\| saving \|\| Boolean\(after\)\} title=\{editBlock \|\| undefined\}/)
+  assert.match(c, /<WriteBlocked reason=\{editBlock\} \/>/, 'the pop-up’s own line, once')
+  // Without a store nothing is written even if the tick were changed.
+  assert.match(c, /!editors\.store\) return onContinue\(\)/)
+  const page = read('src/pages/PiMeeting.tsx')
+  assert.match(page, /editors \?\? \{ block: 'The PI Review form setup is not available on this page\.', by: '' \}/)
+  // Every user of the pop-up goes through these two buttons (PI Review: MeetingButton + MeetingOpenButton with the page's editors).
+  assert.match(read('src/pages/PiReviewPage.tsx'), /<MeetingButton meeting=\{meeting\} editors=\{editors\} \/><MeetingOpenButton meeting=\{meeting\} editors=\{editors\}/)
 })
