@@ -276,7 +276,8 @@ test('PIR-280: Continue saves the changed tick first and only then builds; an un
   const c = component()
   // Continue: unchanged → the build as today; failed → "Not saved", pop-up open, no build; saved → the build only once the
   // page holds the saved setup (a new `source.settings`), so it does not run on the old closure.
-  assert.match(c, /if \(!changed \|\| !editors\.store\) return onContinue\(\)/)
+  assert.match(c, /if \(!changed\) return onContinue\(\)/)
+  assert.match(c, /if \(editBlock \|\| !editors\.store\) return setNotSaved\(notSavedText\(/, 'fails closed at the click: no write, no build')
   assert.match(c, /if \(!result\.proceed\) return setNotSaved\(notSavedText\(result\.reason\)\)/)
   assert.match(c, /if \(result\.saved\) setAfter\(\{ before: source\.settings \}\); else onContinue\(\)/)
   assert.match(c, /useEffect\(\(\) => \{ if \(after && source\.settings !== after\.before\) goOn\(\) \}, \[after, source\.settings\]\)/)
@@ -307,7 +308,7 @@ test('PIR-280: a blocked editor disables the tick with the editors’ reason; Op
   assert.match(c, /disabled=\{Boolean\(editBlock\) \|\| saving \|\| Boolean\(after\)\} title=\{editBlock \|\| undefined\}/)
   assert.match(c, /<WriteBlocked reason=\{editBlock\} \/>/, 'the pop-up’s own line, once')
   // Without a store nothing is written even if the tick were changed.
-  assert.match(c, /!editors\.store\) return onContinue\(\)/)
+  assert.match(c, /editBlock \|\| !editors\.store\) return setNotSaved\(/)
   const page = read('src/pages/PiMeeting.tsx')
   assert.match(page, /editors \?\? \{ block: 'The PI Review form setup is not available on this page\.', by: '' \}/)
   // Every user of the pop-up goes through these two buttons (PI Review: MeetingButton + MeetingOpenButton with the page's editors).
