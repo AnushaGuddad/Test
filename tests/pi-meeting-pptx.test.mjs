@@ -175,6 +175,20 @@ test('PIR-112, PIR-113, PIR-158…PIR-160, PIR-165: Download .pptx — Title, a 
   assert.equal((await buildMeetingPptx(meeting, charted)).slides, plan.length)
 })
 
+test('PIR-279: Features per group in the .pptx is the table Group | In the PI | Share (%) with the chart note — no chart part, no footnote paragraph, no Created / Closed / Carried forward', async () => {
+  const meeting = meetingOf(groups)
+  const plan = deckPlan(meeting)
+  const { files, text } = await filesOf((await buildMeetingPptx(meeting, syntheticDeckTemplate())).bytes)
+  const slide = text(`ppt/slides/slide${plan.findIndex((entry) => entry.from === 'native' && entry.slide.kind === 'groups') + 1}.xml`)
+  const words = texts(slide)
+  assert.equal(words[0], 'Features per group')
+  assert.match(words.join('|'), /Group\|In the PI\|Share \(%\)\|/)
+  assert.ok(words.includes(chartNote), 'the existing chart note')
+  assert.ok(!words.some((word) => /Created during the PI|Closed|Carried forward|every Feature of the group/.test(word)), 'the four counts and the footnote are not on the slide')
+  assert.ok(![...files.keys()].some((name) => /(^|\/)charts?\//.test(name)), 'no chart part in the file')
+  assert.doesNotMatch(slide, /<svg|<c:chart|<p:graphicFrame[^>]*chart/)
+})
+
 test('PIR-114, PIR-116: every other slide in the template’s look — its layout and title placeholder, native text and tables, the chart as its table with a note (TC-PIR-118)', async () => {
   const meeting = meetingOf(groups)
   const plan = deckPlan(meeting)
@@ -190,6 +204,7 @@ test('PIR-114, PIR-116: every other slide in the template’s look — its layou
   assert.match(groupsSlide, /<a:tbl>/, 'Features per group: its table')
   assert.ok(texts(groupsSlide).includes(chartNote), 'PIR-116: the chart is not drawn; the note says its figures are in the table')
   assert.doesNotMatch(groupsSlide, /<svg|<c:chart/)
+  assert.match(texts(groupsSlide).join('|'), /Group\|In the PI\|Share \(%\)\|[^]*All groups\|\d+\|100/, 'PIR-279: Features per group is the table Group | In the PI | Share (%) with its All groups row')
   const learnings = text(`ppt/slides/slide${at('learnings')}.xml`)
   assert.match(learnings, /<a:srgbClr val="E8F5E9"\/>/, 'PIR-117: the Learnings on their colour')
   // Without a template: the built-in layout, the same slides.

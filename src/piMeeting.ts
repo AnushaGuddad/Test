@@ -384,7 +384,7 @@ const agendaSlides = (meeting: Meeting): Slide[] => {
   const sentence = fillPlaceholders(settings.agenda, meetingValues(meeting))
   return flowSlides('agenda', 'AGENDA', 'Agenda', [...(sentence ? [paragraph('big', sentence, { font: 20, lineHeight: 28, max: 3 })] : []), pointList(pointsOf(groupSections(meeting).map((section) => ({ text: section.label })), contentWidth - 28), 'agenda')])
 }
-// PIR-98: the Features per group slide, right after the Agenda (with groups only).
+// PIR-98, PIR-279: the Features per group slide (In the PI as a pie and a table), right after the Agenda (with groups only).
 const groupCountSlides = (meeting: Meeting): Slide[] => featuresPerGroupSlides(meeting, groupSections(meeting))
 // ---- PIR-158…PIR-160: the sections ----
 // A section per person: the Assigned To (display name, "Unassigned" for none) and their Features of the PI (every

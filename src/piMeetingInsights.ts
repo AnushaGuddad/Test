@@ -6,7 +6,7 @@
 // the person who builds it) and kept in the meeting's snapshot as figures — never the rows. This file is the pure slide
 // maker: no DOM, Git or network, and light (the heavy aggregation is loaded only at the build).
 import { text } from './piMeetingText.ts'
-import { barChart, chartColours } from './piMeetingExec.ts'
+import { barChart, chartColours, pieChart } from './piMeetingExec.ts'
 import { cellOf, contentWidth, fixed, flowSlides, paragraph, table, tiles, type Block, type Cell, type Column } from './piMeetingLayout.ts'
 import type { Meeting, Slide } from './piMeeting.ts'
 
@@ -77,21 +77,12 @@ function lineFigure(label: string, chart: InsightChart): Block {
   const legend = chart.series.length > 1 ? chart.series.map((name, s) => `<text x="${left + s * 160}" y="12" class="label" fill="${palette[s % palette.length]}">${text(clip(name, 22))}</text>`).join('') : ''
   return fixed(`<figure class="chart"><svg class="chart" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${text(label)}"><line x1="${left}" y1="${top + plotH}" x2="${width - right}" y2="${top + plotH}" stroke="${chartColours.axis}" stroke-width="1"></line><text x="${left - 6}" y="${top + 4}" text-anchor="end" class="label">${text(number(max / 1.1, chart.unit))}</text>${lines}${labels}${legend}</svg></figure>`, height)
 }
-// A pie chart: each category's share of the first series, the legend beside it.
+// A pie chart: each category's share of the first series, the legend beside it (PIR-279: drawn by the one pie drawer of piMeetingExec.ts).
 function pieFigure(label: string, chart: InsightChart): Block {
-  const height = 200, cx = 110, cy = 100, r = 84
   const parts = chart.categories.map((category, at) => ({ category, value: Math.max(0, chart.values[at]?.[0] ?? 0) })).filter((part) => part.value > 0)
   const sum = parts.reduce((total, part) => total + part.value, 0)
-  let angle = -Math.PI / 2
-  const slices = parts.map((part, at) => {
-    const share = part.value / sum, next = angle + share * 2 * Math.PI, large = share > 0.5 ? 1 : 0
-    const point = (a: number) => `${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`
-    const path = parts.length === 1 ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${palette[at % palette.length]}"><title>${text(part.category)}</title></circle>` : `<path d="M ${cx} ${cy} L ${point(angle)} A ${r} ${r} 0 ${large} 1 ${point(next)} Z" fill="${palette[at % palette.length]}" stroke="#ffffff" stroke-width="1"><title>${text(`${part.category}: ${number(share * 100, '%')}`)}</title></path>`
-    angle = next
-    return path
-  }).join('')
-  const legend = parts.slice(0, 8).map((part, at) => `<rect x="240" y="${14 + at * 22}" width="12" height="12" rx="2" fill="${palette[at % palette.length]}"></rect><text x="260" y="${24 + at * 22}" class="label">${text(`${clip(part.category, 40)} — ${number(part.value / sum * 100, '%')}`)}</text>`).join('')
-  return fixed(`<figure class="chart"><svg class="chart" viewBox="0 0 ${contentWidth} ${height}" width="${contentWidth}" height="${height}" role="img" aria-label="${text(label)}">${slices}${legend}</svg></figure>`, height)
+  const piece = pieChart(label, parts.map((part) => ({ ...part, title: `${part.category}: ${number(part.value / sum * 100, '%')}`, legend: `${clip(part.category, 40)} — ${number(part.value / sum * 100, '%')}` })), { colour: (at) => palette[at % palette.length] })
+  return fixed(piece.html, piece.height)
 }
 // A bar or Pareto chart: horizontal bars (the exec slides' drawer), stacked by series.
 function barFigure(label: string, chart: InsightChart): Block {
