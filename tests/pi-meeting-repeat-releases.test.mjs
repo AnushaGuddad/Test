@@ -262,7 +262,7 @@ test('TC-PIR-342: Topics takes only the advice meaning Discuss during Meeting �
   // PIR-246 as changed by PIR-281: the advice that shows the Learnings, the Struggles or both — a Feature's Learnings only
   // when its advice shows them (503: its Struggles "hidden" stay out), its Struggles likewise (504); Review Offline (505),
   // no advice (506) and not reviewed (507) stay out.
-  assert.deepEqual(rowsOf(topicSlides({ pi: 'PI 26.4', features })), ['Ana Silva | tone-learnings | both point | Feature 501', 'Ana Silva | tone-learnings | renamed point | Feature 502', 'Ana Silva | tone-learnings | learnings only | Feature 503', 'Ana Silva | tone-learnings | words | Feature 508', 'Ana Silva | tone-struggles | struggles only | Feature 504'])
+  assert.deepEqual(rowsOf(topicSlides({ pi: 'PI 26.4', features })), ['Ana Silva | tone-learnings | both point | #501 Feature 501', 'Ana Silva | tone-learnings | renamed point | #502 Feature 502', 'Ana Silva | tone-learnings | learnings only | #503 Feature 503', 'Ana Silva | tone-learnings | words | #508 Feature 508', 'Ana Silva | tone-struggles | struggles only | #504 Feature 504'])
   assert.equal(noTopicsText, 'No point was raised in a review whose advice shows Learnings or Struggles.')
   // None left: the sentence, still one slide of the kind.
   assert.deepEqual(topicSlides({ pi: 'PI 26.4', features: features.slice(4, 7) }).map((slide) => [slide.kind, slide.title, slide.body.includes(noTopicsText.replace('“', '&ldquo;')) || slide.body.includes(noTopicsText)]), [['topics', 'Topics for discussion', true]])
@@ -290,9 +290,9 @@ test('TC-PIR-343: Topics — one page per person in name order, grouped as Learn
   for (let at = 1; at <= 40; at += 1) assert.equal(rows.filter((row) => row.includes(`distinct point number ${at} about`)).length, 1, `point ${at}`)
   assert.equal(rows.length, 40 + 1 + 3 + 1)
   assert.deepEqual(rows.filter((row) => row.startsWith('Ken Ito')), [
-    'Ken Ito | tone-learnings | book the rig early | Feature 601, Feature 602',
-    'Ken Ito | tone-learnings | &lt;script&gt;alert(1)&lt;/script&gt; | Feature 601',
-    'Ken Ito | tone-struggles | vendor late | Feature 601, Feature 602',
+    'Ken Ito | tone-learnings | book the rig early | #601 Feature 601, #602 Feature 602',
+    'Ken Ito | tone-learnings | &lt;script&gt;alert(1)&lt;/script&gt; | #601 Feature 601',
+    'Ken Ito | tone-struggles | vendor late | #601 Feature 601, #602 Feature 602',
   ])
   assert.ok(slides.every((slide) => !/Raised by|<script>/.test(slide.body)))
   assert.ok(slides.every((slide) => !/Additional Remarks|order spares|one remark/.test(slide.body)), 'the Additional Remarks are never on the slide')
