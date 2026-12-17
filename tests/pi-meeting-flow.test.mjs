@@ -118,6 +118,11 @@ test('PIR-282: Team dividers and Releases per team — per team its divider, the
   const hidden = meetingOf({ ...settings, hiddenSlides: ['group-flow'] })
   assert.ok(!kindShown(hidden, 'group-flow'))
   assert.deepEqual(meetingSlides(hidden).filter((slide) => /^TEAM · \d+ OF \d+$/.test(slide.eyebrow)).map((slide) => slide.kind), ['team', 'team'])
+  // Every team's block hidden for this PI in Conduct: the dividers do not come back inside the Sections per person.
+  const allHidden = { ...both, arrangement: { ...emptyArrangement(), hidden: ['teamflow:platform services', 'teamflow:quality tools'] } }
+  assert.ok(!kindShown(allHidden, 'group-flow'))
+  assert.ok(meetingSlides(allHidden).some((slide) => slide.kind === 'team'))
+  assert.deepEqual(meetingSlides(allHidden).filter((slide) => /^TEAM · \d+ OF \d+$/.test(slide.eyebrow)), [])
   // Without teams, and in a scoped Review: no slide of the kind.
   assert.deepEqual(titlesOf(meetingOf(defaultMeetingSettings()), 'group-flow'), [])
   assert.deepEqual(titlesOf({ ...meeting, only: ['title', 'team'] }, 'group-flow'), [])

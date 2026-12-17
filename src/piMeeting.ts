@@ -484,9 +484,12 @@ export function groupDividerSlides(meeting: Meeting, group: GroupSection, at: nu
 // PIR-270, PIR-274: the sections per person in their order, each group divider in front of the first person section of its
 // group as that section's first item(s); a divider with no person section after it is the last item of the section
 // before it. No dividers without groups or in a scoped Review (PIR-181). The HTML deck and the .pptx both use this.
+// PIR-282: who draws the team dividers is the setup's choice — with Team dividers and Releases per team shown in the setup,
+// the Sections per person draw none, also when a person hides every team's block for one PI in Conduct (hidden stays hidden).
+const flowOwnsDividers = (meeting: Meeting): boolean => deckKinds(meeting).includes('group-flow') && !setupHiddenKinds(meeting).includes('group-flow')
 export type TeamPart = { divider: Slide[] } | { person: PersonSection; at: number; total: number }
 export function teamParts(meeting: Meeting): TeamPart[] {
-  const { sections, first } = teamSectionOrder(meeting), groups = meeting.only || !first.size || kindShown(meeting, 'group-flow') ? [] : groupSections(meeting)
+  const { sections, first } = teamSectionOrder(meeting), groups = meeting.only || !first.size || kindShown(meeting, 'group-flow') || flowOwnsDividers(meeting) ? [] : groupSections(meeting)
   const parts: TeamPart[] = [], waiting: { group: GroupSection; at: number }[] = []
   const dividers = (key: string) => waiting.splice(0).map(({ group, at }) => {
     const earlier = [...new Set(group.features.map((feature) => personSectionKey(feature.assignedTo)).filter((person) => (first.get(person) ?? at) < at))].flatMap((person) => sections.find((section) => section.key === person)?.name ?? []).sort(comparePeople)
