@@ -13,13 +13,14 @@ export const columnTypes: { key: ColumnType; label: string }[] = [
 ]
 export const typeLabel = (type: ColumnType) => columnTypes.find((entry) => entry.key === type)?.label ?? type
 // The formulas of the app (owners do not write formulas): Upcoming PRR, Validation Status, Source, Status (In source / Not in
-// source now), Current Month Status and Added in. TVL-59: none is in the starting set; the owners add or choose one.
+// source now), Current Month Status and Added in. TVL-61: the starting set has them again (TVL-59 had none); the owners may
+// add or choose one.
 export type Calc = 'upcomingPrr' | 'validationStatus' | 'source' | 'state' | 'monthStatus' | 'added'
 export const calcLabel: Record<Calc, string> = { upcomingPrr: 'Upcoming PRR', validationStatus: 'Validation Status', source: 'Source', state: 'Status', monthStatus: 'Current Month Status', added: 'Added in' }
 export const addableCalcs: Calc[] = ['upcomingPrr', 'validationStatus', 'source', 'state', 'monthStatus', 'added']
 // The entry's own fields a built-in column shows.
 export type ColumnField = 'id' | 'name' | 'version' | 'usedBy' | 'type' | 'validated' | 'validationDate' | 'validityMonths' | 'notes'
-const fieldType: Record<ColumnField, ColumnType> = { id: 'text', name: 'text', version: 'text', usedBy: 'text', type: 'text', notes: 'text', validated: 'list', validationDate: 'date', validityMonths: 'number' }
+const fieldType: Record<ColumnField, ColumnType> = { id: 'text', name: 'text', version: 'text', usedBy: 'text', type: 'text', notes: 'text', validated: 'text', validationDate: 'date', validityMonths: 'number' }
 export interface ColumnDef { id: string; name: string; type: ColumnType; hidden?: boolean; values?: string[]; aliases?: Record<string, string>; calculated?: Calc; field?: ColumnField }
 export type CellValue = string | number
 export interface ColumnValues { values?: Record<string, CellValue>; entered?: string[] }
@@ -36,23 +37,28 @@ export const columnIdPattern = /^[a-z0-9][a-z0-9-]{0,39}$/
 export const toolIdColumn = 'tool-id', statusColumnId = 'validation-status', versionColumn = 'version'
 const lower = (value: string) => value.trim().toLowerCase()
 
-// TVL-44, TVL-59: the starting set, in order; Version and the old columns hidden. No calculated column (the product owner,
-// 17 Dec 2026): Validation Status a list, Upcoming PRR a date, Source a text — same ids, so saved mappings and values match.
+// TVL-44, TVL-61: the starting set, in order; Version and the old columns hidden. No list of values (the product owner,
+// 17 Dec 2026: "I don't want the Master list of Tools to have any Dropdowns are list"): Is Tool Validated and AI Tool? are text.
+// The calculated columns are kept (the product owner, 17 Dec 2026: "those calculated fields should be retained" — the set of
+// before TVL-59, same ids, so saved mappings and values match).
 export const startingColumns = (): ColumnDef[] => [
   { id: 'tool-id', name: 'Tool ID', type: 'text', field: 'id' },
   { id: 'tool-name', name: 'Tool Name', type: 'text', field: 'name' },
   { id: 'intended-use', name: 'Intended Use', type: 'text' },
-  { id: 'is-tool-validated', name: 'Is Tool Validated', type: 'list', field: 'validated', values: ['Validated', 'Not Validated', 'Validation In-Progress'] },
-  { id: 'validation-status', name: 'Validation Status', type: 'list', values: ['Overdue', 'Due soon', 'Later', 'Validation In-Progress', 'Need Info'] },
-  { id: 'ai-tool', name: 'AI Tool?', type: 'list', values: ['Yes', 'No'] },
+  { id: 'is-tool-validated', name: 'Is Tool Validated', type: 'text', field: 'validated' },
+  { id: 'validation-status', name: 'Validation Status', type: 'calculated', calculated: 'validationStatus' },
+  { id: 'ai-tool', name: 'AI Tool?', type: 'text' },
   { id: 'last-validation-date', name: 'Last Validation Date', type: 'date', field: 'validationDate' },
   { id: 'frequency', name: 'Frequency of Validation', type: 'number', field: 'validityMonths' },
-  { id: 'upcoming-prr', name: 'Upcoming PRR', type: 'date' },
-  { id: 'source', name: 'Source', type: 'text' },
+  { id: 'upcoming-prr', name: 'Upcoming PRR', type: 'calculated', calculated: 'upcomingPrr' },
+  { id: 'source', name: 'Source', type: 'calculated', calculated: 'source' },
   { id: 'version', name: 'Version', type: 'text', field: 'version', hidden: true },
   { id: 'used-by', name: 'Used by', type: 'text', field: 'usedBy', hidden: true },
   { id: 'type', name: 'Type', type: 'text', field: 'type', hidden: true },
+  { id: 'status', name: 'Status', type: 'calculated', calculated: 'state', hidden: true },
+  { id: 'month-status', name: 'Current Month Status', type: 'calculated', calculated: 'monthStatus', hidden: true },
   { id: 'notes', name: 'Notes', type: 'text', field: 'notes', hidden: true },
+  { id: 'added', name: 'Added in', type: 'calculated', calculated: 'added', hidden: true },
 ]
 export const isStartingSet = (columns: ColumnDef[]) => JSON.stringify(columns) === JSON.stringify(startingColumns())
 
@@ -142,7 +148,8 @@ function cleanColumn(value: unknown): ColumnDef | string {
   if (raw.field !== undefined) {
     const field = (Object.keys(fieldType) as ColumnField[]).find((entry) => entry === raw.field)
     if (!field) return `unknown field “${String(raw.field)}”`
-    if (!(fieldType[field] === type || (field === 'validated' && type === 'text'))) return `the field “${field}” does not fit the type ${type}`
+    // Is Tool Validated: text (the starting set since TVL-61) or a list of values (a set saved before; TVL-49).
+    if (!(fieldType[field] === type || (field === 'validated' && type === 'list'))) return `the field “${field}” does not fit the type ${type}`
     column.field = field
   }
   return normalColumn(column)
@@ -271,14 +278,14 @@ function columnOf(columns: ColumnDef[], draft: ColumnDraft): ColumnDef {
 }
 // TVL-59: what a change of type does to the values typed or read into the column — each value the new type can hold is kept
 // (converted: a list value written as the list has it), the others are cleared in the same save. A calculated column keeps
-// none (Validation Status: its override). The pop-up asks first when `cleared` is above 0.
+// none but the Validation Status override an owner typed (TVL-63). The pop-up asks first when `cleared` is above 0.
 export function typeChange(file: ColumnFile, draft: ColumnDraft): { from: ColumnType; to: ColumnType; kept: number; cleared: number } | null {
   const old = draft.id ? file.columns.find((entry) => entry.id === draft.id) : undefined
   if (!old || draftProblem(file.columns, draft)) return null
   const next = columnOf(file.columns, settleAliases(file.columns, draft))
   if (next.type === old.type && next.calculated === old.calculated) return null
   let kept = 0, cleared = 0
-  for (const entry of file.tools) { const raw = ownValue(entry.values, old.id); if (raw === undefined) continue; if (keepValue(next, raw) === undefined) cleared++; else kept++ }
+  for (const entry of file.tools) { const raw = ownValue(entry.values, old.id); if (raw === undefined) continue; if (!keptInCalculated(next, entry.entered, old.id) || keepValue(next, raw) === undefined) cleared++; else kept++ }
   return { from: old.type, to: next.type, kept, cleared }
 }
 const newId = (columns: ColumnDef[], name: string) => {
@@ -306,7 +313,7 @@ export function saveColumn<E extends EntryFields, F extends ColumnFile<E>>(file:
   const converted = !retyped ? file.tools : file.tools.map((entry) => {
     const raw = ownValue(entry.values, column.id)
     if (raw === undefined) return entry
-    const kept = keepValue(column, raw)
+    const kept = keptInCalculated(column, entry.entered, column.id) ? keepValue(column, raw) : undefined
     if (kept === raw) return entry
     const next: E = { ...entry }, values = { ...(entry.values ?? {}) }
     if (kept === undefined) { delete values[column.id]; const entered = (entry.entered ?? []).filter((id) => id !== column.id); if (entered.length) next.entered = entered; else delete next.entered }
@@ -327,3 +334,15 @@ export function saveColumn<E extends EntryFields, F extends ColumnFile<E>>(file:
   const columns = old ? file.columns.map((entry) => entry.id === old.id ? column : entry) : [...file.columns, column]
   return { ...file, columns, tools }
 }
+
+// TVL-62: Setup → Columns → "Remove the value lists" — every list column becomes a text column (its values and aliases go;
+// each tool keeps the text it holds, also in Is Tool Validated, whose type is otherwise locked). Calculated columns are not
+// touched. The tools are not changed.
+export const listColumns = (columns: ColumnDef[]): ColumnDef[] => columns.filter((column) => column.type === 'list')
+export function removeValueLists<F extends { columns: ColumnDef[] }>(file: F): F {
+  if (!listColumns(file.columns).length) return file
+  return { ...file, columns: file.columns.map((column) => column.type !== 'list' ? column : normalColumn({ id: column.id, name: column.name, type: 'text', ...(column.field ? { field: column.field } : {}), ...(column.hidden ? { hidden: true } : {}) })) }
+}
+// TVL-63: a calculated column holds only a value an owner typed (the Validation Status override, marked `entered`); a value a
+// source wrote into it before is not kept (it is no longer mapped, TVL-47).
+export const keptInCalculated = (column: Pick<ColumnDef, 'type'>, entered: readonly string[] | undefined, id: string) => column.type !== 'calculated' || Boolean(entered?.includes(id))
