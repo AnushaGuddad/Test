@@ -124,6 +124,12 @@ test('QV-75: Month tab — per stream the Completed rows equal completedCount an
   const october = monthReleaseRows(streamsOf(full, '2026-10'), full.windchill, '2026-10', full.profiles)
   assert.deepEqual(['DP', 'CP', 'IOCC', 'Content', 'Tool Validations', 'Platform', 'S&S IT', 'ECP'].map((name) => [name, count(october, name, 'Completed'), count(october, name, 'Supported')]),
     [['DP', 1, 2], ['CP', 1, 2], ['IOCC', 1, 2], ['Content', 2, 0], ['Tool Validations', 2, 1], ['Platform', 1, 0], ['S&S IT', 0, 2], ['ECP', 0, 1]])
+  // DF-1400 / DF-1401: a stream with data never gets "(entered by an Admin)" rows, so a drift between a count and its
+  // release list cannot hide as marked rows.
+  for (const month of ['2026-09', '2026-10', '2026-11']) {
+    const streams = streamsOf(full, month), withData = new Set(streams.filter((stream) => !stream.noData).map((stream) => stream.name))
+    assert.deepEqual(monthReleaseRows(streams, full.windchill, month, full.profiles).filter((entry) => entry.entered && withData.has(entry.stream)), [], `${month}: no entered rows for a stream with data`)
+  }
   // The page's Supported summary is drawn from the same lines: the Windchill line is windchillSupported of the export.
   const sns = windchillStreamExports(windchill.views)[0].view
   assert.deepEqual(summaryLine(full, '2026-10', 'S&S IT').releases, windchillSupported(snsRows, columns, '2026-10', windchillOptionsForView(sns)))
