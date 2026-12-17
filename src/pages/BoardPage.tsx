@@ -30,11 +30,11 @@ import { useToolValidationsEnv } from '../useToolValidations'
 import { monthToolKeys } from '../toolValidations'
 import { SupportedReleasesTable } from '../components/DpMonthCounts'
 import { matchedFeatureColumns } from '../components/matchedFeatureColumns'
-import { PeriodSelect, ReleaseCounts, ReleaseSourceBar, type CountValue, type ReleaseScope } from '../components/ReleasePage'
+import { countedColumn, CountedFilterLine, countedKeeps, CountedMissing, PeriodSelect, ReleaseCounts, ReleaseSourceBar, type CountingView, type CountValue, type ReleaseScope } from '../components/ReleasePage'
 import { useDpBoardColumn } from '../useDpBoardColumn'
 import { CpReportView } from '../components/CpReportView'
 import { IoccTreeView } from '../components/IoccTreeView'
-import { completedCount, cpReportFor, defaultStreamReleases, ioccTreeReportFor, modelMonth, modelPartOf, supportedCount, toolReportFor } from '../releaseOverview'
+import { completedCount, countedRows, cpReportFor, defaultStreamReleases, type CountedAs, ioccTreeReportFor, modelMonth, modelPartOf, supportedCount, toolReportFor } from '../releaseOverview'
 import { releasesInMonth } from '../windchillReleases'
 import type { ModelPartView } from '../components/ReleaseView'
 import { ToolListTable, ValidationDocumentsTable } from '../components/ToolQueriesView'
@@ -53,6 +53,7 @@ import { useEpicSetupFile } from '../useEpicSetup'
 import { dpBoardCandidates, dpBoardMatch } from '../dpBoardMatch'
 import { DpBulkCreate } from '../components/DpBulkCreate'
 import { formatDate, formatDateTime, monthName } from '../format'
+import { ioccListedReason } from '../ioccMilestones'
 import { approvalDateFrom, viewMonthOf } from '../releaseSource'
 import { viewSource } from '../viewSources'
 import { listAzureConnectionProfiles } from '../azureCredentials'
@@ -264,7 +265,15 @@ function ReadOnlyView({ id, name, role, azure, store, month, gitNote, otherView,
   const dpMatches = useDpMatches(isDp ? source?.items : undefined, dpCandidates, threshold)
   const featureMatch = useMemo(() => (row: AzureWorkItem) => dpCandidates ? (dpMatches?.get(row.id) ?? dpBoardMatch(row, dpCandidates, threshold)).feature : undefined, [dpCandidates, dpMatches, threshold])
   // PIR-69: the DP releases the Product Owner filter keeps, by the QMS-0025 Feature matched.
-  const dpShown = isDp && keepRelease ? items.filter((item) => keepRelease([featureMatch(item)?.item])) : items
+  const countStream = stream && ((countStreams as readonly string[]).includes(stream.name) || (stream.custom && stream.rule === 'iocc')) ? stream.name : undefined
+  const counted = countStream ? defaultStreamReleases(store.state, azure.connectionProfiles, month).find((entry) => entry.name === countStream) : undefined
+  // The Releases table's "Counted as" column and the Completed / Supported tiles as its filter: the releases behind the
+  // tiles (the same counting), joined to the rows by their work items; none while the counts are entered or missing.
+  const [onlyCounted, setOnlyCounted] = useState<CountedAs | ''>('')
+  const countedList = counted && !counted.noData ? counted.counted : undefined
+  const counting = useMemo<CountingView | undefined>(() => countedList ? { month, counted: countedList, only: onlyCounted, onPick: setOnlyCounted } : undefined, [countedList, month, onlyCounted])
+  const dpJoined = useMemo(() => isDp && counting ? countedRows(counting.counted, items, (item) => String(item.id), (item) => [item.id]) : undefined, [isDp, counting, items])
+  const dpShown = (isDp && keepRelease ? items.filter((item) => keepRelease([featureMatch(item)?.item])) : items).filter((item) => !dpJoined || countedKeeps(onlyCounted, dpJoined.byRow.get(String(item.id))))
   // QV-65: the hours of the matched Feature's Time Writing Tasks (as IOCC, Content and Tool Validations show them).
   const hoursOf = useMemo(() => timeWritingHours(azure.items), [azure.items])
   const allDp = source?.items ?? noItems
@@ -284,6 +293,7 @@ function ReadOnlyView({ id, name, role, azure, store, month, gitNote, otherView,
     { id: '@dp-backup', label: 'Possible QEs', sortable: false, value: (item) => possibleQes(item, allDp, qeFor(item, qeSource)?.qe ?? '').join(', '), title: () => 'Assigned to the earlier releases of the same product (newest first), not the QE and not the release’s own Assigned To' },
     { id: '@dp-month', label: 'Month & Year', value: (item) => dpMonthText(item), title: (item) => ddtMonthOf(item) ? 'The month of the DDT Date: the month this release is listed in' : dpPlannedMilestones(item).length ? 'No DDT Date: listed in the months of its Planned / ToBePlanned milestones, not counted as Supported or Completed' : 'No DDT Date and no planned milestone: listed only with All months, never counted', sortable: false },
     { id: '@dp-milestones', label: 'Milestones', value: (item) => dpMilestoneText(item), title: () => '✓ = Done with a date: counts as Supported in that month (DDT ✓ also as Completed)', sortable: false },
+    ...(dpJoined ? [{ ...countedColumn<AzureWorkItem>((item) => dpJoined.byRow.get(String(item.id)), () => `no milestone Done in ${monthName(month)}`), id: '@dp-counted' }] : []),
     // DMS-18: per milestone the User Story, its State and Sprint, and what is due or why nothing is.
     { id: '@dp-milestone-stories', label: 'Milestone User Stories', sortable: false, value: (item) => milestoneView.ready ? planText(milestoneView.byRow.get(item.id)) : '', render: (item) => milestoneView.ready ? planText(milestoneView.byRow.get(item.id)) || '—' : milestoneView.sprintsError ? 'Sprints not read' : '—', title: () => milestoneView.sprintsError ? `The Sprints of the Time Writing connection could not be read: ${milestoneView.sprintsError}` : `Automatic updates are ${milestoneView.on ? 'On' : 'Off'} (Admin → Streams → Bulk creation → Digital Platform milestone Sprints). PRD, SFV and DT stories are moved to the Sprint of the done date and closed; IQOQ is only moved — a person verifies and closes it.` },
     ...matchedFeatureColumns<AzureWorkItem>(featureMatch, hoursOf).map((column) => ({ ...column, id: `@dp-${column.id}` })),
@@ -326,8 +336,6 @@ function ReadOnlyView({ id, name, role, azure, store, month, gitNote, otherView,
   // (2) QV-58: CP, DP and IOCC count their Completed and Supported releases of the header month (as Pulse Check), with
   // the counts an Admin entered while the stream has no data; Releases in the month as the Releases table lists them.
   // STR-03: a custom stream "Like IOCC" counts its Completed and Supported releases by IOCC's rules.
-  const countStream = stream && ((countStreams as readonly string[]).includes(stream.name) || (stream.custom && stream.rule === 'iocc')) ? stream.name : undefined
-  const counted = countStream ? defaultStreamReleases(store.state, azure.connectionProfiles, month).find((entry) => entry.name === countStream) : undefined
   const dpCounts = useMemo(() => isDp && source ? dpMonthCounts(source.items, month) : null, [isDp, source, month])
   const isIocc = stream?.rule === 'iocc'
   const ioccItems = isIocc && !isIoccTree ? monthItems : noItems
@@ -380,7 +388,7 @@ function ReadOnlyView({ id, name, role, azure, store, month, gitNote, otherView,
     const rules = ioccTree ? ioccTreeRules : countRules[countStream] ?? countRules.IOCC
     const value = (count: number | undefined, hint: ReactNode): CountValue => counted.noData && !counted.entered ? { value: '—', hint: `No data (${counted.noData}) — placeholder` } : counted.noData ? { value: count ?? '—', hint: `Entered by an Admin · no data (${counted.noData})` } : { value: count ?? '—', hint }
     const listed = isDp ? monthItems.length : isCp && cp ? cp.report.rows.length : ioccTree ? ioccTree.report.rows.length : ioccMonth
-    counts = <ReleaseCounts month={month}
+    counts = <ReleaseCounts month={month} pick={counting}
       releases={counted.noData ? { value: '—', hint: `No data (${counted.noData})` } : { value: listed, hint: `${streamLabel(countStream)} releases the Releases table lists for the month` }}
       completed={value(completedCount(counted), rules.completed)}
       supported={value(supportedCount(counted), dpCounts ? `${rules.supported} · ${dpCounts.milestones.length} milestone${dpCounts.milestones.length === 1 ? '' : 's'}: ${dpMilestones.map(([milestone]) => `${dpMilestoneNames[milestone].short} ${dpCounts.byMilestone[milestone]}`).join(' · ')}` : rules.supported)}
@@ -412,11 +420,13 @@ function ReadOnlyView({ id, name, role, azure, store, month, gitNote, otherView,
     : !items.length && source.items.length && !modelView?.releases.length && !modelView?.documents.length ? (<TablePanel title={stream ? 'Releases' : undefined}>{isDp ? <EmptyState title={`No release has its DDT Date — or, without one, a planned milestone — in ${monthName(month)}.`} detail="Pick another month in the header, or choose All months (next to ↻). The counts above still include milestones Done in the month." /> : <EmptyState title={`No items in ${monthName(month)}.`} detail={`${source.items.length} items have an approval date (else a changed date) in other months. Pick another month in the header, or choose All months (next to ↻).`} />}</TablePanel>)
     : isDp ? <ResultTabs id={`azure:${id}`} rawCount={items.length} main={<TablePanel title="Releases">
         {bulkOpen && <DpBulkCreate rows={(source?.items ?? []).filter((item) => picked.includes(item.id))} azure={azure} featureSetup={featureSetup} featureMatch={featureMatch} onClose={() => { setBulkOpen(false); setPicked([]) }} />}
+        {counting && <CountedFilterLine view={counting} />}
         <QueryView formulaView={id} name={name} items={dpShown} columns={columns} orderBy={orderBy} unresolved={unresolved} queryOnly choose lead={dpLead} more={dpColumns} extra={boardColumn} actions={dpBulk} />
+        {dpJoined && <CountedMissing missing={dpJoined.missing} />}
       </TablePanel>} raw={raw(items)} />
     : isIoccTree && ioccTreeShown ? <ResultTabs id={`azure:${id}`} rawCount={source.items.length} main={<IoccTreeView keep={keepRelease} report={ioccTreeShown.report} stream={streamName} azure={azure} assign={assign} featureSetup={featureSetup} threshold={threshold} />} raw={raw(source.items)} />
-    : isCp && cp ? <ResultTabs id={`azure:${id}`} rawCount={source.items.length} main={<CpReportView keep={keepRelease} report={(cpShown ?? cp).report} azure={azure} assign={assign} featureSetup={featureSetup} threshold={threshold} enrichment={cp.enrichmentName} />} raw={raw(source.items)} />
-    : role === 'release-source' || stream ? <ReleaseView formulaView={id} models={modelView} empty={modelView ? modelEmpty : undefined} keep={keepRelease} name={name} stream={stream?.name} items={items} backlog={azure.items} azure={azure} assign={assign} featureSetup={featureSetup} rule={stream?.rule} patterns={namingPatterns} area={area} fuzzy={stream?.fuzzy} onOpenBulkEpics={openBulkEpics} threshold={threshold} columns={viewColumns} orderBy={orderBy} unresolved={unresolved} />
+    : isCp && cp ? <ResultTabs id={`azure:${id}`} rawCount={source.items.length} main={<CpReportView counting={counting} keep={keepRelease} report={(cpShown ?? cp).report} azure={azure} assign={assign} featureSetup={featureSetup} threshold={threshold} enrichment={cp.enrichmentName} />} raw={raw(source.items)} />
+    : role === 'release-source' || stream ? <ReleaseView counting={isIocc ? counting : undefined} countedReason={isIocc ? (release) => ioccListedReason(release.items, month) : undefined} formulaView={id} models={modelView} empty={modelView ? modelEmpty : undefined} keep={keepRelease} name={name} stream={stream?.name} items={items} backlog={azure.items} azure={azure} assign={assign} featureSetup={featureSetup} rule={stream?.rule} patterns={namingPatterns} area={area} fuzzy={stream?.fuzzy} onOpenBulkEpics={openBulkEpics} threshold={threshold} columns={viewColumns} orderBy={orderBy} unresolved={unresolved} />
     : <TablePanel><QueryView formulaView={id} name={name} items={items} columns={viewColumns} orderBy={orderBy} unresolved={unresolved} /></TablePanel>
   // (1) QV-48, QV-70: the source bar; Show (on CP too since QV-72: All months lists every release container signed in any month; its counts stay the header month's), ↻ and ⋯.
   // QV-73: on the row of the page actions, ⚙ last; the warnings about the data shown under that row.
