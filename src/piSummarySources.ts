@@ -41,6 +41,8 @@ export function summarySourceOf(datasets: readonly Dataset[], entries: readonly 
 // PIS-15: the period of the Summary's blocks — by default the PI's months (Year / Quarter / Month as on My dashboard, MYD-24);
 // a choice of the viewer is kept for that PI only, in this visit, and is never saved. At the PI's period a block with a Date
 // column is limited to the PI's start and finish day, as on its slide (PIS-06).
+// PIS-15: the people rows of the Summary are already the chosen PI's — never limited by the period (PIS-06), on the panel.
+export const periodApplies = (key: string) => key !== 'builtin:pireviewsummary'
 export function piPeriod(months: readonly string[]): Period {
   return { years: [...new Set(months.map((month) => Number(month.slice(0, 4))))].sort((a, b) => a - b), quarters: [], months: [...months].sort() }
 }

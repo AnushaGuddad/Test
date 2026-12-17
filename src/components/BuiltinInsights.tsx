@@ -23,8 +23,9 @@ import { insightKindOf as kindOf } from '../onDemand'
 import { useChartSizes } from '../useChartSize'
 import { MultiSelect } from './MultiSelect'
 import { narrowPeriod, offeredMonths, offeredQuarters, periodQuarters, periodYears, type Period } from '../dashboard'
-import { narrowToDays } from '../dashboardPages'
-import { summaryEntries, summaryPeriod, summarySourceOf, type SiteInput } from '../piSummarySources'
+import { asInsight, narrowToDays } from '../dashboardPages'
+import { isNestedPivot } from '../onDemandInsights'
+import { periodApplies, summaryEntries, summaryPeriod, summarySourceOf, type SiteInput } from '../piSummarySources'
 import type { LoadAction } from '../dashboardSources'
 import { formatDate } from '../format'
 import { useDashboardPage } from '../useDashboardPage'
@@ -51,7 +52,8 @@ export function BuiltinInsights({ page, dataset, sources }: { page: BuiltinPage;
 function InsightsPanel({ page, dataset, env, sources, tools }: { page: BuiltinPage; dataset: Dataset; env: NonNullable<NonNullable<React.ContextType<typeof ToolValidationsContext>>['pages']>; sources?: PanelSources; tools: NonNullable<React.ContextType<typeof ToolValidationsContext>>['store'] }) {
   const id = builtinDashboardId(page), name = builtinPages[page]
   const dash = useDashboardPage(env.git, id, page === 'pireviewsummary' ? piReviewSourcePattern : undefined)
-  // PIS-14…PIS-18: PI Review → Summary is a dashboard — blocks over every data source of the site, the PI as the period.
+  // PIS-14…PIS-18: PI Review → Summary is a dashboard — blocks over every data source of the site, the PI as the period
+  // (the people rows of the PI are already the PI's: never limited by the period, PIS-06).
   const summary = page === 'pireviewsummary' && Boolean(sources)
   const dashboard = dash.dashboard
   const sizes = useChartSizes()
@@ -83,7 +85,7 @@ function InsightsPanel({ page, dataset, env, sources, tools }: { page: BuiltinPa
   const datasets = useMemo(() => [...sixSets, ...entries.map((entry) => entry.dataset)], [sixSets, entries])
   const datasetOf = (block: DashboardBlock) => summary && sources ? summarySourceOf(sixSets, entries, block.source, sources.sees) : datasets.find((entry) => entry.key === block.source) ?? dataset
   // PIS-15: at the PI's period a block with a Date column counts the PI's days only (as its slide, PIS-06); another period: its months.
-  const narrow = (source: Dataset, block: DashboardBlock) => source.problem ? null : !summary ? narrowRows(source, block, null) : shown.atPi ? (span ? narrowToDays(source, block, span).narrowed : narrowRows(source, block, null)) : narrowRows(source, block, months)
+  const narrow = (source: Dataset, block: DashboardBlock) => source.problem ? null : !summary || !periodApplies(source.key) ? narrowRows(source, block, null) : shown.atPi ? (span ? narrowToDays(source, block, span).narrowed : narrowRows(source, block, null)) : narrowRows(source, block, months)
   const loadOf = (block: DashboardBlock) => { const found = summary ? entries.find((entry) => entry.dataset.key === block.source) ?? entries.find((entry) => entry.load && entry.dataset.key.split(':')[0] === block.source.split(':')[0]) : undefined
     return found?.load && found.load !== 'windchill' && found.dataset.problem && sources?.load ? <button type="button" className="ghost" onClick={() => sources.load!(found.load!)}>{loadLabel[found.load]}</button> : null }
   const topics = [...new Set([...insightTopicSuggestions, ...slideTopicsUsed(dashboard.blocks)])]
@@ -107,7 +109,9 @@ function InsightsPanel({ page, dataset, env, sources, tools }: { page: BuiltinPa
   const tiles = dashboard.blocks.filter((entry) => entry.type === 'kpi')
   const panels = dashboard.blocks.filter((entry) => entry.type !== 'kpi')
   // PIS-02: the slide an Insight is on, visible without opening the editor (an older app version drops it, LIM-592).
-  const marked = (entry: DashboardBlock, actions: React.ReactNode) => { const mark = slideMarkOf(entry), load = loadOf(entry); return mark || load ? <>{load}{mark && <Pill>{mark}</Pill>}{actions}</> : actions }
+  // PIS-16 (LIM-686): what a marked block looks like on its slide when it differs from the panel.
+  const slideNote = (entry: DashboardBlock) => !entry.slide ? '' : isNestedPivot(asInsight(entry)) ? 'On the slide: by its first field' : ['bar', 'line', 'pie', 'pareto'].includes(entry.type) ? 'In the .pptx: its figures table' : ''
+  const marked = (entry: DashboardBlock, actions: React.ReactNode) => { const mark = slideMarkOf(entry), load = loadOf(entry), note = slideNote(entry); return mark || load ? <>{load}{mark && <Pill>{mark}</Pill>}{note && <small className="muted">{note}</small>}{actions}</> : actions }
   const thing = summary ? 'block' : 'chart'
   const several = periodYears(shown.period, currentYear).length > 1
   const years = [...new Set([currentYear - 3, currentYear - 2, currentYear - 1, currentYear, currentYear + 1, ...shown.period.years])].sort((a, b) => a - b)
@@ -135,7 +139,7 @@ function InsightsPanel({ page, dataset, env, sources, tools }: { page: BuiltinPa
         <MultiSelect label="Year" options={years.map((year) => [String(year), String(year)])} value={shown.period.years.map(String)} onChange={(value) => setPeriod({ ...shown.period, years: value.map(Number) })} />
         <MultiSelect label="Quarter" options={offeredQuarters(periodYears(shown.period, currentYear)).map((quarter) => [quarter, several ? `Q${quarter.slice(6)} ${quarter.slice(0, 4)}` : `Q${quarter.slice(6)}`])} value={shown.period.quarters} onChange={(value) => setPeriod({ ...shown.period, quarters: value })} />
         <MultiSelect label="Month" options={offeredMonths(periodQuarters(shown.period, currentYear)).map((month) => [month, monthShort(month, several)])} value={shown.period.months} onChange={(value) => setPeriod({ ...shown.period, months: value })} />
-        <button type="button" className="text-button" disabled={shown.atPi} onClick={() => setChosen(null)}>Reset filters</button>
+        <button type="button" className="ghost" disabled={shown.atPi} onClick={() => setChosen(null)}>Reset filters</button>
       </div><p className="muted dsh-scope" role="status">Period: {periodText}.</p></div>}
       {!dashboard.blocks.length && <EmptyState title={summary ? 'No blocks yet.' : 'No charts yet.'} detail={summary ? reason ? 'The Tool Owner adds blocks over the data sources of the app.' : 'Add the first one with ＋ Add block…: a KPI tile, a bar, line, pie or Pareto chart, a pivot table or a narrative over any data source of the app.' : reason ? 'The Tool Owner adds charts over this page’s rows.' : 'Add the first one with ＋ Add chart…: a bar, line, pie or Pareto chart, a KPI tile, a summary table or a narrative over the table above.'} />}
       {tiles.length > 0 && <Metrics>{tiles.map((entry) => <KpiTile key={entry.id} dataset={datasetOf(entry)} block={entry} narrowed={narrow(datasetOf(entry), entry)} />)}</Metrics>}

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { isSummaryExtra, piPeriod, summaryEntries, summaryPeriod, summarySourceOf } from '../src/piSummarySources.ts'
+import { isSummaryExtra, periodApplies, piPeriod, summaryEntries, summaryPeriod, summarySourceOf } from '../src/piSummarySources.ts'
 import { piReviewSources } from '../src/builtinInsights.ts'
 import { fieldsDataset } from '../src/dashboardSources.ts'
 import { narrowToDays } from '../src/dashboardPages.ts'
@@ -30,6 +30,8 @@ test('PIS-15: the period of the Summary’s blocks is the PI by default — its 
   assert.equal(limited.applies, true)
   assert.deepEqual(limited.narrowed.page.rows.map((row) => row.cells.day), ['2026-10-15', '2026-11-30'])
   assert.equal(limited.narrowed.outside, 2); assert.equal(limited.narrowed.noDate, 1)
+  assert.equal(periodApplies('builtin:pireviewsummary'), false, 'the people rows are the PI’s already: never limited on the panel')
+  assert.equal(periodApplies('page:issues'), true)
   const whole = narrowToDays(issues, block({ period: '' }), span)
   assert.equal(whole.applies, false); assert.equal(whole.narrowed.page.rows.length, 5)
 })
