@@ -204,14 +204,14 @@ test('TC-CON-124: Stream mapping lists every connection of a stream with its rol
   assert.deepEqual((await mapping.locator("thead th").allTextContents()).slice(0, 2), ['Stream', 'Role'])
   const expected = [['Tool Validations', 'Tool List'], ['Tool Validations Signed documents', 'Validation Documents'], ['Tool Validations archive', 'Not used'], ['CP', 'Release tree'], ['CP Releases', 'Other — not used by the stream'], ['CP documents (old)', 'Other — not used by the stream'], ['DP [Completed Releases]', 'Stream query'], ['DP second', 'Other — not used by the stream']]
   for (const [name, role] of expected) assert.equal(await text(roleCell(page, name)), role, name)
-  assert.match(await text(mappingRow(page, 'CP documents (old)').locator('td').first()), /^CP CP documents \(old\)$/, 'the stream’s rows carry the stream’s name')
+  assert.match(await text(mappingRow(page, 'CP documents (old)').locator('td').first()), /^Clinical Platform CP documents \(old\)$/, 'the stream’s rows carry the stream’s name')
   for (const [name] of expected) assert.equal(await mappingRow(page, name).getByRole('button', { name: 'Edit', exact: true }).count(), 1, `Edit on ${name}`)
   await shot(page, 'stream-mapping-roles', mapping)
   // CON-155: removal from the Stream mapping row, for everyone, with the consequence; Cancel removes nothing.
   await mappingRow(page, 'CP').getByRole('button', { name: 'More actions: Shared view CP', exact: true }).click()
   await page.getByRole('menuitem', { name: 'Remove for everyone…' }).click()
   const removal = page.getByRole('dialog', { name: 'Remove “CP” for everyone?' })
-  assert.match(await text(removal), /What this changes for its stream “CP” is now: CP · Release tree\. CP then reads “CP Releases” as its Release tree; not used: “CP documents \(old\)”\./)
+  assert.match(await text(removal), /What this changes for its stream “CP” is now: Clinical Platform · Release tree\. Clinical Platform then reads “CP Releases” as its Release tree; not used: “CP documents \(old\)”\./)
   await shot(page, 'stream-mapping-removal', removal)
   await removal.getByRole('button', { name: 'Cancel' }).click()
   await removal.waitFor({ state: 'detached' })

@@ -55,16 +55,16 @@ test('CON-153: an edit that takes a connection out of its stream, moves it or ch
   assert.ok(question.consequences.some((line) => /automatic merge of the master list stops until a Tool Owner or co-owner confirms.*No tool is marked or removed/.test(line)))
   // The only connection leaves: the stream is then Not mapped.
   const alone = streamRoleDiff([dp], [{ ...dp, viewName: 'Old releases', reason: 'Old releases' }])
-  assert.match(roleQuestion(alone, 'dp').consequences.join(' '), /DP is then Not mapped: its Release page, Pulse Check line and counts show no data\./)
+  assert.match(roleQuestion(alone, 'dp').consequences.join(' '), /Digital Platform is then Not mapped: its Release page, Pulse Check line and counts show no data\./)
   // Moved to another stream.
   const moved = roleQuestion(streamRoleDiff(all, edit('dp2', { viewName: 'IOCC second', reason: 'IOCC second' })), 'dp2')
-  assert.equal(moved.now, 'DP · Other — not used by the stream'); assert.equal(moved.after, 'IOCC · Stream query'); assert.equal(moved.action, 'Save and move to IOCC')
+  assert.equal(moved.now, 'Digital Platform · Other — not used by the stream'); assert.equal(moved.after, 'Interoperability · Stream query'); assert.equal(moved.action, 'Save and move to Interoperability')
   // A role change without leaving: the documents connection loses the word the role was found by.
   const role = streamRoleDiff([tools, documents], [tools, { ...documents, viewName: 'Tool Validations extra', reason: 'Tool Validations extra' }])
   assert.deepEqual(role.changes.map((change) => `${change.id}:${change.before?.role}>${change.after?.role}`), ['docs:documents>unused'])
   assert.equal(roleQuestion(role, 'docs').action, 'Save and change roles')
   // Used for → Time Writing takes it out of its stream.
-  assert.equal(roleQuestion(streamRoleDiff(all, edit('dp', { role: 'time-tracking' })), 'dp').action, 'Save and leave DP')
+  assert.equal(roleQuestion(streamRoleDiff(all, edit('dp', { role: 'time-tracking' })), 'dp').action, 'Save and leave Digital Platform')
   // The Validation Documents setting names the renamed connection: it names none afterwards.
   const chosen = [tools, view('second', 'Tool Validations B')]
   const orphan = streamRoleDiff(chosen, [tools, { ...chosen[1], viewName: 'Tool Validations C', reason: 'Tool Validations C' }], { setting: 'Tool Validations B' })
@@ -80,9 +80,9 @@ test('CON-155: removing a connection of a stream names what the stream reads aft
   assert.equal(question.now, 'Tool Validations · Tool List'); assert.equal(question.after, 'Removed')
   assert.match(question.consequences.join(' '), /Tool Validations then reads “Tool Validations Signed documents” as its Tool List\./)
   assert.match(question.consequences.join(' '), /automatic merge of the master list stops/)
-  assert.match(roleQuestion(streamRoleDiff([dp], []), 'dp', true).consequences.join(' '), /DP is then Not mapped/)
+  assert.match(roleQuestion(streamRoleDiff([dp], []), 'dp', true).consequences.join(' '), /Digital Platform is then Not mapped/)
   const tree2 = roleQuestion(streamRoleDiff(all, without('cp-tree'), { cpNames: 'cp-names' }), 'cp-tree', true)
-  assert.match(tree2.consequences.join(' '), /CP then reads “CP Releases” as its Release tree/)
+  assert.match(tree2.consequences.join(' '), /Clinical Platform then reads “CP Releases” as its Release tree/)
   assert.equal(streamRoleDiff(all, without('misc')).changes.length, 0, 'a view of no stream has no consequence for a stream')
 })
 
