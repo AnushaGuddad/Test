@@ -234,8 +234,8 @@ test('PIR-285: the Releases slide of a team — Stream, Completed, Supported and
   assert.deepEqual(slides.map((slide) => [slide.eyebrow, slide.title]), [['RELEASES · TEAM 1 OF 2', 'Releases — Platform Services']])
   const table = cellsOf(slides[0].body, 'team-releases')
   assert.deepEqual(table[0], ['Stream', 'Completed', 'Supported'])
-  assert.deepEqual(table.slice(1).map((row) => row.join(' | ')), [`DP | 2 | ${dp.supported ?? '—'}`, 'CP | 1 | — CP has no Supported releases.', 'IOCC | — | —', `All streams | 3 | ${dp.supported ?? '—'}`])
-  assert.match(plain(slides[0].body), /No figure — IOCC: No Release Details data: not fetched yet\./)
+  assert.deepEqual(table.slice(1).map((row) => row.join(' | ')), [`Digital Platform | 2 | ${dp.supported ?? '—'}`, 'Clinical Platform | 1 | — CP has no Supported releases.', 'Interoperability | — | —', `All streams | 3 | ${dp.supported ?? '—'}`])
+  assert.match(plain(slides[0].body), /No figure — Interoperability: No Release Details data: not fetched yet\./)
   assert.doesNotMatch(slides[0].body, /<svg|2026-09|Sep 2026/, 'counts only: no chart, no months')
   // The maker: one stream — no All streams row; a stream the meeting holds no figure for; a meeting without figures.
   const group = { label: 'Platform Services (PLS)', team: pls, features: [] }
