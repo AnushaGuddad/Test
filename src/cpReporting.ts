@@ -1,5 +1,6 @@
 import type { AzureWorkItem } from './domain'
 import { approvalMonthOf } from './releaseSource.ts'
+import { inDays, type DayRange } from './businessTime.ts'
 
 // Clinical Platform (CP) release reporting (docs/CP_Release_Reporting_Implementation.md). The CP data set is the
 // CP_Release_Folder tree query: Release containers, their folders and the documents under them, with the 20 (or more)
@@ -243,10 +244,14 @@ function allMonths(index: { byMonth: Map<string, Map<number, CpSignature[]>> }) 
   for (const releases of index.byMonth.values()) for (const [releaseId, signatures] of releases) merged.set(releaseId, [...(merged.get(releaseId) ?? []), ...signatures])
   return merged
 }
-export function cpMonthReport(tree: ReturnType<typeof cpSignatures>, month: string, names?: ReturnType<typeof cpNameIndex>, settings: CpReportingSettings = defaultCpReportingSettings) {
+// days (QV-81, Pulse Check's Date range): only the QA/QE signatures on a day of the range, each by its own date; a release
+// without one is left out, and its Completed, Release Notes date and documents are those of the signatures kept. The
+// other-month completion review stays a month check.
+export function cpMonthReport(tree: ReturnType<typeof cpSignatures>, month: string, names?: ReturnType<typeof cpNameIndex>, settings: CpReportingSettings = defaultCpReportingSettings, days?: DayRange) {
   const index = treeIndex(tree)
   // QV-72: month 'all' — every release container with a QA/QE signature in any month (the page's All months).
-  const byRelease = month === cpAllMonths ? allMonths(index) : index.byMonth.get(month) ?? new Map<number, CpSignature[]>()
+  const inMonth = month === cpAllMonths ? allMonths(index) : index.byMonth.get(month) ?? new Map<number, CpSignature[]>()
+  const byRelease = days ? new Map([...inMonth].map(([releaseId, signatures]) => [releaseId, signatures.filter((entry) => inDays(entry.date, days))] as const).filter(([, signatures]) => signatures.length)) : inMonth
   const issues = [...tree.issues]
   if (names && !names.withContent) issues.push({ kind: 'name-conflict', ids: [], text: `The names connection has ${names.records} records but none with a Content value: check that its query returns the Content field.` })
   const rows: CpReleaseRow[] = []
