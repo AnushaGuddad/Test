@@ -132,7 +132,7 @@ test('TC-QV-69: Pulse Check → Date range — starts as the month before the he
   await context.close()
 })
 
-test('TC-QV-69: Pulse Check → PI — without the PI’s dates the view gives the reason and no counts, Use the PI’s dates is disabled, and nothing reads the iterations', async () => {
+test('TC-QV-69: Pulse Check → PI — without the PI’s dates (no Time Writing PAT) the view gives the reason and no counts, and Use the PI’s dates is disabled', async () => {
   const { page, context, errors } = await open()
   const iterationReads = []
   page.on('request', (request) => { if (/iterations/i.test(request.url())) iterationReads.push(request.url()) })
@@ -147,6 +147,71 @@ test('TC-QV-69: Pulse Check → PI — without the PI’s dates the view gives t
   await page.locator('.pulse-period select').first().selectOption('month')
   await page.getByRole('tab', { name: /^Releases ·/ }).waitFor()
   assert.deepEqual(iterationReads, [])
+  assert.deepEqual(errors, [])
+  await context.close()
+})
+
+// The Time Writing connection on dev.azure.com, faked: the iteration tree with two dated PIs; every other read answers
+// empty. The iteration reads are recorded, so the scenario sees when Pulse Check reads them.
+const node = (path, children = [], attributes) => ({ name: path.split('\\').at(-1) || 'Quality', path: `\\Quality\\Iteration${path ? `\\${path}` : ''}`, ...(attributes ? { attributes } : {}), children })
+const dated = (start, finish) => ({ startDate: `${start}T00:00:00Z`, finishDate: `${finish}T00:00:00Z` })
+function fakeTimeWriting() {
+  const reads = []
+  const route = (route) => {
+    const request = route.request(), path = decodeURIComponent(new URL(request.url()).pathname)
+    const json = (body) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) })
+    if (/iterations$/.test(path)) reads.push(path)
+    if (path.endsWith('/_apis/work/teamsettings/iterations')) return json({ value: [] })
+    if (path.endsWith('/_apis/wit/classificationnodes/iterations')) return json(node('', [node('PI 2026.3', [], dated('2026-06-11', '2026-09-09')), node('PI 2026.4', [], dated('2026-09-10', '2026-11-11'))]))
+    return json({ value: [] })
+  }
+  return { route, reads }
+}
+
+test('TC-QV-69: Pulse Check → PI — the iterations are read only once Period is PI; a PI with dates counts its months against the previous PI, and Use the PI’s dates switches to a Date range over its days', async () => {
+  const timeWriting = fakeTimeWriting()
+  const tw = { id: 'tw', url: 'https://dev.azure.com/example/Quality/_backlogs/backlog/Team%20A/Epics', token: 'y'.repeat(52), reason: 'QMS-0025', role: 'time-tracking', showInMenu: true }
+  const opened = await openPage(app, { roles: true, initArg: { state, profiles: [...profiles, tw] }, routes: (context) => context.route('https://dev.azure.com/**', timeWriting.route), init: (data) => {
+    if (sessionStorage.getItem('pulse-period-pi')) return
+    localStorage.setItem('demand-planning-mvp-v1', JSON.stringify(data.state))
+    localStorage.setItem('demand-planning-azure-connection-profiles-v1', JSON.stringify(data.profiles))
+    sessionStorage.setItem('pulse-period-pi', 'seeded')
+  } })
+  const { page, context, errors } = opened
+  for (const title of ['Get started', 'Could not fetch from Azure DevOps']) {
+    const dialog = page.getByRole('dialog').filter({ hasText: title })
+    await page.addLocatorHandler(dialog, () => dialog.getByRole('button', { name: 'Close', exact: true }).last().click())
+  }
+  await navigate(page, 'Pulse Check')
+  await page.locator('header.topbar input[type=month]').fill('2026-11')
+  const period = page.locator('.pulse-period select').first()
+  // Month and Date range read no iterations.
+  await page.getByRole('tab', { name: /^Releases ·/ }).waitFor()
+  await period.selectOption('range')
+  await panelOf(page, /^Releases · 1 Oct 2026 – 31 Oct 2026/).waitFor()
+  assert.deepEqual(timeWriting.reads, [], 'no iteration read for Month or Date range')
+  // PI: the iterations are read; the PIs are listed with their dates.
+  await period.selectOption('pi')
+  const releases = panelOf(page, /^Releases · PI 2026\.4 vs PI 2026\.3/)
+  await releases.waitFor()
+  assert.ok(timeWriting.reads.length > 0, 'the iterations were read for PI')
+  const pis = await page.locator('.pulse-period select[aria-label="PI"] option').allInnerTexts()
+  assert.equal(pis.length, 2)
+  assert.match(pis[0], /^PI 2026\.4 · 10 Sept? 2026 – 11 Nov 2026$/)
+  assert.match(pis[1], /^PI 2026\.3 · 11 Jun 2026 – 9 Sept? 2026$/)
+  // Its months: September and October (November's 15th is after the PI), as the PI deck counts it.
+  assert.match(await infoText(page, releases), /September 2026, October 2026/)
+  await panelOf(page, /^Counted releases · PI 2026\.4/).waitFor()
+  const table = await periodTable(releases)
+  assert.deepEqual([table['Digital Platform'].Completed, table.Interoperability.Completed], [2, 1], 'DoseNav and Cora (October), not Vista (November)')
+  // Use the PI's dates: a Date range over the PI's exact days, where Vista's DT of 10 Nov counts.
+  await page.getByRole('button', { name: 'Use the PI’s dates' }).click()
+  const byDay = panelOf(page, /^Releases · 10 Sept? 2026 – 11 Nov 2026/)
+  await byDay.waitFor()
+  assert.deepEqual([await page.getByLabel('From', { exact: true }).inputValue(), await page.getByLabel('To', { exact: true }).inputValue()], ['2026-09-10', '2026-11-11'])
+  assert.equal((await periodTable(byDay))['Digital Platform'].Completed, 3)
+  await period.selectOption('month')
+  await page.getByRole('tab', { name: /^Releases ·/ }).waitFor()
   assert.deepEqual(errors, [])
   await context.close()
 })

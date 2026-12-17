@@ -13,6 +13,7 @@ import * as meeting from '../src/piMeetingData.ts'
 import { meetingReleaseInputs } from '../src/piMeetingSources.ts'
 import { setCustomStreams, setModelReleaseFilter } from '../src/streams.ts'
 import { setToolMasterList } from '../src/toolQueries.ts'
+import { emptyViews, parseViews, serializeViews } from '../src/personalViews.ts'
 
 // QV-80…QV-83 Pulse Check by PI and Date range: the range's check and slices, each stream's day clip at a range edge
 // (every piece of evidence by its own UTC day, before the releases are made unique), whole months = the Quarter view, the
@@ -267,3 +268,14 @@ test('QV-83: the Counted releases rows of a Date range equal the period table pe
   const table2 = readFileSync(new URL('../src/components/CountedReleasesTable.tsx', import.meta.url), 'utf8')
   assert.match(table2, /exportName=\{`Counted releases \$\{exportLabel\}`\}/)
 }))
+
+test('QV-80: the saved Date range and PI survive the personal views file in Git; the page reads the iterations only while Period is PI (TC-QV-65)', () => {
+  for (const choice of [{ kind: 'range', key: '', from: '2026-12-01', to: '2026-12-15' }, { kind: 'pi', key: 'PI 26.4' }]) {
+    const text = serializeViews({ ...emptyViews(), filters: { pulse: choice } })
+    assert.deepEqual(readPulsePeriod(parseViews(text).filters.pulse), choice)
+  }
+  const page = readFileSync(new URL('../src/pages/PulseCheckPage.tsx', import.meta.url), 'utf8')
+  assert.match(page, /usePiIterations\(azure, period\.kind === 'pi'\)/)
+  assert.equal((page.match(/usePiIterations\(/g) ?? []).length, 1)
+  assert.doesNotMatch(page, /usePiChoice\(/)
+})
