@@ -10,7 +10,7 @@ import { completionDateOf } from './toolQueries.ts'
 import type { NamingPattern } from './namingPatterns.ts'
 import type { PageKind } from './menuLayout.ts'
 import type { AzureWorkItem } from './domain'
-import { cleanColumns, normalColumn, cleanValues, columnIdPattern, keepValue, listValue, maxColumns, rawValue, startingColumns, statusColumnId, validationStatuses, valueProblem, type CellValue, type ColumnDef } from './toolColumns.ts'
+import { cleanColumns, normalColumn, cleanValues, columnIdPattern, keepValue, listValue, maxColumns, rawValue, startingColumns, statusColumnId, knownValidationStatuses, valueProblem, type CellValue, type ColumnDef } from './toolColumns.ts'
 export * from './toolColumns.ts'
 
 // TVL-01…TVL-14 Tool Validations master list: every tool the team has validated, kept in the Git data repository next to
@@ -262,11 +262,15 @@ export type PrrOrigin = 'calculated' | 'default' | 'from the source' | 'entered 
 const originOf: Record<DueFrom, PrrOrigin | ''> = { source: 'from the source', entered: 'entered by hand', calculated: 'calculated', default: 'default', none: '' }
 // TVL-48: "Due soon" reaches as far as the largest due date highlight band; with no bands, as far as the team's window of days.
 export const dueSoonDays = (file: Pick<ToolValidationsFile, 'highlights' | 'defaultDays'>) => { const bands = file.highlights ?? defaultHighlights; return bands.length ? Math.max(...bands.map((band) => band.days)) : file.defaultDays }
+// TVL-60 (the product owner, 17 Dec 2026; closes OI-28): the status of a tool with no due date (no Last Validation Date and no
+// due date from a source or by hand) — Validation In-Progress when the tool is linked to the Tool List [TFS] source (the
+// built-in query, id "stream"; also when it is no longer in it now, and whatever other sources it has), else Need Info.
+export const noDueStatus = (entry: Pick<ToolEntry, 'sources'>) => Object.hasOwn(entry.sources, streamSourceId) ? 'Validation In-Progress' : 'Need Info'
 export function validationStatus(file: Pick<ToolValidationsFile, 'highlights' | 'defaultDays'>, entry: ToolEntry, today: string, columnId = statusColumnId): { value: string; origin: PrrOrigin; known: boolean } {
   const given = (entry.values && Object.hasOwn(entry.values, columnId) ? entry.values[columnId] : undefined)
-  if (typeof given === 'string' && given) return { value: given, origin: entry.entered?.includes(columnId) ? 'entered by hand' : 'from the source', known: validationStatuses.includes(given) }
+  if (typeof given === 'string' && given) return { value: given, origin: entry.entered?.includes(columnId) ? 'entered by hand' : 'from the source', known: knownValidationStatuses.includes(given) }
   const { due } = dueOf(entry)
-  if (!due) return { value: 'New validation', origin: 'calculated', known: true }
+  if (!due) return { value: noDueStatus(entry), origin: 'calculated', known: true }
   const left = daysBetween(today, due)
   return { value: left < 0 ? 'Overdue' : left <= dueSoonDays(file) ? 'Due soon' : 'Later', origin: 'calculated', known: true }
 }
