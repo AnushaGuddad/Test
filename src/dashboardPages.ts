@@ -95,7 +95,12 @@ export const pageOfSource = (source: string) => source.startsWith('page:') ? sou
 // capped (DSH-21): why the rows are not complete (an Azure query over 5,000 rows or 30 columns); readAt: when they were read.
 // sample (OND-143): the rows are the synthetic Azure DevOps sample's (a publish refuses them); samePerson (OND-143): who a
 // Team member value is, so that two spellings of one person count once (the Time Writing hours only).
-export interface Dataset { key: string; name: string; page: OnDemandPage; problem?: string; kind?: string; note?: string; statusDays?: number; capped?: string; readAt?: string; sample?: boolean; samePerson?: (name: string) => string }
+// scope (MYD-37…MYD-40, My dashboard only): the rows were limited to the viewer (`mine`: the field that names the
+// person and how many rows the source had) or the source has no such field and stays team-wide (`team`).
+export type DatasetScope = { kind: 'mine'; field: string; total: number } | { kind: 'team' }
+export const teamWideText = 'Team-wide: this source has no Assigned To'
+export const scopeText = (scope: DatasetScope | undefined, shown: number) => !scope ? '' : scope.kind === 'team' ? `${teamWideText}.` : `Only yours: the rows whose ${scope.field} is you (${shown} of ${scope.total}).`
+export interface Dataset { key: string; name: string; page: OnDemandPage; problem?: string; kind?: string; note?: string; statusDays?: number; capped?: string; readAt?: string; sample?: boolean; samePerson?: (name: string) => string; scope?: DatasetScope }
 const asPage = (id: string, name: string, columns: OnDemandColumn[], rows: OnDemandRow[]): OnDemandPage => ({ schema: 1, kind: 'on-demand-page', id, name, description: '', keyPrefix: 'DSH', columns, rows, insights: [] })
 // A table page's rows as saved in Git (the viewer's unsaved changes are not shown).
 export const pageDataset = (page: OnDemandPage): Dataset => ({ key: pageSource(page.id), name: page.name, page })
