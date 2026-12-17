@@ -109,7 +109,7 @@ export function BoardPage({ azure, store, current, month, git, onOpenConnection,
 const countRules: Record<string, { completed: string; supported: string }> = {
   DP: { completed: 'DT (Design Transfer) Done with the DDT Date in the month', supported: 'A milestone (DT, SFV, PRD or RPE) Done in the month, each release once' },
   CP: { completed: 'Main Release Notes signed by QA/QE in the month (also supported)', supported: 'Any document under the release signed by QA/QE in the month' },
-  IOCC: { completed: 'Release Notes or Verification Report signed in the month', supported: 'Release Plan, Release Notes or Verification Report signed in the month, each release once' },
+  IOCC: { completed: 'Release Notes (a Title with the words Release Notes, not just Notes) or Verification Report signed in the month', supported: 'Release Plan, Release Notes or Verification Report signed in the month, each release once' },
 }
 // QV-92, QV-98: IOCC (or a custom stream "Like IOCC") with a release tree query.
 const ioccTreeRules = { completed: 'Release Notes or Verification Report under the release signed by QA/QE in the month, the first of those signatures deciding the month (also supported)', supported: 'Any Document, Artifact or Artifact Review under the release signed by QA/QE in the month, each release once — a release is a Release item with no Release below it' }
