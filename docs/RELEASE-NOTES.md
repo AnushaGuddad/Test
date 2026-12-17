@@ -2,6 +2,15 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v21.23.0 — 2026-12-17
+
+**Added**
+- **A button on Home for a page** — ＋ Add page and Edit the page have **Show a button on Home** and a **Button label** (empty: the page name); Home shows those pages as buttons in a new first tile **Quick links**, in the menu's order, for everyone who may open the page, and Home's head has **＋ Add page…**, which opens Add page with the box ticked. Saved with the page's place in `menu-layout.json`; unticking, hiding or deleting the page removes the button; an older app version drops it when it saves the menu (PGB-40, NAV-60, NAV-61, LIM-710).
+
+DF-1570, DF-1571; TC-PGB-31, TC-NAV-60.
+
+PR #247.
+
 ## v21.22.0 — 2026-12-17
 
 **Changed**
