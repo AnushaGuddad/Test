@@ -965,7 +965,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | CI-09 | SR-21 | UR-14 | T | M | TC-CI-05 | — | `release-notes.test.mjs`, `release-changes.test.mjs` | KB-209 |
 | CI-10 | SR-21 | UR-14 | T, I | M | TC-CI-06 | — | `release-notes.test.mjs` | — |
 | CI-11 | SR-21 | UR-14 | T, I | M | TC-CI-07 | — | `release-changes.test.mjs` | — |
-| CI-12 | SR-21 | UR-14 | T, I | S | TC-CI-08 | — | `e2e-slow.test.mjs` | — |
+| CI-12 | SR-21 | UR-14 | T, I | S | TC-CI-08 | — | `e2e-slow.test.mjs` | KB-342 |
 | CI-13 | SR-21 | UR-14 | T | S | TC-CI-09 | — | `ui-skills.test.mjs` | — |
 | CI-14 | SR-21 | UR-14 | T, I | M | TC-CI-10 | — | `release-notes.test.mjs` | — |
 | CI-15 | SR-21 | UR-14 | T, I | M | TC-CI-11, TC-CI-12 | — | `release-notes.test.mjs` | KB-276 |
