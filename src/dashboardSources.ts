@@ -282,7 +282,7 @@ export function toolRows(file: ToolValidationsFile, today: string, expiryOnly = 
       'tv-tool': entry.name, 'tv-version': entry.version, 'tv-validated': entry.validationDate ?? '', 'tv-months': String(validityOf(entry).months ?? ''),
       'tv-due': due ?? '', 'tv-from': from === 'none' ? '' : dueFromText(from, completionDated(file, entry)), 'tv-status': status, 'tv-days': days === undefined ? '' : String(days),
       'tv-sources': Object.keys(entry.sources).map(sourceName), 'tv-state': entryStateLabel[entryState(entry)],
-      ...(withColumns ? Object.fromEntries(columnsOf(file).map((column) => [`tv-col-${column.id}`, column.calculated === 'monthStatus' ? '' : columnCell(file, entry, column, today).text])) : {}),
+      ...(withColumns ? Object.fromEntries(columnsOf(file).map((column) => [`tv-col-${column.id}`, column.type === 'calculated' && column.calculated === 'monthStatus' ? '' : columnCell(file, entry, column, today).text])) : {}),
     } }]
   })
 }
