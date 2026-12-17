@@ -103,6 +103,7 @@ export function PiReviewSummary({ sees, insightSources, pi, features, setup, pic
           { id: 'title', label: 'Title', value: (item) => item.title },
           { id: 'closed', label: 'Closed Date', firstSortDesc: true, value: (item) => item.closedDate ?? '', render: (item) => formatDate(item.closedDate ?? '') },
         ]} empty={<EmptyState title="No Features closed in the PI." />} />
+      <div className="modal-actions"><button type="button" className="ghost" onClick={() => setClosedOf(null)}>Close</button></div>
     </Modal>}
     {pi && <BuiltinInsights page="pireviewsummary" dataset={piReviewSummaryDataset(shownRows, shownPi)} sources={sees && insightSources ? { sees, ...insightSources, pi } : undefined} />}
   </>
