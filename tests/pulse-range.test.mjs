@@ -279,3 +279,10 @@ test('QV-80: the saved Date range and PI survive the personal views file in Git;
   assert.equal((page.match(/usePiIterations\(/g) ?? []).length, 1)
   assert.doesNotMatch(page, /usePiChoice\(/)
 })
+
+test('QV-82: a PI whose dates span more than a Date range may is not counted (SM-742), nor used as the previous PI (TC-QV-67)', () => {
+  const page = readFileSync(new URL('../src/pages/PulseCheckPage.tsx', import.meta.url), 'utf8')
+  assert.match(page, /const countable = \(span: PiSpan \| undefined\) => Boolean\(span && spanDays\(span\) <= maxRangeDays\)/)
+  assert.match(page, /if \(!piChosen\?\.span \|\| tooLong\) return/)
+  assert.match(page, /entry\.span && countable\(entry\.span\) && entry\.span\.start < span\.start/)
+})

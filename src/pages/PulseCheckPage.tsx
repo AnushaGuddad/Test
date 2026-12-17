@@ -21,8 +21,8 @@ import { utcToday, type DayRange } from '../businessTime'
 import type { WindchillWorkspace } from '../useWindchill'
 import { ongoingWork, previousMonth, releaseComparison, workFlow } from '../pulseCheck'
 import { periodComparison, periodStreams, periodWorkFlow, previousPeriod, pulsePeriodKinds, recentPeriods } from '../pulsePeriods'
-import { daysElapsed, monthRange, previousRange, rangeDays, rangeFileLabel, rangeProblem, rangeSlices, readPulsePeriod, type PulsePeriodChoice, type RangeSlice } from '../pulseRange'
-import { piMonths, piSpanOf, type PiSpan } from '../piSpan'
+import { daysElapsed, maxRangeDays, monthRange, previousRange, rangeDays, rangeFileLabel, rangeProblem, rangeSlices, readPulsePeriod, type PulsePeriodChoice, type RangeSlice } from '../pulseRange'
+import { piMonths, piSpanOf, spanDays, type PiSpan } from '../piSpan'
 import { defaultPi, piLabel, piOptions, samePi } from '../piReview'
 import { usePiIterations } from './usePiChoice'
 import { useNow } from '../useNow'
@@ -177,10 +177,13 @@ export function PulseCheckPage({ month, azure, store, my, navigate, windchill, o
   if (kind === 'pi') {
     // QV-82: a PI counts its months (the month whose 15th day is inside the PI's dates), as the PI Review Meeting's
     // Releases in the PI does (PIR-243), against the PI before it by start date.
-    const reason = !iterations.done ? '' : !piChosen ? 'No PI is known: the PIs come from the Time Writing connection’s iterations and the fetched items.' : piChosen.span ? '' : `${piChosen.why}${iterations.problem ? ` (${iterations.problem})` : ''}`
-    if (!piChosen?.span) return <Page actions={settingsGear ?? undefined} bar={periodBar}>{viewLine}{iterations.done ? <EmptyState title={`${piChosen ? piLabel(piChosen.pi) : 'PI'} cannot be counted.`} detail={`${reason} Date range still counts by day.`} /> : <p className="muted" role="status">Loading the PIs and their dates…</p>}</Page>
+    // SM-742: a PI longer than a Date range may be (absurd iteration dates) is not counted, so the tab cannot hang.
+    const countable = (span: PiSpan | undefined) => Boolean(span && spanDays(span) <= maxRangeDays)
+    const tooLong = Boolean(piChosen?.span) && !countable(piChosen?.span)
+    const reason = !iterations.done ? '' : !piChosen ? 'No PI is known: the PIs come from the Time Writing connection’s iterations and the fetched items.' : tooLong ? `Its dates span more than ${maxRangeDays.toLocaleString('en')} days.` : piChosen.span ? '' : `${piChosen.why}${iterations.problem ? ` (${iterations.problem})` : ''}`
+    if (!piChosen?.span || tooLong) return <Page actions={settingsGear ?? undefined} bar={periodBar}>{viewLine}{iterations.done ? <EmptyState title={`${piChosen ? piLabel(piChosen.pi) : 'PI'} cannot be counted.`} detail={`${reason} Date range still counts by day.`} /> : <p className="muted" role="status">Loading the PIs and their dates…</p>}</Page>
     const span = piChosen.span, months = piMonths(span)
-    const earlier = pis.filter((entry) => entry.span && entry.span.start < span.start).sort((a, b) => b.span!.start.localeCompare(a.span!.start))[0]
+    const earlier = pis.filter((entry) => entry.span && countable(entry.span) && entry.span.start < span.start).sort((a, b) => b.span!.start.localeCompare(a.span!.start))[0]
     const label = piLabel(piChosen.pi), monthsText = months.map(monthName).join(', ')
     const elapsed = months.filter((entry) => entry <= utcToday().slice(0, 7)).length
     return periodView({ label, previous: earlier ? piLabel(earlier.pi) : 'the PI before', previousWhy: earlier ? undefined : 'No earlier PI with known dates.', slices: whole(months), before: earlier ? whole(piMonths(earlier.span!)) : [], exportLabel: label, running: elapsed < months.length ? `${label} is still running: ${elapsed} of its ${months.length} months so far.` : undefined,
