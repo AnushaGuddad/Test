@@ -2,13 +2,13 @@ import type { AzureWorkItem } from './domain'
 import { approvalMonthOf } from './releaseSource.ts'
 import { inDays, utcDateOf, type DayRange } from './businessTime.ts'
 import { ioccCompleting, ioccDocumentNames, ioccDocumentOf, type IoccDocument } from './ioccMilestones.ts'
-import { ioccReleaseType } from './releasePath.ts'
+import { ioccReleaseType, isIoccIgnoredAreaPath } from './releasePath.ts'
 import { matchPatterns, type NamingPattern } from './namingPatterns.ts'
-import { approverSlotReader, defaultCpReportingSettings, fieldReader, isReleaseContainer, qualifyingRoles, qualifyingSlots, releaseAncestry, signatureDate, type CpContainer, type CpIssue, type CpReportingSettings, type FieldColumns } from './cpReporting.ts'
+import { approverSlotReader, defaultCpReportingSettings, fieldReader, qualifyingRoles, qualifyingSlots, signatureDate, type CpContainer, type CpIssue, type CpReportingSettings, type FieldColumns } from './cpReporting.ts'
 
 // QV-90…QV-94, QV-98: Interoperability (IOCC) counted from a release tree query (FROM WorkItemLinks), as Clinical
-// Platform (cpReporting) for the tree and the signature. Each work item belongs to its nearest Release container (CP's
-// release-container finder) when that is a release (QV-100); a qualifying signature is CP's (a role on the QA/QE allow-list, a name and a valid date in
+// Platform (cpReporting) for the signature. Each work item belongs to its nearest versioned Release or Folder (QV-103)
+// when that is a release (QV-100); a qualifying signature is CP's (a role on the QA/QE allow-list, a name and a valid date in
 // the same approver slot; the month in UTC). Only the work item types of ioccTreeDocumentTypes are documents (folders,
 // nested Release containers, Tasks, Bugs and every other type are ignored). QV-98 (the owner's rule of 17 Dec 2026,
 // replacing the every-document rule of QV-92): Completed as the IOCC title rule (QV-36) — the release's Release Notes or
@@ -19,13 +19,22 @@ import { approverSlotReader, defaultCpReportingSettings, fieldReader, isReleaseC
 // The Type of Release is the Area Path segment after the stream's area (ioccReleaseType, as the title rule): the Release
 // container's Area Path, else its first document's that has one.
 // Shared containers use CP's exclusion mechanism (settings.excluded), with none excluded by default.
-// QV-100 (the owner's rule of 17 Dec 2026, "Take the lowest Release item as the release"): only a Release item with no
-// other Release item below it in the tree read is a release. A Release item that holds other Release items is a container:
-// not listed, not counted, and the documents directly under it (not under a lower Release) count for no release — one
-// data issue line names them. CP keeps the nearest Release container (releaseAncestry unchanged).
+// QV-100 (the owner's rule of 17 Dec 2026, "Take the lowest Release item as the release"), changed 17 Dec 2026 by QV-103
+// (production: the lowest Release items were product-level containers, e.g. "Image Guided Therapy: IGT Systems" with 247
+// documents, and the real releases were Folders below them): a release is the lowest Release or Folder (ioccTreeReleaseTypes)
+// whose title holds a version (ioccTreeName's version finder: "IGT 2.3", "Release 4.2", "v1.0.5"). A Release without a
+// version in its title is a container — not listed, not counted. A versioned Release or Folder with another versioned
+// Release or Folder below it is a container too (the lowest wins). The documents with no versioned Release or Folder above
+// them, or whose nearest one holds a lower one, count for no release — one data issue line names them. CP keeps the
+// nearest Release container (releaseAncestry unchanged).
 
-export const ioccTreeDocumentTypes = ['Document', 'Artifact', 'Artifact Review']
+// QV-103 (product owner, 17 Dec 2026: "Don't consider the Artifact Review WIT"): Document and Artifact only.
+export const ioccTreeDocumentTypes = ['Document', 'Artifact']
 const documentTypes = new Set(ioccTreeDocumentTypes.map((type) => type.toLowerCase()))
+// QV-103: the work item types that can be a release when their title holds a version.
+export const ioccTreeReleaseTypes = ['Release', 'Folder']
+const releaseTypes = new Set(ioccTreeReleaseTypes.map((type) => type.toLowerCase()))
+export const isIoccVersionedRelease = (item: Pick<AzureWorkItem, 'workItemType' | 'title'>) => releaseTypes.has(item.workItemType.trim().toLowerCase()) && ioccTreeName(item.title).release !== ''
 export const ioccTreeSettings: CpReportingSettings = { ...defaultCpReportingSettings, excluded: {} }
 
 export interface IoccTreeSignature { documentId: number; documentTitle: string; url: string; slot: number; name: string; role: string; date: string; month: string }
@@ -37,29 +46,55 @@ export function ioccTreeSignatures(items: AzureWorkItem[], columns: FieldColumns
   const byId = new Map(items.map((item) => [item.id, item]))
   const roles = qualifyingRoles(settings.roles)
   const slotsOf = approverSlotReader(columns, field)
-  const ancestry = releaseAncestry(byId)
   const containers = new Map<number, CpContainer>(), areaPaths = new Map<number, string>()
   const documents = new Map<number, IoccTreeDocument[]>()
   const issues: CpIssue[] = []
-  // QV-100: the Release items that hold another Release item (an ancestor of one, through any types) are not releases.
+  const parentOf = (item: AzureWorkItem) => item.parentId == null ? undefined : byId.get(item.parentId)
+  // QV-103: an item under an ignored Type of Release (ioccIgnoredReleaseTypes, Compliance Certification) — its own Area
+  // Path or an ancestor's — is out of scope: not a release, not a document, not a data issue.
+  const ignoredMemo = new Map<number, boolean>()
+  const ignored = (item: AzureWorkItem): boolean => {
+    const known = ignoredMemo.get(item.id)
+    if (known !== undefined) return known
+    ignoredMemo.set(item.id, false)
+    const parent = parentOf(item)
+    const result = isIoccIgnoredAreaPath(item.areaPath) || Boolean(parent && ignored(parent))
+    ignoredMemo.set(item.id, result)
+    return result
+  }
+  // QV-100, QV-103: the versioned Release or Folder items that hold another one (an ancestor of one, through any types)
+  // are not releases.
   const holders = new Set<number>()
   for (const item of items) {
-    if (!isReleaseContainer(item)) continue
+    if (!isIoccVersionedRelease(item) || ignored(item)) continue
     const seen = new Set([item.id])
-    for (let parent = item.parentId == null ? undefined : byId.get(item.parentId); parent && !seen.has(parent.id); parent = parent.parentId == null ? undefined : byId.get(parent.parentId)) {
+    for (let parent = parentOf(item); parent && !seen.has(parent.id); parent = parentOf(parent)) {
       seen.add(parent.id)
-      if (isReleaseContainer(parent)) holders.add(parent.id)
+      if (isIoccVersionedRelease(parent)) holders.add(parent.id)
     }
   }
-  for (const item of items) if (isReleaseContainer(item) && !holders.has(item.id)) { containers.set(item.id, { id: item.id, title: item.title, url: item.url, ...(settings.excluded[String(item.id)] ? { excluded: settings.excluded[String(item.id)] } : {}) }); documents.set(item.id, []); areaPaths.set(item.id, item.areaPath) }
-  const missing: number[] = [], cycles: number[] = [], orphans: number[] = [], held: number[] = []
+  for (const item of items) if (isIoccVersionedRelease(item) && !holders.has(item.id) && !ignored(item)) { containers.set(item.id, { id: item.id, title: item.title, url: item.url, ...(settings.excluded[String(item.id)] ? { excluded: settings.excluded[String(item.id)] } : {}) }); documents.set(item.id, []); areaPaths.set(item.id, item.areaPath) }
+  // QV-103: a document's release — its nearest versioned Release or Folder (through unversioned Releases, Folders and
+  // any other type), with the path of work items from it down to the document, or why there is none.
+  const ancestry = (item: AzureWorkItem): { release?: AzureWorkItem; path: AzureWorkItem[]; problem?: 'missing-parent' | 'cycle' } => {
+    const path: AzureWorkItem[] = [item], seen = new Set([item.id])
+    let current = item
+    while (!isIoccVersionedRelease(current)) {
+      if (current.parentId == null) return { path }
+      const parent = byId.get(current.parentId)
+      if (!parent) return { path, problem: 'missing-parent' }
+      if (seen.has(parent.id)) return { path, problem: 'cycle' }
+      seen.add(parent.id); path.unshift(parent); current = parent
+    }
+    return { release: current, path }
+  }
+  const missing: number[] = [], cycles: number[] = [], unplaced: number[] = []
   for (const item of items) {
-    if (!documentTypes.has(item.workItemType.trim().toLowerCase())) continue
+    if (!documentTypes.has(item.workItemType.trim().toLowerCase()) || ignored(item)) continue
     const { release, path, problem } = ancestry(item)
     if (problem === 'missing-parent') { missing.push(item.id); continue }
     if (problem === 'cycle') { cycles.push(item.id); continue }
-    if (!release) { orphans.push(item.id); continue }
-    if (holders.has(release.id)) { held.push(item.id); continue }
+    if (!release || holders.has(release.id)) { unplaced.push(item.id); continue }
     const slots = slotsOf(item).filter((entry) => entry.rawDate)
     for (const entry of slots) if (!entry.name || !entry.role || !signatureDate(entry)) issues.push({ kind: 'slot-incomplete', ids: [item.id], text: `${item.workItemType} ${item.id} “${item.title}”: approver slot ${entry.slot} has a date but ${!signatureDate(entry) ? 'the date cannot be read' : !entry.name ? 'no name' : 'no role'}.` })
     const signatures = qualifyingSlots(slots, roles).map((entry) => { const date = signatureDate(entry)!; return { documentId: item.id, documentTitle: item.title, url: item.url, slot: entry.slot, name: entry.name, role: entry.role, date, month: approvalMonthOf(date, timeZone) ?? date.slice(0, 7) } })
@@ -69,8 +104,8 @@ export function ioccTreeSignatures(items: AzureWorkItem[], columns: FieldColumns
   }
   if (missing.length) issues.push({ kind: 'missing-parent', ids: missing, text: `${missing.length} document${missing.length === 1 ? '' : 's'} with a Parent that is not in the data set; not counted: ${missing.slice(0, 20).join(', ')}${missing.length > 20 ? ', …' : ''}.` })
   if (cycles.length) issues.push({ kind: 'cycle', ids: cycles, text: `${cycles.length} document${cycles.length === 1 ? '' : 's'} in a Parent loop; not counted: ${cycles.slice(0, 20).join(', ')}.` })
-  if (orphans.length) issues.push({ kind: 'no-release', ids: orphans, text: `${orphans.length} document${orphans.length === 1 ? '' : 's'} without a Release container above them; not counted: ${orphans.slice(0, 20).join(', ')}${orphans.length > 20 ? ', …' : ''}.` })
-  if (held.length) issues.push({ kind: 'release-holder', ids: held, text: `${held.length} document${held.length === 1 ? '' : 's'} under a Release that holds other Releases; not counted: ${held.slice(0, 20).join(', ')}${held.length > 20 ? ', …' : ''}.` })
+  // QV-103 (replacing QV-100's release-holder line): one line for every document no release counts.
+  if (unplaced.length) issues.push({ kind: 'no-release', ids: unplaced, text: `${unplaced.length} document${unplaced.length === 1 ? '' : 's'} under no versioned Release or Folder; not counted: ${unplaced.slice(0, 20).join(', ')}${unplaced.length > 20 ? ', …' : ''}.` })
   return { containers, areaPaths, documents, issues }
 }
 export type IoccTree = ReturnType<typeof ioccTreeSignatures>
@@ -109,7 +144,7 @@ export const ioccTreeAllMonths = 'all'
 // Verification Report signature is on a day of the range; "n of m" and the unsigned documents are those by the range's
 // last day. area: a custom stream "Like IOCC" (STR-03) reads its Type of Release after its own name.
 // patterns (QV-99): the stream's naming patterns for the names; the Type of Release is the Area Path's, else the group of
-// the pattern that named the release. Names never change the counts (each Release container is one release).
+// the pattern that named the release. Names never change the counts (each release item is one release).
 export function ioccTreeReport(tree: IoccTree, month: string, days?: DayRange, area?: string[], patterns: NamingPattern[] = []) {
   const all = month === ioccTreeAllMonths
   const by = (first: { month: string; date: string } | undefined) => Boolean(first && (all ? !days || (utcDateOf(first.date) ?? '') <= days.to : first.month < month || (first.month === month && (!days || (utcDateOf(first.date) ?? '') <= days.to))))
