@@ -141,8 +141,8 @@ function expiryBlocks(tools: MeetingTools, rows = maxToolRows): Block[] {
   if (!expiring.length) return [head, ...charts, paragraph('big', nothingExpiringText(tools.days), { font: 20, lineHeight: 28, max: 2 })]
   return [head, ...charts,
     table({ label: 'Expiring tools', className: 'tools', columns: [
-      { label: 'Tool', width: 28, lines: 1 }, { label: 'Version', width: 10, lines: 1 }, { label: 'Source', width: 22, lines: 1 }, { label: 'Due date', width: 12, lines: 1 },
-      { label: 'Days left', width: 15, lines: 1, num: true }, { label: 'Status', width: 13, lines: 1 },
+      { label: 'Tool', width: 20, lines: 1 }, { label: 'Version', width: 22, lines: 1 }, { label: 'Source', width: 20, lines: 1 }, { label: 'Due date', width: 12, lines: 1 },
+      { label: 'Days left', width: 14, lines: 1, num: true }, { label: 'Status', width: 12, lines: 1 },
     ], rows: shown.map((tool) => [cellOf(tool.name), cellOf(tool.version || '—'), cellOf(tool.sources?.join(', ') || '—'), cellOf(formatShortDate(tool.due), tool.due), cellOf(daysText(tool.days), tool.days), statusCell(tool.days)]) }),
     ...(more > 0 ? [paragraph('muted', moreToolsText(more), { font: 14, lineHeight: 20, max: 1 })] : [])]
 }
