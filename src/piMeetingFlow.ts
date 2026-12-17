@@ -8,10 +8,21 @@ import { cellOf, flowSlides, paragraph, table, tiles, type Block, type Column } 
 import { streamsOfGroup } from './piMeetingSettings.ts'
 import { sameStream, streamLabel } from './streams.ts'
 import { assigneeOf } from './piMeetingText.ts'
-import type { StreamReleases } from './piMeetingData.ts'
+import { carriedForward, closedInPi, isClosedState, type StreamReleases } from './piMeetingData.ts'
 import type { GroupSection, Meeting, MeetingFeature, Slide } from './piMeeting.ts'
 
 const number = (value: number) => value.toLocaleString('en')
+// PIR-295: Still open — the Features in the PI whose state is not Closed / Done and that are not carried forward (moved to
+// a later PI, or Move to next PI = Yes); closedOutside — Closed / Done, not carried forward, but without a Closed Date in
+// the PI's dates (counted nowhere else, so named under the tile). Without the PI's dates closedOutside is 0.
+export function stillOpenCounts(features: readonly MeetingFeature[], span: { start: string; end: string } | undefined) {
+  const left = features.filter((feature) => !carriedForward(feature))
+  return { open: left.filter((feature) => !isClosedState(feature.state)).length, closedOutside: span ? left.filter((feature) => isClosedState(feature.state) && !closedInPi(feature, span)).length : 0 }
+}
+const stillOpenTile = (meeting: Meeting, features: readonly MeetingFeature[]) => {
+  const { open, closedOutside } = stillOpenCounts(features, meeting.exec?.span)
+  return { label: 'Still open', value: number(open), detail: closedOutside ? `not Closed / Done, not carried forward; ${number(closedOutside)} closed outside the PI’s dates` : 'not Closed / Done, not carried forward' }
+}
 const isCount = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)
 const note = (value: string) => paragraph('note', value, { font: 13, lineHeight: 18, max: 3 })
 const nameOf = (group: GroupSection) => group.team?.name ?? group.label
@@ -23,7 +34,7 @@ export function teamDividerSlides(meeting: Meeting, group: GroupSection, at: num
   const four = groupTiles(meeting, group.features)
   return flowSlides('group-flow', `TEAM · ${at + 1} OF ${total}`, nameOf(group), [
     ...(group.team?.short ? [paragraph('big', group.team.short, { font: 20, lineHeight: 28, max: 1 })] : []),
-    tiles(meeting.settings?.groupDividerCounts ? four : four.slice(0, 1)),
+    tiles([...(meeting.settings?.groupDividerCounts ? four : four.slice(0, 1)), stillOpenTile(meeting, group.features)]),
     paragraph('', `Epics: ${epics.join(', ') || 'none'}`, { max: 4 }),
   ])
 }
@@ -66,15 +77,15 @@ export function teamReleaseSlides(meeting: Meeting, group: GroupSection, at: num
 // each once; without teams the one row "All Features".
 export function closureSlides(meeting: Meeting, sections: readonly GroupSection[], all: readonly MeetingFeature[]): Slide[] {
   const exec = meeting.exec, span = exec?.span, why = !exec ? noData : span ? '' : exec.spanWhy
-  const cells = (features: readonly MeetingFeature[]) => { const counts = groupCounts(features, span); return { closed: counts.closed == null ? '—' : number(counts.closed), carried: number(counts.carried), counts } }
-  const row = (label: string, features: readonly MeetingFeature[]) => { const { counts } = cells(features); return [cellOf(label), counts.closed == null ? cellOf('—', -1) : cellOf(counts.closed), cellOf(counts.carried)] }
+  const cells = (features: readonly MeetingFeature[]) => { const counts = groupCounts(features, span), open = stillOpenCounts(features, span).open; return { closed: counts.closed == null ? '—' : number(counts.closed), carried: number(counts.carried), open: number(open), counts, stillOpen: open } }
+  const row = (label: string, features: readonly MeetingFeature[]) => { const { counts, stillOpen } = cells(features); return [cellOf(label), counts.closed == null ? cellOf('—', -1) : cellOf(counts.closed), cellOf(counts.carried), cellOf(stillOpen)] }
   const total = cells(all)
-  const columns: Column[] = [{ label: 'Team', width: 50 }, { label: 'Closed in the PI', width: 25, num: true }, { label: 'Carried forward', width: 25, num: true }]
-  const foot = `<tr><th scope="row">All teams</th><td class="num">${total.closed}</td><td class="num">${total.carried}</td></tr>`
+  const columns: Column[] = [{ label: 'Team', width: 40 }, { label: 'Closed in the PI', width: 20, num: true }, { label: 'Carried forward', width: 20, num: true }, { label: 'Still open', width: 20, num: true }]
+  const foot = `<tr><th scope="row">All teams</th><td class="num">${total.closed}</td><td class="num">${total.carried}</td><td class="num">${total.open}</td></tr>`
   return flowSlides('closure', 'CLOSURE', 'Closure', [
     table({ label: 'Closure', className: 'closure', columns, rows: sections.length ? sections.map((section) => row(section.label, section.features)) : [row('All Features', all)], ...(sections.length ? { foot } : {}) }),
     ...(why ? [paragraph('muted', `Closed in the PI: — ${why}`, { max: 2 })] : []),
-    note('Closed in the PI: Closed / Done with the Closed Date in the PI’s dates. Carried forward: moved to a later PI, or Move to next PI = Yes — each Feature once.'),
+    note('Closed in the PI: Closed / Done with the Closed Date in the PI’s dates. Carried forward: moved to a later PI, or Move to next PI = Yes — each Feature once. Still open: not Closed / Done and not carried forward.'),
   ])
 }
 

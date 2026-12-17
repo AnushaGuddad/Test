@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { buildMeetingHtml, deckSlides, kindShown, meetingFeatures, meetingSlides, slideMakers } from '../src/piMeeting.ts'
 import { deckModel, emptyArrangement, scopedKinds, unitOf } from '../src/piMeetingArrange.ts'
 import { meetingExec, releaseStreamsOf, teamStreamsOf } from '../src/piMeetingData.ts'
-import { closureSlides, epicPageItem, epicPageSlides, noTeamFigure, teamDividerSlides, teamReleaseSlides } from '../src/piMeetingFlow.ts'
+import { closureSlides, epicPageItem, epicPageSlides, noTeamFigure, stillOpenCounts, teamDividerSlides, teamReleaseSlides } from '../src/piMeetingFlow.ts'
 import { addActionBlock, emptyNotes, maxItems, notesProblem, withItem } from '../src/piMeetingActions.ts'
 import { deckPlan } from '../src/piMeetingPptx.ts'
 import { defaultMeetingSettings, epicPageProblem, epicPagesProblems, groupDividerCountsLabel, groupStreamsFor, groupStreamsProblems, meetingSettingsChanges, mergeMeetingSettings, parseMeetingSettings, readEpicPages, readGroupStreams, serializeMeetingSettings, streamsOfGroup, withDefaultFlow, withGroupStreams } from '../src/piMeetingSettings.ts'
@@ -173,15 +173,16 @@ test('PIR-283: a team divider — TEAM · n OF N, the name, the short name, the 
   const meeting = meetingOf()
   const [first, second] = meetingSlides(meeting).filter((slide) => slide.kind === 'group-flow')
   assert.deepEqual([first.eyebrow, first.title, second.eyebrow, second.title], ['TEAM · 1 OF 2', 'Platform Services', 'TEAM · 2 OF 2', 'Quality Tools'])
-  assert.deepEqual(tilesOf(first.body), ['In the PI: 3'])
-  assert.deepEqual(tilesOf(second.body), ['In the PI: 3'], 'the Feature moved to a later PI counts (PIR-98)')
+  assert.deepEqual(tilesOf(first.body), ['In the PI: 3', 'Still open: 0'])
+  assert.deepEqual(tilesOf(second.body), ['In the PI: 3', 'Still open: 1'], 'the Feature moved to a later PI counts (PIR-98)')
+  assert.match(plain(first.body), /1 closed outside the PI’s dates/, 'PLS: 202 closed the day after the PI (PIR-295)')
   assert.match(plain(first.body), />PLS</)
   assert.match(plain(first.body), /Epics: Audits/)
   assert.doesNotMatch(first.body, /People|under an earlier team/)
   // The tick of PIR-272 / PIR-280 — the one setting: four counts instead of the one.
   assert.equal(groupDividerCountsLabel, 'Show the counts on team dividers')
   const four = meetingSlides(meetingOf(teamed({ groupDividerCounts: true }))).filter((slide) => slide.kind === 'group-flow')[0]
-  assert.deepEqual(tilesOf(four.body).map((tile) => tile.split(':')[0]), ['In the PI', 'Created during the PI', 'Closed', 'Carried forward'])
+  assert.deepEqual(tilesOf(four.body).map((tile) => tile.split(':')[0]), ['In the PI', 'Created during the PI', 'Closed', 'Carried forward', 'Still open'])
   // The maker itself: a team without a short name, a hostile name escaped.
   const bare = teamDividerSlides(meeting, { label: '<b>X</b>', team: { name: '<b>X</b>', short: '', epics: [] }, features: [] }, 0, 1, [])
   assert.equal(bare.length, 1)
@@ -256,14 +257,14 @@ test('PIR-286: the Closure slide — per team and All teams: Closed in the PI an
   const table = cellsOf(slides[0].body, 'closure')
   // PLS: 201 closed on the last day and 203 Done in the PI (202 the day after: not); 201 says Move to next PI = Yes.
   // QTL: 205 closed in the PI; 209 moved to a later PI.
-  assert.deepEqual(table, [['Team', 'Closed in the PI', 'Carried forward'], ['Platform Services (PLS)', '2', '1'], ['Quality Tools (QTL)', '1', '1'], ['All teams', '3', '2']])
+  assert.deepEqual(table, [['Team', 'Closed in the PI', 'Carried forward', 'Still open'], ['Platform Services (PLS)', '2', '1', '0'], ['Quality Tools (QTL)', '1', '1', '1'], ['All teams', '3', '2', '1']])
   // Without the PI's dates: "—" and why; Carried forward still counted.
   const bare = closureSlides({ ...meeting, exec: { ...meeting.exec, span: undefined, spanWhy: 'The PI’s dates are not known.' } }, [{ label: 'Platform Services (PLS)', team: pls, features: features.filter((entry) => entry.epicId === 110) }], features)
-  assert.deepEqual(cellsOf(bare[0].body, 'closure').slice(1), [['Platform Services (PLS)', '—', '1'], ['All teams', '—', '2']])
+  assert.deepEqual(cellsOf(bare[0].body, 'closure').slice(1), [['Platform Services (PLS)', '—', '1', '0'], ['All teams', '—', '2', '2']])
   assert.match(plain(bare[0].body), /Closed in the PI: — The PI’s dates are not known\./)
   // Without teams: the one row.
   const none = meetingSlides(meetingOf(defaultMeetingSettings())).filter((slide) => slide.kind === 'closure')
-  assert.deepEqual(cellsOf(none[0].body, 'closure').slice(1), [['All Features', '3', '2']])
+  assert.deepEqual(cellsOf(none[0].body, 'closure').slice(1), [['All Features', '3', '2', '2']])
   assert.doesNotMatch(none[0].body, /All teams/)
   // Many teams: the table runs on.
   const many = closureSlides(meeting, Array.from({ length: 40 }, (_, at) => ({ label: `Team ${at + 1}`, features: [] })), features)
@@ -445,4 +446,23 @@ test('PIR-290: the part Per-Epic slides of Edit meeting presentation… — a ta
   assert.match(editor, /!taken\.includes\(id\)/, 'an Epic that has a slide is not offered')
   assert.match(panel, /const epicOption = [^\n]*`#\$\{id\} \$\{/)
   assert.match(panel, /disabled=\{Boolean\(pagesFull\)\}[^\n]*<WriteBlocked reason=\{pagesFull\} \/>/)
+})
+
+test('PIR-295: Still open on the team divider and the Closure slide — not Closed / Done and not carried forward; a Feature closed outside the PI’s dates is named (TC-PIR-405)', () => {
+  const span = { start: '2026-10-01', end: '2026-12-31' }
+  const list = [
+    { state: 'Active', closedDate: '', status: 'pending' },
+    { state: 'New', closedDate: '', status: 'reviewed', review: { moveValue: 'No' } },
+    { state: 'Active', closedDate: '', status: 'reviewed', review: { moveValue: 'Yes' } },
+    { state: 'Active', closedDate: '', movedTo: 'PI 27.1' },
+    { state: 'Closed', closedDate: '2026-11-10T10:00:00Z' },
+    { state: 'Done', closedDate: '2027-01-05T10:00:00Z' },
+  ]
+  assert.deepEqual(stillOpenCounts(list, span), { open: 2, closedOutside: 1 })
+  assert.deepEqual(stillOpenCounts(list, undefined), { open: 2, closedOutside: 0 }, 'without the PI’s dates nothing is named as closed outside')
+  assert.deepEqual(stillOpenCounts([], span), { open: 0, closedOutside: 0 })
+  const meeting = meetingOf()
+  const open = teamDividerSlides(meeting, { label: 'Team A', team: { name: 'Team A', short: '', epics: [] }, features: list }, 0, 1, [])
+  assert.deepEqual(tilesOf(open[0].body), ['In the PI: 6', 'Still open: 2'])
+  assert.match(plain(open[0].body), /not Closed \/ Done, not carried forward/)
 })

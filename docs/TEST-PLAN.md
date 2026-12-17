@@ -4176,6 +4176,8 @@ Pre: as TC-OND-156. Steps: enter each formula and read the field and the rows. E
 
 **TC-PIR-404 The Scrum Master opens the default flow of the PI Review Meeting** — Req PIR-281, PIR-282, PIR-283, PIR-286, PIR-290, PIR-291, PIR-292 — **UAT** — E2E `pi-meeting-default-flow.e2e.mjs` ("TC-PIR-404: the default flow — a setup never saved gets Title, Closure, Topics, Tools, Risks and the Action list; with teams each team’s divider with one count In the PI, then Closure per team; a Per-Epic slide set up in Edit meeting presentation… is in the deck") ; browser check (1440 px, light). Pre: a mocked GitHub with access.json (Rita Gomez, Scrum Master) and a `pi-review-form.json` with no meeting settings (never saved); Features of PI 2026.4 in the Epics Audits #110 and Tools #100. Steps: open PI Review → Conduct PI Meeting → Continue and read every slide; close; put the teams Platform Services (PLS, #110) and Quality Tools (QTL, #100) in the file with the default meeting settings and reload; in Admin → PI Review setup → Meeting presentation open Edit meeting presentation…, click ＋ Add Per-Epic slide…, try Add without an Epic, choose "#110 Audits", type "Audit readiness", Add, Save to Git; open the meeting again. Expected: never saved: Closure is the second slide (no teams: no Agenda, no dividers) with "All Features", and Closure, Tools, Risks and the Action list follow in this order; Summary, Executive summary, Features per team, Learnings, Struggles and Focus areas for the next PI are not in the deck; with teams the panel says "Platform Services: no stream (no Releases slide)", the editor's table "Per-Epic slides" says "No Per-Epic slides: the deck has none.", Add without an Epic says "Per-Epic slides: choose an Epic.", the row "Audit readiness" is listed and after Save to Git `meeting.epicPages` in `pi-review-form.json` is `[{ epic: 110, title: 'Audit readiness' }]`; the deck's slides 2 to 5 are Agenda, Platform Services ("TEAM · 1 OF 2 … PLS In the PI 1 … Epics: Audits", no People line, no Created during the PI), Quality Tools ("TEAM · 2 OF 2 … QTL In the PI 3 … Epics: Tools"), Closure (Team, Closed in the PI, Carried forward, "Platform Services (PLS) 0 0", "Quality Tools (QTL) 0 0", "All teams 0 0"); then Tools, Risks, "Audit readiness" ("EPIC · AUDITS (#110)", the table Feature, State, Assigned To, Moved to with "#204 Gauge list Active Ken Ito —") and the Action list in this order; no Summary; no page error. Waits for what each step needs, never on time (CI-12). UAT (PI Review day): the Scrum Master of a real PI conducts the meeting from the default flow — Title, Agenda, each team's divider and Releases slide, Closure, Topics for discussion, Tools, Risks, Improvements, AI initiatives, the Per-Epic slides and the Action list — checks a team's Releases counts against Releases in the PI and the Closure counts against the Executive summary (shown again for the check), and finds the hidden kinds listed in the Slides list.
 
+**TC-PIR-405 Still open on the team divider and the Closure slide** — Req PIR-295, PIR-283, PIR-286 — L1 `pi-meeting-flow.test.mjs` ("PIR-295: Still open on the team divider and the Closure slide — not Closed / Done and not carried forward; a Feature closed outside the PI’s dates is named (TC-PIR-405)", "PIR-283: a team divider — TEAM · n OF N, the name, the short name, the Epics and one count In the PI; the four counts instead with the tick; no People line (TC-PIR-390)", "PIR-286: the Closure slide — per team and All teams: Closed in the PI and Carried forward, each Feature once; “—” with the reason without the PI’s dates; All Features without teams (TC-PIR-393)") ; browser check: Conduct a PI with a team that has an Active Feature not moved and a Feature closed after the PI's end date — the divider shows Still open 1 and "1 closed outside the PI's dates"; the Closure slide shows Still open per team and for All teams.
+
 
 **TC-PIR-268 The new placeholders in the one list and the upload warning** — Req PIR-196, PIR-197, PIR-195, PIR-111 — L1 `pi-meeting-feature-texts.test.mjs` ("PIR-196, PIR-197: the placeholders are in the one list (the setup’s table, the upload check); a {Field:Name} the form does not have is named in the upload warning (TC-PIR-268)"): the six entries ({ReviewedOffline} of PIR-195 too) are in the list once; a template using {Field:Nope} is warned "Unknown placeholders, left as written: {Field:Nope}." with the form's fields, the others known.
 
@@ -6685,10 +6687,10 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | PIR-280 | TC-PIR-383, TC-PIR-384, TC-PIR-390 |
 | PIR-281 | TC-PIR-385, TC-PIR-386, TC-PIR-387, TC-PIR-404 |
 | PIR-282 | TC-PIR-388, TC-PIR-389, TC-PIR-403, TC-PIR-404 |
-| PIR-283 | TC-PIR-390, TC-PIR-404 |
+| PIR-283 | TC-PIR-390, TC-PIR-404, TC-PIR-405 |
 | PIR-284 | TC-PIR-391 |
 | PIR-285 | TC-PIR-392 |
-| PIR-286 | TC-PIR-393, TC-PIR-403, TC-PIR-404 |
+| PIR-286 | TC-PIR-393, TC-PIR-403, TC-PIR-404, TC-PIR-405 |
 | PIR-287 | TC-PIR-395 |
 | PIR-288 | TC-PIR-396 |
 | PIR-289 | TC-PIR-397 |
@@ -6697,6 +6699,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | PIR-292 | TC-PIR-400, TC-PIR-404 |
 | PIR-293 | TC-PIR-401 |
 | PIR-294 | TC-PIR-402 |
+| PIR-295 | TC-PIR-405 |
 | CON-115 | TC-LST-07, TC-LST-10 |
 | CON-116 | TC-CON-72 |
 | CON-117 | TC-CON-73 |
@@ -7084,7 +7087,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-37 | TC-OND-01…34, TC-OND-40…65, TC-OND-90…103, TC-OND-120…126, TC-OND-128, TC-OND-129, TC-OND-131…158, TC-CHT-01…42, TC-CHT-50…72, TC-UI-20, TC-UI-25 |
 | UC-38 | TC-CHT-02, TC-CHT-11, TC-CHT-13…27, TC-CHT-29…37, TC-CHT-39, TC-CHT-40, TC-CHT-42, TC-CHT-50…57, TC-CHT-59, TC-CHT-60…69, TC-CHT-71, TC-CHT-72, TC-DSH-01…23, TC-OND-129, TC-OND-131, TC-OND-133, TC-OND-135…137, TC-PGB-01…30, TC-TVL-12, TC-TVL-23, TC-TVL-47 |
 | UC-39 | TC-TVL-01…51, TC-TVL-01…33, TC-TVL-01…40 |
-| UC-40 | TC-CON-110, TC-CON-111, TC-EPS-10, TC-PIR-01…61, TC-PIR-64…68, TC-PIR-75…79, TC-PIR-81…119, TC-PIR-140…145, TC-PIR-150…175, TC-PIR-180…195, TC-PIR-210…214, TC-PIR-220…226, TC-PIR-230…238, TC-PIR-240…257, TC-PIR-260…315, TC-PIR-319…343, TC-PIR-319…346, TC-PIR-347, TC-PIR-348, TC-PIR-355…357, TC-PIR-359…369, TC-PIR-370…374, TC-PIR-375, TC-PIR-376…393, TC-PIR-395…404, TC-REC-16, TC-SET-21, TC-SET-24, TC-SET-25, TC-SET-27, TC-SET-42, TC-UI-27, TC-UI-29 |
+| UC-40 | TC-CON-110, TC-CON-111, TC-EPS-10, TC-PIR-01…61, TC-PIR-64…68, TC-PIR-75…79, TC-PIR-81…119, TC-PIR-140…145, TC-PIR-150…175, TC-PIR-180…195, TC-PIR-210…214, TC-PIR-220…226, TC-PIR-230…238, TC-PIR-240…257, TC-PIR-260…315, TC-PIR-319…343, TC-PIR-319…346, TC-PIR-347, TC-PIR-348, TC-PIR-355…357, TC-PIR-359…369, TC-PIR-370…374, TC-PIR-375, TC-PIR-376…393, TC-PIR-395…405, TC-REC-16, TC-SET-21, TC-SET-24, TC-SET-25, TC-SET-27, TC-SET-42, TC-UI-27, TC-UI-29 |
 | UC-41 | TC-LST-01…11, TC-OND-98, TC-OND-99 |
 | UC-42 | TC-PUB-01…13 |
 | UC-43 | TC-TOUR-01…06 |
