@@ -59,7 +59,9 @@ export function countedRows<R>(counted: readonly CountedRelease[], rows: readonl
   }
   return { byRow, missing }
 }
-export interface ReleaseStream { counted?: CountedRelease[]; models?: ModelCount; noData?: string; entered?: EnteredCounts; id: string; name: string; fetchedAt: string; releases: StreamRelease[]; documents: number; titles: StreamDocument[]; notSetUp?: boolean; supported?: number; supportedReleases?: SupportedRelease[]; supportedEntries?: SupportedEntry[]; milestones?: number }
+// completedKeys (QV-97): Tool Validations (two queries) — the supportedEntries keys of its tools Completed in the month, for
+// the dashboard data sources' Supported-only rows (dashboardSources supportedOnly); the other streams read them from counted.
+export interface ReleaseStream { completedKeys?: string[]; counted?: CountedRelease[]; models?: ModelCount; noData?: string; entered?: EnteredCounts; id: string; name: string; fetchedAt: string; releases: StreamRelease[]; documents: number; titles: StreamDocument[]; notSetUp?: boolean; supported?: number; supportedReleases?: SupportedRelease[]; supportedEntries?: SupportedEntry[]; milestones?: number }
 
 // CMR-04, CMR-05: the Windchill part of Content / Model Releases — the S&S IT export as imported and the folder filter
 // of the shared settings; undefined without a filter or without the export.
@@ -248,6 +250,7 @@ export function toolStream(found: Pick<NonNullable<ReturnType<typeof toolReportF
     documents: report.signedDocuments,
     titles: status.listed.map((row) => ({ id: row.id ?? 0, title: statusLabelOf(row), url: row.url ?? '', release: [row.id != null ? `ID ${row.id}` : '', statusText(row)].filter(Boolean).join(' · '), ...(row.date ? { approvalDate: row.date } : {}) })),
     supported: status.supported.length, supportedEntries: status.supported.map((row) => withDetail({ key: `tool:${row.id ?? row.key}`, label: statusLabelOf(row) }, toolDetail(row))),
+    completedKeys: status.completed.map((row) => `tool:${row.id ?? row.key}`),
   }
 }
 
