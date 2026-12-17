@@ -5641,6 +5641,8 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 
 **TC-PIS-26 One file for the old and the new sources** — Req PIS-18 — L1 `pi-meeting-insights.test.mjs` ("PIS-01, PIS-14, PIS-18, QV-77: the file allows the six data sources (Pulse Check · Counted releases the sixth) and every source of My dashboard’s registry but a personal My view; an Insight naming another is left out with the message of DSH-08"); browser check: open PI Review → Summary with a file saved before this version (Insights over the Tool Validations list and the people rows). Expected: the same blocks, in the same places, nothing written on open; a hand-edited block over `azm:…` or `builtin:teamcapacity` is left out with the DSH-08 message; a Team Member's ＋ Add block… is disabled with the reason of PIR-225.
 
+**TC-PIS-27 Features closed in the PI per person** — Req PIS-19 — L1 `pi-review-summary.test.mjs` ("TC-PIS-27: Features closed in the PI per person — a Feature assigned to the person, its Closed Date on a day of the PI; none without the PI’s dates (PIS-19)"; "PIR-225: the Summary rows as a chart source, its builders and its file — the chart settings only (TC-PIR-313)" for the people source's field); E2E `pi-review-summary.e2e.mjs` ("TC-PIR-315: …", the assertions of the column, its Total row and the pop-up listing Rita's Feature; "TC-PIR-346: …", the Total of the people shown); browser check: PI Review → Summary for a PI whose dates are known, with Features closed in the PI, before its start and without a Closed Date. Pre: the Time Writing connection's iterations read. Expected: the column Features closed in the PI after Last review, shown by default and hidden with Columns; each person's count of their own Features (Assigned To) closed from the PI's start to its finish (UTC days), the Unassigned row for the Features nobody is assigned to; the Total row the sum of the people shown (it follows the Person and Review filters); a count opens the pop-up "Features {person} closed in {PI}" with ID (link), Title and Closed Date; "—" with the reason when the PI's dates are not known; ＋ Add block… offers the number field Features closed in the PI for the people of the review; nothing written.
+
 ## 7. Requirements coverage matrix
 
 | Requirement | Test cases |
@@ -7279,6 +7281,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | PIS-16 | TC-PIS-24, TC-PIS-25 |
 | PIS-17 | TC-PIS-24, TC-PIS-25 |
 | PIS-18 | TC-PIS-26, TC-PIS-25 |
+| PIS-19 | TC-PIS-27 |
 | GIT-17 (People and access, PAL-04) | TC-PAL-04, TC-PAL-14 |
 
 ### Use-case coverage
@@ -7342,7 +7345,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-53 | retired: see UC-40, TC-PIR-359…369, TC-PIR-375 |
 | UC-54 | TC-PAL-01…14, TC-CAP-31, TC-CAP-32, TC-CAP-37 |
 | UC-55 | TC-QFC-01…16 |
-| UC-56 | TC-PIS-01…20, TC-PIS-22…26 |
+| UC-56 | TC-PIS-01…20, TC-PIS-22…27 |
 
 ## 8. Result record
 
