@@ -1198,10 +1198,17 @@ Then each **Release container** with no Release container below it is one releas
 
 Every Release page looks the same, top to bottom:
 
-1. The **source bar** — on the right, **Show: Selected month / All months**, **↻** to refresh or import, and **⋯**. The first line of **⋯** says where the data comes from and when it was fetched or imported; then Load from Git, Connection settings, Remove, and **About this source…** for the details of the data (month filter, items fetched, Digital Platform's milestone names).
-2. The **counts** of the header month — **Releases in <month>**, **Completed**, **Supported** — with **What was counted**.
+1. The **source bar** — on the right, **Show: Selected month / PI / Date range / All months** (see *Release pages by PI or by dates* below), **↻** to refresh or import, and **⋯**. The first line of **⋯** says where the data comes from and when it was fetched or imported; then Load from Git, Connection settings, Remove, and **About this source…** for the details of the data (month filter, items fetched, Digital Platform's milestone names).
+2. The **counts** of the header month — **Releases in <month>**, **Completed**, **Supported** — with **What was counted** (with PI or Date range: of that period).
 3. Two tabs: **Releases** and **Source data** (the raw rows, with search and Export).
 4. The **Releases** table: Release name (▸ opens its documents), Release, the date, Documents, the stream's own columns, the Time Writing Feature with its planned and booked hours, and the **QMS-0025 match**. These four columns come from the **QMS-0025** board, not from the release's own source, so their headings and cells share one **soft tint** (in the light and the dark theme); point to ⓘ on a heading to read "From QMS-0025 (the Time Writing board)". A row's own colour (status or due date) stays on the other cells, and Export and the published pages have no colour.
+
+**Release pages by PI or by dates.** **Show** offers **PI** and **Date range** besides Selected month and All months (QV-84…QV-86), the same controls as Pulse Check:
+
+- **Date range** — it starts as the header month; change **From** and **To** (both days count, at most 3 years). A wrong range is explained under the bar and the last valid one stays. Each stream lists and counts by the date it uses for a month, as its **UTC day**: Digital Platform by the DDT Date (each milestone Done by its own date), Clinical Platform and Interoperability from a release tree by each QA/QE signature, Interoperability (flat), Content and custom streams by the approval date (else Changed Date), the Windchill pages and Content's Windchill part by each document's date.
+- **PI** — pick a PI (its dates beside its name). It counts the PI's **months** (each month whose 15th day is inside the PI), as the PI deck and Pulse Check do; **Use the PI's dates** switches to a Date range over its exact days. The PIs come from the Time Writing iteration tree, read with your own PAT only while PI is chosen; without it the page says why and shows the selected month.
+- The tiles read **Releases in {PI}** or **Releases in {From – To}**, and they, the **Releases** table and its **Counted as** column follow the period — the same numbers as Pulse Check for the same period. **What was counted** names the period and its rule. Counts an Admin entered for a month are not part of a period; **All months** still shows the header month's tiles.
+- Your choice is remembered for each page in this browser; **Selected month** is the default. The **Tool Validations** page keeps the header month (its Current Month Status).
 
 **Create Feature** on a release without a match opens the New Feature form, titled for that release. Load the QMS-0025 board first.
 

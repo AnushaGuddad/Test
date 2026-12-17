@@ -112,7 +112,7 @@ export const ioccTreeAllMonths = 'all'
 // the pattern that named the release. Names never change the counts (each Release container is one release).
 export function ioccTreeReport(tree: IoccTree, month: string, days?: DayRange, area?: string[], patterns: NamingPattern[] = []) {
   const all = month === ioccTreeAllMonths
-  const by = (first: { month: string; date: string } | undefined) => Boolean(first && (all || first.month < month || (first.month === month && (!days || (utcDateOf(first.date) ?? '') <= days.to))))
+  const by = (first: { month: string; date: string } | undefined) => Boolean(first && (all ? !days || (utcDateOf(first.date) ?? '') <= days.to : first.month < month || (first.month === month && (!days || (utcDateOf(first.date) ?? '') <= days.to))))
   const rows: IoccTreeRow[] = []
   for (const [releaseId, documents] of tree.documents) {
     const signatures = documents.flatMap((document) => document.signatures).filter((entry) => (all || entry.month === month) && inDays(entry.date, days))

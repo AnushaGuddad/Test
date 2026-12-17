@@ -21,11 +21,10 @@ import { utcToday, type DayRange } from '../businessTime'
 import type { WindchillWorkspace } from '../useWindchill'
 import { ongoingWork, previousMonth, releaseComparison, workFlow } from '../pulseCheck'
 import { periodComparison, periodStreams, periodWorkFlow, previousPeriod, pulsePeriodKinds, recentPeriods } from '../pulsePeriods'
-import { daysElapsed, maxRangeDays, monthRange, previousRange, rangeDays, rangeFileLabel, rangeProblem, rangeSlices, readPulsePeriod, type PulsePeriodChoice, type RangeSlice } from '../pulseRange'
-import { piMonths, piSpanOf, spanDays, type PiSpan } from '../piSpan'
-import { defaultPi, piLabel, piOptions, samePi } from '../piReview'
-import { usePiIterations } from './usePiChoice'
-import { useNow } from '../useNow'
+import { daysElapsed, maxRangeDays, monthRange, previousRange, rangeDays, rangeFileLabel, rangeSlices, readPulsePeriod, type PulsePeriodChoice, type RangeSlice } from '../pulseRange'
+import { piMonths, spanDays, type PiSpan } from '../piSpan'
+import { piLabel } from '../piReview'
+import { PiPicker, RangeFields, usePiSpans, useRangeDraft } from '../components/PeriodPickers'
 import { timeWritingGaps, timeWritingMonth } from '../azureInsights'
 import { capacityContext, capacityModel, inTeam, itemsForPerson, itemsForTeam, teamFiltered } from '../capacity'
 import { withViewedProfile } from '../calculationProfiles'
@@ -71,16 +70,12 @@ export function PulseCheckPage({ month, azure, store, my, navigate, windchill, o
   const [period, setPeriodState] = useState<PulsePeriodChoice>(() => { try { return readPulsePeriod(views?.filter('pulse', (value) => value && typeof value === 'object' ? value : undefined) ?? JSON.parse(localStorage.getItem(periodKey) ?? '{}')) } catch { return { kind: 'month', key: '' } } })
   const setPeriod = (next: PulsePeriodChoice) => { setPeriodState(next); try { localStorage.setItem(periodKey, JSON.stringify(next)) } catch { /* convenience only */ } views?.setFilter('pulse', next) }
   // QV-80: the From / To fields as typed; the range counted is the last valid one (period), the reason shown under them.
-  const [draft, setDraft] = useState<DayRange>(() => period.kind === 'range' && period.from && period.to ? { from: period.from, to: period.to } : monthRange(last))
-  const rangeWhy = period.kind === 'range' ? rangeProblem(draft.from, draft.to) : ''
-  const setRange = (next: DayRange) => { setDraft(next); if (!rangeProblem(next.from, next.to)) setPeriod({ kind: 'range', key: '', from: next.from, to: next.to }) }
+  const { draft, setDraft, setRange, why } = useRangeDraft(() => period.kind === 'range' && period.from && period.to ? { from: period.from, to: period.to } : monthRange(last), (next) => setPeriod({ kind: 'range', key: '', from: next.from, to: next.to }))
+  const rangeWhy = period.kind === 'range' ? why : ''
   // QV-82, SM-740: the PIs and their dates — the Time Writing connection's iteration tree, read (read only, the viewer's
   // own PAT, as PI Review reads it) only while Period is PI; with any other period nothing is read.
-  const iterations = usePiIterations(azure, period.kind === 'pi')
-  const now = useNow(3_600_000)
-  const pis = useMemo(() => period.kind !== 'pi' ? [] : piOptions(iterations.list ?? [], azure.items).map((pi) => ({ pi, ...piSpanOf(iterations.list, pi) })), [period.kind, iterations.list, azure.items])
-  const currentPi = useMemo(() => period.kind !== 'pi' || !iterations.done ? '' : defaultPi(iterations.list, azure.items, now, iterations.problem).pi, [period.kind, iterations.done, iterations.list, azure.items, iterations.problem, now])
-  const piChosen = period.kind !== 'pi' ? undefined : pis.find((entry) => samePi(entry.pi, period.key)) ?? (period.key ? undefined : pis.find((entry) => samePi(entry.pi, currentPi)) ?? pis[0])
+  // The PI picker's state is shared with the Release pages (usePiSpans, QV-84).
+  const { iterations, pis, chosen: piChosen } = usePiSpans(azure, period.kind === 'pi', period.key)
   // A saved PI no longer listed (once the PIs are read) opens Month.
   const kind: PulsePeriodChoice['kind'] = period.kind === 'pi' && iterations.done && period.key && !piChosen ? 'month' : period.kind
   // The default streams, in order: DP, CP, IOCC, Content and Tool Validations from their connections, S&S IT (and
@@ -129,7 +124,6 @@ export function PulseCheckPage({ month, azure, store, my, navigate, windchill, o
   const calendar = kind === 'quarter' || kind === 'half' || kind === 'year' ? kind : undefined
   const choices = calendar ? recentPeriods(calendar, last) : []
   const chosen = choices.find((entry) => entry.key === period.key) ?? choices[0]
-  const piText = (entry: { pi: string; span?: PiSpan }) => `${piLabel(entry.pi)} · ${entry.span ? `${formatShortDate(entry.span.start)} – ${formatShortDate(entry.span.end)}` : 'dates not known'}`
   const choose = (next: string) => {
     if (next === 'range') { const range = period.kind === 'range' && period.from && period.to ? { from: period.from, to: period.to } : monthRange(last); setDraft(range); setPeriod({ kind: 'range', key: '', ...range }) }
     else setPeriod({ kind: next as PulsePeriodChoice['kind'], key: '' })
@@ -137,14 +131,8 @@ export function PulseCheckPage({ month, azure, store, my, navigate, windchill, o
   const periodBar = <div className="button-row pulse-period" role="group" aria-label="Pulse Check period and streams">
     <label className="inline-select">Period<select value={kind} onChange={(event) => choose(event.target.value)}>{pulsePeriodKinds.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
     {chosen && <label className="inline-select">{pulsePeriodKinds.find(([value]) => value === kind)?.[1]}<select value={chosen.key} onChange={(event) => setPeriod({ kind: chosen.kind, key: event.target.value })}>{choices.map((entry) => <option key={entry.key} value={entry.key}>{entry.label}</option>)}</select></label>}
-    {kind === 'pi' && (pis.length > 0
-      ? <label className="inline-select">PI<select aria-label="PI" value={piChosen?.pi ?? ''} onChange={(event) => setPeriod({ kind: 'pi', key: event.target.value })}>{pis.map((entry) => <option key={entry.pi} value={entry.pi}>{piText(entry)}</option>)}</select></label>
-      : <span className="muted" role="status">{iterations.done ? 'No PI is known yet.' : 'Loading the PIs…'}</span>)}
-    {kind === 'pi' && <button type="button" className="ghost" disabled={!piChosen?.span} title={piChosen?.span ? `Count ${formatShortDate(piChosen.span.start)} – ${formatShortDate(piChosen.span.end)} by day, as a Date range` : 'The PI’s dates are not known.'} onClick={() => { if (piChosen?.span) setRange({ from: piChosen.span.start, to: piChosen.span.end }) }}>Use the PI’s dates</button>}
-    {kind === 'range' && <>
-      <label className="inline-select">From<input type="date" aria-label="From" value={draft.from} max={draft.to || undefined} aria-invalid={rangeWhy ? true : undefined} aria-describedby={rangeWhy ? 'pulse-range-why' : undefined} onChange={(event) => setRange({ from: event.target.value, to: draft.to })} /></label>
-      <label className="inline-select">To<input type="date" aria-label="To" value={draft.to} min={draft.from || undefined} aria-invalid={rangeWhy ? true : undefined} aria-describedby={rangeWhy ? 'pulse-range-why' : undefined} onChange={(event) => setRange({ from: draft.from, to: event.target.value })} /></label>
-    </>}
+    {kind === 'pi' && <PiPicker pis={pis} chosen={piChosen} done={iterations.done} onChoose={(next) => setPeriod({ kind: 'pi', key: next })} onUseDates={setRange} />}
+    {kind === 'range' && <RangeFields draft={draft} why={rangeWhy} whyId="pulse-range-why" onChange={setRange} />}
     <MultiSelect label="Streams not counted" options={known.map((name) => [name, streamLabel(name)])} value={chosenStreams} onChange={(value) => saveChoice(withChosen(excluded, known, value))} emptyLabel="None — every stream counts" selectAll={false} />
     <button type="button" className="ghost" disabled={!excluded.length} onClick={() => saveChoice({ excluded: [] })}>Reset filters</button>
   </div>
