@@ -138,7 +138,7 @@ test('QV-96: a Date range (or a PI’s own dates) counts the tree by UTC day, as
   assert.deepEqual([completedCount(whole), supportedCount(whole)], [completedCount(none), supportedCount(none)])
 })
 
-test('QV-97: the dashboard data sources — IOCC (tree and title rule) and “Like IOCC”: a release Completed in the month is not also Supported in it; Supported in an earlier month stays (TC-QV-82)', async () => {
+test('QV-97: the dashboard data sources — IOCC (tree and title rule) and “Like IOCC”: a release Completed in the month is not also Supported in it; Supported in an earlier month of the period is not Supported either; in a period without its Completed month it is (TC-QV-82)', async () => {
   const { releaseCountsOf, releaseRows, supportedOnly } = await import('../src/dashboardSources.ts')
   const none = { views: [], sources: [] }
   const supportedOf = (stream) => releaseRows(['m'], () => [stream]).filter((row) => row.cells['rl-status'] === 'Supported').map((row) => row.cells['rl-release'])
@@ -154,7 +154,11 @@ test('QV-97: the dashboard data sources — IOCC (tree and title rule) and “Li
   const november = defaultStreamReleases(state, profiles, '2026-11', 'UTC').find((stream) => stream.name === 'IOCC')
   assert.deepEqual(releaseCountsOf(november), { completed: 1, supported: 0 }, 'Mobile: Completed in November, Supported in October and November — Completed only in November')
   assert.deepEqual(counted(november, '2026-11'), ['Completed Mobile 2.3.1'])
-  assert.ok(supportedOf(october).includes('Mobile 2.3.1'), 'its Supported in October (another month) stays')
+  assert.ok(supportedOf(october).includes('Mobile 2.3.1'), 'a period of October alone: Supported (not Completed in it)')
+  // A period of October and November: Mobile is Completed in it — no Supported row in October either.
+  const period = (months) => releaseRows(months, (month) => [month === '2026-10' ? october : november]).map((row) => `${row.cells['rl-month'].slice(0, 7)} ${row.cells['rl-status']} ${row.cells['rl-release']}`).sort()
+  assert.deepEqual(period(['2026-10', '2026-11']), ['2026-10 Completed Bridge 4.2', '2026-10 Supported Gateway 1.0', '2026-11 Completed Mobile 2.3.1'])
+  assert.equal(october.supported, 3, 'the cached stream is not changed')
   // The title rule (a flat query): Release Notes signed — Completed and Supported on the page, Completed only here.
   const flatItems = [{ ...item(900, undefined, 'Document', 'Patient Monitor Release Notes 1.4'), areaPath: 'DHP\\IOCC\\Core', approvalDate: '2026-11-05T10:00:00Z' }, { ...item(901, undefined, 'Document', 'Infusion Hub Release Plan 2.0'), areaPath: 'DHP\\IOCC\\Core', approvalDate: '2026-11-06T10:00:00Z' }]
   const flatProfiles = [{ id: 'flat', reason: 'IOCC', role: 'reference', query: 'SELECT [System.Id] FROM WorkItems' }]
