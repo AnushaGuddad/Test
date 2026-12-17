@@ -2,6 +2,15 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v21.23.1 — 2026-12-17
+
+**Fixed**
+- **Interoperability from a release tree: a release is the lowest Release or Folder whose title holds a version** — on production the lowest Release items were product containers ("Image Guided Therapy: IGT Systems", 247 documents) and the real releases Folders below them, so containers were still listed and counted; now a Release without a version in its title is a container, the versioned Release or Folder below it is the release (the lowest wins), and documents under no versioned Release or Folder are named in one data issue line. **Compliance Certification is not counted** — everything under a Compliance Certification item is ignored (tree and title rule), and **Artifact Reviews are no longer documents** — only Documents and Artifacts count (QV-103; changes QV-36, QV-90, QV-98, QV-100).
+
+DF-1549; KB-346, LIM-699; TC-QV-93.
+
+PR #248.
+
 ## v21.23.0 — 2026-12-17
 
 **Added**
