@@ -182,7 +182,7 @@ test('TC-TVL-07: the Tool Owner maps the Tool Validations query — its tools la
   assert.equal(listed.length, 3, 'JMP is due later: not listed')
   assert.match(listed[0], /^Overdue LabVIEW 2020 .* 10 days overdue/)
   assert.match(listed[1], /^Due soon Minitab 21 .* 30 days left/)
-  assert.match(listed[2], /^No due date Python 3\.11 No due date/)
+  assert.match(listed[2], /^No due date Validation In-Progress Python 3\.11 No due date/, 'TVL-60: the grouping stays No due date, the status of a tool from the Tool List [TFS] is shown beside it')
   await shot(page, 'expiry')
   // KB-93: the window, the filter row and the table's first column line up with the panel's title.
   const left = (locator) => locator.first().evaluate((element) => Math.round(element.getBoundingClientRect().left))
@@ -1325,11 +1325,11 @@ test('TC-TVL-41: the Tool Owner defines the master list’s columns — adds a l
   await aiEdit.getByRole('button', { name: 'Cancel' }).click()
   await aiEdit.waitFor({ state: 'detached' })
   assert.equal(writes.length, writesBefore, 'Cancel changes nothing')
-  // TVL-59: the calculated Validation Status turned into a list starts with the four statuses as its values.
+  // TVL-59, TVL-60: the calculated Validation Status turned into a list starts with the five statuses as its values.
   await panel.locator('tbody tr', { hasText: 'Validation Status' }).getByRole('button', { name: 'Edit…' }).click()
   const toList = page.getByRole('dialog', { name: 'Edit Validation Status' })
   await toList.getByLabel('Type').selectOption('list')
-  assert.deepEqual(await Promise.all([1, 2, 3, 4].map((n) => toList.getByRole('textbox', { name: `Value ${n}`, exact: true }).inputValue())), ['Overdue', 'Due soon', 'Later', 'New validation'])
+  assert.deepEqual(await Promise.all([1, 2, 3, 4, 5].map((n) => toList.getByRole('textbox', { name: `Value ${n}`, exact: true }).inputValue())), ['Overdue', 'Due soon', 'Later', 'Validation In-Progress', 'Need Info'])
   await toList.getByRole('button', { name: 'Cancel' }).click()
   await toList.waitFor({ state: 'detached' })
   assert.equal(writes.length, writesBefore, 'Cancel changes nothing')

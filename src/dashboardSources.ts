@@ -16,7 +16,7 @@ import { connectionDatasets, isConnectionSource, missingConnection, type Connect
 import { streamSourceName, toolListTabLabel } from './toolValidationsBasics.ts'
 import { monthReleaseRows } from './pulseReleaseRows.ts'
 import { isCounted } from './pulseStreams.ts'
-import { columnCell, columnsOf, completionDated, daysBetween, dueFromText, dueOf, entryState, entryStateLabel, validityOf, type ToolValidationsFile } from './toolValidations.ts'
+import { columnCell, columnsOf, completionDated, daysBetween, dueFromText, dueOf, entryState, entryStateLabel, noDueStatus, validityOf, type ToolValidationsFile } from './toolValidations.ts'
 
 // MYD-15…MYD-22 The data sources of My dashboard's blocks, as one registry so that more can be added: each kind of
 // source declares its fields (text, category, date, number, currency), the menu area a role needs to see it
@@ -285,7 +285,8 @@ export function historyRows(file: HistoryFile): SourceRow[] {
 
 // ---- TVL-18 Tool Validations: the master list and the expiry list ----
 // Every tool of the master list (tool-validations.json) with its dates and its status on the UTC day `today`: Overdue
-// (due date passed), Due soon (due within the team default window of N days), No due date, or OK (due later) — the
+// (due date passed), Due soon (due within the team default window of N days), OK (due later) or, with no due date, the
+// TVL-60 status (Validation In-Progress for a tool of the Tool List [TFS] source, else Need Info) — the
 // Expiry list's rules (TVL-08) with the team default window, the same for every viewer (a dashboard is the same for
 // everyone). The expiry list is the same rows without OK. Validity (months) is the period the due date is worked out with:
 // the entry's own, else 24 when the default gives the due date (TVL-06), else empty — as the page's column shows it.
@@ -307,7 +308,7 @@ export function toolRows(file: ToolValidationsFile, today: string, expiryOnly = 
   return file.tools.flatMap((entry) => {
     const { due, from } = dueOf(entry)
     const days = due ? daysBetween(today, due) : undefined
-    const status = days === undefined ? 'No due date' : days < 0 ? 'Overdue' : days <= file.defaultDays ? 'Due soon' : 'OK'
+    const status = days === undefined ? noDueStatus(entry) : days < 0 ? 'Overdue' : days <= file.defaultDays ? 'Due soon' : 'OK'
     if (expiryOnly && status === 'OK') return []
     return [{ key: `${entry.name}${entry.version ? ` ${entry.version}` : ''}`, cells: {
       'tv-tool': entry.name, 'tv-version': entry.version, 'tv-validated': entry.validationDate ?? '', 'tv-months': String(validityOf(entry).months ?? ''),
@@ -322,7 +323,7 @@ const toolKind = 'Tool Validations'
 // the Tool Validations page is); what to do while Git storage is not connected; else the rows (worked out only when wanted).
 export function toolDatasets(tools: ToolSourceInput | undefined, allowed: boolean, today: string, wanted: (key: string) => boolean = () => true): Dataset[] {
   const pairs: [string, string, boolean, string][] = [
-    [toolMasterSource, toolMasterName, false, 'Every tool of the Tool Validations master list (tool-validations.json in Git) with its dates; Status is Overdue, Due soon (within the team default window), No due date or OK, as on the Expiry list'],
+    [toolMasterSource, toolMasterName, false, 'Every tool of the Tool Validations master list (tool-validations.json in Git) with its dates; Status is Overdue, Due soon (within the team default window) or OK, as on the Expiry list, and for a tool with no due date Validation In-Progress (Tool List [TFS]) or Need Info (TVL-60)'],
     [toolExpirySource, toolExpiryName, true, 'The tools of the Tool Validations master list that are overdue, due within the team default window or without a due date, as the Expiry list shows them'],
   ]
   return pairs.map(([key, name, expiryOnly, note]) => {

@@ -25,7 +25,12 @@ export type CellValue = string | number
 export interface ColumnValues { values?: Record<string, CellValue>; entered?: string[] }
 
 export const maxColumns = 30, maxColumnName = 40, maxListValues = 50, maxListValue = 60, maxText = 200, maxNumber = 1_000_000_000, maxAliases = 50
-export const validationStatuses = ['New validation', 'Overdue', 'Due soon', 'Later']
+// TVL-60 (the product owner, 17 Dec 2026): the statuses an owner can choose; a tool with no due date is Validation In-Progress
+// (from the Tool List [TFS] source) or Need Info. "New validation" (the rule before TVL-60) stays a known legacy value, so a
+// stored override or a saved filter keeps working (not marked Not in list), but it is no longer offered or produced.
+export const validationStatuses = ['Overdue', 'Due soon', 'Later', 'Validation In-Progress', 'Need Info']
+export const legacyValidationStatuses = ['New validation']
+export const knownValidationStatuses = [...validationStatuses, ...legacyValidationStatuses]
 export const requiredColumnIds = ['tool-name', 'version', 'last-validation-date', 'frequency', 'upcoming-prr']
 export const columnIdPattern = /^[a-z0-9][a-z0-9-]{0,39}$/
 export const toolIdColumn = 'tool-id', statusColumnId = 'validation-status', versionColumn = 'version'
@@ -38,7 +43,7 @@ export const startingColumns = (): ColumnDef[] => [
   { id: 'tool-name', name: 'Tool Name', type: 'text', field: 'name' },
   { id: 'intended-use', name: 'Intended Use', type: 'text' },
   { id: 'is-tool-validated', name: 'Is Tool Validated', type: 'list', field: 'validated', values: ['Validated', 'Not Validated', 'Validation In-Progress'] },
-  { id: 'validation-status', name: 'Validation Status', type: 'list', values: ['Overdue', 'Due soon', 'Later', 'New validation'] },
+  { id: 'validation-status', name: 'Validation Status', type: 'list', values: ['Overdue', 'Due soon', 'Later', 'Validation In-Progress', 'Need Info'] },
   { id: 'ai-tool', name: 'AI Tool?', type: 'list', values: ['Yes', 'No'] },
   { id: 'last-validation-date', name: 'Last Validation Date', type: 'date', field: 'validationDate' },
   { id: 'frequency', name: 'Frequency of Validation', type: 'number', field: 'validityMonths' },
@@ -62,7 +67,7 @@ export function valueProblem(column: Pick<ColumnDef, 'type' | 'name' | 'values' 
   const text = value.trim()
   if (!text) return ''
   if (column.type === 'list') return column.values?.some((entry) => lower(entry) === lower(text)) ? '' : `${column.name}: “${text}” is not in the list.`
-  if (column.type === 'calculated') return column.calculated === 'validationStatus' && !validationStatuses.some((entry) => lower(entry) === lower(text)) ? `${column.name}: choose ${validationStatuses.join(', ')}.` : ''
+  if (column.type === 'calculated') return column.calculated === 'validationStatus' && !knownValidationStatuses.some((entry) => lower(entry) === lower(text)) ? `${column.name}: choose ${validationStatuses.join(', ')}.` : ''
   if (column.type === 'date') return /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(Date.parse(`${text}T00:00:00Z`)) ? '' : `${column.name}: not a date.`
   if (column.type === 'number') { const number = Number(text.replace(',', '.')); return Number.isFinite(number) && Math.abs(number) <= maxNumber ? '' : `${column.name}: a number with an absolute value up to ${maxNumber.toLocaleString('en-US')}.` }
   return text.length > maxText ? `${column.name}: at most ${maxText} characters.` : ''
@@ -74,7 +79,7 @@ export function keepValue(column: Pick<ColumnDef, 'type' | 'name' | 'values' | '
   if (!text) return undefined
   if (column.type === 'number') { if (valueProblem(column, text)) return undefined; return Number(text.replace(',', '.')) }
   if (column.type === 'date') return valueProblem(column, text) ? undefined : text
-  if (column.type === 'calculated') { const found = validationStatuses.find((entry) => lower(entry) === lower(text)); return column.calculated === 'validationStatus' ? found ?? text.slice(0, maxText) : undefined }
+  if (column.type === 'calculated') { const found = knownValidationStatuses.find((entry) => lower(entry) === lower(text)); return column.calculated === 'validationStatus' ? found ?? text.slice(0, maxText) : undefined }
   if (column.type === 'list') return column.values?.find((entry) => lower(entry) === lower(text)) ?? text.slice(0, maxText)
   return text.slice(0, maxText)
 }
