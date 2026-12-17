@@ -2,7 +2,7 @@ import { setupOf } from '../piReviewSetup'
 import { useContext, useMemo, useState } from 'react'
 import { Modal, Notice, Panel, RequiredLegend, RequiredMark, SettingsSummary, WriteBlocked } from './ui'
 import { ReleaseSettingsContext } from '../useStreamEpics'
-import { allStreams, sameStream } from '../streams'
+import { allStreams, sameStream, streamLabel } from '../streams'
 import { meetingStreamEpics } from '../piMeetingSources'
 import { MultiSelect } from './MultiSelect'
 import { colourNotesNote, defaultRepeatCarryPis, maxRepeatSkipTag, fieldNotesNote, maxRepeatCarryPis, minRepeatCarryPis, repeatCarryPisOf, tickStream, defaultAccent, defaultLearningsColour, defaultStrugglesColour, colourProblem, contrastRatio, deckText, defaultGeneralName, defaultLongRunning, defaultMeetingSettings, defaultPiTitle, defaultTitleDate, discussionColourProblem, epicOrderLabel, fillPlaceholders, generalProblem, groupLabel, groupNotesNote, groupProblem, isHexColour, maxAgenda, maxFooter, maxGroupName, maxGroups, maxLongRunning, maxShortName, maxSubtitle, maxTeam, maxTitle, meetingPlaceholders, meetingSettingsChanges, meetingSettingsProblems, monthsLabel, oldPiLimitsNote, slideNotesNote, titlePageFields, usesTitlePage, type EpicOrder, type GeneralGroup, type MeetingGroup, type MeetingSettings, type TitlePageKey, type TitleTheme } from '../piMeetingSettings'
@@ -78,7 +78,7 @@ export function PiMeetingSettingsPanel({ store, block, by, items = [], onOpenGro
     {settings.slideNotes?.length ? <Notice tone="warning">{slideNotesNote(settings.slideNotes)}</Notice> : null}
     {settings.fieldNotes?.length ? <Notice tone="warning">{fieldNotesNote(settings.fieldNotes)}</Notice> : null}
     <SettingsSummary rows={[
-      ['Release-based streams', settings.streams.length ? settings.streams.join(', ') : 'None ticked (the Releases slide says “No release-based streams chosen”)'],
+      ['Release-based streams', settings.streams.length ? settings.streams.map(streamLabel).join(', ') : 'None ticked (the Releases slide says “No release-based streams chosen”)'],
       ['Long-running after (months)', `${monthsLabel(settings.longRunningMonthsDefault)} by default${own.length ? `; ${own.map(([epic, count]) => `${epicTitle(Number(epic))}: ${monthsLabel(count)}`).join('; ')}` : ''}`],
       ['Repeat carry-overs', `Carried forward in at least ${repeatCarryPisOf(settings)} PIs in a row, or long-running; ${repeatScope(settings, epicTitle)}`],
       ['Order Epics by', epicOrderLabel[settings.epicOrder]],
@@ -237,7 +237,7 @@ function MeetingSettingsEditor({ settings, blocked, streamEpics, epicTitle, know
         <h3>Order and streams</h3>
         <label>Order Epics by<select aria-label="Order Epics by" value={draft.epicOrder} onChange={(event) => set({ epicOrder: event.target.value as EpicOrder })}>{(Object.keys(epicOrderLabel) as EpicOrder[]).map((key) => <option key={key} value={key}>{epicOrderLabel[key]}</option>)}</select><small>Every per-Epic slide and chart; the tables of the file can be re-sorted while presenting.</small></label>
         <fieldset className="pir-streams"><legend>Release-based streams</legend>
-          {streams.map((name) => <label key={name} className="check"><input type="checkbox" checked={draft.streams.some((entry) => sameStream(entry, name))} onChange={(event) => set({ streams: tickStream(draft.streams, name, event.target.checked) })} />{name}</label>)}
+          {streams.map((name) => <label key={name} className="check"><input type="checkbox" checked={draft.streams.some((entry) => sameStream(entry, name))} onChange={(event) => set({ streams: tickStream(draft.streams, name, event.target.checked) })} />{streamLabel(name)}</label>)}
           <small>Their releases (Releases in the PI) and their long-running Features are shown; none ticked: “No release-based streams chosen”.</small>
         </fieldset>
         <h3>Long-running after (months)</h3>

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { actionRow, fixture, loadSample, navigate, openPage, profileItem, startApp, text, toggleFilter } from './helpers.mjs'
 // CMR-01: the menu shows Content as “Content / Model Releases” (its stored name and the ⋯ label stay “Content”).
-const shownName = (name) => name === 'Content' ? 'Content \\/ Model Releases' : name
+const shownName = (name) => ({ Content: 'Content \\/ Model Releases', DP: 'Digital Platform', CP: 'Clinical Platform', IOCC: 'Interoperability' })[name] ?? name
 
 // UI-10: every table has one Export that offers Excel or CSV.
 const exportFrom = async (page, scope, format = 'CSV (.csv)') => { await scope.getByRole('button', { name: /^Export/ }).first().click(); const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('menuitem', { name: format }).click()]); return download }
@@ -402,20 +402,20 @@ test('TC-QV-17: Pulse Check folds the DP Supported Releases list; Show list open
   } })
   await navigate(page, 'Pulse Check')
   await page.getByRole('tab', { name: /^Current month releases/ }).click()
-  const panel = page.locator('.panel').filter({ has: page.locator('h2, h3', { hasText: /^Supported Releases · DP/ }) }).first()
+  const panel = page.locator('.panel').filter({ has: page.locator('h2, h3', { hasText: /^Supported Releases · Digital Platform/ }) }).first()
   await panel.waitFor()
   const toggle = panel.getByRole('button', { name: 'Show list' })
   assert.equal(await toggle.getAttribute('aria-expanded'), 'false', 'folded by default')
   assert.equal(await panel.locator('.empty-state, table').count(), 0, 'no list and no message while folded')
   assert.match(await text(panel), /0 releases · 0 milestones/, 'the count stays visible')
   await toggle.click()
-  assert.match(await text(panel), /The DP view has not been fetched yet/)
+  assert.match(await text(panel), /The Digital Platform view has not been fetched yet/)
   assert.equal(await panel.getByRole('button', { name: 'Hide list' }).getAttribute('aria-expanded'), 'true')
   await page.reload()
   await page.locator('.sidebar nav').waitFor()
   await navigate(page, 'Pulse Check')
   await page.getByRole('tab', { name: /^Current month releases/ }).click()
-  await page.locator('.panel').filter({ has: page.locator('h2, h3', { hasText: /^Supported Releases · DP/ }) }).first().getByRole('button', { name: 'Hide list' }).waitFor() // remembered for this viewer
+  await page.locator('.panel').filter({ has: page.locator('h2, h3', { hasText: /^Supported Releases · Digital Platform/ }) }).first().getByRole('button', { name: 'Hide list' }).waitFor() // remembered for this viewer
   assert.deepEqual(errors, [])
   await context.close()
 })
@@ -529,10 +529,10 @@ test('TC-QV-43: every Release page has the source bar, counts, Releases | Source
   await open('DP')
   await parts('DP', { counts: ['completed', 'supported'] })
   // QV-70: what ⓘ Info held — the month filter rule, the items fetched, the milestone names — is behind ⋯ → About this source….
-  await page.getByRole('button', { name: 'More actions: DP', exact: true }).click()
+  await page.getByRole('button', { name: 'More actions: Digital Platform', exact: true }).click()
   await page.getByRole('menuitem', { name: 'About this source…' }).click()
   const about = page.getByRole('dialog', { name: 'About this source' })
-  assert.match(await text(about), /RELEASE PAGE · DP/i, 'About: the eyebrow names the page')
+  assert.match(await text(about), /RELEASE PAGE · Digital Platform/i, 'About: the eyebrow names the page')
   assert.match(await text(about), / · fetched .*Month filter: by DDT Date in UTC.*items fetched/, 'About: source · fetched, then the details')
   await about.getByRole('button', { name: 'Close', exact: true }).last().click()
   await about.waitFor({ state: 'detached' })
@@ -745,7 +745,7 @@ test('TC-QV-40: no bulk creation Epic is built in — without one mapped, Create
   const note = (stream) => releases().getByRole('note').filter({ hasText: `No ${stream === 'Content' ? 'Content / Model Releases' : stream} bulk creation Epic is set` })
   const create = () => releases().getByRole('button', { name: /^Create Features \(\d+\)$/ })
   await open('DP')
-  assert.equal(await text(note('DP')), 'No DP bulk creation Epic is set: map it in Admin → Streams → Bulk creation, or your own in My settings → My bulk creation Epics.', 'the reason next to the button')
+  assert.equal(await text(note('DP')), 'No Digital Platform bulk creation Epic is set: map it in Admin → Streams → Bulk creation, or your own in My settings → My bulk creation Epics.', 'the reason next to the button')
   await releases().getByRole('button', { name: 'Select all shown', exact: true }).click()
   assert.notEqual(await text(create()), 'Create Features (0)', 'releases are ticked')
   assert.equal(await create().isDisabled(), true, 'DP Create Features is disabled without a mapped Epic')
@@ -766,7 +766,7 @@ test('TC-QV-40: no bulk creation Epic is built in — without one mapped, Create
   await profileItem(page, 'My settings')
   await page.getByRole('tab', { name: 'My bulk creation Epics' }).click()
   await page.getByRole('table', { name: 'My bulk creation Epics' }).waitFor()
-  await panel.getByLabel('DP my bulk Epic').fill('15000')
+  await panel.getByLabel('Digital Platform my bulk Epic').fill('15000')
   await row('DP').getByRole('button', { name: 'Save' }).click()
   await row('DP').filter({ hasText: /#15000.*mine/ }).waitFor()
   // Mapped: the reason is gone, Create Features opens and works under the mapped Epic.
@@ -775,7 +775,7 @@ test('TC-QV-40: no bulk creation Epic is built in — without one mapped, Create
   assert.equal(await note('DP').count(), 0, 'no reason once the Epic is mapped')
   assert.equal(await create().isDisabled(), false, 'Create Features is enabled')
   await create().click()
-  const dialog = page.getByRole('dialog').filter({ hasText: /Create Features for \d+ DP release/ })
+  const dialog = page.getByRole('dialog').filter({ hasText: /Create Features for \d+ Digital Platform release/ })
   await dialog.waitFor()
   assert.match(await text(dialog), /Under Epic #15000/, 'the mapped Epic is used')
   assert.deepEqual(errors, [])

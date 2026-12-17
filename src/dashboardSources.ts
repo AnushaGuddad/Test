@@ -1,3 +1,4 @@
+import { streamLabel } from './streams.ts'
 import type { Area } from './access.ts'
 import type { AppState, AzureWorkItem } from './domain'
 import type { AzureConnectionProfileSummary } from './azureCredentials.ts'
@@ -12,6 +13,7 @@ import type { OnDemandColumn, OnDemandRow, OnDemandType } from './onDemand.ts'
 import { completedCount, supportedCount, type ReleaseStream } from './releaseOverview.ts'
 import { completedRows, monthCounts, windchillLinesOf, type StreamMonthCount, type WindchillInput } from './cumulativeReleases.ts'
 import { connectionDatasets, isConnectionSource, missingConnection, type ConnectionInput } from './azureQuerySources.ts'
+import { sourceLabel } from './toolValidationsBasics.ts'
 import { columnCell, columnsOf, completionDated, daysBetween, dueFromText, dueOf, entryState, entryStateLabel, validityOf, type ToolValidationsFile } from './toolValidations.ts'
 
 // MYD-15…MYD-22 The data sources of My dashboard's blocks, as one registry so that more can be added: each kind of
@@ -24,7 +26,8 @@ import { columnCell, columnsOf, completionDated, daysBetween, dueFromText, dueOf
 // own (tests/dashboard-sources.test.mjs).
 
 export type FieldType = 'text' | 'category' | 'multi' | 'date' | 'number' | 'currency'
-export interface SourceField { id: string; name: string; type: FieldType }
+// shown (STR-11): the text a value is shown under (a stream's key → its name); the cell keeps the value (STR-12).
+export interface SourceField { id: string; name: string; type: FieldType; shown?: (value: string) => string }
 // A built row: its cells by field id, an optional key shown as the row's ID in a drill-down and its link (https only).
 export interface SourceRow { key?: string; link?: string; cells: Record<string, string | string[]> }
 // load: what the person loads for a source whose data is not there yet (the page offers the app's own action).
@@ -71,7 +74,8 @@ export function fieldsDataset(key: string, name: string, kind: string, note: str
   const columns: OnDemandColumn[] = fields.map((field) => {
     const type = typeOf[field.type]
     const options = type === 'dropdown' || type === 'multi' ? [...new Set(rows.flatMap((row) => { const value = row.cells[field.id]; return (Array.isArray(value) ? value : [value ?? '']).map((entry) => entry.trim()).filter(Boolean) }))].sort(byText) : []
-    return { id: field.id, name: field.name, type, options, required: false }
+    const shown = field.shown ? Object.fromEntries(options.flatMap((option) => { const text = field.shown!(option); return text === option ? [] : [[option, text]] })) : {}
+    return { id: field.id, name: field.name, type, options, required: false, ...(Object.keys(shown).length ? { shown } : {}) }
   })
   const pageRows: OnDemandRow[] = rows.map((row, index) => ({ id: `r${index + 1}`, ...(row.key ? { key: row.key } : {}), ...(row.link && /^https:\/\//.test(row.link) ? { link: row.link } : {}), cells: row.cells }))
   return { key, name, kind, note: `${note} (${rows.length} row${rows.length === 1 ? '' : 's'}).`, page: datasetPage(key.replace(/[^a-z0-9-]/gi, '-').toLowerCase().slice(0, 40), name, columns, pageRows) }
@@ -135,7 +139,7 @@ export function azureWorkRows(items: AzureWorkItem[], mineOnly?: Me): SourceRow[
 // ---- MYD-17 Releases per stream ----
 export const releasesSource = 'releases:streams'
 export const releaseFields: SourceField[] = [
-  { id: 'rl-stream', name: 'Stream', type: 'category' }, { id: 'rl-release', name: 'Release', type: 'text' }, { id: 'rl-type', name: 'Release type', type: 'category' },
+  { id: 'rl-stream', name: 'Stream', type: 'category', shown: streamLabel }, { id: 'rl-release', name: 'Release', type: 'text' }, { id: 'rl-type', name: 'Release type', type: 'category' },
   { id: 'rl-month', name: 'Month', type: 'date' }, { id: 'rl-approved', name: 'Approved', type: 'date' }, { id: 'rl-status', name: 'Completed / Supported', type: 'category' },
   { id: 'rl-docs', name: 'Documents', type: 'number' }, { id: 'rl-source', name: 'Counted from', type: 'category' },
 ]
@@ -163,7 +167,7 @@ export const releaseCountsOf = (stream: ReleaseStream) => ({ completed: complete
 // ---- MYD-25 Completed releases per stream per month ----
 export const completedSource = 'releases:completed'
 export const completedFields: SourceField[] = [
-  { id: 'cr-stream', name: 'Stream', type: 'category' }, { id: 'cr-month', name: 'Month', type: 'date' },
+  { id: 'cr-stream', name: 'Stream', type: 'category', shown: streamLabel }, { id: 'cr-month', name: 'Month', type: 'date' },
   { id: 'cr-completed', name: 'Completed releases', type: 'number' }, { id: 'cr-counted', name: 'Counted in Pulse Check', type: 'category' },
 ]
 // One row per stream and month up to the current one, with the month's Completed releases as Pulse Check's Month tabs
@@ -267,7 +271,7 @@ export const toolFields: SourceField[] = [
 // of the team's set — hidden ones too — keyed `tv-col-<column id>` and named by the column, so a rename renames the label only.
 export const toolColumnFields = (file: ToolValidationsFile): SourceField[] => columnsOf(file).map((column) => ({ id: `tv-col-${column.id}`, name: column.name, type: column.type === 'date' ? 'date' : column.type === 'number' ? 'number' : column.type === 'text' ? 'text' : 'category' }))
 export function toolRows(file: ToolValidationsFile, today: string, expiryOnly = false, withColumns = false): SourceRow[] {
-  const sourceName = (id: string) => file.sources.find((source) => source.id === id)?.name ?? id
+  const sourceName = (id: string) => { const source = file.sources.find((entry) => entry.id === id); return source ? sourceLabel(source) : id }
   return file.tools.flatMap((entry) => {
     const { due, from } = dueOf(entry)
     const days = due ? daysBetween(today, due) : undefined

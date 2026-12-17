@@ -209,11 +209,11 @@ export function cpReleaseName(container: Pick<CpContainer, 'id' | 'title'>, name
   if (!rawVersion || !normalizedVersion) return { ...base, displayLabel: container.title, nameStatus: 'version_unavailable', warnings: ['The container title has no release version this report can read.'] }
   if (!names) return candidate('enrichment_not_supplied')
   const entry = names.index.get(normalizedVersion)
-  if (!entry || !entry.names.size) return candidate('name_unavailable', entry ? [`${entry.blank} CP release record${entry.blank === 1 ? '' : 's'} for ${rawVersion} without Content.`] : [`No CP release record with Release ${normalizedVersion} (${names.records} records read, ${names.withContent} with Content).`])
+  if (!entry || !entry.names.size) return candidate('name_unavailable', entry ? [`${entry.blank} Clinical Platform release record${entry.blank === 1 ? '' : 's'} for ${rawVersion} without Content.`] : [`No Clinical Platform release record with Release ${normalizedVersion} (${names.records} records read, ${names.withContent} with Content).`])
   const candidates = [...entry.names.values()]
   if (candidates.length > 1) return { ...base, displayLabel: container.title, nameStatus: 'conflicting_names', supportingCPReleaseIds: entry.ids, candidateNames: candidates, warnings: [`Different names for ${rawVersion}: ${candidates.map((found) => found.name).join(', ')}.`] }
   const [only] = candidates
-  const warnings = entry.blank ? [`${entry.blank} of ${entry.ids.length} CP release records for ${rawVersion} have no Content.`] : []
+  const warnings = entry.blank ? [`${entry.blank} of ${entry.ids.length} Clinical Platform release records for ${rawVersion} have no Content.`] : []
   if (fromTitle && fromTitle.toLowerCase() !== only.name.toLowerCase()) warnings.push(`The title suggests “${fromTitle}”, Content says “${only.name}”.`)
   return { ...base, name: only.name, displayLabel: `${only.name} ${rawVersion}`, nameStatus: 'resolved_from_content', nameSource: 'CP_Releases.Content', supportingCPReleaseIds: only.ids, candidateNames: [], warnings }
 }

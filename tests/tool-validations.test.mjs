@@ -578,13 +578,13 @@ test('TVL-30: a tool from Azure DevOps cannot be edited (but its notes) or remov
     tool('Excel', '', { sources: {}, dueDate: '2099-01-01', manual: ['dueDate'] }),
   ])
   const find = (name) => file.tools.find((entry) => entry.name === name)
-  assert.deepEqual(azureLock(file, find('Minitab')), { edit: 'Comes from Azure DevOps (Tool Validations query): change it there.', remove: 'Comes from Azure DevOps (Tool Validations query): change it there; it can be removed here once Azure DevOps no longer returns it.' })
+  assert.deepEqual(azureLock(file, find('Minitab')), { edit: 'Comes from Azure DevOps (Tool List [TFS]): change it there.', remove: 'Comes from Azure DevOps (Tool List [TFS]): change it there; it can be removed here once Azure DevOps no longer returns it.' })
   assert.equal(azureLock(file, find('LabVIEW')).edit, 'Comes from Azure DevOps (Lab tools query): change it there.', 'another Azure DevOps query too')
   assert.deepEqual(azureLock(file, find('JMP')), { edit: '', remove: '' }, 'a Windchill tool is unchanged')
   assert.deepEqual(azureLock(file, find('Excel')), { edit: '', remove: '' }, 'a tool added by hand is unchanged')
   // The logic refuses, not only the buttons.
   const minitab = find('Minitab')
-  assert.equal(editProblem(file, { ...editOf(minitab), dueDate: '2099-01-01', notes: 'mine' }, minitab.key), 'Comes from Azure DevOps (Tool Validations query): change it there.')
+  assert.equal(editProblem(file, { ...editOf(minitab), dueDate: '2099-01-01', notes: 'mine' }, minitab.key), 'Comes from Azure DevOps (Tool List [TFS]): change it there.')
   assert.equal(saveTool(file, { ...editOf(minitab), dueDate: '2099-01-01' }, at, 'me', minitab.key), file)
   for (const change of [{ validationDate: '2020-01-01' }, { validityMonths: '36' }, { name: 'Minitab Pro' }, { version: '22' }]) {
     assert.match(editProblem(file, { ...editOf(minitab), ...change, notes: 'mine' }, minitab.key), /^Comes from Azure DevOps/, JSON.stringify(change))
@@ -603,11 +603,11 @@ test('TVL-30: a tool from Azure DevOps cannot be edited (but its notes) or remov
   const twin = { name: 'mini-tab', version: 'v21.0', validationDate: '', validityMonths: '', dueDate: '2099-01-01', notes: '' }
   assert.equal(editProblem(file, twin), noHandAddReason)
   assert.equal(saveTool(file, twin, at, 'me'), file)
-  assert.equal(editProblem(file, { ...twin, notes: 'Spreadsheet' }, find('Excel').key), 'This tool and version is already in the master list. Comes from Azure DevOps (Tool Validations query): change it there.')
+  assert.equal(editProblem(file, { ...twin, notes: 'Spreadsheet' }, find('Excel').key), 'This tool and version is already in the master list. Comes from Azure DevOps (Tool List [TFS]): change it there.')
   // An entry left "not in source now" by an older version (no longer made, TVL-39): Remove allowed, Edit still locked.
   const legacy = { ...file, tools: file.tools.map((entry) => entry.name === 'Minitab' ? { ...entry, sources: { stream: { inSource: false } } } : entry) }
   assert.equal(entryState(legacy.tools.find((entry) => entry.name === 'Minitab')), 'gone')
-  assert.deepEqual(azureLock(legacy, legacy.tools.find((entry) => entry.name === 'Minitab')), { edit: 'Comes from Azure DevOps (Tool Validations query): change it there.', remove: '' })
+  assert.deepEqual(azureLock(legacy, legacy.tools.find((entry) => entry.name === 'Minitab')), { edit: 'Comes from Azure DevOps (Tool List [TFS]): change it there.', remove: '' })
   assert.equal(removeTool(legacy, legacy.tools.find((entry) => entry.name === 'Minitab').key).tools.some((entry) => entry.name === 'Minitab'), false)
   // TVL-39: gone from the query and in no other source: removed at the merge — no Remove needed.
   const merged = mergeSource(file, streamSourceId, [{ name: 'Excel', version: '', validationDate: '2025-01-01' }], at)
@@ -835,4 +835,33 @@ test('TVL-32, TVL-52: a Validation Documents source has a sub tab of Tool List [
   const tab = toolTabs(file).find((entry) => entry.key === 'tool-other').sources[0]
   assert.equal(tab.label, 'Signed documents')
   assert.equal(feedsMasterList(tab.source), false, 'the Source sub tab offers no Merge into master list…')
+})
+
+test('TVL-55: the built-in source is shown as “Tool List [TFS]” wherever a source’s name is shown — the stored name, the source id and the file are unchanged; a name stored differently is shown as stored (TC-TVL-54)', async () => {
+  const basics = await import('../src/toolValidationsBasics.ts')
+  const list = await import('../src/toolValidations.ts')
+  const { toolsBySource } = await import('../src/piMeetingTools.ts')
+  const { toolRows } = await import('../src/dashboardSources.ts')
+  assert.equal(basics.toolListTabLabel, 'Tool List [TFS]')
+  assert.equal(list.toolListTabLabel, basics.toolListTabLabel, 'one constant: the tab and the source’s shown name')
+  assert.equal(toolTabs(emptyFile()).find((tab) => tab.key === 'tool-azure' || tab.label === basics.toolListTabLabel)?.label, 'Tool List [TFS]')
+  // Shown: the default name of the source "stream" only.
+  assert.equal(basics.sourceLabel({ id: 'stream', name: 'Tool Validations' }), 'Tool List [TFS]')
+  assert.equal(basics.sourceLabel({ id: 'stream', name: 'TFS tools APAC' }), 'TFS tools APAC', 'a name stored differently is shown as stored')
+  assert.equal(basics.sourceLabel({ id: 'lab', name: 'Tool Validations' }), 'Tool Validations', 'only the built-in source')
+  assert.equal(basics.sourceLabel({ id: 'lab', name: 'Lab list' }), 'Lab list')
+  // Stored: the id and the name as before; the file is not rewritten.
+  assert.deepEqual([streamSourceId, basics.streamSource().id, basics.streamSource().name], ['stream', 'stream', 'Tool Validations'])
+  const written = serializeToolValidations(parseToolValidations(fileWith([tool('Minitab', '21')])).file)
+  assert.match(written, /"id": "stream",\r?\n\s+"kind": "stream",\r?\n\s+"name": "Tool Validations"/)
+  assert.doesNotMatch(written, /Tool List \[TFS\]/)
+  // The places that show it: the lock reason, the kind, the PI Review Tools slide and the Insights field Sources.
+  const stream = parseToolValidations(fileWith([])).file.sources[0]
+  assert.equal(list.azureSourceLabel(stream), 'Tool List [TFS]')
+  assert.equal(list.azureSourceLabel({ ...stream, name: 'TFS tools APAC' }), 'TFS tools APAC')
+  assert.equal(list.kindLabel('stream'), 'Tool List [TFS] (Azure DevOps)')
+  const file = parseToolValidations(fileWith([tool('Minitab', '21')])).file
+  assert.deepEqual(toolsBySource(file, undefined).sources, [{ name: 'Tool List [TFS]', count: 1 }])
+  assert.deepEqual(toolRows(file, '2026-11-24')[0].cells['tv-sources'], ['Tool List [TFS]'])
+  assert.deepEqual(toolsBySource({ ...file, sources: [{ ...stream, name: 'TFS tools APAC' }] }, undefined).sources, [{ name: 'TFS tools APAC', count: 1 }])
 })
