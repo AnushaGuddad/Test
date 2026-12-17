@@ -2417,6 +2417,10 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 
 **TC-MYD-23 A source without a person field stays team-wide and says so** — Req MYD-38 — L1 `my-dashboard-mine.test.mjs` ("MYD-38: a source without a person field stays team-wide and is flagged; one with a problem is left as it is (TC-MYD-23)") ; E2E `my-dashboard-mine.e2e.mjs` ("TC-MYD-22, TC-MYD-23: …": a KPI tile of Releases per stream shows "Team-wide: this source has no Assigned To" in its hint as a note, not a warning, and the editor's note says it too); browser check: a bar of Releases per stream shows the line above the chart, its ⓘ says it, and its count equals Pulse Check's.
 
+**TC-MYD-24 Tabs of my own with Insights on them** — Req MYD-41, MYD-42, MYD-43 — **UAT** — L1 `my-dashboard-tabs.test.mjs` ("MYD-41, MYD-43: tabs are added, renamed, moved and removed; names unique, not Overview; at most 8 of my own (TC-MYD-24)", "MYD-42, MYD-44: a tab's blocks are kept as my own personal views entries, read back, capped; the shared defaults never carry them; an older app version keeps them (TC-MYD-24, TC-MYD-25)", "MYD-42, MYD-37: blocks on a tab follow Assigned to = Me like Overview's (TC-MYD-24)") ; E2E `my-dashboard-mine.e2e.mjs` ("TC-MYD-24, TC-MYD-25: a tab of my own with an Insight on it — kept after a reload, opened again, not seen by another person, never in the shared defaults": no tab row at first; ＋ Add tab… refuses Overview, adds My quality and opens it with its empty state; a Pivot table of Azure DevOps work by Assigned to on it lists only Ana Costa; Overview keeps its sections and not the block; a reload opens My quality again with its block; Ben Okafor, with Ana's personal views file in Git, sees no tab row, no My quality and no block; personal-views-defaults.json never written); also run at 4x CPU slowdown (CI-12); UAT: on My dashboard choose ＋ Add tab…, name it, add a chart on it with ＋ Add block…, rename it and move it with the page's ⋯, reload the app on another computer — the tab and its chart are there and it opens on that tab; ask a colleague to open My dashboard — they do not see your tab; Remove tab… asks first and removes the tab with its blocks.
+
+**TC-MYD-25 Tabs are never shared and survive an older version** — Req MYD-43, MYD-44 — L1 `my-dashboard-tabs.test.mjs` ("MYD-42, MYD-44: …": a default entry of tabs never shows for me, only my own entries are read, an older version's save of `my-dashboard` keeps the tab entries) ; E2E `my-dashboard-mine.e2e.mjs` ("TC-MYD-24, TC-MYD-25: …": another person does not see the tab; the shared defaults are never written); browser check: as an Admin choose Customize → Use as default for everyone with a tab of your own — another person gets the sections' order but no tab.
+
 **TC-HIS-01 Historical hours page** — Req HIS-01 — E2E `shell.e2e.mjs` ("TC-HIS-01: Settings → Historical hours explains the import and needs Git storage to upload"); browser check with Git storage and the real planning workbook: Upload Excel… reads TransformedData; the counts (rows May–Sep 2026, people, recorded hours, rows not imported with their reasons) match the workbook; Save to Git writes `history-hours.json` to the data repository (not to the app's repository); the page shows the source, cut-off and the Azure DevOps Tasks left out; Remove history removes the file.
 
 **TC-HIS-02 Reading the workbook** — Req HIS-02, HIS-03 — L1 `history.test.mjs` ("historical hours: the TransformedData sheet read before the cut-off; every other row listed with its reason (HIS-02, HIS-03)").
@@ -6240,6 +6244,10 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | MYD-38 | TC-MYD-23 |
 | MYD-39 | TC-MYD-22 |
 | MYD-40 | TC-MYD-22 |
+| MYD-41 | TC-MYD-24 |
+| MYD-42 | TC-MYD-24 |
+| MYD-43 | TC-MYD-24, TC-MYD-25 |
+| MYD-44 | TC-MYD-25 |
 | HIS-01 | TC-HIS-01 |
 | HIS-02 | TC-HIS-02, TC-PIR-158 |
 | HIS-03 | TC-HIS-02 |
@@ -7361,7 +7369,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-23 | *(Retired — QE Mapping removed, see TC-NAV-54)* TC-QEM-01…10 |
 | UC-24 | TC-PCK-01…10 |
 | UC-25 | TC-WSP-01…07 |
-| UC-26 | TC-CON-102, TC-MYD-01…05, TC-MYD-06, TC-MYD-07, TC-MYD-08, TC-MYD-09, TC-MYD-10, TC-MYD-11, TC-MYD-15, TC-MYD-16, TC-MYD-17, TC-MYD-18, TC-MYD-19, TC-MYD-20, TC-MYD-21, TC-MYD-22, TC-MYD-23, TC-QV-31, TC-QV-32, TC-QV-33, TC-QV-34, TC-QV-35, TC-QV-36, TC-QV-37, TC-QV-47, TC-QV-48, TC-QV-49, TC-QV-57, TC-QV-58, TC-QV-59, TC-QV-65…69, TC-UI-17, TC-QV-77, TC-QV-79, TC-QV-80, TC-QV-81, TC-QV-83, TC-QV-82, TC-QV-84, TC-QV-85, TC-QV-86…90 |
+| UC-26 | TC-CON-102, TC-MYD-01…05, TC-MYD-06, TC-MYD-07, TC-MYD-08, TC-MYD-09, TC-MYD-10, TC-MYD-11, TC-MYD-15, TC-MYD-16, TC-MYD-17, TC-MYD-18, TC-MYD-19, TC-MYD-20, TC-MYD-21, TC-MYD-22, TC-MYD-23, TC-MYD-24, TC-MYD-25, TC-QV-31, TC-QV-32, TC-QV-33, TC-QV-34, TC-QV-35, TC-QV-36, TC-QV-37, TC-QV-47, TC-QV-48, TC-QV-49, TC-QV-57, TC-QV-58, TC-QV-59, TC-QV-65…69, TC-UI-17, TC-QV-77, TC-QV-79, TC-QV-80, TC-QV-81, TC-QV-83, TC-QV-82, TC-QV-84, TC-QV-85, TC-QV-86…90 |
 | UC-27 | TC-HIS-01…11, TC-PIR-158, TC-CAP-49 |
 | UC-28 | TC-ACT-01…12, TC-ACT-24, TC-ACT-25, TC-ACT-30, TC-ACT-31, TC-ACT-32…45, TC-BKL-16, TC-BKL-17, TC-BKL-18, TC-ATM-21, TC-BKL-49, TC-MON-13, TC-ACT-47, TC-NAV-59 |
 | UC-29 | *(Retired — Planning Overview removed, see TC-NAV-56)* TC-OVW-01…03 |

@@ -1,11 +1,12 @@
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
-import { loadSample, navigate, openPage, rolesFile, startApp, text } from './helpers.mjs'
+import { loadSample, navigate, openPage, reloadWithSample, rolesFile, startApp, text } from './helpers.mjs'
 
 // Everything on My dashboard follows "Assigned to = Me" (MYD-37…MYD-40) against a mocked GitHub and the synthetic
 // sample: a Pivot table over Azure DevOps work by Assigned to shows only my own row — in the block editor's preview
 // too —, a KPI tile over Releases per stream stays team-wide and says so, and the same saved block shows another person
-// their own rows (TC-MYD-22, TC-MYD-23).
+// their own rows (TC-MYD-22, TC-MYD-23). Tabs of my own with blocks on them, kept after a reload, seen by nobody else
+// (TC-MYD-24, TC-MYD-25).
 let app
 before(async () => { app = await startApp() })
 after(async () => { await app.stop() })
@@ -15,6 +16,7 @@ const signIn = (email) => {
   localStorage.setItem('demand-planning-git-token-v1', 'test-token')
   localStorage.setItem('demand-planning-work-email-v1', email)
 }
+const puts = []
 async function mockGitHub(context, files) {
   await context.route('https://dev.azure.com/**', (route) => route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }))
   await context.route('https://api.github.com/**', (route) => {
@@ -26,7 +28,7 @@ async function mockGitHub(context, files) {
     const match = /^\/repos\/example\/storage\/contents\/(.*)$/.exec(url.pathname)
     if (!match) return json({ message: 'Not Found' }, 404)
     const path = decodeURIComponent(match[1])
-    if (request.method() === 'PUT') return json({ message: 'Invalid request' }, 422)
+    if (request.method() === 'PUT') { puts.push(path); return json({ message: 'Invalid request' }, 422) }
     if (path === 'access.json') return json(rolesFile('Tool Owner'))
     if (files[path] != null) return json({ type: 'file', encoding: 'base64', content: Buffer.from(files[path]).toString('base64'), sha: `s${files[path].length}` })
     return json({ message: 'Not Found' }, 404)
@@ -97,4 +99,61 @@ test('TC-MYD-22, TC-MYD-23: My dashboard follows Assigned to = Me — a work-ite
   assert.ok(rows.every((row) => /^(Ben Okafor|Total) \d+$/.test(row)), `only Ben's row: ${rows.join(' | ')}`)
   assert.deepEqual(quiet(ben.errors), [])
   await ben.context.close()
+})
+
+test('TC-MYD-24, TC-MYD-25: a tab of my own with an Insight on it — kept after a reload, opened again, not seen by another person, never in the shared defaults', async () => {
+  const { page, context, errors } = await open('ana.costa@example.com', {})
+  const content = page.locator('.content')
+  // No tab of my own yet: no tab row.
+  assert.equal(await content.getByRole('tablist', { name: 'Tabs of My dashboard' }).count(), 0)
+  await page.getByRole('button', { name: '＋ Add tab…' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Add a tab' })
+  await dialog.getByLabel('Tab name').fill('Overview')
+  await dialog.getByRole('button', { name: 'Add tab' }).click()
+  await dialog.locator('.notice', { hasText: 'already a tab named' }).waitFor()
+  await dialog.getByLabel('Tab name').fill('My quality')
+  await dialog.getByRole('button', { name: 'Add tab' }).click()
+  await dialog.waitFor({ state: 'detached' })
+  const tabs = content.getByRole('tablist', { name: 'Tabs of My dashboard' })
+  await tabs.getByRole('tab', { name: 'My quality', selected: true }).waitFor()
+  await content.locator('.empty-state', { hasText: 'No blocks on this tab yet.' }).waitFor()
+  // An Insight on the tab: the block pop-up of My dashboard, Assigned to = Me applies.
+  await page.getByRole('button', { name: '＋ Add block…' }).click()
+  const block = page.getByRole('dialog', { name: 'Add a block' })
+  await block.getByLabel('Title').fill('My work by person')
+  await block.getByRole('radio', { name: 'Pivot table', exact: true }).check()
+  const pick = block.getByLabel('Data source')
+  await pick.selectOption({ label: await pick.locator('option', { hasText: 'Azure DevOps work' }).first().textContent() })
+  await block.getByLabel('Rows by').selectOption({ label: 'Assigned to (Dropdown)' })
+  await block.getByLabel('Period filter on').selectOption({ value: '' })
+  await block.getByRole('button', { name: 'Add block' }).click()
+  await block.waitFor({ state: 'detached' })
+  await panel(page, 'My work by person').locator('table tbody tr').first().waitFor()
+  assert.match((await pivotRows(panel(page, 'My work by person')))[0], /^Ana Costa \d+$/)
+  // Overview keeps its own content; the block is on the tab only.
+  await tabs.getByRole('tab', { name: 'Overview' }).click()
+  await content.getByRole('heading', { name: /^My hours · / }).waitFor()
+  assert.equal(await panel(page, 'My work by person').count(), 0)
+  await tabs.getByRole('tab', { name: 'My quality' }).click()
+  await panel(page, 'My work by person').waitFor()
+
+  // Kept with my personal views; a reload opens the tab again.
+  const kept = await page.evaluate(() => localStorage.getItem('demand-planning-views-v1:ana.costa@example.com'))
+  assert.match(kept, /my-dashboard-tabs/)
+  assert.match(kept, /My work by person/)
+  await reloadWithSample(page)
+  await navigate(page, 'My dashboard')
+  await content.getByRole('tablist', { name: 'Tabs of My dashboard' }).getByRole('tab', { name: 'My quality', selected: true }).waitFor()
+  await panel(page, 'My work by person').locator('table tbody tr').first().waitFor()
+  assert.deepEqual(quiet(errors), [])
+  await context.close()
+
+  // Another person, with Ana's file in Git: no tab, no Insight of hers.
+  const ben = await open('ben.okafor@example.com', { 'personal-views/ana.costa@example.com.json': kept })
+  assert.equal(await ben.page.locator('.content').getByRole('tablist', { name: 'Tabs of My dashboard' }).count(), 0)
+  assert.equal(await ben.page.getByText('My quality').count(), 0)
+  assert.equal(await panel(ben.page, 'My work by person').count(), 0)
+  assert.deepEqual(quiet(ben.errors), [])
+  await ben.context.close()
+  assert.equal(puts.filter((path) => path === 'personal-views-defaults.json').length, 0, 'never written to the shared defaults')
 })

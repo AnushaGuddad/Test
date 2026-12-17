@@ -847,6 +847,14 @@ QE Mapping is no longer a source: a block you made over it earlier stays, says "
 
 A source your role may not see is offered as "(not available)", and a block over it says "Not available for your role." A source whose data is not loaded yet offers the action that loads it (for example **Load the KPI tracker**).
 
+**Tabs of your own**
+
+1. Press **＋ Add tab…**, type a name (up to 40 characters, not Overview) and press **Add tab**. The tab opens; My dashboard's own content is the first tab, **Overview**.
+2. On the tab, press **＋ Add block…** to add Insights — tiles, charts, Pivot tables, Simple tables and narratives — as on Overview (only your rows, as above).
+3. The page's **⋯** renames the tab, moves it left or right, or removes it (with its blocks, after a question).
+
+You can have 8 tabs of your own, each with up to 20 blocks. My dashboard opens on the tab you used last, on any computer. Only you see your tabs: they are kept with your personal views, never in a default for everyone. **Reset to the default My dashboard** resets Overview only. An older version of the app does not show the tabs but keeps them.
+
 **Arrange it**
 
 1. Press **Customize**. It lists every section and block.

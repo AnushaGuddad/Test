@@ -2,6 +2,7 @@ import { clampSize, type GridSize } from './chartSize.ts'
 import { blankBlock, parseDashboard, type BlockType, type DashboardBlock, type Dataset } from './dashboardPages.ts'
 import { capacitySource, completedSource, countedSource, historySource, kpiSource, mySourcePattern, personFieldOf, releasesSource, type SourceEntry } from './dashboardSources.ts'
 import type { Me } from './myWork.ts'
+import { maxPageTabs, movePageTab, parsePageTabs, removePageTab, renamePageTab, tabNameProblem, type PageTab } from './pageTabs.ts'
 import { arrangeSections, type SectionLayout } from './personalViews.ts'
 import type { ColorPins } from './onDemand.ts'
 
@@ -132,4 +133,43 @@ export function limitToMe(entries: readonly SourceEntry[], me: Me, names: readon
     const columns = dataset.page.columns.map((column) => column.id === field && column.options.length ? { ...column, options: column.options.filter((option) => isMeValue(option, me, names, dataset.samePerson)) } : column)
     return { ...entry, dataset: { ...dataset, page: { ...dataset.page, rows, columns }, scope: { kind: 'mine', field: fieldName, total: dataset.page.rows.length } } }
   })
+}
+
+// ---- MYD-41…MYD-44 Tabs of the person's own on My dashboard ----
+// The person's My dashboard content is its first tab, Overview (not removable); after it up to 8 tabs of their own (the
+// cap of a page's tabs, PGB-34), each with up to 20 blocks (MYD-14) over the same sources and the same Assigned to = Me
+// rule (MYD-37). Each is kept with the person's own personal views (MYD-09), apart from the `my-dashboard` entry so that
+// an older app version — which knows only that entry — keeps them as they are: the list as `my-dashboard-tabs`, each
+// tab's blocks as `my-dashboard-tab:<id>` (the shape and limits of `my-dashboard`, MYD-23), the tab last opened as
+// `my-dashboard-open`. Only the person's own entries are read (never the shared defaults, and none in View as); Use as
+// default for everyone writes sections and menu only, so tabs are never shared.
+export const overviewTab = 'overview', overviewLabel = 'Overview'
+export const myTabsKey = 'my-dashboard-tabs', myOpenTabKey = 'my-dashboard-open'
+export const myTabKey = (id: string) => `my-dashboard-tab:${id}`
+export const maxMyTabs = maxPageTabs
+export type MyTab = PageTab
+// The list as written: valid ids (letters and digits, as dashId gives them), a name of 1–40 characters, no repeated id
+// or name, not Overview, at most 8.
+export const parseMyTabs = (value: unknown): MyTab[] => parsePageTabs(value && typeof value === 'object' && !Array.isArray(value) ? (value as { tabs?: unknown }).tabs : undefined, overviewTab)
+  .filter((tab) => tab.name.trim().toLowerCase() !== overviewLabel.toLowerCase())
+export const myTabsOut = (tabs: MyTab[]) => ({ tabs: tabs.map(({ id, name }) => ({ id, name })) })
+export const myTabNameProblem = (tabs: MyTab[], name: string, except = '') => tabNameProblem(tabs, name, overviewLabel, except).replace(' on Overview.', ' on My dashboard.')
+export const addMyTabReason = (tabs: MyTab[]) => tabs.length >= maxMyTabs ? `My dashboard has at most ${maxMyTabs} tabs of your own: remove one first.` : ''
+export function withMyTab(tabs: MyTab[], tab: MyTab): MyTab[] {
+  const problem = addMyTabReason(tabs) || myTabNameProblem(tabs, tab.name)
+  if (problem) throw new Error(problem)
+  return [...tabs, { id: tab.id, name: tab.name.trim().replace(/\s+/g, ' ') }]
+}
+export const renameMyTab = renamePageTab, moveMyTab = movePageTab, removeMyTab = removePageTab
+// The tab that opens: the one last opened when it is still there, else Overview.
+export const openTabOf = (value: unknown, tabs: MyTab[]) => typeof value === 'string' && tabs.some((tab) => tab.id === value) ? value : overviewTab
+// A tab's blocks as kept (`my-dashboard-tab:<id>`): read and written like My dashboard's own (no section sizes).
+export const parseMyTab = (value: unknown) => { const parsed = parseMyDashboard(value); return { dashboard: { ...parsed.dashboard, sizes: {} }, dropped: parsed.dropped } }
+export const myTabOut = (dashboard: MyDashboard) => { const out = myDashboardOut({ ...dashboard, sizes: {} }); return { blocks: out.blocks, ...(out.colors ? { colors: out.colors } : {}) } }
+// Blocks of a tab moved up or down (a tab has no sections: its blocks' order is the order shown).
+export function moveBlock(dashboard: MyDashboard, id: string, by: -1 | 1): MyDashboard {
+  const blocks = [...dashboard.blocks], from = blocks.findIndex((block) => block.id === id), to = from + by
+  if (from < 0 || to < 0 || to >= blocks.length) return dashboard
+  ;[blocks[from], blocks[to]] = [blocks[to], blocks[from]]
+  return { ...dashboard, blocks }
 }
