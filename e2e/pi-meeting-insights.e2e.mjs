@@ -2,7 +2,7 @@ import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { navigate, openPage, startApp, clickMeeting } from './helpers.mjs'
+import { navigate, openPage, startApp, clickMeeting, classicMeeting } from './helpers.mjs'
 import { fakeGitHub } from './fakeGitHub.mjs'
 import { defaultPolicy, serializeAccess } from '../src/access.ts'
 import { buildReviewComment } from '../src/piReviewPost.ts'
@@ -53,7 +53,7 @@ const sections = (page) => page.getByRole('tablist', { name: 'PI Review sections
 
 test('TC-PIS-20: the Tool Owner ticks two Insights of PI Review → Summary as slides of one topic, and Conduct PI Meeting and Download .pptx hold them — “Tool Validation – Pg 1 / Pg 2”, “Conducted by” on the first slide, the .pptx with a figures table and no chart picture', async () => {
   // The meeting's Subtitle does not hold {builtBy}, so “Conducted by <name>” is not a duplicate (PIS-12).
-  const meeting = { ...defaultMeetingSettings(), subtitle: 'Built {date}, {time}' }
+  const meeting = classicMeeting({ subtitle: 'Built {date}, {time}' })
   const gh = fakeGitHub({ files: { 'access.json': policy(), 'pi-review-form.json': serializePiFormSetup({ ...builtInFormSetup(), reviewStart: start, meeting }), 'tool-validations.json': toolsFile } })
   const profile = { id: 'tw-insights', url: 'https://dev.azure.com/example/Project/_backlogs/backlog/Team%20A/Features', reason: 'Time Writing', token: 'x'.repeat(52), role: 'time-tracking', creatorEmail: 'rita.gomez@example.com' }
   const { page, context, errors } = await openPage(app, { width: 1440, height: 900, init: ({ connection }) => {

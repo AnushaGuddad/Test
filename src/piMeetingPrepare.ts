@@ -6,7 +6,7 @@
 import { rateLimitWait } from './azureDevOps.ts'
 import { requestAzure, type AzureConfig } from './azureClient.ts'
 import { type Discussion, commentsFrom, discussionOf, epicOf, latestComment, moveLabel, piFeatures, piOptions, readDiscussions, reviewComments, waitingText, reviewSplit } from './piReview.ts'
-import { longRunning, meetingExec, piMonths, piSpanOf, scrumMastersForMeeting, teamInputs, type ExecFeature } from './piMeetingData.ts'
+import { longRunning, meetingExec, releaseStreamsOf, piMonths, piSpanOf, scrumMastersForMeeting, teamInputs, type ExecFeature } from './piMeetingData.ts'
 import { featureTeams, storiesToRead, storyReadNote, storyReviews } from './piMeetingTeam.ts'
 import { defaultMeetingSettings, leaveOutGeneral } from './piMeetingSettings.ts'
 import { meetingReleaseInputs, meetingStreamEpics } from './piMeetingSources.ts'
@@ -175,7 +175,8 @@ export function prepareMeeting({ pi, rows, setup, start, config, pat, readBlocke
       pi: name, features, iterations: ctx.iterations, items: ctx.items, capacity: ctx.capacity, today, start, setup, settings, pis,
       previousFeatures: previousPath ? meetingFeatures(earlier, discussionOf, setup, start, piName(previousPath)) : [],
       discussionOf: (feature: ExecFeature) => ownDiscussion(keyOf.get(feature.id) ?? ''),
-      releases: span && settings.streams.length ? meetingReleaseInputs(settings.streams, piMonths(span), ctx.releaseState, ctx.profiles, ctx.epicFile, ctx.windchill) : [],
+      // PIR-285: the streams ticked for a team are read with those ticked under "Release-based streams" (the same read).
+      releases: span && releaseStreamsOf(settings).length ? meetingReleaseInputs(releaseStreamsOf(settings), piMonths(span), ctx.releaseState, ctx.profiles, ctx.epicFile, ctx.windchill) : [],
       streamEpics, moveOf: (item) => latestMove(item, setup, start), history: ctx.history ?? null,
     }) : undefined
     // PIR-68: the Epics' Product Owners (display names) from the Epic setup in use.

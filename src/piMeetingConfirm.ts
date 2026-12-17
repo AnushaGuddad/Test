@@ -44,22 +44,22 @@ export interface ConfirmModel {
   groupNotes: string
 }
 export const insightsLineText = (count: number) => `Insights: ${count.toLocaleString('en')} slide${count === 1 ? '' : 's'} (the Insights ticked as slides in PI Review → Summary).`
-export const noGroupsText = 'No groups are set up: the meeting has no Agenda slide and no Features per group slide.'
+export const noGroupsText = 'No teams are set up: the meeting has no Agenda slide, no team dividers and no Features per team slide.'
 export const noSentence = '(no sentence)'
 export const noEpicName = 'No Epic'
 export const hiddenAgendaText = 'The Agenda slide is hidden in the Slides list (Edit meeting presentation…).'
-export const hiddenGroupsText = 'The Features per group slide is hidden in the Slides list (Edit meeting presentation…).'
-export const hiddenTeamText = 'The sections per person are hidden in the Slides list, so the deck has no group dividers (Edit meeting presentation…).'
+export const hiddenGroupsText = 'The Features per team slide is hidden in the Slides list (Edit meeting presentation…).'
+export const hiddenTeamText = 'The team dividers are hidden in the Slides list (Edit meeting presentation…).'
 // PIR-280: what the tick of the pop-up shows beside it while it differs from the saved value, and the failed save.
 export const savedOnContinueText = 'Saved for everyone when you continue'
 export const notSavedText = (reason: string) => `Not saved: ${reason}`
 export const savingWhy = 'Saving the setting to Git…'
 export const notIncludedText = (leftOut: { features: number; people: number }) => `Not included in the meeting: ${leftOut.features} Feature${leftOut.features === 1 ? '' : 's'}, ${leftOut.people} ${leftOut.people === 1 ? 'person' : 'people'}`
 export const notIncludedRow = (name: string) => `not included in the meeting (${name} is off)`
-export const generalEveryEpic = 'every Epic in no group'
+export const generalEveryEpic = 'every Epic in no team'
 export const featuresIn = (pi: string) => `Features in ${pi}`
 export const notOnAgenda = (pi: string) => `no Features in ${pi}: not on the Agenda`
-export const everyFeatureGrouped = (pi: string) => `None: every Feature of ${pi} is in a group.`
+export const everyFeatureGrouped = (pi: string) => `None: every Feature of ${pi} is in a team.`
 export const readingText = (pi: string, done: number, total: number) => `Reading the moved Features of ${pi}… ${done} of ${total}`
 export const readingWhy = (pi: string) => `The moved Features of ${pi} are still being read.`
 
@@ -101,7 +101,7 @@ export function meetingConfirmModel({ pi, settings: given, rows, epicTitle, at, 
     groups: groups.map((group, index) => ({ order: index + 1, label: groupLabel(group), epics: group.epics.map(epicTitle), count: split.groups[index].length })),
     general: { name: general.name, epics: [...general.epics.map(epicTitle), generalEveryEpic], count: split.rest.length, shown: included && split.rest.length > 0, included, leftOut },
     noGroupEpics,
-    hiddenAgenda: !noGroups && hidden.includes('agenda'), hiddenGroups: !noGroups && hidden.includes('groups'), hiddenTeam: !noGroups && hidden.includes('team'),
+    hiddenAgenda: !noGroups && hidden.includes('agenda'), hiddenGroups: !noGroups && hidden.includes('groups'), hiddenTeam: !noGroups && hidden.includes('team') && hidden.includes('group-flow'),
     groupNotes: settings.teamNotes?.length ? groupNotesNote(settings.teamNotes) : '',
   }
 }

@@ -14,7 +14,7 @@
 // Easy to change (PIR-41): each slide type is one small function (`slideMakers`) and the order is one list
 // (`slideOrder`), so the product owner's later wishes change slides and order cheaply.
 import { inlineScript, inlineStyle, publishCsp, sha256Base64 } from './standaloneHtml.ts'
-import { commentsFrom, discussed, isNoneText, latestReviewFor, moveLabel, offline, reviewModeLabel, reviewSplit, showOf, type Discussion, type MoveValue, type ReviewMode, type ReviewShow, type SplitFrom } from './piReview.ts'
+import { commentsFrom, discussed, isNoneText, latestReviewFor, moveLabel, offline, reviewModeLabel, reviewSplit, showOf, showsLearnings, showsStruggles, type Discussion, type MoveValue, type ReviewMode, type ReviewShow, type SplitFrom } from './piReview.ts'
 import { customFields, type PiFormSetup } from './piReviewSetup.ts'
 import { piText } from './piReviewPost.ts'
 import { piName } from './myWork.ts'
@@ -28,7 +28,8 @@ import { editableText, isAdhocTask, splitDoD } from './workItemEdit.ts'
 import { defaultLearningsColour, defaultMeetingSettings, defaultStrugglesColour, fillPlaceholders, groupedBy, groupLabel, leaveOutGeneral, safeDiscussionColour, usesTitlePage, type GeneralGroup, type MeetingGroup, type MeetingSettings } from './piMeetingSettings.ts'
 import { completeOrder, defaultSlideOrder, hiddenKindsOf, shownKinds, type SlideKind } from './piMeetingSlides.ts'
 import { similarity } from './releaseSource.ts'
-import { arrangeEntries, personKey, unitOf, type MeetingArrangement } from './piMeetingArrange.ts'
+import { arrangeEntries, personKey, teamFlowPrefix, unitOf, type MeetingArrangement } from './piMeetingArrange.ts'
+import { closureSlides, epicPageSlides, teamDividerSlides, teamReleaseSlides } from './piMeetingFlow.ts'
 import type { StoryReview, TeamMember } from './piMeetingTeam.ts'
 import { movedLabel } from './piMeetingMoved.ts'
 import { accentOf, completionSlides, execStyle, executiveSlides, featuresPerGroupSlides, featureTitleCell, groupTiles, hoursSlides, longRunningSlides, piTrendSlides, releaseSlides, repeatSlides, trendSlides, utilizationSlides } from './piMeetingExec.ts'
@@ -231,9 +232,14 @@ ${clamped('muted', 'Keys: → or Space next, ← back, Home first, End last, O t
 }
 // PIR-203: whether a kind is in this deck — in its kinds (a scoped Review only its own), not hidden in the setup unless
 // shown again for this PI in Conduct (a person's section for the sections per person), and not hidden there as a whole.
-function kindShown(meeting: Meeting, kind: SlideKind): boolean {
+// PIR-282: Team dividers and Releases per team has a section per team ("teamflow:<name>") — it is shown while one of them is.
+export function kindShown(meeting: Meeting, kind: SlideKind): boolean {
   if (!deckKinds(meeting).includes(kind)) return false
   const arrangement = meeting.arrangement, section = `kind:${kind}`
+  if (kind === 'group-flow') {
+    const bySetup = setupHiddenKinds(meeting).includes(kind)
+    return groupSections(meeting).some((group) => { const id = teamFlowSection(group); return !arrangement?.hidden.includes(id) && (!bySetup || Boolean(arrangement?.shown.includes(id))) })
+  }
   if (arrangement?.hidden.includes(section)) return false
   return !setupHiddenKinds(meeting).includes(kind) || Boolean(arrangement?.shown.some((id) => id === section || (kind === 'team' && id.startsWith('person:'))))
 }
@@ -432,7 +438,7 @@ function personSlides(meeting: Meeting, section: PersonSection, at: number, tota
       { label: 'Discuss during Meeting', value: String(counts.discuss), detail: counts.discuss ? 'one slide each, next' : '' },
       { label: 'Review Offline', value: String(counts.offline), detail: offlineDetail(counts, 'listed below, no Feature slide') },
     ]),
-    paragraph('muted', `${sections.length ? 'Groups' : 'Epics'}: ${labels.join(', ')}`, { max: 3 }),
+    paragraph('muted', `${sections.length ? 'Teams' : 'Epics'}: ${labels.join(', ')}`, { max: 3 }),
     // PIR-195: the person's Features reviewed offline — listed here, without a Feature slide.
     ...(offlineLine ? [paragraph('offline', offlineLine, { max: 3 })] : []),
   ])
@@ -455,28 +461,35 @@ export const groupItem = (group: GroupSection) => `group:${(group.team?.name ?? 
 // General / Misc those of its Features, "No Epic" last; in the chosen Epic order), its people (name order, "Unassigned"
 // last), the people whose section is under an earlier group, and the four counts of PIR-98 only when the setting is on
 // (PIR-272). Every value goes through text() (paragraph, tiles).
-export function groupDividerSlides(meeting: Meeting, group: GroupSection, at: number, total: number, earlier: readonly string[]): Slide[] {
+// PIR-271, PIR-283: the Epics a divider names — a team's as set up (in the chosen Epic order), General / Misc those of its Features, "No Epic" last.
+export function groupEpicNames(meeting: Meeting, group: GroupSection): string[] {
   const order = epicOrderOf(meeting)
   const named = (id: number) => meeting.features.find((feature) => feature.epicId === id)?.epic || `#${id}`
   const rank = epicRank(meeting.features, settingsOf(meeting).epicOrder)
-  const epics = group.team
+  return group.team
     ? [...group.team.epics].sort((a, b) => rank({ epicId: a, epic: '' }) - rank({ epicId: b, epic: '' }) || a - b).map(named)
     : [...new Set([...group.features].sort(order).map(epicName))].sort((a, b) => Number(a === noEpic) - Number(b === noEpic))
+}
+export function groupDividerSlides(meeting: Meeting, group: GroupSection, at: number, total: number, earlier: readonly string[]): Slide[] {
+  const epics = groupEpicNames(meeting, group)
   const people = [...new Set(group.features.map((feature) => assigneeOf(feature.assignedTo)))].sort(comparePeople)
-  return flowSlides('team', `GROUP · ${at + 1} OF ${total}`, group.team?.name ?? group.label, [
+  return flowSlides('team', `TEAM · ${at + 1} OF ${total}`, group.team?.name ?? group.label, [
     ...(group.team?.short ? [paragraph('big', group.team.short, { font: 20, lineHeight: 28, max: 1 })] : []),
     ...(settingsOf(meeting).groupDividerCounts ? [tiles(groupTiles(meeting, group.features))] : []),
     paragraph('', `Epics: ${epics.join(', ') || 'none'}`, { max: 4 }),
     paragraph('', `People: ${people.join(', ') || 'none'}`, { max: 4 }),
-    ...(earlier.length ? [paragraph('muted', `Their section is under an earlier group: ${earlier.join(', ')}`, { max: 3 })] : []),
+    ...(earlier.length ? [paragraph('muted', `Their section is under an earlier team: ${earlier.join(', ')}`, { max: 3 })] : []),
   ])
 }
 // PIR-270, PIR-274: the sections per person in their order, each group divider in front of the first person section of its
 // group as that section's first item(s); a divider with no person section after it is the last item of the section
 // before it. No dividers without groups or in a scoped Review (PIR-181). The HTML deck and the .pptx both use this.
+// PIR-282: who draws the team dividers is the setup's choice — with Team dividers and Releases per team shown in the setup,
+// the Sections per person draw none, also when a person hides every team's block for one PI in Conduct (hidden stays hidden).
+const flowOwnsDividers = (meeting: Meeting): boolean => deckKinds(meeting).includes('group-flow') && !setupHiddenKinds(meeting).includes('group-flow')
 export type TeamPart = { divider: Slide[] } | { person: PersonSection; at: number; total: number }
 export function teamParts(meeting: Meeting): TeamPart[] {
-  const { sections, first } = teamSectionOrder(meeting), groups = meeting.only || !first.size ? [] : groupSections(meeting)
+  const { sections, first } = teamSectionOrder(meeting), groups = meeting.only || !first.size || kindShown(meeting, 'group-flow') || flowOwnsDividers(meeting) ? [] : groupSections(meeting)
   const parts: TeamPart[] = [], waiting: { group: GroupSection; at: number }[] = []
   const dividers = (key: string) => waiting.splice(0).map(({ group, at }) => {
     const earlier = [...new Set(group.features.map((feature) => personSectionKey(feature.assignedTo)).filter((person) => (first.get(person) ?? at) < at))].flatMap((person) => sections.find((section) => section.key === person)?.name ?? []).sort(comparePeople)
@@ -490,6 +503,17 @@ export function teamParts(meeting: Meeting): TeamPart[] {
   for (; next < sections.length; next += 1) parts.push(...dividers(sections[next].key), { person: sections[next], at: next, total: sections.length })
   if (sections.length) parts.push(...dividers(sections.at(-1)!.key))
   return parts
+}
+// PIR-282: the kind Team dividers and Releases per team — for each team in the teams' order (General / Misc last) its
+// divider and then its Releases slide, the team a section of its own in Conduct ("teamflow:<name>", items "divider" and
+// "releases"). Independent of the Sections per person; none without teams (a scoped Review never has the kind).
+export const teamFlowSection = (group: GroupSection) => `${teamFlowPrefix}${(group.team?.name ?? group.label).trim().toLowerCase()}`
+const teamFlowSlides = (meeting: Meeting): Slide[] => {
+  const groups = groupSections(meeting)
+  return groups.flatMap((group, at) => { const section = teamFlowSection(group); return [
+    ...teamDividerSlides(meeting, group, at, groups.length, groupEpicNames(meeting, group)).map((slide) => ({ ...slide, section, item: 'divider' })),
+    ...teamReleaseSlides(meeting, group, at, groups.length).map((slide) => ({ ...slide, section, item: 'releases' })),
+  ] })
 }
 const teamSlides = (meeting: Meeting): Slide[] => { const groups = groupOfFeature(meeting); return teamParts(meeting).flatMap((part) => 'divider' in part ? part.divider : personSlides(meeting, part.person, part.at, part.total, groups)) }
 // PIR-163: Releases per Epic, by group (General / Misc last) then Epic.
@@ -592,10 +616,13 @@ export function personThemeSlides(meeting: Meeting): Slide[] {
 // PIR-194; never a label match), one table per Assigned To (personSections), each person from a new slide: Learnings,
 // Struggles and Additional Remarks grouped as on Learnings and Struggles per person (groupedThemes, themeTable), nothing
 // cut — a long table runs on to "(n of N)". One item in Conduct's arrangement (PIR-183), as before.
-export const noTopicsText = 'No point was raised in a review marked “Discuss during Meeting”.'
+export const noTopicsText = 'No point was raised in a review whose advice shows Learnings or Struggles.'
 export function topicSlides(meeting: Meeting): Slide[] {
-  const features = meeting.features.filter((feature) => feature.status === 'reviewed' && showOf(feature.review) === 'both')
-  const sections = personSections({ ...meeting, features }).map((section) => ({ section, lists: ([['learnings', 'Learnings'], ['struggles', 'Struggles'], ['remarks', 'Additional Remarks']] as const).map(([which, label]) => ({ which, label, items: groupedThemes(section.features, which), more: 0 })) })).filter((entry) => entry.lists.some((list) => list.items.length))
+  // PIR-246 (changed by PIR-281): the Features whose advice shows the Learnings, the Struggles or both; a Feature's Learnings
+  // count only when its advice shows them, its Struggles likewise; no Additional Remarks.
+  const features = meeting.features.filter((feature) => feature.status === 'reviewed' && discussed(feature.review))
+  const shows = { learnings: showsLearnings, struggles: showsStruggles }
+  const sections = personSections({ ...meeting, features }).map((section) => ({ section, lists: ([['learnings', 'Learnings'], ['struggles', 'Struggles']] as const).map(([which, label]) => ({ which, label, items: groupedThemes(section.features.filter((feature) => shows[which](feature.review)), which), more: 0 })) })).filter((entry) => entry.lists.some((list) => list.items.length))
   const item = 'slide:topics for discussion'
   if (!sections.length) return [{ kind: 'topics', eyebrow: 'TOPICS FOR DISCUSSION', title: 'Topics for discussion', body: `<p class="muted">${text(noTopicsText)}</p>`, item }]
   return sections.flatMap(({ section, lists }, at) => flowSlides('topics', `TOPICS FOR DISCUSSION · ${at + 1} OF ${sections.length}`, section.name, [themeTable(meeting, section.name, lists, 'Topics for discussion of')]).map((slide) => ({ ...slide, item })))
@@ -666,6 +693,11 @@ export const slideMakers: Record<SlideKind, (meeting: Meeting) => Slide[]> = {
   team: teamSlides, discuss: () => [], reviewed: () => [], 'epic-releases': epicReleasesOf,
   'not-reviewed': notReviewedSlides, learnings: themeSlides('learnings', 'Learnings'), struggles: themeSlides('struggles', 'Struggles'),
   'person-themes': personThemeSlides, tools: toolSlides, insights: insightSlides, risks: riskSlides,
+  // PIR-281…PIR-286: the teams' blocks and the Closure slide; PIR-291: the Per-Epic slides.
+  'group-flow': teamFlowSlides, closure: (meeting) => closureSlides(meeting, groupSections(meeting), deckFeaturesOf(meeting)), 'epic-pages': (meeting) => epicPageSlides(meeting, deckFeaturesOf(meeting)),
+  // PIR-287, PIR-288: the two list slides, the question slides with Focus areas and the Action list come with the
+  // meeting's actions (withActions, piMeetingActions.ts) as slides of these kinds — nothing without them.
+  improvements: () => [], 'ai-initiatives': () => [], questions: () => [], actions: () => [],
 }
 // PIR-106: the kinds in the setup's order (the Title always first); PIR-181: a scoped Review only its kinds.
 export const deckKinds = (meeting: Meeting): SlideKind[] => completeOrder(meeting.settings?.slideOrder ?? defaultSlideOrder).filter((kind) => !meeting.only || meeting.only.includes(kind))

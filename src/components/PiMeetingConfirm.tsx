@@ -77,10 +77,10 @@ export default function PiMeetingConfirm({ source, editors, actionWhy, onContinu
     if (result.saved) setAfter({ before: source.settings }); else onContinue()
   }
   const count = progress?.key === key ? progress : null
-  const editGroups = <button type="button" className="ghost" disabled={Boolean(editBlock)} title={editBlock || undefined} onClick={() => setEditing('groups')}>Edit groups…</button>
-  return <Modal wide eyebrow="PI REVIEW · MEETING" title={`Check the Agenda and the groups of ${name}`} onClose={onClose} form={false}>
+  const editGroups = <button type="button" className="ghost" disabled={Boolean(editBlock)} title={editBlock || undefined} onClick={() => setEditing('groups')}>Edit teams…</button>
+  return <Modal wide eyebrow="PI REVIEW · MEETING" title={`Check the Agenda and the teams of ${name}`} onClose={onClose} form={false}>
     <div className="pir-confirm">
-      <p>The meeting is built when you continue. Check the Agenda and which Epics fall under its groups first.</p>
+      <p>The meeting is built when you continue. Check the Agenda and which Epics fall under its teams first.</p>
       <WriteBlocked reason={editBlock} />
       {insightCount != null && insightCount > 0 && <p className="muted" role="status">{insightsLineText(insightCount)}</p>}
       {model.groupNotes && <Notice tone="warning">{model.groupNotes}</Notice>}
@@ -92,10 +92,10 @@ export default function PiMeetingConfirm({ source, editors, actionWhy, onContinu
         {model.hiddenGroups && <Notice tone="warning">{hiddenGroupsText}</Notice>}
         <div className="pir-confirm-head"><h3>Agenda</h3><button type="button" className="ghost" disabled={Boolean(editBlock)} title={editBlock || undefined} onClick={() => setEditing('presentation')}>Edit meeting presentation…</button></div>
         <p className="pir-confirm-agenda">{model.agenda}</p>
-        <div className="pir-confirm-head"><h3>Groups</h3>{editGroups}</div>
+        <div className="pir-confirm-head"><h3>Teams</h3>{editGroups}</div>
         {reading ? <p className="muted" role="status">{readingText(name, count?.done ?? 0, count?.total ?? movedUnread(lists).length)}</p> : <>
           {note && <Notice tone="warning">{note.trim()}</Notice>}
-          <div className="azure-table pir-teams"><table aria-label="Groups"><thead><tr><th className="num">Order</th><th>Group</th><th>Epics</th><th className="num">{featuresIn(name)}</th></tr></thead><tbody>
+          <div className="azure-table pir-teams"><table aria-label="Teams"><thead><tr><th className="num">Order</th><th>Team</th><th>Epics</th><th className="num">{featuresIn(name)}</th></tr></thead><tbody>
             {model.groups.map((group) => <tr key={group.order}><td className="num">{group.order}</td><td>{group.label}</td><td>{group.epics.join(', ')}</td><td className="num">{group.count}</td></tr>)}
             <tr className="pir-general-row"><td className="num">Last</td><td>{model.general.name}</td><td>{model.general.epics.join(', ')}</td><td className="num">{model.general.included ? model.general.shown ? model.general.count : notOnAgenda(name) : notIncludedRow(model.general.name)}</td></tr>
           </tbody></table></div>
@@ -104,7 +104,7 @@ export default function PiMeetingConfirm({ source, editors, actionWhy, onContinu
           <small id="pi-divider-counts-help">{groupDividerCountsHelp}</small>
           {model.hiddenTeam && <Notice tone="warning">{hiddenTeamText}</Notice>}
           {notSaved && <Notice tone="error">{notSaved}</Notice>}
-          <h3>Epics of {name} in no group</h3>
+          <h3>Epics of {name} in no team</h3>
           {model.noGroupEpics.length ? <ul className="pir-confirm-list">{model.noGroupEpics.map((epic) => <li key={epic.id ?? 'none'}>{epic.name}: {epic.count} Feature{epic.count === 1 ? '' : 's'}</li>)}</ul> : <p className="muted">{everyFeatureGrouped(name)}</p>}
           {model.noGroupEpics.length > 0 && model.general.included && <small className="muted">Their Features fall into {model.general.name}.</small>}
           {model.general.leftOut && <p className="pir-confirm-left" role="status">{notIncludedText(model.general.leftOut)}</p>}

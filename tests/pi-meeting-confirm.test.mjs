@@ -57,8 +57,8 @@ test('TC-PIR-328: PIR-235 — the counts per group are the deck’s own (groupSe
   assert.deepEqual(model.groups.map((group) => group.order), [1, 2])
   assert.deepEqual(model.groups[0].epics, ['Tools (#100)'])
   assert.deepEqual(model.groups.map((group) => group.count), [2, 1])
-  // General / Misc: its ticked Epic Misc, every Epic in no group; 3 Features (Labs, Misc, no Epic).
-  assert.deepEqual(model.general, { name: 'General / Misc', epics: ['Misc (#130)', 'every Epic in no group'], count: 3, shown: true, included: true, leftOut: null })
+  // General / Misc: its ticked Epic Misc, every Epic in no team; 3 Features (Labs, Misc, no Epic).
+  assert.deepEqual(model.general, { name: 'General / Misc', epics: ['Misc (#130)', 'every Epic in no team'], count: 3, shown: true, included: true, leftOut: null })
   // The Epics in no group (Misc is ticked, so not listed), then "No Epic".
   assert.deepEqual(model.noGroupEpics.map((epic) => [epic.name, epic.count]), [['Labs (#120)', 1], [noEpicName, 1]])
   // The Agenda: {PI} the number, {team} the setup's else the project, {builtBy}, {date}.
@@ -76,7 +76,7 @@ test('TC-PIR-328: PIR-235 — General / Misc with no Features is "not on the Age
   assert.equal(model.general.shown, false)
   assert.equal(model.general.count, 0)
   assert.deepEqual(model.noGroupEpics, [])
-  const notes = ['Group 3: no name — left out.']
+  const notes = ['Team 3: no name — left out.']
   assert.equal(modelOf(groups({ teamNotes: notes })).groupNotes, groupNotesNote(notes))
   assert.equal(modelOf(groups()).groupNotes, '')
 })
@@ -213,16 +213,20 @@ test('TC-PIR-331: PIR-238 — one pending read per PI and candidate set: open �
   assert.notEqual(movedReadKey('p\\PI 26.4', [{ ...candidates[0], changedDate: '2026-12-13T10:00:00Z' }]), movedReadKey('p\\PI 26.4', [candidates[0]]))
 })
 
-// PIR-280: the tick "Show the counts on group dividers" in the pop-up, saved by Continue.
+// PIR-280: the tick "Show the counts on team dividers" in the pop-up, saved by Continue.
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 const component = () => read('src/components/PiMeetingConfirm.tsx')
 
 test('PIR-280: hiddenTeam — set with groups when Sections per person are hidden (the default), clear when shown and without groups', () => {
-  assert.equal(modelOf(groups()).hiddenTeam, true, 'hidden by default (defaultHiddenSlides)')
+  // PIR-282, PIR-292: the team dividers come from the kind Team dividers and Releases per team (shown by default), else from
+  // the Sections per person — the note shows only while both kinds are hidden.
+  assert.equal(modelOf(groups()).hiddenTeam, false, 'the default deck has the team dividers (group-flow is shown)')
+  assert.equal(modelOf(groups({ hiddenSlides: ['team', 'group-flow'] })).hiddenTeam, true)
+  assert.equal(modelOf(groups({ hiddenSlides: ['group-flow'] })).hiddenTeam, false, 'the Sections per person draw them')
   assert.equal(modelOf(groups({ hiddenSlides: [] })).hiddenTeam, false)
   assert.equal(modelOf(groups({ hiddenSlides: ['agenda'] })).hiddenTeam, false)
   assert.equal(modelOf(defaultMeetingSettings()).hiddenTeam, false, 'no groups: the no-groups text, no dividers to explain')
-  assert.equal(hiddenTeamText, 'The sections per person are hidden in the Slides list, so the deck has no group dividers (Edit meeting presentation…).')
+  assert.equal(hiddenTeamText, 'The team dividers are hidden in the Slides list (Edit meeting presentation…).')
   assert.match(component(), /model\.hiddenTeam && <Notice tone="warning">\{hiddenTeamText\}<\/Notice>/)
 })
 
@@ -233,13 +237,13 @@ test('PIR-280: the tick shows the saved value, one text with the editor, only in
   assert.match(c, /const ticked = pending \?\? saved, changed = ticked !== saved/)
   assert.match(c, /\{changed && <small className="muted" role="status">\{savedOnContinueText\}<\/small>\}/)
   assert.equal(savedOnContinueText, 'Saved for everyone when you continue')
-  assert.equal(groupDividerCountsLabel, 'Show the counts on group dividers')
+  assert.equal(groupDividerCountsLabel, 'Show the counts on team dividers')
   assert.match(groupDividerCountsHelp, /In the PI, Created during the PI, Closed, Carried forward/)
   const editor = read('src/components/PiMeetingSettingsPanel.tsx')
   assert.match(editor, /\{groupDividerCountsLabel\}<\/label>\s*<small>\{groupDividerCountsHelp\}<\/small>/, 'the editor uses the same texts')
   // Under the Groups table (before the Epics in no group), in the groups branch (after "model.noGroups ?"), not in the no-groups one.
   const tick = c.indexOf('groupDividerCountsLabel}</label>'), noGroups = c.indexOf('{model.noGroups ? <>'), groupsBranch = c.indexOf('</> : <>', noGroups)
-  assert.ok(tick > groupsBranch && tick < c.indexOf('<h3>Epics of {name} in no group</h3>'))
+  assert.ok(tick > groupsBranch && tick < c.indexOf('<h3>Epics of {name} in no team</h3>'))
   assert.match(c, /checked=\{ticked\}/)
 })
 
@@ -247,13 +251,13 @@ test('PIR-280: the saved value is read back (true only when ticked; written only
   const off = withGroupDividerCounts(defaultMeetingSettings(), false)
   assert.deepEqual(off.changes, [], 'unticked stays unticked: nothing to save')
   const on = withGroupDividerCounts(defaultMeetingSettings(), true)
-  assert.deepEqual(on.changes, ['counts on group dividers'], 'the change log of the editor')
+  assert.deepEqual(on.changes, ['counts on team dividers'], 'the change log of the editor')
   assert.equal(on.next.groupDividerCounts, true)
   const written = serializeMeetingSettings(on.next)
   assert.equal(written.groupDividerCounts, true)
   assert.equal(parseMeetingSettings(JSON.parse(JSON.stringify(written))).groupDividerCounts, true, 'read back as ticked')
   const cleared = withGroupDividerCounts(on.next, false)
-  assert.deepEqual(cleared.changes, ['counts on group dividers'])
+  assert.deepEqual(cleared.changes, ['counts on team dividers'])
   assert.equal('groupDividerCounts' in serializeMeetingSettings(cleared.next), false, 'unticked again: the key is not written')
   // The other values travel unchanged.
   assert.deepEqual(on.next.teams, defaultMeetingSettings().teams)
