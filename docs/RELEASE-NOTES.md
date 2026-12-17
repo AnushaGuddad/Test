@@ -2,6 +2,13 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v20.7.0 — 2026-12-16
+
+**Added**
+- **Group dividers: the tick in the Conduct PI Meeting pop-up** — the pop-up "Check the Agenda and the groups of {PI}" now has the tick **Show the counts on group dividers** under the Groups table, so it no longer has to be looked for in Edit meeting presentation…. It is the same shared setting; **Continue** saves it for everyone before the meeting is built (Cancel changes nothing), and it is disabled with the reason without the right to set up the review form. When Sections per person are hidden in the Slides list, the pop-up says that the deck has no group dividers (PIR-280, PIR-237, PIR-272).
+
+PR #214.
+
 ## v20.6.0 — 2026-12-16
 
 **Changed**
