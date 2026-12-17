@@ -79,3 +79,48 @@ test('AR-007: patterns match in linear time — 200 * on a 200-character Title u
   }
   assert.ok(compared > 10000)
 })
+
+// Types of release to ignore (IOCC, Admin → Streams → Stream mapping): "TestTools" are supporting documents, not releases.
+const ioccDoc = (id, title, type, date = '2026-10-10T00:00:00Z') => doc(id, title, { areaPath: `Vault\\IOCC\\${type}`, approvalDate: date })
+const ioccDocs = [ioccDoc(21, 'Release Notes DoseSim 1.2', 'Test Tools'), ioccDoc(22, 'Release Plan DoseSim 1.2', 'Test Tools'), ioccDoc(23, 'Release Notes Helper 1.0', 'TestTools'), ioccDoc(24, 'Verification Report Helper 1.0', 'TestTools'), ioccDoc(25, 'Release Notes Test Tools Probe', 'TestTools'), ioccDoc(26, 'Release Notes Console 2.3', 'Platform')]
+
+test('IOCC ignored types: an ignored Type of Release leaves the Releases list; "Test Tools" stays', async () => {
+  const { releaseFor } = await import('../src/releasePath.ts')
+  const all = releaseRegister(ioccDocs, [], { rule: 'iocc', patterns: defaultNamingPatterns.IOCC })
+  assert.ok(all.some((entry) => entry.group === 'TestTools'), 'without the setting the supporting documents are listed')
+  const kept = releaseRegister(ioccDocs, [], { rule: 'iocc', patterns: defaultNamingPatterns.IOCC, ignore: ['TestTools'] })
+  assert.deepEqual(kept.map((entry) => [entry.group, entry.name]).sort((a, b) => a[0].localeCompare(b[0])), [['Platform', 'Console'], ['Test Tools', 'DoseSim']], 'TestTools gone, also the one a naming pattern groups as "Test Tools"; Test Tools stays')
+  assert.equal(releaseFor(ioccDocs[2], 'iocc', [], undefined, ['TestTools']), undefined)
+  assert.ok(releaseFor(ioccDocs[2], 'iocc', [], undefined, ['testtools']), 'case-sensitive: "testtools" does not ignore "TestTools"')
+  assert.ok(releaseFor(ioccDocs[0], 'iocc', [], undefined, ['TestTools']), '"TestTools" does not ignore "Test Tools"')
+  assert.deepEqual(releaseFor(ioccDocs[2], 'title', [], undefined, ['TestTools']), releaseFor(ioccDocs[2], 'title'), 'other rules are not affected')
+  assert.deepEqual(releaseRegister(ioccDocs, [], { rule: 'iocc', patterns: defaultNamingPatterns.IOCC, ignore: [] }).map((entry) => entry.key), all.map((entry) => entry.key), 'empty list: nothing changes')
+})
+
+test('IOCC ignored types: Completed, Supported and the signed documents leave out the ignored Type', () => {
+  const before = ioccMonthCounts(ioccDocs, '2026-10', 'UTC', defaultNamingPatterns.IOCC)
+  const after = ioccMonthCounts(ioccDocs, '2026-10', 'UTC', defaultNamingPatterns.IOCC, undefined, ['TestTools'])
+  assert.equal(before.completed.length, 4); assert.equal(before.supported.length, 4); assert.equal(before.documents.length, 6)
+  assert.deepEqual(after.completed.map((entry) => entry.group).sort(), ['Platform', 'Test Tools'])
+  assert.deepEqual(after.supported.map((entry) => entry.group).sort(), ['Platform', 'Test Tools'])
+  assert.deepEqual(after.documents.map((entry) => entry.item.id), [21, 22, 26], 'the TestTools documents are not listed as counted')
+  assert.deepEqual(ioccMonthCounts(ioccDocs, '2026-10', 'UTC', defaultNamingPatterns.IOCC, undefined, []), before, 'empty list: same counts')
+})
+
+test('IOCC ignored types: a shared setting per stream — read tolerantly, kept by other settings changes, audited', async () => {
+  const { normalizeIgnoredReleaseTypes, streamIgnoredTypes, withIgnoredReleaseTypes } = await import('../src/releaseSource.ts')
+  assert.deepEqual(normalizeIgnoredReleaseTypes({ IOCC: [' TestTools ', 'TestTools', '', 3, 'x'.repeat(201), 'Test Tools'], ' ': ['A'], Other: 'TestTools', Empty: [] }), { IOCC: ['TestTools', 'Test Tools'] })
+  assert.equal(normalizeIgnoredReleaseTypes(['TestTools']), undefined)
+  const settings = normalizeReleaseSourceSettings({ matchThreshold: 70, ignoredReleaseTypes: { IOCC: ['TestTools'] }, unknownKey: 1 })
+  assert.deepEqual(settings, { matchThreshold: 70, ignoredReleaseTypes: { IOCC: ['TestTools'] } }, 'kept by the normalizer every settings save goes through')
+  assert.deepEqual(streamIgnoredTypes(settings, 'iocc'), ['TestTools']); assert.equal(streamIgnoredTypes(settings, 'IOCC'), streamIgnoredTypes(settings, 'IOCC'), 'cached'); assert.deepEqual(streamIgnoredTypes(settings, 'DP'), [])
+  assert.deepEqual(normalizeReleaseSourceSettings({ matchThreshold: 70 }), { matchThreshold: 70 }, 'default: no key, nothing ignored')
+  const state = { releaseSourceSettings: { matchThreshold: 70 }, audits: [] }
+  withIgnoredReleaseTypes(state, 'IOCC', ['TestTools', ' TestTools'])
+  assert.deepEqual(state.releaseSourceSettings, { matchThreshold: 70, ignoredReleaseTypes: { IOCC: ['TestTools'] } })
+  assert.match(state.audits[0].detail, /TestTools/)
+  state.releaseSourceSettings = { ...normalizeReleaseSourceSettings(state.releaseSourceSettings), matchThreshold: 60 }
+  assert.deepEqual(state.releaseSourceSettings.ignoredReleaseTypes, { IOCC: ['TestTools'] }, 'a change of another setting keeps it')
+  withIgnoredReleaseTypes(state, 'IOCC', [])
+  assert.deepEqual(state.releaseSourceSettings, { matchThreshold: 60 }, 'emptied: the key is removed')
+})

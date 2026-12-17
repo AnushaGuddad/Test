@@ -54,9 +54,21 @@ const withoutDocumentWords = (name: string) => name.replace(ioccDocumentWords, '
 // area (STR-03): a custom stream "Like IOCC" groups by the segment after its own name (or an earlier name) in the Area
 // Path, else by the Area Path's last segment below the project.
 const segmentKey = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '')
-export function ioccRelease(item: Pick<AzureWorkItem, 'areaPath' | 'title'>, area?: string[]): StreamRelease | undefined {
+// The Type of Release of a document: the Area Path segment after "IOCC" (or the custom stream's area).
+export function ioccType(item: Pick<AzureWorkItem, 'areaPath'>, area?: string[]): string | undefined {
   const path = segments(item.areaPath), anchors = (area ?? ['iocc']).map(segmentKey), at = path.findIndex((part) => anchors.includes(segmentKey(part)))
-  const group = at >= 0 ? path[at + 1] : area && path.length > 1 ? path.at(-1) : undefined
+  return at >= 0 ? path[at + 1] : area && path.length > 1 ? path.at(-1) : undefined
+}
+// Types of release to ignore (Admin → Streams → Stream mapping): a document is left out when its Area Path type or the
+// group its naming pattern gives is one of the names exactly (case-sensitive, outer spaces removed) — "TestTools" (the
+// supporting documents) is ignored, "Test Tools" is not.
+export function ioccIgnored(item: Pick<AzureWorkItem, 'areaPath'>, group: string | undefined, ignore: readonly string[] | undefined, area?: string[]) {
+  if (!ignore?.length) return false
+  const type = ioccType(item, area)?.trim(), named = group?.trim()
+  return Boolean((type && ignore.includes(type)) || (named && ignore.includes(named)))
+}
+export function ioccRelease(item: Pick<AzureWorkItem, 'areaPath' | 'title'>, area?: string[]): StreamRelease | undefined {
+  const group = ioccType(item, area)
   const title = (item.title ?? '').trim()
   if (!group || !title) return undefined
   const found = versionPart.exec(title)
@@ -91,8 +103,10 @@ export function toolRelease(item: Pick<AzureWorkItem, 'areaPath' | 'iterationPat
   return { name, release }
 }
 // patterns (QV-55): the stream's naming patterns, tried first on the Title; a Title none fits keeps the rule.
-export function releaseFor(item: Pick<AzureWorkItem, 'areaPath' | 'iterationPath' | 'title'>, rule: 'path' | 'dp' | 'iocc' | 'tool' | 'cp' | 'title' = 'path', patterns: NamingPattern[] = [], area?: string[]): StreamRelease | undefined {
+// ignore: the IOCC rule's Types of release to ignore (ioccIgnored).
+export function releaseFor(item: Pick<AzureWorkItem, 'areaPath' | 'iterationPath' | 'title'>, rule: 'path' | 'dp' | 'iocc' | 'tool' | 'cp' | 'title' = 'path', patterns: NamingPattern[] = [], area?: string[], ignore?: readonly string[]): StreamRelease | undefined {
   const matched = patterns.length ? matchPatterns(item.title ?? '', patterns) : undefined
+  if (rule === 'iocc' && ioccIgnored(item, matched?.group, ignore, area)) return undefined
   if (matched) return { ...(matched.group ? { group: matched.group } : {}), name: matched.name, release: '' }
   // QV-52 Content: the document's Title is the release (no name and number from its paths).
   if (rule === 'title') { const title = (item.title ?? '').replace(/\s+/g, ' ').trim(); return title ? { name: title, release: '' } : undefined }

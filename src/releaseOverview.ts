@@ -6,7 +6,7 @@ import { releaseFor, releaseOf } from './releasePath.ts'
 import { allStreams, defaultStreams, profileForStream, profilesForStream, sitExportRead, streamArea, streamOfProfile, streamsVersion, toolQueries, type ReleaseRule } from './streams.ts'
 import { statusLabelOf, statusText, toolMasterList, toolMasterVersion, toolMonthReport, toolMonthStatus, toolQueryIndex, type MasterTool } from './toolQueries.ts'
 import { cpMonthReport, cpNameIndex, cpSignatures, fieldReader } from './cpReporting.ts'
-import { countStreams, modelFolderFilter, normalizeReleaseSourceSettings, releaseRegister, streamPatterns, viewMonthOf, type EnteredCounts, type ModelFolderFilter } from './releaseSource.ts'
+import { countStreams, modelFolderFilter, normalizeReleaseSourceSettings, releaseRegister, streamIgnoredTypes, streamPatterns, viewMonthOf, type EnteredCounts, type ModelFolderFilter } from './releaseSource.ts'
 import { cachedModelReleases, parseExportDate, releasesInMonth } from './windchillReleases.ts'
 import { windchillCell } from './windchillViews.ts'
 import { utcMonthKey } from './businessTime.ts'
@@ -79,13 +79,13 @@ function withModels(stream: ReleaseStream, state: ModelState, month: string): Re
 }
 
 // One view's releases in the month, read with its stream's rule (streams.ts; others use the general path rule).
-function streamOf(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Partial<Pick<AppState, 'releaseSourceSettings'>>, profile: AzureConnectionProfileSummary, releaseConnections: number, month: string, timeZone?: string, rule: ReleaseRule = 'path', patterns: NamingPattern[] = [], area?: string[]): ReleaseStream {
+function streamOf(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Partial<Pick<AppState, 'releaseSourceSettings'>>, profile: AzureConnectionProfileSummary, releaseConnections: number, month: string, timeZone?: string, rule: ReleaseRule = 'path', patterns: NamingPattern[] = [], area?: string[], ignore?: readonly string[]): ReleaseStream {
   const source = viewSource(state, profile.id, profile.role, profile.query, releaseConnections)
   const inMonth = (source?.items ?? []).filter((item) => viewMonthOf(item, timeZone) === month)
   const label = (found: { group?: string; name: string; release: string }) => `${[found.name, found.release].filter(Boolean).join(' ')}${found.group ? ` (${found.group})` : ''}`
-  const releases = releaseRegister(inMonth, [], { rule, patterns, area }).map(({ group, name, release, documents, approvalDate }) => ({ ...(group ? { type: group } : {}), name, release, documents, ...(approvalDate ? { approvalDate } : {}) }))
+  const releases = releaseRegister(inMonth, [], { rule, patterns, area, ignore }).map(({ group, name, release, documents, approvalDate }) => ({ ...(group ? { type: group } : {}), name, release, documents, ...(approvalDate ? { approvalDate } : {}) }))
   // The month's documents of a release, by the query's Title, oldest approval first.
-  const titles = inMonth.flatMap((item) => { const found = releaseFor(item, rule, patterns, area); return found ? [{ id: item.id, title: item.title, url: item.url, release: rule === 'title' && found.name === item.title.replace(/\s+/g, ' ').trim() ? '' : label(found), ...(item.approvalDate ? { approvalDate: item.approvalDate } : {}) }] : [] })
+  const titles = inMonth.flatMap((item) => { const found = releaseFor(item, rule, patterns, area, ignore); return found ? [{ id: item.id, title: item.title, url: item.url, release: rule === 'title' && found.name === item.title.replace(/\s+/g, ' ').trim() ? '' : label(found), ...(item.approvalDate ? { approvalDate: item.approvalDate } : {}) }] : [] })
     .sort((a, b) => (a.approvalDate ?? '').localeCompare(b.approvalDate ?? '') || a.id - b.id)
   return { id: profile.id, name: profile.viewName || profile.reason, fetchedAt: source?.fetchedAt ?? '', releases, documents: releases.reduce((sum, entry) => sum + entry.documents, 0), titles }
 }
@@ -107,9 +107,9 @@ function dpStream(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Part
 // month, Supported Releases = Release Plan, Release Notes or Verification Report signed in the month — each release
 // once; the signed documents are its titles.
 // name, area: a custom stream "Like IOCC" (STR-03) — its own naming patterns and the Area Path segment after its name.
-function ioccStream(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Partial<Pick<AppState, 'releaseSourceSettings'>>, profile: AzureConnectionProfileSummary, releaseConnections: number, month: string, timeZone?: string, name = 'IOCC', area?: string[]): ReleaseStream {
+function ioccStream(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Partial<Pick<AppState, 'releaseSourceSettings'>>, profile: AzureConnectionProfileSummary, releaseConnections: number, month: string, timeZone?: string, name = 'IOCC', area?: string[], ignore?: readonly string[]): ReleaseStream {
   const source = viewSource(state, profile.id, profile.role, profile.query, releaseConnections)
-  const counts = ioccMonthCounts(source?.items ?? [], month, timeZone, streamPatterns(state.releaseSourceSettings, name), area)
+  const counts = ioccMonthCounts(source?.items ?? [], month, timeZone, streamPatterns(state.releaseSourceSettings, name), area, ignore)
   const label = (entry: { group: string; name: string; release: string }) => `${[entry.name, entry.release].filter(Boolean).join(' ')}${entry.group ? ` (${entry.group})` : ''}`
   const ioccDetail = (entry: (typeof counts.supported)[number]): ReleaseDetail => ({ type: entry.group, date: entry.date, documents: entry.documents.length, details: entry.documents.map((signed) => ({ text: `${ioccDocumentNames[signed.document]} signed`, date: signed.date })) })
   const releases = counts.completed.map((entry) => withDetail({ ...(entry.group ? { type: entry.group } : {}), name: entry.name, release: entry.release, documents: entry.documents.length, approvalDate: entry.date }, ioccDetail(entry)))
@@ -252,7 +252,7 @@ function computeStreamsOnly(state: Pick<AppState, 'azureSources' | 'releaseSourc
   return allStreams().filter((stream) => stream.source === 'azure').map((stream) => {
     const profile = profileForStream(stream, profiles)
     if (stream.rule === 'dp' && profile && !stream.custom) return { ...dpStream(state, profile, releaseConnections, month, timeZone), name: stream.name }
-    if (stream.rule === 'iocc' && profile) return { ...ioccStream(state, profile, releaseConnections, month, timeZone, stream.name, streamArea(stream)), name: stream.name }
+    if (stream.rule === 'iocc' && profile) return { ...ioccStream(state, profile, releaseConnections, month, timeZone, stream.name, streamArea(stream), streamIgnoredTypes(state.releaseSourceSettings, stream.name)), name: stream.name }
     if (stream.rule === 'cp' && profile) return cpStream(state, profiles, month, timeZone)
     if (stream.rule === 'tool' && !stream.custom && profile) { const two = toolReportFor(state, profiles, month, timeZone); if (two) return toolStream(two, stream.name) }
     const found: ReleaseStream = profile ? { ...streamOf(state, profile, releaseConnections, month, timeZone, stream.rule, streamPatterns(state.releaseSourceSettings, stream.name), streamArea(stream)), name: stream.name } : { id: `stream:${stream.name}`, name: stream.name, fetchedAt: '', releases: [], documents: 0, titles: [], notSetUp: true }
@@ -270,7 +270,7 @@ export function releaseStreams(state: Pick<AppState, 'azureSources' | 'releaseSo
     if (profile.role === 'time-tracking' || (only && !only.includes(profile.id))) continue
     const source = viewSource(state, profile.id, profile.role, profile.query, releaseConnections)
     if (!only && (!source || !source.items.some((item) => releaseOf(item)))) continue
-    { const stream = streamOfProfile(profile); streams.push(streamOf(state, profile, releaseConnections, month, timeZone, stream?.rule, [], streamArea(stream))) }
+    { const stream = streamOfProfile(profile); streams.push(streamOf(state, profile, releaseConnections, month, timeZone, stream?.rule, [], streamArea(stream), stream?.rule === 'iocc' ? streamIgnoredTypes(state.releaseSourceSettings, stream.name) : undefined)) }
   }
   return streams.sort((a, b) => a.name.localeCompare(b.name))
 }

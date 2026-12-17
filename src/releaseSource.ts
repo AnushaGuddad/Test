@@ -24,7 +24,7 @@ export interface EnteredCounts { completed?: number; supported?: number }
 // toolValidations (TVL-19, TVL-20): Tool Validations' two queries — which connection is the Signed documents query
 // (its view name or name; "@none": none) and the field whose date makes a tool Completed (default System.ChangedDate).
 export interface ToolValidationsSettings { documentsQuery?: string; completionField?: string }
-export interface ReleaseSourceSettings { approvalDateField?: string; matchThreshold?: number; namingPatterns?: NamingPatterns; featureEpics?: Record<string, number[]>; countOverrides?: Record<string, Record<string, EnteredCounts>>; bulkEpics?: Partial<Record<BulkStream, number>>; dpBulkDates?: Partial<DpBulkDates>; dpMilestoneSprints?: DpMilestoneSprintSettings; toolValidations?: ToolValidationsSettings; modelReleases?: ModelReleaseSettings }
+export interface ReleaseSourceSettings { approvalDateField?: string; matchThreshold?: number; namingPatterns?: NamingPatterns; featureEpics?: Record<string, number[]>; countOverrides?: Record<string, Record<string, EnteredCounts>>; bulkEpics?: Partial<Record<BulkStream, number>>; dpBulkDates?: Partial<DpBulkDates>; dpMilestoneSprints?: DpMilestoneSprintSettings; toolValidations?: ToolValidationsSettings; modelReleases?: ModelReleaseSettings; ignoredReleaseTypes?: Record<string, string[]> }
 export const defaultReleaseSourceSettings: ReleaseSourceSettings = {}
 export interface ReleaseSourceSnapshot { organization: string; project: string; query: string; fetchedAt: string; items: AzureWorkItem[]; columns?: { ref: string; name: string }[]; orderBy?: { ref: string; desc: boolean }[] }
 // origin, folder, windchillDocuments (CMR-05, CMR-06): a Windchill release of Content / Model Releases — its group
@@ -62,7 +62,62 @@ export function normalizeReleaseSourceSettings(value: unknown): ReleaseSourceSet
   const dpMilestoneSprints = normalizeDpMilestoneSprints((input as Record<string, unknown>).dpMilestoneSprints)
   const toolValidations = normalizeToolValidationsSettings((input as Record<string, unknown>).toolValidations)
   const modelReleases = normalizeModelReleaseSettings((input as Record<string, unknown>).modelReleases)
-  return { ...(approvalDateField ? { approvalDateField } : {}), ...(Number.isInteger(threshold) && threshold >= 1 && threshold <= 100 ? { matchThreshold: threshold } : {}), ...(namingPatterns ? { namingPatterns } : {}), ...(featureEpics ? { featureEpics } : {}), ...(countOverrides ? { countOverrides } : {}), ...(bulkEpics ? { bulkEpics } : {}), ...(dpBulkDates ? { dpBulkDates } : {}), ...(dpMilestoneSprints ? { dpMilestoneSprints } : {}), ...(toolValidations ? { toolValidations } : {}), ...(modelReleases ? { modelReleases } : {}) }
+  const ignoredReleaseTypes = normalizeIgnoredReleaseTypes((input as Record<string, unknown>).ignoredReleaseTypes)
+  return { ...(approvalDateField ? { approvalDateField } : {}), ...(Number.isInteger(threshold) && threshold >= 1 && threshold <= 100 ? { matchThreshold: threshold } : {}), ...(namingPatterns ? { namingPatterns } : {}), ...(featureEpics ? { featureEpics } : {}), ...(countOverrides ? { countOverrides } : {}), ...(bulkEpics ? { bulkEpics } : {}), ...(dpBulkDates ? { dpBulkDates } : {}), ...(dpMilestoneSprints ? { dpMilestoneSprints } : {}), ...(toolValidations ? { toolValidations } : {}), ...(modelReleases ? { modelReleases } : {}), ...(ignoredReleaseTypes ? { ignoredReleaseTypes } : {}) }
+}
+// IOCC and custom streams "Like IOCC": the Types of Release (the Area Path segment after IOCC, or the naming pattern's
+// group) to ignore — their documents are supporting documents, not releases: left out of the Releases list and every
+// count. Keyed by stream name; each a list of exact names (case-sensitive, outer spaces removed: "TestTools" does not
+// match "Test Tools"). Read tolerantly: non-text and empty names are dropped, a name repeated is kept once, at most 50
+// names of up to 200 characters per stream and 30 streams.
+export const ignoredTypeLimits = { names: 50, length: 200 } as const
+export function cleanIgnoredTypes(value: unknown): string[] {
+  const names: string[] = []
+  if (Array.isArray(value)) for (const entry of value) {
+    if (typeof entry !== 'string') continue
+    // eslint-disable-next-line no-control-regex
+    const name = entry.replace(/[\u0000-\u001f\u007f]/g, '').trim()
+    if (!name || name.length > ignoredTypeLimits.length || names.includes(name)) continue
+    names.push(name)
+    if (names.length === ignoredTypeLimits.names) break
+  }
+  return names
+}
+export function normalizeIgnoredReleaseTypes(value: unknown): Record<string, string[]> | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined
+  const result: Record<string, string[]> = {}
+  for (const [stream, list] of Object.entries(value as Record<string, unknown>).slice(0, 30)) {
+    const name = stream.trim(), names = cleanIgnoredTypes(list)
+    if (name && name.length <= 120 && names.length) result[name] = names
+  }
+  return Object.keys(result).length ? result : undefined
+}
+// The Types of Release a stream ignores ([] = none), the same list for the same settings object.
+const ignoredCache = new WeakMap<object, Map<string, string[]>>()
+const noTypes: string[] = []
+export function streamIgnoredTypes(settings: unknown, stream: string | undefined): string[] {
+  if (!settings || typeof settings !== 'object' || !stream) return noTypes
+  let byStream = ignoredCache.get(settings)
+  if (!byStream) { byStream = new Map(); ignoredCache.set(settings, byStream) }
+  if (!byStream.has(stream)) { const saved = normalizeReleaseSourceSettings(settings).ignoredReleaseTypes ?? {}; const key = Object.keys(saved).find((entry) => entry.toLowerCase() === stream.toLowerCase()); byStream.set(stream, key ? saved[key] : noTypes) }
+  return byStream.get(stream)!
+}
+// The summary in the stream's Rule cell of the Stream mapping.
+export function ignoredTypesSummary(settings: unknown, stream: string) {
+  const names = streamIgnoredTypes(settings, stream)
+  return names.length ? `Ignored: ${names.join(', ')}` : 'No Type of release ignored'
+}
+// A change by the Tool Owner (Admin → Streams → Stream mapping), audited and saved to Git with the other settings.
+export function withIgnoredReleaseTypes(state: AppState, stream: string, names: string[]): AppState {
+  const current = normalizeReleaseSourceSettings(state.releaseSourceSettings)
+  const map = { ...(current.ignoredReleaseTypes ?? {}) }
+  for (const key of Object.keys(map)) if (key.toLowerCase() === stream.toLowerCase()) delete map[key]
+  const clean = cleanIgnoredTypes(names)
+  if (clean.length) map[stream] = clean
+  const { ignoredReleaseTypes: _dropped, ...rest } = current
+  state.releaseSourceSettings = Object.keys(map).length ? { ...rest, ignoredReleaseTypes: map } : rest
+  state.audits.unshift({ id: crypto.randomUUID(), timestamp: new Date().toISOString(), actor: 'u-owner', action: 'Update', entity: 'ReleaseSourceSettings', entityId: `ignored-types:${stream}`, detail: clean.length ? `${stream} Types of release ignored: ${clean.join(', ')}` : `${stream}: no Type of release ignored` })
+  return state
 }
 // TVL-20: read from the shared settings — a field reference name (letters, digits, _ and ., up to 120) and a connection
 // name of up to 120 characters (control characters dropped); anything else is left out (the defaults apply).
@@ -450,11 +505,11 @@ export function versionedScore(ready: PreparedTitle, score: number, release: str
 // rule: how the stream reads its releases (streams.ts); fuzzy: match Features by matchScore, the best one tracking the
 // release when it reaches the threshold (%), instead of the exact rule.
 // area: a custom stream “Like IOCC” groups by the Area Path segment after its own name (STR-03).
-export interface RegisterOptions { rule?: ReleaseRule; fuzzy?: boolean; threshold?: number; patterns?: NamingPattern[]; area?: string[] }
+export interface RegisterOptions { rule?: ReleaseRule; fuzzy?: boolean; threshold?: number; patterns?: NamingPattern[]; area?: string[]; ignore?: readonly string[] }
 export function releaseRegister(source: AzureWorkItem[] | undefined, backlog: AzureWorkItem[], options: RegisterOptions = {}): ReleaseEntry[] {
   const entries = new Map<string, ReleaseEntry>()
   for (const item of source ?? []) {
-    const found = releaseFor(item, options.rule, options.patterns, options.area)
+    const found = releaseFor(item, options.rule, options.patterns, options.area, options.ignore)
     if (!found) continue
     const key = `${found.group ?? ''}\u0000${found.name}\u0000${normalizeVersion(found.release)}`.toLowerCase()
     const entry = entries.get(key) ?? { key: [found.group, found.name, found.release].filter(Boolean).join(' '), ...(found.group ? { group: found.group } : {}), name: found.name, release: found.release, documents: 0, items: [], tracked: false, trackedBy: [], features: [], planned: 0, booked: 0, hourTasks: 0 }

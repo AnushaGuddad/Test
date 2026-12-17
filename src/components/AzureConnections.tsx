@@ -6,8 +6,9 @@ import { allStreams, dataSetOfProfile, dataSets, defaultMatchThreshold, namesStr
 import { ToolQueriesPanel } from './ToolQueriesPanel'
 import { ruleOf, takenConnections } from '../customStreams'
 import { CustomStreamsPanel } from './CustomStreamsPanel'
-import { epicMatchStreams, modelFilterSummary, normalizeReleaseSourceSettings, withToolValidationsSettings } from '../releaseSource'
+import { epicMatchStreams, ignoredTypesSummary, modelFilterSummary, normalizeReleaseSourceSettings, withToolValidationsSettings } from '../releaseSource'
 import { ModelReleaseSettingsDialog } from './ModelReleases'
+import { IgnoredTypesDialog } from './IgnoredTypesDialog'
 import { collectionUrlFrom, composeAzureUrl, forgetKnownServer, listKnownServers, loadServerPat, saveKnownServer, saveServerPat, serverKey, defaultShowInMenu, listAzureConnectionProfiles, loadAzureConnectionProfile, showsInMenu, splitAzureUrl, viewNameOf, splitCollectionUrl, tokenOnServer, type AzureConnectionProfileSummary, type AzureConnectionRole } from '../azureCredentials'
 import { defaultReleaseQuery, projectQuery } from '../releaseSource'
 import type { AzureWorkspace, ConnectionInput } from '../useAzureWorkspace'
@@ -69,6 +70,9 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
   const [epicsFor, setEpicsFor] = useState<string | null>(null)
   // CMR-03: the Model releases from Windchill editor (Tool Owner).
   const [modelEdit, setModelEdit] = useState(false)
+  // The Types of release to ignore of an IOCC stream (IOCC or a custom stream "Like IOCC"), edited from its Rule cell.
+  const [ignoreFor, setIgnoreFor] = useState<string | null>(null)
+  const ignoresTypes = (name: string) => allStreams().some((entry) => entry.name === name && entry.rule === 'iocc')
   const featureEpics = normalizeReleaseSourceSettings(store.state.releaseSourceSettings).featureEpics ?? {}
   const epicsText = (ids: number[]) => ids.length ? `${ids.length} Epic${ids.length === 1 ? '' : 's'}` : 'Whole board'
   const epicsCell = (name: string, customEpics?: number[]) => customEpics ? <small className="plain" title="Set in the custom stream’s Edit">{epicsText(customEpics)}</small>
@@ -330,7 +334,7 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
           <td><strong>{streamLabel(row.name)}</strong>{'custom' in row && row.custom && <Pill tone="info">Custom</Pill>}{row.profile && <small>{viewNameOf(row.profile)}</small>}{row.timeWriting && row.profile && !azure.creatorEmail && <small className="warning-text">Work email missing: set it under Your work email</small>}</td>
           <td>{row.windchill ? <small className="plain">Windchill export “{row.name}”</small> : row.where ? <small className="plain">{row.where}</small> : <span className="muted">—</span>}</td>
           <td>{row.windchill ? '—' : row.query ? <span className="query-chip" title={row.query}>Query</span> : row.timeWriting ? <small>Team Epic backlog</small> : <span className="muted">—</span>}</td>
-          <td><small className="plain">{row.rule}</small></td>
+          <td><small className="plain">{row.rule}</small>{ignoresTypes(row.name) && <div className="button-row nowrap"><small className="muted">{ignoredTypesSummary(store.state.releaseSourceSettings, row.name)}</small>{canManageStreams && <button type="button" className="ghost" aria-label={`Edit types of release to ignore for ${streamLabel(row.name)}`} onClick={() => setIgnoreFor(row.name)}>Edit…</button>}</div>}</td>
           <td>{epicsCell(row.name, 'customEpics' in row ? row.customEpics : undefined)}</td>
           <td>{row.windchill ? <small className="muted">Import on the Windchill page</small> : <><Pill tone={tone}>{label}</Pill>{status?.message && <small>{status.message}</small>}</>}</td>
           <td><div className="button-row nowrap">
@@ -344,6 +348,7 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
     </Panel>}
     {/* SET-29, AR-051: the Epics to match Features in of one stream, from its row. */}
     {modelEdit && <ModelReleaseSettingsDialog store={store} onClose={() => setModelEdit(false)} />}
+    {ignoreFor && <IgnoredTypesDialog store={store} stream={ignoreFor} onClose={() => setIgnoreFor(null)} />}
     {epicsFor && <Modal title={`Epics to match ${streamLabel(epicsFor)} Features in`} eyebrow="STREAMS · STREAM MAPPING" form={false} onClose={() => setEpicsFor(null)}>
       <FeatureEpicsPanel store={store} items={azure.items} canManage={canManage} fixed={epicsFor} />
       <div className="modal-actions"><button type="button" className="primary" onClick={() => setEpicsFor(null)}>Done</button></div>

@@ -63,7 +63,7 @@ import type { PageProps } from './types'
 import type { GitStorage } from '../useGitStorage'
 import { columnName, queryLayout, type QueryColumn, type QueryOrder } from '../queryView'
 import { dataSetOfProfile, defaultMatchThreshold, streamArea, streamOfProfile } from '../streams'
-import { myStreamPatterns, normalizeReleaseSourceSettings, streamPatterns } from '../releaseSource'
+import { myStreamPatterns, normalizeReleaseSourceSettings, streamIgnoredTypes, streamPatterns } from '../releaseSource'
 import { myPatternsFor } from '../myNamingPatterns'
 import { usePageSettingsGear } from '../usePageSettingsGear'
 
@@ -118,6 +118,7 @@ function useDpMatches(rows: AzureWorkItem[] | undefined, candidates: ReturnType<
 // table. QV-63: ↻ and Load from Git run as Background jobs named after the view; their result is listed there, and
 // the page keeps only the warnings about its data (a failed refresh: the data shown is older).
 const noItems: AzureWorkItem[] = []
+const noTypes: string[] = []
 // TVL-31: the titles of work items by ID on a saved connection (its PAT, its server; read only), or why not.
 async function readParentTitles(connectionId: string, ids: number[]): Promise<ParentTitles> {
   const all = (error: string): ParentTitles => Object.fromEntries(ids.map((parent) => [String(parent), { error }]))
@@ -318,7 +319,9 @@ function ReadOnlyView({ id, name, role, azure, store, month, gitNote, otherView,
   const dpCounts = useMemo(() => isDp && source ? dpMonthCounts(source.items, month) : null, [isDp, source, month])
   const isIocc = stream?.rule === 'iocc'
   const ioccItems = isIocc ? monthItems : noItems
-  const ioccMonth = useMemo(() => ioccItems.length ? releaseRegister(ioccItems, [], { rule: 'iocc', patterns: namingPatterns, area }).length : 0, [ioccItems, namingPatterns, area])
+  // The stream's Types of release to ignore (supporting documents, Admin → Streams → Stream mapping).
+  const ignoredTypes = isIocc ? streamIgnoredTypes(savedSettings, streamName) : noTypes
+  const ioccMonth = useMemo(() => ioccItems.length ? releaseRegister(ioccItems, [], { rule: 'iocc', patterns: namingPatterns, area, ignore: ignoredTypes }).length : 0, [ioccItems, namingPatterns, area, ignoredTypes])
   // QV-64: Content and Tool Validations count the releases (Tool Validations: the tools) the Releases table lists for
   // the month, as Pulse Check does; Tool Validations' Supported is the same list (Pulse Check's Supported line).
   const listRule = !isToolTwo && !isToolDocuments && (stream?.rule === 'title' || stream?.rule === 'tool') ? stream.rule : undefined
@@ -371,7 +374,7 @@ function ReadOnlyView({ id, name, role, azure, store, month, gitNote, otherView,
       releases={counted.noData ? { value: '—', hint: `No data (${counted.noData})` } : { value: listed, hint: `${streamLabel(countStream)} releases the Releases table lists for the month` }}
       completed={value(completedCount(counted), rules.completed)}
       supported={value(supportedCount(counted), dpCounts ? `${rules.supported} · ${dpCounts.milestones.length} milestone${dpCounts.milestones.length === 1 ? '' : 's'}: ${dpMilestones.map(([milestone]) => `${dpMilestoneNames[milestone].short} ${dpCounts.byMilestone[milestone]}`).join(' · ')}` : rules.supported)}
-      counted={<ul><li><strong>Releases in {monthName(month)}</strong>: the releases the Releases table lists for the month{isDp ? ' (by DDT Date, else by Planned / ToBePlanned milestones)' : isCp ? ' (each Release container with a QA/QE signature in the month)' : ' (by Author Approval Date, else Changed Date)'}.</li><li><strong>Completed</strong>: {rules.completed}.</li><li><strong>Supported</strong>: {rules.supported}.{isCp ? ' Completed releases are part of the supported ones; do not add them.' : ''}</li><li>The same counts as Pulse Check, My dashboard and the Monthly pack. While {countStream} has no data for the month (not set up or not fetched), the counts an Admin entered are shown (Admin → Streams → Stream mapping → Release counts), else —.</li></ul>}>
+      counted={<ul><li><strong>Releases in {monthName(month)}</strong>: the releases the Releases table lists for the month{isDp ? ' (by DDT Date, else by Planned / ToBePlanned milestones)' : isCp ? ' (each Release container with a QA/QE signature in the month)' : ' (by Author Approval Date, else Changed Date)'}.</li><li><strong>Completed</strong>: {rules.completed}.</li><li><strong>Supported</strong>: {rules.supported}.{isCp ? ' Completed releases are part of the supported ones; do not add them.' : ''}</li>{ignoredTypes.length > 0 && <li><strong>Ignored</strong>: documents whose Type of Release is {ignoredTypes.map((type) => `“${type}”`).join(', ')} (exact name, letter case counts) — supporting documents, not releases: left out of the Releases list and every count (Admin → Streams → Stream mapping).</li>}<li>The same counts as Pulse Check, My dashboard and the Monthly pack. While {countStream} has no data for the month (not set up or not fetched), the counts an Admin entered are shown (Admin → Streams → Stream mapping → Release counts), else —.</li></ul>}>
       {dpCounts && dpCounts.supported.length > 0 && <details className="dp-counted"><summary>Supported releases counted ({dpCounts.supported.length} release{dpCounts.supported.length === 1 ? '' : 's'}, {dpCounts.milestones.length} milestone{dpCounts.milestones.length === 1 ? '' : 's'})</summary>
         <SupportedReleasesTable releases={dpCounts.supported} />
       </details>}

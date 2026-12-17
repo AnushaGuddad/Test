@@ -1,6 +1,6 @@
 import { matchPatterns, type NamingPattern } from './namingPatterns.ts'
 import type { AzureWorkItem } from './domain'
-import { ioccRelease } from './releasePath.ts'
+import { ioccIgnored, ioccRelease } from './releasePath.ts'
 import { approvalDateFrom, approvalMonthOf } from './releaseSource.ts'
 
 // IOCC Completed and Supported Releases in a month (QV-36), counted like DP (dpMilestones): each release once.
@@ -21,9 +21,11 @@ export function ioccDocumentOf(title: string | undefined): IoccDocument | undefi
 
 // The release a document belongs to: the Type of Release (Area Path after IOCC), the Title without its version and
 // without the document words (ioccRelease), and the version — so a release's plan, notes and report are one release.
-export function ioccReleaseOf(item: Pick<AzureWorkItem, 'areaPath' | 'title'>, patterns: NamingPattern[] = [], area?: string[]) {
+// ignore: the stream's Types of release to ignore (ioccIgnored) — such a document belongs to no release.
+export function ioccReleaseOf(item: Pick<AzureWorkItem, 'areaPath' | 'title'>, patterns: NamingPattern[] = [], area?: string[], ignore?: readonly string[]) {
   // QV-55: the IOCC naming patterns first (Conformance Verification <name>, Test Tools <name>), else the IOCC rule.
   const matched = patterns.length ? matchPatterns(item.title ?? '', patterns) : undefined
+  if (ioccIgnored(item, matched?.group, ignore, area)) return undefined
   const found = matched ? { group: matched.group, name: matched.name, release: '' } : ioccRelease(item, area)
   if (!found) return undefined
   return { group: found.group ?? '', name: found.name, release: found.release, key: `${found.group ?? ''}\u0000${found.name}\u0000${found.release}`.toLowerCase() }
@@ -45,9 +47,11 @@ function unique(entries: IoccSigned[], patterns: NamingPattern[] = [], area?: st
 }
 
 // area: a custom stream “Like IOCC” (STR-03), see ioccRelease.
-export function ioccMonthCounts(items: AzureWorkItem[], month: string, timeZone?: string, patterns: NamingPattern[] = [], area?: string[]) {
+// ignore: documents of these Types of release are left out of the counts and the signed documents.
+export function ioccMonthCounts(items: AzureWorkItem[], month: string, timeZone?: string, patterns: NamingPattern[] = [], area?: string[], ignore?: readonly string[]) {
   const signed: IoccSigned[] = []
   for (const item of items) {
+    if (ignore?.length && ioccIgnored(item, patterns.length ? matchPatterns(item.title ?? '', patterns)?.group : undefined, ignore, area)) continue
     const document = ioccDocumentOf(item.title)
     const date = item.approvalDate ?? approvalDateFrom(item.fields ?? {})
     if (document && date && approvalMonthOf(date, timeZone) === month) signed.push({ item, document, date })

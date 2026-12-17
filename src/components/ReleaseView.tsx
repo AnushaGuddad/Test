@@ -20,7 +20,7 @@ import { ResultTabs } from './ResultTabs'
 import { EmptyState, Pill, TablePanel, WriteBlocked } from './ui'
 import type { QueryColumn, QueryOrder } from '../queryView'
 import { DataTable, type DataColumn } from './DataTable'
-import { useBulkEpic, useStreamEpics } from '../useStreamEpics'
+import { useBulkEpic, useIgnoredTypes, useStreamEpics } from '../useStreamEpics'
 import { BulkEpicNotSet } from './BulkEpicsPanel'
 import { bulkEpicMissing } from '../bulkEpics'
 import { BoardMatchCell } from './DpBoardColumn'
@@ -49,7 +49,9 @@ const releaseLevels: GroupLevel<ReleaseEntry>[] = [
 // a readable date in it, undatedExample the first such value as written.
 export interface ModelPartView { releases: ModelRelease[]; documents: ModelDocument[]; columns: string[]; exportName: string; filter: ModelFolderFilter; dateColumn?: string; undated?: number; undatedExample?: string; zero?: ReactNode }
 export function ReleaseView({ formulaView, name, stream, items, backlog, columns, orderBy, unresolved, azure, assign, featureSetup, rule, fuzzy = false, threshold = 80, patterns, area, onOpenBulkEpics, keep, models, empty }: { formulaView?: string; empty?: ReactNode; models?: ModelPartView; keep?: (features: (AzureWorkItem | undefined)[]) => boolean; onOpenBulkEpics?: () => void; area?: string[]; patterns?: NamingPattern[]; featureSetup?: FeatureSetups | null; name: string; stream?: string; items: AzureWorkItem[]; backlog: AzureWorkItem[]; columns?: QueryColumn[]; orderBy?: QueryOrder[]; unresolved?: string[]; azure?: AzureWorkspace; assign?: { me: string; canChoose: boolean }; rule?: ReleaseRule; fuzzy?: boolean; threshold?: number }) {
-  const azureRegister = useMemo(() => releaseRegister(items, backlog, { rule, fuzzy, threshold, patterns, area }), [items, backlog, rule, fuzzy, threshold, patterns, area])
+  // The stream's Types of release to ignore (Admin → Streams → Stream mapping): their documents are no release.
+  const ignored = useIgnoredTypes(rule === 'iocc' ? stream ?? name : undefined)
+  const azureRegister = useMemo(() => releaseRegister(items, backlog, { rule, fuzzy, threshold, patterns, area, ignore: ignored }), [items, backlog, rule, fuzzy, threshold, patterns, area, ignored])
   // CMR-05: each Windchill release once (group, model folder, number), with its documents; the Feature rules of the stream.
   const modelReleases = models?.releases
   const windchillRegister = useMemo(() => modelReleases ? attachFeatures(modelReleases.map((release): ReleaseEntry => ({ key: `wc:${release.key}`, name: release.name, release: release.release, documents: release.documents.length, items: [], tracked: false, trackedBy: [], features: [], planned: 0, booked: 0, hourTasks: 0, origin: 'windchill', folder: release.group, windchillDocuments: release.documents.map((document) => ({ name: document.name, date: '' })), ...(release.latestAt !== undefined ? { approvalDate: new Date(release.latestAt).toISOString() } : {}) })), backlog, { rule, fuzzy, threshold }) : [], [modelReleases, backlog, rule, fuzzy, threshold])

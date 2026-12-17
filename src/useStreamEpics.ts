@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import { normalizeReleaseSourceSettings, streamEpics } from './releaseSource'
+import { normalizeReleaseSourceSettings, streamEpics, streamIgnoredTypes } from './releaseSource'
 import { bulkEpicFor, loadMyBulkEpics, type BulkStream } from './bulkEpics'
 import { streamNamedBy } from './streams'
 import { dpBulkDatesOf } from './dpBulkDateSettings'
@@ -15,6 +15,11 @@ export function useStreamEpics(name: string) {
   const stream = streamNamedBy([name])
   if (stream?.custom) return stream.epics ?? noEpics
   return streamEpics(settings, stream?.name ?? name)
+}
+
+// The Types of release an IOCC stream (or a custom stream "Like IOCC") ignores, from the shared settings.
+export function useIgnoredTypes(name: string | undefined) {
+  return streamIgnoredTypes(useContext(ReleaseSettingsContext), name)
 }
 
 // QV-59: the Epic a stream's bulk Feature creation works under (mine, else shared; none built in), and where it comes from.
