@@ -2,6 +2,15 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v21.11.0 — 2026-12-17
+
+**Changed**
+- **Tool Validations: the status of a tool with no due date** — the product owner's rule (17 Dec 2026) replaces the assumed New validation (OI-28 closed): a tool with no Last Validation Date and no due date is **Validation In-Progress** when it comes from the Tool List [TFS] source (also when it is no longer in the query, and when it is in another source too), and **Need Info** when it comes from other sources only or was added by hand. This applies to a calculated Validation Status column (a value from a source or typed by an owner still wins) and to the Insights field **Status** of the Tool Validations master and expiry lists — a dashboard filter saved on "No due date" for that field no longer matches. The **Expiry list** keeps **No due date** as its grouping (tile, filter, Status column, Export) and shows the status beside it; the PI Review Tools slide keeps its No due date tile and slice. The Validation Status list of the starting columns and the statuses offered in Edit are now Overdue, Due soon, Later, Validation In-Progress and Need Info; a "New validation" saved before is still shown as it is, not marked Not in list (TVL-60; TVL-48, TVL-18, TVL-59 amended; LIM-662).
+
+DF-1275; TC-TVL-70, TC-TVL-45, TC-TVL-69.
+
+PR #228.
+
 ## v21.10.0 — 2026-12-17
 
 **Added**
