@@ -280,7 +280,7 @@ export function columnCell(file: ToolValidationsFile, entry: ToolEntry, column: 
   if (column.type === 'calculated') {
     if (column.calculated === 'upcomingPrr') { const due = dueOf(entry); return { text: due.due ?? '', sort: due.due ?? '', ...(originOf[due.from] ? { origin: originOf[due.from] } : {}) } }
     if (column.calculated === 'validationStatus') { const status = validationStatus(file, entry, today, column.id); return { text: status.value, sort: status.value, origin: status.origin, ...(status.known ? {} : { unknown: true }) } }
-    if (column.calculated === 'source') { const names = Object.entries(entry.sources).map(([id, link]) => `${file.sources.find((source) => source.id === id)?.name ?? id}${link.inSource ? '' : ' (not in it now)'}`).join(', '); return { text: names, sort: names } }
+    if (column.calculated === 'source') { const names = Object.entries(entry.sources).map(([id, link]) => `${(() => { const found = file.sources.find((source) => source.id === id); return found ? sourceLabel(found) : id })()}${link.inSource ? '' : ' (not in it now)'}`).join(', '); return { text: names, sort: names } }
     if (column.calculated === 'state') { const text = entryStateLabel[entryState(entry)]; return { text, sort: text } }
     if (column.calculated === 'added') return { text: entry.addedAt, sort: entry.addedAt }
     return { text: '', sort: '' }

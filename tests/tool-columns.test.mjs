@@ -214,7 +214,7 @@ test('TVL-50: Export, Edit and the tools:master data source follow the columns â
   assert.equal(cell(file.tools[0], 'tool-id').text, '501', 'the Azure DevOps work item ID')
   assert.equal(cell(file.tools[1], 'tool-id').text, 'T-1042', 'a typed Tool ID')
   assert.equal(file.tools[1].id, undefined, 'never stored as the Azure DevOps ID')
-  assert.deepEqual([cell(file.tools[0], 'is-tool-validated').text, cell(file.tools[0], 'upcoming-prr').text, cell(file.tools[0], 'source').text], ['Validated', '2026-02-28', 'Tool Validations'])
+  assert.deepEqual([cell(file.tools[0], 'is-tool-validated').text, cell(file.tools[0], 'upcoming-prr').text, cell(file.tools[0], 'source').text], ['Validated', '2026-02-28', 'Tool List [TFS]'], 'the built-in source by its shown name (TVL-57)')
   const edit = editOf(file.tools[1], file.columns)
   assert.equal(edit.columns['tool-id'], 'T-1042')
   const dataset = (f) => toolDatasets({ file: f, connected: true, loaded: true }, true, today).find((entry) => entry.key === 'tools:master')

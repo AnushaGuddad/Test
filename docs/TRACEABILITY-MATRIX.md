@@ -1486,7 +1486,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | TVL-54 | SR-43 | UR-36 | T | M | TC-TVL-51, TC-TVL-52, TC-TVL-68 | 6 | `tool-validations.test.mjs` | — |
 | TVL-55 | SR-43 | UR-36 | T | M | TC-TVL-64, TC-TVL-65, TC-TVL-66, TC-TVL-67 | 6 | `stream-roles.test.mjs` | KB-339 |
 | TVL-56 | SR-43 | UR-36 | T | M | TC-TVL-27, TC-TVL-37, TC-TVL-64, TC-TVL-67 | 6 | `tool-validations.test.mjs`, `stream-roles.test.mjs` | KB-339 |
-| TVL-57 | SR-43 | UR-36 | T | S | TC-STR-16, TC-TVL-54 | 6 | `tool-validations.test.mjs` | — |
+| TVL-57 | SR-43 | UR-36 | T | S | TC-STR-16, TC-TVL-54 | 6 | `tool-validations.test.mjs`, `tool-columns.test.mjs` | — |
 | TVL-58 | SR-43 | UR-36 | T | M | TC-TVL-09, TC-TVL-51, TC-TVL-52, TC-TVL-68 | 6 | `tool-validations.test.mjs` | — |
 | PIR-01 | SR-44 | UR-37 | T | M | TC-PIR-06, TC-PIR-16 | 4 | — | — |
 | PIR-02 | SR-44 | UR-37 | T | M | TC-PIR-01, TC-PIR-06, TC-PIR-26, TC-PIR-34 | 4 | `pi-review.test.mjs`, `pi-review-form.test.mjs`, `pi-review-start.test.mjs` | OI-19 |
