@@ -7,7 +7,7 @@ import { meetingExec, releaseStreamsOf, teamStreamsOf } from '../src/piMeetingDa
 import { closureSlides, epicPageItem, epicPageSlides, noTeamFigure, teamDividerSlides, teamReleaseSlides } from '../src/piMeetingFlow.ts'
 import { addActionBlock, emptyNotes, maxItems, notesProblem, withItem } from '../src/piMeetingActions.ts'
 import { deckPlan } from '../src/piMeetingPptx.ts'
-import { defaultMeetingSettings, epicPageProblem, epicPagesProblems, groupDividerCountsLabel, groupStreamsFor, groupStreamsProblems, meetingSettingsChanges, mergeMeetingSettings, parseMeetingSettings, readEpicPages, readGroupStreams, serializeMeetingSettings, streamsOfGroup, withGroupStreams } from '../src/piMeetingSettings.ts'
+import { defaultMeetingSettings, epicPageProblem, epicPagesProblems, groupDividerCountsLabel, groupStreamsFor, groupStreamsProblems, meetingSettingsChanges, mergeMeetingSettings, parseMeetingSettings, readEpicPages, readGroupStreams, serializeMeetingSettings, streamsOfGroup, withDefaultFlow, withGroupStreams } from '../src/piMeetingSettings.ts'
 import { completeHidden, completeOrder, defaultHiddenSlides, defaultSlideOrder, legacySlideOrder, readSlides, slideKindLabel, slideKindNote } from '../src/piMeetingSlides.ts'
 import { expirySourceRows, maxSourceBars, moreBarsText, noSource, toolSlides, toolsSnapshot } from '../src/piMeetingTools.ts'
 import { hiddenTeamText, noGroupsText } from '../src/piMeetingConfirm.ts'
@@ -101,6 +101,24 @@ test('PIR-281: meeting settings without a stored slide order keep the default or
   assert.deepEqual(parseMeetingSettings(undefined).slideOrder, defaultSlideOrder)
   // A value that is not a list: the note, and the earlier order.
   assert.deepEqual(readSlides('x', undefined).notes, ['The slide order is not a list — the earlier default order is used.'])
+})
+
+test('PIR-281: “Use the default flow” puts a saved setup in the default order and hides the default kinds — the draft only, every other setting kept (TC-PIR-385)', async () => {
+  const saved = { ...teamed({ groupStreams: [{ group: 'Platform Services', streams: ['DP'] }] }), slideOrder: completeOrder(legacySlideOrder), hiddenSlides: ['closure'], agenda: 'Our agenda' }
+  const next = withDefaultFlow(saved)
+  assert.deepEqual(next.slideOrder, defaultSlideOrder)
+  assert.deepEqual(next.hiddenSlides, defaultHiddenSlides)
+  assert.deepEqual({ ...next, slideOrder: saved.slideOrder, hiddenSlides: saved.hiddenSlides }, saved)
+  assert.deepEqual(saved.hiddenSlides, ['closure'], 'the saved setup itself is not changed')
+  assert.deepEqual(meetingSettingsChanges(saved, saved), [])
+  assert.ok(meetingSettingsChanges(saved, next).length > 0, 'a change to save')
+  // Written back and read again: the default flow.
+  const read = parseMeetingSettings(JSON.parse(JSON.stringify(serializeMeetingSettings(next))))
+  assert.deepEqual([read.slideOrder, read.hiddenSlides], [defaultSlideOrder, defaultHiddenSlides])
+  // The editor: a ghost button on the draft, with the hint; disabled with the reason when saving is blocked.
+  const panel = await readFile(new URL('../src/components/PiMeetingSettingsPanel.tsx', import.meta.url), 'utf8')
+  assert.match(panel, /className="ghost" disabled=\{Boolean\(blocked\)\} title=\{blocked \|\| undefined\} onClick=\{\(\) => set\(withDefaultFlow\(draft\)\)\}>Use the default flow<\/button>/)
+  assert.ok(panel.includes('Puts the slides in the default order and hides the others; saved for everyone when you save.'))
 })
 
 test('PIR-282: Team dividers and Releases per team — per team its divider, then its Releases slide; independent of Sections per person, and no divider twice (TC-PIR-388)', () => {

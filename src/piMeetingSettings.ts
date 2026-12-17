@@ -643,3 +643,7 @@ export function meetingSettingsChanges(before: MeetingSettings, after: MeetingSe
   if (Boolean(before.fieldNotes?.length) !== Boolean(after.fieldNotes?.length)) changes.push('values that could not be used')
   return changes
 }
+
+// PIR-281: "Use the default flow" of the Meeting presentation editor — the default order and the default hidden kinds for
+// a setup saved earlier; every other setting stays. Only the draft changes: Save to Git writes it.
+export const withDefaultFlow = (settings: MeetingSettings): MeetingSettings => ({ ...settings, slideOrder: [...defaultSlideOrder], hiddenSlides: [...defaultHiddenSlides] })
