@@ -20,6 +20,7 @@ import { maxRiskSlideFields, meetingFeatures, meetingFileName, meetingPi, type M
 import { inScope, scopedKinds, type MeetingScope } from './piMeetingArrange.ts'
 import type { ToolsRead } from './piMeetingTools.ts'
 import type { InsightsRead } from './piMeetingInsightsRead.ts'
+import type { SiteInput } from './piSummarySources.ts'
 import { piReviewSummaryOf } from './piReviewSummary.ts'
 import type { AzureIteration } from './azureRead.ts'
 import type { Area } from './access.ts'
@@ -46,6 +47,8 @@ export interface MeetingContext {
   windchill?: WindchillInput
   // PIS-07: the menu areas of the person who builds the meeting (the registry's rights, fail closed without it).
   sees?: (area: Area) => boolean
+  // PIS-17: the other sources of the Summary dashboard's blocks (PIS-14), for its blocks marked as slides.
+  site?: SiteInput
 }
 // What one build needs: the PI (its path or name), the PI's rows on the page, the form setup and PI Review's start, the
 // Azure DevOps connection (null: nothing is read) and why reads are blocked, who builds it, the executive context and
@@ -198,7 +201,7 @@ export function prepareMeeting({ pi, rows, setup, start, config, pat, readBlocke
       progress('Reading the Insights…')
       const summary = piReviewSummaryOf({ features: rows.map((row) => row.item), pi, setup, entryOf: (item) => ownDiscussion(item.key) }).rows
       const read = await insights({ pi, piText: name, today, ...(span ? { period: { start: span.start, end: span.end }, months: spanMonths(span) } : { months: [] }), summaryRows: summary.map((row) => ({ person: row.person, features: row.features, reviewed: row.reviewed, pending: row.pending, notRead: row.notRead, percent: row.percent, moves: row.moves, lastReview: row.lastReview })),
-        ...(ctx ? { releases: { state: ctx.releaseState, profiles: ctx.profiles, ...(ctx.windchill ? { windchill: ctx.windchill } : {}) } } : {}) })
+        ...(ctx ? { releases: { state: ctx.releaseState, profiles: ctx.profiles, ...(ctx.windchill ? { windchill: ctx.windchill } : {}) } } : {}), ...(ctx?.site ? { site: ctx.site } : {}) })
       if (read.insights?.items.length) meeting.insights = read.insights
       if (read.note) readNote += ` ${read.note}`
     }
