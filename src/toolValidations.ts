@@ -324,6 +324,8 @@ function cleanSource(value: unknown): ToolSource | string {
   if ((sourceKind === 'stream') !== (id === streamSourceId)) return 'only the source “stream” is the Tool Validations query'
   const name = text(raw.name, 80)
   if (!name) return 'its name is missing or longer than 80 characters'
+  // TVL-55: the source “stream” may carry `ref` too — the id of the Tool List connection it was last merged from; a
+  // file without it (or with a value that is not a text of at most 200 characters) is read as before (TVL-56).
   const ref = text(raw.ref, 200)
   if (sourceKind !== 'stream' && !ref) return 'it names no connection, export or page'
   // TVL-32: the category — absent: a Tool List; any other value than "tools" or "documents" refuses the source.
@@ -331,7 +333,7 @@ function cleanSource(value: unknown): ToolSource | string {
   if (raw.category !== undefined && !category) return `unknown category “${String(raw.category)}” (“tools”: Tool List, or “documents”: Validation Documents)`
   if (sourceKind === 'stream' && category === 'documents') return 'the Tool Validations query is always a Tool List (its Validation Documents query is set in Stream mapping)'
   const mergedAt = stamp(raw.mergedAt), mergedBy = text(raw.mergedBy, 200)
-  return { id, kind: sourceKind, name, ...(category ? { category } : {}), ...(ref && sourceKind !== 'stream' ? { ref } : {}), mapping: cleanMapping(raw.mapping), ...(mergedAt ? { mergedAt } : {}), ...(mergedBy ? { mergedBy } : {}) }
+  return { id, kind: sourceKind, name, ...(category ? { category } : {}), ...(ref ? { ref } : {}), mapping: cleanMapping(raw.mapping), ...(mergedAt ? { mergedAt } : {}), ...(mergedBy ? { mergedBy } : {}) }
 }
 const textFields = ['usedBy', 'validated', 'type'] as const
 const workItemId = (value: unknown) => { const id = typeof value === 'string' && /^\d+$/.test(value.trim()) ? Number(value) : value; return typeof id === 'number' && Number.isSafeInteger(id) && id > 0 ? id : undefined }
@@ -704,6 +706,34 @@ export function mergeStateOf(source: Pick<ToolSource, 'mapping' | 'mergedAt' | '
 }
 export const markMerged = (file: ToolValidationsFile, sourceId: string, at: string, by?: string): ToolValidationsFile => ({ ...file, sources: file.sources.map((source) => source.id === sourceId ? { ...source, mergedAt: at, ...(by ? { mergedBy: by } : {}) } : source) })
 export const mergeSummary = (result: Pick<MergeResult, 'added' | 'updated' | 'gone'> & { removed?: string[] }) => `${result.added.length} new, ${result.updated.length} updated, ${result.gone.length} no longer in the source${result.removed?.length ? ` (${result.removed.length} removed from the master list: in no source any more)` : ''}`
+
+// ---- TVL-55, TVL-56: the automatic append of the Tool Validations query is tied to the Tool List connection ----
+// The source “stream” remembers, as its `ref`, the id of the connection the query was last merged from. The append may
+// mark a tool “Not in source now” or remove it only when the data comes from that connection; otherwise it is skipped as
+// a whole (nothing shown as merged, nothing saved) until a Tool Owner or co-owner confirms the connection after a preview.
+// `shared`: the connection comes from the shared setup in Git, so its id is the same on every computer. A connection set
+// up on one computer only has an id of its own there (viewDefinitions: a local copy of a shared connection keeps its id),
+// so it is never remembered by itself and never counts as “another connection” against an id this computer does not
+// know: it merges only while nothing would be marked or removed — the signal cannot flip between two people.
+export interface ToolListConnection { id: string; name: string; shared?: boolean }
+// why — other: read from another connection than the remembered one; unconfirmed: no connection remembered yet and the
+// merge would mark or remove tools (TVL-56); local: a connection of this computer only, the remembered one is not set up
+// here, and the merge would mark or remove tools; unknown: the connection cannot be told.
+export type ToolListGuard = { state: 'merge'; remember?: string } | { state: 'skip'; why: 'other' | 'unconfirmed' | 'local' | 'unknown'; now: string; remembered: string; count: number }
+export function toolListGuard(remembered: string | undefined, now: ToolListConnection | undefined, nameOf: (id: string) => string | undefined, result: Pick<MergeResult, 'gone' | 'removed'> | null): ToolListGuard {
+  const count = result ? new Set([...result.gone, ...result.removed]).size : 0
+  const rememberedName = remembered ? nameOf(remembered) : undefined
+  const skip = (why: 'other' | 'unconfirmed' | 'local' | 'unknown'): ToolListGuard => ({ state: 'skip', why, now: now?.name ?? '', remembered: rememberedName ?? (remembered ? `the connection with the id ${remembered} (not set up here)` : ''), count })
+  if (!now?.id) return skip('unknown')
+  if (remembered === now.id) return { state: 'merge' }
+  if (remembered && (rememberedName !== undefined || now.shared)) return skip('other')
+  if (count) return skip(remembered ? 'local' : 'unconfirmed')
+  return { state: 'merge', ...(!remembered && now.shared ? { remember: now.id } : {}) }
+}
+export const rememberToolList = (file: ToolValidationsFile, id: string): ToolValidationsFile => ({ ...file, sources: file.sources.map((source) => source.id === streamSourceId ? { ...source, ref: id } : source) })
+// “Use this connection as the Tool List…”: the id remembered by the confirmed merge — the connection read now, except
+// for a connection of this computer only while the remembered one is not set up here (that one is kept, see above).
+export const confirmedToolList = (remembered: string | undefined, now: ToolListConnection, nameOf: (id: string) => string | undefined) => remembered && !now.shared && nameOf(remembered) === undefined ? remembered : now.id
 
 // ---- changes by hand (TVL-10) ----
 // `columns`: the typed text of each column an owner can type (Tool ID, Is Tool Validated, Validation Status override, the columns without a field), by column id.
