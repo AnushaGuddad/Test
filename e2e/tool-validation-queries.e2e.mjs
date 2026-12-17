@@ -298,7 +298,7 @@ test('TC-TVL-27: tools from Azure DevOps are validated on their completion date 
   const row = (name) => master.locator('tbody tr', { hasText: name })
   await row('Minitab').waitFor()
   const due = plusMonths(day(-700), 24)
-  assert.match(await text(row('Minitab')), new RegExp(`^701 Minitab 21 Due soon ${escape(await longDate(page, day(-700)))} \\(completion date\\) 24 \\(default\\) ${escape(await longDate(page, due))} .*\\(completion date \\+ 24 months \\(default\\)\\) Tool Validations`))
+  assert.match(await text(row('Minitab')), new RegExp(`^701 Minitab 21 Due soon ${escape(await longDate(page, day(-700)))} \\(completion date\\) 24 \\(default\\) ${escape(await longDate(page, due))} .*\\(completion date \\+ 24 months \\(default\\)\\) Tool List \\[TFS\\]`))
   // TVL-30: Edit and Remove disabled with the reason (each button's tooltip, and the line above the table).
   const lock = 'Comes from Azure DevOps (Tool List [TFS]): change it there.'
   for (const name of ['Minitab', 'LabVIEW']) {
