@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { countedTotals, enteredRelease, enteredSource, monthReleaseRows, periodReleaseRows, supportedLinesOf } from '../src/pulseReleaseRows.ts'
+import { countedTotals, enteredRelease, enteredSource, monthReleaseRows, periodReleaseRows, releaseLink, supportedLinesOf } from '../src/pulseReleaseRows.ts'
 import { completedCount, defaultStreamReleases, releaseDetailOf, supportedCount } from '../src/releaseOverview.ts'
 import { windchillLinesOf, windchillReleasesOf } from '../src/cumulativeReleases.ts'
 import { periodComparison, periodEntries, periodStreams } from '../src/pulsePeriods.ts'
@@ -224,7 +224,8 @@ test('QV-76: the detail fields are what the counted rows carry — link, ID, Sta
   // A Windchill export: its name, when it was imported, the documents dated in the month and the newest of their dates.
   assert.deepEqual(pick(of('S&S IT', 'Supported', 'Remote Diagnostics 1.6')), ['', '2026-10-14', 'S&S IT', '2026-11-18T09:00:00Z', undefined, '', '', 2, ''])
   assert.deepEqual(pick(of('ECP', 'Supported', '123456 Patient Monitor Upgrade')).slice(2, 8), ['ECP', '2026-11-19T09:00:00Z', undefined, '', '', 1])
-  // Links: http(s) only.
+  // Links: https only (SM-721): http, javascript and data urls give no link.
+  assert.deepEqual(['https://dev.azure.com/org/_workitems/edit/1', 'http://example.test/1', 'javascript:alert(1)', 'data:text/html,x', ' https://x'].map(releaseLink), ['https://dev.azure.com/org/_workitems/edit/1', '', '', '', ''])
   const odd = [{ id: 'x', name: 'Platform', fetchedAt: fetched, releases: [], documents: 0, titles: [], supported: 1, supportedEntries: [{ key: 'k', label: 'Odd 1' }] }]
   assert.equal(monthReleaseRows(odd, { views: [], sources: [] }, '2026-10')[0].url, '')
 }))
@@ -262,6 +263,7 @@ test('QV-76: a release named like a formula is neutralised in the CSV export; th
   assert.match(panel, /exportName=\{`Counted releases \$\{label\}`\}/)
   assert.match(panel, /target="_blank" rel="noreferrer"/)
   for (const label of ['Stream', 'Counted as', 'Release', 'Release type', 'Date', 'Source', 'Data from', 'State', 'ID', 'Documents', 'Details', 'Counted']) assert.ok(panel.includes(`label: '${label}'`), label)
+  assert.match(panel, /label: period \? 'Months' : 'Month'/, 'the Month column (Months in a period view)')
   // The page draws its Supported summary from the same lines, and shows the table on the Month tabs and in the period view.
   const page = read('../src/pages/PulseCheckPage.tsx')
   assert.match(page, /supportedLinesOf\(shown, windchill, at, azure\.connectionProfiles\)/)
