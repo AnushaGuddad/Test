@@ -23,7 +23,13 @@ const shot = async (page, name, locator) => { if (!shots) return; mkdirSync(shot
 
 // TVL-44: the starting set hides Used by, Type, Current Month Status and Notes (and Version, shown after the name); these scenarios read
 // them, so the team's list starts with those four shown (the Tool Owner's choice in Setup → Columns).
-const allShown = () => startingColumns().map((column) => ['used-by', 'type', 'month-status', 'notes'].includes(column.id) ? { ...column, hidden: undefined } : column).map(({ hidden, ...column }) => hidden ? { ...column, hidden } : column)
+// TVL-59: the column set a team stored before v21.5 (calculated Validation Status, Upcoming PRR and Source, and the hidden Status,
+// Current Month Status and Added in) — a file that stores it keeps it exactly, so these scenarios read the calculated values.
+const storedSet = () => startingColumns().flatMap((column) => column.id === 'validation-status' ? [{ id: column.id, name: column.name, type: 'calculated', calculated: 'validationStatus' }]
+  : column.id === 'upcoming-prr' ? [{ ...column, type: 'calculated', calculated: 'upcomingPrr' }] : column.id === 'source' ? [{ ...column, type: 'calculated', calculated: 'source' }]
+  : column.id === 'type' ? [column, { id: 'status', name: 'Status', type: 'calculated', calculated: 'state', hidden: true }, { id: 'month-status', name: 'Current Month Status', type: 'calculated', calculated: 'monthStatus', hidden: true }]
+  : column.id === 'notes' ? [column, { id: 'added', name: 'Added in', type: 'calculated', calculated: 'added', hidden: true }] : [column])
+const allShown = () => storedSet().map((column) => ['used-by', 'type', 'month-status', 'notes'].includes(column.id) ? { ...column, hidden: undefined } : column).map(({ hidden, ...column }) => hidden ? { ...column, hidden } : column)
 const setup = () => {
   localStorage.setItem('demand-planning-git-storage-v1', JSON.stringify({ owner: 'example', repo: 'storage', branch: 'main', path: 'planning-data.json' }))
   localStorage.setItem('demand-planning-git-token-v1', 'test-token')
@@ -298,7 +304,7 @@ test('TC-TVL-27: tools from Azure DevOps are validated on their completion date 
   const row = (name) => master.locator('tbody tr', { hasText: name })
   await row('Minitab').waitFor()
   const due = plusMonths(day(-700), 24)
-  assert.match(await text(row('Minitab')), new RegExp(`^701 Minitab 21 Due soon ${escape(await longDate(page, day(-700)))} \\(completion date\\) 24 \\(default\\) ${escape(await longDate(page, due))} .*\\(completion date \\+ 24 months \\(default\\)\\) Tool Validations`))
+  assert.match(await text(row('Minitab')), new RegExp(`^701 Minitab 21 Due soon ${escape(await longDate(page, day(-700)))} \\(completion date\\) 24 \\(default\\) ${escape(await longDate(page, due))} .*\\(completion date \\+ 24 months \\(default\\)\\) Tool List \\[TFS\\]`))
   // TVL-30: Edit and Remove disabled with the reason (each button's tooltip, and the line above the table).
   const lock = 'Comes from Azure DevOps (Tool List [TFS]): change it there.'
   for (const name of ['Minitab', 'LabVIEW']) {
