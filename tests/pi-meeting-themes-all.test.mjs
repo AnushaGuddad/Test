@@ -5,6 +5,7 @@ import { hasThemes, meetingSlides, personSections, personThemeSlides, slideMaker
 import { buildMeetingPptx } from '../src/piMeetingPptx.ts'
 import { defaultMeetingSettings } from '../src/piMeetingSettings.ts'
 import { setDiscussion } from '../src/piReview.ts'
+import { buildReviewComment } from '../src/piReviewPost.ts'
 import { builtInFormSetup } from '../src/piReviewSetup.ts'
 import { unzip } from '../src/xlsx.ts'
 
@@ -19,13 +20,14 @@ const tools = wi(100, 'Epic', 'Tools'), audits = wi(110, 'Epic', 'Audits')
 const feature = (id, epic, person) => wi(id, 'Feature', `Feature ${id}`, { parentId: epic.id, iterationPath: 'p\\PI 26.4', ...who[person] })
 const inPi = [feature(201, tools, 'rita'), feature(202, audits, 'ken'), feature(203, tools, 'ana'), feature(204, audits, 'ken'), feature(205, audits, 'ken')]
 const rows = inPi.map((item) => ({ item, epic: item.parentId === 100 ? tools : audits }))
-const reviewText = (learning, struggle) => `Feature Review for PI 26.4\nLearnings of PI 26.4:\n- ${learning}\nStruggles of PI 26.4:\n- ${struggle}\nWhether the feature needs to be shifted to PI 27.1:\nNo\nReview meeting:\nOffline Review`
-const discussion = (text) => ({ state: 'done', comments: [{ id: 1, date: '2026-11-02T09:00:00Z', author: 'Ken Ito', text }], capped: false, readAt: '2026-11-26T10:00:00Z' })
-setDiscussion('o/p/201', discussion(reviewText('book the rig early', 'vendor late')))
+const reviewText = (learnings, struggles, mode = 'Offline Review') => buildReviewComment({ learnings, struggles, move: 'No', moveReason: '', movePi: 'PI 27.1', remarks: '', reviewedPi: 'PI 26.4', mode })
+const discussion = (text) => ({ state: 'done', comments: [{ id: 1, date: '2026-11-02T09:00:00Z', author: 'Rita Gomez', text }], capped: false, readAt: '2026-11-26T10:00:00Z' })
 setDiscussion('o/p/203', discussion(reviewText('pair on reviews', 'test lab busy')))
-setDiscussion('o/p/202', discussion(reviewText('audit checklist saves a day', 'auditor availability')))
+// 202 is to Discuss during Meeting (Topics for discussion, PIR-246); the others are reviewed offline.
+setDiscussion('o/p/202', discussion(reviewText('audit checklist saves a day', 'auditor availability', 'Discuss during Meeting')))
+setDiscussion('o/p/201', discussion(reviewText('book the rig early', 'vendor late', 'Discuss during Meeting')))
 setDiscussion('o/p/204', discussion(reviewText('audit checklist saves a day', 'evidence spread over sites')))
-setDiscussion('o/p/205', discussion('Feature Review for PI 26.4\nLearnings of PI 26.4:\nNone\nStruggles of PI 26.4:\nNone\nWhether the feature needs to be shifted to PI 27.1:\nNo\nReview meeting:\nOffline Review'))
+setDiscussion('o/p/205', discussion(reviewText('None', 'None')))
 const team = { name: 'Platform Services', short: 'PLS', epics: [100] }
 // Every kind shown, General / Misc not included (the default, PIR-275).
 const setup = { ...builtInFormSetup(), meeting: { ...defaultMeetingSettings(), teams: [team], hiddenSlides: [] } }
@@ -47,7 +49,7 @@ test('TC-PIR-407: the build keeps the reviewed Features of an Epic in no team wi
   assert.deepEqual(ids(included.meeting.features), [201, 202, 203, 204, 205])
 })
 
-test('TC-PIR-407: a Feature under an Epic not tagged to any team appears on the Learnings, the Struggles and the Learnings and Struggles per person slides (HTML deck and .pptx); no other slide names it (PIR-297)', async () => {
+test('TC-PIR-407: a Feature under an Epic not tagged to any team appears on the Learnings, the Struggles, the Learnings and Struggles per person and the Topics for discussion slides (HTML deck and .pptx); no other slide names it (PIR-297)', async () => {
   const meeting = await build(scopes.full, false)
   const slides = meetingSlides(meeting)
   const learnings = bodyOf(slides.filter((slide) => slide.kind === 'learnings')), struggles = bodyOf(slides.filter((slide) => slide.kind === 'struggles'))
@@ -62,8 +64,14 @@ test('TC-PIR-407: a Feature under an Epic not tagged to any team appears on the 
   assert.deepEqual(person.map((slide) => slide.title), ['Ana Silva', 'Ken Ito', 'Rita Gomez'])
   assert.match(person[1].body, /audit checklist saves a day<\/div><\/td><td><div class="c l1">Feature 202, Feature 204<\/div>/)
   assert.match(person[1].body, /auditor availability/)
+  // Topics for discussion (the Learnings and Struggles of the default deck): Ken's slide with 202, to Discuss during Meeting.
+  const topics = slides.filter((slide) => slide.kind === 'topics')
+  assert.deepEqual(topics.map((slide) => slide.title), ['Ken Ito', 'Rita Gomez'])
+  assert.match(topics[0].body, /audit checklist saves a day<\/div><\/td><td><div class="c l1">#202 Feature 202<\/div>/)
+  assert.match(topics[0].body, /auditor availability/)
+  assert.doesNotMatch(bodyOf(topics), /#204|evidence spread/, '204 is reviewed offline: not a topic')
   // Every other slide stays without them (PIR-276): no Feature slide, no person section, no count.
-  const others = bodyOf(slides.filter((slide) => !['learnings', 'struggles', 'person-themes'].includes(slide.kind)))
+  const others = bodyOf(slides.filter((slide) => !['learnings', 'struggles', 'person-themes', 'topics'].includes(slide.kind)))
   assert.doesNotMatch(others, /Feature 202|Feature 204|#202|#204|Ken Ito|audit checklist/)
   assert.deepEqual(personSections(meeting).map((section) => section.name), ['Ana Silva', 'Rita Gomez'], 'the Sections per person are unchanged')
   // The .pptx draws the same slides.

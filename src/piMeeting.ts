@@ -645,9 +645,10 @@ export const noTopicsText = 'No point was raised in a review whose advice shows 
 export function topicSlides(meeting: Meeting): Slide[] {
   // PIR-246 (changed by PIR-281): the Features whose advice shows the Learnings, the Struggles or both; a Feature's Learnings
   // count only when its advice shows them, its Struggles likewise; no Additional Remarks.
-  const features = meeting.features.filter((feature) => feature.status === 'reviewed' && discussed(feature.review))
+  // PIR-297: every reviewed Feature, also one left out of the deck only because its Epic is in no team (themeFeaturesOf).
+  const features = themeFeaturesOf(meeting).filter((feature) => feature.status === 'reviewed' && discussed(feature.review))
   const shows = { learnings: showsLearnings, struggles: showsStruggles }
-  const sections = personSections({ ...meeting, features }).map((section) => ({ section, lists: ([['learnings', 'Learnings'], ['struggles', 'Struggles']] as const).map(([which, label]) => ({ which, label, items: groupedThemes(section.features.filter((feature) => shows[which](feature.review)), which), more: 0 })) })).filter((entry) => entry.lists.some((list) => list.items.length))
+  const sections = personSections(meeting, features).map((section) => ({ section, lists: ([['learnings', 'Learnings'], ['struggles', 'Struggles']] as const).map(([which, label]) => ({ which, label, items: groupedThemes(section.features.filter((feature) => shows[which](feature.review)), which), more: 0 })) })).filter((entry) => entry.lists.some((list) => list.items.length))
   const item = 'slide:topics for discussion'
   if (!sections.length) return [{ kind: 'topics', eyebrow: 'TOPICS FOR DISCUSSION', title: 'Topics for discussion', body: `<p class="muted">${text(noTopicsText)}</p>`, item }]
   return sections.flatMap(({ section, lists }, at) => flowSlides('topics', `TOPICS FOR DISCUSSION · ${at + 1} OF ${sections.length}`, section.name, [themeTable(meeting, section.name, lists, 'Topics for discussion of', true)]).map((slide) => ({ ...slide, item })))
