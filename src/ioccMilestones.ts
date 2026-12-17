@@ -1,6 +1,6 @@
 import { matchPatterns, type NamingPattern } from './namingPatterns.ts'
 import type { AzureWorkItem } from './domain'
-import { ioccRelease, ioccReleaseNotesWords } from './releasePath.ts'
+import { ioccRelease, ioccReleaseNotesWords, isIoccIgnoredAreaPath } from './releasePath.ts'
 import { approvalDateFrom, approvalMonthOf } from './releaseSource.ts'
 import { inDays, type DayRange } from './businessTime.ts'
 
@@ -24,6 +24,8 @@ export function ioccDocumentOf(title: string | undefined): IoccDocument | undefi
 // The release a document belongs to: the Type of Release (Area Path after IOCC), the Title without its version and
 // without the document words (ioccRelease), and the version — so a release's plan, notes and report are one release.
 export function ioccReleaseOf(item: Pick<AzureWorkItem, 'areaPath' | 'title'>, patterns: NamingPattern[] = [], area?: string[]) {
+  // QV-103: an ignored Type of Release (Compliance Certification) is no release.
+  if (isIoccIgnoredAreaPath(item.areaPath)) return undefined
   // QV-55: the IOCC naming patterns first (Conformance Verification <name>, Test Tools <name>), else the IOCC rule.
   const matched = patterns.length ? matchPatterns(item.title ?? '', patterns) : undefined
   const found = matched ? { group: matched.group, name: matched.name, release: '' } : ioccRelease(item, area)
@@ -51,6 +53,7 @@ function unique(entries: IoccSigned[], patterns: NamingPattern[] = [], area?: st
 export function ioccMonthCounts(items: AzureWorkItem[], month: string, timeZone?: string, patterns: NamingPattern[] = [], area?: string[], days?: DayRange) {
   const signed: IoccSigned[] = []
   for (const item of items) {
+    if (isIoccIgnoredAreaPath(item.areaPath)) continue // QV-103: Compliance Certification is not listed either.
     const document = ioccDocumentOf(item.title)
     const date = item.approvalDate ?? approvalDateFrom(item.fields ?? {})
     if (document && date && approvalMonthOf(date, timeZone) === month && inDays(date, days)) signed.push({ item, document, date })

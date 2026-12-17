@@ -4,7 +4,7 @@ import { infoText, navigate, openPage, startApp, text } from './helpers.mjs'
 import { seedState } from '../src/seed.ts'
 
 // QV-90…QV-93, QV-98 (TC-QV-79 UAT): Interoperability with a release tree query (FROM WorkItemLinks) is counted by its
-// Release containers — Supported with a QA/QE signature on a Document, Artifact or Artifact Review in the month, Completed
+// releases — Supported with a QA/QE signature on a Document or Artifact in the month (QV-103), Completed
 // when its Release Notes or Verification Report is QA/QE-signed in the month (unsigned Tasks or other documents do not
 // block it), with the Type of Release from the Area Path. Synthetic data only; nothing leaves the machine.
 // Every step waits for what it needs, never for a time.
@@ -103,7 +103,57 @@ test('TC-QV-84: Interoperability with a release tree — the naming patterns nam
   const body = await text(panel.locator('tbody'))
   assert.match(body, /Bridge 4\.2 .*4\.2.*Core.*Completed/)
   assert.match(body, /Bridge 4\.3 .*4\.3.*Conformance Verification/)
-  assert.match(await infoText(page, panel), /naming patterns on the container’s title/)
+  assert.match(await infoText(page, panel), /naming patterns on the release item’s title/)
+  assert.deepEqual(errors, [])
+  await context.close()
+})
+
+// QV-103 (TC-QV-93): production's tree — a Release "Image Guided Therapy: IGT Systems" without a version holds the real
+// releases as versioned Folders. The Folders are the releases; the container is not listed; its own document is one data
+// issue line; a Compliance Certification branch and a signed Artifact Review are ignored.
+const igt = (id, parentId, workItemType, title, fields = {}, areaPath = 'DHP\\IOCC\\IGT') => item(id, parentId, workItemType, title, fields, areaPath)
+const cc = 'DHP\\IOCC\\ComplianceCertification'
+const versionedState = {
+  ...seedState,
+  azureSources: [{ connectionId: 'io', name: 'io', role: 'reference', organization: 'o', project: 'p', query: treeQuery, fetchedAt: '2026-12-20T08:00:00Z', items: [
+    igt(655820, undefined, 'Release', 'Image Guided Therapy: IGT Systems'), igt(655821, 655820, 'Document', 'IGT Product Overview', qa('2026-12-01T09:00:00Z')),
+    igt(655830, 655820, 'Folder', 'IGT 2.3'), igt(655831, 655830, 'Folder', 'Reports'), igt(655832, 655831, 'Document', 'Release Notes', qa('2026-12-03T09:00:00Z')), igt(655833, 655830, 'Document', 'Release Plan', qa('2026-12-02T09:00:00Z')),
+    igt(655840, 655820, 'Folder', 'IGT 2.4'), igt(655841, 655840, 'Document', 'Release Plan', qa('2026-12-05T09:00:00Z')), igt(655842, 655840, 'Artifact', 'Test Report'), igt(655843, 655840, 'Artifact Review', 'Review record', qa('2026-12-06T09:00:00Z')),
+    item(655900, undefined, 'Release', 'IGT Compliance', {}, cc), item(655901, 655900, 'Folder', 'IGT CC 2.3', {}, cc), item(655902, 655901, 'Document', 'Release Notes', qa('2026-12-04T09:00:00Z'), cc),
+  ] }],
+}
+
+test('TC-QV-93: Interoperability with a release tree — an unversioned Release container over versioned Folders: the Folders are the releases, the container is not listed, Compliance Certification and Artifact Reviews are not counted', async () => {
+  const { page, context, errors } = await openPage(app, { roles: true, initArg: { state: versionedState, profiles }, init: (data) => {
+    if (sessionStorage.getItem('iocc-tree-versioned')) return
+    localStorage.setItem('demand-planning-mvp-v1', JSON.stringify(data.state))
+    localStorage.setItem('demand-planning-azure-connection-profiles-v1', JSON.stringify(data.profiles))
+    sessionStorage.setItem('iocc-tree-versioned', 'seeded')
+  } })
+  await navigate(page, 'Pulse Check')
+  await page.locator('header.topbar input[type=month]').fill('2026-12')
+  await page.locator('.sidebar nav .nav-section', { hasText: 'RELEASE DETAILS' }).locator('button', { hasText: 'Interoperability' }).first().click()
+  await page.locator('.page-loading').waitFor({ state: 'detached' }).catch(() => {})
+  const counts = page.locator('.release-counts')
+  await counts.waitFor()
+  const tiles = await counts.locator('.metric-grid article').evaluateAll((articles) => articles.map((article) => [article.querySelector('span').textContent.trim(), article.querySelector('strong').textContent.trim()]))
+  assert.deepEqual(tiles, [['Releases in December 2026', '2'], ['Completed', '1'], ['Supported', '2']], 'IGT 2.3 and IGT 2.4; not the container, not Compliance Certification')
+  const panel = page.locator('.panel').filter({ has: page.locator('h2', { hasText: /^Releases/ }) }).first()
+  await panel.locator('tbody tr', { hasText: 'IGT 2.4' }).waitFor()
+  const rows = await panel.locator('tbody tr').evaluateAll((list) => list.map((row) => [...row.cells].map((cell) => cell.textContent.trim()).join(' ; ')))
+  assert.equal(rows.length, 2, 'one row per versioned Folder')
+  assert.match(rows.find((row) => /IGT 2\.3/.test(row)), /IGT 2\.3 ; 2\.3 ; .* ; 2 of 2 ; IGT ; 655830 ; Completed/)
+  assert.match(rows.find((row) => /IGT 2\.4/.test(row)), /IGT 2\.4 ; 2\.4 ; .* ; 1 of 2 ; IGT ; 655840 ; /, 'the Artifact Review is not a document')
+  const body = await text(panel.locator('tbody'))
+  assert.doesNotMatch(body, /Image Guided Therapy|655820|IGT CC|655901/)
+  assert.equal(await panel.locator('a[href$="/655830"]').count(), 1, 'the Container column links the versioned Folder')
+  const issues = page.locator('.notice', { hasText: 'data issue' }).first()
+  await issues.waitFor()
+  assert.match(await issues.textContent(), /1 data issue to check/)
+  await issues.locator('summary').click()
+  await issues.locator('li', { hasText: '1 document under no versioned Release or Folder; not counted: 655821.' }).waitFor()
+  assert.match(await infoText(page, panel), /the lowest Release or Folder whose title holds a version/)
+  assert.match(await infoText(page, panel), /Compliance Certification is not counted/)
   assert.deepEqual(errors, [])
   await context.close()
 })

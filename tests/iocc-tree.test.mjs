@@ -1,15 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { cpSignatures } from '../src/cpReporting.ts'
-import { ioccTreeDocumentTypes, ioccTreeLabel, ioccTreeName, ioccTreeReport, ioccTreeSignatures, ioccTreeSignedText } from '../src/ioccTree.ts'
+import { ioccTreeDocumentTypes, ioccTreeLabel, ioccTreeReleaseTypes, ioccTreeName, ioccTreeReport, ioccTreeSignatures, ioccTreeSignedText } from '../src/ioccTree.ts'
 import { completedCount, countedRows, defaultStreamReleases, releaseDetailOf, supportedCount } from '../src/releaseOverview.ts'
 import { monthReleaseRows } from '../src/pulseReleaseRows.ts'
 import { packStreamsOf } from '../src/packInputs.ts'
 import { meetingReleaseInputs } from '../src/piMeetingSources.ts'
+import { ioccIgnoredReleaseTypes, ioccRelease } from '../src/releasePath.ts'
+import { ioccReleaseOf } from '../src/ioccMilestones.ts'
 import { profileForStream, defaultStreams, setCustomStreams } from '../src/streams.ts'
 
 // QV-90…QV-94, QV-98: Interoperability counted from a release tree query — CP's tree walk and QA/QE signature rule,
-// documents = Document, Artifact and Artifact Review only, Completed when the Release Notes or Verification Report is
+// documents = Document and Artifact only (QV-103), Completed when the Release Notes or Verification Report is
 // QA/QE-signed (the first of those signatures decides the month), Type of Release from the Area Path. Synthetic data only.
 const columns = [1, 2].flatMap((slot) => [{ ref: `Custom.ApproverName${slot}`, name: `ApproverName${slot}` }, { ref: `Custom.ApproverFunction${slot}`, name: `ApproverFunction${slot}` }, { ref: `Custom.ApproverApprovalDate${slot}`, name: `ApproverApprovalDate${slot}` }])
 const base = { assignedTo: '', areaPath: 'DHP\\IOCC', iterationPath: 'DHP', tags: '', organization: 'o', project: 'p', syncedAt: '' }
@@ -23,7 +25,9 @@ const tree = () => [
   item(103, 101, 'Artifact', 'Test Report', { ...qa('2026-10-20T09:00:00Z'), ...qa('2026-11-10T09:00:00Z', 2) }),
   item(104, 100, 'Document', 'Release Notes', qa('2026-11-03T09:00:00Z')),
   item(105, 100, 'Task', 'Write the notes', qa('2026-12-01T09:00:00Z')), item(106, 100, 'Bug', 'Crash on start'),
-  item(107, 100, 'Document', 'Risk Analysis'), item(108, 100, 'Artifact Review', 'Review record', qa('2026-11-15T09:00:00Z')),
+  item(107, 100, 'Document', 'Risk Analysis'),
+  // QV-103 ("Don't consider the Artifact Review WIT"): a signed Artifact Review is not a document — not in "n of m".
+  item(108, 100, 'Artifact Review', 'Review record', qa('2026-11-15T09:00:00Z')),
   // Gateway 1.0: its Release Notes approved by a non-QA/QE role only: Supported (the plan), never Completed.
   item(200, undefined, 'Release', 'Gateway Release 1.0', {}, 'DHP\\IOCC\\Gateway'), item(201, 200, 'Document', 'Gateway Release Plan', qa('2026-10-12T09:00:00Z')),
   item(202, 200, 'Document', 'Release Notes', qa('2026-10-13T09:00:00Z', 1, 'Product Owner')),
@@ -40,10 +44,10 @@ const tree = () => [
   item(400, undefined, 'Release', 'Empty 9.9'), item(401, 400, 'Folder', 'Odd folder', qa('2026-10-02T09:00:00Z')),
 ]
 
-test('QV-90, QV-91, QV-98: a release tree — each Release container once, Supported with a QA/QE signature on a Document, Artifact or Artifact Review in the month (TC-QV-75)', () => {
+test('QV-90, QV-91, QV-98, QV-103: a release tree — each release once, Supported with a QA/QE signature on a Document or Artifact in the month (TC-QV-75)', () => {
   const read = ioccTreeSignatures(tree(), columns)
-  assert.deepEqual([...read.documents].map(([id, documents]) => [id, documents.map((document) => document.id)]), [[100, [102, 103, 104, 107, 108]], [200, [201, 202]], [300, [302]], [310, [311]], [500, [501, 502]], [400, []]], 'Document, Artifact and Artifact Review only, under their nearest Release; Tasks, Bugs and folders ignored')
-  assert.deepEqual(ioccTreeDocumentTypes, ['Document', 'Artifact', 'Artifact Review'])
+  assert.deepEqual([...read.documents].map(([id, documents]) => [id, documents.map((document) => document.id)]), [[100, [102, 103, 104, 107]], [200, [201, 202]], [300, [302]], [310, [311]], [500, [501, 502]], [400, []]], 'Document and Artifact only (QV-103: no longer Artifact Review), under their nearest Release; Tasks, Bugs and folders ignored')
+  assert.deepEqual(ioccTreeDocumentTypes, ['Document', 'Artifact'])
   const october = ioccTreeReport(read, '2026-10')
   assert.deepEqual(october.rows.map((row) => row.container.id).sort(), [100, 200, 300, 500], 'Supported in October: a QA/QE signature under the release; a folder approval does not count')
   assert.equal(october.supported, 4)
@@ -56,8 +60,8 @@ test('QV-98: Completed when the Release Notes or Verification Report is QA/QE-si
   const october = ioccTreeReport(read, '2026-10'), november = ioccTreeReport(read, '2026-11')
   const row = (report, id) => report.rows.find((entry) => entry.container.id === id)
   assert.equal(row(october, 100).completed, false, 'Mobile: the Release Notes is signed only in November')
-  assert.equal(ioccTreeSignedText(row(october, 100)), '2 of 5 documents QA/QE-signed')
-  assert.deepEqual([row(november, 100).completed, row(november, 100).completedBy, row(november, 100).completedDate, ioccTreeSignedText(row(november, 100))], [true, 'Release Notes', '2026-11-03T09:00:00Z', '4 of 5 documents QA/QE-signed'], 'Release Notes signed; an unsigned Task, Bug and Risk Analysis do not block it')
+  assert.equal(ioccTreeSignedText(row(october, 100)), '2 of 4 documents QA/QE-signed')
+  assert.deepEqual([row(november, 100).completed, row(november, 100).completedBy, row(november, 100).completedDate, ioccTreeSignedText(row(november, 100))], [true, 'Release Notes', '2026-11-03T09:00:00Z', '3 of 4 documents QA/QE-signed'], 'Release Notes signed; an unsigned Task, Bug and Risk Analysis do not block it')
   assert.deepEqual(row(november, 100).unsigned.map((document) => document.id), [107], 'only counted types are listed unsigned')
   assert.equal(row(october, 200).completed, false, 'Gateway: its Release Notes has no QA/QE signature')
   assert.deepEqual([row(october, 300).completed, row(october, 300).completedBy], [true, 'Verification Report'], 'Bridge: its Verification Report; the patch release is its own')
@@ -88,7 +92,7 @@ test('QV-90, QV-93: Pulse Check and every count follow the tree; a flat IOCC que
   assert.deepEqual([completedCount(november), supportedCount(november)], [1, 1])
   assert.deepEqual(november.releases.map((entry) => [entry.name, entry.release]), [['Mobile', '2.3.1']], 'QV-99: name and number as the Feature matching reads them')
   assert.equal(releaseDetailOf(november.releases[0]).label, 'Core Mobile 2.3.1', 'QV-99: the text its rows show, as the Supported rows')
-  assert.deepEqual(releaseDetailOf(november.releases[0]).details, [{ text: 'Release Notes QA/QE-signed', date: '2026-11-03T09:00:00Z' }, { text: '4 of 5 documents QA/QE-signed' }])
+  assert.deepEqual(releaseDetailOf(november.releases[0]).details, [{ text: 'Release Notes QA/QE-signed', date: '2026-11-03T09:00:00Z' }, { text: '3 of 4 documents QA/QE-signed' }])
   assert.deepEqual([november.releases[0].type, releaseDetailOf(november.releases[0]).type], ['Core', 'Core'], 'QV-98: the Type of Release from the Area Path')
   const rows = monthReleaseRows(defaultStreamReleases(state, profiles, '2026-10', 'UTC'), { views: [], sources: [] }, '2026-10', profiles).filter((entry) => entry.stream === 'IOCC')
   assert.ok(rows.length >= 3, 'Counted releases rows from the tree')
@@ -142,7 +146,7 @@ test('QV-96, QV-98: a Date range (or a PI’s own dates) counts the tree by UTC 
   const early = ioccTreeReport(read, '2026-10', { from: '2026-10-01', to: '2026-10-15' })
   assert.deepEqual(ids(early), [[100, false], [200, false], [500, false]])
   assert.deepEqual([early.supported, early.completed], [3, 0])
-  assert.equal(ioccTreeSignedText(early.rows.find((row) => row.container.id === 100)), '1 of 5 documents QA/QE-signed', 'n of m by the range’s last day')
+  assert.equal(ioccTreeSignedText(early.rows.find((row) => row.container.id === 100)), '1 of 4 documents QA/QE-signed', 'n of m by the range’s last day')
   // 16–31 Oct: Mobile (Test Report 20 Oct) and Bridge, Completed on 25 Oct by its Verification Report.
   const late = ioccTreeReport(read, '2026-10', { from: '2026-10-16', to: '2026-10-31' })
   assert.deepEqual(ids(late), [[100, false], [300, true]])
@@ -265,7 +269,8 @@ test('QV-100: only a Release item with no Release below it is a release; documen
   const read = ioccTreeSignatures(big, columns)
   assert.deepEqual([...read.containers.keys()], [910, 920, 930], 'the top Release holding two Releases is not a release; a lone Release stays one')
   assert.deepEqual([...read.documents].map(([id, documents]) => [id, documents.map((document) => document.id)]), [[910, [912]], [920, [921]], [930, [931]]], 'documents under a lower Release (through folders) belong to it')
-  assert.deepEqual(read.issues.map((issue) => [issue.kind, issue.ids, issue.text]), [['release-holder', [902, 903], '2 documents under a Release that holds other Releases; not counted: 902, 903.']])
+  // QV-103: "IOCC Products" has no version in its title; the documents under no versioned Release or Folder are one line.
+  assert.deepEqual(read.issues.map((issue) => [issue.kind, issue.ids, issue.text]), [['no-release', [902, 903], '2 documents under no versioned Release or Folder; not counted: 902, 903.']])
   const october = ioccTreeReport(read, '2026-10')
   assert.deepEqual(october.rows.map((row) => [row.container.id, row.completed, ioccTreeSignedText(row)]).sort(), [[910, true, '1 of 1 document QA/QE-signed'], [920, false, '1 of 1 document QA/QE-signed'], [930, false, '1 of 1 document QA/QE-signed']])
   assert.deepEqual([october.supported, october.completed, october.signedDocuments], [3, 1, 3], 'the container’s signed Release Notes completes nothing')
@@ -277,6 +282,84 @@ test('QV-100: only a Release item with no Release below it is a release; documen
   const cp = cpSignatures(big, columns)
   assert.deepEqual([...cp.containers.keys()], [900, 910, 920, 930])
   assert.deepEqual(cp.signatures.map((entry) => [entry.documentId, entry.releaseId]).sort((a, b) => a[0] - b[0]), [[902, 900], [903, 900], [912, 910], [921, 920], [931, 930]])
+})
+
+// QV-103 (production, 17 Dec 2026: a Release "Image Guided Therapy: IGT Systems" with 247 documents listed as a release):
+// a release is the lowest Release or Folder whose title holds a version; a Release without one is a container.
+test('QV-103: a release is the lowest Release or Folder whose title holds a version — an unversioned Release container over versioned Folders is not listed; documents under no versioned Release or Folder are one data issue (TC-QV-93)', () => {
+  const igtItem = (id, parentId, workItemType, title, fields = {}) => item(id, parentId, workItemType, title, fields, 'DHP\\IOCC\\IGT')
+  const igt = [
+    igtItem(655820, undefined, 'Release', 'Image Guided Therapy: IGT Systems'),
+    igtItem(655821, 655820, 'Document', 'IGT Product Overview', qa('2026-12-01T09:00:00Z')), igtItem(655822, 655820, 'Folder', 'General'), igtItem(655823, 655822, 'Artifact', 'Shared Checklist'),
+    igtItem(655830, 655820, 'Folder', 'IGT 2.3'), igtItem(655831, 655830, 'Folder', 'Reports'), igtItem(655832, 655831, 'Document', 'Release Notes', qa('2026-12-03T09:00:00Z')),
+    igtItem(655833, 655830, 'Document', 'Release Plan', qa('2026-11-20T09:00:00Z')),
+    igtItem(655840, 655820, 'folder', 'IGT 2.4'), igtItem(655841, 655840, 'Document', 'Release Plan', qa('2026-12-05T09:00:00Z')), igtItem(655842, 655840, 'Artifact', 'Test Report'),
+  ]
+  assert.deepEqual(ioccTreeReleaseTypes, ['Release', 'Folder'])
+  const read = ioccTreeSignatures(igt, columns)
+  assert.deepEqual([...read.containers.keys()], [655830, 655840], 'the versioned Folders (any letter case) are the releases; the unversioned Release is a container')
+  assert.deepEqual([...read.documents].map(([id, documents]) => [id, documents.map((document) => document.id)]), [[655830, [655832, 655833]], [655840, [655841, 655842]]])
+  assert.deepEqual(read.documents.get(655830).find((document) => document.id === 655832).path, ['IGT 2.3', 'Reports', 'Release Notes'])
+  assert.deepEqual(read.issues.map((issue) => [issue.kind, issue.ids, issue.text]), [['no-release', [655821, 655823], '2 documents under no versioned Release or Folder; not counted: 655821, 655823.']])
+  const december = ioccTreeReport(read, '2026-12')
+  assert.deepEqual(december.rows.map((row) => [row.container.id, row.container.url, row.type, ioccTreeLabel(row), row.completed, ioccTreeSignedText(row)]), [
+    [655830, 'https://example.invalid/655830', 'IGT', 'IGT 2.3', true, '2 of 2 documents QA/QE-signed'],
+    [655840, 'https://example.invalid/655840', 'IGT', 'IGT 2.4', false, '1 of 2 documents QA/QE-signed'],
+  ], 'the container column is the versioned Folder; the Type of Release from the Area Path above it; Completed by its Release Notes')
+  assert.deepEqual([december.supported, december.completed], [2, 1], 'the container’s own signed document counts for no release')
+  // The streams read the tree report.
+  const profiles = [{ id: 'tree', reason: 'IOCC Tree', viewName: 'IOCC', role: 'reference', query: treeQuery }]
+  const stream = defaultStreamReleases({ azureSources: [source('tree', igt, { columns })] }, profiles, '2026-12', 'UTC').find((entry) => entry.name === 'IOCC')
+  assert.deepEqual([completedCount(stream), supportedCount(stream), stream.counted.map((entry) => entry.key).sort()], [1, 2, ['655830', '655840']])
+  // CP is unchanged: the nearest Release container, whatever its title.
+  assert.deepEqual([...cpSignatures(igt, columns).containers.keys()], [655820])
+})
+
+test('QV-103: the lowest versioned item wins — a versioned Release holding a versioned Folder is a container; a versioned Release with only unversioned folders stays the release (TC-QV-93)', () => {
+  const items = [
+    item(700, undefined, 'Release', 'Bridge Release 5.0', {}, 'DHP\\IOCC\\Core'), item(701, 700, 'Document', 'Bridge Overview', qa('2026-10-02T09:00:00Z')),
+    item(710, 700, 'Folder', 'Bridge 5.0.1', {}, 'DHP\\IOCC\\Core'), item(711, 710, 'Document', 'Release Notes', qa('2026-10-03T09:00:00Z')),
+    item(720, undefined, 'Release', 'Hub v3.1'), item(721, 720, 'Folder', 'Reports'), item(722, 721, 'Document', 'Verification Report', qa('2026-10-04T09:00:00Z')),
+    item(730, undefined, 'Epic', 'Link 1.0'), item(731, 730, 'Document', 'Release Notes', qa('2026-10-05T09:00:00Z')),
+  ]
+  const read = ioccTreeSignatures(items, columns)
+  assert.deepEqual([...read.containers.keys()], [710, 720], 'the Folder below the versioned Release is the release; an Epic with a version is not a Release or Folder')
+  assert.deepEqual([...read.documents].map(([id, documents]) => [id, documents.map((document) => document.id)]), [[710, [711]], [720, [722]]])
+  assert.deepEqual(read.issues.map((issue) => [issue.kind, issue.ids]), [['no-release', [701, 731]]], 'a document directly under the versioned holder, and one under no Release or Folder, are not counted')
+  const october = ioccTreeReport(read, '2026-10')
+  assert.deepEqual(october.rows.map((row) => [row.container.id, ioccTreeLabel(row), row.completed]).sort((a, b) => a[0] - b[0]), [[710, 'Core Bridge 5.0.1', true], [720, 'Hub 3.1', true]])
+})
+
+// QV-103 (product owner, 17 Dec 2026: "Compliance certification can be ignored").
+test('QV-103: a Type of Release Compliance Certification is ignored — not listed, not counted, its documents in no “n of m” and no data issue; the title rule ignores it too (TC-QV-93)', () => {
+  assert.deepEqual(ioccIgnoredReleaseTypes, ['ComplianceCertification'])
+  const cc = 'DHP\\IOCC\\ComplianceCertification'
+  const items = [
+    item(800, undefined, 'Release', 'Image Guided Therapy: IGT Systems', {}, cc), item(801, 800, 'Folder', 'IGT CC 2.3', {}, cc),
+    item(802, 801, 'Document', 'Release Notes', qa('2026-12-03T09:00:00Z'), cc), item(803, 800, 'Document', 'Certificate', qa('2026-12-04T09:00:00Z'), cc),
+    // A versioned Folder without an Area Path of its own, under an ignored container, is ignored too; and "Compliance
+    // Certification" written with a space.
+    item(804, 800, 'Folder', 'IGT CC 2.4', {}, ''), item(805, 804, 'Document', 'Release Notes', qa('2026-12-05T09:00:00Z'), ''),
+    item(810, undefined, 'Release', 'Link Release 7.1', {}, 'DHP\\IOCC\\Compliance Certification'), item(811, 810, 'Document', 'Release Notes', qa('2026-12-06T09:00:00Z')),
+    item(820, undefined, 'Release', 'Hub 3.2', {}, 'DHP\\IOCC\\Core'), item(821, 820, 'Document', 'Release Notes', qa('2026-12-07T09:00:00Z'), 'DHP\\IOCC\\Core'),
+    // "Drop whole CC branch": a release typed otherwise (its own Area Path …\IGT) under the Compliance Certification
+    // container is ignored too, with its documents.
+    item(830, 800, 'Folder', 'IGT 2.5', {}, 'DHP\\IOCC\\IGT'), item(831, 830, 'Document', 'Release Plan', qa('2026-12-08T09:00:00Z'), 'DHP\\IOCC\\IGT'), item(832, 830, 'Document', 'Certificate', qa('2026-12-09T09:00:00Z'), cc),
+  ]
+  const read = ioccTreeSignatures(items, columns)
+  assert.deepEqual([...read.containers.keys()], [820], 'only the release outside the Compliance Certification branch')
+  assert.deepEqual(read.issues, [], 'ignored on purpose: no data issue line')
+  const december = ioccTreeReport(read, '2026-12')
+  assert.deepEqual([december.supported, december.completed, december.rows.map((row) => [row.container.id, row.type, ioccTreeSignedText(row)]).sort((a, b) => a[0] - b[0])], [1, 1, [[820, 'Core', '1 of 1 document QA/QE-signed']]])
+  // A flat IOCC query (title rule): a signed Compliance Certification Release Notes is neither listed nor counted.
+  const flatProfiles = [{ id: 'flat', reason: 'IOCC', role: 'reference', query: 'SELECT [System.Id] FROM WorkItems' }]
+  const flatItems = [{ ...item(840, undefined, 'Document', 'IGT Release Notes 2.3'), areaPath: cc, approvalDate: '2026-12-05T10:00:00Z' }, { ...item(841, undefined, 'Document', 'Hub Release Notes 3.2'), areaPath: 'DHP\\IOCC\\Core', approvalDate: '2026-12-06T10:00:00Z' }]
+  const flat = defaultStreamReleases({ azureSources: [source('flat', flatItems)] }, flatProfiles, '2026-12', 'UTC').find((stream) => stream.name === 'IOCC')
+  assert.deepEqual([completedCount(flat), supportedCount(flat), flat.releases.map((entry) => entry.name), flat.counted.map((entry) => entry.label), flat.titles.length], [1, 1, ['Hub'], ['Hub 3.2 (Core)'], 1])
+  // The flat title rule (QV-36): the same Type of Release is no release either.
+  assert.equal(ioccRelease({ areaPath: cc, title: 'IGT Release Notes 2.3' }), undefined)
+  assert.equal(ioccReleaseOf({ areaPath: 'DHP\\IOCC\\compliance-certification', title: 'IGT Release Notes 2.3' }), undefined)
+  assert.equal(ioccReleaseOf({ areaPath: 'DHP\\IOCC\\Core', title: 'IGT Release Notes 2.3' }).release, '2.3')
 })
 
 test('QV-98: in the tree only the words Release Notes (Title, else Type field) make a Release Notes — a signed “Gateway Meeting Notes” does not complete (TC-QV-83)', () => {
