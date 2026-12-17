@@ -2,6 +2,35 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v21.13.0 — 2026-12-17
+
+**Added**
+- **Interoperability counted from a release tree** (QV-90…QV-94): when the Interoperability connection's query is a tree query (FROM WorkItemLinks), each Release container is one release; Supported = a QA/QE signature under it in the month (Clinical Platform's rule); Completed = every document under it (all work items except folders and nested Release containers) QA/QE-signed, in the month the last of them got its first signature. The Release page's tiles and ⓘ What was counted name the rule in use, its Releases table lists the Release containers with Documents signed "n of m", and Pulse Check, the Monthly pack, the PI Review Meeting and Insights follow. A flat query keeps the title rule; a custom stream Like Interoperability with a tree query is counted the same way. Tasks, Bugs and Artifact Review items the tree query returns under a release count as documents too.
+- **Counted as for Interoperability from the tree** (QV-95): as on Clinical Platform, the Releases table shows Counted as and the Completed / Supported tiles filter it; Pulse Check's Counted releases rows link each Release container by its ID.
+- **Date range and PI days for Interoperability from the tree** (QV-96): with Pulse Check's Date range (or a PI's own dates) a tree release is Supported by a QA/QE signature on a day of the range and Completed when its last document's first signature is, by UTC day, as Clinical Platform.
+
+DF-1520, DF-1521, DF-1522; LIM-680; TC-QV-75…TC-QV-81; DF-1525.
+
+PR #229.
+
+## v21.12.0 — 2026-12-17
+
+**Changed**
+- **Tool Validations: no dropdowns by default; the calculated columns stay** — the master list's starting columns have no list of values: **Is Tool Validated** and **AI Tool?** are text columns (any text, typed in a text box, never marked "Not in list"), with the same ids so saved values match. The calculated **Validation Status**, **Upcoming PRR** and **Source** (and the hidden Status, Current Month Status and Added in) are back in the starting set, as before TVL-59. A list whose columns were saved keeps them (LIM-660) (TVL-61; TVL-44, TVL-48, TVL-49, TVL-59, TVL-60 amended).
+- **Setup → Columns → Remove the value lists…** — shown while a column is a list of values: asks first, naming each list column, then makes every list column a text column for everyone in one save; every tool keeps its value, the aliases go (LIM-681), calculated columns are not changed (TVL-62).
+- **Edit mapping… never offers a calculated column** — not even the Validation Status override: a calculated column always shows what the app works out. A value a source wrote into one before is ignored and leaves the file at the next save, as does a stored mapping of a calculated column; a status an owner typed in Edit still wins (TVL-63; TVL-47, TVL-48 amended).
+
+DF-1523, DF-1524; TC-TVL-71…73 (TC-TVL-41, 43…46, 69, 70 amended); LIM-681 (LIM-660 amended).
+
+PR #230.
+
+**Changed**
+- **Tool Validations: a compact page** — the month's counts are compact tiles (**Validations in {Month}**, **Completed**, **Supported** — the number and a short label) in the page's header row beside ↻, ⋯ and Publish, on every tab; the sentence under each tile and What was counted are in one **ⓘ What was counted** next to them. On the **Master list** the note "Tools from Azure DevOps are changed there…" and the due date highlight legend moved into the panel's ⓘ Info (the legend also for the Validation expiry table), and the table's controls — All / In source, search, Reset filters, Filter by column, Group by, Columns, Wrap text, Export — share one wrapping line. The **Expiry list** tab is tidied the same way: no tiles above the table — the counts are on its Status filter (Overdue (n), Due soon (n), No due date (n)) and, with their meaning and the window's last day, in the table's ⓘ — and the window "Expiring in the next N days", the filter, search and the table's controls share its line. Counts, filters and permissions are unchanged (TVL-64; TVL-08, TVL-14, TVL-23 amended).
+
+TC-TVL-74 (TC-TVL-03, 07, 09, 19 amended). UI exception: KPI tiles in the header row and their hints in ⓘ (UI-STANDARDS §1, §9), named in TVL-64.
+
+PR #230.
+
 ## v21.11.0 — 2026-12-17
 
 **Changed**
