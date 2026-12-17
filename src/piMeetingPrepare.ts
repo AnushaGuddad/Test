@@ -203,8 +203,8 @@ export function prepareMeeting({ pi, rows, setup, start, config, pat, readBlocke
     // Review has no Insight slides, PIR-181); the people rows are the Summary tab's, from the Discussions read above.
     if (insights && !scoped) {
       progress('Reading the Insights…')
-      const summary = piReviewSummaryOf({ features: rows.map((row) => row.item), pi, setup, entryOf: (item) => ownDiscussion(item.key) }).rows
-      const read = await insights({ pi, piText: name, today, ...(span ? { period: { start: span.start, end: span.end }, months: spanMonths(span) } : { months: [] }), summaryRows: summary.map((row) => ({ person: row.person, features: row.features, reviewed: row.reviewed, pending: row.pending, notRead: row.notRead, percent: row.percent, moves: row.moves, lastReview: row.lastReview })),
+      const summary = piReviewSummaryOf({ features: rows.map((row) => row.item), pi, setup, entryOf: (item) => ownDiscussion(item.key), ...(span ? { span } : {}) }).rows
+      const read = await insights({ pi, piText: name, today, ...(span ? { period: { start: span.start, end: span.end }, months: spanMonths(span) } : { months: [] }), summaryRows: summary.map((row) => ({ person: row.person, features: row.features, reviewed: row.reviewed, pending: row.pending, notRead: row.notRead, percent: row.percent, moves: row.moves, lastReview: row.lastReview, closed: row.closed })),
         ...(ctx ? { releases: { state: ctx.releaseState, profiles: ctx.profiles, ...(ctx.windchill ? { windchill: ctx.windchill } : {}) } } : {}), ...(ctx?.site ? { site: ctx.site } : {}) })
       if (read.insights?.items.length) meeting.insights = read.insights
       if (read.note) readNote += ` ${read.note}`

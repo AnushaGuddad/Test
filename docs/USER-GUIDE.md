@@ -192,6 +192,10 @@ The app writes this first line for you. A review without it shows **Not reviewed
 
 The blocks show the chosen PI; change **Year**, **Quarter** or **Month** to look at another period for yourself. **Conduct PI Meeting** puts the ticked blocks on slides such as **Quality – Pg 1**, always for the PI.
 
+**Features closed in the PI** [PIS-19]
+
+The Summary table's column **Features closed in the PI** counts each person's own Features (Assigned To) closed between the PI's start and finish. Click a count to see the Features; hide the column with **Columns**. In ＋ Add block… the people of the review offer the same number as **Features closed in the PI**.
+
 **Product Owners review their Epics** [v14.5.0]
 
 On My PI Review, **My Epics (as Product Owner)** lists the Features of the Epics you own.
