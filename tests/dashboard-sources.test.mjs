@@ -189,7 +189,7 @@ test('TVL-18: the Tool Validations master list and expiry list as data sources â
   assert.equal(toolFields.find((field) => field.id === 'tv-sources').shown('Tool Validations'), 'Tool List [TFS]')
   assert.equal(toolFields.find((field) => field.id === 'tv-sources').shown('Tool register'), 'Tool register')
   assert.deepEqual([byTool.Minitab['tv-status'], byTool.Minitab['tv-due'], byTool.Minitab['tv-days'], byTool.Minitab['tv-from'], byTool.Minitab['tv-state']], ['Due soon', '2026-09-01', '17', 'completion date + validity period', 'Not in source now'], 'due within the team default of 30 days; from the Tool Validations query: the completion date (TVL-29)')
-  assert.deepEqual([byTool.Python['tv-status'], byTool.Python['tv-days'], byTool.Python['tv-due'], byTool.Python['tv-state']], ['No due date', '', '', 'Added by hand'])
+  assert.deepEqual([byTool.Python['tv-status'], byTool.Python['tv-days'], byTool.Python['tv-due'], byTool.Python['tv-state']], ['Need Info', '', '', 'Added by hand'], 'TVL-60: no due date, not from the Tool List [TFS]: Need Info')
   assert.deepEqual([byTool.JMP['tv-status'], byTool.JMP['tv-months']], ['OK', '36'], 'due later: OK')
   // TVL-06 (TC-TVL-20): only a validation date â€” due 24 months later (default), Validity (months) 24.
   assert.deepEqual([byTool.R['tv-status'], byTool.R['tv-due'], byTool.R['tv-days'], byTool.R['tv-from'], byTool.R['tv-months']], ['Overdue', '2026-08-01', '-14', 'validation date + 24 months (default)', '24'])
@@ -200,7 +200,7 @@ test('TVL-18: the Tool Validations master list and expiry list as data sources â
   const [master, expiry] = toolDatasets(input, true, '2026-08-15')
   assert.deepEqual([master.key, expiry.key, master.name, expiry.name], [toolMasterSource, toolExpirySource, 'Tool Validations master list', 'Tool Validations expiry list'])
   assert.deepEqual([master.page.rows.length, expiry.page.rows.length], [5, 4])
-  assert.deepEqual(master.page.columns.find((column) => column.name === 'Status').options, ['Due soon', 'No due date', 'OK', 'Overdue'])
+  assert.deepEqual(master.page.columns.find((column) => column.name === 'Status').options, ['Due soon', 'Need Info', 'OK', 'Overdue'], 'TVL-60: the no-due-date status, not No due date')
   assert.match(master.note, /team default window is 30 days/)
   for (const dataset of toolDatasets(input, false, '2026-08-15')) { assert.equal(dataset.problem, notAvailable); assert.equal(dataset.page.rows.length, 0) }
   assert.match(toolDatasets({ ...input, connected: false }, true, '2026-08-15')[0].problem, /^Connect Git storage/)

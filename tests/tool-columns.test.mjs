@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { columnCell, columnsOf, dueSoonDays, editOf, editProblem, emptyFile, guessMapping, mappingFor, mergeSource, mergeToolValidationsText, parseToolValidations, saveTool, serializeToolValidations, startingColumns, validationStatus, withColumns, azureColumnLocked, draftOf, draftProblem, draftRewrite, listValue, moveColumn, removeColumn, saveColumn, valuesCount, mappableColumns, setHighlights, typeChange, columnRemoveReason } from '../src/toolValidations.ts'
-import { toolDatasets, toolColumnFields } from '../src/dashboardSources.ts'
+import { columnCell, columnsOf, dueSoonDays, editOf, editProblem, emptyFile, guessMapping, mappingFor, mergeSource, mergeToolValidationsText, parseToolValidations, saveTool, serializeToolValidations, startingColumns, validationStatus, noDueStatus, validationStatuses, knownValidationStatuses, valueProblem, keepValue, withColumns, azureColumnLocked, draftOf, draftProblem, draftRewrite, listValue, moveColumn, removeColumn, saveColumn, valuesCount, mappableColumns, setHighlights, typeChange, columnRemoveReason } from '../src/toolValidations.ts'
+import { toolDatasets, toolColumnFields, toolRows } from '../src/dashboardSources.ts'
 import { tableCsv } from '../src/tableDefaults.ts'
 import { fitTableView } from '../src/tableViews.ts'
 import { columnsReason, listReason } from '../src/toolValidationsBasics.ts'
@@ -144,11 +144,11 @@ test('TVL-47: columns without a field of their own mapped — guessed by name, m
   assert.equal(saved.values['ai-tool'], 'No'); assert.equal(saved.values['intended-use'], 'From Azure', 'the locked value is not changed'); assert.equal(saved.notes, 'n')
 })
 
-test('TVL-48: Upcoming PRR and Validation Status — calculated, overridden, New validation, the bands or the window (TC-TVL-45)', () => {
+test('TVL-48: Upcoming PRR and Validation Status — calculated, overridden, no due date (TVL-60), the bands or the window (TC-TVL-45)', () => {
   const file = withColumns(parseToolValidations(textV21([])).file)
   const status = (tool, f = file) => validationStatus(f, tool, today)
   const prr = file.columns.find((column) => column.id === 'upcoming-prr')
-  assert.equal(status(entry('A', '')).value, 'New validation', 'no Last Validation Date and no due date')
+  assert.equal(status(entry('A', '')).value, 'Validation In-Progress', 'no Last Validation Date and no due date, from the Tool List [TFS] (TVL-60)')
   assert.equal(columnCell(file, entry('A', ''), prr, today).text, '', 'Upcoming PRR empty')
   assert.equal(status(entry('B', '', { validationDate: '2024-01-01', validityMonths: 12 })).value, 'Overdue')
   assert.equal(status(entry('C', '', { validationDate: '2025-12-20', validityMonths: 13 })).value, 'Due soon', '2027-01-20 is 36 days away, the default largest band is 90')
@@ -298,11 +298,11 @@ test('TVL-50: a saved view of the Master list that names a removed column is fit
   assert.equal(valuesCount(file, 'ai-tool'), 1)
 })
 
-test('TVL-59: the starting set has no calculated column — Validation Status a list, Upcoming PRR a date, Source a text; a stored set is kept exactly; the due dates, New validation and the Expiry list still come from the tool data (TC-TVL-69)', () => {
+test('TVL-59: the starting set has no calculated column — Validation Status a list, Upcoming PRR a date, Source a text; a stored set is kept exactly; the due dates, the no-due-date status and the Expiry list still come from the tool data (TC-TVL-69)', () => {
   const set = startingColumns()
   const col = (id) => set.find((column) => column.id === id)
   assert.deepEqual([col('validation-status').type, col('upcoming-prr').type, col('source').type], ['list', 'date', 'text'])
-  assert.deepEqual(col('validation-status').values, ['Overdue', 'Due soon', 'Later', 'New validation'])
+  assert.deepEqual(col('validation-status').values, ['Overdue', 'Due soon', 'Later', 'Validation In-Progress', 'Need Info'], 'TVL-60: New validation replaced')
   assert.ok(!['status', 'month-status', 'added'].some((id) => col(id)), 'the hidden calculated ones are not in the starting set')
   // a file that stores its columns keeps them exactly (no migration)
   const stored = parseToolValidations(textV21([entry('Minitab', '21', { validationDate: '2024-01-01', validityMonths: 12 })])).file
@@ -315,7 +315,7 @@ test('TVL-59: the starting set has no calculated column — Validation Status a 
   assert.deepEqual([cell('Old', 'validation-status').text, cell('Old', 'upcoming-prr').text, cell('Old', 'source').text], ['', '', ''], 'nothing typed or read: empty')
   assert.deepEqual([cell('Typed', 'validation-status').text, cell('Typed', 'upcoming-prr').text], ['Later', '2027-03-01'])
   assert.equal(validationStatus(file, tool('Old'), today).value, 'Overdue', 'the status is still worked out from the due date')
-  assert.equal(validationStatus(file, tool('New'), today).value, 'New validation', 'no Last Validation Date and no due date: New validation (OI-28)')
+  assert.equal(validationStatus(file, tool('New'), today).value, 'Validation In-Progress', 'no Last Validation Date and no due date, from the Tool List [TFS]: Validation In-Progress (TVL-60)')
   const datasets = toolDatasets({ file, connected: true, loaded: true }, true, today)
   const master = datasets.find((entry) => entry.key === 'tools:master').page.rows.find((row) => row.cells['tv-tool'] === 'Old')
   assert.deepEqual([master.cells['tv-due'], master.cells['tv-status']], ['2025-01-01', 'Overdue'], 'the Insights fields compute from the tool data')
@@ -355,4 +355,39 @@ test('TVL-59: Edit changes the type of a column — values it can hold kept, the
   for (const id of ['validation-status', 'source']) assert.notEqual(removeColumn(file, id), file, id)
   assert.equal(removeColumn(file, 'upcoming-prr'), file)
   assert.match(columnRemoveReason(file.columns.find((column) => column.id === 'upcoming-prr')), /older app version/)
+})
+
+// ---- TVL-60: the status of a tool with no due date (the product owner, 17 Dec 2026; closes OI-28) ----
+test('TVL-60: a tool with no due date is Validation In-Progress from the Tool List [TFS], Need Info from other sources; a tool in both is Validation In-Progress (TC-TVL-70)', () => {
+  const file = withColumns(parseToolValidations(textV21([])).file)
+  const status = (sources, extra = {}) => validationStatus(file, entry('A', '', { sources, ...extra }), today)
+  assert.deepEqual([status({ stream: { inSource: true } }).value, status({ stream: { inSource: true } }).origin], ['Validation In-Progress', 'calculated'], 'from the Tool List [TFS]')
+  assert.equal(status({ stream: { inSource: false } }).value, 'Validation In-Progress', 'linked to the Tool List [TFS], not in it now: still from it')
+  assert.equal(status({ wc: { inSource: true } }).value, 'Need Info', 'another source only')
+  assert.equal(status({}).value, 'Need Info', 'linked to no source (added by hand)')
+  assert.equal(status({ wc: { inSource: true }, stream: { inSource: true } }).value, 'Validation In-Progress', 'in both: the Tool List [TFS] wins')
+  assert.equal(noDueStatus({ sources: { wc: { inSource: true } } }), 'Need Info')
+  assert.equal(status({ wc: { inSource: true } }, { validationDate: '2024-01-01', validityMonths: 12 }).value, 'Overdue', 'a tool with a due date keeps Overdue / Due soon / Later')
+  assert.ok(!validationStatuses.includes('New validation'), 'New validation is no longer offered')
+})
+
+test('TVL-60: an override still wins, and a stored legacy New validation stays a known value (not Not in list), accepted but not offered (TC-TVL-70)', () => {
+  const file = withColumns(parseToolValidations(textV21([])).file)
+  const typed = validationStatus(file, entry('A', '', { sources: { wc: { inSource: true } }, values: { 'validation-status': 'Later' }, entered: ['validation-status'] }), today)
+  assert.deepEqual([typed.value, typed.origin, typed.known], ['Later', 'entered by hand', true], 'an owner\'s value wins over Need Info')
+  const legacy = validationStatus(file, entry('B', '', { values: { 'validation-status': 'New validation' } }), today)
+  assert.deepEqual([legacy.value, legacy.origin, legacy.known], ['New validation', 'from the source', true], 'the legacy value is shown as stored and known')
+  const column = file.columns.find((found) => found.id === 'validation-status')
+  assert.equal(columnCell(file, entry('B', '', { values: { 'validation-status': 'New validation' } }), column, today).unknown, undefined, 'no Not in list mark')
+  assert.ok(knownValidationStatuses.includes('New validation'))
+  assert.equal(valueProblem(column, 'new validation'), '', 'a stored legacy value can be saved again')
+  assert.equal(keepValue(column, 'need info'), 'Need Info', 'written as the app writes it')
+  assert.match(valueProblem(column, 'Pending'), /choose Overdue, Due soon, Later, Validation In-Progress, Need Info\.$/)
+})
+
+test('TVL-60: the Insights field Status gives the no-due-date status, the Expiry list keeps its No due date grouping (TC-TVL-70)', () => {
+  const file = withColumns(parseToolValidations(text([entry('Tfs', ''), entry('Other', '', { sources: {} }), entry('Due', '', { validationDate: '2024-01-01', validityMonths: 12 })])).file)
+  const rows = Object.fromEntries(toolRows(file, today).map((row) => [row.cells['tv-tool'], row.cells['tv-status']]))
+  assert.deepEqual([rows.Tfs, rows.Other, rows.Due], ['Validation In-Progress', 'Need Info', 'Overdue'])
+  assert.deepEqual(toolRows(file, today, true).map((row) => row.cells['tv-tool']).sort(), ['Due', 'Other', 'Tfs'], 'the expiry list still lists the tools with no due date')
 })
