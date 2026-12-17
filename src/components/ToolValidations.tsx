@@ -476,7 +476,7 @@ function NotesDialog({ env, entry, onClose }: { env: ToolValidationsEnv; entry: 
 
 function RemoveDialog({ env, entry, onClose }: { env: ToolValidationsEnv; entry: ToolEntry; onClose: () => void }) {
   const { busy, error, run } = useSaving(env, onClose)
-  const holding = Object.entries(entry.sources).filter(([, link]) => link.inSource).map(([id]) => env.store.file.sources.find((source) => source.id === id)?.name ?? id)
+  const holding = Object.entries(entry.sources).filter(([, link]) => link.inSource).map(([id]) => { const found = env.store.file.sources.find((source) => source.id === id); return found ? sourceLabel(found) : id })
   return <Modal title={`Remove ${entry.name}`} eyebrow="TOOL VALIDATIONS · MASTER LIST" onClose={() => { if (!busy) onClose() }}>
     <form onSubmit={(event) => { event.preventDefault(); void run(removeTool(env.store.file, entry.key), `Tool Validations: remove ${entry.name}${entry.version ? ` ${entry.version}` : ''}`, `Tool Validations · remove ${entry.name}`) }}>
       <p>Remove <strong>{entry.name}{entry.version ? ` ${entry.version}` : ''}</strong> from the master list for everyone, with its dates and notes? {toolValidationsFile} keeps its history in Git.</p>

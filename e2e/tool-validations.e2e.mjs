@@ -407,9 +407,9 @@ test('TC-TVL-06: a Team Member reads the master list and the expiry view — eve
   await tabs.getByRole('tab', { name: 'Master list' }).click()
   const master = panelTitled(page, 'Master list')
   await master.locator('tbody tr', { hasText: 'LabVIEW' }).waitFor()
-  assert.match(await text(master.locator('tbody tr', { hasText: 'LabVIEW' })), /Tool Validations \(not in it now\)/, 'the Source column says the tool is no longer in it')
+  assert.match(await text(master.locator('tbody tr', { hasText: 'LabVIEW' })), /Tool List \[TFS\] \(not in it now\)/, 'the Source column says the tool is no longer in it')
   // TVL-06: the Master list shows the period as "24 (default)" and the due date worked out with it.
-  assert.match(await text(master.locator('tbody tr', { hasText: 'SAS' })), new RegExp(`^SAS 9\\.4 Overdue ${await longDate(page, sasValidated)} \\(completion date\\) 24 \\(default\\) ${await longDate(page, sasDue)} Overdue / today \\(completion date \\+ 24 months \\(default\\)\\) Tool Validations`), 'TVL-29: from the Tool Validations query, whose mapping names no validation date: the completion date')
+  assert.match(await text(master.locator('tbody tr', { hasText: 'SAS' })), new RegExp(`^SAS 9\\.4 Overdue ${await longDate(page, sasValidated)} \\(completion date\\) 24 \\(default\\) ${await longDate(page, sasDue)} Overdue / today \\(completion date \\+ 24 months \\(default\\)\\) Tool List \\[TFS\\]`), 'TVL-29: from the Tool Validations query, whose mapping names no validation date: the completion date')
   assert.equal(await text(master.locator('.write-blocked')), reason)
   // TVL-40: no ＋ Add tool…; the two legacy entries added by hand (R, Excel Validator) are shown, with the notice that
   // they go at the next fetch or merge and the "Added by hand" filter while they remain.
