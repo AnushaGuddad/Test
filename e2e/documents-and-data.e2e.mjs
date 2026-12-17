@@ -497,13 +497,14 @@ test('TC-QV-43: every Release page has the source bar, counts, Releases | Source
     assert.equal(await bar.locator('.view-actions .primary', { hasText: '↻' }).count(), 1, `${name}: ↻`)
     assert.equal(await bar.getByRole('button', { name: `More actions: ${shownAs(name)}` }).count(), 1, `${name}: ⋯`)
     // (2) Counts: every stream, with the tiles it has a rule for; the numbers in the one KPI size (24px, §9).
-    // TVL-23: Tool Validations shows them on its Master list tab only, as Validations.
+    // TVL-64 (a named exception to §1 / §9): Tool Validations shows them as compact tiles (number and a short label) in the
+    // header row, beside ↻ and Publish, on every tab; their sentences are in the one ⓘ What was counted.
     if (tool) {
-      assert.equal(await page.locator('.release-counts').count(), 0, `${name}: no counts above the tabs or on the Expiry list`)
-      await page.getByRole('tablist', { name: 'Result' }).getByRole('tab', { name: 'Master list' }).click()
-      await page.locator('.release-counts').waitFor()
+      await page.locator('.page-toolbar .release-counts-inline').waitFor()
+      assert.equal(await page.locator('.release-page > .release-counts').count() + await page.getByRole('tabpanel').locator('.release-counts').count(), 0, `${name}: no counts above the tabs or on a tab`)
+      assert.equal(await page.locator('.release-counts small').count(), 0, `${name}: no sentence under the numbers`)
     }
-    assert.deepEqual((await page.locator('.release-counts .metric-grid article > span').allInnerTexts()).map((label) => label.trim().toLowerCase()), [`${tool ? 'validations' : 'releases'} in ${monthLabel.toLowerCase()}`, ...counts], `${name}: the counts`)
+    assert.deepEqual((await page.locator('.release-counts .metric-grid article > span').allInnerTexts()).map((label) => label.trim().toLowerCase()), [`${tool ? 'validations' : 'releases'} in ${monthLabel.toLowerCase()}`, ...(tool ? counts.map((count) => count.replace(/ validations$/, '')) : counts)], `${name}: the counts`)
     assert.equal(await page.locator('.release-counts').getByRole('button', { name: /What was counted/ }).count(), 1, `${name}: ⓘ What was counted`)
     for (const size of await page.locator('.release-counts .metric-grid article > strong').evaluateAll((numbers) => numbers.map((number) => getComputedStyle(number).fontSize))) assert.equal(size, '24px', `${name}: KPI numbers 24px`)
     // (3) Tabs: Releases | Source data (n), with every month shown.

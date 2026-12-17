@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { columnCell, columnsOf, dueSoonDays, editOf, editProblem, emptyFile, guessMapping, mappingFor, mergeSource, mergeToolValidationsText, parseToolValidations, saveTool, serializeToolValidations, startingColumns, validationStatus, noDueStatus, validationStatuses, knownValidationStatuses, valueProblem, keepValue, withColumns, azureColumnLocked, draftOf, draftProblem, draftRewrite, listValue, moveColumn, removeColumn, saveColumn, valuesCount, mappableColumns, setHighlights, typeChange, columnRemoveReason } from '../src/toolValidations.ts'
+import { listColumns, removeValueLists, columnCell, columnsOf, dueSoonDays, editOf, editProblem, emptyFile, guessMapping, mappingFor, mergeSource, mergeToolValidationsText, parseToolValidations, saveTool, serializeToolValidations, startingColumns, validationStatus, noDueStatus, validationStatuses, knownValidationStatuses, valueProblem, keepValue, withColumns, azureColumnLocked, draftOf, draftProblem, draftRewrite, listValue, moveColumn, removeColumn, saveColumn, valuesCount, mappableColumns, setHighlights, typeChange, columnRemoveReason } from '../src/toolValidations.ts'
 import { toolDatasets, toolColumnFields, toolRows } from '../src/dashboardSources.ts'
 import { tableCsv } from '../src/tableDefaults.ts'
 import { fitTableView } from '../src/tableViews.ts'
@@ -23,15 +23,18 @@ const v21Set = [
   { id: 'notes', name: 'Notes', type: 'text', field: 'notes', hidden: true }, { id: 'added', name: 'Added in', type: 'calculated', calculated: 'added', hidden: true },
 ]
 const textV21 = (tools = [], extra = {}) => text(tools, { schema: 2, columns: v21Set, ...extra })
+// The starting set of TVL-59 (v21.5, 17 Dec 2026): no calculated column, Validation Status a list — a file that stores it keeps it.
+const plainSet = [...v21Set.slice(0, 4), { id: 'validation-status', name: 'Validation Status', type: 'list', values: ['Overdue', 'Due soon', 'Later', 'Validation In-Progress', 'Need Info'] }, v21Set[5], v21Set[6], v21Set[7],
+  { id: 'upcoming-prr', name: 'Upcoming PRR', type: 'date' }, { id: 'source', name: 'Source', type: 'text' }, ...v21Set.slice(10, 13), v21Set[15]]
+const textPlain = (tools = [], extra = {}) => text(tools, { schema: 2, columns: plainSet, ...extra })
 
 test('TVL-44: the starting set — the ten columns in order, Version and the old columns hidden; a schema 1 file is the starting set (TC-TVL-41)', () => {
   const set = startingColumns()
   assert.deepEqual(set.slice(0, 10).map((column) => column.name), ['Tool ID', 'Tool Name', 'Intended Use', 'Is Tool Validated', 'Validation Status', 'AI Tool?', 'Last Validation Date', 'Frequency of Validation', 'Upcoming PRR', 'Source'])
   assert.ok(set.slice(0, 10).every((column) => !column.hidden), 'the ten are shown')
-  assert.deepEqual(set.filter((column) => column.hidden).map((column) => column.name), ['Version', 'Used by', 'Type', 'Notes'])
-  assert.ok(set.every((column) => column.type !== 'calculated'), 'TVL-59: no calculated column in the starting set')
-  assert.deepEqual(set.find((column) => column.id === 'is-tool-validated').values, ['Validated', 'Not Validated', 'Validation In-Progress'])
-  assert.deepEqual(set.find((column) => column.id === 'ai-tool').values, ['Yes', 'No'])
+  assert.deepEqual(set.filter((column) => column.hidden).map((column) => column.name), ['Version', 'Used by', 'Type', 'Status', 'Current Month Status', 'Notes', 'Added in'])
+  assert.ok(set.every((column) => column.type !== 'list'), 'TVL-61: no list of values in the starting set')
+  assert.deepEqual(['is-tool-validated', 'ai-tool'].map((id) => set.find((column) => column.id === id).type), ['text', 'text'])
   assert.equal(columnsOf(emptyFile()).length, set.length, 'a list without columns reads as the starting set')
   const parsed = parseToolValidations(text([entry('Minitab', '21', { validationDate: '2025-01-15', validated: 'Closed' })]))
   assert.equal(parsed.file.schema, 2, 'read as schema 2 in memory')
@@ -76,21 +79,21 @@ test('TVL-46: schema 2 written, schema 1 read and upgraded, a later schema refus
   const file = parseToolValidations(text([entry('Minitab', '21')])).file
   const written = JSON.parse(serializeToolValidations(file))
   assert.equal(written.schema, 2, 'upgraded at the save')
-  assert.ok(Array.isArray(written.columns) && written.columns.length === 14)
+  assert.ok(Array.isArray(written.columns) && written.columns.length === 17)
   // an older app reads schema 1 only: it refuses the schema-2 file whole (so never overwrites it)
   const olderApp = (input) => { const top = JSON.parse(input); if (top.schema !== 1) throw new Error('not a Tool Validations master list'); return top }
   assert.throws(() => olderApp(serializeToolValidations(file)), /not a Tool Validations/)
   assert.throws(() => parseToolValidations(JSON.stringify({ ...written, schema: 3 })), /not a Tool Validations/)
   // strict reading
   const bad = parseToolValidations(JSON.stringify({ ...written, columns: [...written.columns, { id: 'x', name: 'X', type: 'weird' }, { id: 'y', name: 'tool name', type: 'text' }, { id: 'l', name: 'L', type: 'list', values: ['a', 'a'] }] }))
-  assert.equal(bad.file.columns.length, 14, 'the bad ones are not used')
+  assert.equal(bad.file.columns.length, 17, 'the bad ones are not used')
   assert.deepEqual(bad.refused.map((entry) => entry.reason), ['unknown type “weird”', 'another column has this name', 'the value “a” is in the list twice'])
   const unusable = parseToolValidations(JSON.stringify({ ...written, columns: written.columns.filter((column) => column.id !== 'upcoming-prr') }))
   assert.deepEqual(unusable.file.columns, startingColumns(), 'a set without a required column leaves the starting set')
   assert.ok(unusable.refused.some((entry) => /upcoming-prr is missing/.test(entry.reason)))
   // values of a tool: kept by column type, bad ones listed
   const withValues = parseToolValidations(JSON.stringify({ ...written, tools: [entry('Minitab', '21', { values: { 'intended-use': 'QC', 'ai-tool': 'yes', 'tool-id': 'T-1042', gone: 'x' }, entered: ['intended-use', 'nope'] }), entry('JMP', '17', { values: { 'ai-tool': { a: 1 } } })] }))
-  assert.deepEqual(withValues.file.tools.find((tool) => tool.name === 'Minitab').values, { 'intended-use': 'QC', 'ai-tool': 'Yes', 'tool-id': 'T-1042' })
+  assert.deepEqual(withValues.file.tools.find((tool) => tool.name === 'Minitab').values, { 'intended-use': 'QC', 'ai-tool': 'yes', 'tool-id': 'T-1042' }, 'TVL-61: AI Tool? is a text, kept as written')
   assert.deepEqual(withValues.file.tools.find((tool) => tool.name === 'Minitab').entered, ['intended-use'])
   assert.ok(withValues.refused.some((entry) => /JMP: AI Tool\?/.test(entry.reason)))
   assert.equal(serializeToolValidations(parseToolValidations(serializeToolValidations(withValues.file)).file), serializeToolValidations(withValues.file), 'round trip')
@@ -113,15 +116,15 @@ test('TVL-47: columns without a field of their own mapped — guessed by name, m
   assert.equal(azure.columns['ai-tool'], undefined, 'AI Tool? is not offered for Azure DevOps')
   assert.equal(guessMapping('windchill', [['AI Tool?', 'AI Tool?']]).columns['ai-tool'], 'AI Tool?')
   assert.ok(mappableColumns(startingColumns(), 'azure').every((column) => column.id !== 'ai-tool'))
-  assert.deepEqual(mappableColumns(startingColumns(), 'windchill').map((column) => column.id), ['intended-use', 'validation-status', 'ai-tool', 'upcoming-prr', 'source'])
-  assert.deepEqual(mappableColumns(v21Set, 'windchill').map((column) => column.id), ['intended-use', 'validation-status', 'ai-tool'], 'a stored calculated set: the Validation Status override only')
+  assert.deepEqual(mappableColumns(startingColumns(), 'windchill').map((column) => column.id), ['intended-use', 'ai-tool'], 'TVL-63: no calculated column is offered')
+  assert.deepEqual(mappableColumns(v21Set, 'windchill').map((column) => column.id), ['intended-use', 'ai-tool'], 'TVL-63: not even the Validation Status override')
   assert.deepEqual(mappingFor({ id: 's', kind: 'azure', name: 'S', mapping: { periodUnit: 'months', confirmed: false } }, options).columns, azure.columns, 'guessed while not saved')
   let file = withColumns(parseToolValidations(text([entry('Minitab', '21')])).file)
   file = { ...file, sources: [...file.sources, { id: 'wc', kind: 'windchill', name: 'WC', ref: 'x', mapping: { periodUnit: 'months', confirmed: true, columns: { 'intended-use': 'Use' } } }] }
   const first = mergeSource(file, 'wc', [{ name: 'Minitab', version: '21', columns: { 'intended-use': 'Statistics' } }], at).file
   assert.equal(first.tools[0].values['intended-use'], 'Statistics')
   // an owner types a value: kept at the next read of a non-Azure source; a blank never clears
-  const edit = { ...editOf(first.tools[0], first.columns), columns: { ...editOf(first.tools[0], first.columns).columns, 'intended-use': 'Lab use', 'ai-tool': 'yes' } }
+  const edit = { ...editOf(first.tools[0], first.columns), columns: { ...editOf(first.tools[0], first.columns).columns, 'intended-use': 'Lab use', 'ai-tool': 'Yes' } }
   assert.equal(editProblem(first, edit, first.tools[0].key), '')
   const typed = saveTool(first, edit, at, 'Ana', first.tools[0].key)
   assert.deepEqual(typed.tools[0].values, { 'intended-use': 'Lab use', 'ai-tool': 'Yes' })
@@ -129,7 +132,7 @@ test('TVL-47: columns without a field of their own mapped — guessed by name, m
   const again = mergeSource(typed, 'wc', [{ name: 'Minitab', version: '21', columns: { 'intended-use': 'Statistics' } }], at).file
   assert.equal(again.tools[0].values['intended-use'], 'Lab use', 'the owner value is kept')
   assert.equal(mergeSource(typed, 'wc', [{ name: 'Minitab', version: '21', columns: { 'intended-use': '' } }], at).file.tools[0].values['intended-use'], 'Lab use', 'a blank never clears')
-  assert.match(editProblem(first, { ...edit, columns: { ...edit.columns, 'ai-tool': 'maybe' } }, first.tools[0].key), /not in the list/)
+  assert.equal(editProblem(first, { ...edit, columns: { ...edit.columns, 'ai-tool': 'maybe' } }, first.tools[0].key), '', 'TVL-61: AI Tool? is a text')
   // Azure DevOps: its mapped column is locked and wins; an unmapped column and the notes stay typable
   const az = { ...typed, sources: [...typed.sources.filter((source) => source.id !== 'stream'), { id: 'stream', kind: 'stream', name: 'Tool Validations', mapping: { periodUnit: 'months', confirmed: true, columns: { 'intended-use': 'Custom.IntendedUse' } } }] }
   const viaAzure = mergeSource(az, 'stream', [{ name: 'Minitab', version: '21', columns: { 'intended-use': 'From Azure' } }], at).file
@@ -170,9 +173,9 @@ test('TVL-48: Upcoming PRR and Validation Status — calculated, overridden, no 
 test('TVL-48: a status from the source or typed by an owner replaces the calculated one; an unknown status is shown as read (TC-TVL-45)', () => {
   const file = withColumns(parseToolValidations(textV21([])).file)
   const tool = parseToolValidations(text([entry('A', '', { validationDate: '2024-01-01', validityMonths: 12 })])).file.tools[0]
-  assert.deepEqual(validationStatus(file, { ...tool, values: { 'validation-status': 'Later' } }, today), { value: 'Later', origin: 'from the source', known: true })
-  assert.equal(validationStatus(file, { ...tool, values: { 'validation-status': 'Later' }, entered: ['validation-status'] }, today).origin, 'entered by hand')
-  assert.deepEqual(validationStatus(file, { ...tool, values: { 'validation-status': 'Closed' } }, today).known, false)
+  assert.deepEqual(validationStatus(file, { ...tool, values: { 'validation-status': 'Later' } }, today), { value: 'Overdue', origin: 'calculated', known: true }, 'TVL-63: a value a source wrote is ignored')
+  assert.deepEqual(validationStatus(file, { ...tool, values: { 'validation-status': 'Later' }, entered: ['validation-status'] }, today), { value: 'Later', origin: 'entered by hand', known: true })
+  assert.deepEqual(validationStatus(file, { ...tool, values: { 'validation-status': 'Closed' }, entered: ['validation-status'] }, today).known, false)
   // typed in Edit; emptied: back to calculated
   const base = { ...file, tools: [tool] }
   const edit = editOf(tool, file.columns)
@@ -184,7 +187,7 @@ test('TVL-48: a status from the source or typed by an owner replaces the calcula
 })
 
 test('TVL-49: a list column — its own values, an unknown source value shown as given, aliases, a rename or removal rewrites the tools (TC-TVL-46)', () => {
-  let file = withColumns(parseToolValidations(text([entry('A', '', { validated: 'Closed' }), entry('B', '', { validated: 'Validated' }), entry('C', '', { validated: 'Not Validated', sources: {} }), entry('D', '', { values: { 'ai-tool': 'No' } })])).file)
+  let file = withColumns(parseToolValidations(textV21([entry('A', '', { validated: 'Closed' }), entry('B', '', { validated: 'Validated' }), entry('C', '', { validated: 'Not Validated', sources: {} }), entry('D', '', { values: { 'ai-tool': 'No' } })])).file)
   const col = (id) => file.columns.find((column) => column.id === id)
   assert.deepEqual(listValue(col('is-tool-validated'), 'Closed'), { value: 'Closed', known: false, alias: false }, 'no alias is shipped: shown as given, unknown')
   assert.equal(col('is-tool-validated').aliases, undefined)
@@ -298,18 +301,17 @@ test('TVL-50: a saved view of the Master list that names a removed column is fit
   assert.equal(valuesCount(file, 'ai-tool'), 1)
 })
 
-test('TVL-59: the starting set has no calculated column — Validation Status a list, Upcoming PRR a date, Source a text; a stored set is kept exactly; the due dates, the no-due-date status and the Expiry list still come from the tool data (TC-TVL-69)', () => {
+test('TVL-59: a set saved with a plain Validation Status (list), Upcoming PRR (date) and Source (text) is kept exactly; the due dates, the no-due-date status and the Expiry list still come from the tool data (TC-TVL-69)', () => {
   const set = startingColumns()
   const col = (id) => set.find((column) => column.id === id)
-  assert.deepEqual([col('validation-status').type, col('upcoming-prr').type, col('source').type], ['list', 'date', 'text'])
-  assert.deepEqual(col('validation-status').values, ['Overdue', 'Due soon', 'Later', 'Validation In-Progress', 'Need Info'], 'TVL-60: New validation replaced')
-  assert.ok(!['status', 'month-status', 'added'].some((id) => col(id)), 'the hidden calculated ones are not in the starting set')
+  assert.deepEqual([col('validation-status').type, col('upcoming-prr').type, col('source').type], ['calculated', 'calculated', 'calculated'], 'TVL-61: the calculated columns are back in the starting set')
+  assert.ok(['status', 'month-status', 'added'].every((id) => col(id)?.hidden), 'the hidden calculated ones too')
   // a file that stores its columns keeps them exactly (no migration)
   const stored = parseToolValidations(textV21([entry('Minitab', '21', { validationDate: '2024-01-01', validityMonths: 12 })])).file
   assert.deepEqual(stored.columns, v21Set)
   assert.deepEqual(JSON.parse(serializeToolValidations(stored)).columns, v21Set, 'written back unchanged')
-  // the new starting set: a plain column shows what is typed or read; the status and due date are still worked out
-  const file = withColumns(parseToolValidations(text([entry('Old', '', { validationDate: '2024-01-01', validityMonths: 12 }), entry('New', ''), entry('Typed', '', { values: { 'validation-status': 'Later', 'upcoming-prr': '2027-03-01' }, entered: ['validation-status', 'upcoming-prr'] })])).file)
+  // the set of TVL-59 saved: a plain column shows what is typed or read; the status and due date are still worked out
+  const file = withColumns(parseToolValidations(textPlain([entry('Old', '', { validationDate: '2024-01-01', validityMonths: 12 }), entry('New', ''), entry('Typed', '', { values: { 'validation-status': 'Later', 'upcoming-prr': '2027-03-01' }, entered: ['validation-status', 'upcoming-prr'] })])).file)
   const tool = (name) => file.tools.find((found) => found.name === name)
   const cell = (name, id) => columnCell(file, tool(name), file.columns.find((column) => column.id === id), today)
   assert.deepEqual([cell('Old', 'validation-status').text, cell('Old', 'upcoming-prr').text, cell('Old', 'source').text], ['', '', ''], 'nothing typed or read: empty')
@@ -375,10 +377,10 @@ test('TVL-60: an override still wins, and a stored legacy New validation stays a
   const file = withColumns(parseToolValidations(textV21([])).file)
   const typed = validationStatus(file, entry('A', '', { sources: { wc: { inSource: true } }, values: { 'validation-status': 'Later' }, entered: ['validation-status'] }), today)
   assert.deepEqual([typed.value, typed.origin, typed.known], ['Later', 'entered by hand', true], 'an owner\'s value wins over Need Info')
-  const legacy = validationStatus(file, entry('B', '', { values: { 'validation-status': 'New validation' } }), today)
-  assert.deepEqual([legacy.value, legacy.origin, legacy.known], ['New validation', 'from the source', true], 'the legacy value is shown as stored and known')
+  const legacy = validationStatus(file, entry('B', '', { values: { 'validation-status': 'New validation' }, entered: ['validation-status'] }), today)
+  assert.deepEqual([legacy.value, legacy.origin, legacy.known], ['New validation', 'entered by hand', true], 'the legacy value is shown as stored and known')
   const column = file.columns.find((found) => found.id === 'validation-status')
-  assert.equal(columnCell(file, entry('B', '', { values: { 'validation-status': 'New validation' } }), column, today).unknown, undefined, 'no Not in list mark')
+  assert.equal(columnCell(file, entry('B', '', { values: { 'validation-status': 'New validation' }, entered: ['validation-status'] }), column, today).unknown, undefined, 'no Not in list mark')
   assert.ok(knownValidationStatuses.includes('New validation'))
   assert.equal(valueProblem(column, 'new validation'), '', 'a stored legacy value can be saved again')
   assert.equal(keepValue(column, 'need info'), 'Need Info', 'written as the app writes it')
@@ -390,4 +392,76 @@ test('TVL-60: the Insights field Status gives the no-due-date status, the Expiry
   const rows = Object.fromEntries(toolRows(file, today).map((row) => [row.cells['tv-tool'], row.cells['tv-status']]))
   assert.deepEqual([rows.Tfs, rows.Other, rows.Due], ['Validation In-Progress', 'Need Info', 'Overdue'])
   assert.deepEqual(toolRows(file, today, true).map((row) => row.cells['tv-tool']).sort(), ['Due', 'Other', 'Tfs'], 'the expiry list still lists the tools with no due date')
+})
+
+// ---- TVL-61…TVL-63: no value lists by default, Remove the value lists, calculated columns never mapped (17 Dec 2026) ----
+test('TVL-61: the starting set has no list of values — Is Tool Validated and AI Tool? are text and never marked Not in list; the calculated columns stay (TC-TVL-71)', () => {
+  const set = startingColumns()
+  assert.deepEqual(set.filter((column) => column.type === 'list'), [], 'no list column')
+  assert.deepEqual(set.filter((column) => column.type === 'calculated').map((column) => column.id), ['validation-status', 'upcoming-prr', 'source', 'status', 'month-status', 'added'])
+  const file = withColumns(parseToolValidations(text([entry('A', '', { validated: 'Validated Not in list', values: { 'ai-tool': 'Maybe' }, entered: ['ai-tool'] }), entry('B', '', { validated: 'validation in process' })])).file)
+  const col = (id) => file.columns.find((column) => column.id === id)
+  assert.deepEqual(columnCell(file, file.tools[0], col('is-tool-validated'), today), { text: 'Validated Not in list', sort: 'Validated Not in list' }, 'any text, no unknown mark')
+  assert.deepEqual(columnCell(file, file.tools[0], col('ai-tool'), today), { text: 'Maybe', sort: 'Maybe' })
+  assert.equal(columnCell(file, file.tools[1], col('is-tool-validated'), today).unknown, undefined)
+  assert.equal(valueProblem(col('is-tool-validated'), 'Validation in process'), '', 'any text up to 200 characters can be typed')
+  assert.equal(keepValue(col('ai-tool'), ' yes '), 'yes', 'kept as typed')
+  // a stored set with Is Tool Validated as a list is still read (a team keeps its columns until it acts)
+  const stored = parseToolValidations(textV21([entry('A', '', { validated: 'Closed' })]))
+  assert.equal(stored.refused.length, 0)
+  assert.equal(stored.file.columns.find((column) => column.id === 'is-tool-validated').type, 'list')
+  // the type of Is Tool Validated stays locked in Edit… (a field column)
+  assert.match(draftProblem(file.columns, { ...draftOf(col('is-tool-validated')), type: 'list', values: [{ text: 'Validated' }] }), /type stays Text/)
+})
+
+test('TVL-62: Remove the value lists — every list column becomes text, aliases go, every tool keeps its value; calculated columns untouched (TC-TVL-72)', () => {
+  const file = withColumns(parseToolValidations(textV21([entry('A', '', { validated: 'Closed', values: { 'ai-tool': 'Yes', 'validation-status': 'Later' }, entered: ['ai-tool', 'validation-status'] }), entry('B', '', { validated: 'Not Validated', values: { 'ai-tool': 'Unknown' } })])).file)
+  const aliased = saveColumn(file, { ...draftOf(file.columns.find((column) => column.id === 'is-tool-validated')), aliases: [{ from: 'Closed', to: 'Validated' }] })
+  assert.deepEqual(listColumns(aliased.columns).map((column) => column.id), ['is-tool-validated', 'ai-tool'])
+  const plain = removeValueLists(aliased)
+  assert.deepEqual(plain.tools, aliased.tools, 'the tools are not changed')
+  assert.deepEqual(plain.columns.find((column) => column.id === 'is-tool-validated'), { id: 'is-tool-validated', name: 'Is Tool Validated', type: 'text', field: 'validated' })
+  assert.deepEqual(plain.columns.find((column) => column.id === 'ai-tool'), { id: 'ai-tool', name: 'AI Tool?', type: 'text' })
+  assert.deepEqual(plain.columns.filter((column) => column.type === 'calculated'), aliased.columns.filter((column) => column.type === 'calculated'), 'calculated columns untouched')
+  assert.deepEqual(ids(plain.columns), ids(aliased.columns), 'same columns, same order')
+  assert.deepEqual(plain.columns.find((column) => column.id === 'status'), { id: 'status', name: 'Status', type: 'calculated', calculated: 'state', hidden: true }, 'hidden stays hidden')
+  const cell = (name, id) => columnCell(plain, plain.tools.find((tool) => tool.name === name), plain.columns.find((column) => column.id === id), today)
+  assert.deepEqual([cell('A', 'is-tool-validated'), cell('B', 'ai-tool')], [{ text: 'Closed', sort: 'Closed' }, { text: 'Unknown', sort: 'Unknown' }], 'the raw values shown, no Not in list, no alias')
+  assert.equal(cell('A', 'validation-status').text, 'Later', 'the override stays')
+  assert.equal(listColumns(plain.columns).length, 0)
+  assert.equal(removeValueLists(plain), plain, 'nothing to change: the same file')
+  const again = parseToolValidations(serializeToolValidations(plain))
+  assert.equal(again.refused.length, 0, 'read back without refusals')
+  assert.deepEqual(again.file.tools.map((tool) => [tool.validated, tool.values?.['ai-tool']]), [['Closed', 'Yes'], ['Not Validated', 'Unknown']])
+})
+
+test('TVL-63: a calculated column is never mapped — not offered, a stored mapping ignored and dropped at the save, a source value ignored and dropped; an owner override still wins (TC-TVL-73)', () => {
+  const stream = { id: 'stream', kind: 'stream', name: 'Tool Validations', mapping: { periodUnit: 'months', confirmed: true, columns: { 'validation-status': 'Custom.Status', 'intended-use': 'Custom.Use' } } }
+  const wc = { id: 'wc', kind: 'windchill', name: 'WC', ref: 'x', mapping: { periodUnit: 'months', confirmed: true, columns: { 'validation-status': 'Status' } } }
+  const raw = text([entry('A', '', { validationDate: '2024-01-01', validityMonths: 12, values: { 'validation-status': 'Validation in process' } }), entry('B', '', { validationDate: '2024-01-01', validityMonths: 12, values: { 'validation-status': 'Later' }, entered: ['validation-status'] })], { sources: [stream, wc] })
+  const parsed = parseToolValidations(raw)
+  assert.equal(parsed.refused.length, 0)
+  const file = withColumns(parsed.file)
+  const status = file.columns.find((column) => column.id === 'validation-status')
+  assert.equal(file.tools.find((tool) => tool.name === 'A').values, undefined, 'a value a source wrote before is dropped')
+  assert.deepEqual(columnCell(file, file.tools.find((tool) => tool.name === 'A'), status, today), { text: 'Overdue', sort: 'Overdue', origin: 'calculated' }, 'the worked-out status, no Not in list')
+  assert.deepEqual(columnCell(file, file.tools.find((tool) => tool.name === 'B'), status, today), { text: 'Later', sort: 'Later', origin: 'entered by hand' }, 'an owner override still wins')
+  // not offered, not guessed
+  for (const kind of ['stream', 'azure', 'windchill', 'page']) assert.ok(mappableColumns(file.columns, kind).every((column) => column.type !== 'calculated'), kind)
+  assert.equal(guessMapping('windchill', [['Validation Status', 'Validation Status'], ['Upcoming PRR', 'Upcoming PRR']]).columns, undefined, 'never guessed')
+  // a merge ignores the stored mapping of a calculated column
+  const merged = mergeSource(file, 'wc', [{ name: 'A', version: '', columns: { 'validation-status': 'Later' } }], at).file
+  assert.equal(merged.tools.find((tool) => tool.name === 'A').values, undefined, 'nothing written')
+  assert.equal(columnCell(merged, merged.tools.find((tool) => tool.name === 'A'), status, today).text, 'Overdue')
+  // the stored mapping is dropped at the save; the other columns' mapping stays
+  const written = JSON.parse(serializeToolValidations(file))
+  assert.deepEqual(written.sources.map((source) => source.mapping.columns), [{ 'intended-use': 'Custom.Use' }, undefined])
+  // a plain column with the same id is still mapped (a set without the calculated column)
+  const plainFile = withColumns(parseToolValidations(textPlain([], { sources: [stream] })).file)
+  assert.deepEqual(JSON.parse(serializeToolValidations(plainFile)).sources[0].mapping.columns, { 'validation-status': 'Custom.Status', 'intended-use': 'Custom.Use' })
+  // Edit… to calculated: a value a source wrote is cleared and counted, an owner override kept
+  const plainWithValues = withColumns(parseToolValidations(textPlain([entry('A', '', { values: { 'validation-status': 'Later' } }), entry('B', '', { values: { 'validation-status': 'Overdue' }, entered: ['validation-status'] })])).file)
+  const toCalc = { ...draftOf(plainWithValues.columns.find((column) => column.id === 'validation-status')), type: 'calculated', calculated: 'validationStatus' }
+  assert.deepEqual(typeChange(plainWithValues, toCalc), { from: 'list', to: 'calculated', kept: 1, cleared: 1 })
+  assert.deepEqual(saveColumn(plainWithValues, toCalc).tools.map((tool) => tool.values?.['validation-status']), [undefined, 'Overdue'])
 })
