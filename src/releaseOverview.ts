@@ -41,7 +41,24 @@ export interface SupportedEntry { key: string; label: string; name?: string; rel
 // models (CMR-07): Content / Model Releases' two parts in the month — its Azure DevOps releases and its Windchill
 // releases (S&S IT export, the folder filter), each counted once, for ⓘ What was counted.
 export interface ModelCount { azure: number; windchill: number; documents: number; filter: ModelFolderFilter; exportName: string }
-export interface ReleaseStream { models?: ModelCount; noData?: string; entered?: EnteredCounts; id: string; name: string; fetchedAt: string; releases: StreamRelease[]; documents: number; titles: StreamDocument[]; notSetUp?: boolean; supported?: number; supportedReleases?: SupportedRelease[]; supportedEntries?: SupportedEntry[]; milestones?: number }
+// The releases behind the Completed and Supported tiles (DP, CP, IOCC and "Like IOCC"), from the same counting: each
+// Supported release once, marked when it is also Completed, with the IDs of the work items that made it count — the
+// Releases table's "Counted as" column joins its rows on these IDs (countedRows).
+export interface CountedRelease { key: string; label: string; completed: boolean; ids: number[] }
+export type CountedAs = 'completed' | 'supported'
+// Each counted release on the first row holding one of its work items that no other counted release took yet (the
+// Completed ones first); missing: the counted releases without a row of their own in the list.
+export function countedRows<R>(counted: readonly CountedRelease[], rows: readonly R[], rowKey: (row: R) => string, rowIds: (row: R) => readonly number[]) {
+  const rowOf = new Map<number, string>()
+  for (const row of rows) for (const id of rowIds(row)) if (!rowOf.has(id)) rowOf.set(id, rowKey(row))
+  const byRow = new Map<string, CountedAs>(), missing: CountedRelease[] = []
+  for (const release of [...counted.filter((entry) => entry.completed), ...counted.filter((entry) => !entry.completed)]) {
+    const at = release.ids.map((id) => rowOf.get(id)).find((key) => key !== undefined && !byRow.has(key))
+    if (at === undefined) missing.push(release); else byRow.set(at, release.completed ? 'completed' : 'supported')
+  }
+  return { byRow, missing }
+}
+export interface ReleaseStream { counted?: CountedRelease[]; models?: ModelCount; noData?: string; entered?: EnteredCounts; id: string; name: string; fetchedAt: string; releases: StreamRelease[]; documents: number; titles: StreamDocument[]; notSetUp?: boolean; supported?: number; supportedReleases?: SupportedRelease[]; supportedEntries?: SupportedEntry[]; milestones?: number }
 
 // CMR-04, CMR-05: the Windchill part of Content / Model Releases — the S&S IT export as imported and the folder filter
 // of the shared settings; undefined without a filter or without the export.
@@ -100,7 +117,7 @@ function dpStream(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Part
   const releases = counts.completed.map((entry) => withDetail({ name: entry.name, release: entry.release, documents: 0, approvalDate: entry.date }, dpDetail(entry)))
   // One title per supported release, naming the milestones it passed in the month ("SFV · DT Done").
   const titles = counts.supported.map(({ item, name, release, milestones, date }) => ({ id: item.id, title: [name, release].filter(Boolean).join(' ') || item.title, url: item.url, release: `${milestones.map((entry) => dpMilestoneLabel(entry.milestone)).join(' · ')} Done`, approvalDate: date }))
-  return { id: profile.id, name: 'DP', fetchedAt: source?.fetchedAt ?? '', releases, documents: 0, titles, supported: counts.supported.length, supportedReleases: counts.supported, supportedEntries: counts.supported.map((entry) => withDetail({ key: entry.key, label: [entry.name, entry.release].filter(Boolean).join(' '), name: entry.name, release: entry.release }, dpDetail(entry))), milestones: counts.milestones.length }
+  return { id: profile.id, name: 'DP', fetchedAt: source?.fetchedAt ?? '', releases, documents: 0, titles, supported: counts.supported.length, supportedReleases: counts.supported, supportedEntries: counts.supported.map((entry) => withDetail({ key: entry.key, label: [entry.name, entry.release].filter(Boolean).join(' '), name: entry.name, release: entry.release }, dpDetail(entry))), milestones: counts.milestones.length, counted: counts.supported.map((entry) => ({ key: entry.key, label: [entry.name, entry.release].filter(Boolean).join(' ') || entry.item.title, completed: counts.completed.some((done) => done.key === entry.key), ids: [...new Set([entry.item.id, ...entry.milestones.map((done) => done.item.id)])] })) }
 }
 
 // IOCC from its own query (ioccMilestones): Completed Releases = Release Notes or Verification Report signed in the
@@ -114,7 +131,7 @@ function ioccStream(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Pa
   const ioccDetail = (entry: (typeof counts.supported)[number]): ReleaseDetail => ({ type: entry.group, date: entry.date, documents: entry.documents.length, details: entry.documents.map((signed) => ({ text: `${ioccDocumentNames[signed.document]} signed`, date: signed.date })) })
   const releases = counts.completed.map((entry) => withDetail({ ...(entry.group ? { type: entry.group } : {}), name: entry.name, release: entry.release, documents: entry.documents.length, approvalDate: entry.date }, ioccDetail(entry)))
   const titles = counts.documents.map(({ item, document, date }) => ({ id: item.id, title: item.title, url: item.url, release: `${ioccDocumentNames[document]} signed`, approvalDate: date }))
-  return { id: profile.id, name: 'IOCC', fetchedAt: source?.fetchedAt ?? '', releases, documents: counts.documents.length, titles, supported: counts.supported.length, supportedEntries: counts.supported.map((entry) => withDetail({ key: entry.key, label: label(entry), name: entry.name, release: entry.release }, ioccDetail(entry))) }
+  return { id: profile.id, name: 'IOCC', fetchedAt: source?.fetchedAt ?? '', releases, documents: counts.documents.length, titles, supported: counts.supported.length, supportedEntries: counts.supported.map((entry) => withDetail({ key: entry.key, label: label(entry), name: entry.name, release: entry.release }, ioccDetail(entry))), counted: counts.supported.map((entry) => ({ key: entry.key, label: label(entry), completed: counts.completed.some((done) => done.key === entry.key), ids: [...new Set(entry.documents.map((signed) => signed.item.id))] })) }
 }
 
 // CP from its release-folder tree (cpReporting): Completed Releases = main Release Notes signed by QA/QE in the month,
@@ -157,6 +174,7 @@ function cpStream(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Part
     documents: report.signedDocuments,
     titles: report.rows.map((row) => ({ id: row.container.id, title: label(row), url: row.container.url, release: `${row.completed ? 'Completed · ' : ''}${row.signedDocuments} QA/QE-signed document${row.signedDocuments === 1 ? '' : 's'}`, ...(row.signatures[0] ? { approvalDate: row.signatures.map((entry) => entry.date).sort()[0] } : {}) })),
     supported: report.supported, supportedEntries: report.rows.map((row) => withDetail({ key: String(row.container.id), label: label(row) }, { id: row.container.id, url: row.container.url, documents: row.signedDocuments })),
+    counted: report.rows.map((row) => ({ key: String(row.container.id), label: label(row), completed: Boolean(row.completed), ids: [row.container.id] })),
   }
 }
 
