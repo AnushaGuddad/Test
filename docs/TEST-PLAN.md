@@ -4361,6 +4361,8 @@ Pre: as TC-OND-156. Steps: enter each formula and read the field and the rows. E
 
 **TC-PIR-406 Feature ID and Epic ID in PI Review** — Req PIR-296, PIR-04, PIR-44, PIR-246, PIR-247, PIR-283 — L1 `pi-meeting-flow.test.mjs` ("PIR-296: the Epics of a team divider with their IDs — “#110 Audits”; General / Misc by Epic ID with “No Epic” last; the .pptx carries the same text", "PIR-296: Topics for discussion names each point’s Features by ID and title, also a point joined from several Features; Learnings and Struggles per person keep the titles", "PIR-296: a Feature slide shows the Epic with its ID — the Epic fact “#110 Audits” in the HTML deck and {Epic} of the .pptx; “No Epic” without one"); E2E `pi-review.e2e.mjs` ("TC-PIR-06: the current PI is preselected, its Features listed, a Discussion read in the drawer as plain text from both pages, and Read all Discussions completes"), `pi-meeting-default-flow.e2e.mjs` ("TC-PIR-404: the default flow — a setup never saved gets Title, Closure, Topics, Tools, Risks and the Action list; with teams each team’s divider with one count In the PI, then Closure per team; a Per-Epic slide set up in Edit meeting presentation… is in the deck") ; browser check (1440 px, light and dark): PI Review shows Feature ID first and Epic ID beside Epic (right-aligned, a link to the Epic); Conduct PI Meeting: a team divider lists "#110 Audits", Topics names "#204 Title" for each Feature of a point, a Feature slide's Epic fact reads "#110 Audits"; Download .pptx shows the same texts. Pre: teams Platform Services (#110 Audits) and Quality Tools (#100 Tools), General / Misc included; two Features of one person to Discuss during Meeting with the same Learning. Expected: the dividers list "#110 Audits" and "#100 Tools", "#120 Plans"; General / Misc names "No Epic" last; the shared Learning names "#201 Feature 201, #204 Feature 204"; a Feature without a title by its ID once; Learnings and Struggles per person keeps the titles alone; the Feature slide and {Epic} read "#110 Audits", "No Epic" without an Epic.
 
+**TC-PIR-407 Learnings and Struggles of every reviewed Feature, also under an Epic tagged to no team** — Req PIR-297, PIR-276, PIR-45, PIR-199, PIR-246, PIR-247, PIR-181 — L1 `pi-meeting-themes-all.test.mjs` ("TC-PIR-407: the build keeps the reviewed Features of an Epic in no team with Learnings or Struggles apart (themeOnly) — not in the deck’s Features (PIR-297, PIR-276)", "TC-PIR-407: a Feature under an Epic not tagged to any team appears on the Learnings, the Struggles, the Learnings and Struggles per person and the Topics for discussion slides (HTML deck and .pptx); no other slide names it (PIR-297)", "TC-PIR-407: a scoped Review — a person scope still shows only that person’s Features, also those in no team’s Epic (PIR-297, PIR-181)"); E2E `pi-meeting-group-dividers.e2e.mjs` ("TC-PIR-370: with groups the sections per person start with a divider per group …": Lee Park's Feature #205 under Plans #120, tagged to no team, is on the Themes slides and on his own Learnings and Struggles per person slide, and on no other slide), `pi-meeting-default-flow.e2e.mjs` ("TC-PIR-404: the default flow — …": with teams, the default deck's Topics for discussion has Lee Park's slide with "#205 Plan archive" for his Learning and Struggle, and no other slide names him) ; browser check (1440 px, light and dark): Open PI Meeting with teams and General / Misc not included shows the Learnings and Struggles of a Feature under an Epic in no team. Pre: team Platform Services with Epic Tools #100; Audits #110 in no team; Features 201 (Rita, Discuss during Meeting), 203 (Ana) under Tools, 202 (Ken, Discuss during Meeting) and 204 (Ken) under Audits with the same Learning, 205 (Ken) under Audits with only "None"; every kind shown. Expected: the deck's Features are 201 and 203, `themeOnly` 202 and 204 (205 left out); the Learnings and Struggles slides list #202 and #204; Learnings and Struggles per person has Ana Silva, Ken Ito and Rita Gomez, Ken's shared point naming "Feature 202, Feature 204"; Topics for discussion has Ken Ito ("#202 Feature 202", not 204, reviewed offline) and Rita Gomez; no other slide names 202, 204 or Ken; the .pptx carries the same; with General / Misc included nothing is kept apart; Ken's scoped Review shows his slide, Ana's (Product Owner of Audits) her Feature and those of Audits, not Rita's; a meeting without `themeOnly` gives its slides as before.
+
 
 **TC-PIR-268 The new placeholders in the one list and the upload warning** — Req PIR-196, PIR-197, PIR-195, PIR-111 — L1 `pi-meeting-feature-texts.test.mjs` ("PIR-196, PIR-197: the placeholders are in the one list (the setup’s table, the upload check); a {Field:Name} the form does not have is named in the upload warning (TC-PIR-268)"): the six entries ({ReviewedOffline} of PIR-195 too) are in the list once; a template using {Field:Nope} is warned "Unknown placeholders, left as written: {Field:Nope}." with the form's fields, the others known.
 
@@ -6721,7 +6723,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | PIR-42 | TC-PIR-42, TC-PIR-46, TC-PIR-50, TC-PIR-240, TC-DSC-13 |
 | PIR-43 | TC-PIR-44, TC-PIR-222, TC-PIR-319, TC-PIR-335, TC-PIR-341, TC-PIR-343, TC-PIR-371 |
 | PIR-44 | TC-PIR-43, TC-PIR-46, TC-PIR-262, TC-PIR-269, TC-PIR-406 |
-| PIR-45 | TC-PIR-42, TC-PIR-43, TC-PIR-64, TC-PIR-240, TC-PIR-262, TC-PIR-277 |
+| PIR-45 | TC-PIR-42, TC-PIR-43, TC-PIR-64, TC-PIR-240, TC-PIR-262, TC-PIR-277, TC-PIR-407 |
 | PIR-46 | TC-PIR-46, TC-PIR-64, TC-PIR-236 |
 | PIR-47 | TC-PIR-45, TC-PIR-46, TC-PIR-47, TC-PIR-186, TC-PIR-195, TC-PIR-200, TC-PIR-208, TC-CON-111, TC-PIR-225, TC-PIR-238, TC-PIR-279 |
 | PIR-48 | TC-PIR-48, TC-PIR-51 |
@@ -6837,7 +6839,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | PIR-196 | TC-PIR-119, TC-PIR-265, TC-PIR-266, TC-PIR-268, TC-PIR-270, TC-PIR-271 |
 | PIR-197 | TC-PIR-119, TC-PIR-267, TC-PIR-268, TC-PIR-270 |
 | PIR-198 | TC-PIR-119, TC-PIR-272, TC-PIR-273 |
-| PIR-199 | TC-PIR-274, TC-PIR-276, TC-PIR-277 |
+| PIR-199 | TC-PIR-274, TC-PIR-276, TC-PIR-277, TC-PIR-407 |
 | PIR-200 | TC-PIR-275, TC-PIR-278 |
 | PIR-201 | TC-PIR-274, TC-PIR-276, TC-PIR-280, TC-PIR-281 |
 | PIR-202 | TC-PIR-277, TC-PIR-281, TC-PIR-343 |
@@ -6884,8 +6886,8 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | PIR-243 | TC-PIR-338, TC-PIR-57, TC-PIR-243, TC-PIR-287 |
 | PIR-244 | TC-PIR-337, TC-PIR-339, TC-PIR-288 |
 | PIR-245 | TC-PIR-340, TC-PIR-337, TC-PIR-285 |
-| PIR-246 | TC-PIR-342, TC-PIR-263, TC-PIR-406 |
-| PIR-247 | TC-PIR-343, TC-PIR-52, TC-PIR-102, TC-PIR-108, TC-PIR-221, TC-PIR-406 |
+| PIR-246 | TC-PIR-342, TC-PIR-263, TC-PIR-406, TC-PIR-407 |
+| PIR-247 | TC-PIR-343, TC-PIR-52, TC-PIR-102, TC-PIR-108, TC-PIR-221, TC-PIR-406, TC-PIR-407 |
 | PIR-248 | TC-PIR-341, TC-PIR-288 |
 | PIR-249 | TC-PIR-344, TC-PIR-346 |
 | PIR-250 | TC-PIR-345, TC-PIR-346 |
@@ -6907,7 +6909,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | PIR-273 | TC-PIR-373 |
 | PIR-274 | TC-PIR-374, TC-PIR-389 |
 | PIR-275 | TC-PIR-376, TC-PIR-378, TC-PIR-380 |
-| PIR-276 | TC-PIR-377, TC-PIR-380 |
+| PIR-276 | TC-PIR-377, TC-PIR-380, TC-PIR-407 |
 | PIR-277 | TC-PIR-376, TC-PIR-378, TC-PIR-380 |
 | PIR-278 | TC-PIR-377, TC-PIR-379, TC-PIR-380 |
 | PIR-279 | TC-PIR-381, TC-PIR-382, TC-PIR-100, TC-PIR-108, TC-PIR-118 |
@@ -6928,6 +6930,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | PIR-294 | TC-PIR-402 |
 | PIR-295 | TC-PIR-405 |
 | PIR-296 | TC-PIR-406 |
+| PIR-297 | TC-PIR-407 |
 | CON-115 | TC-LST-07, TC-LST-10 |
 | CON-116 | TC-CON-72 |
 | CON-117 | TC-CON-73 |
@@ -7326,7 +7329,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-37 | TC-OND-01…34, TC-OND-40…65, TC-OND-90…103, TC-OND-120…126, TC-OND-128, TC-OND-129, TC-OND-131…158, TC-CHT-01…42, TC-CHT-50…72, TC-UI-20, TC-UI-25 |
 | UC-38 | TC-CHT-02, TC-CHT-11, TC-CHT-13…27, TC-CHT-29…37, TC-CHT-39, TC-CHT-40, TC-CHT-42, TC-CHT-50…57, TC-CHT-59, TC-CHT-60…69, TC-CHT-71, TC-CHT-72, TC-DSH-01…23, TC-OND-129, TC-OND-131, TC-OND-133, TC-OND-135…137, TC-PGB-01…30, TC-TVL-12, TC-TVL-23, TC-TVL-47 |
 | UC-39 | TC-TVL-01…51, TC-TVL-01…33, TC-TVL-01…40, TC-TVL-54, TC-TVL-68, TC-TVL-64…67, TC-CON-125, TC-TVL-69, TC-TVL-70, TC-TVL-71…74 |
-| UC-40 | TC-CON-110, TC-CON-111, TC-EPS-10, TC-PIR-01…61, TC-PIR-64…68, TC-PIR-75…79, TC-PIR-81…119, TC-PIR-140…145, TC-PIR-150…175, TC-PIR-180…195, TC-PIR-210…214, TC-PIR-220…226, TC-PIR-230…238, TC-PIR-240…257, TC-PIR-260…315, TC-PIR-319…343, TC-PIR-319…346, TC-PIR-347, TC-PIR-348, TC-PIR-355…357, TC-PIR-359…369, TC-PIR-370…374, TC-PIR-375, TC-PIR-376…393, TC-PIR-395…404, TC-REC-16, TC-SET-21, TC-SET-24, TC-SET-25, TC-SET-27, TC-SET-42, TC-UI-27, TC-UI-29, TC-PIR-376…382, TC-PIR-406 |
+| UC-40 | TC-CON-110, TC-CON-111, TC-EPS-10, TC-PIR-01…61, TC-PIR-64…68, TC-PIR-75…79, TC-PIR-81…119, TC-PIR-140…145, TC-PIR-150…175, TC-PIR-180…195, TC-PIR-210…214, TC-PIR-220…226, TC-PIR-230…238, TC-PIR-240…257, TC-PIR-260…315, TC-PIR-319…343, TC-PIR-319…346, TC-PIR-347, TC-PIR-348, TC-PIR-355…357, TC-PIR-359…369, TC-PIR-370…374, TC-PIR-375, TC-PIR-376…393, TC-PIR-395…404, TC-REC-16, TC-SET-21, TC-SET-24, TC-SET-25, TC-SET-27, TC-SET-42, TC-UI-27, TC-UI-29, TC-PIR-376…382, TC-PIR-406, TC-PIR-407 |
 | UC-41 | TC-LST-01…11, TC-OND-98, TC-OND-99 |
 | UC-42 | TC-PUB-01…13 |
 | UC-43 | TC-TOUR-01…06 |
