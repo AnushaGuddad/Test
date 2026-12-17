@@ -1,4 +1,4 @@
-import { allStreams, streamLabel } from './streams.ts'
+import { allStreams, labelForView, streamLabel } from './streams.ts'
 import type { Area } from './access.ts'
 import type { AppState, AzureWorkItem } from './domain'
 import type { AzureConnectionProfileSummary } from './azureCredentials.ts'
@@ -432,7 +432,7 @@ export const sourceKinds: SourceKind[] = [
       const name = 'Windchill export', kind = 'Windchill export'
       if (!input.sees('release')) return [entry(blocked('windchill:exports', name, kind, notAvailable), name)]
       if (!input.windchill.length) return [entry(blocked('windchill:exports', name, kind, 'Import or fetch a Windchill export to see this.'), name, 'windchill')]
-      return input.windchill.map((source) => entry(tableDataset(`windchill:${safeId(source.viewId, 54)}`, `Windchill · ${source.name}`, kind, `The rows of the Windchill export ${source.name}`, source.columns, source.rows.map((row) => source.columns.map((column) => cellText(row[column]))), 'wc'), name))
+      return input.windchill.map((source) => entry(tableDataset(`windchill:${safeId(source.viewId, 54)}`, `Windchill · ${labelForView(source.name, 'windchill')}`, kind, `The rows of the Windchill export ${labelForView(source.name, 'windchill')}`, source.columns, source.rows.map((row) => source.columns.map((column) => cellText(row[column]))), 'wc'), name))
     } },
 ]
 // The Monthly pack is not a source of its own: its figures are the release counts (Releases per stream, the Pulse Check
