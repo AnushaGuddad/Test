@@ -864,19 +864,20 @@ export function removeSource(file: ToolValidationsFile, id: string): ToolValidat
 // ---- TVL-14: the tabs of the Tool Validations page ----
 // Expiry list (opens first: the tiles and the expiry table), Master list (only the master list table), Tool List [TFS]
 // (the Tools query's rows) and Validation Documents [TFS] (the Signed documents query's rows — only when Tool
-// Validations reads two queries), then one tab per other source in the order added — a removed source's tab goes with
-// it — and Setup last (the sources and the team settings). Tabs of a later kind (e.g. custom pages of the owners) go in
-// `between`: after the source tabs, before Setup. There is no Releases table (TVL-14).
+// Validations reads two queries), then, TVL-58, one top tab per other source, named after it, in the order added — a
+// removed source's tab goes with it — and Setup last (the sources and the team settings). Tabs of a later kind (e.g.
+// custom pages of the owners) go in `between`: after the source tabs, before Setup. There is no Releases table (TVL-14).
 export const toolTabExpiry = 'tool-expiry', toolTabMaster = 'tool-master', toolTabTools = 'tool-tfs-tools', toolTabDocuments = 'tool-tfs-documents', toolTabSetup = 'tool-setup'
-export const documentsTabLabel = 'Validation Documents [TFS]', otherSourceTabLabel = 'Tool List [Other Source]'
+export const documentsTabLabel = 'Validation Documents [TFS]'
+// TVL-58: the one "Tool List [Other Source]" tab of TVL-51 (v21.0…v21.3) — no longer shown; remembered, it opens a source.
 export const toolTabOther = 'tool-other'
 export const toolSourceTab = (id: string) => `tool-source:${id}`
 export const customTabKey = (pageId: string) => `tool-tab:${pageId}`
-// `sources`: the sub tabs of Tool List [Other Source] (TVL-51) — each its source (key toolSourceTab) and, TVL-37, its table page.
-export interface ToolTab { key: string; label: string; source?: ToolSource; custom?: CustomTab; sources?: ToolTab[] }
+// `source`: the tab of an other source (key toolSourceTab, TVL-58) and, TVL-37, its table page (`custom`).
+export interface ToolTab { key: string; label: string; source?: ToolSource; custom?: CustomTab }
 // TVL-15: the owners' tabs in their order — passed to toolTabs as `between`.
 export const customToolTabs = (file: Pick<ToolValidationsFile, 'tabs'>): ToolTab[] => (file.tabs ?? []).map((tab) => ({ key: customTabKey(tab.pageId), label: tab.name, custom: tab }))
-// TVL-37: a table page that is both a manual-list source and one of the owners' tabs is ONE sub tab — the source's, whose
+// TVL-37: a table page that is both a manual-list source and one of the owners' tabs is ONE tab — the source's, whose
 // Table sub tab also shows the page (`custom`) to enter its rows; the owners' tab of that page is left out.
 export const toolTabs = (file: Pick<ToolValidationsFile, 'sources'>, between: ToolTab[] = [], documents = true): ToolTab[] => {
   const pageOf = (source: ToolSource) => source.kind === 'ondemand' && source.ref ? between.find((tab) => tab.custom?.pageId === source.ref)?.custom : undefined
@@ -885,26 +886,25 @@ export const toolTabs = (file: Pick<ToolValidationsFile, 'sources'>, between: To
   return [
     { key: toolTabExpiry, label: 'Expiry list' }, { key: toolTabMaster, label: 'Master list' }, { key: toolTabTools, label: toolListTabLabel },
     ...(documents ? [{ key: toolTabDocuments, label: documentsTabLabel }] : []),
-    ...(sources.length ? [{ key: toolTabOther, label: otherSourceTabLabel, sources: sources.map((source): ToolTab => { const custom = pageOf(source); return { key: toolSourceTab(source.id), label: source.name, source, ...(custom ? { custom } : {}) } }) }] : []),
+    ...sources.map((source): ToolTab => { const custom = pageOf(source); return { key: toolSourceTab(source.id), label: source.name, source, ...(custom ? { custom } : {}) } }),
     ...between.filter((tab) => !tab.custom || !joined.has(tab.custom.pageId)),
     { key: toolTabSetup, label: 'Setup' },
   ]
 }
 // The tabs remembered before v10.13 (Releases "main", Source data "raw") and the Azure tab of v10.13…v10.22
 // ("tool-azure") open Tool List [TFS]; every other kept key that still exists opens its tab ("tool-expiry" the Expiry
-// list, "tool-master" the Master list, "tool-setup" Setup); a tab that no longer exists (a removed source, Validation
-// Documents [TFS] with one query) or an unknown key opens the Expiry list. TVL-54: the one tab per source of before
-// ("tool-source:<id>") opens Tool List [Other Source] (the sub tab row opens that source: openToolSource).
+// list, "tool-master" the Master list, "tool-setup" Setup, "tool-source:<id>" that source's tab, TVL-58); a tab that no
+// longer exists (a removed source, Validation Documents [TFS] with one query) or an unknown key opens the Expiry list.
+// TVL-58: the Tool List [Other Source] tab of before ("tool-other") opens the source its sub tab row remembered (`sub`, a
+// "tool-source:<id>" key), else the first source added, else — no source left — the Expiry list.
 const oldToolTabs: Record<string, string> = { main: toolTabTools, raw: toolTabTools, 'tool-azure': toolTabTools }
-export function openToolTab(chosen: string, keys: string[]): string {
-  const key = chosen.startsWith('tool-source:') ? toolTabOther : oldToolTabs[chosen] ?? chosen
+export function openToolTab(chosen: string, keys: string[], sub = ''): string {
+  if (chosen === toolTabOther) return keys.includes(sub) && sub.startsWith('tool-source:') ? sub : keys.find((key) => key.startsWith('tool-source:')) ?? toolTabExpiry
+  const key = oldToolTabs[chosen] ?? chosen
   return keys.includes(key) ? key : toolTabExpiry
 }
-// TVL-51, TVL-54: the sub tab of Tool List [Other Source] that opens — the remembered one, else the source of an old
-// remembered top tab (`legacy`), else the first source added.
-export const openToolSource = (legacy: string) => (chosen: string, keys: string[]): string => keys.includes(chosen) ? chosen : keys.includes(legacy) ? legacy : keys[0]
 // ---- TVL-15, TVL-16: the owners' tabs — add, rename, reorder (← →), remove ----
-const fixedTabNames = ['expiry list', 'master list', toolListTabLabel.toLowerCase(), documentsTabLabel.toLowerCase(), otherSourceTabLabel.toLowerCase(), 'setup']
+const fixedTabNames = ['expiry list', 'master list', toolListTabLabel.toLowerCase(), documentsTabLabel.toLowerCase(), 'setup']
 // Why a tab name cannot be used ('' when it can): 1 to 40 characters, not the name of another tab of the page.
 export function tabNameProblem(file: Pick<ToolValidationsFile, 'tabs' | 'sources'>, name: string, except = '') {
   const clean = name.replace(/\s+/g, ' ').trim()
@@ -963,7 +963,13 @@ export function tabOwnerCounts(layout: MenuLayout, pageId: string) {
 }
 
 export const setTeam = (file: ToolValidationsFile, days: number, owners: string[]): ToolValidationsFile => ({ ...file, defaultDays: cleanDays(days) ?? file.defaultDays, owners: ownersOf(owners) })
-export const sourceProblem = (file: ToolValidationsFile, kindKey: ToolSourceKind, ref: string, name: string) => !name.trim() || name.trim().length > 80 ? 'Enter a name of up to 80 characters.' : !ref ? 'Choose what to read.' : file.sources.length >= maxSources ? `At most ${maxSources} sources.` : file.sources.some((source) => source.kind === kindKey && source.ref === ref) ? 'This one is already a source.' : ''
+// TVL-58: a source is a top tab named after it — its name may not be the name of a fixed tab, of another source or of an
+// owners' tab of another page (case and spaces ignored); the owners' tab of its own table page joins it (TVL-37).
+const sourceNameTaken = (file: Pick<ToolValidationsFile, 'sources' | 'tabs'>, ref: string, name: string) => {
+  const lower = name.replace(/\s+/g, ' ').trim().toLowerCase()
+  return fixedTabNames.includes(lower) || file.sources.some((source) => source.id !== streamSourceId && source.name.replace(/\s+/g, ' ').trim().toLowerCase() === lower) || (file.tabs ?? []).some((tab) => tab.pageId !== ref && tab.name.toLowerCase() === lower)
+}
+export const sourceProblem = (file: ToolValidationsFile, kindKey: ToolSourceKind, ref: string, name: string) => !name.trim() || name.trim().length > 80 ? 'Enter a name of up to 80 characters.' : !ref ? 'Choose what to read.' : file.sources.length >= maxSources ? `At most ${maxSources} sources.` : file.sources.some((source) => source.kind === kindKey && source.ref === ref) ? 'This one is already a source.' : sourceNameTaken(file, ref, name) ? `The page already has a tab named “${name.replace(/\s+/g, ' ').trim()}”.` : ''
 
 // ---- rights (TVL-11) ----
 // The Tool Owner ("Manage pages and menu groups", as for the pages of the page builder) and the list's co-owners edit
