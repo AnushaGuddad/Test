@@ -265,15 +265,30 @@ test('TC-TVL-27: tools from Azure DevOps are validated on their completion date 
   // TVL-04, TVL-29: the fetch appends the tools with the completion date (Changed Date) as their validation date.
   await navigate(page, /Streams$/)
   await addQuery(page, 'Tool Validations', "SELECT [System.Id], [System.Title], [System.AreaPath], [System.IterationPath], [System.ChangedDate] FROM WorkItems WHERE [System.WorkItemType] = 'Tool'")
+  // TVL-56: this list was saved before TVL-55 (no remembered Tool List connection) and the fetch would remove tools, so
+  // the append is skipped until the Tool Owner confirms the connection after the preview; nothing is written before.
+  await releaseDetails(page).locator('button:not(.nav-missing)', { hasText: 'Tool Validations' }).click()
+  await page.locator('.page-loading').waitFor({ state: 'detached' })
+  await page.getByRole('tablist', { name: 'Result' }).getByRole('tab', { name: 'Master list' }).click()
+  const guard = page.locator('.tool-list-guard')
+  await guard.locator('button:not([disabled])', { hasText: 'Use this connection as the Tool List…' }).waitFor()
+  assert.match(await text(guard), /The master list does not say yet which connection its Tool List is, and “Tool Validations” no longer holds 2 of its tools\. Nothing was merged\./)
+  assert.equal(gh.writes.some((entry) => entry.paths.includes('tool-validations.json')), false, 'nothing written before a person confirms')
+  await guard.getByRole('button', { name: 'Use this connection as the Tool List…' }).click()
+  const confirmList = page.getByRole('dialog', { name: 'Use “Tool Validations” as the Tool List?' })
+  assert.match(await text(confirmList), /Removed from the master list — in no source any more, with their dates and notes: /)
+  await confirmList.getByRole('button', { name: 'Use as the Tool List' }).click()
+  await confirmList.waitFor({ state: 'detached' })
   const appended = await until(() => { const data = saved(); return data?.tools.some((entry) => entry.name === 'Minitab') ? data : null }, 'the tools of the query appended')
+  assert.ok(appended.sources.find((entry) => entry.id === 'stream').ref, 'the confirmed connection is remembered in the same save')
   const minitab = appended.tools.find((entry) => entry.name === 'Minitab')
   assert.deepEqual([minitab.version, minitab.validationDate, minitab.validityMonths, minitab.dueDate, minitab.sources], ['21', day(-700), undefined, undefined, { stream: { inSource: true } }], 'the completion date written as a source value; the default period never written')
   assert.equal(appended.tools.some((entry) => entry.name === 'Polyspace'), false, 'no longer returned by the query and in no other source: removed (TVL-39)')
   // TVL-40: the legacy tool added by hand (no source) is removed at that fetch, with its dates and notes; JMP, held by the
   // Windchill export, stays.
   assert.deepEqual(appended.tools.map((entry) => entry.name), ['JMP', 'LabVIEW', 'Minitab'])
-  const fetchCommit = [...gh.writes].reverse().find((entry) => entry.paths.includes('tool-validations.json') && /from the Tool Validations query/.test(entry.message))
-  assert.match(fetchCommit.message, /^Tool Validations: 2 new, 0 updated, 1 no longer in the source \(2 removed from the master list: in no source any more\) from the Tool Validations query/)
+  const fetchCommit = [...gh.writes].reverse().find((entry) => entry.paths.includes('tool-validations.json') && /confirmed as the Tool List/.test(entry.message))
+  assert.match(fetchCommit.message, /^Tool Validations: Tool Validations confirmed as the Tool List — 2 new, 0 updated, 1 no longer in the source \(2 removed from the master list: in no source any more\)/)
 
   await releaseDetails(page).locator('button:not(.nav-missing)', { hasText: 'Tool Validations' }).click()
   await page.locator('.page-loading').waitFor({ state: 'detached' })
