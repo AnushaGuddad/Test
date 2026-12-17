@@ -227,7 +227,7 @@ function ReadOnlyView({ id, name, role, azure, store, month, gitNote, otherView,
   // CMR-14: no Windchill release in the month while the export has documents — where they drop out.
   const modelZero = useMemo(() => modelPart?.result && modelPart.result.funnel.documents > 0 && !windchillMonth ? <ModelZeroBreakdown result={modelPart.result} filter={modelPart.filter} month={month} exportName={modelPart.source?.name ?? ''} /> : undefined, [modelPart, windchillMonth, month])
   const modelView = useMemo<ModelPartView | undefined>(() => !modelPart ? undefined : { releases: modelPart.result ? allMonths ? modelPart.result.releases : releasesInMonth(modelPart.result.releases, month) : [], documents: modelPart.result?.documents ?? [], columns: modelPart.columns ?? [], exportName: modelPart.source?.name ?? '', filter: modelPart.filter, dateColumn: modelPart.result?.dateColumn, undated: modelPart.result?.undated ?? 0, undatedExample: modelPart.result?.undatedExample ?? '', zero: modelZero }, [modelPart, allMonths, month, modelZero])
-  const modelWhere = modelPart ? `${sitStream().name} export${modelPart.source ? ` “${modelPart.source.name}”` : ''}, group folders at level ${modelPart.filter.level}: ${modelPart.filter.folders.join(', ')}, releases at folder ${releaseFolderPosition(modelPart.filter.level, modelPart.filter.depth)}` : ''
+  const modelWhere = modelPart ? `${labelOf(sitStream())} export${modelPart.source ? ` “${labelForView(modelPart.source.name, 'windchill')}”` : ''}, group folders at level ${modelPart.filter.level}: ${modelPart.filter.folders.join(', ')}, releases at folder ${releaseFolderPosition(modelPart.filter.level, modelPart.filter.depth)}` : ''
   // PIR-69: the Product Owner filter of this Release Details page (remembered per page): a release row is kept when the
   // Epic of its QMS-0025 Feature has a chosen Product Owner. The counts stay the stream's.
   const owners = useOwnerFilter(`release:${id}`)
@@ -423,8 +423,8 @@ function ReadOnlyView({ id, name, role, azure, store, month, gitNote, otherView,
       {source && status?.state === 'error' && <Notice tone="warning">Not refreshed: {status.message} The data shown is from {formatDateTime(source.fetchedAt)}.</Notice>}
       {!azure.isSample && gitNote?.tone === 'error' && <Notice tone="error">{gitNote.text}</Notice>}
       {/* CMR-09: what is missing of the Windchill part, below the source bar. */}
-      {modelPart && !modelPart.source && <Notice tone="warning">The {sitStream().name} Windchill export is not imported: Model releases from Windchill are not included.{onOpenImport && <> <button type="button" className="text-button" onClick={onOpenImport}>Import the {sitStream().name} export →</button></>}</Notice>}
-      {modelPart?.result && !modelPart.result.documents.length && !modelZero && <Notice tone="warning">No document of the {sitStream().name} export has the folder {modelPart.filter.folders.join(', ')} at level {modelPart.filter.level}.</Notice>}
+      {modelPart && !modelPart.source && <Notice tone="warning">The {labelOf(sitStream())} Windchill export is not imported: Model releases from Windchill are not included.{onOpenImport && <> <button type="button" className="text-button" onClick={onOpenImport}>Import the {sitStream().name} export →</button></>}</Notice>}
+      {modelPart?.result && !modelPart.result.documents.length && !modelZero && <Notice tone="warning">No document of the {labelOf(sitStream())} export has the folder {modelPart.filter.folders.join(', ')} at level {modelPart.filter.level}.</Notice>}
       {modelZero}
       {stale && !busy && <Notice tone="warning">The saved data was fetched with different columns than the connection's query now has. Refresh from Azure to load every column's values.</Notice>}
     {/* TVL-23: on Tool Validations the counts show on the Master list tab only. */}
