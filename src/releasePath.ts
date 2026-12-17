@@ -67,7 +67,7 @@ export function ioccReleaseType(areaPath: string | undefined, area?: string[]) {
 // QV-103 (product owner, 17 Dec 2026: "Compliance certification can be ignored"): the Types of Release that are out of
 // scope for IOCC — an Area Path with one of them as a segment below the project (spaces, hyphens, underscores and letter
 // case ignored, so "Compliance Certification" too) is not a release, not counted and not a data issue, in the release
-// tree (ioccTree) and in the title rule (QV-36) alike.
+// tree (ioccTree: also everything below such an item, "Drop whole CC branch") and in the title rule (QV-36) alike.
 export const ioccIgnoredReleaseTypes = ['ComplianceCertification']
 const ignoredTypeKeys = new Set(ioccIgnoredReleaseTypes.map(segmentKey))
 export const isIoccIgnoredReleaseType = (type: string | undefined) => Boolean(type && ignoredTypeKeys.has(segmentKey(type)))
