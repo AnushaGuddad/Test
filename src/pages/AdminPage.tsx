@@ -384,7 +384,8 @@ export function AdminPage({ store, month, azure, git, access, featureSetup, epic
     connections: {
       // SET-29: Stream mapping, with the Epics to match Features in on each stream's row.
       // SET-34: in a Release Details page's settings, the row of its stream only and its Release counts.
-      mapping: connection('mapping', only?.stream ? { stream: only.stream } : {}),
+      // CON-155: a stream's connection is removed for everyone from its Stream mapping row (the right of CON-109, as under Other views).
+      mapping: connection('mapping', { canRemoveForEveryone: access.canManageStreams, viewingAs: Boolean(access.viewingAs), ...(only?.stream ? { stream: only.stream } : {}) }),
       counts: connection('counts', only?.stream ? { stream: only.stream, countsMonth: only.countsMonth } : {}),
       bulk: connection('bulk'),
     } as Record<string, ReactNode>,

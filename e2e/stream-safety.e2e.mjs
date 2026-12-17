@@ -4,6 +4,7 @@ import { mkdirSync } from 'node:fs'
 import { cachedRoles, navigate, openPage, startApp, text } from './helpers.mjs'
 import { fakeGitHub } from './fakeGitHub.mjs'
 import { serializeViews, viewsFile } from '../src/viewDefinitions.ts'
+import { defaultPolicy, serializeAccess } from '../src/access.ts'
 
 // Stream safety (CON-153…CON-155, TVL-55, TVL-56; KB-339, KB-340) — TC-TVL-64 (UAT): the Tool Owner renames the Tool
 // List connection: the editor asks first; after confirming, the master list is unchanged, nothing is written to Git and
@@ -44,15 +45,18 @@ async function fakeAzure(context) {
   })
 }
 // A Tool Owner with Git storage connected, the given connections set up here and in the shared setup in Git.
-async function open(files, views) {
-  const gh = fakeGitHub({ files: { 'access.json': cachedRoles('Tool Owner'), 'azure-views.json': serializeViews(viewsFile(views)), ...files } })
-  const { page, context, errors } = await openPage(app, { width: 1440, height: 1000, scale: shots ? 2 : undefined, init: ({ key, profiles }) => {
+// owner: the Tool Owner by name (work email owner@example.com) — the right to remove a view for everyone is a named person's.
+const named = () => { const policy = defaultPolicy(); policy.defaultRole = 'Team Member'; policy.members = { 'owner@example.com': ['Tool Owner'] }; return serializeAccess(policy) }
+async function open(files, views, owner = false) {
+  const gh = fakeGitHub({ files: { 'access.json': owner ? named() : cachedRoles('Tool Owner'), 'azure-views.json': serializeViews(viewsFile(views)), ...files } })
+  const { page, context, errors } = await openPage(app, { width: 1440, height: 1000, scale: shots ? 2 : undefined, init: ({ key, profiles, who }) => {
+    if (who) localStorage.setItem('demand-planning-work-email-v1', who)
     if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(profiles))
     localStorage.setItem('demand-planning-git-storage-v1', JSON.stringify({ owner: 'example', repo: 'storage', branch: 'main', path: 'planning-data.json' }))
     localStorage.setItem('demand-planning-git-token-v1', 'test-token')
     localStorage.setItem('demand-planning-servers-v1', JSON.stringify([{ serverUrl: '', organization: 'example' }]))
     localStorage.setItem('demand-planning-server-pats-v1', JSON.stringify({ 'https://dev.azure.com/example': 'test-pat' }))
-  }, initArg: { key: profilesKey, profiles: views.map((entry) => ({ ...entry, token: '' })) } })
+  }, initArg: { key: profilesKey, profiles: views.map((entry) => ({ ...entry, token: '' })), who: owner ? 'owner@example.com' : '' } })
   page.addLocatorHandler(page.getByRole('dialog', { name: /Could not fetch from Azure DevOps/ }), async (dialog) => { await dialog.getByRole('button', { name: /Close|Not now|Dismiss/ }).first().click() })
   await context.route('https://api.github.com/**', gh.route)
   await fakeAzure(context)
@@ -100,7 +104,7 @@ test('TC-TVL-64: the Tool Owner renames the Tool List connection — the editor 
   await question.waitFor()
   assert.equal(await text(question.locator('.eyebrow')), 'AZURE DEVOPS · STREAM MAPPING')
   const asked = await text(question)
-  assert.match(asked, /Stream and role now Tool Validations · Tool List After the save In no stream/)
+  assert.match(asked, /Stream and role now Tool Validations · Tool List After the save In no stream/i)
   assert.match(asked, /Tool Validations then reads “Tool Validations Signed documents” as its Tool List\./)
   assert.match(asked, /“Tool Validations” is no longer part of the Release page, the Pulse Check line and the counts of Tool Validations\./)
   assert.match(asked, /the automatic merge of the master list stops until a Tool Owner or co-owner confirms the Tool List connection.*No tool is marked or removed by this change\./)
@@ -135,8 +139,10 @@ test('TC-TVL-64: the Tool Owner renames the Tool List connection — the editor 
   // The preview says what confirming would do; Cancel changes nothing.
   await use.click()
   const confirm = page.getByRole('dialog', { name: 'Use “Tool Validations Signed documents” as the Tool List?' })
-  assert.match(await text(confirm), /Removed from the master list — in no source any more, with their dates and notes: .*Minitab 21/)
-  assert.match(await text(confirm), /New: .*Validation/)
+  // The documents' titles name two of the tools; the third would be removed with its dates and notes.
+  assert.match(await text(confirm), /0 new, 2 updated, 1 no longer in the source \(1 removed from the master list: in no source any more\)/)
+  assert.match(await text(confirm), /Removed from the master list — in no source any more, with their dates and notes: LabVIEW 2020/)
+  assert.match(await text(confirm), /It was last merged from Tools master\./)
   assert.deepEqual(await confirm.locator('.modal-actions button').allInnerTexts(), ['Cancel', 'Use as the Tool List'])
   await shot(page, 'stream-safety-preview', confirm)
   await confirm.getByRole('button', { name: 'Cancel' }).click()
@@ -153,7 +159,7 @@ test('TC-TVL-64: the Tool Owner renames the Tool List connection — the editor 
   await own.getByText('Only you').waitFor()
   const again = await rename(page, own, 'Tool Validations')
   const back = page.getByRole('dialog', { name: 'Change the stream or role of “Tools master”?' })
-  assert.match(await text(back), /After the save Tool Validations · Tool List/)
+  assert.match(await text(back), /After the save Tool Validations · Tool List/i)
   await back.getByRole('button', { name: 'Save and add to Tool Validations' }).click()
   await again.waitFor({ state: 'detached' })
   await masterList(page)
@@ -192,7 +198,7 @@ test('TC-CON-124: Stream mapping lists every connection of a stream with its rol
   const tree = view('cptree', 'CP', 'SELECT [System.Id] FROM WorkItemLinks WHERE [Source].[System.WorkItemType] = \'Release\''), cpNames = view('cpnames', 'CP Releases', "SELECT [System.Id] FROM WorkItems WHERE [System.WorkItemType] = 'Release'"), cpOld = view('cpold', 'CP documents (old)', "SELECT [System.Id] FROM WorkItems WHERE [System.WorkItemType] = 'Old'")
   const dp = view('dpmain', 'DP [Completed Releases]', "SELECT [System.Id] FROM WorkItems WHERE [System.WorkItemType] = 'DP'"), dpSecond = view('dpsecond', 'DP second', "SELECT [System.Id] FROM WorkItems WHERE [System.WorkItemType] = 'DP2'")
   const archive = view('tvarchive', 'Tool Validations archive', "SELECT [System.Id] FROM WorkItems WHERE [System.WorkItemType] = 'Archive'")
-  const { gh, page, errors } = await open({}, [toolsView, documentsView, archive, tree, cpNames, cpOld, dp, dpSecond])
+  const { gh, page, errors } = await open({}, [toolsView, documentsView, archive, tree, cpNames, cpOld, dp, dpSecond], true)
   await navigate(page, /Streams$/)
   const mapping = mappingPanel(page)
   assert.deepEqual((await mapping.locator("thead th").allTextContents()).slice(0, 2), ['Stream', 'Role'])
