@@ -29,7 +29,7 @@ export interface CountedReleaseRow {
   source: string
   fetchedAt: string
   id?: number
-  url: string // http(s) only
+  url: string // https only (SM-09, SM-615)
   state: string
   documents?: number
   details: string
@@ -41,7 +41,8 @@ export interface WindchillData { views: WindchillInput['views']; sources: (Windc
 // The connections by id, for the Source of a stream's rows (its view name).
 export type SourceProfile = { id: string; viewName?: string; reason?: string }
 
-const link = (url: string | undefined) => url && /^https?:\/\//i.test(url) ? url : ''
+// SM-09, SM-615: only an https link is clickable (Preact does not neutralise other schemes); anything else is no link.
+const link = (url: string | undefined) => url && /^https:\/\//i.test(url) ? url : ''
 const detailsText = (details: ReleaseDetail['details']) => (details ?? []).map((entry) => entry.date ? `${entry.text} ${formatDate(entry.date)}` : entry.text).filter(Boolean).join(' · ')
 const sourceOf = (stream: ReleaseStream, profiles: readonly SourceProfile[]) => { const profile = profiles.find((entry) => entry.id === stream.id); return profile ? profile.viewName || profile.reason || '' : '' }
 const nameOf = (release: Pick<StreamRelease, 'name' | 'release'>) => [release.name, release.release].filter(Boolean).join(' ')
