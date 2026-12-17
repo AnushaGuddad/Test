@@ -566,6 +566,7 @@ The menu on the left groups the pages: **Data Insights**, **My Work** (ending wi
 - Click a group heading to fold or unfold it; **Expand all** / **Collapse all** do every group at once. The app remembers your choice.
 - **«** in the menu header folds the menu to icons; **»** shows the names again.
 - **Customize menu** (profile menu) pins or hides pages in your own menu. The entries of **Release Details** (Digital Platform, Clinical Platform and the other streams, the Windchill exports) have the **Pinned** box only: tick it to see the entry under **Pinned**. A stream that is not set up yet is listed as "not set up" and shows nowhere until it is.
+- **Quick links** on Home: a button for each page put on Home with **Show a button on Home** (in ＋ Add page and in Admin → Pages & reports → Menu groups & pages → Edit), with its own label or the page name. **＋ Add page…** on Home (for those who may add pages) opens Add page with that box ticked; untick it in Edit to take the button away.
 - **Classic view** (profile menu) opens the app on My dashboard instead of Home; **Tile view** switches back.
 
 On a phone the menu is behind **☰** at the top left; it closes when you choose a page.
