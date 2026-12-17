@@ -10,7 +10,7 @@ import { completionDateOf } from './toolQueries.ts'
 import type { NamingPattern } from './namingPatterns.ts'
 import type { PageKind } from './menuLayout.ts'
 import type { AzureWorkItem } from './domain'
-import { cleanColumns, normalColumn, cleanValues, columnIdPattern, keepValue, listValue, maxColumns, rawValue, startingColumns, statusColumnId, knownValidationStatuses, valueProblem, type CellValue, type ColumnDef } from './toolColumns.ts'
+import { cleanColumns, normalColumn, cleanValues, columnIdPattern, keepValue, keptInCalculated, listValue, maxColumns, rawValue, startingColumns, statusColumnId, knownValidationStatuses, valueProblem, type CellValue, type ColumnDef } from './toolColumns.ts'
 export * from './toolColumns.ts'
 
 // TVL-01…TVL-14 Tool Validations master list: every tool the team has validated, kept in the Git data repository next to
@@ -267,8 +267,9 @@ export const dueSoonDays = (file: Pick<ToolValidationsFile, 'highlights' | 'defa
 // built-in query, id "stream"; also when it is no longer in it now, and whatever other sources it has), else Need Info.
 export const noDueStatus = (entry: Pick<ToolEntry, 'sources'>) => Object.hasOwn(entry.sources, streamSourceId) ? 'Validation In-Progress' : 'Need Info'
 export function validationStatus(file: Pick<ToolValidationsFile, 'highlights' | 'defaultDays'>, entry: ToolEntry, today: string, columnId = statusColumnId): { value: string; origin: PrrOrigin; known: boolean } {
-  const given = (entry.values && Object.hasOwn(entry.values, columnId) ? entry.values[columnId] : undefined)
-  if (typeof given === 'string' && given) return { value: given, origin: entry.entered?.includes(columnId) ? 'entered by hand' : 'from the source', known: knownValidationStatuses.includes(given) }
+  // TVL-63: only an owner's override (marked `entered`) replaces the worked-out status; a value a source wrote before is ignored.
+  const given = (entry.values && Object.hasOwn(entry.values, columnId) && entry.entered?.includes(columnId) ? entry.values[columnId] : undefined)
+  if (typeof given === 'string' && given) return { value: given, origin: 'entered by hand', known: knownValidationStatuses.includes(given) }
   const { due } = dueOf(entry)
   if (!due) return { value: noDueStatus(entry), origin: 'calculated', known: true }
   const left = daysBetween(today, due)
@@ -375,6 +376,8 @@ function cleanTool(value: unknown, sources: Set<string>, columns: ColumnDef[] = 
   const kept = cleanValues(raw.values, columns)
   problems.push(...kept.problems.map((problem) => `${name}: ${problem}`))
   const entered = Array.isArray(raw.entered) ? (raw.entered as unknown[]).filter((id): id is string => typeof id === 'string' && Object.hasOwn(kept.values, id)) : []
+  // TVL-63: a value a source wrote into a calculated column before is not kept (only an owner's override is).
+  for (const column of columns) if (Object.hasOwn(kept.values, column.id) && !keptInCalculated(column, entered, column.id)) delete kept.values[column.id]
   return {
     key: toolKey(name, version), name, version,
     ...(isDay(raw.validationDate) ? { validationDate: raw.validationDate } : {}), ...(typeof months === 'number' ? { validityMonths: months } : {}), ...(isDay(raw.dueDate) ? { dueDate: raw.dueDate } : {}),
@@ -465,13 +468,16 @@ const sortTools = (tools: ToolEntry[]) => [...tools].sort((a, b) => a.name.local
 function toolJson(tool: ToolEntry) {
   return { name: tool.name, version: tool.version, ...(tool.validationDate ? { validationDate: tool.validationDate } : {}), ...(tool.validityMonths ? { validityMonths: tool.validityMonths } : {}), ...(tool.dueDate ? { dueDate: tool.dueDate } : {}), ...azureValuesOf(tool as unknown as Loose), ...(tool.values && Object.keys(tool.values).length ? { values: tool.values } : {}), ...(tool.entered?.length ? { entered: tool.entered } : {}), ...(tool.manual.length ? { manual: manualFields.filter((field) => tool.manual.includes(field)) } : {}), ...(tool.notes ? { notes: tool.notes } : {}), sources: Object.fromEntries(Object.keys(tool.sources).sort().map((id) => [id, { inSource: tool.sources[id].inSource }])), addedAt: tool.addedAt, ...(tool.addedBy ? { addedBy: tool.addedBy } : {}), ...(tool.changedAt ? { changedAt: tool.changedAt } : {}), ...(tool.changedBy ? { changedBy: tool.changedBy } : {}) }
 }
-function sourceJson(source: ToolSource) {
-  const mapping = { ...Object.fromEntries(mappingFields.filter((field) => source.mapping[field.key]).map((field) => [field.key, source.mapping[field.key]])), periodUnit: source.mapping.periodUnit, confirmed: source.mapping.confirmed, ...(source.mapping.columns && Object.keys(source.mapping.columns).length ? { columns: source.mapping.columns } : {}) }
+// TVL-63: a column mapping that points a calculated column at a source field is dropped at the save.
+function sourceJson(source: ToolSource, set: ColumnDef[]) {
+  const calculated = new Set(set.filter((column) => column.type === 'calculated').map((column) => column.id))
+  const columns = Object.fromEntries(Object.entries(source.mapping.columns ?? {}).filter(([id]) => !calculated.has(id)))
+  const mapping = { ...Object.fromEntries(mappingFields.filter((field) => source.mapping[field.key]).map((field) => [field.key, source.mapping[field.key]])), periodUnit: source.mapping.periodUnit, confirmed: source.mapping.confirmed, ...(Object.keys(columns).length ? { columns } : {}) }
   return { id: source.id, kind: source.kind, name: source.name, ...(source.category ? { category: source.category } : {}), ...(source.ref ? { ref: source.ref } : {}), mapping, ...(source.mergedAt ? { mergedAt: source.mergedAt } : {}), ...(source.mergedBy ? { mergedBy: source.mergedBy } : {}) }
 }
 // The tabs are written only when there are some (in their order), so a file without tabs stays as it was; the highlight
 // bands (TVL-27) only once the owners saved them — an empty list too, which means "no highlighting".
-export const serializeToolValidations = (file: ToolValidationsFile) => `${JSON.stringify({ schema: 2, kind, columns: (file.columns ?? startingColumns()).map(normalColumn), defaultDays: file.defaultDays, owners: file.owners, ...(file.highlights ? { highlights: sortBands(file.highlights).map((band) => ({ days: band.days, colour: band.colour })) } : {}), sources: file.sources.map(sourceJson), ...(file.tabs?.length ? { tabs: file.tabs.map((tab) => ({ pageId: tab.pageId, name: tab.name, kind: tab.kind })) } : {}), tools: sortTools(file.tools).map(toolJson) }, null, 2)}\n`
+export const serializeToolValidations = (file: ToolValidationsFile) => `${JSON.stringify({ schema: 2, kind, columns: (file.columns ?? startingColumns()).map(normalColumn), defaultDays: file.defaultDays, owners: file.owners, ...(file.highlights ? { highlights: sortBands(file.highlights).map((band) => ({ days: band.days, colour: band.colour })) } : {}), sources: file.sources.map((source) => sourceJson(source, file.columns ?? startingColumns())), ...(file.tabs?.length ? { tabs: file.tabs.map((tab) => ({ pageId: tab.pageId, name: tab.name, kind: tab.kind })) } : {}), tools: sortTools(file.tools).map(toolJson) }, null, 2)}\n`
 
 // ---- reading a source (TVL-07) ----
 export interface ToolInput { columns?: Record<string, string>; name: string; version: string; validationDate?: string; validityMonths?: number; dueDate?: string; id?: number; usedBy?: string; validated?: string; type?: string }
@@ -552,10 +558,11 @@ export function guessAzureFields(options: [string, string][]): Pick<ToolMapping,
   const type = byColumnName(options, 'type') ?? (has('System.WorkItemType') ? 'System.WorkItemType' : undefined)
   return { id: 'System.Id', ...(usedBy ? { usedBy } : {}), ...(validated ? { validated } : {}), ...(type ? { type } : {}) }
 }
-// TVL-47, B9: the columns that a source can fill without a field of the entry — text, list, date and number columns with no
-// field of their own, and the Validation Status override. AI Tool? is typed by the owners (never offered for Azure DevOps).
+// TVL-47, B9, TVL-63: the columns that a source can fill without a field of the entry — text, list, date and number columns
+// with no field of their own; never a calculated column (TVL-63: the app works it out; the Validation Status override is typed
+// by an owner only). AI Tool? is typed by the owners (never offered for Azure DevOps).
 export const ownerOnlyColumns = ['ai-tool']
-export const mappableColumns = (columns: ColumnDef[], sourceKind: ToolSourceKind) => columns.filter((column) => !column.field && (column.type !== 'calculated' || column.calculated === 'validationStatus') && !(isAzureKind(sourceKind) && ownerOnlyColumns.includes(column.id)))
+export const mappableColumns = (columns: ColumnDef[], sourceKind: ToolSourceKind) => columns.filter((column) => !column.field && column.type !== 'calculated' && !(isAzureKind(sourceKind) && ownerOnlyColumns.includes(column.id)))
 // A column named like the source's field (letter case ignored); Intended Use also "use".
 const columnGuess = (columns: ColumnDef[], sourceKind: ToolSourceKind, options: [string, string][]): Record<string, string> => {
   const found: Record<string, string> = {}
@@ -637,7 +644,8 @@ function withColumnValues(entry: ToolEntry, input: ToolInput | undefined, column
   const values = { ...(entry.values ?? {}) }, entered = new Set(entry.entered ?? [])
   for (const [id, raw] of Object.entries(input.columns)) {
     const column = columns.find((found) => found.id === id)
-    if (!column || column.field || (entered.has(id) && !fromAzure)) continue
+    // TVL-63: a calculated column takes nothing from a source (a mapping stored before is ignored).
+    if (!column || column.field || column.type === 'calculated' || (entered.has(id) && !fromAzure)) continue
     const kept = keepValue(column, raw)
     if (kept === undefined) continue
     values[id] = kept

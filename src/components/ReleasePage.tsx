@@ -48,12 +48,23 @@ export function ReleaseSourceBar({ name, source, fetched, about, period, primary
 // a count leaves its tile out (Content: no Completed or Supported; Tool Validations, S&S IT, ECP: no Completed).
 export interface CountValue { value: number | string; hint?: ReactNode }
 // `noun` names what is counted (TVL-23: Tool Validations counts Validations, not Releases).
+// TVL-64: `inline` — compact tiles (the number and a short label) for the page's header row, beside ↻ and Publish; each
+// tile's sentence goes with "What was counted" into one ⓘ next to them (the Tool Validations page).
 // pick: Completed and Supported filter the Releases table (a second click, or Clear, shows every row again).
-export function ReleaseCounts({ month, releases, completed, supported, counted, noun, pick, children }: { month: string; releases: CountValue; completed?: CountValue; supported?: CountValue; counted: ReactNode; noun?: 'validations'; pick?: CountedPick; children?: ReactNode }) {
+export function ReleaseCounts({ month, releases, completed, supported, counted, noun, inline = false, pick, children }: { month: string; releases: CountValue; completed?: CountValue; supported?: CountValue; counted: ReactNode; noun?: 'validations'; inline?: boolean; pick?: CountedPick; children?: ReactNode }) {
   // SET-46: the item ⚙ of the figure a shared setting drives (null on other pages and without the right, SET-53).
   const gear = useSettingGear()
   const label = monthName(month)
   const tool = noun === 'validations'
+  if (inline) {
+    const tiles = [[`${tool ? 'Validations' : 'Releases'} in ${label}`, releases], ...(completed ? [['Completed', completed]] : []), ...(supported ? [['Supported', supported]] : [])] as [string, CountValue][]
+    const full = (short: string) => tool && short !== tiles[0][0] ? `${short} validations` : short
+    return <div className="release-counts release-counts-inline" role="group" aria-label={`Counts of ${label}`}>
+      <Metrics>{tiles.map(([short, count], index) => <Metric key={short} label={short} setting={index === 1 && completed ? gear('counts', { month }) : undefined} value={count.value} />)}</Metrics>
+      <Info label="What was counted" iconOnly><ul>{tiles.map(([short, count]) => <li key={short}><strong>{full(short)}</strong>: {count.value}{count.hint ? <> — {count.hint}</> : null}</li>)}</ul>{counted}</Info>
+      {children}
+    </div>
+  }
   return <div className="release-counts">
     <Metrics>
       <Metric label={`${tool ? 'Validations' : 'Releases'} in ${label}`} value={releases.value} hint={releases.hint} />
