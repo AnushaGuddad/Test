@@ -730,10 +730,12 @@ export function toolListGuard(remembered: string | undefined, now: ToolListConne
   if (count) return skip(remembered ? 'local' : 'unconfirmed')
   return { state: 'merge', ...(!remembered && now.shared ? { remember: now.id } : {}) }
 }
-export const rememberToolList = (file: ToolValidationsFile, id: string): ToolValidationsFile => ({ ...file, sources: file.sources.map((source) => source.id === streamSourceId ? { ...source, ref: id } : source) })
+export const rememberToolList = (file: ToolValidationsFile, id: string | undefined): ToolValidationsFile => id === undefined ? file : ({ ...file, sources: file.sources.map((source) => source.id === streamSourceId ? { ...source, ref: id } : source) })
 // “Use this connection as the Tool List…”: the id remembered by the confirmed merge — the connection read now, except
 // for a connection of this computer only while the remembered one is not set up here (that one is kept, see above).
-export const confirmedToolList = (remembered: string | undefined, now: ToolListConnection, nameOf: (id: string) => string | undefined) => remembered && !now.shared && nameOf(remembered) === undefined ? remembered : now.id
+// Never the id of a connection of this computer only (it names nothing on other computers, SM-731): a local connection
+// keeps the remembered id (none when nothing was remembered).
+export const confirmedToolList = (remembered: string | undefined, now: ToolListConnection, _nameOf?: (id: string) => string | undefined): string | undefined => now.shared ? now.id : remembered
 
 // ---- changes by hand (TVL-10) ----
 // `columns`: the typed text of each column an owner can type (Tool ID, Is Tool Validated, Validation Status override, the columns without a field), by column id.

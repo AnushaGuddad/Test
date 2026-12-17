@@ -226,8 +226,10 @@ function ToolListDialog({ env, onClose }: { env: ToolValidationsEnv; onClose: ()
   const list = (names: string[]) => names.length > 8 ? `${names.slice(0, 8).join(', ')} and ${names.length - 8} more` : names.join(', ')
   const submit = (event: FormEvent) => {
     event.preventDefault()
+    if (env.store.reason) return
     const id = confirmedToolList(blocked.ref, connection, blocked.nameOf)
-    void run(rememberToolList(markMerged(result.file, streamSourceId, stampNow(), env.who || undefined), id), `Tool Validations: ${connection.name} confirmed as the Tool List — ${mergeSummary(result)}`, `Tool Validations · use ${connection.name} as the Tool List`)
+    const name = connection.name.replace(/\s+/g, ' ').trim().slice(0, 80)
+    void run(rememberToolList(markMerged(result.file, streamSourceId, stampNow(), env.who || undefined), id), `Tool Validations: ${name} confirmed as the Tool List — ${mergeSummary(result)}`, `Tool Validations · use ${name} as the Tool List`)
   }
   const nothing = !result.added.length && !result.updated.length && !result.gone.length && !result.removed.length
   return <Modal title={`Use “${connection.name}” as the Tool List?`} eyebrow="TOOL VALIDATIONS · MASTER LIST" onClose={() => { if (!busy) onClose() }}>

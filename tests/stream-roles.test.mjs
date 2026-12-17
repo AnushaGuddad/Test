@@ -175,9 +175,13 @@ test('TVL-55: a connection set up on one computer only never flips the remembere
   assert.equal(confirmedToolList('tools', local, here), 'tools', 'confirming there merges after the preview and keeps the remembered connection')
   // The other way round: a remembered id this computer does not know, read from a shared connection → asked, not merged.
   assert.equal(append(listOf('local-copy'), toolRows, toolList, known('tools')).guard.why, 'other')
-  // A local connection is never adopted by itself (TVL-56); a person may confirm it when none is remembered.
+  // A local connection is never adopted by itself (TVL-56), nor remembered by a confirm (SM-731): its id names nothing on
+  // other computers, so the confirm saves the merge and remembers nothing (or keeps what was remembered).
   assert.deepEqual(append(listOf(), toolRows, local, here).guard, { state: 'merge' })
-  assert.equal(confirmedToolList(undefined, local, here), 'local-copy')
+  assert.equal(confirmedToolList(undefined, local, here), undefined)
+  assert.equal(confirmedToolList('tools', { ...local, id: 'tools-here' }, known('tools', 'tools-here')), 'tools', 'the remembered one set up here: still kept')
+  const kept = parseToolValidations(serializeToolValidations(rememberToolList(listOf('tools'), undefined))).file
+  assert.equal(kept.sources.find((source) => source.id === streamSourceId).ref, 'tools', 'nothing to remember: the file keeps its id')
 })
 
 test('TVL-56: an older file without the field — adopted by itself only when nothing would be marked or removed', () => {
