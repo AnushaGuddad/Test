@@ -181,7 +181,7 @@ export function PiReviewPage({ sees, azure, store, self, git, history, windchill
     { id: 'title', label: 'Title', value: ({ item }) => item.title },
     { id: 'epic', label: 'Epic', value: ({ epic }) => epic?.title ?? '' },
     // PIR-296: the Epic's ID beside its name (a link to the Epic in Azure DevOps).
-    { id: 'epic-id', label: 'Epic ID', align: 'right', value: ({ epic }) => epic?.id ?? '', render: ({ epic }) => epic ? epic.url ? <a href={epic.url} target="_blank" rel="noreferrer" title={`Open Epic #${epic.id} in Azure DevOps`}>{epic.id}</a> : epic.id : '' },
+    { id: 'epic-id', label: 'Epic ID', align: 'right', groupable: false, emptyLast: true, value: ({ epic }) => epic?.id ?? '', render: ({ epic }) => epic ? epic.url ? <a href={epic.url} target="_blank" rel="noreferrer" title={`Open Epic #${epic.id} in Azure DevOps`}>{epic.id}</a> : epic.id : '' },
     // PIR-69: the Product Owner of the Feature's Epic (Setup per Epic), by name.
     ...(owners.options.length ? [{ id: 'product-owner', label: 'Product Owner', value: ({ epic }: Row) => ownerName(owners.ofEpic(epic?.id)) }] : []),
     { id: 'state', label: 'State', value: ({ item }) => item.state },
