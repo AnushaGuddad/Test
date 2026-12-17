@@ -169,6 +169,10 @@ Everyone can keep templates of their own under **Admin → Feature setup → Use
 1. Choose the **PI**.
 2. Choose **Review…** on a Feature, fill in the form and press **Post to Azure DevOps**.
 
+**Releases in the Insights of PI Review → Summary cover the PI's dates** (PIS-13)
+
+An Insight over Releases per stream, Completed releases or Pulse Check · Counted releases shows every month the PI's dates touch, each with the releases of the PI's own days only. A PI ending on 9 December shows its releases of 1–9 December under December; those from 10 December on belong to the next PI.
+
 **Only reviews headed "Feature Review for PI …" count** [v14.0.0]
 
 The app writes this first line for you. A review without it shows **Not reviewed**. An old-format review of yours shows **Old format — convert**: press **Convert…** on My PI Review to rewrite it.
