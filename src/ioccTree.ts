@@ -3,6 +3,7 @@ import { approvalMonthOf } from './releaseSource.ts'
 import { inDays, utcDateOf, type DayRange } from './businessTime.ts'
 import { ioccCompleting, ioccDocumentNames, ioccDocumentOf, type IoccDocument } from './ioccMilestones.ts'
 import { ioccReleaseType } from './releasePath.ts'
+import { matchPatterns, type NamingPattern } from './namingPatterns.ts'
 import { approverSlotReader, defaultCpReportingSettings, fieldReader, isReleaseContainer, qualifyingRoles, qualifyingSlots, releaseAncestry, signatureDate, type CpContainer, type CpIssue, type CpReportingSettings, type FieldColumns } from './cpReporting.ts'
 
 // QV-90…QV-94, QV-98: Interoperability (IOCC) counted from a release tree query (FROM WorkItemLinks), as Clinical
@@ -69,14 +70,31 @@ export function ioccTreeName(title: string) {
   return { name: name || text, release: last[1], label: name ? `${name} ${last[1]}` : text }
 }
 
-export interface IoccTreeRow { container: CpContainer; type: string; name: string; release: string; label: string; completed: boolean; completedBy?: string; documents: number; signedByMonth: number; signedInMonth: number; completedDate?: string; completedMonth?: string; firstDate?: string; signatures: IoccTreeSignature[]; unsigned: IoccTreeDocument[] }
+// QV-99: the stream's naming patterns (QV-55) on the Release container's title. A title a pattern fits takes the name the
+// pattern gives (without the container's version and the word "Release") and the pattern's label as its group; the
+// version stays the container's (the last one in its title, as ioccTreeName), so two containers fitting one pattern stay
+// two releases. A title no pattern fits, or a pattern name with no letter or digit left, keeps ioccTreeName.
+export function ioccTreeNaming(title: string, patterns: NamingPattern[] = []) {
+  const own = ioccTreeName(title)
+  const matched = patterns.length ? matchPatterns(title, patterns) : undefined
+  if (!matched) return { ...own, group: '' }
+  const at = own.release ? matched.name.lastIndexOf(own.release) : -1
+  const bare = at >= 0 ? `${matched.name.slice(0, at)} ${matched.name.slice(at + own.release.length)}` : matched.name
+  const name = bare.replace(/\bv(?=\s|$)/gi, ' ').replace(/\brelease\b/gi, ' ').replace(/\s+/g, ' ').replace(/^[\s\-–—_|:]+|[\s\-–—_|:]+$/g, '').trim()
+  if (!/[\p{L}\p{N}]/u.test(name)) return { ...own, group: '' }
+  return { name, release: own.release, label: own.release ? `${name} ${own.release}` : name, group: matched.group }
+}
+
+export interface IoccTreeRow { container: CpContainer; type: string; group: string; name: string; release: string; label: string; completed: boolean; completedBy?: string; documents: number; signedByMonth: number; signedInMonth: number; completedDate?: string; completedMonth?: string; firstDate?: string; signatures: IoccTreeSignature[]; unsigned: IoccTreeDocument[] }
 export const ioccTreeAllMonths = 'all'
 // The month's report: one row per release with a qualifying signature in the month (all: in any month), shared apart.
 // days (QV-96, Pulse Check's Date range and a PI's own dates, as CP's cpMonthReport): only the signatures on a day of
 // the range, each by its own UTC date — a release without one is left out; Completed only when the first Release Notes /
 // Verification Report signature is on a day of the range; "n of m" and the unsigned documents are those by the range's
 // last day. area: a custom stream "Like IOCC" (STR-03) reads its Type of Release after its own name.
-export function ioccTreeReport(tree: IoccTree, month: string, days?: DayRange, area?: string[]) {
+// patterns (QV-99): the stream's naming patterns for the names; the Type of Release is the Area Path's, else the group of
+// the pattern that named the release. Names never change the counts (each Release container is one release).
+export function ioccTreeReport(tree: IoccTree, month: string, days?: DayRange, area?: string[], patterns: NamingPattern[] = []) {
   const all = month === ioccTreeAllMonths
   const by = (first: { month: string; date: string } | undefined) => Boolean(first && (all || first.month < month || (first.month === month && (!days || (utcDateOf(first.date) ?? '') <= days.to))))
   const rows: IoccTreeRow[] = []
@@ -88,10 +106,11 @@ export function ioccTreeReport(tree: IoccTree, month: string, days?: DayRange, a
     const closing = documents.filter((document) => document.completing && document.first).sort((a, b) => Date.parse(a.first!.date) - Date.parse(b.first!.date))[0]
     const done = closing && by(closing.first) ? closing.first! : undefined
     const completed = Boolean(done && (all || done.month === month) && inDays(done.date, days))
-    const type = [tree.areaPaths.get(releaseId), ...documents.map((document) => document.areaPath)].map((path) => ioccReleaseType(path, area)).find(Boolean) ?? ''
+    const naming = ioccTreeNaming(container.title, patterns)
+    const type = [tree.areaPaths.get(releaseId), ...documents.map((document) => document.areaPath)].map((path) => ioccReleaseType(path, area)).find(Boolean) || naming.group
     const signedByMonth = documents.filter((document) => by(document.first)).length
     const unsigned = documents.filter((document) => !by(document.first))
-    rows.push({ container, type, ...ioccTreeName(container.title), completed, ...(done ? { completedBy: ioccDocumentNames[closing!.completing!], completedDate: done.date, completedMonth: done.month } : {}), documents: documents.length, signedByMonth, signedInMonth: new Set(signatures.map((entry) => entry.documentId)).size, firstDate: signatures.map((entry) => entry.date).sort((a, b) => Date.parse(a) - Date.parse(b))[0], signatures, unsigned })
+    rows.push({ container, type, ...naming, completed, ...(done ? { completedBy: ioccDocumentNames[closing!.completing!], completedDate: done.date, completedMonth: done.month } : {}), documents: documents.length, signedByMonth, signedInMonth: new Set(signatures.map((entry) => entry.documentId)).size, firstDate: signatures.map((entry) => entry.date).sort((a, b) => Date.parse(a) - Date.parse(b))[0], signatures, unsigned })
   }
   rows.sort((a, b) => Number(b.completed) - Number(a.completed) || b.signedInMonth - a.signedInMonth || b.container.id - a.container.id)
   const counted = rows.filter((row) => !row.container.excluded), shared = rows.filter((row) => row.container.excluded)
@@ -101,4 +120,11 @@ export type IoccTreeReport = ReturnType<typeof ioccTreeReport>
 // QV-93: the Details text of a counted release ("4 of 5 documents QA/QE-signed").
 export const ioccTreeSignedText = (row: Pick<IoccTreeRow, 'signedByMonth' | 'documents'>) => `${row.signedByMonth} of ${row.documents} document${row.documents === 1 ? '' : 's'} QA/QE-signed`
 // QV-98: the release's label with its Type of Release in front ("Core Mobile 2.3.1"), unless the name already starts with it.
-export const ioccTreeLabel = (row: Pick<IoccTreeRow, 'type' | 'label'>) => row.type && !row.label.toLowerCase().startsWith(row.type.toLowerCase()) ? `${row.type} ${row.label}` : row.label
+const typed = (type: string, label: string) => type && !label.toLowerCase().startsWith(type.toLowerCase()) ? `${type} ${label}` : label
+export const ioccTreeLabel = (row: Pick<IoccTreeRow, 'type' | 'label'>) => typed(row.type, row.label)
+// QV-99: the name and release a stream's rows carry, so that every Completed and Supported row of the release shows the
+// same text, ioccTreeLabel ("Core Mobile 2.3.1"): [name, release].join(' ') equals the label.
+export function ioccTreeLabelParts(row: Pick<IoccTreeRow, 'type' | 'label' | 'release'>) {
+  const label = ioccTreeLabel(row)
+  return row.release && label.endsWith(` ${row.release}`) ? { name: label.slice(0, -row.release.length - 1), release: row.release, label } : { name: label, release: '', label }
+}

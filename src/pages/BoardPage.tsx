@@ -204,7 +204,7 @@ function ReadOnlyView({ id, name, role, azure, store, month, gitNote, otherView,
   // The stream's connection decides the rule (a tree connection is preferred, as for CP); this page shows the tree's
   // Releases table only when it is that connection's page.
   const ioccProfile = stream?.rule === 'iocc' ? profileForStream(stream, azure.connectionProfiles) : undefined
-  const ioccTreeOf = (at: string) => ioccProfile ? ioccTreeReportFor(store.state, ioccProfile, ioccConnections, at, undefined, undefined, area) : undefined
+  const ioccTreeOf = (at: string) => ioccProfile ? ioccTreeReportFor(store.state, ioccProfile, ioccConnections, at, undefined, undefined, area, namingPatterns) : undefined
   const ioccTree = ioccTreeOf(month)
   const isIoccTree = Boolean(ioccTree && ioccTree.profile.id === id)
   const ioccTreeShown = isIoccTree && allMonths ? ioccTreeOf('all') : ioccTree
