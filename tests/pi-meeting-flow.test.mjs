@@ -56,7 +56,7 @@ const titlesOf = (meeting, kind) => meetingSlides(meeting).filter((slide) => sli
 
 test('PIR-281: the default order — Title, Agenda, the teams’ blocks, Closure, the hidden kinds, then Topics, Tools, Risks, Improvements, AI initiatives, Per-Epic slides, the question slides and the Action list last; twenty kinds hidden by default (TC-PIR-385)', () => {
   assert.deepEqual(defaultSlideOrder, ['title', 'agenda', 'group-flow', 'closure', 'groups', 'summary', 'summary-epics', 'executive', 'completion', 'pi-trend', 'repeat', 'releases', 'hours', 'utilization', 'trends', 'long-running', 'team', 'person-themes', 'epic-releases', 'not-reviewed', 'learnings', 'struggles', 'insights', 'topics', 'tools', 'risks', 'improvements', 'ai-initiatives', 'epic-pages', 'questions', 'actions'])
-  assert.deepEqual(defaultHiddenSlides, ['groups', 'summary', 'summary-epics', 'executive', 'completion', 'pi-trend', 'repeat', 'releases', 'hours', 'utilization', 'trends', 'long-running', 'team', 'person-themes', 'epic-releases', 'not-reviewed', 'learnings', 'struggles', 'insights', 'questions'])
+  assert.deepEqual(defaultHiddenSlides, ['groups', 'summary', 'summary-epics', 'executive', 'completion', 'pi-trend', 'repeat', 'releases', 'hours', 'utilization', 'trends', 'long-running', 'team', 'person-themes', 'epic-releases', 'not-reviewed', 'learnings', 'struggles', 'insights', 'improvements', 'ai-initiatives', 'questions'])
   assert.deepEqual(defaultMeetingSettings().hiddenSlides, defaultHiddenSlides)
   assert.deepEqual(defaultMeetingSettings().slideOrder, defaultSlideOrder)
   // No kind is removed: each has its maker, its name and its note.
