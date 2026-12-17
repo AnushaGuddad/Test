@@ -158,3 +158,39 @@ test('QV-96, QV-98: a Date range (or a PI’s own dates) counts the tree by UTC 
   const whole = stream('2026-10', { from: '2026-10-01', to: '2026-10-31' }), none = stream('2026-10')
   assert.deepEqual([completedCount(whole), supportedCount(whole)], [completedCount(none), supportedCount(none)])
 })
+
+test('QV-97: the dashboard data sources — IOCC (tree and title rule) and “Like IOCC”: a release Completed in the month is not also Supported in it; Supported in an earlier month of the period is not Supported either; in a period without its Completed month it is (TC-QV-82)', async () => {
+  const { releaseCountsOf, releaseRows, supportedOnly } = await import('../src/dashboardSources.ts')
+  const none = { views: [], sources: [] }
+  const supportedOf = (stream) => releaseRows(['m'], () => [stream]).filter((row) => row.cells['rl-status'] === 'Supported').map((row) => row.cells['rl-release'])
+  const counted = (stream, month) => monthReleaseRows([supportedOnly(stream)], none, month).map((row) => `${row.kind} ${row.release}`)
+  // The tree: October — Bridge 4.2 Completed (and signed); Mobile, Gateway and Hub (Completed in September) only Supported; November — Mobile Completed.
+  const profiles = [{ id: 'tree', reason: 'IOCC', role: 'reference', query: treeQuery }]
+  const state = { azureSources: [source('tree', tree(), { columns })] }
+  const october = defaultStreamReleases(state, profiles, '2026-10', 'UTC').find((stream) => stream.name === 'IOCC')
+  assert.deepEqual([completedCount(october), supportedCount(october)], [1, 4], 'the Release page and Pulse Check keep QV-91 (Supported includes Completed)')
+  assert.deepEqual(releaseCountsOf(october), { completed: 1, supported: 3 })
+  assert.deepEqual(supportedOf(october).sort(), ['Core Hub 3.0', 'Core Mobile 2.3.1', 'Gateway 1.0'])
+  assert.deepEqual(counted(october, '2026-10').filter((entry) => entry.includes('Bridge')), ['Completed Bridge 4.2'])
+  const november = defaultStreamReleases(state, profiles, '2026-11', 'UTC').find((stream) => stream.name === 'IOCC')
+  assert.deepEqual(releaseCountsOf(november), { completed: 1, supported: 0 }, 'Mobile: Completed in November, Supported in October and November — Completed only in November')
+  assert.deepEqual(counted(november, '2026-11'), ['Completed Mobile 2.3.1'])
+  assert.ok(supportedOf(october).includes('Core Mobile 2.3.1'), 'a period of October alone: Supported (not Completed in it)')
+  // A period of October and November: Mobile is Completed in it — no Supported row in October either.
+  const period = (months) => releaseRows(months, (month) => [month === '2026-10' ? october : november]).map((row) => `${row.cells['rl-month'].slice(0, 7)} ${row.cells['rl-status']} ${row.cells['rl-release']}`).sort()
+  assert.deepEqual(period(['2026-10', '2026-11']), ['2026-10 Completed Bridge 4.2', '2026-10 Supported Core Hub 3.0', '2026-10 Supported Gateway 1.0', '2026-11 Completed Mobile 2.3.1'])
+  assert.equal(october.supported, 4, 'the cached stream is not changed')
+  // The title rule (a flat query): Release Notes signed — Completed and Supported on the page, Completed only here.
+  const flatItems = [{ ...item(900, undefined, 'Document', 'Patient Monitor Release Notes 1.4'), areaPath: 'DHP\\IOCC\\Core', approvalDate: '2026-11-05T10:00:00Z' }, { ...item(901, undefined, 'Document', 'Infusion Hub Release Plan 2.0'), areaPath: 'DHP\\IOCC\\Core', approvalDate: '2026-11-06T10:00:00Z' }]
+  const flatProfiles = [{ id: 'flat', reason: 'IOCC', role: 'reference', query: 'SELECT [System.Id] FROM WorkItems' }]
+  const flat = defaultStreamReleases({ azureSources: [source('flat', flatItems)] }, flatProfiles, '2026-11', 'UTC').find((stream) => stream.name === 'IOCC')
+  assert.deepEqual([completedCount(flat), supportedCount(flat)], [1, 2])
+  assert.deepEqual(releaseCountsOf(flat), { completed: 1, supported: 1 })
+  assert.deepEqual(counted(flat, '2026-11').map((entry) => entry.split(' ')[0]), ['Completed', 'Supported'])
+  // A custom stream “Like IOCC” follows the same rule.
+  setCustomStreams([{ name: 'Gateways', rule: 'iocc', source: 'azure' }])
+  try {
+    const gateways = defaultStreamReleases({ azureSources: [source('gw', tree(), { columns })] }, [{ id: 'gw', reason: 'Gateways', role: 'reference', query: treeQuery }], '2026-10', 'UTC').find((stream) => stream.name === 'Gateways')
+    assert.deepEqual(releaseCountsOf(gateways), { completed: 1, supported: 3 })
+  } finally { setCustomStreams([]) }
+})
