@@ -843,6 +843,8 @@ The data sources are what the app has already loaded:
 
 QE Mapping is no longer a source: a block you made over it earlier stays, says "This block’s data source (QE Mapping) was removed." and offers **Remove block…**.
 
+**Only your rows.** Every block on My dashboard shows only the rows that are **assigned to you** — you being whoever uses the app (your work email, else the name you chose): Azure DevOps work and queries by **Assigned To**, the Time Writing hours, capacity and historical hours by **Team member**, a table page or the Tool Validations master list by its **Assigned To**, **Assignee** or **Owner** column. A name or an email counts, in any letter case. The block's ⓘ and the block pop-up say "Only yours: the rows whose … is you (n of m)." A colleague who adds the same block sees their own rows. A source that names no person — Releases per stream, Completed releases, Pulse Check · Counted releases, KPI tracker values, a Windchill export, the expiry list, a table without such a column — shows all its rows with the line **Team-wide: this source has no Assigned To**. Other dashboards and pages are not limited.
+
 A source your role may not see is offered as "(not available)", and a block over it says "Not available for your role." A source whose data is not loaded yet offers the action that loads it (for example **Load the KPI tracker**).
 
 **Arrange it**

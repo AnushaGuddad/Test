@@ -12,7 +12,7 @@ import { isMine, myNames, piPathOf, type Me } from './myWork.ts'
 import type { OnDemandColumn, OnDemandRow, OnDemandType } from './onDemand.ts'
 import { completedCount, releaseDetailOf, supportedCount, type ReleaseStream } from './releaseOverview.ts'
 import { completedRows, monthCounts, windchillLinesOf, type StreamMonthCount, type WindchillInput } from './cumulativeReleases.ts'
-import { connectionDatasets, isConnectionSource, missingConnection, type ConnectionInput } from './azureQuerySources.ts'
+import { connectionDatasets, fieldIdOf, isConnectionSource, missingConnection, type ConnectionInput } from './azureQuerySources.ts'
 import { streamSourceName, toolListTabLabel } from './toolValidationsBasics.ts'
 import { monthReleaseRows } from './pulseReleaseRows.ts'
 import { monthDays, type DayRange } from './businessTime.ts'
@@ -67,7 +67,19 @@ export interface SourceKind {
   id: string; label: string; areas: Area[]; describe: string
   // The datasets of this kind; wanted(key) false: the fields only, no rows worked out (a source no block uses).
   entries: (input: SourceInput, wanted: (key: string) => boolean) => SourceEntry[]
+  // MYD-37: the field whose value names the person a row belongs to (Assigned To, Team member, Owner), so that My
+  // dashboard keeps only the viewer's rows; none (or undefined for a dataset): the source stays team-wide (MYD-38).
+  person?: (dataset: Dataset) => string | undefined
 }
+// MYD-37: a column of a table page, a Tool Validations column or an Azure DevOps query column that names the person —
+// by its name (Assigned To, Assignee, Owner; any case), the first one found in that order.
+const personNames = ['assigned to', 'assignee', 'owner']
+export function personColumnOf(dataset: Pick<Dataset, 'page'>): string | undefined {
+  const named = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase()
+  for (const wanted of personNames) { const found = dataset.page.columns.find((column) => named(column.name) === wanted && column.type !== 'number' && column.type !== 'date' && column.type !== 'currency'); if (found) return found.id }
+  return undefined
+}
+const fixed = (id: string) => (dataset: Dataset) => dataset.page.columns.some((column) => column.id === id) ? id : undefined
 
 // ---- building a dataset from declared fields ----
 const typeOf: Record<FieldType, OnDemandType> = { text: 'text', category: 'dropdown', multi: 'multi', date: 'date', number: 'number', currency: 'currency' }
@@ -370,11 +382,11 @@ export function toolDatasets(tools: ToolSourceInput | undefined, allowed: boolea
 // ---- the registry ----
 const cellText = (value: unknown) => value == null ? '' : typeof value === 'object' ? JSON.stringify(value).slice(0, 200) : String(value).slice(0, 500)
 export const sourceKinds: SourceKind[] = [
-  { id: 'page', label: 'On-Demand table pages', areas: ['ondemand'], describe: 'The rows of every table page as saved in Git (DSH-03).',
+  { id: 'page', label: 'On-Demand table pages', areas: ['ondemand'], describe: 'The rows of every table page as saved in Git (DSH-03).', person: personColumnOf,
     entries: (input) => input.sees('ondemand') ? input.pages.map((dataset) => entry(dataset, 'On-Demand table pages')) : [] },
-  { id: 'hours', label: 'Time Writing hours', areas: ['insights'], describe: 'Planned and booked hours as Team overview counts them (DSH-16).',
+  { id: 'hours', label: 'Time Writing hours', areas: ['insights'], describe: 'Planned and booked hours as Team overview counts them (DSH-16).', person: fixed('tw-person'),
     entries: (input, wanted) => { const allowed = input.sees('insights'); return [entry(hoursFor(allowed, allowed && wanted(hoursSource) ? input.hours(true) : []), 'Time Writing hours')] } },
-  { id: 'azure', label: 'Azure DevOps work', areas: ['board', 'mywork'], describe: 'Features, User Stories and Tasks of the fetched Azure DevOps data.',
+  { id: 'azure', label: 'Azure DevOps work', areas: ['board', 'mywork'], describe: 'Features, User Stories and Tasks of the fetched Azure DevOps data.', person: fixed('aw-assigned'),
     entries: (input, wanted) => {
       const name = 'Azure DevOps work', kind = 'Features, User Stories, Tasks'
       const all = input.sees('board'), mine = !all && input.sees('mywork')
@@ -403,7 +415,7 @@ export const sourceKinds: SourceKind[] = [
       if (!input.sees('release') && !input.sees('insights')) return [entry(blocked(countedSource, name, kind, notAvailable), name)]
       return [entry(fieldsDataset(countedSource, name, kind, 'One row per release and kind of Pulse Check’s Counted releases table in each month of the period, except that a release Completed in the period has no Supported row in it — Completed + Supported counts it once, also when it was Supported in an earlier month of the period (a Count per stream, kind and month is the Month tab’s Completed count and its Supported count without the releases Completed in the period; a count an Admin entered and a Windchill export’s releases stay as they are); Counted follows your own Streams not counted filter, and the rows of a stream not counted stay. A quarter or year here is the sum of its months: a release counted in two months has a row in each — use a Distinct count of Release key to count it once', countedFields, wanted(countedSource) ? countedSourceRows(input.months, input.releases.streamsOf, input.releases.windchill, input.releases.profiles, input.releases.excluded, input.releases.days) : []), name)]
     } },
-  { id: 'capacity', label: 'Capacity and utilization', areas: ['insights'], describe: 'Team overview’s figures per team member and month.',
+  { id: 'capacity', label: 'Capacity and utilization', areas: ['insights'], describe: 'Team overview’s figures per team member and month.', person: fixed('cp-person'),
     entries: (input, wanted) => {
       const name = 'Capacity and utilization', kind = 'as in Team overview'
       if (!input.sees('insights')) return [entry(blocked(capacitySource, name, kind, notAvailable), name)]
@@ -417,7 +429,7 @@ export const sourceKinds: SourceKind[] = [
       if (input.kpi === null) return [entry(blocked(kpiSource, name, kind, 'There is no KPI tracker copy in Git yet.'), name)]
       return [entry(fieldsDataset(kpiSource, name, kind, 'The numbers of the KPI tracker’s Git copy by sheet, KPI (a row’s first cell) and column; Month when the column heading names one', kpiFields, wanted(kpiSource) ? kpiRows(input.kpi) : []), name)]
     } },
-  { id: 'history', label: 'Historical hours', areas: ['insights'], describe: 'The imported historical hours (history-hours.json) as written.',
+  { id: 'history', label: 'Historical hours', areas: ['insights'], describe: 'The imported historical hours (history-hours.json) as written.', person: fixed('hs-person'),
     entries: (input, wanted) => {
       const name = 'Historical hours', kind = 'imported'
       if (!input.sees('insights')) return [entry(blocked(historySource, name, kind, notAvailable), name)]
@@ -425,11 +437,12 @@ export const sourceKinds: SourceKind[] = [
       if (!input.history.file) return [entry(blocked(historySource, name, kind, input.history.loaded ? 'No historical hours are imported.' : 'Load the historical hours to see this.'), name, input.history.loaded ? undefined : 'history')]
       return [entry(fieldsDataset(historySource, name, kind, `The imported planned and recorded hours before ${input.history.file.cutoff}, as written in the import`, historyFields, wanted(historySource) ? historyRows(input.history.file) : []), name)]
     } },
-  { id: 'tools', label: 'Tool Validations', areas: ['release'], describe: 'The Tool Validations master list and its expiry list (tool-validations.json, TVL-18).',
+  { id: 'tools', label: 'Tool Validations', areas: ['release'], describe: 'The Tool Validations master list and its expiry list (tool-validations.json, TVL-18).', person: personColumnOf,
     entries: (input, wanted) => input.tools ? toolDatasets(input.tools, input.sees('release'), input.today, wanted).map((dataset) => entry(dataset, toolKind)) : [] },
   // MYD-26: each query of the app's own connections (azureQuerySources.ts), its area right checked per query (the
   // streams and Tool Validations: Release Details; a My view: its owner only), so the kind itself needs no area.
   { id: 'azv', label: 'Azure DevOps queries', areas: [], describe: 'Each Release Details stream query, the Tool Validations Tool List and Validation Documents queries and your own My views, with all their columns, as last fetched.',
+    person: (dataset) => dataset.page.columns.find((column) => column.id === fieldIdOf('System.AssignedTo'))?.id ?? personColumnOf(dataset),
     entries: (input, wanted) => input.connections ? connectionDatasets({ ...input.connections, sees: input.sees }, wanted).map((found) => entry(found.dataset, found.dataset.kind ?? 'Azure DevOps query', found.load)) : [] },
   { id: 'windchill', label: 'Windchill exports', areas: ['release'], describe: 'The rows of each Windchill export.',
     entries: (input) => {
@@ -445,6 +458,9 @@ export const sourceKinds: SourceKind[] = [
 // The source keys a stored block may name (MYD-23; qe:… stays so that a block of the removed QE Mapping is kept, MYD-30): the table pages and the Time Writing hours (DSH-04) and each kind above.
 export const mySourcePattern = /^(page:[a-z0-9][a-z0-9-]{0,39}|hours:time-writing|azure:work|releases:streams|releases:completed|releases:counted|capacity:people|kpi:tracker|history:hours|tools:master|tools:expiry|qe:[\w.-]{1,60}|windchill:[\w.-]{1,54}|azv:[A-Za-z0-9_-]{1,80}|azm:[A-Za-z0-9_-]{1,80})$/
 export const kindOfKey = (key: string) => isConnectionSource(key) ? 'azv' : key === hoursSource ? 'hours' : key === completedSource ? 'completed' : key === countedSource ? 'counted' : key.split(':')[0] === 'page' ? 'page' : key.split(':')[0] === 'releases' ? 'releases' : key.split(':')[0] === 'capacity' ? 'capacity' : key.split(':')[0]
+
+// MYD-37, MYD-38: the field of a dataset that names the person (undefined: the source has none and stays team-wide).
+export const personFieldOf = (dataset: Dataset) => sourceKinds.find((kind) => kind.id === kindOfKey(dataset.key))?.person?.(dataset)
 
 // Every source entry in the registry's order; wanted: the keys whose rows are worked out.
 export const sourceEntries = (input: SourceInput, wanted: (key: string) => boolean = () => true) => sourceKinds.flatMap((kind) => kind.entries(input, wanted))

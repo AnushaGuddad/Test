@@ -17,7 +17,7 @@ import { EditorTabs } from './EditorTabs'
 import { coloredColumnOf, editorCounts, editorTabLabels, editorTabsFor, filterError, firstErrorTab, panelId, splitProblems, tabId, type EditorTab } from '../chartEditor'
 import { PivotFields } from './PivotFields'
 import { currencyText, formatShown, insightRules, isNestedPivot, withPivotFields, measureColumns, measuresFor, noneKey, noneLabel, secondLabel, valueText } from '../onDemandInsights'
-import { asInsight, noData, blockData, blockDataset, isToolSource, withStatusShown, blockError, blockProblems, blockSubject, blockTypeLabel, blockTypes, categoryColumns, filterColumns, kpiText, kpiValue, periodColumns, periodNote, secondColumns, summaryExportTotals, summaryRows, tableLimit, withBlockType, withSource, type Dashboard, type DashboardBlock, type Dataset, type Narrowed, type SummaryRow } from '../dashboardPages'
+import { asInsight, noData, blockData, blockDataset, isToolSource, withStatusShown, blockError, blockProblems, blockSubject, blockTypeLabel, blockTypes, categoryColumns, filterColumns, kpiText, kpiValue, periodColumns, periodNote, secondColumns, summaryExportTotals, summaryRows, tableLimit, withBlockType, withSource, scopeText, teamWideText, type Dashboard, type DashboardBlock, type Dataset, type Narrowed, type SummaryRow } from '../dashboardPages'
 
 // DSH-05, DSH-06 The blocks of a Dashboard page: a KPI tile (Metric, UI-STANDARDS §9), a bar, line or pie chart — the
 // On-Demand insight charts in the shared chart frame (OND-12: legend, Data labels, Table / Chart) — and a summary table
@@ -38,6 +38,7 @@ export function KpiTile({ dataset, block, narrowed, tabName, onOpenTab }: { data
   return <Metric label={block.title} value={narrowed.page.rows.length || block.measure === 'count' ? kpiText(value) : '—'} hint={<>
     <span>{blockSubject(dataset, block, value.currency)} · {narrowed.page.rows.length ? counted(narrowed) : noData.title}</span>
     {dataset.capped && <span className="dsh-capped" role="note">{dataset.capped}</span>}
+    {dataset.scope?.kind === 'team' && <span className="dsh-scope-note" role="note"> · {teamWideText}</span>}
     {value.currencies.length > 1 && <label className="od-currency-pick">Currency<select aria-label={`Currency of ${block.title}`} value={value.currency} onChange={(event) => setCurrency(event.target.value)}>{value.currencies.map((entry) => <option key={entry.code} value={entry.code}>{entry.code} ({entry.rows} row{entry.rows === 1 ? '' : 's'})</option>)}</select></label>}
     {tabName && onOpenTab && <button type="button" className="text-button" aria-label={`Open the tab ${tabName} (${block.title})`} onClick={onOpenTab}>Open {tabName} →</button>}
   </>} />
@@ -56,7 +57,7 @@ export function BlockPanel({ id, dataset, block, narrowed, colors, size = pairFa
   const cappedPill = dataset.capped && !problems.length ? <span className="chart-filtered dsh-capped-pill" title={dataset.capped} aria-label={dataset.capped}><Pill tone="warning">Capped</Pill></span> : null
   const pill = filterPill || cappedPill ? <>{cappedPill}{filterPill}</> : null
   return <ChartPanel id={id} kind={kindOf(block.type)} className={`od-insight dsh-block dsh-block-${block.type}`} size={size} source={source} arranging={arranging} title={block.title} titleHidden={block.options?.elements?.title === false}
-    info={problems.length || !narrowed ? undefined : <ul className="od-rules"><li>Type: {blockTypeLabel(block.type)} · from {dataset.name}.</li><li>{blockSubject(dataset, block)}.</li><li>{periodNote(dataset, block)}.</li><li>Its own filters: {filters || 'none'}.</li><li>Rows: {counted(narrowed)}.</li>{dataset.readAt && <li>Read from Azure DevOps: {dataset.readAt.slice(0, 16).replace('T', ' ')} UTC (↻ Refresh Azure queries in the page’s ⋯ reads it again).</li>}{dataset.capped && <li>{dataset.capped}</li>}{block.type !== 'table' && <ChartCountInfo page={narrowed.page} insight={asInsight(block)} />}{(block.type === 'narrative' ? narrativeInfo(narrowed.page, asInsight(block)) : insightRules(narrowed.page, asInsight(block))).map((entry) => <li key={entry}>{entry}</li>)}<li>The period (Year / Quarter / Month above) keeps the rows whose {dataset.page.columns.find((column) => column.id === block.period)?.name ?? 'date'} falls in it; rows without that date are left out.</li></ul>}
+    info={problems.length || !narrowed ? undefined : <ul className="od-rules"><li>Type: {blockTypeLabel(block.type)} · from {dataset.name}.</li><li>{blockSubject(dataset, block)}.</li><li>{periodNote(dataset, block)}.</li><li>Its own filters: {filters || 'none'}.</li><li>Rows: {counted(narrowed)}.</li>{dataset.readAt && <li>Read from Azure DevOps: {dataset.readAt.slice(0, 16).replace('T', ' ')} UTC (↻ Refresh Azure queries in the page’s ⋯ reads it again).</li>}{dataset.capped && <li>{dataset.capped}</li>}{dataset.scope && <li>{scopeText(dataset.scope, dataset.page.rows.length)}</li>}{block.type !== 'table' && <ChartCountInfo page={narrowed.page} insight={asInsight(block)} />}{(block.type === 'narrative' ? narrativeInfo(narrowed.page, asInsight(block)) : insightRules(narrowed.page, asInsight(block))).map((entry) => <li key={entry}>{entry}</li>)}<li>The period (Year / Quarter / Month above) keeps the rows whose {dataset.page.columns.find((column) => column.id === block.period)?.name ?? 'date'} falls in it; rows without that date are left out.</li></ul>}
     action={pill || action ? <span className="button-row nowrap">{pill}{action}</span> : undefined} onResize={onResize} onReset={onReset}>
     <BlockBody dataset={dataset} block={block} narrowed={narrowed} problems={problems} colors={colors} />
   </ChartPanel>
@@ -70,8 +71,11 @@ function BlockBody({ dataset, block, narrowed, problems, colors, drill = true, q
   const outer = useContext(ExportNoteContext)
   if (problems.length || !narrowed) return <Notice tone="warning"><strong>This block cannot be shown:</strong> {problems.join(' ')} {dataset.problem ? '' : 'Its owners edit it to choose the columns again, or remove it.'}</Notice>
   // DSH-21: a capped source — the line above the block, and every export of it (summary table, Rows behind) marked.
+  // MYD-38: a source without a person field on My dashboard says, above the block, that it is team-wide.
+  if (dataset.scope?.kind === 'team' && !dataset.capped) return <><p className="muted dsh-scope-note" role="note">{teamWideText}</p><BlockContent dataset={dataset} block={block} narrowed={narrowed} colors={colors} drill={drill} quiet={quiet} /></>
   if (dataset.capped) return <ExportNoteContext.Provider value={{ prefix: `${outer?.prefix ?? ''}Capped-`, line: [outer?.line, dataset.capped].filter(Boolean).join(' · ') }}>
     <p className="muted dsh-capped" role="note">{dataset.capped}</p>
+    {dataset.scope?.kind === 'team' && <p className="muted dsh-scope-note" role="note">{teamWideText}</p>}
     <BlockContent dataset={dataset} block={block} narrowed={narrowed} colors={colors} drill={drill} quiet={quiet} />
   </ExportNoteContext.Provider>
   return <BlockContent dataset={dataset} block={block} narrowed={narrowed} colors={colors} drill={drill} quiet={quiet} />
@@ -200,7 +204,7 @@ export function BlockDialog({ datasets, dashboard, block, isNew, preview, onCanc
         <select aria-label="Data source" value={draft.source} onChange={(event) => { const next = datasets.find((entry) => entry.key === event.target.value); if (next) { setDraft(withSource(next, draft)); setError('') } }}>
           {datasets.map((entry) => <option key={entry.key} value={entry.key} disabled={Boolean(entry.problem) && entry.key !== draft.source}>{entry.name}{entry.problem ? ' (not available)' : ` (${entry.kind ?? 'table page'})`}</option>)}
         </select>
-        <small>{dataset.problem || dataset.note || `The rows of ${dataset.name} as saved in Git (${page.rows.length} row${page.rows.length === 1 ? '' : 's'}).`}{dataset.capped && !dataset.problem ? ` ${dataset.capped}` : ''}</small>
+        <small>{dataset.problem || dataset.note || `The rows of ${dataset.name} as saved in Git (${page.rows.length} row${page.rows.length === 1 ? '' : 's'}).`}{dataset.capped && !dataset.problem ? ` ${dataset.capped}` : ''}{dataset.scope && !dataset.problem ? ` ${scopeText(dataset.scope, page.rows.length)}` : ''}</small>
       </label>
       {isToolSource(draft.source) && !source.problem && <div className="dsh-status-toggle">
         <label className="check"><input type="checkbox" checked={!draft.hideStatus} onChange={(event) => { setDraft(withStatusShown(source, draft, event.target.checked)); setError('') }} />Show expiry status</label>

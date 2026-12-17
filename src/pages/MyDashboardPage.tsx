@@ -27,7 +27,7 @@ import { defaultStreamReleases } from '../releaseOverview'
 import { pulseStreamsKey, readPulseStreams } from '../pulseStreams'
 import { entryOf, removedSourceOf, sourceEntries, type LoadAction, type SourceInput } from '../dashboardSources'
 import { useToolValidationsEnv } from '../useToolValidations'
-import { arrangeMyItems, isSection, maxMyBlocks, myBlankBlock, myDashboardKey, myDashboardOut, myDashboardPage, myDashboardViewKey, mySections, parseMyDashboard, sectionKindSize, withBlock, withoutBlock, type MyDashboard } from '../myDashboard'
+import { arrangeMyItems, isSection, limitToMe, maxMyBlocks, myBlankBlock, myDashboardKey, myDashboardOut, myDashboardPage, myDashboardViewKey, mySections, parseMyDashboard, sectionKindSize, withBlock, withoutBlock, type MyDashboard } from '../myDashboard'
 import { cleanOptions, insightKindOf as kindOf, withoutHidden } from '../onDemand'
 import { parseTracker, type KpiTracker } from '../kpiTracker'
 import { runInBackground } from '../backgroundJobs'
@@ -105,7 +105,9 @@ export function MyDashboardPage({ month, azure, store, my, navigate, views, canS
       // MYD-26: the Azure DevOps queries the app reads (streams, Tool Validations, the person's own My views).
       connections: { profiles: azure.connectionProfiles, state: store.state, viewingAs: readOnly },
     }
-    return sourceEntries(input, (key) => usedKey === '*' || usedKey.split(',').includes(key))
+    // MYD-37…MYD-40: every source limited to the viewer (resolved now, never stored in a block); a source without a
+    // person field stays team-wide and says so.
+    return limitToMe(sourceEntries(input, (key) => usedKey === '*' || usedKey.split(',').includes(key)), my.me, myNames(items, my.me))
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [areaKey, usedKey, monthsKey, items, settings, store.state, azure.connectionProfiles, kpi, history?.file, history?.loaded, onDemand?.pages, toolStore?.shown, toolStore?.connected, toolStore?.loaded, my.me.email, my.me.name, sources?.git.connected, windchill?.views, windchill?.sources, excludedKey, readOnly])
   const sourceOf = (key: string) => entryOf(entries, key, sees)
