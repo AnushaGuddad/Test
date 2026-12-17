@@ -2,6 +2,15 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v21.10.0 — 2026-12-17
+
+**Added**
+- **Pulse Check → Period: PI and Date range** (QV-80…QV-83): besides Month, Quarter, Half-year and Year, Pulse Check counts the releases of a **Date range** (From – To, by the UTC day of each stream's own counting date, each release once over the range, against the same number of days just before) or of a **PI** (the PIs and their dates from the Time Writing iteration tree; a PI counts its months as the PI Review Meeting's Releases in the PI does, against the previous PI; **Use the PI's dates** counts its exact days as a Date range). The Counted releases table and its Export follow the period. The choice is kept per person; Month stays the default. Limits: LIM-670…LIM-674.
+
+DF-1480…DF-1489, SM-740…SM-744; TC-QV-65…TC-QV-69.
+
+PR #227.
+
 ## v21.9.1 — 2026-12-17
 
 - **Content / Model Releases: a month without a Windchill release is one quiet line** (CMR): "No Windchill release in {month}." with the steps, the most common folders and the months with releases behind ⓘ Why no release; a folder setup problem still shows the warning with its steps.
