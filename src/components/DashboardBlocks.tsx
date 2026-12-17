@@ -218,7 +218,7 @@ export function BlockDialog({ datasets, dashboard, block, isNew, preview, onCanc
       {/* CHT-66: a Narrative's Group by takes the place of Categories by. */}
       {narrative && <NarrativeFields part="data" page={page} insight={asDraft} onChange={onNarrative} />}
       {/* CHT-84: a Simple table's columns, sort and row limit take the place of the fields and the measure. */}
-      {listed && <SimpleTableFields page={page} spec={draft.list} onChange={(list) => edit({ list })} />}
+      {listed && <SimpleTableFields key={draft.source} page={page} spec={draft.list} onChange={(list) => edit({ list })} />}
       {chart && chart !== 'pie' && chart !== 'pareto' && chart !== 'table' && <label>{secondLabel(chart)}
         <select aria-label={secondLabel(chart)} value={draft.second} onChange={(event) => edit({ second: event.target.value })}>
           <option value="">— None —</option>

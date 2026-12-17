@@ -1,7 +1,8 @@
 // PIS-05…PIS-07 The figures of the Insights ticked as slides, worked out when the meeting is built — the same rules as the
 // panel (narrowRows, blockData, kpiValue, narrativeLines) over the datasets the builder's rights give (builtinInsights.ts
 // piReviewDatasets). A source the builder may not see gives the fixed sentence and no row is worked out or kept; a source
-// not read gives the other fixed sentence (PIS-07). The snapshot keeps figures, never rows. Loaded on demand at the build.
+// not read gives the other fixed sentence (PIS-07). The snapshot keeps figures, never rows — but a Simple table, which keeps the shown values of its first 50 rows (CHT-89).
+// Loaded on demand at the build.
 import { asInsight, blockData, blockProblems, blockSubject, kpiText, kpiValue, narrowRows, narrowToDays, summaryRows, type DashboardBlock, type Dataset } from './dashboardPages.ts'
 import { formatShown, isNestedPivot, listData, valueText } from './onDemandInsights.ts'
 import { listSlideTable, maxListSlideRows } from './simpleTable.ts'

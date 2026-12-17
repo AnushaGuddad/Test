@@ -8,7 +8,7 @@ import { cellSortValue, displayText, isHiddenFigure, hiddenFigure, type Insight,
 
 export const maxListFields = 30, maxListLimit = 10000
 // A slide of the PI Review Meeting shows at most this many rows of a Simple table (as a Pivot table's 50 categories).
-export const maxListSlideRows = 50
+export const maxListSlideRows = 50, maxListSlideCell = 120
 export const emptyList = (): ListSpec => ({ fields: [] })
 // The columns that can be listed: every column of the source but a Formula column (its values are worked out on the
 // table page, not kept with the rows).
@@ -82,8 +82,9 @@ export function listRules(page: OnDemandPage, insight: Pick<Insight, 'list'>): s
     'Search, Filter by column and Export work on the rows listed.',
   ]
 }
-// CHT-89: a Simple table on a slide of the PI Review Meeting — the headings and the first 50 rows as shown.
+// CHT-89: a Simple table on a slide of the PI Review Meeting — the headings and the first 50 rows as shown, each cell cut to
+// 120 characters with “…” (a Long text would not fit a slide nor the meeting's snapshot).
 export function listSlideTable(page: OnDemandPage, insight: Pick<Insight, 'list'>, rows: OnDemandRow[]): { head: string[]; rows: string[][] } {
   const columns = listColumns(page, insight.list)
-  return { head: columns.map((column) => column.name), rows: rows.slice(0, maxListSlideRows).map((row) => columns.map((column) => listCellText(column, row))) }
+  return { head: columns.map((column) => column.name), rows: rows.slice(0, maxListSlideRows).map((row) => columns.map((column) => { const value = [...listCellText(column, row)]; return value.length > maxListSlideCell ? `${value.slice(0, maxListSlideCell - 1).join('')}…` : value.join('') })) }
 }

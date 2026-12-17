@@ -162,3 +162,11 @@ test('CHT-87: an older app’s rules — an unknown type is left out of a page f
   assert.deepEqual(parsed.dashboard.blocks, [])
   assert.match(parsed.dropped[0], /“Future” has an unknown type \(sankey\): left out\./)
 })
+
+test('CHT-89: a long cell is cut to 120 characters on a slide (TC-CHT-77)', () => {
+  const long = 'x'.repeat(300)
+  const table = listSlideTable(page(), { list: { fields: ['nm'] } }, [{ id: 'r1', cells: { nm: long } }, { id: 'r2', cells: { nm: 'short' } }])
+  assert.equal([...table.rows[0][0]].length, 120)
+  assert.ok(table.rows[0][0].endsWith('…'))
+  assert.equal(table.rows[1][0], 'short')
+})
