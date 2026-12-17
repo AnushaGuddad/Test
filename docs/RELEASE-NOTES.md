@@ -2,6 +2,15 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v21.13.3 — 2026-12-17
+
+**Fixed**
+- **Interoperability from a release tree: Completed again by the Release Notes or Verification Report** — since the release-tree rule a release was Completed only when every work item under it was QA/QE-signed, so Interoperability showed 0 Completed (KB-343). A release is now Completed when its Release Notes or Verification Report (by its Title, as the title rule, else its Type field) has a QA/QE signature, the first of those deciding the month (also by Date range and a PI's dates); only Documents, Artifacts and Artifact Reviews count as documents (Tasks, Bugs and other types are ignored for Supported, "n of m" and the unsigned list); each release carries its Type of Release from the Area Path — the Releases table's Release type column, Pulse Check's Counted releases and the release's name (QV-98; changed QV-90, QV-92, QV-93, QV-96).
+
+DF-1520, DF-1521, DF-1525, DF-1533; LIM-680; TC-QV-75, TC-QV-79, TC-QV-81, TC-QV-83 (TC-QV-76 retired).
+
+PR #236.
+
 ## v21.13.2 — 2026-12-17
 
 **Fixed**
