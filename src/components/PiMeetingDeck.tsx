@@ -10,7 +10,7 @@ import { showSlide } from '../slideHtml'
 import { isRunning, subscribeJobs } from '../backgroundJobs'
 import { slideKindLabel } from '../piMeetingSlides'
 import { actionKeyOf, draftNotes, isActionSection, notesProblem, sameNotes, withActions, type NotesDraft, type PiNotes } from '../piMeetingActions'
-import { ActionEditor, ListEditor, WithMeetingLists, type MeetingActionsEnv, type MeetingEditors } from './PiMeetingActions'
+import { ActionEditor, AddAction, ListEditor, WithMeetingLists, type MeetingActionsEnv, type MeetingEditors } from './PiMeetingActions'
 
 // PIR-180…PIR-189 The PI Review Meeting on screen, in two modes: Review — everyone, look only,
 // the slides in the person's scope — and Conduct — the holders of "PI Review Meeting: conduct": the whole deck with the
@@ -210,6 +210,8 @@ function DeckView({ meeting, reviewOnly = false, restoreFocus, lists, editors }:
           </div>
           {slideKey && editors && notes && <ActionEditor slide={slideKey} notes={notes} change={change} editors={editors} />}
           {listKey && editors && <ListEditor which={listKey} editors={editors} />}
+          {/* PIR-289: an action from any slide (the Action list slide has the button in its own editor). */}
+          {conducting && editors && notes && actions && current && slideKey !== 'actions' && <AddAction key={`add-${at}`} notes={notes} change={change} editors={editors} saveWhy={meeting.actionsSaveWhy(deck)} />}
         </div>
       </div>
       <div className="modal-actions">

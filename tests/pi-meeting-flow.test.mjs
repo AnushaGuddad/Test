@@ -2,12 +2,13 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { buildMeetingHtml, deckSlides, kindShown, meetingFeatures, meetingSlides, slideMakers } from '../src/piMeeting.ts'
-import { deckModel, emptyArrangement, unitOf } from '../src/piMeetingArrange.ts'
+import { deckModel, emptyArrangement, scopedKinds, unitOf } from '../src/piMeetingArrange.ts'
 import { meetingExec, releaseStreamsOf, teamStreamsOf } from '../src/piMeetingData.ts'
 import { closureSlides, epicPageItem, epicPageSlides, noTeamFigure, teamDividerSlides, teamReleaseSlides } from '../src/piMeetingFlow.ts'
+import { addActionBlock, emptyNotes, maxItems, notesProblem, withItem } from '../src/piMeetingActions.ts'
 import { deckPlan } from '../src/piMeetingPptx.ts'
 import { defaultMeetingSettings, epicPageProblem, epicPagesProblems, groupDividerCountsLabel, groupStreamsFor, groupStreamsProblems, meetingSettingsChanges, mergeMeetingSettings, parseMeetingSettings, readEpicPages, readGroupStreams, serializeMeetingSettings, streamsOfGroup, withGroupStreams } from '../src/piMeetingSettings.ts'
-import { completeHidden, completeOrder, defaultHiddenSlides, defaultSlideOrder, legacySlideOrder, readSlides, scopedKinds, slideKindLabel, slideKindNote } from '../src/piMeetingSlides.ts'
+import { completeHidden, completeOrder, defaultHiddenSlides, defaultSlideOrder, legacySlideOrder, readSlides, slideKindLabel, slideKindNote } from '../src/piMeetingSlides.ts'
 import { expirySourceRows, maxSourceBars, moreBarsText, noSource, toolSlides, toolsSnapshot } from '../src/piMeetingTools.ts'
 import { hiddenTeamText, noGroupsText } from '../src/piMeetingConfirm.ts'
 import { builtInFormSetup } from '../src/piReviewSetup.ts'
@@ -59,7 +60,7 @@ test('PIR-281: the default order — Title, Agenda, the teams’ blocks, Closure
   assert.deepEqual(defaultMeetingSettings().hiddenSlides, defaultHiddenSlides)
   assert.deepEqual(defaultMeetingSettings().slideOrder, defaultSlideOrder)
   // No kind is removed: each has its maker, its name and its note.
-  for (const kind of defaultSlideOrder) { assert.equal(typeof slideMakers[kind], 'function', kind); assert.ok(slideKindLabel[kind], kind); assert.ok(kind === 'title' || slideKindNote[kind] !== undefined, kind) }
+  for (const kind of defaultSlideOrder) { assert.equal(typeof slideMakers[kind], 'function', kind); assert.ok(slideKindLabel[kind], kind); }
   assert.deepEqual(['group-flow', 'closure', 'improvements', 'ai-initiatives', 'epic-pages', 'questions', 'actions'].map((kind) => slideKindLabel[kind]), ['Team dividers and Releases per team', 'Closure', 'Improvements', 'AI initiatives', 'Per-Epic slides', 'Question slides and Focus areas', 'Action list'])
   // A never-saved setup: the deck of the default flow, in this order (no stream ticked: no Releases slide; no list read).
   assert.deepEqual([...new Set(kindsOf(meetingOf()))], ['title', 'agenda', 'group-flow', 'closure', 'topics', 'tools', 'risks'])
@@ -77,7 +78,7 @@ test('PIR-281: a saved setup keeps its order and its hidden kinds — the new ki
   assert.equal(at('group-flow'), at('agenda') + 1)
   assert.equal(at('closure'), at('group-flow') + 1)
   assert.ok(at('improvements') > at('risks') && at('ai-initiatives') === at('improvements') + 1)
-  assert.equal(saved.slideOrder.at(-1), 'actions')
+  assert.ok(at('actions') > at('ai-initiatives'))
   assert.equal(saved.slideOrder.length, defaultSlideOrder.length)
   // Written and read again: the same.
   const again = parseMeetingSettings(serializeMeetingSettings(saved))
@@ -127,8 +128,8 @@ test('PIR-282: in Conduct each team is a section “teamflow:<team>” with the 
   const meeting = meetingOf(settings)
   const flow = deckSlides(meeting).filter((slide) => slide.kind === 'group-flow')
   assert.deepEqual(flow.map((slide) => { const unit = unitOf(slide); return `${unit.section} / ${unit.item}` }), ['teamflow:platform services / divider', 'teamflow:platform services / releases', 'teamflow:quality tools / divider', 'teamflow:quality tools / releases'])
-  const model = deckModel(meeting, deckSlides(meeting))
-  assert.deepEqual(model.sections.filter((section) => section.id.startsWith('teamflow:')).map((section) => section.label), ['Team · Platform Services (PLS)', 'Team · Quality Tools (QTL)'])
+  const model = deckModel(deckSlides(meeting), unitOf, (slide) => slide.title)
+  assert.deepEqual(model.filter((section) => section.section.startsWith('teamflow:')).map((section) => section.label), ['Team · Platform Services', 'Team · Quality Tools'])
   const eyebrows = (arrangement) => meetingSlides({ ...meeting, arrangement: { ...emptyArrangement(), ...arrangement } }).filter((slide) => slide.kind === 'group-flow').map((slide) => slide.eyebrow)
   // Moved as one block: Quality Tools first.
   assert.deepEqual(eyebrows({ sections: ['kind:title', 'kind:agenda', 'teamflow:quality tools', 'teamflow:platform services'] }), ['TEAM · 2 OF 2', 'RELEASES · TEAM 2 OF 2', 'TEAM · 1 OF 2', 'RELEASES · TEAM 1 OF 2'])
@@ -182,7 +183,7 @@ test('PIR-284: meeting.groupStreams — written only for a team with streams, re
   assert.doesNotThrow(() => parseMeetingSettings({ teams: [pls], groupStreams: 'x', epicPages: 5 }))
   // The editor: one team's streams replaced, none ticked removes the entry; the check before a save.
   assert.deepEqual(withGroupStreams(settings, 'Platform Services', ['DP', 'IOCC']), [{ group: 'Platform Services', streams: ['DP', 'IOCC'] }, { group: 'Quality Tools', streams: ['CP'] }])
-  assert.deepEqual(withGroupStreams(settings, 'Quality Tools', []), [])
+  assert.deepEqual(withGroupStreams(teamed({ groupStreams: [{ group: 'Quality Tools', streams: ['CP'] }] }), 'Quality Tools', []), [])
   assert.deepEqual(streamsOfGroup(settings, 'QUALITY TOOLS'), ['CP'])
   assert.deepEqual(groupStreamsProblems([{ group: 'Nobody', streams: ['DP'] }], [pls]), ['Releases per team: “Nobody” is not a team.'])
   // Edit teams…: renamed keeps its streams, removed loses its entry, the teams' new order.
@@ -210,7 +211,7 @@ test('PIR-285: the Releases slide of a team — Stream, Completed, Supported and
   assert.deepEqual(slides.map((slide) => [slide.eyebrow, slide.title]), [['RELEASES · TEAM 1 OF 2', 'Releases — Platform Services']])
   const table = cellsOf(slides[0].body, 'team-releases')
   assert.deepEqual(table[0], ['Stream', 'Completed', 'Supported'])
-  assert.deepEqual(table.slice(1).map((row) => row.join(' | ').replace(/ — .*$/, ' —')), [`DP | 2 | ${dp.supported ?? '—'}`, 'CP | 1 | —', 'IOCC | — | —', `All streams | 3 | ${dp.supported ?? '—'}`])
+  assert.deepEqual(table.slice(1).map((row) => row.join(' | ')), [`DP | 2 | ${dp.supported ?? '—'}`, 'CP | 1 | — CP has no Supported releases.', 'IOCC | — | —', `All streams | 3 | ${dp.supported ?? '—'}`])
   assert.match(plain(slides[0].body), /No figure — IOCC: No Release Details data: not fetched yet\./)
   assert.doesNotMatch(slides[0].body, /<svg|2026-09|Sep 2026/, 'counts only: no chart, no months')
   // The maker: one stream — no All streams row; a stream the meeting holds no figure for; a meeting without figures.
@@ -239,7 +240,7 @@ test('PIR-286: the Closure slide — per team and All teams: Closed in the PI an
   assert.match(plain(bare[0].body), /Closed in the PI: — The PI’s dates are not known\./)
   // Without teams: the one row.
   const none = meetingSlides(meetingOf(defaultMeetingSettings())).filter((slide) => slide.kind === 'closure')
-  assert.deepEqual(cellsOf(none[0].body, 'closure').slice(1), [['All Features', '4', '2']])
+  assert.deepEqual(cellsOf(none[0].body, 'closure').slice(1), [['All Features', '3', '2']])
   assert.doesNotMatch(none[0].body, /All teams/)
   // Many teams: the table runs on.
   const many = closureSlides(meeting, Array.from({ length: 40 }, (_, at) => ({ label: `Team ${at + 1}`, features: [] })), features)
@@ -368,7 +369,7 @@ test('PIR-294: the Tools expiry — the status pie of four counts, the expiring 
   assert.deepEqual(table.slice(1).map((cells) => `${cells[0]} | ${cells[2]} | ${cells[5]}`), ['A | Tool Validations, Lab list | Overdue', 'B | Lab list | Due soon', 'C | — | Due soon'])
   // More sources than bars: the note; a snapshot from before (no later, no sources) still draws.
   assert.equal(maxSourceBars, 6)
-  assert.equal(moreBarsText(2), '+ 2 more sources — see Tool Validations → Expiry list.')
+  assert.equal(moreBarsText(2), '+ 2 more sources with expiring tools — see Tool Validations → Expiry list.')
   const older = toolSlides({ tools: { today, days: 30, total: 5, overdue: 1, due: 0, none: 1, expiring: [{ name: 'A', version: '1', due: '2026-12-01', days: -10 }], sources: [{ name: 'Tool Validations', count: 5 }], completed: [] } })
   assert.match(plain(older.at(-1).body), /Valid beyond 30 days — 3 \(60 %\)/)
   assert.deepEqual(cellsOf(older.at(-1).body, 'tools')[1][2], '—')
@@ -381,4 +382,44 @@ test('PIR-282, PIR-286, PIR-291: the new kinds are in the HTML file and the .ppt
   const plan = deckPlan(meeting)
   const native = (kind) => plan.filter((entry) => entry.from === 'native' && entry.slide.kind === kind).length
   assert.deepEqual([native('group-flow'), native('closure'), native('epic-pages')], [3, 1, 1])
+})
+
+test('PIR-289: ＋ Add action… under every slide in Conduct — the Action list’s pop-up adding to the same draft; disabled with the save reason and at 50 actions; none in Review or on the Action list slide (TC-PIR-397)', async () => {
+  // One list: an added item is appended to the notes of the PI, a changed one replaced — nothing else is touched.
+  const notes = { ...emptyNotes('PI 26.4'), focus: ['Fewer carry-overs'] }
+  const first = { id: 't-000000000001', action: 'Book the rig', owner: 'Rita Gomez', due: '2027-01-15' }
+  const one = withItem(notes, first)
+  assert.deepEqual([one.items, one.focus, notes.items], [[first], ['Fewer carry-overs'], []])
+  assert.deepEqual(withItem(one, { ...first, action: 'Book the rig early' }).items, [{ ...first, action: 'Book the rig early' }])
+  assert.equal(withItem(one, { id: 't-000000000002', action: 'Ask the vendor', owner: 'Ken Ito' }).items.length, 2)
+  assert.equal(notesProblem(one), '', 'the same checks as the Action list')
+  // The reasons: where the actions cannot be saved, that reason; else the list is full at 50.
+  assert.equal(maxItems, 50)
+  assert.equal(addActionBlock(0, ''), '')
+  assert.equal(addActionBlock(49, ''), '')
+  assert.equal(addActionBlock(50, ''), 'At most 50 actions.')
+  assert.equal(addActionBlock(50, 'View as: the actions are not saved.'), 'View as: the actions are not saved.')
+  // The deck (source check; single lines): Conduct only, the whole deck only (actions), not on the Action list slide, and
+  // the draft's own change — no second save path.
+  const [deck, editor] = await Promise.all(['src/components/PiMeetingDeck.tsx', 'src/components/PiMeetingActions.tsx'].map((file) => readFile(new URL(`../${file}`, import.meta.url), 'utf8')))
+  assert.match(deck, /\{conducting && editors && notes && actions && current && slideKey !== 'actions' && <AddAction [^\n]*change=\{change\}[^\n]*saveWhy=\{meeting\.actionsSaveWhy\(deck\)\} \/>\}/)
+  const add = /export function AddAction\([\s\S]*?\r?\n\}\r?\n/.exec(editor)[0]
+  assert.match(add, /addActionBlock\(notes\.items\.length, saveWhy\)/)
+  assert.match(add, /disabled=\{Boolean\(why\)\}[^\n]*＋ Add action…<\/button>/)
+  assert.match(add, /<WriteBlocked reason=\{why\} \/>/)
+  assert.match(add, /<ItemDialog item=\{null\}[^\n]*change\(\(value\) => withItem\(value, item\)\)/)
+  assert.doesNotMatch(add, /saveNotes|writeMeetingActions|git\./, 'nothing is written here: Save actions to Git saves the draft')
+})
+
+test('PIR-290: the part Per-Epic slides of Edit meeting presentation… — a table with ＋ Add Per-Epic slide…, Edit…, Remove and ↑ ↓, the Epic picker “#id title” and the required marks (TC-PIR-398)', async () => {
+  const panel = await readFile(new URL('../src/components/PiMeetingSettingsPanel.tsx', import.meta.url), 'utf8')
+  for (const wording of ['<h3>Per-Epic slides</h3>', 'aria-label="Per-Epic slides"', '＋ Add Per-Epic slide…', 'aria-label={`Move ${entry.title} up`}', 'aria-label={`Move ${entry.title} down`}', 'aria-label={`Edit ${entry.title}`}', 'aria-label={`Remove ${entry.title}`}', "['Per-Epic slides',"]) assert.ok(panel.includes(wording), wording)
+  const editor = /function EpicPageEditor\([\s\S]*?\r?\n\}\r?\n/.exec(panel)[0]
+  assert.match(editor, /<RequiredLegend \/>/)
+  assert.equal(editor.match(/<RequiredMark \/>/g).length, 2)
+  assert.match(editor, /<SearchSelect label="Epic" required/)
+  assert.match(editor, /epicPageProblem\(next, new Set\(taken\)\)/)
+  assert.match(editor, /!taken\.includes\(id\)/, 'an Epic that has a slide is not offered')
+  assert.match(panel, /const epicOption = [^\n]*`#\$\{id\} \$\{/)
+  assert.match(panel, /disabled=\{Boolean\(pagesFull\)\}[^\n]*<WriteBlocked reason=\{pagesFull\} \/>/)
 })

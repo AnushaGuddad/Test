@@ -264,6 +264,10 @@ export const draftNotes = (draft: NotesDraft, base: PiNotes): PiNotes => sameNot
 
 // PIR-259: why the actions cannot be saved ('' when they can) — the same refusals as the other shared files of PI
 // Review, the right "PI Review Meeting: conduct" (rightWhy: the reason from the role rights, '' when held).
+// PIR-289: ＋ Add action… under every slide in Conduct — why the button is disabled ('' when it can be used): the reason
+// the actions cannot be saved (PIR-259), else the list is full; and the one way an item enters the list (PIR-258).
+export const addActionBlock = (count: number, saveWhy: string): string => saveWhy || (count >= maxItems ? `At most ${maxItems} actions.` : '')
+export const withItem = (notes: PiNotes, item: ActionItem): PiNotes => ({ ...notes, items: notes.items.some((entry) => entry.id === item.id) ? notes.items.map((entry) => entry.id === item.id ? item : entry) : [...notes.items, item] })
 export function notesSaveBlock(input: { isSample: boolean; viewingAs: boolean; connected: boolean; readOnly: boolean; rightWhy: string; fileError: string; loaded: boolean }): string {
   if (input.viewingAs) return 'Viewing as someone else: read only — nothing is saved.'
   if (input.isSample) return 'Synthetic sample data is loaded. Saving to Git is disabled.'

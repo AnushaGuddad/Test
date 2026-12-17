@@ -4,7 +4,7 @@ import { PersonPicker } from './PersonPicker'
 import { useRecordFeatures, type RecordsAzure } from './RecordFeatures'
 import { projectApiBase } from '../azureClient'
 import { formatDate } from '../format'
-import { emptyNotes, itemLink, kindList, maxActionText, maxEntries, maxFocus, maxFocusText, maxItemText, maxItems, newItemId, notesProblem, slideTitles, type ActionItem, type ActionKey, type PiNotes, type SlideKey } from '../piMeetingActions'
+import { addActionBlock, emptyNotes, itemLink, kindList, maxActionText, maxEntries, maxFocus, maxFocusText, maxItemText, maxItems, newItemId, notesProblem, slideTitles, withItem, type ActionItem, type ActionKey, type PiNotes, type SlideKey } from '../piMeetingActions'
 import type { AnyRecords, RecordFields, RecordItem } from '../records'
 import { improvementRecords } from '../improvements'
 import { initiativeRecords } from '../aiInitiatives'
@@ -135,12 +135,26 @@ function ActionsEditor({ notes, change, editors }: { notes: PiNotes; change: Cha
     </table></div>}
     <div className="button-row"><button type="button" className="ghost" disabled={full} title={full ? `At most ${maxItems} actions.` : undefined} onClick={() => setEditing('new')}>＋ Add action…</button>{full && <WriteBlocked reason={`At most ${maxItems} actions.`} />}</div>
     {editing && <ItemDialog item={editing === 'new' ? null : editing} people={people} name={name} onClose={() => setEditing(null)}
-      onDone={(item) => { change((value) => ({ ...value, items: value.items.some((entry) => entry.id === item.id) ? value.items.map((entry) => entry.id === item.id ? item : entry) : [...value.items, item] })); setEditing(null) }} />}
+      onDone={(item) => { change((value) => withItem(value, item)); setEditing(null) }} />}
     {removing && <Modal eyebrow="PI REVIEW MEETING · ACTION LIST" title="Remove this action?" form={false} onClose={() => setRemoving(null)}>
       <p>“{removing.action}” is taken out of the action list when you save the actions to Git.</p>
       <div className="modal-actions"><button type="button" className="ghost" onClick={() => setRemoving(null)}>Cancel</button><button type="button" className="danger-button" onClick={() => { const id = removing.id; change((value) => ({ ...value, items: value.items.filter((entry) => entry.id !== id) })); setRemoving(null) }}>Remove</button></div>
     </Modal>}
   </>
+}
+
+// PIR-289: ＋ Add action… under every slide of the deck in Conduct — the pop-up of the Action list, adding one item to
+// the same draft (written only by Save actions to Git). Disabled with the reason where the actions cannot be saved
+// (saveWhy: the reasons of PIR-259) and at 50 actions. Not on the Action list slide, whose editor has the button.
+export function AddAction({ notes, change, editors, saveWhy }: { notes: PiNotes; change: Change; editors: MeetingEditors; saveWhy: string }) {
+  const [adding, setAdding] = useState(false)
+  const why = addActionBlock(notes.items.length, saveWhy)
+  return <div className="button-row pma-add-action">
+    <button type="button" className="ghost" disabled={Boolean(why)} title={why || undefined} onClick={() => setAdding(true)}>＋ Add action…</button>
+    <WriteBlocked reason={why} />
+    {!why && <small className="muted">{notes.items.length ? `${notes.items.length} on the Action list.` : 'Adds to the Action list.'}</small>}
+    {adding && <ItemDialog item={null} people={editors.env.people} name={editors.env.name} onClose={() => setAdding(false)} onDone={(item) => { change((value) => withItem(value, item)); setAdding(false) }} />}
+  </div>
 }
 
 function ItemDialog({ item, people, name, onClose, onDone }: { item: ActionItem | null; people: string[]; name: string; onClose: () => void; onDone: (item: ActionItem) => void }) {

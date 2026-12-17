@@ -62,7 +62,8 @@ function fakeAzure() {
   }
 }
 const policy = () => { const value = defaultPolicy(); value.defaultRole = 'Team Member'; value.members = { 'rita.gomez@example.com': ['Scrum Master'] }; return serializeAccess(value) }
-const meeting = { ...defaultMeetingSettings(), hiddenSlides: [], teams: [{ name: 'Platform Services', short: 'PLS', epics: [110] }, { name: 'Quality Tools', short: 'QTL', epics: [100] }] }
+// PIR-282: Team dividers and Releases per team hidden, so the Sections per person draw the team dividers (PIR-270).
+const meeting = { ...defaultMeetingSettings(), hiddenSlides: ['group-flow'], teams: [{ name: 'Platform Services', short: 'PLS', epics: [110] }, { name: 'Quality Tools', short: 'QTL', epics: [100] }] }
 async function open(gh) {
   const profile = { id: 'tw-pig', url: 'https://dev.azure.com/example/Project/_backlogs/backlog/Team%20A/Features', reason: 'Time Writing', token: 'x'.repeat(52), role: 'time-tracking', creatorEmail: 'rita.gomez@example.com' }
   const { page, context, errors } = await openPage(app, { width: 1440, height: 900, init: ({ connection, mail }) => {
@@ -175,7 +176,9 @@ test('TC-PIR-370: with groups the sections per person start with a divider per g
   const labels = [...readFileSync(await hidden.path(), 'utf8').matchAll(/aria-label="\d+ of \d+: ([^"]*)"/g)].map((found) => found[1])
   assert.ok(labels.includes('Platform Services') && !labels.includes('Quality Tools'), labels.join(' | '))
   // The group divider alone, as a single slide.
-  await arrange.getByRole('checkbox', { name: 'Show Team · Platform Services', exact: true }).uncheck()
+  // (The team's own block — hidden in this setup — is a section named "Team · Platform Services" too, PIR-282: the divider
+  // meant here is the item of Ken Ito's section.)
+  await arrange.locator('ol[aria-label="Slides of Assigned To · Ken Ito"]').getByRole('checkbox', { name: 'Show Team · Platform Services', exact: true }).uncheck()
   await counter.filter({ hasText: new RegExp(`^\\d+ / ${total - 5}$`) }).waitFor()
   assert.deepEqual(errors, [])
   await context.close()
