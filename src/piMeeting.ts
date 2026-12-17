@@ -866,6 +866,9 @@ ${widthStyle()}
 .part li{margin:0 0 3px}
 .part li.more,.themes li.more{list-style:none}
 .themes{margin:0;padding:0;list-style:none}
+.epics{margin:0;padding:0 0 0 22px;list-style:disc}
+.epics li{padding:2px 0}
+.epics-head{font-weight:700;margin-bottom:4px}
 .themes li{padding:5px 0;border-bottom:1px solid #e3e7ec}
 .fid{display:inline-block;min-width:64px;font-weight:700;color:#0b5394}
 .big{font-size:20px;--lh:28px}

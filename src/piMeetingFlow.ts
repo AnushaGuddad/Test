@@ -4,7 +4,7 @@
 // Features and the Epics' names are passed in, so nothing here reads more than the meeting's snapshot. Pure: no DOM, Git
 // or network; every value goes through text() (the layout's blocks).
 import { groupCounts, groupTiles, missingBlock, noData } from './piMeetingExec.ts'
-import { cellOf, flowSlides, paragraph, table, tiles, type Block, type Column } from './piMeetingLayout.ts'
+import { cellOf, contentWidth, flowSlides, paragraph, pointList, pointsOf, table, tiles, type Block, type Column } from './piMeetingLayout.ts'
 import { streamsOfGroup } from './piMeetingSettings.ts'
 import { sameStream, streamLabel } from './streams.ts'
 import { assigneeOf } from './piMeetingText.ts'
@@ -35,7 +35,8 @@ export function teamDividerSlides(meeting: Meeting, group: GroupSection, at: num
   return flowSlides('group-flow', `TEAM · ${at + 1} OF ${total}`, nameOf(group), [
     ...(group.team?.short ? [paragraph('big', group.team.short, { font: 20, lineHeight: 28, max: 1 })] : []),
     tiles([...(meeting.settings?.groupDividerCounts ? four : four.slice(0, 1)), stillOpenTile(meeting, group.features)]),
-    paragraph('', `Epics: ${epics.join(', ') || 'none'}`, { max: 4 }),
+    // The Epics as a bulleted list (one per line, a long title wraps), "Epics: none" without one.
+    ...(epics.length ? [paragraph('epics-head', 'Epics'), pointList(pointsOf(epics.map((epic) => ({ text: epic })), contentWidth - 24), 'epics')] : [paragraph('', 'Epics: none')]),
   ])
 }
 

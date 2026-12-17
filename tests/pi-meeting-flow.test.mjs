@@ -177,7 +177,7 @@ test('PIR-283: a team divider — TEAM · n OF N, the name, the short name, the 
   assert.deepEqual(tilesOf(second.body), ['In the PI: 3', 'Still open: 1'], 'the Feature moved to a later PI counts (PIR-98)')
   assert.match(plain(first.body), /1 closed outside the PI’s dates/, 'PLS: 202 closed the day after the PI (PIR-295)')
   assert.match(plain(first.body), />PLS</)
-  assert.match(plain(first.body), /Epics: Audits/)
+  assert.match(first.body, /<ul class="epics"><li><div class="[^"]*">Audits<\/div><\/li>/, 'the Epics as bullets (PIR-283)')
   assert.doesNotMatch(first.body, /People|under an earlier team/)
   // The tick of PIR-272 / PIR-280 — the one setting: four counts instead of the one.
   assert.equal(groupDividerCountsLabel, 'Show the counts on team dividers')
