@@ -2,7 +2,7 @@ import { isDay, maxRangeDays, rangeProblem, rangeSlices, type RangeSlice } from 
 import { piMonths, spanDays, type PiSpan } from './piSpan.ts'
 import { periodEntries } from './pulsePeriods.ts'
 import { releasesOnDays } from './windchillReleases.ts'
-import { dpMonthCounts, uniqueReleases, type CountedMilestone } from './dpMilestones.ts'
+import { dpMilestones, dpMonthCounts, uniqueReleases, type CountedMilestone } from './dpMilestones.ts'
 import { formatShortDate, monthName } from './format.ts'
 import type { DayRange } from './businessTime.ts'
 import type { AzureWorkItem } from './domain'
@@ -81,7 +81,7 @@ export function periodStream(perSlice: ReleaseStream[][], name: string): Release
 // its own rule (dpMonthCounts with its days), the releases once.
 export function dpPeriodCounts(items: AzureWorkItem[], slices: RangeSlice[]) {
   const milestones: CountedMilestone[] = slices.flatMap((slice) => dpMonthCounts(items, slice.month, undefined, slice.days).milestones)
-  const byMilestone: Record<string, number> = {}
+  const byMilestone: Record<string, number> = Object.fromEntries(dpMilestones.map(([milestone]) => [milestone, 0]))
   for (const entry of milestones) byMilestone[entry.milestone] = (byMilestone[entry.milestone] ?? 0) + 1
   return { completed: uniqueReleases(milestones.filter((entry) => entry.milestone === 'DDT')), supported: uniqueReleases(milestones), milestones, byMilestone }
 }

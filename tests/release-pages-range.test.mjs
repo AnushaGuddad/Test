@@ -5,7 +5,7 @@ import { defaultStreamReleases, cpReportFor } from '../src/releaseOverview.ts'
 import { periodStreams } from '../src/pulsePeriods.ts'
 import { rangeSlices } from '../src/pulseRange.ts'
 import { piMonths } from '../src/piSpan.ts'
-import { dpListedOn, dpMonthCounts } from '../src/dpMilestones.ts'
+import { dpListedOn, dpMilestones, dpMonthCounts } from '../src/dpMilestones.ts'
 import { ioccListedReason } from '../src/ioccMilestones.ts'
 import { ioccTreeReport, ioccTreeSignatures } from '../src/ioccTree.ts'
 import { releasesOnDays } from '../src/windchillReleases.ts'
@@ -112,6 +112,9 @@ test('QV-85: the Releases table of CP and of an IOCC release tree for a period l
     assert.deepEqual(all, [...byMonth].sort(), `${period.from} – ${period.to}`)
   }
   assert.deepEqual(ioccTreeReport(signatures, 'all', { from: '2026-10-06', to: '2026-11-02' }).rows.map((row) => [row.container.id, row.completed]).sort(), [[500, false]], 'Mobile’s notes (3 Nov) are outside; Hub is Completed in September')
+  // “n of m documents QA/QE-signed” is by the period's last day, as in a Date range of one month (QV-96).
+  const mobile = ioccTreeReport(signatures, 'all', { from: '2026-10-01', to: '2026-11-02' }).rows.find((row) => row.container.id === 100)
+  assert.deepEqual([mobile.signedByMonth, mobile.documents, mobile.unsigned.map((document) => document.id)], [1, 2, [104]])
 })
 
 test('QV-84: DP lists a release by its DDT Date on a day of the period, its milestones each by their own date; Windchill releases by a document dated on a day; IOCC says why a listed release is not counted (TC-QV-87)', () => {
@@ -120,6 +123,8 @@ test('QV-84: DP lists a release by its DDT Date on a day of the period, its mile
   const counts = dpPeriodCounts(dpItems, rangeSlices(range))
   assert.deepEqual(counts.milestones.map((entry) => `${entry.item.id}:${entry.milestone}`).sort(), ['1:DDT', '2:DDT'], 'SFV of 2 Oct outside; Cora’s PRD of 4 Nov is in November while Cora is listed in October')
   assert.deepEqual(counts.supported.map((entry) => entry.name).sort(), ['Cora', 'DoseNav'])
+  // The tile's hint names every milestone with a number, also those not Done in the period.
+  assert.deepEqual(counts.byMilestone, Object.fromEntries(dpMilestones.map(([milestone]) => [milestone, milestone === 'DDT' ? 2 : 0])))
   const month = dpPeriodCounts(dpItems, [{ month: '2026-10' }]), october = dpMonthCounts(dpItems, '2026-10')
   assert.deepEqual([month.milestones.length, month.supported.length, month.completed.length], [october.milestones.length, october.supported.length, october.completed.length], 'a whole month = the month')
   const doc = (date) => ({ row: { 'Last Modified': date } })

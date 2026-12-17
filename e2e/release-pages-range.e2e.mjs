@@ -37,10 +37,11 @@ const profiles = [
   { id: 'cp', url: 'https://tfs.example.invalid/tfs/DHP/Project/_queries/query/cp', reason: 'CP', token: 'x'.repeat(52), role: 'reference', baseUrl: 'https://tfs.example.invalid/tfs/DHP' },
   { id: 'tw', url: 'https://dev.azure.com/example/Project/_backlogs/backlog/Team%20A/Features', reason: 'Time Writing', token: 'x'.repeat(52), role: 'time-tracking', creatorEmail: 'rita.gomez@example.com' },
 ]
+const iterationReads = []
 function fakeAzure(route) {
   const path = decodeURIComponent(new URL(route.request().url()).pathname)
   const json = (body) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) })
-  if (path.endsWith('/_apis/wit/classificationnodes/iterations')) return json(tree)
+  if (path.endsWith('/_apis/wit/classificationnodes/iterations')) { iterationReads.push(path); return json(tree) }
   if (path.endsWith('/_apis/work/teamsettings/teamfieldvalues')) return json({ field: { referenceName: 'System.AreaPath' }, values: [{ value: 'Project\\Quality', includeChildren: true }] })
   if (path.endsWith('/_apis/work/backlogs/Microsoft.EpicCategory/workItems')) return json({ workItems: [] })
   if (path.endsWith('/_apis/wit/wiql')) return json({ workItems: [] })
@@ -85,6 +86,8 @@ test('TC-QV-90: a Release page by Date range and PI — the tiles and the Releas
   assert.equal(await show.getByRole('radio', { name: 'Selected month' }).getAttribute('aria-checked'), 'true', 'Selected month by default')
   assert.deepEqual(await tiles(page), [['Releases in November 2026', '1'], ['Completed', '1'], ['Supported', '1']])
   assert.deepEqual(await rowNames(page, 1), ['Vista'])
+  // SM-750: the app may read the iterations for its own needs at start; the page adds a read only once PI is chosen.
+  const readsBefore = iterationReads.length
 
   // Date range: starts as the header month, then October by day.
   await show.getByRole('radio', { name: 'Date range' }).click()
@@ -98,6 +101,7 @@ test('TC-QV-90: a Release page by Date range and PI — the tiles and the Releas
   await page.locator('.notice.error', { hasText: 'To is before From' }).waitFor({ state: 'detached' })
   assert.deepEqual(await tilesOf(page, 'Releases in 4 Oct 2026 – 31 Oct 2026'), [['Releases in 4 Oct 2026 – 31 Oct 2026', '2'], ['Completed', '2'], ['Supported', '2']])
   assert.deepEqual(await rowNames(page, 2), ['Cora', 'DoseNav'])
+  assert.equal(iterationReads.length, readsBefore, 'no iteration read for Selected month or Date range')
   const info = page.locator('.release-counts').getByRole('button', { name: /What was counted/ })
   await info.hover()
   const tip = page.getByRole('tooltip')
@@ -113,6 +117,7 @@ test('TC-QV-90: a Release page by Date range and PI — the tiles and the Releas
   await pi.selectOption({ label: (await pi.locator('option', { hasText: 'PI 2026.4' }).innerText()).trim() })
   assert.deepEqual(await tilesOf(page, 'Releases in PI 2026.4'), [['Releases in PI 2026.4', '3'], ['Completed', '3'], ['Supported', '3']])
   assert.deepEqual(await rowNames(page, 3), ['Cora', 'DoseNav', 'Vista'])
+  assert.ok(iterationReads.length > readsBefore, 'the iterations are read once PI is chosen')
   await info.hover()
   await tip.waitFor()
   assert.match(await text(tip), /Period: PI 2026\.4, 29 Sept? 2026 – 8 Dec 2026\. A PI counts its months — each month whose 15th day is inside its dates: October 2026, November 2026/)

@@ -163,6 +163,8 @@ function ReadOnlyView({ id, name, role, azure, store, month, gitNote, otherView,
   const period = useReleasePeriod(`azure:${id}`, month, azure)
   const allMonths = period.shown.kind === 'all'
   const span = period.shown.range, periodName = period.shown.label
+  // The period's name in the CP and IOCC tree tables and their file names (checked days, or the PI's name cleaned, SM-743).
+  const periodFile = span ? { label: periodName, file: period.shown.kind === 'pi' ? periodName.replace(/[^\w .-]+/g, '-') : `${span.from} to ${span.to}` } : undefined
   // Every connection's fetch is stored on its own (by connection ID).
   const status = azure.connectionStatus[id]
   const profile = loadAzureConnectionProfile(id)
@@ -436,8 +438,8 @@ function ReadOnlyView({ id, name, role, azure, store, month, gitNote, otherView,
         <QueryView formulaView={id} name={name} items={dpShown} columns={columns} orderBy={orderBy} unresolved={unresolved} queryOnly choose lead={dpLead} more={dpColumns} extra={boardColumn} actions={dpBulk} />
         {dpJoined && <CountedMissing missing={dpJoined.missing} />}
       </TablePanel>} raw={raw(items)} />
-    : isIoccTree && ioccTreeShown ? <ResultTabs id={`azure:${id}`} rawCount={source.items.length} main={<IoccTreeView counting={counting} keep={keepRelease} report={ioccTreeShown.report} stream={streamName} azure={azure} assign={assign} featureSetup={featureSetup} threshold={threshold} />} raw={raw(source.items)} />
-    : isCp && cp ? <ResultTabs id={`azure:${id}`} rawCount={source.items.length} main={<CpReportView counting={counting} keep={keepRelease} report={(cpShown ?? cp).report} azure={azure} assign={assign} featureSetup={featureSetup} threshold={threshold} enrichment={cp.enrichmentName} />} raw={raw(source.items)} />
+    : isIoccTree && ioccTreeShown ? <ResultTabs id={`azure:${id}`} rawCount={source.items.length} main={<IoccTreeView counting={counting} period={periodFile} keep={keepRelease} report={ioccTreeShown.report} stream={streamName} azure={azure} assign={assign} featureSetup={featureSetup} threshold={threshold} />} raw={raw(source.items)} />
+    : isCp && cp ? <ResultTabs id={`azure:${id}`} rawCount={source.items.length} main={<CpReportView counting={counting} period={periodFile} keep={keepRelease} report={(cpShown ?? cp).report} azure={azure} assign={assign} featureSetup={featureSetup} threshold={threshold} enrichment={cp.enrichmentName} />} raw={raw(source.items)} />
     : role === 'release-source' || stream ? <ReleaseView counting={isIocc ? counting : undefined} countedReason={isIocc ? (release) => ioccListedReason(release.items, month, undefined, span) : undefined} formulaView={id} models={modelView} empty={modelView ? modelEmpty : undefined} keep={keepRelease} name={name} stream={stream?.name} items={items} backlog={azure.items} azure={azure} assign={assign} featureSetup={featureSetup} rule={stream?.rule} patterns={namingPatterns} area={area} fuzzy={stream?.fuzzy} onOpenBulkEpics={openBulkEpics} threshold={threshold} columns={viewColumns} orderBy={orderBy} unresolved={unresolved} />
     : <TablePanel><QueryView formulaView={id} name={name} items={items} columns={viewColumns} orderBy={orderBy} unresolved={unresolved} /></TablePanel>
   // (1) QV-48, QV-70: the source bar; Show (on CP too since QV-72: All months lists every release container signed in any month; its counts stay the header month's), ↻ and ⋯.
