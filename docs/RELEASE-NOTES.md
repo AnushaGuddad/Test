@@ -2,6 +2,27 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v21.13.1 — 2026-12-17
+
+**Changed**
+- **Stream name: Service Platform** — the stream S&S IT is shown as **Service Platform** everywhere the app shows a stream's name: the Release Details menu and Home, its export page (title, ⋯, ⚙, import and Background jobs), Pulse Check (Supported summary, Windchill exports, Counted releases, Year chart, Streams not counted and its note), Content / Model Releases' texts about the export, Admin → Streams (the custom-stream rule "Like Service Platform — Windchill path"), the Monthly pack, the PI Review Meeting (HTML deck and .pptx) and the Insights' Stream column. The note "Not counted (Streams filter): …" now names every stream by its shown name (STR-15).
+- **Nothing stored changes** — "S&S IT" stays the key: the Windchill export is still imported and matched under the name "S&S IT" (or starting with it), and settings and files in Git, the Monthly pack line Serviceability, Streams not counted, pins and the PI Review Meeting's streams keep it. No migration. An export named "Service Platform …" is not the stream's, and adding or renaming a custom stream to "Service Platform" is refused. A CSV export now shows "Service Platform" in a Stream column; files made before keep "S&S IT" (STR-15, LIM-683).
+
+DF-1527, SM-744, LIM-683; TC-STR-17, TC-STR-16.
+
+PR #232.
+
+## v21.13.0 — 2026-12-17
+
+**Added**
+- **Interoperability counted from a release tree** (QV-90…QV-94): when the Interoperability connection's query is a tree query (FROM WorkItemLinks), each Release container is one release; Supported = a QA/QE signature under it in the month (Clinical Platform's rule); Completed = every document under it (all work items except folders and nested Release containers) QA/QE-signed, in the month the last of them got its first signature. The Release page's tiles and ⓘ What was counted name the rule in use, its Releases table lists the Release containers with Documents signed "n of m", and Pulse Check, the Monthly pack, the PI Review Meeting and Insights follow. A flat query keeps the title rule; a custom stream Like Interoperability with a tree query is counted the same way. Tasks, Bugs and Artifact Review items the tree query returns under a release count as documents too.
+- **Counted as for Interoperability from the tree** (QV-95): as on Clinical Platform, the Releases table shows Counted as and the Completed / Supported tiles filter it; Pulse Check's Counted releases rows link each Release container by its ID.
+- **Date range and PI days for Interoperability from the tree** (QV-96): with Pulse Check's Date range (or a PI's own dates) a tree release is Supported by a QA/QE signature on a day of the range and Completed when its last document's first signature is, by UTC day, as Clinical Platform.
+
+DF-1520, DF-1521, DF-1522; LIM-680; TC-QV-75…TC-QV-81; DF-1525.
+
+PR #229.
+
 ## v21.12.0 — 2026-12-17
 
 **Changed**
