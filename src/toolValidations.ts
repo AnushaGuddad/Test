@@ -554,6 +554,8 @@ export const mappableColumns = (columns: ColumnDef[], sourceKind: ToolSourceKind
 const columnGuess = (columns: ColumnDef[], sourceKind: ToolSourceKind, options: [string, string][]): Record<string, string> => {
   const found: Record<string, string> = {}
   for (const column of mappableColumns(columns, sourceKind)) {
+    // TVL-59: a plain Source column is never guessed (the query's own Source field fills Used by, TVL-34).
+    if (column.id === 'source') continue
     const name = column.name.trim().toLowerCase()
     const hit = byColumnName(options, name) ?? (column.id === 'intended-use' ? guessColumn(options.filter(([key]) => !key.startsWith('@')), /intended\s*use|^use$/i) : undefined)
     if (hit) found[column.id] = hit
