@@ -139,7 +139,7 @@ test('TC-PIR-343: Topics for discussion — one page per person in name order, t
   // shows the Learnings only) are there, no Additional Remarks (PIR-246, PIR-247 as changed by PIR-281).
   const all = seen.flatMap((entry) => entry.rows)
   for (let at = 1; at <= 36; at += 1) assert.equal(all.filter((row) => row.startsWith(`Point ${at}:`)).length, 1, `point ${at}`)
-  assert.deepEqual(seen[0].rows, ['Learnings', 'Book the rig early Feature 702 <b>bold</b>, Feature 703 <b>bold</b>', 'Learnings only point Feature 704 <b>bold</b>', 'Struggles', 'Vendor late Feature 702 <b>bold</b>', 'Parts <script>x</script> late Feature 703 <b>bold</b>'])
+  assert.deepEqual(seen[0].rows, ['Learnings', 'Book the rig early #702 Feature 702 <b>bold</b>, #703 Feature 703 <b>bold</b>', 'Learnings only point #704 Feature 704 <b>bold</b>', 'Struggles', 'Vendor late #702 Feature 702 <b>bold</b>', 'Parts <script>x</script> late #703 Feature 703 <b>bold</b>'])
   assert.equal(await file.locator('.slide b, .slide script:not([src])').count(), 0, 'the titles and points stay text')
   assert.ok(!all.some((row) => /Additional Remarks|Ask the lab|Raised by/.test(row)))
   assert.deepEqual(requests, [])
