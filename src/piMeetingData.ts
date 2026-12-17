@@ -11,7 +11,7 @@ import { withHistory, type HistoryFile } from './history.ts'
 import { defaultCapacitySettings, type CapacitySettings, type ResourceProfile } from './capacity.ts'
 import { commentsFrom, isNew, latestReviewFor, reviewSplit, type Discussion } from './piReview.ts'
 import { piName } from './myWork.ts'
-import { allStreams, sameStream } from './streams.ts'
+import { allStreams, sameStream, streamLabel } from './streams.ts'
 import { isSamePi } from './piMeetingMoved.ts'
 import { isLongRunning, leaveOutGeneral, longRunningOf, repeatCarryPisOf, type EpicOrder, type MeetingSettings } from './piMeetingSettings.ts'
 import { assignedName, displayName, hasTag } from './piMeetingText.ts'
@@ -413,7 +413,7 @@ export function longRunning(input: { items: readonly AzureWorkItem[]; streamEpic
   const found = new Map<number, LongRunning>()
   const byStream = input.streams.map((stream) => {
     const epics = input.streamEpics[stream] ?? []
-    if (!epics.length) return { stream, count: 0, why: `No Epics are mapped to ${stream} (Admin → Streams → Stream mapping).` }
+    if (!epics.length) return { stream, count: 0, why: `No Epics are mapped to ${streamLabel(stream)} (Admin → Streams → Stream mapping).` }
     let count = 0
     for (const item of input.items) {
       if (item.workItemType !== 'Feature' || closedOrRemoved(item.state) || isNew(item)) continue

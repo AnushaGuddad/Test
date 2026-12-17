@@ -1,5 +1,5 @@
 import type { AzureWorkItem } from './domain'
-import type { ReleaseStream } from './releaseOverview.ts'
+import type { ReleaseStream, StreamRelease, SupportedEntry } from './releaseOverview.ts'
 import { flowTypes, workFlow, type FlowCount, type FlowStream, type FlowType } from './pulseCheck.ts'
 import { pad2 } from './format.ts'
 
@@ -35,19 +35,29 @@ export function recentPeriods(kind: PeriodKind, month: string, count = 8): Pulse
 // and number, or for DP the same Supported Release); documents add up.
 export interface PeriodStream { name: string; releases: string[]; documents: number; supported?: string[] }
 const releaseLabel = (release: { type?: string; name: string; release: string }) => [release.type, release.name, release.release].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim()
-export function periodStreams(perMonth: ReleaseStream[][], extra: { name: string; releases: string[] }[][] = []): PeriodStream[] {
-  type Found = { releases: Map<string, string>; documents: number; supported?: Map<string, string> }
+// QV-75: the same, with what stands behind each release — every month (its index in perMonth) it was counted in, with the
+// stream and release of that month, or the line of the extra lists (the Windchill exports) and its place in it. The period
+// table's counts (periodStreams) are the lengths of these lists, so a table of them has exactly the rows counted.
+export interface PeriodHit { month: number; stream?: ReleaseStream; release?: StreamRelease; line?: number; at?: number }
+export interface PeriodSupportedHit { month: number; stream: ReleaseStream; entry: SupportedEntry }
+export interface PeriodEntries { name: string; releases: { label: string; hits: PeriodHit[] }[]; documents: number; supported?: { key: string; label: string; hits: PeriodSupportedHit[] }[] }
+export function periodEntries(perMonth: ReleaseStream[][], extra: { name: string; releases: string[] }[][] = []): PeriodEntries[] {
+  type Found = { releases: Map<string, { label: string; hits: PeriodHit[] }>; documents: number; supported?: Map<string, { key: string; label: string; hits: PeriodSupportedHit[] }> }
   const streams = new Map<string, Found>()
-  const entry = (name: string): Found => { const found: Found = streams.get(name) ?? { releases: new Map<string, string>(), documents: 0 }; streams.set(name, found); return found }
-  for (const month of perMonth) for (const stream of month) {
+  const entry = (name: string): Found => { const found: Found = streams.get(name) ?? { releases: new Map(), documents: 0 }; streams.set(name, found); return found }
+  const add = (found: Found, label: string, hit: PeriodHit) => { const key = label.toLowerCase(), known = found.releases.get(key); if (known) known.hits.push(hit); else found.releases.set(key, { label, hits: [hit] }) }
+  perMonth.forEach((month, index) => { for (const stream of month) {
     const found = entry(stream.name)
-    for (const release of stream.releases) { const label = releaseLabel(release); if (label && !found.releases.has(label.toLowerCase())) found.releases.set(label.toLowerCase(), label) }
+    for (const release of stream.releases) { const label = releaseLabel(release); if (label) add(found, label, { month: index, stream, release }) }
     found.documents += stream.documents
-    if (stream.supportedEntries) { found.supported ??= new Map(); for (const supported of stream.supportedEntries) found.supported.set(supported.key, supported.label) }
-  }
-  for (const month of extra) for (const line of month) { const found = entry(line.name); for (const label of line.releases) if (label.trim() && !found.releases.has(label.trim().toLowerCase())) found.releases.set(label.trim().toLowerCase(), label.trim()) }
-  return [...streams].map(([name, found]) => ({ name, releases: [...found.releases.values()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })), documents: found.documents, ...(found.supported ? { supported: [...found.supported.values()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })) } : {}) }))
+    if (stream.supportedEntries) { found.supported ??= new Map(); for (const supported of stream.supportedEntries) { const known = found.supported.get(supported.key); if (known) { known.label = supported.label; known.hits.push({ month: index, stream, entry: supported }) } else found.supported.set(supported.key, { key: supported.key, label: supported.label, hits: [{ month: index, stream, entry: supported }] }) } }
+  } })
+  extra.forEach((month, index) => month.forEach((line, lineAt) => { const found = entry(line.name); line.releases.forEach((label, at) => { if (label.trim()) add(found, label.trim(), { month: index, line: lineAt, at }) }) }))
+  const byLabel = (a: { label: string }, b: { label: string }) => a.label.localeCompare(b.label, undefined, { numeric: true })
+  return [...streams].map(([name, found]) => ({ name, releases: [...found.releases.values()].sort(byLabel), documents: found.documents, ...(found.supported ? { supported: [...found.supported.values()].sort(byLabel) } : {}) }))
 }
+export const periodStreams = (perMonth: ReleaseStream[][], extra: { name: string; releases: string[] }[][] = []): PeriodStream[] =>
+  periodEntries(perMonth, extra).map((stream) => ({ name: stream.name, releases: stream.releases.map((entry) => entry.label), documents: stream.documents, ...(stream.supported ? { supported: stream.supported.map((entry) => entry.label) } : {}) }))
 export interface PeriodChange { name: string; releases: number; previousReleases: number; documents: number; previousDocuments: number; supported?: number; previousSupported?: number; list: string[] }
 // Each stream of either period, in the order of the current period's streams, then any only in the previous one.
 export function periodComparison(current: PeriodStream[], previous: PeriodStream[]): PeriodChange[] {

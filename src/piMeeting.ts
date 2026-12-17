@@ -694,7 +694,7 @@ export const slideMakers: Record<SlideKind, (meeting: Meeting) => Slide[]> = {
   'not-reviewed': notReviewedSlides, learnings: themeSlides('learnings', 'Learnings'), struggles: themeSlides('struggles', 'Struggles'),
   'person-themes': personThemeSlides, tools: toolSlides, insights: insightSlides, risks: riskSlides,
   // PIR-281…PIR-286: the teams' blocks and the Closure slide; PIR-291: the Per-Epic slides.
-  'group-flow': teamFlowSlides, closure: (meeting) => closureSlides(meeting, groupSections(meeting), deckFeaturesOf(meeting)), 'epic-pages': (meeting) => epicPageSlides(meeting, deckFeaturesOf(meeting)),
+  'group-flow': teamFlowSlides, closure: (meeting) => closureSlides(meeting, groupSections(meeting), deckFeaturesOf(meeting)), 'epic-pages': (meeting) => epicPageSlides(meeting, meeting.features),
   // PIR-287, PIR-288: the two list slides, the question slides with Focus areas and the Action list come with the
   // meeting's actions (withActions, piMeetingActions.ts) as slides of these kinds — nothing without them.
   improvements: () => [], 'ai-initiatives': () => [], questions: () => [], actions: () => [],
@@ -866,6 +866,9 @@ ${widthStyle()}
 .part li{margin:0 0 3px}
 .part li.more,.themes li.more{list-style:none}
 .themes{margin:0;padding:0;list-style:none}
+.epics{margin:0;padding:0 0 0 22px;list-style:disc}
+.epics li{padding:2px 0}
+.epics-head{font-weight:700;margin-bottom:4px}
 .themes li{padding:5px 0;border-bottom:1px solid #e3e7ec}
 .fid{display:inline-block;min-width:64px;font-weight:700;color:#0b5394}
 .big{font-size:20px;--lh:28px}

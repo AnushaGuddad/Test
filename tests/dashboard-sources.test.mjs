@@ -163,7 +163,7 @@ test('MYD-25: Completed releases per stream per month — the Month tabs’ coun
   const line = { ...blankBlock(dataset, 'l1', 'line'), category: 'cr-month', second: 'cr-stream', measure: 'sum', value: 'cr-completed', period: '', options: { cumulative: true } }
   const data = blockData(dataset.page, line)
   const year = cumulativeYear(months, months.map((month) => month > '2026-11' ? [] : completedOf(state, [], windchill, month)), '2026-11-24')
-  const cp = data.series.findIndex((ser) => ser.label === 'CP')
+  const cp = data.series.findIndex((ser) => ser.label === 'Clinical Platform')
   assert.deepEqual(data.values.map((row) => row[cp]), year.streams.find((entry) => entry.name === 'CP').cumulative.slice(0, 3))
   // Fail closed: no Release Details and no Team insights, no rows.
   assert.equal(entryOf(sourceEntries({ ...input, sees: () => false }), completedSource, () => false).dataset.problem, notAvailable)
@@ -185,6 +185,9 @@ test('TVL-18: the Tool Validations master list and expiry list as data sources �
   const rows = toolRows(file, '2026-08-15')
   const byTool = Object.fromEntries(rows.map((row) => [row.cells['tv-tool'], row.cells]))
   assert.deepEqual([byTool.LabVIEW['tv-status'], byTool.LabVIEW['tv-days'], byTool.LabVIEW['tv-from'], byTool.LabVIEW['tv-sources'], byTool.LabVIEW['tv-state']], ['Overdue', '-10', 'from the source', ['Tool Validations', 'Tool register'], 'In source'])
+  // TVL-57: the cell keeps the stored name; the field shows the built-in source's default name as Tool List [TFS] (filters and colour pins keep matching).
+  assert.equal(toolFields.find((field) => field.id === 'tv-sources').shown('Tool Validations'), 'Tool List [TFS]')
+  assert.equal(toolFields.find((field) => field.id === 'tv-sources').shown('Tool register'), 'Tool register')
   assert.deepEqual([byTool.Minitab['tv-status'], byTool.Minitab['tv-due'], byTool.Minitab['tv-days'], byTool.Minitab['tv-from'], byTool.Minitab['tv-state']], ['Due soon', '2026-09-01', '17', 'completion date + validity period', 'Not in source now'], 'due within the team default of 30 days; from the Tool Validations query: the completion date (TVL-29)')
   assert.deepEqual([byTool.Python['tv-status'], byTool.Python['tv-days'], byTool.Python['tv-due'], byTool.Python['tv-state']], ['No due date', '', '', 'Added by hand'])
   assert.deepEqual([byTool.JMP['tv-status'], byTool.JMP['tv-months']], ['OK', '36'], 'due later: OK')

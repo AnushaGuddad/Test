@@ -1,4 +1,5 @@
-import { cleanDays, defaultExpiryDays, emptyFile, emptyMapping, listReason, maxExpiryDays, ownersReason, readOnlyListReason, streamSource, streamSourceId, toolValidationsFile, toolValidationsKind as kind } from './toolValidationsBasics.ts'
+import { cleanDays, defaultExpiryDays, emptyFile, emptyMapping, listReason, maxExpiryDays, ownersReason, readOnlyListReason, sourceLabel, streamSource, streamSourceId, toolListTabLabel, toolValidationsFile, toolValidationsKind as kind } from './toolValidationsBasics.ts'
+export { sourceLabel, toolListTabLabel }
 export { cleanDays, defaultExpiryDays, emptyFile, emptyMapping, listReason, maxExpiryDays, ownersReason, readOnlyListReason, streamSource, streamSourceId, toolValidationsFile }
 import { merge3, mergeKeyed, type Merge } from './gitSaveQueue.ts'
 import { isHidden, kindOf, ownersOf, withListOwners, type MenuLayout } from './menuLayout.ts'
@@ -30,7 +31,7 @@ export const maxPeriodMonths = 600
 
 export type ToolSourceKind = 'stream' | 'azure' | 'windchill' | 'ondemand'
 export const sourceKinds: { key: ToolSourceKind; label: string; detail: string }[] = [
-  { key: 'stream', label: 'Tool Validations query (Azure DevOps)', detail: 'The connection named “Tool Validations”: its tools are added to the master list whenever its data is fetched.' },
+  { key: 'stream', label: `${toolListTabLabel} (Azure DevOps)`, detail: 'The connection named “Tool Validations”: its tools are added to the master list whenever its data is fetched.' },
   { key: 'azure', label: 'Another Azure DevOps query', detail: 'Any other connection (cloud or on-premises) fetched in this app; merged with “Merge into master list”.' },
   { key: 'windchill', label: 'Windchill export', detail: 'An export imported under Release Details or Other views; merged with “Merge into master list”.' },
   { key: 'ondemand', label: 'Manual list (On-Demand table page)', detail: 'A table page of the app (On-Demand or another group) where the team keeps tools by hand; merged with “Merge into master list”.' },
@@ -847,7 +848,7 @@ export const removeTool = (file: ToolValidationsFile, key: string): ToolValidati
 // dates, period and due date come from the work item; it can be removed only once no Azure DevOps source returns it any
 // more ("not in it now" for each of them). Entries only from a Windchill export or a manual list (or legacy entries added
 // by hand, TVL-40) are unchanged. '' when allowed.
-export const azureSourceLabel = (source: Pick<ToolSource, 'kind' | 'name'>) => source.kind === 'stream' ? 'Tool Validations query' : source.name
+export const azureSourceLabel = (source: Pick<ToolSource, 'id' | 'kind' | 'name'>) => sourceLabel(source)
 export function azureLock(file: Pick<ToolValidationsFile, 'sources'>, entry?: Pick<ToolEntry, 'sources'>): { edit: string; remove: string } {
   if (!entry) return { edit: '', remove: '' }
   const linked = Object.entries(entry.sources).flatMap(([id, link]) => { const source = file.sources.find((found) => found.id === id); return source && isAzureKind(source.kind) ? [{ source, link }] : [] })
@@ -899,7 +900,7 @@ export function removeSource(file: ToolValidationsFile, id: string): ToolValidat
 // it — and Setup last (the sources and the team settings). Tabs of a later kind (e.g. custom pages of the owners) go in
 // `between`: after the source tabs, before Setup. There is no Releases table (TVL-14).
 export const toolTabExpiry = 'tool-expiry', toolTabMaster = 'tool-master', toolTabTools = 'tool-tfs-tools', toolTabDocuments = 'tool-tfs-documents', toolTabSetup = 'tool-setup'
-export const toolListTabLabel = 'Tool List [TFS]', documentsTabLabel = 'Validation Documents [TFS]', otherSourceTabLabel = 'Tool List [Other Source]'
+export const documentsTabLabel = 'Validation Documents [TFS]', otherSourceTabLabel = 'Tool List [Other Source]'
 export const toolTabOther = 'tool-other'
 export const toolSourceTab = (id: string) => `tool-source:${id}`
 export const customTabKey = (pageId: string) => `tool-tab:${pageId}`

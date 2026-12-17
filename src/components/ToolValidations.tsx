@@ -9,7 +9,7 @@ import { utcToday } from '../businessTime'
 import { formatDate, formatDateTime, monthName } from '../format'
 import { statusText, type ToolMonthStatus, type ToolStatusRow } from '../toolQueries'
 import { readSource, type SourceRead } from '../toolSources'
-import { columnCell, columnsOf, mappableColumns, notInList, rawValue, type ColumnDef, mergeStateOf, addSource, emptyMapping, toolListColumns, categoryLabel, categoryOf, categoryProblem, feedsMasterList, setCategory, sourceCategories, type SourceCategory, azureLock, completionDated, completionNote, dueFromText, isAzureKind, readsCompletion, cleanDays, daysLeftText, defaultValidityMonths, dueFromLabel, dueOf, editOf, editProblem, entryState, entryStateLabel, expiryRows, guessMapping, kindLabel, mappingFields, mappingFor, markMerged, confirmedToolList, rememberToolList, maxExpiryDays, mergeSource, mergeSummary, nameLocked, removeSource, toolsOnlyIn, removeTool, saveTool, setMapping, setTeam, sourceKinds, sourceProblem, statusLabel, openToolTab, openToolSource, toolKey, toolTabDocuments, toolTabTools, toolTabExpiry, mapped, noField, isAzureField, toolTabMaster, toolTabSetup, toolTabs, toolValidationsFile, addTab, addTabReason, customToolTabs, hiddenPageChoices, listReason, parseToolValidations, tabOwnerCounts, tabOwnersBehind, tabOwnersLayout, maxCustomTabs, maxTabName, moveTab, removeTab, renameTab, tabNameProblem, validityOf, bandCounts, bandFor, bandLabel, bandShort, bandsOf, colourLabel, defaultHighlights, highlightColours, highlightsProblem, maxHighlightDays, maxHighlights, setHighlights, sortBands, streamSourceId, type CustomTab, type EntryState, type ExpiryRow, type ExpiryStatus, type ToolEdit, type ToolEntry, type ToolInput, type ToolMapping, type ToolSource, type ToolSourceKind, type ToolValidationsFile, type HighlightBand, type HighlightColour } from '../toolValidations'
+import { sourceLabel, toolListTabLabel, columnCell, columnsOf, mappableColumns, notInList, rawValue, type ColumnDef, mergeStateOf, addSource, emptyMapping, toolListColumns, categoryLabel, categoryOf, categoryProblem, feedsMasterList, setCategory, sourceCategories, type SourceCategory, azureLock, completionDated, completionNote, dueFromText, isAzureKind, readsCompletion, cleanDays, daysLeftText, defaultValidityMonths, dueFromLabel, dueOf, editOf, editProblem, entryState, entryStateLabel, expiryRows, guessMapping, kindLabel, mappingFields, mappingFor, markMerged, maxExpiryDays, mergeSource, mergeSummary, nameLocked, removeSource, toolsOnlyIn, removeTool, saveTool, setMapping, setTeam, sourceKinds, sourceProblem, statusLabel, openToolTab, openToolSource, toolKey, toolTabDocuments, toolTabTools, toolTabExpiry, mapped, noField, isAzureField, toolTabMaster, toolTabSetup, toolTabs, toolValidationsFile, addTab, addTabReason, customToolTabs, hiddenPageChoices, listReason, parseToolValidations, tabOwnerCounts, tabOwnersBehind, tabOwnersLayout, maxCustomTabs, maxTabName, moveTab, removeTab, renameTab, tabNameProblem, validityOf, bandCounts, bandFor, bandLabel, bandShort, bandsOf, colourLabel, defaultHighlights, highlightColours, highlightsProblem, maxHighlightDays, maxHighlights, setHighlights, sortBands, streamSourceId, type CustomTab, type EntryState, type ExpiryRow, type ExpiryStatus, type ToolEdit, type ToolEntry, type ToolInput, type ToolMapping, type ToolSource, type ToolSourceKind, type ToolValidationsFile, type HighlightBand, type HighlightColour, confirmedToolList, rememberToolList } from '../toolValidations'
 import { ownedMenu } from '../ownedMenu'
 import { streamLabel } from '../streams'
 import { useToolValidationsEnv, type CustomTabsEnv, type SourceData, type ToolValidationsEnv } from '../useToolValidations'
@@ -31,7 +31,7 @@ import { EmptyState, Metric, Metrics, Modal, Notice, Panel, Pill, RequiredLegend
 
 const pillTone: Record<ExpiryStatus, 'danger' | 'warning' | 'neutral' | 'info'> = { overdue: 'danger', due: 'warning', none: 'neutral', later: 'info' }
 const stateTone: Record<EntryState, 'open' | 'warning' | 'neutral'> = { 'in-source': 'open', gone: 'warning', manual: 'neutral' }
-const sourceNames = (file: ToolValidationsFile, entry: ToolEntry) => Object.entries(entry.sources).map(([id, link]) => `${file.sources.find((source) => source.id === id)?.name ?? id}${link.inSource ? '' : ' (not in it now)'}`).join(', ')
+const sourceNames = (file: ToolValidationsFile, entry: ToolEntry) => Object.entries(entry.sources).map(([id, link]) => `${((source) => source ? sourceLabel(source) : id)(file.sources.find((source) => source.id === id))}${link.inSource ? '' : ' (not in it now)'}`).join(', ')
 // TVL-06: the validity period shown — the entry's own; "24 (default)" when the default gives its due date; else —.
 type PeriodOf = Parameters<typeof validityOf>[0]
 const periodCell = (entry: PeriodOf) => { const period = validityOf(entry); return period.defaulted ? <>{period.months} <small>(default)</small></> : period.months ? `${period.months}` : '—' }
@@ -353,7 +353,7 @@ export function ToolSetup() {
 
 function SourcesPanel({ env, why, open }: { env: ToolValidationsEnv; why: string; open: (dialog: Dialog) => void }) {
   const file = env.store.shown
-  return <Panel title="Sources" info={<ul><li><strong>Tool Validations query</strong>: the connection named “Tool Validations”; its tools are added to the master list whenever its data is fetched.</li><li><strong>Another Azure DevOps query</strong>, a <strong>Windchill export</strong> or a <strong>manual list</strong> (a Table page of the app, e.g. one added under On-Demand): read on its own page, shown on a sub tab of its own under the tab <strong>Tool List [Other Source]</strong> (Table: its rows as mapped; Source: its details) and merged into the master list <strong>by themselves</strong> once the field mapping is saved and whenever the data changes (new tools added, known ones updated; a tool gone from the source stays); <strong>Merge into master list…</strong> merges on demand, shows what changes before it saves, and also marks tools gone from the source.</li><li>Each source is read with its <strong>field mapping</strong> — which field or column gives the tool name, version, validation date, validity period and due date. Until the mapping is saved, the app's guesses are used (marked “Guessed”).</li><li><strong>Category</strong>, asked when a source is added and changed in its Edit mapping…: only a <strong>Tool List</strong> feeds the master list. A <strong>Validation Documents</strong> source keeps its own sub tab with every column of its rows and never adds to or changes the master list; changed to Validation Documents, the tools it fed stay, marked “Not in source now” for it.</li></ul>}
+  return <Panel title="Sources" info={<ul><li><strong>{toolListTabLabel}</strong>: the connection named “Tool Validations”; its tools are added to the master list whenever its data is fetched.</li><li><strong>Another Azure DevOps query</strong>, a <strong>Windchill export</strong> or a <strong>manual list</strong> (a Table page of the app, e.g. one added under On-Demand): read on its own page, shown on a sub tab of its own under the tab <strong>Tool List [Other Source]</strong> (Table: its rows as mapped; Source: its details) and merged into the master list <strong>by themselves</strong> once the field mapping is saved and whenever the data changes (new tools added, known ones updated; a tool gone from the source stays); <strong>Merge into master list…</strong> merges on demand, shows what changes before it saves, and also marks tools gone from the source.</li><li>Each source is read with its <strong>field mapping</strong> — which field or column gives the tool name, version, validation date, validity period and due date. Until the mapping is saved, the app's guesses are used (marked “Guessed”).</li><li><strong>Category</strong>, asked when a source is added and changed in its Edit mapping…: only a <strong>Tool List</strong> feeds the master list. A <strong>Validation Documents</strong> source keeps its own sub tab with every column of its rows and never adds to or changes the master list; changed to Validation Documents, the tools it fed stay, marked “Not in source now” for it.</li></ul>}
     action={<button type="button" className="ghost" disabled={Boolean(why)} title={why || 'Add another source'} onClick={() => open({ kind: 'add-source' })}>＋ Add source…</button>}>
     <WriteBlocked reason={why} />
     <ToolListNotice env={env} />
@@ -364,16 +364,16 @@ function SourcesPanel({ env, why, open }: { env: ToolValidationsEnv; why: string
         const tools = file.tools.filter((entry) => entry.sources[source.id]?.inSource).length
         const feeds = feedsMasterList(source)
         return <tr key={source.id}>
-          <td><strong>{source.name}</strong><small>{kindLabel(source.kind)}</small></td>
+          <td><strong>{sourceLabel(source)}</strong><small>{kindLabel(source.kind)}</small></td>
           <td><Pill tone={feeds ? 'info' : 'neutral'}>{categoryLabel(categoryOf(source))}</Pill></td>
           <td><small className="plain">{read.target || '—'}{read.missing ? ` — ${read.missing}` : ` · ${read.rows} row${read.rows === 1 ? '' : 's'}`}</small></td>
           <td><small className="plain">{!feeds ? 'Not needed — every column is listed on its tab' : <>{source.mapping.confirmed ? 'Saved' : <Pill tone="warning">Guessed</Pill>} {fieldsOf(source).filter((field) => mapped(mapping, field.key)).map((field) => `${field.label}: ${optionLabel(read.options, mapping[field.key]!)}`).join(' · ') || 'Nothing mapped'}</>}</small></td>
           <td className="num">{feeds ? tools : '—'}</td>
           <td><small className="plain">{!feeds ? 'Never (Validation Documents)' : source.kind !== 'stream' ? (mergeState(env, source, read).text || 'Not yet') : source.mergedAt ? `${formatDateTime(source.mergedAt)}${source.mergedBy ? ` · ${source.mergedBy}` : ''}` : 'At each fetch'}</small></td>
           <td><div className="button-row nowrap">
-            <button type="button" className="ghost" disabled={Boolean(why)} title={why || `Set which fields of ${source.name} are read`} onClick={() => open({ kind: 'mapping', source })}>Edit mapping…</button>
-            {source.kind !== 'stream' && feeds && <button type="button" className="ghost" disabled={Boolean(why || read.missing)} title={why || read.missing || `Merge the tools of ${source.name} into the master list`} onClick={() => open({ kind: 'merge', source })}>Merge into master list…</button>}
-            {source.kind !== 'stream' && <button type="button" className="text-button danger-text" disabled={Boolean(why)} title={why || `Remove the source ${source.name}`} onClick={() => open({ kind: 'remove-source', source })}>Remove</button>}
+            <button type="button" className="ghost" disabled={Boolean(why)} title={why || `Set which fields of ${sourceLabel(source)} are read`} onClick={() => open({ kind: 'mapping', source })}>Edit mapping…</button>
+            {source.kind !== 'stream' && feeds && <button type="button" className="ghost" disabled={Boolean(why || read.missing)} title={why || read.missing || `Merge the tools of ${sourceLabel(source)} into the master list`} onClick={() => open({ kind: 'merge', source })}>Merge into master list…</button>}
+            {source.kind !== 'stream' && <button type="button" className="text-button danger-text" disabled={Boolean(why)} title={why || `Remove the source ${sourceLabel(source)}`} onClick={() => open({ kind: 'remove-source', source })}>Remove</button>}
           </div></td>
         </tr>
       })}
@@ -412,11 +412,11 @@ function SourceDetails({ env, source }: { env: ToolValidationsEnv; source: ToolS
   const mappedText = fieldsOf(source).filter((field) => mapped(mapping, field.key)).map((field) => `${field.label}: ${optionLabel(read.options, mapping[field.key]!)}`).join(' · ')
   const close = () => setDialog(null)
   return <>
-    <Panel title="Source" info={<ul><li>What <strong>{source.name}</strong> reads from, its category and how it is merged into the master list; the same pop-ups and rights as <strong>Setup → Sources</strong>.</li><li>Its rows are on the <strong>Table</strong> sub tab.</li></ul>}
+    <Panel title="Source" info={<ul><li>What <strong>{sourceLabel(source)}</strong> reads from, its category and how it is merged into the master list; the same pop-ups and rights as <strong>Setup → Sources</strong>.</li><li>Its rows are on the <strong>Table</strong> sub tab.</li></ul>}
       action={<div className="button-row">
-        <button type="button" className="ghost" disabled={Boolean(why)} title={why || `Set which fields of ${source.name} are read`} onClick={() => setDialog('mapping')}>Edit mapping…</button>
-        {!stream && feeds && <button type="button" className="primary" disabled={Boolean(why || read.missing)} title={why || read.missing || `Merge the tools of ${source.name} into the master list`} onClick={() => setDialog('merge')}>Merge into master list…</button>}
-        {!stream && <button type="button" className="text-button danger-text" disabled={Boolean(why)} title={why || `Remove the source ${source.name}`} onClick={() => setDialog('remove')}>Remove…</button>}
+        <button type="button" className="ghost" disabled={Boolean(why)} title={why || `Set which fields of ${sourceLabel(source)} are read`} onClick={() => setDialog('mapping')}>Edit mapping…</button>
+        {!stream && feeds && <button type="button" className="primary" disabled={Boolean(why || read.missing)} title={why || read.missing || `Merge the tools of ${sourceLabel(source)} into the master list`} onClick={() => setDialog('merge')}>Merge into master list…</button>}
+        {!stream && <button type="button" className="text-button danger-text" disabled={Boolean(why)} title={why || `Remove the source ${sourceLabel(source)}`} onClick={() => setDialog('remove')}>Remove…</button>}
       </div>}>
       <SettingsSummary rows={[
         ['Reads from', `${kindLabel(source.kind)} · ${read.target || '—'}${read.missing ? ` — ${read.missing}` : ` · ${read.rows} row${read.rows === 1 ? '' : 's'}`}`],
@@ -440,10 +440,10 @@ function DocumentsSourceTab({ env, source, detail }: { env: ToolValidationsEnv; 
   const rows: DocumentRow[] = table.rows.map((cells, index) => ({ index, cells }))
   const columns: DataColumn<DocumentRow>[] = table.columns.map(([key, label]) => ({ id: `c:${key}`, label, value: (row) => row.cells[key] ?? '' }))
   return <>
-    <TablePanel title={source.name} detail={`${kindLabel(source.kind)} · ${categoryLabel('documents')} · reads ${read.target || '—'}`} count={read.missing ? undefined : `${rows.length} row${rows.length === 1 ? '' : 's'} · not in the master list`}
+    <TablePanel title={sourceLabel(source)} detail={`${kindLabel(source.kind)} · ${categoryLabel('documents')} · reads ${read.target || '—'}`} count={read.missing ? undefined : `${rows.length} row${rows.length === 1 ? '' : 's'} · not in the master list`}
       info={<ul><li>A <strong>Validation Documents</strong> source: its rows as they are read in this browser, with <strong>every column</strong> of the source in its order — no field mapping is needed.</li><li>It <strong>never adds to or changes the master list</strong>; only a Tool List source does. Change its category with <strong>Edit mapping…</strong> on the Source sub tab.</li><li>The source is set up under Setup → Sources; removing it (there or on the Source sub tab) removes its sub tab.</li></ul>}>
       {read.missing ? <EmptyState title={read.missing} detail={detail ?? howToLoad(source)} />
-        : <DataTable id={`tool-validations:documents:${source.id}`} rows={rows} rowKey={(row) => String(row.index)} columns={columns} exportName={`${source.name} (validation documents)`}
+        : <DataTable id={`tool-validations:documents:${source.id}`} rows={rows} rowKey={(row) => String(row.index)} columns={columns} exportName={`${sourceLabel(source)} (validation documents)`}
           empty={<EmptyState title={`${read.target} has no rows here yet.`} />} />}
     </TablePanel>
   </>
@@ -469,12 +469,12 @@ function ToolListSourceTab({ env, source, detail }: { env: ToolValidationsEnv; s
     { id: 'listed', label: 'Master list', value: (row) => row.listed ? 'Merged' : 'Not merged yet', render: (row) => <Pill tone={row.listed ? 'open' : 'neutral'}>{row.listed ? 'Merged' : 'Not merged yet'}</Pill> },
   ]
   return <>
-    {!source.mapping.confirmed && <Notice tone="warning">Not merged yet: confirm the mapping. The field mapping of {source.name} is still the app's guess: check it with Edit mapping… (Source sub tab) and save it — the tools are then merged into the master list by themselves.</Notice>}
+    {!source.mapping.confirmed && <Notice tone="warning">Not merged yet: confirm the mapping. The field mapping of {sourceLabel(source)} is still the app's guess: check it with Edit mapping… (Source sub tab) and save it — the tools are then merged into the master list by themselves.</Notice>}
     {source.mapping.confirmed && state.waiting && env.store.reason && <Notice tone="info">{state.text}.</Notice>}
-    <TablePanel title={source.name} detail={`${kindLabel(source.kind)} · ${categoryLabel('tools')} · reads ${read.target || '—'}${state.text && source.mapping.confirmed && !state.waiting ? ` · ${state.text}` : ''}`} count={read.missing ? undefined : `${rows.length} row${rows.length === 1 ? '' : 's'} · ${tools} tool${tools === 1 ? '' : 's'}`}
+    <TablePanel title={sourceLabel(source)} detail={`${kindLabel(source.kind)} · ${categoryLabel('tools')} · reads ${read.target || '—'}${state.text && source.mapping.confirmed && !state.waiting ? ` · ${state.text}` : ''}`} count={read.missing ? undefined : `${rows.length} row${rows.length === 1 ? '' : 's'} · ${tools} tool${tools === 1 ? '' : 's'}`}
       info={<ul><li>The rows of this source as they are read in this browser with its <strong>field mapping</strong> (tool, version, validation date, validity period, due date) — the same rows that are merged into the master list by themselves (new tools added, known ones updated; <strong>Merge into master list…</strong> does it on demand and shows what changes).</li><li><strong>Master list</strong> says whether the tool is in the master list from this source (merged before). A row without a tool name is not read.</li><li>The source is set up under Setup → Sources; removing it there (or on the Source sub tab) removes its sub tab, its tools stay in the list.</li><li><strong>Edit mapping…</strong>, <strong>Merge into master list…</strong> and <strong>Remove…</strong> are on the Source sub tab.</li></ul>}>
       {read.missing ? <EmptyState title={read.missing} detail={detail ?? howToLoad(source)} />
-        : <DataTable id="tool-validations:source" rows={rows} rowKey={(row) => String(row.index)} columns={columns} exportName={`${source.name} (tool validations source)`} defaultSort={{ id: 'name' }}
+        : <DataTable id="tool-validations:source" rows={rows} rowKey={(row) => String(row.index)} columns={columns} exportName={`${sourceLabel(source)} (tool validations source)`} defaultSort={{ id: 'name' }}
           empty={<EmptyState title={`No row of ${read.target} gives a tool name with this mapping.`} detail="Check the field mapping (Edit mapping…)." />} />}
     </TablePanel>
   </>
@@ -743,21 +743,21 @@ function MappingDialog({ env, source, onClose }: { env: ToolValidationsEnv; sour
     if (category === 'documents') {
       if (categoryOf(source) === 'documents') { onClose(); return }
       const result = setCategory(env.store.file, source.id, 'documents', stampNow(), env.who || undefined)
-      void run(result.file, `Tool Validations: ${source.name} is Validation Documents${result.gone.length ? ` — ${result.gone.length} no longer in the source` : ''}${result.removed.length ? `, ${result.removed.length} removed from the master list` : ''}`, `Tool Validations · category of ${source.name}`)
+      void run(result.file, `Tool Validations: ${sourceLabel(source)} is Validation Documents${result.gone.length ? ` — ${result.gone.length} no longer in the source` : ''}${result.removed.length ? `, ${result.removed.length} removed from the master list` : ''}`, `Tool Validations · category of ${sourceLabel(source)}`)
       return
     }
     if (!mapping.name) { setError('Choose the field that gives the tool name.'); return }
     const changed = category !== categoryOf(source)
-    void run(setMapping(setCategory(env.store.file, source.id, 'tools', stampNow(), env.who || undefined).file, source.id, mapping), `Tool Validations: field mapping of ${source.name}${changed ? ' (Tool List)' : ''}`, `Tool Validations · field mapping of ${source.name}`)
+    void run(setMapping(setCategory(env.store.file, source.id, 'tools', stampNow(), env.who || undefined).file, source.id, mapping), `Tool Validations: field mapping of ${sourceLabel(source)}${changed ? ' (Tool List)' : ''}`, `Tool Validations · field mapping of ${sourceLabel(source)}`)
   }
-  return <Modal title={`Field mapping of ${source.name}`} eyebrow="TOOL VALIDATIONS · SOURCES" wide onClose={() => { if (!busy) onClose() }}>
+  return <Modal title={`Field mapping of ${sourceLabel(source)}`} eyebrow="TOOL VALIDATIONS · SOURCES" wide onClose={() => { if (!busy) onClose() }}>
     <form onSubmit={submit}>
       <RequiredLegend />
       {source.kind === 'stream' ? <p className="muted">Category: <strong>{categoryLabel('tools')}</strong> — the Tool Validations query is always the Tool List; its Validation Documents query is set in Admin → Streams → Stream mapping → Tool Validations queries.</p>
         : <CategoryField value={category} onChange={(next) => { setCategoryChoice(next); setError('') }} />}
       {category === 'documents' ? <>
         <Notice tone="info">A Validation Documents source needs no field mapping: its tab lists every column of its rows. It never adds to or changes the master list.</Notice>
-        {categoryOf(source) === 'tools' && fed > 0 && <Notice tone="warning">{fed} tool{fed === 1 ? '' : 's'} of the master list came from {source.name}: {fed === 1 ? 'it is' : 'they are'} removed from the list, with dates and notes, unless another source holds {fed === 1 ? 'it' : 'them'} (TVL-39).</Notice>}
+        {categoryOf(source) === 'tools' && fed > 0 && <Notice tone="warning">{fed} tool{fed === 1 ? '' : 's'} of the master list came from {sourceLabel(source)}: {fed === 1 ? 'it is' : 'they are'} removed from the list, with dates and notes, unless another source holds {fed === 1 ? 'it' : 'them'} (TVL-39).</Notice>}
       </> : <>
       {!source.mapping.confirmed && <Notice tone="warning">These are the app's guesses — check each field against the data, then save the mapping.</Notice>}
       {read.missing && <Notice tone="info">{read.missing} The fields offered are the saved ones only.</Notice>}
@@ -781,9 +781,9 @@ function MergeDialog({ env, source, onClose }: { env: ToolValidationsEnv; source
   const submit = (event: FormEvent) => {
     event.preventDefault()
     const at = stampNow()
-    void run(markMerged(result.file, source.id, at, env.who || undefined), `Tool Validations: merge ${source.name} — ${mergeSummary(result)}`, `Tool Validations · merge ${source.name}`)
+    void run(markMerged(result.file, source.id, at, env.who || undefined), `Tool Validations: merge ${sourceLabel(source)} — ${mergeSummary(result)}`, `Tool Validations · merge ${sourceLabel(source)}`)
   }
-  return <Modal title={`Merge ${source.name} into the master list`} eyebrow="TOOL VALIDATIONS · SOURCES" onClose={() => { if (!busy) onClose() }}>
+  return <Modal title={`Merge ${sourceLabel(source)} into the master list`} eyebrow="TOOL VALIDATIONS · SOURCES" onClose={() => { if (!busy) onClose() }}>
     <form onSubmit={submit}>
       {!source.mapping.confirmed && <Notice tone="warning">The field mapping of this source is still the app's guess. Check it (Edit mapping…) before merging.</Notice>}
       <p>{read.rows} row{read.rows === 1 ? '' : 's'} of <strong>{read.target}</strong> read with its field mapping: <strong>{mergeSummary(result)}</strong>.</p>
@@ -806,13 +806,13 @@ function RemoveSourceDialog({ env, source, onClose }: { env: ToolValidationsEnv;
   const linked = env.store.file.tools.filter((entry) => entry.sources[source.id]).length
   const only = toolsOnlyIn(env.store.file, source.id), kept = linked - only.length
   const list = only.length > 8 ? `${only.slice(0, 8).join(', ')} and ${only.length - 8} more` : only.join(', ')
-  return <Modal title={`Remove the source ${source.name}`} eyebrow="TOOL VALIDATIONS · SOURCES" onClose={() => { if (!busy) onClose() }}>
-    <form onSubmit={(event) => { event.preventDefault(); void run(removeSource(env.store.file, source.id), `Tool Validations: remove source ${source.name}${only.length ? ` — ${only.length} removed from the master list: in no source any more` : ''}`, `Tool Validations · remove source ${source.name}`) }}>
-      <p>Remove <strong>{source.name}</strong> and its field mapping from the master list's sources? Its own page and data are not changed.</p>
+  return <Modal title={`Remove the source ${sourceLabel(source)}`} eyebrow="TOOL VALIDATIONS · SOURCES" onClose={() => { if (!busy) onClose() }}>
+    <form onSubmit={(event) => { event.preventDefault(); void run(removeSource(env.store.file, source.id), `Tool Validations: remove source ${sourceLabel(source)}${only.length ? ` — ${only.length} removed from the master list: in no source any more` : ''}`, `Tool Validations · remove source ${sourceLabel(source)}`) }}>
+      <p>Remove <strong>{sourceLabel(source)}</strong> and its field mapping from the master list's sources? Its own page and data are not changed.</p>
       {only.length > 0 && <Notice tone="warning">{only.length} tool{only.length === 1 ? '' : 's'} of the master list {only.length === 1 ? 'is' : 'are'} in no other source: {only.length === 1 ? 'it is' : 'they are'} <strong>removed</strong> from the list with this source, with dates and notes — {list}.</Notice>}
       {kept > 0 && <p className="muted">{kept} tool{kept === 1 ? '' : 's'} another source holds stay{kept === 1 ? 's' : ''}.</p>}
       {error && <Notice tone="error">{error}</Notice>}
-      <Actions busy={busy} onCancel={onClose} label={`Remove ${source.name}`} why={env.store.reason} danger />
+      <Actions busy={busy} onCancel={onClose} label={`Remove ${sourceLabel(source)}`} why={env.store.reason} danger />
     </form>
   </Modal>
 }
