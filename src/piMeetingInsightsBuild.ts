@@ -2,7 +2,7 @@
 // panel (narrowRows, blockData, kpiValue, narrativeLines) over the datasets the builder's rights give (builtinInsights.ts
 // piReviewDatasets). A source the builder may not see gives the fixed sentence and no row is worked out or kept; a source
 // not read gives the other fixed sentence (PIS-07). The snapshot keeps figures, never rows. Loaded on demand at the build.
-import { asInsight, blockData, blockProblems, blockSubject, kpiText, kpiValue, narrowRows, summaryRows, type DashboardBlock, type Dataset } from './dashboardPages.ts'
+import { asInsight, blockData, blockProblems, blockSubject, kpiText, kpiValue, narrowRows, narrowToDays, summaryRows, type DashboardBlock, type Dataset } from './dashboardPages.ts'
 import { formatShown, isNestedPivot, valueText } from './onDemandInsights.ts'
 import { narrativeLines } from './narratives.ts'
 import { notAvailable } from './dashboardHours.ts'
@@ -13,22 +13,8 @@ export const maxSnapshotInsights = 40
 const maxFigureRows = 50
 export interface InsightPeriod { start: string; end: string }
 export interface InsightBuildInput { blocks: readonly DashboardBlock[]; datasets: readonly Dataset[]; period?: InsightPeriod; pi: string }
-const dayOf = (value: unknown) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) : ''
-
 // PIS-06: the rows of a block with a period (Date) column limited to the PI's first and last day (both included, UTC days).
-function limited(dataset: Dataset, block: DashboardBlock, period: InsightPeriod) {
-  const base = narrowRows(dataset, block, null)
-  const column = block.period ? dataset.page.columns.find((entry) => entry.id === block.period && entry.type === 'date') : undefined
-  if (!column) return { narrowed: base, applies: false }
-  let outside = 0, noDate = 0
-  const rows = base.page.rows.filter((row) => {
-    const day = dayOf(row.cells[column.id])
-    if (!day) { noDate += 1; return false }
-    if (day < period.start || day > period.end) { outside += 1; return false }
-    return true
-  })
-  return { narrowed: { ...base, page: { ...base.page, rows }, outside, noDate, byPeriod: true }, applies: true }
-}
+const limited = (dataset: Dataset, block: DashboardBlock, period: InsightPeriod) => narrowToDays(dataset, block, period)
 const countedText = (matched: number, all: number, outside: number, noDate: number) => `${matched.toLocaleString('en')} of ${all.toLocaleString('en')} row${all === 1 ? '' : 's'} counted${outside || noDate ? ` (${[outside ? `${outside.toLocaleString('en')} outside the PI` : '', noDate ? `${noDate.toLocaleString('en')} without a date` : ''].filter(Boolean).join(', ')})` : ''}`
 
 export function insightOf(block: DashboardBlock, dataset: Dataset | undefined, period: InsightPeriod | undefined, pi: string): MeetingInsight {

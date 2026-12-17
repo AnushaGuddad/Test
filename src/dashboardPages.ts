@@ -48,10 +48,11 @@ export interface Dashboard { schema: 1; kind: 'dashboard'; id: string; tabs: Das
 
 import { dashboardFolder, dashboardPath } from './fileNames.ts'
 export { dashboardFolder, dashboardPath }
-// PIS-01: the six data sources (QV-77: with Pulse Check · Counted releases) of the PI Review Insights file (dashboards/builtin-pireviewsummary.json) — exactly these.
-export const piReviewSourcePattern = /^(builtin:pireviewsummary|tools:master|tools:expiry|releases:streams|releases:completed|releases:counted)$/
+// PIS-01: the six data sources (QV-77: with Pulse Check · Counted releases) of the PI Review Insights file (dashboards/builtin-pireviewsummary.json);
+// PIS-14: and every source of My dashboard's registry (dashboardSources.ts mySourcePattern) but a personal My view (azm:).
+export const piReviewSourcePattern = /^(builtin:pireviewsummary|page:[a-z0-9][a-z0-9-]{0,39}|hours:time-writing|azure:work|releases:streams|releases:completed|releases:counted|capacity:people|kpi:tracker|history:hours|tools:master|tools:expiry|qe:[\w.-]{1,60}|windchill:[\w.-]{1,54}|azv:[A-Za-z0-9_-]{1,80})$/
 // A file read only to merge two saves keeps every source either save may hold.
-const mergeSourcePattern = /^(page:[a-z0-9][a-z0-9-]{0,39}|builtin:[a-z][a-z-]{0,29}|hours:time-writing|tools:master|tools:expiry|releases:streams|releases:completed|releases:counted|azq:[A-Za-z0-9][\w-]{0,39}|azv:[A-Za-z0-9_-]{1,80}|azm:[A-Za-z0-9_-]{1,80})$/
+const mergeSourcePattern = /^(page:[a-z0-9][a-z0-9-]{0,39}|builtin:[a-z][a-z-]{0,29}|hours:time-writing|tools:master|tools:expiry|releases:streams|releases:completed|releases:counted|azure:work|capacity:people|kpi:tracker|history:hours|qe:[\w.-]{1,60}|windchill:[\w.-]{1,54}|azq:[A-Za-z0-9][\w-]{0,39}|azv:[A-Za-z0-9_-]{1,80}|azm:[A-Za-z0-9_-]{1,80})$/
 export const maxBlocks = 40, maxTabs = 10, maxViewerFilters = 6, maxBlockFilters = 10, maxTitle = 120, maxTabName = 40
 export const dashboardMaxBytes = 200_000
 const idPattern = /^[A-Za-z0-9][\w-]{0,39}$/
@@ -388,6 +389,22 @@ export function narrowRows(dataset: Dataset, block: DashboardBlock, months: stri
   const byPeriod = Boolean(periodColumn && wanted)
   const base = byPeriod && block.type === 'narrative' ? { ...page, rows: page.rows.filter((row) => active.every((filter) => { const column = page.columns.find((entry) => entry.id === filter.column); return !column || !hasOptions(column.type) || passesFilter(column, { column: column.id, values: chosen[filter.id] }, row) })) } : undefined
   return { page: { ...page, rows }, all: page.rows.length, outside, noDate, filtered, byPeriod, ...(base ? { base } : {}) }
+}
+
+// PIS-06, PIS-15: the rows of a block with a period (Date) column limited to the first and last day of a span (both included,
+// UTC days) — the PI on its slide and on the Summary at the PI's period; a block without one is not limited (applies: false).
+export function narrowToDays(dataset: Dataset, block: DashboardBlock, span: { start: string; end: string }): { narrowed: Narrowed; applies: boolean } {
+  const base = narrowRows(dataset, block, null)
+  const column = block.period ? dataset.page.columns.find((entry) => entry.id === block.period && entry.type === 'date') : undefined
+  if (!column) return { narrowed: base, applies: false }
+  let outside = 0, noDate = 0
+  const rows = base.page.rows.filter((row) => {
+    const value = row.cells[column.id], day = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) : ''
+    if (!day) { noDate += 1; return false }
+    if (day < span.start || day > span.end) { outside += 1; return false }
+    return true
+  })
+  return { narrowed: { ...base, page: { ...base.page, rows }, outside, noDate, byPeriod: true }, applies: true }
 }
 
 // ---- aggregation (DSH-05) ----

@@ -178,6 +178,16 @@ The app writes this first line for you. A review without it shows **Not reviewed
 - **Edit review…** changes your own review in place.
 - Tick several Features on My PI Review and choose **Update review for N…** to fill in all their reviews in one table.
 
+**The Summary dashboard** [PIS-14…PIS-18]
+
+**PI Review → Summary** ends with the **Summary dashboard**, shared by the team.
+
+1. Choose **＋ Add block…** (Tool Owner and the roles allowed to build On-Demand Dashboards).
+2. Pick the block type and the **Data source** — any source of the app you may see, your On-Demand table pages included.
+3. Tick **Show as a slide in the PI Review Meeting**, type the **Slide topic** and the **Page**, and choose **Add block**.
+
+The blocks show the chosen PI; change **Year**, **Quarter** or **Month** to look at another period for yourself. **Conduct PI Meeting** puts the ticked blocks on slides such as **Quality – Pg 1**, always for the PI.
+
 **Product Owners review their Epics** [v14.5.0]
 
 On My PI Review, **My Epics (as Product Owner)** lists the Features of the Epics you own.
