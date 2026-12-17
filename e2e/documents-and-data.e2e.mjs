@@ -2,8 +2,10 @@ import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { actionRow, fixture, loadSample, navigate, openPage, profileItem, startApp, text, toggleFilter } from './helpers.mjs'
-// CMR-01: the menu shows Content as “Content / Model Releases” (its stored name and the ⋯ label stay “Content”).
+// CMR-01: the menu shows Content as “Content / Model Releases” (its stored name stays “Content”; STR-11: ⋯, ⚙ and About show the name too).
 const shownName = (name) => ({ Content: 'Content \\/ Model Releases', DP: 'Digital Platform', CP: 'Clinical Platform', IOCC: 'Interoperability' })[name] ?? name
+// STR-11: the name as the page shows it (⋯, ⚙, About, the bulk creation rows).
+const shownAs = (name) => ({ Content: 'Content / Model Releases', DP: 'Digital Platform', CP: 'Clinical Platform', IOCC: 'Interoperability' })[name] ?? name
 
 // UI-10: every table has one Export that offers Excel or CSV.
 const exportFrom = async (page, scope, format = 'CSV (.csv)') => { await scope.getByRole('button', { name: /^Export/ }).first().click(); const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('menuitem', { name: format }).click()]); return download }
@@ -462,7 +464,7 @@ test('TC-QV-43: every Release page has the source bar, counts, Releases | Source
   const guide = page.getByRole('dialog').filter({ hasText: 'Get started' })
   if (await guide.waitFor({ timeout: 10000 }).then(() => true, () => false)) await guide.getByRole('button', { name: 'Close', exact: true }).last().click()
   await loadSample(page)
-  const open = async (name) => { await page.locator('.sidebar nav button').filter({ hasText: new RegExp(`(^|[^A-Za-z])${shownName(name)}$`) }).first().click(); await page.locator('.page-loading').waitFor({ state: 'detached' }); await page.locator('.release-source').getByRole('button', { name: `More actions: ${name}`, exact: true }).waitFor() }
+  const open = async (name) => { await page.locator('.sidebar nav button').filter({ hasText: new RegExp(`(^|[^A-Za-z])${shownName(name)}$`) }).first().click(); await page.locator('.page-loading').waitFor({ state: 'detached' }); await page.locator('.release-source').getByRole('button', { name: `More actions: ${shownAs(name)}`, exact: true }).waitFor() }
   const releases = () => page.locator('.panel', { has: page.locator('h2', { hasText: /^Releases/ }) }).first()
   const headers = async () => (await releases().locator('thead').waitFor(), await releases().locator('thead th').allTextContents()).map((header) => header.replace(/[▴▾▲▼↑↓ⓘ]/g, '').trim().toLowerCase())
   const show = page.getByRole('radiogroup', { name: 'Show' })
@@ -473,8 +475,8 @@ test('TC-QV-43: every Release page has the source bar, counts, Releases | Source
     // comes from and when it was fetched is the first line of ⋯ (not an action).
     assert.equal(await text(bar.locator('.view-source-bar')).then((shown) => shown.includes(' · ')), false, `${name}: no name · source · fetched in the bar`)
     assert.equal(await bar.getByRole('button', { name: 'Info', exact: true }).count(), 0, `${name}: no ⓘ Info in the bar`)
-    await bar.getByRole('button', { name: `More actions: ${name}`, exact: true }).click()
-    const menu = page.getByRole('menu', { name })
+    await bar.getByRole('button', { name: `More actions: ${shownAs(name)}`, exact: true }).click()
+    const menu = page.getByRole('menu', { name: shownAs(name) })
     assert.match(await text(menu.locator('.view-actions-note')), /^.+ · .*(fetched|imported) /, `${name}: ⋯ starts with source · when fetched`)
     await page.keyboard.press('Escape')
     await menu.waitFor({ state: 'detached' })
@@ -493,7 +495,7 @@ test('TC-QV-43: every Release page has the source bar, counts, Releases | Source
       assert.match(monthLabel, /^\w+ \d{4}$/, `${name}: the tooltip names the header month`)
     }
     assert.equal(await bar.locator('.view-actions .primary', { hasText: '↻' }).count(), 1, `${name}: ↻`)
-    assert.equal(await bar.getByRole('button', { name: `More actions: ${name}` }).count(), 1, `${name}: ⋯`)
+    assert.equal(await bar.getByRole('button', { name: `More actions: ${shownAs(name)}` }).count(), 1, `${name}: ⋯`)
     // (2) Counts: every stream, with the tiles it has a rule for; the numbers in the one KPI size (24px, §9).
     // TVL-23: Tool Validations shows them on its Master list tab only, as Validations.
     if (tool) {
@@ -588,14 +590,14 @@ test('TC-QV-55: every Release page shows Show, Product Owner, ↻, ⋯ and ⚙ o
   if (await guide.waitFor({ timeout: 10000 }).then(() => true, () => false)) await guide.getByRole('button', { name: 'Close', exact: true }).last().click()
   await loadSample(page)
   const check = async (name, { owner = true } = {}) => {
-    const row = await actionRow(page, `Settings for ${name}`)
+    const row = await actionRow(page, `Settings for ${shownAs(name)}`)
     assert.equal(row.toolbars, 1, `${name}: one row of page actions`)
     assert.ok(row.sameRow, `${name}: ⚙ on the row of Show, ↻ and ⋯ (${JSON.stringify(row)})`)
     assert.ok(row.gearLast, `${name}: ⚙ last, at the right end`)
     assert.ok(row.height <= row.line + 4, `${name}: the row is one line of controls high (${row.height} px for a ${row.line} px line)`)
     assert.ok(row.gap >= 0 && row.gap <= 20, `${name}: no empty band under the row (${row.gap} px)`)
     const bar = page.locator('.page-toolbar .release-source')
-    assert.equal(await bar.getByRole('button', { name: `More actions: ${name}`, exact: true }).count(), 1, `${name}: ⋯ in the row`)
+    assert.equal(await bar.getByRole('button', { name: `More actions: ${shownAs(name)}`, exact: true }).count(), 1, `${name}: ⋯ in the row`)
     if (owner) assert.equal(await bar.getByRole('button', { name: /^Product Owner: / }).count(), 1, `${name}: the Product Owner filter in the row`)
     // The first thing under the row (a warning about the data, else the tiles) follows at the page's gap.
     const top = await page.locator('.release-page > .release-counts, .release-page > .result-tabs').first().evaluate((element) => Math.round(element.getBoundingClientRect().top))
@@ -606,7 +608,7 @@ test('TC-QV-55: every Release page shows Show, Product Owner, ↻, ⋯ and ⚙ o
   for (const name of ['DP', 'CP', 'IOCC', 'Content', 'Tool Validations']) {
     await page.locator('.sidebar nav button').filter({ hasText: new RegExp(`(^|[^A-Za-z])${shownName(name)}$`) }).first().click()
     await page.locator('.page-loading').waitFor({ state: 'detached' })
-    await page.locator('.release-source').getByRole('button', { name: `More actions: ${name}`, exact: true }).waitFor()
+    await page.locator('.release-source').getByRole('button', { name: `More actions: ${shownAs(name)}`, exact: true }).waitFor()
     await check(name, { owner: name !== 'Tool Validations' })
   }
   // A Windchill stream's page (S&S IT, imported from an export) has the same row.
@@ -687,7 +689,7 @@ test('TC-QV-56 / UAT: the four columns from the QMS-0025 board share one soft ti
     await setTheme('light')
   }
   // The DP table, with a row ticked (Select): the tint stays; Total and group rows have none (no cell class on them).
-  const open = async (name) => { await page.locator('.sidebar nav button').filter({ hasText: new RegExp(`(^|[^A-Za-z])${shownName(name)}$`) }).first().click(); await page.locator('.page-loading').waitFor({ state: 'detached' }); await page.locator('.release-source').getByRole('button', { name: `More actions: ${name}`, exact: true }).waitFor(); await page.getByRole('radiogroup', { name: 'Show' }).getByRole('radio', { name: 'All months' }).click() }
+  const open = async (name) => { await page.locator('.sidebar nav button').filter({ hasText: new RegExp(`(^|[^A-Za-z])${shownName(name)}$`) }).first().click(); await page.locator('.page-loading').waitFor({ state: 'detached' }); await page.locator('.release-source').getByRole('button', { name: `More actions: ${shownAs(name)}`, exact: true }).waitFor(); await page.getByRole('radiogroup', { name: 'Show' }).getByRole('radio', { name: 'All months' }).click() }
   await open('DP')
   await releases().locator('tbody tr').first().waitFor()
   const dpRow = releases().locator('tbody tr').first()
@@ -740,9 +742,9 @@ test('TC-QV-40: no bulk creation Epic is built in — without one mapped, Create
     await page.addLocatorHandler(dialog, () => dialog.getByRole('button', { name: 'Close', exact: true }).last().click())
   }
   await loadSample(page)
-  const open = async (name) => { await page.locator('.sidebar nav button').filter({ hasText: new RegExp(`(^|[^A-Za-z])${shownName(name)}$`) }).first().click(); await page.locator('.page-loading').waitFor({ state: 'detached' }); await page.locator('.release-source').getByRole('button', { name: `More actions: ${name}`, exact: true }).waitFor(); await page.getByRole('radiogroup', { name: 'Show' }).getByRole('radio', { name: 'All months' }).click() }
+  const open = async (name) => { await page.locator('.sidebar nav button').filter({ hasText: new RegExp(`(^|[^A-Za-z])${shownName(name)}$`) }).first().click(); await page.locator('.page-loading').waitFor({ state: 'detached' }); await page.locator('.release-source').getByRole('button', { name: `More actions: ${shownAs(name)}`, exact: true }).waitFor(); await page.getByRole('radiogroup', { name: 'Show' }).getByRole('radio', { name: 'All months' }).click() }
   const releases = () => page.locator('.panel', { has: page.locator('h2', { hasText: /^Releases/ }) }).first()
-  const note = (stream) => releases().getByRole('note').filter({ hasText: `No ${stream === 'Content' ? 'Content / Model Releases' : stream} bulk creation Epic is set` })
+  const note = (stream) => releases().getByRole('note').filter({ hasText: `No ${shownAs(stream)} bulk creation Epic is set` })
   const create = () => releases().getByRole('button', { name: /^Create Features \(\d+\)$/ })
   await open('DP')
   assert.equal(await text(note('DP')), 'No Digital Platform bulk creation Epic is set: map it in Admin → Streams → Bulk creation, or your own in My settings → My bulk creation Epics.', 'the reason next to the button')
@@ -760,7 +762,7 @@ test('TC-QV-40: no bulk creation Epic is built in — without one mapped, Create
   await panel.waitFor()
   assert.equal(await text(page.locator('header.topbar h1')), 'Streams')
   assert.equal(await page.getByRole('tab', { name: 'Bulk creation' }).getAttribute('aria-selected'), 'true', 'SET-29: the shared bulk creation Epics')
-  const row = (stream) => page.locator('.bulk-epics').getByRole('row', { name: new RegExp(`^${stream}`) })
+  const row = (stream) => page.locator('.bulk-epics').getByRole('row', { name: new RegExp(`^${shownAs(stream)}`) })
   for (const stream of ['DP', 'IOCC', 'Content']) { assert.match(await text(row(stream)), /not set/, `${stream}: not set`); assert.doesNotMatch(await text(row(stream)), /built in/, `${stream}: no built-in Epic`) }
   // No Git storage is connected, so the shared Epic cannot be set there: map my own in My settings (SET-29).
   await profileItem(page, 'My settings')

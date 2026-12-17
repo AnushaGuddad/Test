@@ -837,7 +837,7 @@ test('TVL-32, TVL-52: a Validation Documents source has a sub tab of Tool List [
   assert.equal(feedsMasterList(tab.source), false, 'the Source sub tab offers no Merge into master list…')
 })
 
-test('TVL-55: the built-in source is shown as “Tool List [TFS]” wherever a source’s name is shown — the stored name, the source id and the file are unchanged; a name stored differently is shown as stored (TC-TVL-54)', async () => {
+test('TVL-57: the built-in source is shown as “Tool List [TFS]” wherever a source’s name is shown — the stored name, the source id and the file are unchanged; a name stored differently is shown as stored (TC-TVL-54)', async () => {
   const basics = await import('../src/toolValidationsBasics.ts')
   const list = await import('../src/toolValidations.ts')
   const { toolsBySource } = await import('../src/piMeetingTools.ts')

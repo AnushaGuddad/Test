@@ -13,7 +13,7 @@ export const streamSourceId = 'stream'
 export const emptyMapping = (): ToolMapping => ({ periodUnit: 'months', confirmed: false })
 export const streamSourceName = 'Tool Validations'
 export const streamSource = (): ToolSource => ({ id: streamSourceId, kind: 'stream', name: streamSourceName, mapping: emptyMapping() })
-// TVL-55: the built-in source (id "stream") is shown as "Tool List [TFS]" — the name of its tab — wherever a source's name
+// TVL-57: the built-in source (id "stream") is shown as "Tool List [TFS]" — the name of its tab — wherever a source's name
 // is shown; the file keeps the stored name ("Tool Validations", never rewritten) and a name stored differently is shown
 // as stored. Display only: the source id, the stream "Tool Validations" and the connection matching are unchanged.
 export const toolListTabLabel = 'Tool List [TFS]'

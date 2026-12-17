@@ -101,7 +101,7 @@ test('TC-PIR-340: the Releases in the PI slide of a 4-month PI with the Product 
   const opened = await openFile(await buildMeetingHtml(old))
   const count = await opened.file.locator('.slide').count()
   await goTo(opened.file, count - 1, count)
-  assert.deepEqual((await opened.file.locator('.slide.current tbody tr td').allInnerTexts()).map((cell) => cell.trim()), ['DP', 'Ana Silva', '4', '—', '—', '—', '—', '—', 'Major 4'])
+  assert.deepEqual((await opened.file.locator('.slide.current tbody tr td').allInnerTexts()).map((cell) => cell.trim()), ['Digital Platform', 'Ana Silva', '4', '—', '—', '—', '—', '—', 'Major 4'])
   assert.match(await opened.file.locator('.slide.current').innerText(), /Built before 13 Dec 2026: rebuild the meeting for Supported and the months\./)
   assert.deepEqual(opened.problems, [])
   await opened.close()
