@@ -105,9 +105,9 @@ test('TC-QV-57: Pulse Check — the Counted releases table’s rows per stream a
   await page.getByRole('tab', { name: /^Releases ·/ }).click()
   const october = await monthEquals(page, 'October 2026')
   // The data set really counts something for every kind of stream (so the comparison is not 0 = 0).
-  assert.deepEqual(['DP', 'CP', 'IOCC', 'Tool Validations', 'S&S IT'].map((name) => [name, october.expected[name].Completed, october.expected[name].Supported]), [['DP', 2, 2], ['CP', 3, 2], ['IOCC', 1, 1], ['Tool Validations', 2, 2], ['S&S IT', 0, 4]])
+  assert.deepEqual(['Digital Platform', 'Clinical Platform', 'Interoperability', 'Tool Validations', 'S&S IT'].map((name) => [name, october.expected[name].Completed, october.expected[name].Supported]), [['Digital Platform', 2, 2], ['Clinical Platform', 3, 2], ['Interoperability', 1, 1], ['Tool Validations', 2, 2], ['S&S IT', 0, 4]])
   // QV-58: CP's counts were entered by an Admin — that many rows, marked.
-  const entered = october.rows.filter((row) => row.stream === 'CP')
+  const entered = october.rows.filter((row) => row.stream === 'Clinical Platform')
   assert.equal(entered.length, 5)
   assert.ok(entered.every((row) => row.release === '(entered by an Admin)'))
   assert.match(await text(october.panel.locator('tbody tr', { hasText: '(entered by an Admin)' }).first()), /Entered by an Admin \(no release rows\)/)
@@ -148,7 +148,7 @@ test('TC-QV-57: Pulse Check — the Counted releases table’s rows per stream a
   // The Current month releases tab: the header month, counted the same way.
   await page.getByRole('tab', { name: /^Current month releases ·/ }).click()
   const november = await monthEquals(page, 'November 2026')
-  assert.deepEqual([november.expected.DP, november.expected.IOCC, november.expected.CP], [{ Completed: 1, Supported: 1 }, { Completed: 1, Supported: 2 }, { Completed: 0, Supported: 0 }])
+  assert.deepEqual([november.expected['Digital Platform'], november.expected.Interoperability, november.expected['Clinical Platform']], [{ Completed: 1, Supported: 1 }, { Completed: 1, Supported: 2 }, { Completed: 0, Supported: 0 }])
   assert.equal(await countedPanel(page, 'October 2026').count(), 0, 'one table per view')
   // No table on the Last month comparison and on the Monthly pack.
   await page.getByRole('tab', { name: /^Last month ·/ }).click()
@@ -173,7 +173,7 @@ test('TC-QV-57: Pulse Check — in the Quarter view the Counted releases table�
   const rows = await tableRows(panel)
   assert.deepEqual(perStream(rows), withRows(expected), 'Q4 2026: the table’s rows per stream and kind are the period table’s numbers')
   // The Windchill export's releases are among the Completed here; CP's entered count is not part of the period table.
-  assert.deepEqual([expected.DP, expected.CP, expected['S&S IT'].Supported], [{ Completed: 3, Supported: 3 }, { Completed: 0, Supported: 0 }, 0])
+  assert.deepEqual([expected['Digital Platform'], expected['Clinical Platform'], expected['S&S IT'].Supported], [{ Completed: 3, Supported: 3 }, { Completed: 0, Supported: 0 }, 0])
   assert.ok(expected['S&S IT'].Completed > 0)
   assert.equal(rows.some((row) => row.release === '(entered by an Admin)'), false)
   const total = totalOf(expected)
