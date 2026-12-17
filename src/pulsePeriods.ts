@@ -2,12 +2,15 @@ import type { AzureWorkItem } from './domain'
 import type { ReleaseStream, StreamRelease, SupportedEntry } from './releaseOverview.ts'
 import { flowTypes, workFlow, type FlowCount, type FlowStream, type FlowType } from './pulseCheck.ts'
 import { pad2 } from './format.ts'
+import type { DayRange } from './businessTime.ts'
 
 // Pulse Check over a longer period (QV-50): calendar quarters (Q1 = Jan–Mar), half-years (H1 = Jan–Jun) and years, each
 // compared with the previous period of the same length. A month stays the Pulse Check of one month.
 export type PeriodKind = 'month' | 'quarter' | 'half' | 'year'
 export const periodKinds: [PeriodKind, string][] = [['month', 'Month'], ['quarter', 'Quarter'], ['half', 'Half-year'], ['year', 'Year']]
 export interface PulsePeriod { kind: PeriodKind; key: string; label: string; months: string[] }
+// QV-80: Pulse Check's Period drop-down — the calendar periods, then PI (QV-82) and Date range (QV-81).
+export const pulsePeriodKinds: [PeriodKind | 'pi' | 'range', string][] = [...periodKinds, ['pi', 'PI'], ['range', 'Date range']]
 
 const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const length: Record<PeriodKind, number> = { month: 1, quarter: 3, half: 6, year: 12 }
@@ -70,9 +73,10 @@ export function periodComparison(current: PeriodStream[], previous: PeriodStream
 }
 
 // Features and User Stories opened and closed over the months of a period, per stream (workFlow summed month by month).
-export function periodWorkFlow(source: AzureWorkItem[], months: string[], absenceEpicId?: number, include?: (item: AzureWorkItem) => boolean) {
+// days[i] (QV-81, a Date range): the days of months[i] in the range; undefined: the whole month.
+export function periodWorkFlow(source: AzureWorkItem[], months: string[], absenceEpicId?: number, include?: (item: AzureWorkItem) => boolean, days: (DayRange | undefined)[] = []) {
   const streams = new Map<string, FlowStream>()
-  for (const month of months) for (const stream of workFlow(source, month, absenceEpicId, undefined, include).streams) {
+  for (const [index, month] of months.entries()) for (const stream of workFlow(source, month, absenceEpicId, undefined, include, days[index]).streams) {
     const found = streams.get(stream.key) ?? { ...stream, counts: { 'Feature': { created: 0, closed: 0 }, 'User Story': { created: 0, closed: 0 } } }
     for (const type of flowTypes) { found.counts[type].created += stream.counts[type].created; found.counts[type].closed += stream.counts[type].closed }
     streams.set(stream.key, found)
