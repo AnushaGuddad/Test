@@ -50,7 +50,9 @@ test('TC-QV-92: Pulse Check → Quarter — Completed and Supported against the 
   await page.locator('header.topbar input[type=month]').fill('2026-11')
   // The Month view (Releases tab) has the panel too: October against September.
   await page.getByRole('tab', { name: /^Releases ·/ }).click()
-  await panelOf(page, /^Completed and Supported · Oct 2026 vs Sep 2026/).waitFor()
+  const monthPanel = panelOf(page, /^Completed and Supported · Oct 2026 vs Sep 2026/)
+  await monthPanel.waitFor()
+  assert.match(await infoText(page, monthPanel), /The month counts as the Quarter, Half-year and Year views count it/)
 
   await page.locator('.pulse-period select').first().selectOption('quarter')
   const panel = panelOf(page, /^Completed and Supported · Q4 2026 vs Q3 2026/)
