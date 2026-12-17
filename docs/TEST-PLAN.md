@@ -391,6 +391,19 @@ Cases marked **UAT** are also run in acceptance testing.
   - Step 8: (c) and (d) give no Sprint: Time Writing items go to the project root with "No current Sprint was found …: the new Time Writing item is at the project root.", Sprint check shows "No current Sprint found: …".
   - Step 9: the milestone still gets no Sprint by this rule (EPS-10 unchanged); PI Review's current and next PI are unchanged (PIR-02, PIR-25).
 
+**TC-NAV-60 A page with a button on Home: added from Home, opened from Quick links, unticked, not shown without access** — Req NAV-60, NAV-61, PGB-40 — **UAT** — E2E `home-page-button.e2e.mjs` ("TC-NAV-60: a page added from Home with Show a button on Home gets a button in Quick links that opens it; unticked, the button is gone; no button for a person who may not open the page"); browser check: as a Tool Owner, Home → ＋ Add page… — Show a button on Home is ticked; add a Table page "Supplier issues" with the Button label "Suppliers" — Home shows Quick links with Suppliers, which opens the page; Admin → Pages & reports → Edit page → untick → Save to Git — Quick links is gone; a person whose role does not include On-Demand pages sees neither Quick links nor ＋ Add page… on Home.
+- Pre: Git storage set up; a Tool Owner and a second person whose role does not include On-Demand pages; the tile view (NAV-46).
+- Steps:
+  1. As the Tool Owner, Home → ＋ Add page…; add a Table page "Supplier issues" with the Button label "Suppliers".
+  2. Home → Quick links → Suppliers.
+  3. Admin → Pages & reports → Menu groups & pages → Edit page Supplier issues: untick Show a button on Home, Save to Git; open Home.
+  4. Tick it again; open Home as the second person.
+- Expected:
+  - Step 1: Show a button on Home is ticked in the pop-up; the page opens after Add page; `menu-layout.json` has `home: true` and `homeLabel: "Suppliers"` for the page.
+  - Step 2: Home shows the tile Quick links first with the button Suppliers (the page's icon); it opens Supplier issues.
+  - Step 3: Quick links is gone from Home; the page stays in the menu.
+  - Step 4: the second person sees neither Quick links nor ＋ Add page… on Home.
+
 **TC-NAV-50 Pages fill the width inside a border, with set margins** — Req NAV-50 — L1 `page-layout.test.mjs` ("NAV-50: the page margins default to 10 / 20 / 10 / 20 px with a border"; "NAV-50: each side is kept between 0 and 64 px; anything else falls back to its default"; "NAV-50: a saved layout is read back; a broken saved value gives the defaults"; "NAV-50: applying sets one CSS variable per side and turns the border off only when asked"); E2E `shell.e2e.mjs` ("TC-NAV-50: every page fills the width beside the menu inside a border, with the margins of Look & feel, also when the menu is folded"); browser check in the desktop app: fold the menu — the page widens; set Left to 40 — the gap grows at once.
 
 **TC-NAV-45 My page usage** — Req NAV-45 — L1 `usage-counts.test.mjs` ("NAV-45: page usage is off until turned on; nothing is counted or stored while off (TC-NAV-45)"; "NAV-45: on, each opening of a page counts; off deletes the counts; most used first (TC-NAV-45)"; "NAV-45: a tampered or broken entry is read safely (TC-NAV-45)"); E2E `shell.e2e.mjs` ("TC-NAV-45: My page usage is off by default; turned on, it counts the pages opened in this browser; off deletes the counts"); inspection: an exported JSON backup and a Git snapshot contain no usage counts.
@@ -3233,6 +3246,8 @@ Pre: as TC-OND-156. Steps: enter each formula and read the field and the rows. E
 
 **TC-PGB-30 Charts on Team Capacity — added, moved and sized for everyone, kept after a reload** — Req PGB-39, CHT-47 — **UAT** — L1 `page-tabs.test.mjs` ("PGB-39: Team Capacity’s rows as a data source, its builders, its file; a dashboard file keeps blocks over it (TC-PGB-30)"); E2E `page-tabs-insights.e2e.mjs` ("TC-PGB-30: charts are added to Team Capacity over its rows, moved and sized for everyone, and kept after a reload"); UAT: as the Tool Owner on Team Capacity (a month with planned and actual work) Insights → ＋ Add chart…, a bar chart of Planned work (h) by Team member — it shows the table's rows; add a second of Actual work (h); filter the table by Region — the charts follow; Arrange on the page, drag the second chart to the left and size the first taller with its corner, Done arranging; reload — the charts, their place and size are kept; `dashboards/builtin-teamcapacity.json` holds only the blocks; as a Team Member the charts show read only, ＋ Add chart… disabled with the reason.
 
+**TC-PGB-31 Show a button on Home: stored with the page's place, label default, menu order, only pages the viewer sees** — Req PGB-40, NAV-60 — L1 `home-page-button.test.mjs` ("PGB-40: the Home button is a field of the page’s place — written only when set, kept by edits and moves, read back, merged (TC-PGB-31)", "NAV-60: Home’s Quick links — the flagged pages in the menu’s order, the label chosen or the page’s name, the page’s icon (TC-PGB-31)", "NAV-60: only the pages the viewer sees — hidden, removed and pages the viewer may not open have no button (TC-PGB-31)", "PGB-40: the button label — empty or the page’s name keeps none (the page’s name, following a rename), another is kept (TC-PGB-31)"); browser check: Add page shows Show a button on Home not ticked when opened from the menu; ticking it shows Button label with the page name as placeholder.
+
 ### 6.31 On-Demand Dashboard pages
 
 **TC-DSH-01 A Tool Owner adds an On-Demand Dashboard, builds it and filters it by period** — Req DSH-01, DSH-02, DSH-03, DSH-05, DSH-06, DSH-07, DSH-08, DSH-10, DSH-11, DSH-12 — **UAT** — L1 `dashboard-pages.test.mjs` ("DSH-07: the period keeps the rows whose month is in it; rows without a date are counted apart; the filter row narrows its source (TC-DSH-05)"); E2E `dashboard-pages.e2e.mjs` ("TC-DSH-01: a Tool Owner adds a Dashboard page, builds it from a KPI tile, a bar chart and a summary table over a table page’s rows and filters it by period — saved in Git"); UAT: with your work email set, Git storage that can save and the Tool Owner role, and a table page with a Dropdown, a Currency and a Date column and rows of this year and last year: ＋ Add page… → Page type **On-Demand Dashboard**, name "Quality dashboard" — the page opens with "No blocks yet."; ＋ Add block… → KPI tile "Issues" over the table page (Period filter on: the Date column), Add block — the tile shows this year's rows; add a **Bar chart** by the Dropdown column and a **Summary table** with Sum of the Currency column — largest first, the first 10 rows with Show all, Export (CSV) opens in Excel with the values as text where they look like formulas; Background jobs names `dashboards/quality-dashboard.json`; tick last year in **Year** — the tile, chart and table follow and the line names the period; a month without rows shows "No data for this selection."; Reset filters goes back to this year; reload — your period comes back; Tabs and filters… → tabs Overview and Cost and a filter on the Dropdown column: tiles open their tab; a colleague without the right sees the dashboard read only with the reason; on a phone and in dark mode the tiles, charts and the pop-up are readable.
@@ -5727,6 +5742,8 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | NAV-57 | TC-NAV-57 |
 | NAV-58 | TC-NAV-58 |
 | NAV-59 | TC-NAV-59 |
+| NAV-60 | TC-NAV-60, TC-PGB-31 |
+| NAV-61 | TC-NAV-60 |
 | CON-01…03 | TC-CON-01 |
 | CON-04…08, CON-19 | TC-CON-02 |
 | CON-09 | TC-CON-03 |
@@ -6570,6 +6587,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | PGB-37 | TC-PGB-28 |
 | PGB-38 | TC-PGB-29 |
 | PGB-39 | TC-PGB-30 |
+| PGB-40 | TC-PGB-31, TC-NAV-60 |
 | DSH-01 | TC-DSH-01, TC-DSH-02, TC-DSH-10 |
 | DSH-02 | TC-DSH-01, TC-DSH-09 |
 | DSH-03 | TC-DSH-01, TC-DSH-08, TC-DSH-11, TC-DSH-16, TC-TVL-12, TC-DSH-17 |
@@ -7370,7 +7388,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-18 | TC-SMP-01, TC-ATM-06, TC-GIT-04, TC-SMP-02 |
 | UC-19 | TC-INS-04, TC-CI-01, TC-CI-02, TC-CI-03, TC-CI-07, TC-CI-08, TC-DOC-03 |
 | UC-20 | TC-DOC-01, TC-DOC-02, TC-DOC-03, TC-DOC-04, TC-DOC-05, TC-DOC-06 |
-| UC-21 | TC-SCR-01, TC-NAV-53, TC-NAV-54, TC-NAV-55, TC-CON-105, TC-CON-112 |
+| UC-21 | TC-SCR-01, TC-NAV-53, TC-NAV-54, TC-NAV-55, TC-NAV-60, TC-CON-105, TC-CON-112 |
 | UC-22 | TC-ACC-01, TC-ACC-02, TC-CON-57, TC-CON-58, TC-CON-63, TC-CON-64, TC-CON-65, TC-CON-66, TC-PGB-06, TC-GIT-15, TC-MYD-07, TC-CON-70, TC-CON-71, TC-LST-07, TC-CON-73, TC-CON-90, TC-CON-91, TC-CON-92, TC-CON-93, TC-CON-94, TC-CON-95, TC-CON-110, TC-CON-113, TC-CON-124, TC-CON-127 |
 | UC-23 | *(Retired — QE Mapping removed, see TC-NAV-54)* TC-QEM-01…10 |
 | UC-24 | TC-PCK-01…10 |
@@ -7387,7 +7405,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-35 | TC-ADM-01, TC-ADM-02, TC-ADM-03 |
 | UC-36 | TC-STT-01, TC-STT-02, TC-STT-03, TC-STT-04, TC-STT-05, TC-STT-06 |
 | UC-37 | TC-OND-01…34, TC-OND-40…65, TC-OND-90…103, TC-OND-120…126, TC-OND-128, TC-OND-129, TC-OND-131…158, TC-CHT-01…42, TC-CHT-50…79, TC-UI-20, TC-UI-25 |
-| UC-38 | TC-CHT-02, TC-CHT-11, TC-CHT-13…27, TC-CHT-29…37, TC-CHT-39, TC-CHT-40, TC-CHT-42, TC-CHT-50…57, TC-CHT-59, TC-CHT-60…69, TC-CHT-71, TC-CHT-72, TC-CHT-73…79, TC-DSH-01…23, TC-OND-129, TC-OND-131, TC-OND-133, TC-OND-135…137, TC-PGB-01…30, TC-TVL-12, TC-TVL-23, TC-TVL-47 |
+| UC-38 | TC-CHT-02, TC-CHT-11, TC-CHT-13…27, TC-CHT-29…37, TC-CHT-39, TC-CHT-40, TC-CHT-42, TC-CHT-50…57, TC-CHT-59, TC-CHT-60…69, TC-CHT-71, TC-CHT-72, TC-CHT-73…79, TC-DSH-01…23, TC-OND-129, TC-OND-131, TC-OND-133, TC-OND-135…137, TC-PGB-01…31, TC-TVL-12, TC-TVL-23, TC-TVL-47 |
 | UC-39 | TC-TVL-01…51, TC-TVL-01…33, TC-TVL-01…40, TC-TVL-54, TC-TVL-68, TC-TVL-64…67, TC-CON-125, TC-TVL-69, TC-TVL-70, TC-TVL-71…74 |
 | UC-40 | TC-CON-110, TC-CON-111, TC-EPS-10, TC-PIR-01…61, TC-PIR-64…68, TC-PIR-75…79, TC-PIR-81…119, TC-PIR-140…145, TC-PIR-150…175, TC-PIR-180…195, TC-PIR-210…214, TC-PIR-220…226, TC-PIR-230…238, TC-PIR-240…257, TC-PIR-260…315, TC-PIR-319…343, TC-PIR-319…346, TC-PIR-347, TC-PIR-348, TC-PIR-355…357, TC-PIR-359…369, TC-PIR-370…374, TC-PIR-375, TC-PIR-376…393, TC-PIR-395…404, TC-REC-16, TC-SET-21, TC-SET-24, TC-SET-25, TC-SET-27, TC-SET-42, TC-UI-27, TC-UI-29, TC-PIR-376…382, TC-PIR-406, TC-PIR-407 |
 | UC-41 | TC-LST-01…11, TC-OND-98, TC-OND-99 |
