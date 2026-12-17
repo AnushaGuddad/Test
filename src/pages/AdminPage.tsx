@@ -1,3 +1,4 @@
+import { streamLabel } from '../streams'
 import { Fragment, lazy, Suspense, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { subscribeJobs } from '../backgroundJobs'
 import { loadJobRunning as anyLoadRunning } from '../loadEverythingJob'
@@ -392,7 +393,7 @@ export function AdminPage({ store, month, azure, git, access, featureSetup, epic
       // SET-29, AR-141: Other views, with each read-only view's work items by type in its row (no Read-only sources section).
       views: <>{connection('views', { canRemoveForEveryone: access.canManageStreams, canAssignOtherViews: can('storage.shared'), people: Object.keys(access.policy?.members ?? {}).sort(), viewingAs: Boolean(access.viewingAs) })}<RoleStarterViewsPanel git={git} azure={azure} admin={can('storage.shared')} viewingAs={Boolean(access.viewingAs)} /></>,
       // Connections in Git.
-      shared: <><RetiredFilesPanel git={git} viewingAs={Boolean(access.viewingAs)} toolOwner={access.rights.roles.includes('Tool Owner')} staleQeEpics={([['DP', dpBulk], ['IOCC', ioccBulk]] as const).flatMap(([stream, id]) => id && needsQePage(chooseSetup(featureSetup.setups, id, true).setup) ? [`Epic #${id} (${stream})`] : [])} /><AzureViewsGitPanel git={git} azure={azure} /></>,
+      shared: <><RetiredFilesPanel git={git} viewingAs={Boolean(access.viewingAs)} toolOwner={access.rights.roles.includes('Tool Owner')} staleQeEpics={([['DP', dpBulk], ['IOCC', ioccBulk]] as const).flatMap(([stream, id]) => id && needsQePage(chooseSetup(featureSetup.setups, id, true).setup) ? [`Epic #${id} (${streamLabel(stream)})`] : [])} /><AzureViewsGitPanel git={git} azure={azure} /></>,
       // HIS-01: Historical hours.
       history: <HistoryPanel history={history} git={git} items={azure.items} profileNames={Object.keys(capacityContext(store.state).profiles ?? {})} editable={git.connected && !git.readOnly && !git.isSample} importedBy={access.email} />,
       // ADM-04: the Changes.

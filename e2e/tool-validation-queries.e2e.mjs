@@ -285,11 +285,11 @@ test('TC-TVL-27: tools from Azure DevOps are validated on their completion date 
   const due = plusMonths(day(-700), 24)
   assert.match(await text(row('Minitab')), new RegExp(`^701 Minitab 21 Due soon ${escape(await longDate(page, day(-700)))} \\(completion date\\) 24 \\(default\\) ${escape(await longDate(page, due))} .*\\(completion date \\+ 24 months \\(default\\)\\) Tool Validations`))
   // TVL-30: Edit and Remove disabled with the reason (each button's tooltip, and the line above the table).
-  const lock = 'Comes from Azure DevOps (Tool Validations query): change it there.'
+  const lock = 'Comes from Azure DevOps (Tool List [TFS]): change it there.'
   for (const name of ['Minitab', 'LabVIEW']) {
     const edit = row(name).getByRole('button', { name: 'Edit', exact: true }), remove = row(name).getByRole('button', { name: 'Remove' })
     assert.deepEqual([await edit.isDisabled(), await edit.getAttribute('title')], [true, lock], `${name}: Edit`)
-    assert.deepEqual([await remove.isDisabled(), await remove.getAttribute('title')], [true, 'Comes from Azure DevOps (Tool Validations query): change it there; it can be removed here once Azure DevOps no longer returns it.'], `${name}: Remove`)
+    assert.deepEqual([await remove.isDisabled(), await remove.getAttribute('title')], [true, 'Comes from Azure DevOps (Tool List [TFS]): change it there; it can be removed here once Azure DevOps no longer returns it.'], `${name}: Remove`)
   }
   assert.equal(await text(master.locator('.write-blocked')), 'Tools from Azure DevOps are changed there: Edit is disabled for them (Edit notes… changes their notes here), and Remove until Azure DevOps no longer returns them.')
   await shot(page, 'master-list-azure-locked')
@@ -298,7 +298,7 @@ test('TC-TVL-27: tools from Azure DevOps are validated on their completion date 
   // Its notes are kept here: Edit notes… saves only the notes to Git; Edit stays disabled.
   await row('Minitab').getByRole('button', { name: 'Edit notes…' }).click()
   const notes = page.getByRole('dialog', { name: 'Edit notes of Minitab' })
-  assert.match(await text(notes), /comes from Azure DevOps \(Tool Validations\): its dates are changed there/)
+  assert.match(await text(notes), /comes from Azure DevOps \(Tool List \[TFS\]\): its dates are changed there/)
   await notes.getByLabel('Notes', { exact: true }).fill('Re-check the macro library')
   await notes.getByRole('button', { name: 'Save to Git' }).click()
   await notes.waitFor({ state: 'detached' })
