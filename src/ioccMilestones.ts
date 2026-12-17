@@ -60,11 +60,12 @@ export function ioccMonthCounts(items: AzureWorkItem[], month: string, timeZone?
 
 // Why a release the Releases table lists in the month is not counted (its "Counted as" column): no document type the
 // counting reads, no Author Approval Date (listed by its Changed Date), or none of those documents approved in the month.
-export function ioccListedReason(items: readonly Pick<AzureWorkItem, 'title' | 'approvalDate' | 'fields'>[], month: string, timeZone?: string) {
+// span (QV-84): a PI or Date range on a Release page — approved on a day of it.
+export function ioccListedReason(items: readonly Pick<AzureWorkItem, 'title' | 'approvalDate' | 'fields'>[], month: string, timeZone?: string, span?: DayRange) {
   const typed = items.filter((item) => ioccDocumentOf(item.title))
   if (!typed.length) return 'not a Release Plan, Release Notes or Verification Report'
   const dated = typed.filter((item) => item.approvalDate ?? approvalDateFrom(item.fields ?? {}))
   if (!dated.length) return 'no Author Approval Date: listed by its Changed Date'
-  if (!dated.some((item) => approvalMonthOf(item.approvalDate ?? approvalDateFrom(item.fields ?? {}), timeZone) === month)) return 'its documents were approved in another month'
+  if (!dated.some((item) => { const date = item.approvalDate ?? approvalDateFrom(item.fields ?? {}); return span ? inDays(date, span) : approvalMonthOf(date, timeZone) === month })) return `its documents were approved ${span ? 'outside the period' : 'in another month'}`
   return ''
 }
