@@ -48,6 +48,11 @@ export interface Dashboard { schema: 1; kind: 'dashboard'; id: string; tabs: Das
 
 import { dashboardFolder, dashboardPath } from './fileNames.ts'
 export { dashboardFolder, dashboardPath }
+// PIS-13: the release sources' Month fields — a date that stands for its whole month (its first day), so a period of days
+// keeps a row when the row's month is one of the period's months (the rows were already counted on the period's days).
+// PIS-15: also the Month of the sources counted per whole month (Time Writing hours, capacity, KPI tracker, historical hours):
+// at the PI's period their month counts when it is one of the PI's months (LIM-687).
+export const monthFields: ReadonlySet<string> = new Set(['rl-month', 'cr-month', 'cc-month', 'tw-month', 'cp-month', 'kp-month', 'hs-month'])
 // PIS-01: the six data sources (QV-77: with Pulse Check · Counted releases) of the PI Review Insights file (dashboards/builtin-pireviewsummary.json);
 // PIS-14: and every source of My dashboard's registry (dashboardSources.ts mySourcePattern) but a personal My view (azm:).
 export const piReviewSourcePattern = /^(builtin:pireviewsummary|page:[a-z0-9][a-z0-9-]{0,39}|hours:time-writing|azure:work|releases:streams|releases:completed|releases:counted|capacity:people|kpi:tracker|history:hours|tools:master|tools:expiry|qe:[\w.-]{1,60}|windchill:[\w.-]{1,54}|azv:[A-Za-z0-9_-]{1,80})$/
@@ -401,7 +406,8 @@ export function narrowToDays(dataset: Dataset, block: DashboardBlock, span: { st
   const rows = base.page.rows.filter((row) => {
     const value = row.cells[column.id], day = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) : ''
     if (!day) { noDate += 1; return false }
-    if (day < span.start || day > span.end) { outside += 1; return false }
+    // PIS-13: a Month field stands for its whole month (its rows already counted on the period's days): its month decides.
+    if (monthFields.has(column.id) ? day.slice(0, 7) < span.start.slice(0, 7) || day.slice(0, 7) > span.end.slice(0, 7) : day < span.start || day > span.end) { outside += 1; return false }
     return true
   })
   return { narrowed: { ...base, page: { ...base.page, rows }, outside, noDate, byPeriod: true }, applies: true }

@@ -16,7 +16,7 @@ const issues = fieldsDataset('page:issues', 'Issues', 'On-Demand table pages', '
 const site = (extra = {}) => ({ sees: () => true, me: { name: 'Rita Gomez' }, items: [], settings: capacityContext({}), kpi: undefined, releases: { state: {}, profiles: [] }, history: { file: null, loaded: true, connected: true }, windchill: [], pages: [issues], ...extra })
 const block = (extra = {}) => ({ id: 'b1', title: 'Issues by category', type: 'bar', source: 'page:issues', category: 'cat', second: '', measure: 'count', value: '', filters: [], sort: 'value', period: 'day', tab: '', ...extra })
 
-test('PIS-15: the period of the Summary’s blocks is the PI by default — its months (and years, also over a year end); a choice of the viewer gives its months and is not the PI (TC-PIS-22)', () => {
+test('PIS-13, PIS-15: the period of the Summary’s blocks is the PI by default — its months (and years, also over a year end); a choice of the viewer gives its months and is not the PI (TC-PIS-22)', () => {
   const pi = ['2026-10', '2026-11', '2026-12']
   assert.deepEqual(summaryPeriod(null, pi, 2026), { period: { years: [2026], quarters: [], months: pi }, months: pi, atPi: true })
   assert.deepEqual(piPeriod(['2027-01', '2026-12']), { years: [2026, 2027], quarters: [], months: ['2026-12', '2027-01'] })
@@ -32,6 +32,10 @@ test('PIS-15: the period of the Summary’s blocks is the PI by default — its 
   assert.equal(limited.narrowed.outside, 2); assert.equal(limited.narrowed.noDate, 1)
   assert.equal(periodApplies('builtin:pireviewsummary'), false, 'the people rows are the PI’s already: never limited on the panel')
   assert.equal(periodApplies('page:issues'), true)
+  // PIS-13: a Month field stands for its month — a PI ending on 11 Dec keeps December's row (counted on the PI's days already).
+  const months = fieldsDataset('releases:streams', 'Releases per stream', 'as in Pulse Check', 'n', [{ id: 'rl-stream', name: 'Stream', type: 'category' }, { id: 'rl-month', name: 'Month', type: 'date' }], [{ cells: { 'rl-stream': 'DP', 'rl-month': '2026-09-01' } }, { cells: { 'rl-stream': 'DP', 'rl-month': '2026-12-01' } }, { cells: { 'rl-stream': 'DP', 'rl-month': '2027-01-01' } }])
+  const december = narrowToDays(months, block({ source: 'releases:streams', category: 'rl-stream', period: 'rl-month' }), { start: '2026-09-07', end: '2026-12-11' })
+  assert.deepEqual(december.narrowed.page.rows.map((row) => row.cells['rl-month']), ['2026-09-01', '2026-12-01'])
   const whole = narrowToDays(issues, block({ period: '' }), span)
   assert.equal(whole.applies, false); assert.equal(whole.narrowed.page.rows.length, 5)
 })

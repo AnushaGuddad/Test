@@ -2,6 +2,7 @@ import { entryOf, sourceEntries, type SourceEntry, type SourceInput } from './da
 import { hoursLinesCached } from './dashboardHours.ts'
 import { defaultStreamReleases } from './releaseOverview.ts'
 import { periodMonths, type Period } from './dashboard.ts'
+import type { DayRange } from './businessTime.ts'
 import { piReviewSources } from './builtinInsights.ts'
 import type { Dataset } from './dashboardPages.ts'
 import type { Area } from './access.ts'
@@ -15,19 +16,20 @@ import type { Area } from './access.ts'
 
 // What the app has loaded, as My dashboard reads it (MYD-15) — everything but the months, the day and the six sources.
 export type SiteInput = Omit<SourceInput, 'months' | 'today' | 'hours' | 'releases' | 'tools'> & {
-  releases: Omit<SourceInput['releases'], 'streamsOf' | 'excluded'>
+  releases: Omit<SourceInput['releases'], 'streamsOf' | 'excluded' | 'days'>
 }
 const six = new Set<string>(piReviewSources)
 // PIS-14: the keys the Summary offers from the registry: not the six (they are built by piReviewDatasets), not a personal My view.
 export const isSummaryExtra = (key: string) => !six.has(key) && !key.startsWith('azm:')
 
-// PIS-14: the registry's sources over the months (the period of PIS-15); wanted(key): the rows worked out (a used source).
-export function summaryEntries(site: SiteInput, months: string[], today: string, wanted: (key: string) => boolean = () => true): SourceEntry[] {
+// PIS-14: the registry's sources over the months (the period of PIS-15); wanted(key): the rows worked out (a used source);
+// days (PIS-13): at the PI's period the release sources count only the PI's days (the sources counted per month: whole months).
+export function summaryEntries(site: SiteInput, months: string[], today: string, wanted: (key: string) => boolean = () => true, days?: DayRange): SourceEntry[] {
   const { state, profiles } = site.releases
   const input: SourceInput = {
     ...site, months, today,
     hours: (allowed) => allowed ? hoursLinesCached(site.items, months, today, site.settings) : [],
-    releases: { ...site.releases, streamsOf: (month) => defaultStreamReleases(state, profiles, month), excluded: [] },
+    releases: { ...site.releases, streamsOf: (month, range) => defaultStreamReleases(state, profiles, month, undefined, range), excluded: [], ...(days ? { days } : {}) },
   }
   return sourceEntries(input, (key) => isSummaryExtra(key) && wanted(key)).filter((entry) => isSummaryExtra(entry.dataset.key))
 }
@@ -46,6 +48,7 @@ export const periodApplies = (key: string) => key !== 'builtin:pireviewsummary'
 export function piPeriod(months: readonly string[]): Period {
   return { years: [...new Set(months.map((month) => Number(month.slice(0, 4))))].sort((a, b) => a - b), quarters: [], months: [...months].sort() }
 }
+// piMonths: every month the PI's dates touch (spanMonths, PIS-13).
 export function summaryPeriod(chosen: Period | null, piMonths: readonly string[], currentYear: number): { period: Period; months: string[]; atPi: boolean } {
   if (!chosen) return { period: piPeriod(piMonths), months: [...piMonths].sort(), atPi: true }
   return { period: chosen, months: periodMonths(chosen, currentYear), atPi: false }

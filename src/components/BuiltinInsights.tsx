@@ -10,10 +10,10 @@ import type { AzureIteration } from '../azureRead'
 import type { AppState } from '../domain'
 import type { AzureConnectionProfileSummary } from '../azureCredentials'
 import type { WindchillInput } from '../cumulativeReleases'
-import { piMonths, piSpanOf } from '../piMeetingData'
+import { piSpanOf, spanMonths } from '../piSpan'
 import { meetingPi } from '../piMeeting'
 import { defaultStreamReleases } from '../releaseOverview'
-import { utcToday } from '../businessTime'
+import { utcToday, type DayRange } from '../businessTime'
 import { blockChartId, factoryOf, parseGridBox, sizeFromOptions, sizeText, type ChartSize } from '../chartSize'
 import type { Layout } from '../chartGrid'
 import { withBlockBox, withBlockSize } from '../dashboardBlockLayout'
@@ -66,22 +66,25 @@ function InsightsPanel({ page, dataset, env, sources, tools }: { page: BuiltinPa
   // PIS-01: the datasets of the six sources of PI Review's Insights (the page's own only on the other pages); each block reads its own.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const span = useMemo(() => sources ? piSpanOf(sources.iterations, meetingPi(sources.pi)).span : undefined, [sources?.iterations, sources?.pi])
-  const piMonthList = useMemo(() => span ? piMonths(span) : [], [span])
+  // PIS-13: every month the PI's dates touch (a PI ending 11 Dec keeps December), counted on the PI's own days.
+  const piMonthList = useMemo(() => span ? spanMonths(span) : [], [span])
   // PIS-15: the period — the PI's months unless the viewer chose another for this PI (this visit only, never saved).
   const [chosen, setChosen] = useState<{ pi: string; period: Period } | null>(null)
   const currentYear = Number(utcToday().slice(0, 4))
   const shown = summaryPeriod(chosen && chosen.pi === sources?.pi ? chosen.period : null, piMonthList, currentYear)
   const months = summary ? shown.months : piMonthList
   const monthsKey = months.join(',')
+  // PIS-13, PIS-15: at the PI's period (and on the other pages' Insights) the release sources count the PI's days only.
+  const days = useMemo((): DayRange | undefined => span && (!summary || shown.atPi) ? { from: span.start, to: span.end } : undefined, [span, summary, shown.atPi])
   const releaseLoaded = Boolean(sources && (sources.state.releaseSource || sources.state.azureSources?.length || (sources.windchill?.sources.length ?? 0) > 0))
   const sixSets = useMemo(() => !sources ? [dataset] : piReviewDatasets({ sees: sources.sees, today: utcToday(), months: monthsKey ? monthsKey.split(',') : [], summary: dataset, tools: { file: tools.shown, connected: tools.connected, loaded: tools.loaded },
-    releases: { loaded: releaseLoaded, input: { state: sources.state, profiles: sources.profiles, streamsOf: (month: string) => defaultStreamReleases(sources.state, sources.profiles, month), ...(sources.windchill ? { windchill: sources.windchill } : {}), excluded: [] } } }),
+    releases: { loaded: releaseLoaded, input: { state: sources.state, profiles: sources.profiles, streamsOf: (month: string, range?: DayRange) => defaultStreamReleases(sources.state, sources.profiles, month, undefined, range), ...(sources.windchill ? { windchill: sources.windchill } : {}), excluded: [], ...(days ? { days } : {}) } } }),
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  [dataset, sources?.state, sources?.profiles, sources?.windchill, monthsKey, releaseLoaded, tools.shown, tools.connected, tools.loaded])
+  [dataset, sources?.state, sources?.profiles, sources?.windchill, monthsKey, days, releaseLoaded, tools.shown, tools.connected, tools.loaded])
   // PIS-14: the registry's other sources — rows only for those a block reads (all while the editor is open), as My dashboard.
   const usedKey = editing ? '*' : [...new Set(dashboard.blocks.map((block) => block.source))].sort().join(',')
   const site = summary ? sources?.site : undefined
-  const entries = useMemo(() => site ? summaryEntries(site, monthsKey ? monthsKey.split(',') : [], utcToday(), (key) => usedKey === '*' || usedKey.split(',').includes(key)) : [], [site, monthsKey, usedKey])
+  const entries = useMemo(() => site ? summaryEntries(site, monthsKey ? monthsKey.split(',') : [], utcToday(), (key) => usedKey === '*' || usedKey.split(',').includes(key), days) : [], [site, monthsKey, usedKey, days])
   const datasets = useMemo(() => [...sixSets, ...entries.map((entry) => entry.dataset)], [sixSets, entries])
   const datasetOf = (block: DashboardBlock) => summary && sources ? summarySourceOf(sixSets, entries, block.source, sources.sees) : datasets.find((entry) => entry.key === block.source) ?? dataset
   // PIS-15: at the PI's period a block with a Date column counts the PI's days only (as its slide, PIS-06); another period: its months.
