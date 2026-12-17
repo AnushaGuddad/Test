@@ -13,18 +13,22 @@ import { formatDate, formatDateTime, monthName } from '../format'
 import { BoardMatchCell } from './DpBoardColumn'
 import { Notice, Pill, TablePanel } from './ui'
 import { defaultCpReportingSettings } from '../cpReporting'
+import { countedRows } from '../releaseOverview'
+import { countedColumn, CountedFilterLine, countedKeeps, CountedMissing, type CountingView } from './ReleasePage'
 
 // QV-92: Release Details → Interoperability with a release tree query (ioccTree) — one row per Release container with a
 // QA/QE signature in the month, as Clinical Platform's report (CpReportView): Release name ▸ (opens the month's
 // signatures and the documents still unsigned), Release, the date it became fully approved, Documents signed of total,
 // Container, Completed, the matched Feature's Time Writing columns and the QMS-0025 match last (UI-STANDARDS §10).
-export function IoccTreeView({ report, stream, azure, assign, featureSetup, threshold, keep }: { report: IoccTreeReport; stream: string; azure: AzureWorkspace; assign?: { me: string; canChoose: boolean }; featureSetup?: FeatureSetups | null; threshold: number; keep?: (features: (AzureWorkItem | undefined)[]) => boolean }) {
+export function IoccTreeView({ counting, report, stream, azure, assign, featureSetup, threshold, keep }: { counting?: CountingView; report: IoccTreeReport; stream: string; azure: AzureWorkspace; assign?: { me: string; canChoose: boolean }; featureSetup?: FeatureSetups | null; threshold: number; keep?: (features: (AzureWorkItem | undefined)[]) => boolean }) {
   const [open, setOpen] = useState('')
   const epics = useStreamEpics(stream)
   const candidates = useMemo(() => dpBoardCandidates(azure.items, epics), [azure.items, epics])
   const titleOf = (row: IoccTreeRow) => row.release ? releaseOnlyTitle(row.name, row.release) : row.container.title
   const matches = useMemo(() => new Map(report.rows.map((row) => [row.container.id, boardMatch({ names: [row.name, row.container.title], versions: [row.release], created: titleOf(row) }, candidates, threshold)])), [report.rows, candidates, threshold])
-  const rows = keep ? report.rows.filter((row) => keep([matches.get(row.container.id)?.feature?.item])) : report.rows
+  // QV-95: the "Counted as" column and the Completed / Supported tiles as the table's filter, as on CP (CpReportView).
+  const joined = useMemo(() => counting ? countedRows(counting.counted, report.rows, (row) => String(row.container.id), (row) => [row.container.id]) : undefined, [counting, report.rows])
+  const rows = report.rows.filter((row) => (!keep || keep([matches.get(row.container.id)?.feature?.item])) && countedKeeps(counting?.only ?? '', joined?.byRow.get(String(row.container.id))))
   const allMonths = report.month === 'all'
   const month = allMonths ? 'all months' : monthName(report.month)
   const hoursOf = useMemo(() => timeWritingHours(azure.items), [azure.items])
@@ -36,6 +40,7 @@ export function IoccTreeView({ report, stream, azure, assign, featureSetup, thre
     <TablePanel title="Releases" count={`${report.rows.length} release${report.rows.length === 1 ? '' : 's'} · ${report.signedDocuments} QA/QE-signed document${report.signedDocuments === 1 ? '' : 's'}`}
       info={<p>Rule in use: <strong>release tree — all documents QA/QE-signed</strong>. A release is a <strong>Release container</strong> of the tree query; every work item under it counts for its nearest Release above it. A <strong>document</strong> is every work item under the release except folders and nested Release containers. <strong>Supported</strong>: at least one document under it has a QA/QE signature dated in the month (an approver slot with a name, a role on the QA/QE list — {defaultCpReportingSettings.roles.join(', ')} — and a date, the month in UTC). <strong>Completed</strong>: every document under it has a QA/QE signature, and the last of those first signatures falls in the month — the month the release became fully approved. A release without documents is never Completed.</p>}
       empty={report.rows.length ? undefined : allMonths ? 'No QA/QE signature in any month. Refresh the connection.' : `No QA/QE signature in ${month}. Pick another month in the header, choose All months, or refresh the connection.`}>
+      {counting && <CountedFilterLine view={counting} />}
       {report.rows.length > 0 && <DataTable id="iocc-tree-report" rows={rows} rowKey={(row) => String(row.container.id)} exportName={`${stream} releases ${report.month}`}
         expand={(row) => open === String(row.container.id) ? evidence(row) : null}
         columns={[
@@ -45,9 +50,11 @@ export function IoccTreeView({ report, stream, azure, assign, featureSetup, thre
           { id: 'signed', label: 'Documents signed', align: 'right', firstSortDesc: true, value: (row) => row.signedByMonth, render: (row) => `${row.signedByMonth} of ${row.documents}`, title: (row) => ioccTreeSignedText(row) },
           { id: 'container', label: 'Container', value: (row) => row.container.id, render: (row) => <a href={row.container.url} target="_blank" rel="noreferrer">{row.container.id}</a> },
           { id: 'completed', label: 'Completed', value: (row) => row.completed ? 'Completed' : '', render: (row) => row.completed ? <Pill tone="open">Completed</Pill> : '—' },
+          ...(joined ? [countedColumn<IoccTreeRow>((row) => joined.byRow.get(String(row.container.id)), () => `no QA/QE signature in ${monthName(counting!.month)}`)] : []),
           ...matchedFeatureColumns<IoccTreeRow>((row) => matches.get(row.container.id)?.feature, hoursOf),
           { id: 'match', label: 'QMS-0025 match', ...qmsColumn, value: (row) => boardMatchText(matches.get(row.container.id) ?? {}), render: (row) => <BoardMatchCell match={matches.get(row.container.id) ?? {}} azure={azure} stream={stream} title={titleOf(row)} assign={assign} featureSetup={featureSetup} /> },
         ]} />}
+      {joined && <CountedMissing missing={joined.missing} />}
     </TablePanel>
     {report.issues.length > 0 && <Notice tone="warning"><details><summary>{report.issues.length} data issue{report.issues.length === 1 ? '' : 's'} to check (not counted, never silently dropped)</summary><ul>{report.issues.map((issue, index) => <li key={index}>{issue.text}</li>)}</ul></details></Notice>}
   </>

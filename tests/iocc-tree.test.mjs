@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { ioccTreeName, ioccTreeReport, ioccTreeSignatures, ioccTreeSignedText } from '../src/ioccTree.ts'
-import { completedCount, defaultStreamReleases, releaseDetailOf, supportedCount } from '../src/releaseOverview.ts'
+import { completedCount, countedRows, defaultStreamReleases, releaseDetailOf, supportedCount } from '../src/releaseOverview.ts'
 import { monthReleaseRows } from '../src/pulseReleaseRows.ts'
 import { packStreamsOf } from '../src/packInputs.ts'
 import { meetingReleaseInputs } from '../src/piMeetingSources.ts'
@@ -89,4 +89,24 @@ test('QV-94: a custom stream “Like IOCC” with a tree query is counted by the
     assert.deepEqual([completedCount(october), supportedCount(october)], [1, 3])
     assert.deepEqual(october.releases.map((entry) => entry.name), ['Bridge'])
   } finally { setCustomStreams([]) }
+})
+
+test('QV-95: the Release page\'s "Counted as" column and the Counted releases rows for IOCC from the tree, as CP (TC-QV-80)', () => {
+  const profiles = [{ id: 'tree', reason: 'IOCC Tree', viewName: 'IOCC', role: 'reference', query: treeQuery }]
+  const state = { azureSources: [source('tree', tree(), { columns })] }
+  const october = defaultStreamReleases(state, profiles, '2026-10', 'UTC').find((stream) => stream.name === 'IOCC')
+  // One counted release per Release container, keyed and joined by the container's ID, Completed as the tile counts it.
+  assert.deepEqual(october.counted.map((entry) => [entry.key, entry.label, entry.completed, entry.ids]).sort((a, b) => a[0].localeCompare(b[0])), [['100', 'Mobile 2.3.1', false, [100]], ['200', 'Gateway 1.0', false, [200]], ['300', 'Bridge 4.2', true, [300]]])
+  assert.equal(october.counted.length, supportedCount(october), 'every counted release is Supported')
+  assert.equal(october.counted.filter((entry) => entry.completed).length, completedCount(october), 'the Completed ones = the Completed tile')
+  // The Releases table's rows (the tree report) join one to one; nothing is missing.
+  const report = ioccTreeReport(ioccTreeSignatures(tree(), columns), '2026-10')
+  const { byRow, missing } = countedRows(october.counted, report.rows, (row) => String(row.container.id), (row) => [row.container.id])
+  assert.deepEqual(report.rows.map((row) => [row.container.id, byRow.get(String(row.container.id))]).sort(), [[100, 'supported'], [200, 'supported'], [300, 'completed']])
+  assert.deepEqual(missing, [])
+  // A counted release without a row of its own is reported, not dropped.
+  assert.deepEqual(countedRows(october.counted, report.rows.filter((row) => row.container.id !== 300), (row) => String(row.container.id), (row) => [row.container.id]).missing.map((entry) => entry.label), ['Bridge 4.2'])
+  // Pulse Check's Counted releases rows carry the container's ID and its https link, as CP's Release-container rows.
+  const rows = monthReleaseRows(defaultStreamReleases(state, profiles, '2026-10', 'UTC'), { views: [], sources: [] }, '2026-10', profiles).filter((entry) => entry.stream === 'IOCC')
+  assert.deepEqual(rows.map((entry) => [entry.kind, entry.release, entry.id, entry.url]).sort((a, b) => `${a[0]}${a[2]}`.localeCompare(`${b[0]}${b[2]}`)), [['Completed', 'Bridge 4.2', 300, 'https://example.invalid/300'], ['Supported', 'Mobile 2.3.1', 100, 'https://example.invalid/100'], ['Supported', 'Gateway 1.0', 200, 'https://example.invalid/200'], ['Supported', 'Bridge 4.2', 300, 'https://example.invalid/300']])
 })

@@ -157,6 +157,8 @@ function ioccTreeStream(found: NonNullable<ReturnType<typeof ioccTreeReportFor>>
     documents: report.signedDocuments,
     titles: report.rows.map((row) => ({ id: row.container.id, title: row.label, url: row.container.url, release: `${row.completed ? 'Completed · ' : ''}${ioccTreeSignedText(row)}`, ...(row.firstDate ? { approvalDate: row.firstDate } : {}) })),
     supported: report.supported, supportedEntries: report.rows.map((row) => withDetail({ key: String(row.container.id), label: row.label, name: row.name, release: row.release }, detail(row))),
+    // QV-95: the releases behind the tiles for the Releases table's "Counted as" column, as CP's (one per Release container).
+    counted: report.rows.map((row) => ({ key: String(row.container.id), label: row.label, completed: Boolean(row.completed), ids: [row.container.id] })),
   }
 }
 
