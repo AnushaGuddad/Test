@@ -309,7 +309,7 @@ test('TC-PIR-92: the Scrum Master sets up the groups (an Epic of another group c
   if (await tab.count()) await tab.click()
   const meeting = page.locator('article.pir-meeting-setup')
   await meeting.getByRole('button', { name: 'Edit meeting presentation…' }).waitFor()
-  assert.equal(await meeting.getByRole('button', { name: 'Edit groups…' }).count(), 0, 'the groups editor moved')
+  assert.equal(await meeting.getByRole('button', { name: 'Edit teams…' }).count(), 0, 'the groups editor moved')
   await meeting.getByRole('button', { name: 'Edit meeting presentation…' }).click()
   const presentation = page.getByRole('dialog', { name: 'Edit the meeting presentation' })
   assert.equal(await presentation.getByLabel('Agenda sentence', { exact: true }).inputValue(), 'The following teams will present the Features they have been working on during PI {PI}')
@@ -322,13 +322,13 @@ test('TC-PIR-92: the Scrum Master sets up the groups (an Epic of another group c
   await panel.locator('.notice', { hasText: 'Group 1: Lab Systems: choose at least one Epic — left out.' }).waitFor()
   await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab', { name: 'Groups', selected: true }).waitFor()
   await panel.getByText('None (no Agenda slide; the sections per person without group names)').waitFor()
-  await panel.getByRole('button', { name: 'Edit groups…' }).click()
+  await panel.getByRole('button', { name: 'Edit teams…' }).click()
   const dialog = page.getByRole('dialog', { name: 'Edit the groups' })
   await dialog.getByText('No groups: the meeting has no Agenda slide').waitFor()
   assert.equal(await dialog.getByLabel('Agenda sentence', { exact: true }).count(), 0, 'the Agenda sentence is in Edit meeting presentation…')
-  // ＋ Add group… twice; the second group's picker refuses Audits (in Platform Services) with the reason.
+  // ＋ Add team… twice; the second group's picker refuses Audits (in Platform Services) with the reason.
   const addTeam = async (name, short, epic, refused) => {
-    await dialog.getByRole('button', { name: '＋ Add group…' }).click()
+    await dialog.getByRole('button', { name: '＋ Add team…' }).click()
     const one = page.getByRole('dialog', { name: 'Add a group' })
     await one.getByLabel('Name', { exact: true }).fill(name)
     await one.getByLabel('Short name', { exact: true }).fill(short)
@@ -378,7 +378,7 @@ test('TC-PIR-92: the Scrum Master sets up the groups (an Epic of another group c
   const total = await file.locator('.slide').count()
   const titles = []
   for (let at = 0; at < total; at += 1) titles.push(await text(file.locator('.slide').nth(at).locator('h1, h2').first()))
-  assert.deepEqual(titles.slice(0, 4), ['PI Review Meeting — PI 2026.4', 'Agenda', 'Features per group', 'Summary'])
+  assert.deepEqual(titles.slice(0, 4), ['PI Review Meeting — PI 2026.4', 'Agenda', 'Features per team', 'Summary'])
   const from = titles.indexOf('Long-running Features')
   assert.ok(from > 3, 'the executive slides before the sections')
   // PIR-158: one section per person, then Releases per Epic (PIR-163). The setup in Git was
@@ -492,7 +492,7 @@ test('TC-PIR-98: the Scrum Master conducts the meeting with Features moved to a 
   await context.close()
 })
 
-// PIR-96…PIR-103 (TC-PIR-108 UAT): the groups with General / Misc, the Features per group slide, the slides by Assigned To
+// PIR-96…PIR-103 (TC-PIR-108 UAT): the groups with General / Misc, the Features per team slide, the slides by Assigned To
 // with the Team, a member's Story review and the discussion colours. Synthetic: Git starts with the group "Quality Tools
 // (QTL)" (Tools #100); the Scrum Master adds "Platform Services (PLS)" (Audits #110) and ticks Business Management #130
 // for General / Misc (its Feature 232 created during the PI); Plans #120 (Feature 231) is in no group. Ken Ito has the
@@ -512,16 +512,16 @@ test('TC-PIR-108: the Scrum Master sets up the groups with General / Misc and th
   await navigate(page, 'PI Review')
   await page.locator('.pir-table tr[data-row-key="example/project/232"]').waitFor()
 
-  // PO & Team mapping → Groups → Edit groups…: ＋ Add group… Platform Services; General / Misc (built in, last) gets
+  // PO & Team mapping → Groups → Edit teams…: ＋ Add team… Platform Services; General / Misc (built in, last) gets
   // Business Management (SET-39).
   await navigate(page, 'PI Review setup')
   const groupsTab = page.getByRole('tablist', { name: 'Sections' }).getByRole('tab', { name: 'Groups' })
   if (await groupsTab.count()) await groupsTab.click()
   const groups = page.locator('article.pir-groups-setup')
   await groups.getByText('1. Quality Tools (QTL) (1 Epic) · 2. General / Misc (not included in the meeting)').waitFor()
-  await groups.getByRole('button', { name: 'Edit groups…' }).click()
+  await groups.getByRole('button', { name: 'Edit teams…' }).click()
   const dialog = page.getByRole('dialog', { name: 'Edit the groups' })
-  await dialog.getByRole('button', { name: '＋ Add group…' }).click()
+  await dialog.getByRole('button', { name: '＋ Add team…' }).click()
   const one = page.getByRole('dialog', { name: 'Add a group' })
   await one.getByLabel('Name', { exact: true }).fill('Platform Services')
   await one.getByLabel('Short name', { exact: true }).fill('PLS')
@@ -541,7 +541,7 @@ test('TC-PIR-108: the Scrum Master sets up the groups with General / Misc and th
   await general.getByRole('checkbox', { name: 'Include General / Misc in the PI Review Meeting' }).check()
   await general.getByRole('button', { name: 'Update group', exact: true }).click()
   await general.waitFor({ state: 'hidden' })
-  await dialog.getByRole('table', { name: 'Groups' }).getByText('Business Management (#130), every Epic in no group, and Features without an Epic').waitFor()
+  await dialog.getByRole('table', { name: 'Groups' }).getByText('Business Management (#130), every Epic in no team, and Features without an Epic').waitFor()
   await shot(dialog, 'pi-groups-1-editor')
   await dialog.getByRole('button', { name: 'Save to Git' }).click()
   await dialog.waitFor({ state: 'hidden' })
@@ -581,7 +581,7 @@ test('TC-PIR-108: the Scrum Master sets up the groups with General / Misc and th
   const total = await file.locator('.slide').count()
   const titles = []
   for (let at = 0; at < total; at += 1) titles.push(await text(file.locator('.slide').nth(at).locator('h1, h2').first()))
-  assert.deepEqual(titles.slice(0, 4), ['PI Review Meeting — PI 2026.4', 'Agenda', 'Features per group', 'Summary'])
+  assert.deepEqual(titles.slice(0, 4), ['PI Review Meeting — PI 2026.4', 'Agenda', 'Features per team', 'Summary'])
   const from = titles.indexOf('Long-running Features')
   // PIR-270: a divider per group before its first person (Quality Tools: Rita Gomez; Platform Services: Ken Ito).
   assert.deepEqual(titles.slice(from + 1).filter(ownSlide), ['Quality Tools', 'Rita Gomez', '#201 Lab rig upgrade', '#202 Fixture library refresh', '#212 Calibration plan', 'Platform Services', 'Ken Ito', 'General / Misc', 'Rita Gomez', 'Releases per Epic', 'Features not reviewed', 'Learnings', 'Struggles', 'Tools', 'Risks'])
@@ -589,10 +589,10 @@ test('TC-PIR-108: the Scrum Master sets up the groups with General / Misc and th
   const topicsAt = titles.indexOf('Rita Gomez')
   const go = async (title) => { const at = title === 'Topics for discussion' ? topicsAt : titles.indexOf(title, ['Ken Ito', 'Rita Gomez'].includes(title) ? from : 0); await file.keyboard.press('Home'); await file.locator('#counter', { hasText: `1 / ${total}` }).waitFor(); for (let step = 0; step < at; step += 1) await file.keyboard.press('ArrowRight'); await file.locator('#counter', { hasText: `${at + 1} / ${total}` }).waitFor() }
   const fits = async () => current(file).evaluate((slide) => { const body = slide.querySelector('.body'); const box = slide.getBoundingClientRect(); return body.scrollHeight <= body.clientHeight + 1 && [...slide.querySelectorAll('*')].every((node) => { const at = node.getBoundingClientRect(); return !at.width || (at.right <= box.right + 1 && at.bottom <= box.bottom + 1) }) })
-  // PIR-279: Features per group: one card In the PI, the pie left, the table right (In the PI and Share, the totals), no note; within the 16:9 slide.
-  await go('Features per group')
+  // PIR-279: Features per team: one card In the PI, the pie left, the table right (In the PI and Share, the totals), no note; within the 16:9 slide.
+  await go('Features per team')
   assert.deepEqual((await current(file).locator('.side-table tbody tr').allInnerTexts()).map((row) => row.replace(/\s+/g, ' ').trim()), ['Quality Tools (QTL) 2 29', 'Platform Services (PLS) 3 43', 'General / Misc 2 28']) 
-  assert.equal(await text(current(file).locator('.side-table tfoot tr')), 'All groups 7 100')
+  assert.equal(await text(current(file).locator('.side-table tfoot tr')), 'All teams 7 100')
   assert.deepEqual((await current(file).locator('.side-table thead th').allInnerTexts()).map((head) => head.trim()), ['Group', 'In the PI', 'Share (%)'])
   assert.match(await text(current(file).locator('.tiles')), /^In the PI 7 /)
   assert.equal(await current(file).locator('.tiles .tile').count(), 1)
@@ -677,7 +677,7 @@ test('TC-PIR-114: the Scrum Master sets the title page, the footer and the slide
   // The Slides list: one row per kind; the Title fixed, with the reason.
   const slides = dialog.getByRole('table', { name: 'Slides' })
   const names = async () => (await slides.locator('tbody tr td:nth-child(2)').allInnerTexts()).map((name) => name.split(/\n| · /)[0])
-  assert.deepEqual((await names()).slice(0, 4), ['Title', 'Agenda', 'Features per group', 'Summary'])
+  assert.deepEqual((await names()).slice(0, 4), ['Title', 'Agenda', 'Features per team', 'Summary'])
   assert.equal(await slides.getByRole('button', { name: 'Move Title up' }).isDisabled(), true)
   assert.equal(await slides.getByRole('button', { name: 'Move Title down' }).isDisabled(), true)
   assert.equal(await slides.getByRole('button', { name: 'Move Agenda up' }).isDisabled(), true, 'nothing above the Title')
@@ -738,7 +738,7 @@ test('TC-PIR-114: the Scrum Master sets the title page, the footer and the slide
   assert.ok(controls.y >= slideBox.y + slideBox.height, 'the controls below the slide, not over the footer')
   await shot(footer, 'pi-layout-2-footer')
   // Every analytics slide: the KPI cards first, then (with a chart) the chart left of the table; inside the 16:9 slide.
-  for (const name of ['Features per group', 'Executive summary', 'Review completion per Epic', 'PI-over-PI trend: PI 2026.3 → PI 2026.4', 'Releases in the PI', 'Hours per Epic', 'Utilization', 'Actual hours (team, by month)']) {
+  for (const name of ['Features per team', 'Executive summary', 'Review completion per Epic', 'PI-over-PI trend: PI 2026.3 → PI 2026.4', 'Releases in the PI', 'Hours per Epic', 'Utilization', 'Actual hours (team, by month)']) {
     await go(name)
     assert.equal(await current(file).locator('.body > :first-child').evaluate((node) => node.matches('dl.tiles')), true, `${name}: KPI cards first`)
     const pair = current(file).locator('.side-by-side')
@@ -750,7 +750,7 @@ test('TC-PIR-114: the Scrum Master sets the title page, the footer and the slide
     assert.equal(await fits(), true, `${name}: inside the 16:9 slide`)
     if (name === 'Executive summary') await shot(file, 'pi-layout-4-executive-summary')
     if (name === 'Hours per Epic') await shot(file, 'pi-layout-5-hours')
-    if (name === 'Features per group') await shot(file, 'pi-layout-6-features-per-group')
+    if (name === 'Features per team') await shot(file, 'pi-layout-6-features-per-group')
   }
   assert.match(await text(current(file).locator('.tiles')), /Peak 220 h .*Spikes 1/)
   assert.deepEqual(requests, [], 'no request leaves the file')

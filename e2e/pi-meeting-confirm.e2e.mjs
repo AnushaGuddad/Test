@@ -110,7 +110,7 @@ test('TC-PIR-332: the Scrum Master clicks Conduct PI Meeting, waits for the move
   // TC-PIR-328 (PIR-235): the Agenda sentence filled, the groups with their Epics and Features (the moved 211 counted).
   await dialog.locator('table[aria-label="Groups"]').waitFor()
   await dialog.getByText('Teams presenting in PI 2026.4 for Project', { exact: true }).waitFor()
-  assert.deepEqual(await cells(dialog), ['1 | Platform (PLS) | DP releases (#100) | 3', 'Last | General / Misc | every Epic in no group | not included in the meeting (General / Misc is off)'])
+  assert.deepEqual(await cells(dialog), ['1 | Platform (PLS) | DP releases (#100) | 3', 'Last | General / Misc | every Epic in no team | not included in the meeting (General / Misc is off)'])
   // PIR-276: the confirmation names what the meeting leaves out.
   assert.match(await text(dialog.locator('.pir-confirm-left')), /^Not included in the meeting: 1 Feature, 0 people$/)
   assert.deepEqual(await dialog.locator('table[aria-label="Groups"] th').evaluateAll((heads) => heads.map((head) => head.textContent)), ['Order', 'Group', 'Epics', 'Features in PI 2026.4'])
@@ -129,8 +129,8 @@ test('TC-PIR-332: the Scrum Master clicks Conduct PI Meeting, waits for the move
   await button.click()
   await dialog.locator('table[aria-label="Groups"]').waitFor()
   assert.deepEqual(state.updates, [211])
-  // Edit groups… opens the existing editor; rename the group and Save to Git: the pop-up shows the new name.
-  await dialog.getByRole('button', { name: 'Edit groups…', exact: true }).click()
+  // Edit teams… opens the existing editor; rename the group and Save to Git: the pop-up shows the new name.
+  await dialog.getByRole('button', { name: 'Edit teams…', exact: true }).click()
   const editor = page.getByRole('dialog', { name: 'Edit the groups' })
   await editor.getByRole('button', { name: 'Edit Platform', exact: true }).click()
   const group = page.getByRole('dialog', { name: 'Edit Platform' })
@@ -196,7 +196,7 @@ test('TC-PIR-380: General / Misc is not in the meeting by default — the pop-up
   await dialog.locator('table[aria-label="Groups"]').waitFor()
   await dialog.locator('.pir-confirm-left').waitFor()
   assert.match(await text(dialog.locator('.pir-confirm-left')), /^Not included in the meeting: \d Features?, \d (person|people)$/)
-  await dialog.getByRole('button', { name: 'Edit groups…', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Edit teams…', exact: true }).click()
   const editor = page.getByRole('dialog', { name: 'Edit the groups' })
   await editor.getByRole('button', { name: 'Edit General / Misc', exact: true }).click()
   const general = page.getByRole('dialog', { name: 'Edit General / Misc' })
@@ -238,8 +238,8 @@ test('TC-PIR-329: with the synthetic sample the pop-up still opens — without g
   await navigate(page, 'PI Review')
   await page.getByRole('button', { name: 'Conduct PI Meeting', exact: true }).click()
   const dialog = meetingConfirm(page)
-  await dialog.getByText('No groups are set up: the meeting has no Agenda slide and no Features per group slide.').waitFor()
-  const edit = dialog.getByRole('button', { name: 'Edit groups…', exact: true })
+  await dialog.getByText('No groups are set up: the meeting has no Agenda slide and no Features per team slide.').waitFor()
+  const edit = dialog.getByRole('button', { name: 'Edit teams…', exact: true })
   assert.equal(await edit.isDisabled(), true)
   await dialog.getByText('Synthetic sample data is loaded: the PI Review form is not saved to Git. Fetch your data first.').waitFor()
   assert.equal(await dialog.locator('table[aria-label="Groups"]').count(), 0)
@@ -268,7 +268,7 @@ test('TC-PIR-328: hostile markup in a group name and the Agenda sentence is show
   await context.close()
 })
 
-// PIR-280 (TC-PIR-384, UAT; TC-PIR-383 at L1): the tick "Show the counts on group dividers" in the Conduct PI Meeting pop-up,
+// PIR-280 (TC-PIR-384, UAT; TC-PIR-383 at L1): the tick "Show the counts on team dividers" in the Conduct PI Meeting pop-up,
 // saved by Continue. Rita Gomez (Scrum Master) ticks it, Cancel changes nothing, Continue saves it first and builds the deck
 // with the four counts on the group divider (Sections per person shown in the setup).
 const showTeam = () => serializePiFormSetup({ ...builtInFormSetup(), reviewStart: start, meeting: { ...defaultMeetingSettings(), hiddenSlides: [], teams: [{ name: 'Platform', short: 'PLS', epics: [100] }], agenda: 'Teams presenting in PI {PI} for {team}' } })
@@ -278,7 +278,7 @@ test('TC-PIR-384: the Scrum Master ticks "Show the counts on group dividers" in 
   await navigate(page, 'PI Review')
   await page.locator('.pir-table tr[data-row-key="example/project/203"]').waitFor()
   const dialog = meetingConfirm(page)
-  const tick = dialog.getByRole('checkbox', { name: 'Show the counts on group dividers' })
+  const tick = dialog.getByRole('checkbox', { name: 'Show the counts on team dividers' })
   const line = dialog.getByText('Saved for everyone when you continue', { exact: true })
   await page.getByRole('button', { name: 'Conduct PI Meeting', exact: true }).click()
   await dialog.locator('table[aria-label="Groups"]').waitFor()
@@ -315,10 +315,10 @@ test('TC-PIR-384: the Scrum Master ticks "Show the counts on group dividers" in 
   assert.equal(JSON.parse(gh.read('pi-review-form.json')).meeting.groupDividerCounts, true)
   const setup = gh.writes.filter((write) => write.paths?.includes('pi-review-form.json'))
   assert.equal(setup.length, 1, 'one commit of the setup')
-  assert.match(setup[0].message, /^PI Review Meeting presentation: counts on group dividers \[saved .+\] \[by Rita Gomez <rita\.gomez@example\.com>\]$/, 'the editor’s message, by name')
+  assert.match(setup[0].message, /^PI Review Meeting presentation: counts on team dividers \[saved .+\] \[by Rita Gomez <rita\.gomez@example\.com>\]$/, 'the editor’s message, by name')
   const html = await readFile(await download.path(), 'utf8')
   // The divider's own slide (not the rest of the deck): its tiles hold the four counts — the build saw the saved value.
-  const divider = /<section\b(?:(?!<\/section>)[\s\S])*GROUP · 1 OF 1(?:(?!<\/section>)[\s\S])*<\/section>/.exec(html)?.[0] ?? ''
+  const divider = /<section\b(?:(?!<\/section>)[\s\S])*TEAM · 1 OF 1(?:(?!<\/section>)[\s\S])*<\/section>/.exec(html)?.[0] ?? ''
   assert.ok(divider, 'the group divider is in the deck')
   assert.ok(divider.includes('<dl class="tiles'), 'the divider has the count tiles')
   for (const count of ['In the PI', 'Created during the PI', 'Closed', 'Carried forward']) assert.ok(divider.includes(`>${count}</dt>`), `the divider shows ${count}`)
@@ -342,7 +342,7 @@ test('TC-PIR-384: with Sections per person hidden (the default) the pop-up says 
   const dialog = meetingConfirm(page)
   await dialog.locator('table[aria-label="Groups"]').waitFor()
   await dialog.getByText('The sections per person are hidden in the Slides list, so the deck has no group dividers (Edit meeting presentation…).', { exact: true }).waitFor()
-  assert.equal(await dialog.getByRole('checkbox', { name: 'Show the counts on group dividers' }).isEnabled(), true)
+  assert.equal(await dialog.getByRole('checkbox', { name: 'Show the counts on team dividers' }).isEnabled(), true)
   await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
   assert.deepEqual(errors, [])
   await context.close()

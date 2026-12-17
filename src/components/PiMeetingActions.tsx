@@ -16,8 +16,8 @@ import '../piMeetingActions.css'
 
 // PIR-258, PIR-262 The editors of the team's actions in the PI Review Meeting's Conduct (moved from the retired PI Review
 // Testing page): under a question → action slide its Action, under Focus areas the three focus areas, under the Action
-// list the list with its Add / Change / Remove pop-ups; under Risks Record risk…, under Improvements the open
-// improvements and AI initiatives with Create Feature… and Record improvement… — each the app's own, unchanged, for the
+// list the list with its Add / Change / Remove pop-ups; under Risks Record risk…, under the slides Improvements and AI
+// initiatives (PIR-287) their open entries with Create Feature… and Record improvement… — each the app's own, unchanged, for the
 // people with its existing right. On screen only: the slides show what is typed, never these controls.
 type Kinds = 'risks' | 'improvements' | 'initiatives'
 // What the PI Review page passes for the actions (AppPages): Git storage, the Time Writing connection (Create Feature…,
@@ -56,23 +56,29 @@ export function WithMeetingLists({ env, children }: { env: MeetingActionsEnv; ch
 
 // PIR-258: under a question → action slide in Conduct, what is written into it (the slide shows the text).
 export function ActionEditor({ slide, notes, change, editors }: { slide: SlideKey; notes: PiNotes; change: Change; editors: MeetingEditors }) {
-  const { records, onRecordRisk, onRecordImprovement } = editors.env
+  const { records, onRecordRisk } = editors.env
   return <section className="pma-editor" aria-label={`Write into ${slideTitles[slide].question}`}>
     <h3>{slideTitles[slide].question}</h3>
     {slide === 'focus' ? <FocusEditor notes={notes} change={change} />
       : slide === 'actions' ? <ActionsEditor notes={notes} change={change} editors={editors} />
         : <>
-          {slide === 'improvements' && <>
-            {records.improvements.on && <KindTable editors={editors} store={editors.improvementStore} kindKey="improvements" kind={improvementRecords.any} />}
-            {records.initiatives.on && <KindTable editors={editors} store={editors.initiativeStore} kindKey="initiatives" kind={initiativeRecords.any} />}
-          </>}
           <label className="pma-action"><span>Action</span>
             <textarea aria-label={`Action of ${slideTitles[slide].eyebrow.toLowerCase()}`} maxLength={maxActionText} value={notes.actions[slide as ActionKey] ?? ''} placeholder="What do we do about it — who, by when?" onChange={(event) => { const text = event.target.value; change((value) => ({ ...value, actions: { ...value.actions, [slide]: text } })) }} />
           </label>
           {/* PIR-262: the app's own record pop-ups (RSK-01, IMP-01), each with its own refusals. */}
           {slide === 'risks' && records.risks.on && <div className="button-row"><button type="button" className="ghost" onClick={onRecordRisk}>Record risk…</button></div>}
-          {slide === 'improvements' && records.improvements.on && <div className="button-row"><button type="button" className="ghost" onClick={onRecordImprovement}>Record improvement…</button></div>}
         </>}
+  </section>
+}
+// PIR-287: under the slide Improvements or AI initiatives in Conduct, the controls of PIR-262 of that kind — the open
+// entries with Create Feature…, and Record improvement… under Improvements (the same pop-ups and rights).
+export function ListEditor({ which, editors }: { which: 'improvements' | 'initiatives'; editors: MeetingEditors }) {
+  const { records, onRecordImprovement } = editors.env
+  if (!records[which].on) return null
+  return <section className="pma-editor" aria-label={which === 'improvements' ? 'The open improvements' : 'The open AI initiatives'}>
+    {which === 'improvements' ? <KindTable editors={editors} store={editors.improvementStore} kindKey="improvements" kind={improvementRecords.any} />
+      : <KindTable editors={editors} store={editors.initiativeStore} kindKey="initiatives" kind={initiativeRecords.any} />}
+    {which === 'improvements' && <div className="button-row"><button type="button" className="ghost" onClick={onRecordImprovement}>Record improvement…</button></div>}
   </section>
 }
 

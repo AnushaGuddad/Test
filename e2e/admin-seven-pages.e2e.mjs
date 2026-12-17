@@ -152,7 +152,7 @@ test('TC-SET-13: a Scrum Master whose role holds only “PI Review: set up the r
   assert.equal(await page.getByRole('button', { name: 'Edit start date…' }).count(), 0)
   await shot(page, 'admin-7-pages-scrum-master')
   await page.getByRole('tab', { name: 'Groups' }).click()
-  await page.locator('article.pir-groups-setup').getByRole('button', { name: 'Edit groups…' }).waitFor()
+  await page.locator('article.pir-groups-setup').getByRole('button', { name: 'Edit teams…' }).waitFor()
   // The Overview without Latest changes; Data & history without Changes and Connections in Git (SET-27).
   await openAdmin(page, 'Overview')
   await page.getByRole('heading', { name: 'Setup health' }).waitFor()
@@ -221,13 +221,13 @@ test('TC-SET-21: the Tool Owner finds PO & Team mapping after Feature setup — 
   assert.deepEqual(saved.epics.find((entry) => entry.epicId === 100).fields.map((entry) => entry.label), ['Program'], 'the same file, the Feature fields of the Epic kept')
   await row('Tools').filter({ hasText: 'None' }).waitFor()
 
-  // Groups (SET-42: in PI Review setup): the summary and Edit groups… (the editor of before, without the Agenda sentence).
+  // Groups (SET-42: in PI Review setup): the summary and Edit teams… (the editor of before, without the Agenda sentence).
   await openAdmin(page, 'PI Review setup')
   await page.getByRole('tab', { name: 'Groups' }).click()
   const groups = page.locator('article.pir-groups-setup')
   await groups.getByText('1. Quality Tools (QTL) (1 Epic) · 2. General / Misc (not included in the meeting)').waitFor()
   await shot(page, 'po-team-mapping-3-groups')
-  await groups.getByRole('button', { name: 'Edit groups…' }).click()
+  await groups.getByRole('button', { name: 'Edit teams…' }).click()
   const dialog = page.getByRole('dialog', { name: 'Edit the groups' })
   assert.deepEqual(await dialog.getByRole('table', { name: 'Groups' }).locator('tbody tr td:nth-child(2)').allInnerTexts(), ['Quality Tools', 'General / Misc'])
   assert.equal(await dialog.getByLabel('Agenda sentence', { exact: true }).count(), 0)
@@ -252,7 +252,7 @@ test('TC-SET-21: the Tool Owner finds PO & Team mapping after Feature setup — 
   await page.getByRole('tab', { name: 'Meeting presentation' }).click()
   const meeting = page.locator('article.pir-meeting-setup')
   await meeting.getByRole('button', { name: 'Edit meeting presentation…' }).waitFor()
-  assert.equal(await meeting.getByRole('button', { name: 'Edit groups…' }).count(), 0)
+  assert.equal(await meeting.getByRole('button', { name: 'Edit teams…' }).count(), 0)
   await meeting.getByRole('button', { name: 'Groups tab →' }).click()
   await page.locator('header.topbar h1', { hasText: 'PI Review setup' }).waitFor()
   await page.getByRole('tab', { name: 'Groups', selected: true }).waitFor()

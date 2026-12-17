@@ -12,10 +12,11 @@ import { assigneeOf, comparePeople } from '../src/piMeetingText.ts'
 // PIR-203: Sections per person are hidden by default; these tests are about the dividers and the Feature slides, so they
 // use a setup that shows them (as a saved setup does).
 // PIR-275: General / Misc is not included by default; these tests are about it, so they include it.
-const shownSettings = () => ({ ...defaultMeetingSettings(), hiddenSlides: [], general: { name: 'General / Misc', epics: [], include: true } })
+// PIR-282: Team dividers and Releases per team is hidden here, so the Sections per person draw the team dividers (PIR-270) these tests are about.
+const shownSettings = () => ({ ...defaultMeetingSettings(), hiddenSlides: ['group-flow'], general: { name: 'General / Misc', epics: [], include: true } })
 
 // PIR-96…PIR-103 (product owner, 29 Nov 2026; TC-PIR-99…TC-PIR-107): the groups of the PI Review Meeting with General /
-// Misc, the Features per group slide, the slides by Assigned To, the discussion colours, the Team and the Story reviews.
+// Misc, the Features per team slide, the slides by Assigned To, the discussion colours, the Team and the Story reviews.
 // Synthetic data only: the groups "Platform Services (PLS)" (Audits #110) and "Quality Tools (QTL)" (Tools #100), the
 // Business Management Epic #130 ticked for General / Misc, Plans #120 in no group; PI 26.4 runs 7 Sep to 29 Nov 2026.
 const plain = (html) => html.replace(/<(div|span) class="c l\d+"(?: title="[^"]*")?>([\s\S]*?)<\/\1>(?=<\/t[dh]>|<\/li>)/g, '$2').replace(/ class="c l\d+"(?: title="[^"]*")?/g, '').replace(/ class="([^"]*?) c l\d+"(?: title="[^"]*")?/g, ' class="$1"')
@@ -68,7 +69,7 @@ test('PIR-96, PIR-97: General / Misc — the Epics ticked for it and every Featu
   // in the eyebrow.
   const slides = meetingSlides(meetingOf())
   assert.deepEqual([...plain(slides.find((slide) => slide.kind === 'agenda').body).matchAll(/<li>([^<]*)<\/li>/g)].map((found) => found[1]), ['Platform Services (PLS)', 'Quality Tools (QTL)', 'General / Misc'])
-  assert.equal(slideOf(slides, 'General / Misc').eyebrow, 'GROUP · 3 OF 3', 'PIR-270: a group divider, General / Misc last')
+  assert.equal(slideOf(slides, 'General / Misc').eyebrow, 'TEAM · 3 OF 3', 'PIR-270: a group divider, General / Misc last')
   assert.equal(slideOf(slides, '#206 Feature 206').eyebrow, 'GENERAL / MISC · REVIEWED · BUSINESS MANAGEMENT · 1 OF 1')
   // The setting: written only when it differs, read back; an Epic of a group or a name of a group refused; tolerant read.
   assert.deepEqual(serializeMeetingSettings(defaultMeetingSettings()).general, { name: defaultGeneralName })
@@ -77,22 +78,22 @@ test('PIR-96, PIR-97: General / Misc — the Epics ticked for it and every Featu
   const saved = serializePiFormSetup({ ...builtInFormSetup(), meeting: grouped() })
   assert.deepEqual(parsePiFormSetup(saved).meeting.general, { name: 'General / Misc', epics: [130], include: true })
   assert.deepEqual(JSON.parse(saved).meeting.teams, [{ name: 'Platform Services', short: 'PLS', epics: [110] }, { name: 'Quality Tools', short: 'QTL', epics: [100] }], 'the groups keep the stored key `teams`')
-  assert.match(generalProblem({ name: 'General / Misc', epics: [110] }, new Set([110])), /Epic #110 already belongs to another group/)
+  assert.match(generalProblem({ name: 'General / Misc', epics: [110] }, new Set([110])), /Epic #110 already belongs to another team/)
   assert.match(generalProblem({ name: 'quality tools', epics: [] }, new Set(), new Set(['quality tools'])), /is used twice/)
   assert.equal(generalProblem({ name: ' ', epics: [] }), 'General / Misc name: enter a name.')
-  assert.deepEqual(groupsProblems([pls], { name: 'General / Misc', epics: [110] }), ['General / Misc: Epic #110 already belongs to another group (an Epic belongs to one group only).'])
-  assert.deepEqual(readGeneral({ name: 'Misc', epics: [110] }, [pls]), { general: { name: 'General / Misc', epics: [] }, notes: ['General / Misc: Misc: Epic #110 already belongs to another group (an Epic belongs to one group only) — the default is used.'] })
+  assert.deepEqual(groupsProblems([pls], { name: 'General / Misc', epics: [110] }), ['General / Misc: Epic #110 already belongs to another team (an Epic belongs to one team only).'])
+  assert.deepEqual(readGeneral({ name: 'Misc', epics: [110] }, [pls]), { general: { name: 'General / Misc', epics: [] }, notes: ['General / Misc: Misc: Epic #110 already belongs to another team (an Epic belongs to one team only) — the default is used.'] })
   assert.deepEqual(readGeneral('x', []).notes, ['General / Misc: not an object — the default is used.'])
   assert.deepEqual(parseMeetingSettings({ teams: [pls], general: { epics: [110] } }).general, { name: 'General / Misc', epics: [] }, 'never refused')
-  assert.deepEqual(meetingSettingsChanges(grouped(), grouped({ general: { name: 'Other', epics: [130] } })), ['groups'])
+  assert.deepEqual(meetingSettingsChanges(grouped(), grouped({ general: { name: 'Other', epics: [130] } })), ['teams'])
 })
 
 // SET-39: the groups are set in PO & Team mapping → Groups; the Agenda sentence stays in Edit meeting presentation…
 // (its own change in the commit), and the data stays where it was (meeting.teams, meeting.general, meeting.agenda).
 test('SET-39: the Agenda sentence is a change of its own, apart from the groups; the groups keep their keys (TC-SET-25)', () => {
   assert.deepEqual(meetingSettingsChanges(grouped(), grouped({ agenda: 'The groups of PI {PI}' })), ['Agenda sentence'])
-  assert.deepEqual(meetingSettingsChanges(grouped(), grouped({ teams: [qtl, pls] })), ['groups'], 'the order of the groups')
-  assert.deepEqual(meetingSettingsChanges(grouped(), grouped({ teams: [qtl], agenda: '' })), ['groups', 'Agenda sentence'])
+  assert.deepEqual(meetingSettingsChanges(grouped(), grouped({ teams: [qtl, pls] })), ['teams'], 'the order of the groups')
+  assert.deepEqual(meetingSettingsChanges(grouped(), grouped({ teams: [qtl], agenda: '' })), ['teams', 'Agenda sentence'])
   const saved = JSON.parse(serializePiFormSetup({ ...builtInFormSetup(), meeting: grouped({ agenda: 'The groups of PI {PI}' }) })).meeting
   assert.deepEqual([saved.teams.length, saved.general, saved.agenda], [2, { name: defaultGeneralName, epics: [130], include: true }, 'The groups of PI {PI}'], 'no migration: the same keys of pi-review-form.json')
 })
@@ -112,19 +113,20 @@ test('PIR-98: the four counts per group — In the PI (moved too), Created durin
   // Without the PI's dates Created and Closed are "—", never 0.
   assert.deepEqual(groupCounts(platform.features, undefined), { inPi: 3, created: null, closed: null, carried: 2 })
   // The slide: right after the Agenda; the pie (left) and the table (right) side by side; the totals row.
-  assert.equal(slideOrder.indexOf('groups'), slideOrder.indexOf('agenda') + 1)
+  // PIR-281: in the default order after the Agenda, the teams' blocks (hidden in this file) and Closure.
+  assert.deepEqual(slideOrder.slice(1, 5), ['agenda', 'group-flow', 'closure', 'groups'])
   const slides = meetingSlides(meetingOf())
-  assert.deepEqual(slides.slice(0, 3).map((slide) => slide.kind), ['title', 'agenda', 'groups'])
-  const slide = slides[2], body = plain(slide.body)
-  assert.equal(slide.title, 'Features per group')
-  assert.equal(slide.eyebrow, 'FEATURES PER GROUP · 3 GROUPS')
+  assert.deepEqual(slides.slice(0, 4).map((slide) => slide.kind), ['title', 'agenda', 'closure', 'groups'])
+  const slide = slides[3], body = plain(slide.body)
+  assert.equal(slide.title, 'Features per team')
+  assert.equal(slide.eyebrow, 'FEATURES PER TEAM · 3 TEAMS')
   // PIR-108, PIR-109, PIR-279: the one KPI card (In the PI) first, then the pie without a frame beside the table; the four counts stay on the dividers.
-  assert.match(body, /^<dl class="tiles n1"><div class="tile"><dt>In the PI<\/dt><dd><strong>9<\/strong>[\s\S]*<\/dl>\n<div class="side-by-side"><div class="side-chart"><figure class="chart"><svg[^>]*aria-label="Features per group: In the PI per group — pie chart">[\s\S]*<\/figure><\/div><div class="side-table"><table class="t"/)
+  assert.match(body, /^<dl class="tiles n1"><div class="tile"><dt>In the PI<\/dt><dd><strong>9<\/strong>[\s\S]*<\/dl>\n<div class="side-by-side"><div class="side-chart"><figure class="chart"><svg[^>]*aria-label="Features per team: In the PI per team — pie chart">[\s\S]*<\/figure><\/div><div class="side-table"><table class="t"/)
   assert.doesNotMatch(body, /chart-frame|Created during the PI|Carried forward|Closed|Number of Features/)
   assert.deepEqual([...body.matchAll(/<tr><td>([^<]*)<\/td>((?:<td class="num"[^>]*>[^<]*<\/td>){2})<\/tr>/g)].map((found) => `${found[1]}: ${[...found[2].matchAll(/>([^<]*)<\/td>/g)].map((cell) => cell[1]).join(' ')}`), ['Platform Services (PLS): 3 34', 'Quality Tools (QTL): 3 33', 'General / Misc: 3 33'])
-  assert.match(body, /<tfoot><tr><th scope="row">All groups<\/th><td class="num">9<\/td><td class="num">100<\/td><\/tr><\/tfoot>/)
+  assert.match(body, /<tfoot><tr><th scope="row">All teams<\/th><td class="num">9<\/td><td class="num">100<\/td><\/tr><\/tfoot>/)
   // Without the PI's dates the slide is the same (it no longer shows Created or Closed).
-  const bare = plain(meetingSlides(meetingOf(grouped(), { exec: { ...exec, span: undefined, spanWhy: 'The PI’s dates are not known.' } }))[2].body)
+  const bare = plain(meetingSlides(meetingOf(grouped(), { exec: { ...exec, span: undefined, spanWhy: 'The PI’s dates are not known.' } })).find((slide) => slide.kind === 'groups').body)
   assert.doesNotMatch(bare, /The PI’s dates are not known/)
   assert.match(bare, /<tr><td>Platform Services \(PLS\)<\/td><td class="num" data-value="3">3<\/td><td class="num" data-value="34">34<\/td><\/tr>/)
   // PIR-158: a person's divider: the same four numbers for their Features as KPI cards, then Reviewed / Discuss / Offline.
@@ -138,7 +140,7 @@ test('PIR-98: the four counts per group — In the PI (moved too), Created durin
   assert.doesNotMatch(html, /\sstyle=|https?:/)
 })
 
-// PIR-279 (TC-PIR-381): the Features per group slide as a pie chart. The slide maker is called with synthetic groups (only the
+// PIR-279 (TC-PIR-381): the Features per team slide as a pie chart. The slide maker is called with synthetic groups (only the
 // number of Features of each matters); the rounding rule is the largest remainder: each share rounded down to a whole per
 // cent, the points left over to 100 go one each to the largest remainders (the earlier group first on a tie).
 const pieSlide = (counts, names = counts.map((_, at) => `Group ${at + 1}`), pi = 'PI 26.4') => featuresPerGroupSlides({ pi }, counts.map((count, at) => ({ label: names[at], features: Array.from({ length: count }, () => ({})) }))).map((slide) => ({ ...slide, body: plain(slide.body) }))
@@ -147,7 +149,7 @@ const legendOf = (html) => [...html.matchAll(/<rect x="[\d.]+" y="[\d.]+" width=
 
 test('PIR-279: no footnote paragraph and one KPI card “In the PI” — the Created, Closed and Carried forward cards, columns and note are gone from the slide', () => {
   const [slide] = pieSlide([12, 8, 5, 5])
-  assert.equal(slide.title, 'Features per group')
+  assert.equal(slide.title, 'Features per team')
   assert.match(slide.body, /^<dl class="tiles n1"><div class="tile"><dt>In the PI<\/dt><dd><strong>30<\/strong>/)
   assert.equal((slide.body.match(/<div class="tile">/g) ?? []).length, 1)
   assert.doesNotMatch(slide.body, /class="note|<p[ >]|Created during the PI|Closed|Carried forward|Number of Features|every Feature of the group/)
@@ -168,7 +170,7 @@ test('PIR-279: a slice per group with its count and percentage in the legend, in
   }
   assert.deepEqual(wholeShares([1, 1, 1]), [34, 33, 33], 'a tie goes to the earlier group')
   assert.deepEqual(wholeShares([0, 0]), [0, 0], 'no total: no division by 0')
-  assert.match(slide.body, /<tfoot><tr><th scope="row">All groups<\/th><td class="num">30<\/td><td class="num">100<\/td><\/tr><\/tfoot>/)
+  assert.match(slide.body, /<tfoot><tr><th scope="row">All teams<\/th><td class="num">30<\/td><td class="num">100<\/td><\/tr><\/tfoot>/)
 })
 
 test('PIR-279: a group with 0 Features has no slice and no legend entry, but keeps its table row', () => {
@@ -180,16 +182,16 @@ test('PIR-279: a group with 0 Features has no slice and no legend entry, but kee
 
 test('PIR-279: one group with Features, or a total of 0 — the fixed sentence instead of the pie, the table stays, nothing divides by 0', () => {
   const [one] = pieSlide([9, 0], ['Alpha', 'Empty'])
-  assert.match(one.body, /<p>A pie chart needs at least two groups with Features: one group holds all 9 Features\.<\/p>/)
+  assert.match(one.body, /<p>A pie chart needs at least two teams with Features: one team holds all 9 Features\.<\/p>/)
   assert.doesNotMatch(one.body, /<svg|<path/)
   assert.deepEqual(tableShares(one.body), [['Alpha', 9, '100'], ['Empty', 0, '0']])
-  assert.match(pieSlide([1])[0].body, /one group holds all 1 Feature\./)
+  assert.match(pieSlide([1])[0].body, /one team holds all 1 Feature\./)
   const [zero] = pieSlide([0, 0, 0], ['A', 'B', 'C'], 'PI 27.1')
-  assert.match(zero.body, /No group has Features in PI 27\.1\./)
+  assert.match(zero.body, /No team has Features in PI 27\.1\./)
   assert.doesNotMatch(zero.body, /<svg|<path|NaN|Infinity/)
   assert.match(zero.body, /<dt>In the PI<\/dt><dd><strong>0<\/strong>/)
   assert.deepEqual(tableShares(zero.body), [['A', 0, '—'], ['B', 0, '—'], ['C', 0, '—']])
-  assert.match(zero.body, /<th scope="row">All groups<\/th><td class="num">0<\/td><td class="num">—<\/td>/)
+  assert.match(zero.body, /<th scope="row">All teams<\/th><td class="num">0<\/td><td class="num">—<\/td>/)
   assert.deepEqual(pieSlide([]), [], 'no groups: no slide')
 })
 
@@ -209,8 +211,8 @@ test('PIR-279: many groups — every group with Features is in the legend with i
   assert.match(longName, /<title>A very long group name that goes on and on and on and on and on and on — 5 \(50 %\)<\/title><\/text>/, 'the full text in a tooltip')
   assert.deepEqual(beyond.flatMap((page) => tableShares(page.body)).map((row) => row[0]), Array.from({ length: 30 }, (_, at) => `Group ${at + 1}`), 'every table row, in order')
   assert.equal(beyond.filter((page) => page.body.includes('<svg')).length, 1, 'the pie is not split over the slides')
-  assert.ok(beyond.length >= 2 && /^Features per group \(1 of \d+\)$/.test(beyond[0].title))
-  assert.equal(beyond.filter((page) => page.body.includes('All groups')).length, 1, 'the totals row on the last part')
+  assert.ok(beyond.length >= 2 && /^Features per team \(1 of \d+\)$/.test(beyond[0].title))
+  assert.equal(beyond.filter((page) => page.body.includes('All teams')).length, 1, 'the totals row on the last part')
 })
 
 test('PIR-279: a hostile group name is escaped in the legend, the tooltip, the label and the table', () => {
@@ -234,18 +236,18 @@ test('PIR-158, PIR-99: with groups the Feature slides are grouped per Assigned T
   const team = slides.filter((slide) => ['team', 'discuss', 'reviewed'].includes(slide.kind))
   // PIR-270: with groups the people follow their first group (then name), each group's divider in front of them.
   assert.deepEqual(team.map((slide) => `${slide.title} · ${slide.eyebrow}`), [
-    'Platform Services · GROUP · 1 OF 3',
+    'Platform Services · TEAM · 1 OF 3',
     'Ken Ito · ASSIGNED TO · 1 OF 5', '#204 Feature 204 · QTL · DISCUSS DURING MEETING · 1 OF 1', '#202 Feature 202 · PLS · REVIEWED · AUDITS · 1 OF 1',
     'Rita Gomez · ASSIGNED TO · 2 OF 5', '#201 Feature 201 · PLS · DISCUSS DURING MEETING · 1 OF 1',
     'Unassigned · ASSIGNED TO · 3 OF 5', '#203 Feature 203 · PLS · REVIEWED · AUDITS · 1 OF 1',
-    'Quality Tools · GROUP · 2 OF 3',
+    'Quality Tools · TEAM · 2 OF 3',
     'Ana Silva · ASSIGNED TO · 4 OF 5', '#205 Feature 205 · QTL · DISCUSS DURING MEETING · 1 OF 2', '#209 Feature 209 · QTL · DISCUSS DURING MEETING · 2 OF 2', '#208 Feature 208 · GENERAL / MISC · REVIEWED · NO EPIC · 1 OF 1',
-    'General / Misc · GROUP · 3 OF 3',
+    'General / Misc · TEAM · 3 OF 3',
     'Lee Park · ASSIGNED TO · 5 OF 5', '#206 Feature 206 · GENERAL / MISC · REVIEWED · BUSINESS MANAGEMENT · 1 OF 1',
   ])
   // The divider names the person (no person heading on the Feature slides) and the groups of their Features.
   assert.equal(team.some((slide) => /class="person/.test(slide.body)), false)
-  assert.match(plain(slideOf(slides, 'Ana Silva').body), /Groups: Quality Tools \(QTL\), General \/ Misc/)
+  assert.match(plain(slideOf(slides, 'Ana Silva').body), /Teams: Quality Tools \(QTL\), General \/ Misc/)
   // Within a person: Discuss during Meeting first, then the reviewed ones by Epic.
   assert.deepEqual(byPersonOrder({ ...meetingOf(), features: features.filter((entry) => [204, 202].includes(entry.id)).map((entry) => ({ ...entry, assignedTo: 'Ken Ito' })) }).map((entry) => entry.id), [204, 202])
 })
@@ -255,7 +257,7 @@ test('PIR-166: without groups the Feature slides are grouped per Assigned To too
   // The same sections as with groups: people by name, Unassigned last, every Feature of the PI in its person's section.
   assert.deepEqual(personSections(flat), personSections(meetingOf()))
   const slides = meetingSlides(flat)
-  assert.equal(slides.some((slide) => ['agenda', 'groups'].includes(slide.kind)), false, 'no Agenda, no Features per group')
+  assert.equal(slides.some((slide) => ['agenda', 'groups'].includes(slide.kind)), false, 'no Agenda, no Features per team')
   const team = slides.filter((slide) => ['team', 'discuss', 'reviewed'].includes(slide.kind))
   assert.deepEqual(team.map((slide) => `${slide.title} · ${slide.eyebrow}`), [
     'Ana Silva · ASSIGNED TO · 1 OF 5', '#205 Feature 205 · DISCUSS DURING MEETING · 1 OF 2', '#209 Feature 209 · DISCUSS DURING MEETING · 2 OF 2', '#208 Feature 208 · REVIEWED · NO EPIC · 1 OF 1',
@@ -301,7 +303,8 @@ test('PIR-99, PIR-247: Topics for discussion — one table per Assigned To, the 
   // on the light red, a Remark plain.
   assert.match(body, /<tr class="tone-learnings"><td>book the rig early<\/td><td>Feature 205, Feature 209<\/td><\/tr>/)
   assert.match(body, /<tr class="tone-struggles"><td>vendor late<\/td><td>Feature 205, Feature 209<\/td><\/tr>/)
-  assert.match(body, /<tr><td>order spares<\/td><td>Feature 205, Feature 209<\/td><\/tr>/)
+  // PIR-246, PIR-247 (changed by PIR-281): Additional Remarks are never on the slide.
+  assert.doesNotMatch(body, /order spares|Additional Remarks/)
   // A long list runs on, nothing cut: the heading row repeated "(continued)".
   const long = features.map((entry) => entry.id === 205 ? { ...entry, review: { ...entry.review, learnings: Array.from({ length: 30 }, (_, at) => `point ${at + 1}`).join('\n') } } : entry)
   const pages = meetingSlides({ ...meetingOf(), features: long }).filter((entry) => entry.kind === 'topics' && entry.title.startsWith('Ana Silva'))
