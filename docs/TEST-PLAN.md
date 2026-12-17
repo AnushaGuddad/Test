@@ -540,15 +540,17 @@ Cases marked **UAT** are also run in acceptance testing.
   - The edits that change no stream and no role give no question.
   - The question is a Modal with eyebrow AZURE DEVOPS · STREAM MAPPING, Cancel (ghost, focused) first and the main action last; `submit` asks before `azure.saveConnection` and returns while the question is open — Cancel saves nothing (the browser's local connections unchanged, the typed values kept in the editor).
   - A rename out of a stream saved here is an Other view, so the shared setup in Git keeps the old name and the next sync applies it again.
+- Browser check: Edit "CP" and replace its WorkItemLinks query by a plain WorkItems query — Save and refresh data asks first (CP's Release tree role moves to another connection); Cancel saves nothing.
 
 **TC-CON-126 The role shown is the role the app reads** — Req CON-154, TVL-19, QV-44 — L1 `stream-roles.test.mjs` ("CON-154: every connection of a stream has its role — the role the app reads it in"); E2E `stream-safety.e2e.mjs` ("TC-CON-124: …").
 - Expected: Tool Validations → Tool List / Validation Documents (the same connection as `toolQueries` returns), a third connection Not used, the first connection that is not the documents query being the Tool List; CP → Release tree (the same connection as `profileForStream`), Names only when the data names it, else Other — not used by the stream; DP → Stream query for the shared setup's connection, Other for a second one; a connection of no stream, a Time Writing connection and one of My views have no role.
+- Browser check: a custom stream "Labeling" with two connections shows Stream query for the shared setup's connection and Other — not used by the stream for the second; the ⚙ of a Release page (SET-51) opens Stream mapping with that stream's rows only, all of them; CP Releases reads Names once CP's data is fetched and its rows carry Content or a Release field.
 
 **TC-CON-127 Other views says which views are shared; a stream's connection is removed with the consequence** — Req CON-155, CON-109, CON-110, CON-120 — L1 `stream-roles.test.mjs` ("CON-155: removing a connection of a stream names what the stream reads afterwards", "CON-155: no removal of a stream’s connection uses window.confirm; the removal pop-up shows the consequence"); E2E `stream-safety.e2e.mjs` ("TC-CON-124: …": the removal pop-up of CP; "TC-TVL-64: …": the renamed connection marked Only you under Other views); browser check with a second Time Writing connection in the shared setup.
 - Expected:
   - Removing the Tool List connection: now "Tool Validations · Tool List", after "Removed", "Tool Validations then reads “Tool Validations Signed documents” as its Tool List." and that the automatic merge of the master list stops; the only DP connection: "DP is then Not mapped"; CP's tree: "CP then reads “CP Releases” as its Release tree"; a view of no stream: no consequence.
   - The Stream mapping panel uses no `window.confirm` and offers Remove for everyone… and Delete for everyone…; `RemoveViewForEveryone` receives the consequence; Other views lists only what Stream mapping does not.
-  - Browser check: under Other views the shared second Time Writing connection is marked **Shared with everyone** and the notice says such rows are not yours alone; a view of your own is marked **Only you**.
+  - Browser check: under Other views the shared second Time Writing connection is marked **Shared with everyone** and the notice says such rows are not yours alone; a view of your own is marked **Only you**; on a stream connection's Stream mapping row ⋯ → Delete for everyone… names the same consequence as Remove for everyone… before anything is deleted.
 
 ### 6.3 Fetch and auto-save
 
@@ -3494,7 +3496,7 @@ Pre: as TC-OND-156. Steps: enter each formula and read the field and the rows. E
   - Step 4: under Other views "Tools master" is marked Only you; the question reads "After the save Tool Validations · Tool List"; after it the Notice is gone, the Master list reads "3 of 3 tools" and Git still holds three tools with `ref` "tvtools".
   - UAT: the same with the team's real connections — after the rename the master list keeps every tool with its dates and notes and the Git history of tool-validations.json has no new commit until the name is given back or the Tool List is confirmed.
 
-**TC-TVL-65 A Tool Owner confirms the Tool List after the preview** — Req TVL-55, TVL-56, TVL-11 — L1 `stream-roles.test.mjs` ("TVL-55: the same connection merges as before — also after the name is given back; a confirmed connection is remembered in the same save"); E2E `stream-safety.e2e.mjs` ("TC-TVL-65: a list last merged from another connection — a Tool Owner confirms the Tool List after the preview: the merge and the remembered connection in one save"); browser check of the disabled button with its reason for a Team Member.
+**TC-TVL-65 A Tool Owner confirms the Tool List after the preview** — Req TVL-55, TVL-11 — L1 `stream-roles.test.mjs` ("TVL-55: the same connection merges as before — also after the name is given back; a confirmed connection is remembered in the same save"); E2E `stream-safety.e2e.mjs` ("TC-TVL-65: a list last merged from another connection — a Tool Owner confirms the Tool List after the preview: the merge and the remembered connection in one save"); browser check of the disabled button with its reason for a Team Member.
 - Pre: tool-validations.json remembers the connection id "retired-connection" (not set up here); "Tool Validations" is the stream's Tool List connection.
 - Steps: 1. Fetch "Tool Validations" in Stream mapping. 2. Open the Master list. 3. Use this connection as the Tool List… → Use as the Tool List.
 - Expected: before confirming the Notice reads "… now read from “Tool Validations”; the master list was last merged from the connection with the id retired-connection (not set up here). Nothing was merged …", the Master list reads "0 of 0 tools" and nothing is written to Git; the preview "Use “Tool Validations” as the Tool List?" reads "3 new, 0 updated, 0 no longer in the source"; after Use as the Tool List the Notice is gone, the Master list reads "3 of 3 tools" and Git has exactly one write of tool-validations.json holding the three tools and `ref` "tvtools". Browser check: a Team Member sees the Notice with the button disabled and the reason of TVL-11.
@@ -6472,7 +6474,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | TVL-53 | TC-TVL-50 |
 | TVL-54 | TC-TVL-51, TC-TVL-52 |
 | TVL-55 | TC-TVL-64, TC-TVL-65, TC-TVL-66 |
-| TVL-56 | TC-TVL-64, TC-TVL-65, TC-TVL-67, TC-TVL-27, TC-TVL-37 |
+| TVL-56 | TC-TVL-64, TC-TVL-67, TC-TVL-27, TC-TVL-37 |
 | PIR-01 | TC-PIR-06, TC-PIR-16, TC-DSC-05 |
 | PIR-02 | TC-PIR-01, TC-PIR-06, TC-PIR-26, TC-PIR-34 |
 | PIR-03 | TC-PIR-02, TC-PIR-06, TC-PIR-355, TC-PIR-357 |
