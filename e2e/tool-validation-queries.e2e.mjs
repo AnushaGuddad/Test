@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
 import { cachedRoles, infoText, navigate, openPage, startApp, text } from './helpers.mjs'
 import { fakeGitHub } from './fakeGitHub.mjs'
-import { startingColumns } from '../src/toolColumns.ts'
 
 // Tool Validations from two queries (TVL-19…TVL-22, TVL-31; TC-TVL-18, UAT): the Tool Owner adds the Tools query and the
 // Signed documents query as two connections of the stream in Stream mapping, sees which is which in the Tool
@@ -23,12 +22,18 @@ const shot = async (page, name, locator) => { if (!shots) return; mkdirSync(shot
 
 // TVL-44: the starting set hides Used by, Type, Current Month Status and Notes (and Version, shown after the name); these scenarios read
 // them, so the team's list starts with those four shown (the Tool Owner's choice in Setup → Columns).
-// TVL-59: the column set a team stored before v21.5 (calculated Validation Status, Upcoming PRR and Source, and the hidden Status,
-// Current Month Status and Added in) — a file that stores it keeps it exactly, so these scenarios read the calculated values.
-const storedSet = () => startingColumns().flatMap((column) => column.id === 'validation-status' ? [{ id: column.id, name: column.name, type: 'calculated', calculated: 'validationStatus' }]
-  : column.id === 'upcoming-prr' ? [{ ...column, type: 'calculated', calculated: 'upcomingPrr' }] : column.id === 'source' ? [{ ...column, type: 'calculated', calculated: 'source' }]
-  : column.id === 'type' ? [column, { id: 'status', name: 'Status', type: 'calculated', calculated: 'state', hidden: true }, { id: 'month-status', name: 'Current Month Status', type: 'calculated', calculated: 'monthStatus', hidden: true }]
-  : column.id === 'notes' ? [column, { id: 'added', name: 'Added in', type: 'calculated', calculated: 'added', hidden: true }] : [column])
+// TVL-59, TVL-61: the column set a team stored before v21.5 (calculated Validation Status, Upcoming PRR and Source, the hidden Status,
+// Current Month Status and Added in, and the lists Is Tool Validated and AI Tool?) — a file that stores it keeps it exactly.
+const storedSet = () => [
+  { id: 'tool-id', name: 'Tool ID', type: 'text', field: 'id' }, { id: 'tool-name', name: 'Tool Name', type: 'text', field: 'name' }, { id: 'intended-use', name: 'Intended Use', type: 'text' },
+  { id: 'is-tool-validated', name: 'Is Tool Validated', type: 'list', field: 'validated', values: ['Validated', 'Not Validated', 'Validation In-Progress'] },
+  { id: 'validation-status', name: 'Validation Status', type: 'calculated', calculated: 'validationStatus' }, { id: 'ai-tool', name: 'AI Tool?', type: 'list', values: ['Yes', 'No'] },
+  { id: 'last-validation-date', name: 'Last Validation Date', type: 'date', field: 'validationDate' }, { id: 'frequency', name: 'Frequency of Validation', type: 'number', field: 'validityMonths' },
+  { id: 'upcoming-prr', name: 'Upcoming PRR', type: 'calculated', calculated: 'upcomingPrr' }, { id: 'source', name: 'Source', type: 'calculated', calculated: 'source' },
+  { id: 'version', name: 'Version', type: 'text', field: 'version', hidden: true }, { id: 'used-by', name: 'Used by', type: 'text', field: 'usedBy', hidden: true }, { id: 'type', name: 'Type', type: 'text', field: 'type', hidden: true },
+  { id: 'status', name: 'Status', type: 'calculated', calculated: 'state', hidden: true }, { id: 'month-status', name: 'Current Month Status', type: 'calculated', calculated: 'monthStatus', hidden: true },
+  { id: 'notes', name: 'Notes', type: 'text', field: 'notes', hidden: true }, { id: 'added', name: 'Added in', type: 'calculated', calculated: 'added', hidden: true },
+]
 const allShown = () => storedSet().map((column) => ['used-by', 'type', 'month-status', 'notes'].includes(column.id) ? { ...column, hidden: undefined } : column).map(({ hidden, ...column }) => hidden ? { ...column, hidden } : column)
 const setup = () => {
   localStorage.setItem('demand-planning-git-storage-v1', JSON.stringify({ owner: 'example', repo: 'storage', branch: 'main', path: 'planning-data.json' }))
