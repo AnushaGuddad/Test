@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { ioccTreeName, ioccTreeReport, ioccTreeSignatures, ioccTreeSignedText } from '../src/ioccTree.ts'
 import { completedCount, defaultStreamReleases, releaseDetailOf, supportedCount } from '../src/releaseOverview.ts'
 import { monthReleaseRows } from '../src/pulseReleaseRows.ts'
+import { packStreamsOf } from '../src/packInputs.ts'
+import { meetingReleaseInputs } from '../src/piMeetingSources.ts'
 import { profileForStream, defaultStreams, setCustomStreams } from '../src/streams.ts'
 
 // QV-90…QV-94: Interoperability counted from a release tree query — CP's tree walk and QA/QE signature rule, Completed
@@ -66,6 +68,14 @@ test('QV-90, QV-93: Pulse Check and every count follow the tree; a flat IOCC que
   assert.deepEqual(releaseDetailOf(november.releases[0]).details, [{ text: '3 of 3 documents QA/QE-signed', date: '2026-11-03T09:00:00Z' }])
   const rows = monthReleaseRows(defaultStreamReleases(state, profiles, '2026-10', 'UTC'), { views: [], sources: [] }, '2026-10', profiles).filter((entry) => entry.stream === 'IOCC')
   assert.ok(rows.length >= 3, 'Counted releases rows from the tree')
+  // The Monthly pack and the PI Review Meeting's release inputs (Insights read the same streams) count the tree.
+  const pack = packStreamsOf(state, profiles, { views: [], sources: [] }, '2026-11').find((entry) => entry.name === 'IOCC')
+  assert.deepEqual([pack.releases, pack.supported], [['Mobile 2.3.1'], 1])
+  const had = 'localStorage' in globalThis
+  if (!had) globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} }
+  let meeting
+  try { meeting = meetingReleaseInputs(['IOCC'], ['2026-10', '2026-11'], state, profiles, { schema: 1, kind: 'epic-setup', lists: [], epics: [] }).find((entry) => entry.stream === 'IOCC') } finally { if (!had) delete globalThis.localStorage }
+  assert.deepEqual(meeting.releases.map((entry) => [entry.name, entry.release, entry.month]), [['Bridge', '4.2', '2026-10'], ['Mobile', '2.3.1', '2026-11']])
   // Only the flat connection: the title rule, unchanged.
   const flat = defaultStreamReleases({ azureSources: [source('flat', flatItems)] }, profiles.slice(0, 1), '2026-11', 'UTC').find((stream) => stream.name === 'IOCC')
   assert.deepEqual([completedCount(flat), supportedCount(flat), flat.titles[0].release], [1, 1, 'Release Notes signed'])

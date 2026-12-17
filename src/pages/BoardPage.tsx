@@ -63,7 +63,7 @@ import { predecessorRef, successorRef, type AzureConfig } from '../azureDevOps'
 import type { PageProps } from './types'
 import type { GitStorage } from '../useGitStorage'
 import { columnName, queryLayout, type QueryColumn, type QueryOrder } from '../queryView'
-import { dataSetOfProfile, defaultMatchThreshold, streamArea, streamOfProfile } from '../streams'
+import { dataSetOfProfile, defaultMatchThreshold, profileForStream, streamArea, streamOfProfile } from '../streams'
 import { myStreamPatterns, normalizeReleaseSourceSettings, streamPatterns } from '../releaseSource'
 import { myPatternsFor } from '../myNamingPatterns'
 import { usePageSettingsGear } from '../usePageSettingsGear'
@@ -200,10 +200,13 @@ function ReadOnlyView({ id, name, role, azure, store, month, gitNote, otherView,
   const isCp = Boolean(cp && cp.profile.id === id)
   // QV-90…QV-92: IOCC (or "Like IOCC") whose query is a release tree is counted by its Release containers (ioccTree).
   const ioccConnections = azure.connectionProfiles.filter((entry) => entry.role === 'release-source').length
-  const ioccTreeOf = (at: string) => stream?.rule === 'iocc' && profile ? ioccTreeReportFor(store.state, { ...profile, id }, ioccConnections, at) : undefined
+  // The stream's connection decides the rule (a tree connection is preferred, as for CP); this page shows the tree's
+  // Releases table only when it is that connection's page.
+  const ioccProfile = stream?.rule === 'iocc' ? profileForStream(stream, azure.connectionProfiles) : undefined
+  const ioccTreeOf = (at: string) => ioccProfile ? ioccTreeReportFor(store.state, ioccProfile, ioccConnections, at) : undefined
   const ioccTree = ioccTreeOf(month)
-  const ioccTreeShown = ioccTree && allMonths ? ioccTreeOf('all') : ioccTree
-  const isIoccTree = Boolean(ioccTree)
+  const isIoccTree = Boolean(ioccTree && ioccTree.profile.id === id)
+  const ioccTreeShown = isIoccTree && allMonths ? ioccTreeOf('all') : ioccTree
   // TVL-19…TVL-22: Tool Validations with its two queries — this page is its Tools query's (counts on the Master list tab,
   // the Tool List [TFS] and Validation Documents [TFS] tabs, TVL-14, TVL-31); the Signed documents query's own page,
   // opened from Other views, is a plain view.
@@ -374,14 +377,14 @@ function ReadOnlyView({ id, name, role, azure, store, month, gitNote, otherView,
       </ul>} />
   }
   if (countStream && counted) {
-    const rules = isIoccTree ? ioccTreeRules : countRules[countStream] ?? countRules.IOCC
+    const rules = ioccTree ? ioccTreeRules : countRules[countStream] ?? countRules.IOCC
     const value = (count: number | undefined, hint: ReactNode): CountValue => counted.noData && !counted.entered ? { value: '—', hint: `No data (${counted.noData}) — placeholder` } : counted.noData ? { value: count ?? '—', hint: `Entered by an Admin · no data (${counted.noData})` } : { value: count ?? '—', hint }
     const listed = isDp ? monthItems.length : isCp && cp ? cp.report.rows.length : ioccTree ? ioccTree.report.rows.length : ioccMonth
     counts = <ReleaseCounts month={month}
       releases={counted.noData ? { value: '—', hint: `No data (${counted.noData})` } : { value: listed, hint: `${streamLabel(countStream)} releases the Releases table lists for the month` }}
       completed={value(completedCount(counted), rules.completed)}
       supported={value(supportedCount(counted), dpCounts ? `${rules.supported} · ${dpCounts.milestones.length} milestone${dpCounts.milestones.length === 1 ? '' : 's'}: ${dpMilestones.map(([milestone]) => `${dpMilestoneNames[milestone].short} ${dpCounts.byMilestone[milestone]}`).join(' · ')}` : rules.supported)}
-      counted={<ul><li><strong>Releases in {monthName(month)}</strong>: the releases the Releases table lists for the month{isDp ? ' (by DDT Date, else by Planned / ToBePlanned milestones)' : isCp || isIoccTree ? ' (each Release container with a QA/QE signature in the month)' : ' (by Author Approval Date, else Changed Date)'}.</li>{isIocc && <li><strong>Rule in use</strong>: {isIoccTree ? 'release tree — all documents QA/QE-signed (the query is a tree, FROM WorkItemLinks)' : 'document titles (the query is a flat list): the document type is read from the Title, signed by its Author Approval Date'}.</li>}<li><strong>Completed</strong>: {rules.completed}.</li><li><strong>Supported</strong>: {rules.supported}.{isCp || isIoccTree ? ' Completed releases are part of the supported ones; do not add them.' : ''}</li><li>The same counts as Pulse Check, My dashboard and the Monthly pack. While {countStream} has no data for the month (not set up or not fetched), the counts an Admin entered are shown (Admin → Streams → Stream mapping → Release counts), else —.</li></ul>}>
+      counted={<ul><li><strong>Releases in {monthName(month)}</strong>: the releases the Releases table lists for the month{isDp ? ' (by DDT Date, else by Planned / ToBePlanned milestones)' : isCp || ioccTree ? ' (each Release container with a QA/QE signature in the month)' : ' (by Author Approval Date, else Changed Date)'}.</li>{isIocc && <li><strong>Rule in use</strong>: {ioccTree ? 'release tree — all documents QA/QE-signed (the query is a tree, FROM WorkItemLinks)' : 'document titles (the query is a flat list): the document type is read from the Title, signed by its Author Approval Date'}.</li>}<li><strong>Completed</strong>: {rules.completed}.</li><li><strong>Supported</strong>: {rules.supported}.{isCp || ioccTree ? ' Completed releases are part of the supported ones; do not add them.' : ''}</li><li>The same counts as Pulse Check, My dashboard and the Monthly pack. While {countStream} has no data for the month (not set up or not fetched), the counts an Admin entered are shown (Admin → Streams → Stream mapping → Release counts), else —.</li></ul>}>
       {dpCounts && dpCounts.supported.length > 0 && <details className="dp-counted"><summary>Supported releases counted ({dpCounts.supported.length} release{dpCounts.supported.length === 1 ? '' : 's'}, {dpCounts.milestones.length} milestone{dpCounts.milestones.length === 1 ? '' : 's'})</summary>
         <SupportedReleasesTable releases={dpCounts.supported} />
       </details>}
