@@ -2,6 +2,15 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v21.9.0 — 2026-12-17
+
+**Added**
+- **Pulse Check · Counted releases as a data source** — My dashboard's blocks and PI Review's Insights can read the rows of Pulse Check's Counted releases table, month by month over the period: Stream, Counted as, Release, Release type, Month, Date, Source, Data from, State, ID, Documents, Details, Counted (your own Streams not counted; the rows stay), Entered by an Admin and Release key. The rows are those of the Month tab's table, not counted again; a Count for one month is the month's Completed and Supported numbers. A quarter is the sum of its months: a release counted in two months has two rows — a Distinct count of Release key counts it once (LIM-661). Same rights as the other release sources; nothing new is read or written (QV-77; MYD-22 and PIS-01 changed).
+
+DF-1460, SM-720 (re-assessed); LIM-661; TC-QV-60, TC-QV-61.
+
+PR #224.
+
 ## v21.8.0 — 2026-12-17
 
 **Added**
