@@ -2,6 +2,22 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v21.8.0 — 2026-12-17
+
+**Added**
+- **Release pages: which releases make up Completed and Supported** — on Digital Platform, Clinical Platform, Interoperability and custom "Like IOCC" streams the Releases table has a **Counted as** column (Completed, Supported, or Listed only — not counted with a short reason), worked out from the same counting as the tiles, so its Completed rows equal the Completed tile and its Completed and Supported rows the Supported tile; it is exported with the table. Clicking the **Completed** or **Supported** tile shows only those rows ("Showing: Completed · Clear"); a counted release without a row of its own in the list is named under the table. Requirements, test cases and the guide follow in their own change (backlog).
+
+PR #225.
+
+## v21.7.0 — 2026-12-17
+
+**Changed**
+- **Tool Validations: no calculated column by default** — the master list's starting columns have no calculated column: **Validation Status** is a list of values (Overdue, Due soon, Later, New validation), **Upcoming PRR** a date and **Source** a text; Status, Current Month Status and Added in are no longer in the starting set (they can still be added as calculated). **Setup → Columns → Edit…** now changes a column's type (text, list, date, number or calculated with its value) for the Tool Owner and the co-owners, except the columns that show a tool's own field; values the new type cannot hold are cleared in the same save after a confirmation. Validation Status and Source can be removed; Upcoming PRR stays. The Expiry list, the due dates, New validation, the Insights fields and the PI Review Tools slide are worked out from the tools' data as before. A list that stores its columns keeps them exactly (LIM-660) (TVL-59; TVL-44, TVL-45, TVL-47, TVL-48 amended).
+
+DF-1450, DF-1272, DF-1275; TC-TVL-69, TC-TVL-41…45.
+
+PR #223.
+
 ## v21.6.1 — 2026-12-17
 
 - **Tool List [TFS] in the Master list's Source column** (TVL-57): the column, its Export and the sources named in a tool's details now show the built-in source as Tool List [TFS], as the tabs and slides already do; nothing stored changes.

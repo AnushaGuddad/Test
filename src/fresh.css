@@ -1575,3 +1575,11 @@ input[type=color].pir-colour{width:64px;height:36px;padding:2px !important;min-w
 .data-table tbody tr td.qms-cell{background:var(--qms-soft)}
 .data-table tbody tr:hover td.qms-cell{background:color-mix(in srgb,var(--accent-soft) 45%,var(--qms-soft))}
 @media print{.data-table th.qms-head,.data-table tbody tr td.qms-cell{background:transparent;box-shadow:none}}
+/* A tile that filters a table (Release pages: Completed, Supported): one transparent button over the whole tile; the item
+   ⚙ stays above it. Pressed: the accent border and a soft accent background. */
+.metric-grid article.metric-pressable{position:relative;cursor:pointer}
+.metric-press{position:absolute;inset:0;width:100%;border:0;background:transparent;padding:0;border-radius:inherit;cursor:pointer}
+.metric-press:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.metric-pressable>span{position:relative;z-index:1;pointer-events:none}.metric-pressable>span>*{pointer-events:auto}
+.metric-grid article.metric-pressed{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.counted-filter{margin:0 0 8px;font-size:12px}
