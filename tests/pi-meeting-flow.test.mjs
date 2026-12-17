@@ -473,7 +473,7 @@ test('PIR-295: Still open on the team divider and the Closure slide — not Clos
 })
 
 // PIR-296 (product owner, 17 Dec 2026: "Add the Feature ID, Epic ID in PI Review"; TC-PIR-406).
-test('PIR-296: the Epics of a team divider with their IDs — "#110 Audits"; General / Misc by Epic ID with "No Epic" last; the .pptx carries the same text', () => {
+test('PIR-296: the Epics of a team divider with their IDs — “#110 Audits”; General / Misc by Epic ID with “No Epic” last; the .pptx carries the same text', () => {
   assert.equal(epicWithId(110, 'Audits'), '#110 Audits')
   assert.equal(epicWithId(110, ''), '#110')
   assert.equal(epicWithId(undefined, ''), 'No Epic')
@@ -505,7 +505,7 @@ test('PIR-296: Topics for discussion names each point’s Features by ID and tit
   assert.match(person[0].body, />Feature 201, Feature 204<\/div>/)
 })
 
-test('PIR-296: a Feature slide shows the Epic with its ID — the Epic fact "#110 Audits" in the HTML deck and {Epic} of the .pptx; "No Epic" without one', () => {
+test('PIR-296: a Feature slide shows the Epic with its ID — the Epic fact “#110 Audits” in the HTML deck and {Epic} of the .pptx; “No Epic” without one', () => {
   const meeting = meetingOf()
   const slide = meetingSlides({ ...meeting, settings: { ...meeting.settings, hiddenSlides: [] } }).find((entry) => entry.title === '#201 Feature 201')
   assert.match(slide.body, /<dt>Epic<\/dt><dd[^>]*>#110 Audits<\/dd>/)
