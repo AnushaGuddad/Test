@@ -9,8 +9,9 @@ import { utcToday } from '../businessTime'
 import { formatDate, formatDateTime, monthName } from '../format'
 import { statusText, type ToolMonthStatus, type ToolStatusRow } from '../toolQueries'
 import { readSource, type SourceRead } from '../toolSources'
-import { sourceLabel, toolListTabLabel, columnCell, columnsOf, mappableColumns, notInList, rawValue, type ColumnDef, mergeStateOf, addSource, emptyMapping, toolListColumns, categoryLabel, categoryOf, categoryProblem, feedsMasterList, setCategory, sourceCategories, type SourceCategory, azureLock, completionDated, completionNote, dueFromText, isAzureKind, readsCompletion, cleanDays, daysLeftText, defaultValidityMonths, dueFromLabel, dueOf, editOf, editProblem, entryState, entryStateLabel, expiryRows, guessMapping, kindLabel, mappingFields, mappingFor, markMerged, maxExpiryDays, mergeSource, mergeSummary, nameLocked, removeSource, toolsOnlyIn, removeTool, saveTool, setMapping, setTeam, sourceKinds, sourceProblem, statusLabel, openToolTab, toolKey, toolTabDocuments, toolTabTools, toolTabExpiry, mapped, noField, isAzureField, toolTabMaster, toolTabSetup, toolTabs, toolValidationsFile, addTab, addTabReason, customToolTabs, hiddenPageChoices, listReason, parseToolValidations, tabOwnerCounts, tabOwnersBehind, tabOwnersLayout, maxCustomTabs, maxTabName, moveTab, removeTab, renameTab, tabNameProblem, validityOf, bandCounts, bandFor, bandLabel, bandShort, bandsOf, colourLabel, defaultHighlights, highlightColours, highlightsProblem, maxHighlightDays, maxHighlights, setHighlights, sortBands, streamSourceId, type CustomTab, type EntryState, type ExpiryRow, type ExpiryStatus, type ToolEdit, type ToolEntry, type ToolInput, type ToolMapping, type ToolSource, type ToolSourceKind, type ToolValidationsFile, type HighlightBand, type HighlightColour } from '../toolValidations'
+import { sourceLabel, toolListTabLabel, columnCell, columnsOf, mappableColumns, notInList, rawValue, type ColumnDef, mergeStateOf, addSource, emptyMapping, toolListColumns, categoryLabel, categoryOf, categoryProblem, feedsMasterList, setCategory, sourceCategories, type SourceCategory, azureLock, completionDated, completionNote, dueFromText, isAzureKind, readsCompletion, cleanDays, daysLeftText, defaultValidityMonths, dueFromLabel, dueOf, editOf, editProblem, entryState, entryStateLabel, expiryRows, guessMapping, kindLabel, mappingFields, mappingFor, markMerged, maxExpiryDays, mergeSource, mergeSummary, nameLocked, removeSource, toolsOnlyIn, removeTool, saveTool, setMapping, setTeam, sourceKinds, sourceProblem, statusLabel, openToolTab, toolKey, toolTabDocuments, toolTabTools, toolTabExpiry, mapped, noField, isAzureField, toolTabMaster, toolTabSetup, toolTabs, toolValidationsFile, addTab, addTabReason, customToolTabs, hiddenPageChoices, listReason, parseToolValidations, tabOwnerCounts, tabOwnersBehind, tabOwnersLayout, maxCustomTabs, maxTabName, moveTab, removeTab, renameTab, tabNameProblem, validityOf, bandCounts, bandFor, bandLabel, bandShort, bandsOf, colourLabel, defaultHighlights, highlightColours, highlightsProblem, maxHighlightDays, maxHighlights, setHighlights, sortBands, streamSourceId, type CustomTab, type EntryState, type ExpiryRow, type ExpiryStatus, type ToolEdit, type ToolEntry, type ToolInput, type ToolMapping, type ToolSource, type ToolSourceKind, type ToolValidationsFile, type HighlightBand, type HighlightColour, confirmedToolList, rememberToolList } from '../toolValidations'
 import { ownedMenu } from '../ownedMenu'
+import { streamLabel } from '../streams'
 import { useToolValidationsEnv, type CustomTabsEnv, type SourceData, type ToolValidationsEnv } from '../useToolValidations'
 import { DataTable, type DataColumn } from './DataTable'
 import { OwnersField, PageNameField } from './PageDialogs'
@@ -187,6 +188,59 @@ function StoreNotices({ env }: { env: ToolValidationsEnv }) {
     <SaveQueueStatus state={store.queue} onRetry={() => void store.retry()} />
   </>
 }
+// TVL-55, TVL-56: the automatic append was skipped as a whole — the Tool Validations query is read from another
+// connection than the one the master list remembers (or none is remembered and tools would be marked or removed). Says
+// why and how to resolve it; a Tool Owner or co-owner confirms the connection after the preview of its merge.
+function ToolListNotice({ env }: { env: ToolValidationsEnv }) {
+  const [open, setOpen] = useState(false)
+  const blocked = env.store.blocked
+  if (!blocked) return null
+  const stream = streamLabel('Tool Validations'), now = blocked.now || 'no connection'
+  const tools = `${blocked.count} of its tools`
+  const why = env.store.reason || (!blocked.connection ? `No ${stream} connection is set up here.` : !blocked.result ? `Fetch “${now}” first: the preview needs its data.` : '')
+  return <>
+    <Notice tone="warning" className="tool-list-guard">
+      {blocked.why === 'unconfirmed' ? <>The master list does not say yet which connection its Tool List is, and “{now}” no longer holds {tools}. Nothing was merged. A Tool Owner or co-owner checks it with <strong>Use this connection as the Tool List…</strong></>
+        : blocked.why === 'unknown' ? <>The connection the {stream} query is read from cannot be told, so nothing was merged and no tool is marked or removed. Check the {stream} connections in Admin → Streams → Stream mapping.</>
+        : <>The {stream} query is now read from “{now}”{blocked.why === 'local' ? ' (a connection set up on this computer only)' : ''}; the master list was last merged from {blocked.remembered}{blocked.why === 'local' ? `, and “${now}” no longer holds ${tools}` : ''}. Nothing was merged, so no tool is marked or removed. If the name of the Tool List connection was changed, give it a name that starts with {stream} again (Admin → Streams → Stream mapping), or check the roles in {stream} queries. If “{now}” is the new Tool List, a Tool Owner or co-owner confirms it with <strong>Use this connection as the Tool List…</strong></>}
+      {blocked.why !== 'unknown' && <> <button type="button" className="ghost" disabled={Boolean(why)} onClick={() => setOpen(true)}>Use this connection as the Tool List…</button></>}
+    </Notice>
+    {blocked.why !== 'unknown' && <WriteBlocked reason={why && `Use this connection as the Tool List…: ${why}`} />}
+    {open && <ToolListDialog env={env} onClose={() => setOpen(false)} />}
+  </>
+}
+// The preview of that merge (as Merge into master list…, TVL-05) and, on its main action only, one save: the merge and
+// the remembered connection.
+function ToolListDialog({ env, onClose }: { env: ToolValidationsEnv; onClose: () => void }) {
+  const { busy, error, run } = useSaving(env, onClose)
+  // The preview shown is the one saved: kept as it was when the pop-up opened.
+  const [blocked] = useState(env.store.blocked)
+  const result = blocked?.result, connection = blocked?.connection
+  if (!blocked || !result || !connection) return null
+  const list = (names: string[]) => names.length > 8 ? `${names.slice(0, 8).join(', ')} and ${names.length - 8} more` : names.join(', ')
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    if (env.store.reason) return
+    const id = confirmedToolList(blocked.ref, connection, blocked.nameOf)
+    const name = connection.name.replace(/\s+/g, ' ').trim().slice(0, 80)
+    void run(rememberToolList(markMerged(result.file, streamSourceId, stampNow(), env.who || undefined), id), `Tool Validations: ${name} confirmed as the Tool List — ${mergeSummary(result)}`, `Tool Validations · use ${name} as the Tool List`)
+  }
+  const nothing = !result.added.length && !result.updated.length && !result.gone.length && !result.removed.length
+  return <Modal title={`Use “${connection.name}” as the Tool List?`} eyebrow="TOOL VALIDATIONS · MASTER LIST" onClose={() => { if (!busy) onClose() }}>
+    <form onSubmit={submit}>
+      <p>The master list is merged with the rows of <strong>{connection.name}</strong> and remembers it as its Tool List connection, in one save to Git: <strong>{mergeSummary(result)}</strong>.{blocked.remembered && <> It was last merged from {blocked.remembered}.</>}</p>
+      {nothing ? <p className="muted">No tool is added, updated, marked or removed.</p> : <ul>
+        {result.added.length > 0 && <li>New: {list(result.added)}</li>}
+        {result.updated.length > 0 && <li>Linked or updated (a date changed by hand stays): {list(result.updated)}</li>}
+        {result.removed.length > 0 && <li>Removed from the master list — in no source any more, with their dates and notes: {list(result.removed)}</li>}
+        {result.gone.length > result.removed.length && <li>Marked Not in source now, kept — another source still holds them: {list(result.gone.filter((name) => !result.removed.includes(name)))}</li>}
+      </ul>}
+      {(result.gone.length > 0 || result.removed.length > 0) && <Notice tone="warning">Check that “{connection.name}” is the query with one row per tool. If it is the Validation Documents query, choose Cancel and give the Tool List connection its name back.</Notice>}
+      {error && <Notice tone="error">{error}</Notice>}
+      <Actions busy={busy} onCancel={onClose} label="Use as the Tool List" why={env.store.reason} />
+    </form>
+  </Modal>
+}
 export function ToolMasterList({ status }: { status?: MonthStatus }) {
   const env = useToolValidationsEnv()
   const [dialog, setDialog] = useState<ToolDialogState | null>(null)
@@ -237,6 +291,7 @@ export function ToolMasterList({ status }: { status?: MonthStatus }) {
   const close = () => setDialog(null)
   return <>
     <StoreNotices env={env} />
+    <ToolListNotice env={env} />
     {store.pending && why && <Notice tone="info">{mergeSummary(store.pending)} in the latest fetch of the Tool Validations query — shown here, saved to Git by the next Tool Owner or co-owner who opens the app.</Notice>}
     {/* TVL-40: legacy entries added by hand go at the next fetch or merge. */}
     {handCount > 0 && <Notice tone="warning">{handCount} tool{handCount === 1 ? ' was' : 's were'} added by hand and {handCount === 1 ? 'is' : 'are'} in no source: {handCount === 1 ? 'it is' : 'they are'} removed from the master list, with dates and notes, at the next fetch or merge. Tools come from the sources only — to keep {handCount === 1 ? 'it' : 'them'}, add {handCount === 1 ? 'it' : 'them'} to a source, e.g. a manual list (Setup → Sources).</Notice>}
@@ -297,6 +352,7 @@ function SourcesPanel({ env, why, open }: { env: ToolValidationsEnv; why: string
   return <Panel title="Sources" info={<ul><li><strong>{toolListTabLabel}</strong>: the connection named “Tool Validations”; its tools are added to the master list whenever its data is fetched.</li><li><strong>Another Azure DevOps query</strong>, a <strong>Windchill export</strong> or a <strong>manual list</strong> (a Table page of the app, e.g. one added under On-Demand): read on its own page, shown on a tab of its own named after the source (Table: its rows as mapped; Source: its details) and merged into the master list <strong>by themselves</strong> once the field mapping is saved and whenever the data changes (new tools added, known ones updated; a tool gone from the source stays); <strong>Merge into master list…</strong> merges on demand, shows what changes before it saves, and also marks tools gone from the source.</li><li>Each source is read with its <strong>field mapping</strong> — which field or column gives the tool name, version, validation date, validity period and due date. Until the mapping is saved, the app's guesses are used (marked “Guessed”).</li><li><strong>Category</strong>, asked when a source is added and changed in its Edit mapping…: only a <strong>Tool List</strong> feeds the master list. A <strong>Validation Documents</strong> source keeps its own tab with every column of its rows and never adds to or changes the master list; changed to Validation Documents, the tools it fed stay, marked “Not in source now” for it.</li></ul>}
     action={<button type="button" className="ghost" disabled={Boolean(why)} title={why || 'Add another source'} onClick={() => open({ kind: 'add-source' })}>＋ Add source…</button>}>
     <WriteBlocked reason={why} />
+    <ToolListNotice env={env} />
     <div className="azure-table tool-sources"><table><thead><tr><th>Source</th><th>Category</th><th>Reads</th><th>Field mapping</th><th className="num">Tools</th><th>Last merged</th><th>Actions</th></tr></thead><tbody>
       {file.sources.map((source) => {
         const read = readSource(source, env.sources)

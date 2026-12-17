@@ -2,6 +2,16 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v21.6.0 — 2026-12-17
+
+**Fixed**
+- **A renamed connection can no longer empty the Tool Validations master list** — renaming the Tool List connection so that its name no longer started with "Tool Validations" took it out of the stream without a word; the Validation Documents connection was then read as the tool list, and the automatic append marked the tools "Not in source now", removed tools in no other source and saved that to Git (KB-339). Now the connection editor asks first, in a pop-up that says what will happen, whenever a save would take a connection out of its stream, move it to another one or change a role; Cancel saves nothing (CON-153). The master list remembers its Tool List connection: when the Tool Validations query is read from another connection, nothing is merged and nothing is written to Git, and a notice says why and how to resolve it — rename the connection back, or a Tool Owner or co-owner confirms the new one with **Use this connection as the Tool List…** after its preview (TVL-55). A list saved before this version is merged by itself only while the fetched data still holds every tool of the list (TVL-56). A list that was already emptied is not repaired: restore `tool-validations.json` from its history in the Git data repository (KNOWN-ISSUES, KB-339).
+- **Stream mapping shows every connection of a stream, with its role** — CP: Release tree, Names, Other; Tool Validations: Tool List, Validation Documents, Not used; the other streams: Stream query, Other — instead of one row per stream with the further connections under Other views below a notice saying only you see them (KB-340, CON-154). Other views marks a row that is shared with everyone; a stream's connection is removed from its Stream mapping row, and the confirmation names what the stream reads afterwards (CON-155).
+
+LIM-659 (the guard knows the connection by its id, not its query; an older app is not guarded; Add query, Clone and Add connection are not asked about; connections are still tied to streams by name).
+
+PR #216.
+
 ## v21.5.0 — 2026-12-17
 
 **Changed**
