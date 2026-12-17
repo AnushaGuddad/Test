@@ -5,18 +5,18 @@ import { seedState } from '../src/seed.ts'
 
 // Pulse Check · Counted releases as a data source (QV-77; TC-QV-61 UAT): an Insight added on My dashboard over the new
 // source counts, for one month, exactly the rows of Pulse Check's "Counted releases" table of that month. Synthetic data
-// only (DP and IOCC views as fetched, a CP count entered by an Admin), dated in January of the current year so that My
-// dashboard's default period (the current year) holds the month; nothing leaves the machine. Every step waits for what
+// only (DP and IOCC views as fetched, a CP count entered by an Admin), dated in January of the current year (the header month, so never in the
+// future) so that My dashboard's default period (the current year) holds the month; nothing leaves the machine. Every step waits for what
 // it needs, never for a time.
 let app
 before(async () => { app = await startApp() })
 after(async () => { await app.stop() })
 
 const year = new Date().getUTCFullYear()
-const january = `${year}-01`, february = `${year}-02`
+const january = `${year}-01`
 const base = { state: 'Approved', assignedTo: '', iterationPath: 'DHP', tags: '', organization: 'o', project: 'p', syncedAt: '' }
 const item = (id, workItemType, title, extra = {}) => ({ ...base, key: `o/p/${id}`, id, workItemType, title, areaPath: 'DHP', url: `https://tfs.example.invalid/DHP/_workitems/edit/${id}`, ...extra })
-const source = (connectionId, items) => ({ connectionId, name: connectionId, role: 'reference', organization: 'o', project: 'p', query: 'q', fetchedAt: `${february}-02T08:00:00Z`, items })
+const source = (connectionId, items) => ({ connectionId, name: connectionId, role: 'reference', organization: 'o', project: 'p', query: 'q', fetchedAt: `${january}-28T08:00:00Z`, items })
 const dp = (id, name, release, fields) => item(id, 'Release', `${name} ${release}`, { state: 'Active', areaPath: `DHP\\${name}`, fields: { PsName: name, Release: release, ...fields } })
 const done = (milestone, day) => ({ [`Custom.${milestone}Date`]: `${january}-${day}T00:00:00Z`, [`Custom.${milestone}Status`]: 'Done' })
 const iocc = (id, title, day) => item(id, 'Document', title, { areaPath: 'DHP\\IOCC\\Core', approvalDate: `${january}-${day}T10:00:00Z` })
@@ -40,10 +40,10 @@ test('TC-QV-61: My dashboard — a KPI tile over Pulse Check · Counted releases
     localStorage.setItem('demand-planning-my-name-v1', 'Ana Costa')
     sessionStorage.setItem('counted-releases-source', 'seeded')
   } })
-  // Pulse Check, Releases tab (the month before the header month): January's Counted releases table.
+  // Pulse Check, header month January (never in the future), Current month releases: January's Counted releases table.
   await navigate(page, 'Pulse Check')
-  await page.locator('header.topbar input[type=month]').fill(february)
-  await page.getByRole('tab', { name: /^Releases ·/ }).click()
+  await page.locator('header.topbar input[type=month]').fill(january)
+  await page.getByRole('tab', { name: /^Current month releases ·/ }).click()
   const panel = page.locator('.panel').filter({ has: page.locator('h2', { hasText: /^Counted releases · January/ }) }).first()
   await panel.locator('tbody tr').first().waitFor()
   const rows = await panel.locator('tbody tr').count()
@@ -52,7 +52,7 @@ test('TC-QV-61: My dashboard — a KPI tile over Pulse Check · Counted releases
 
   // My dashboard: a KPI tile over the new source, Month = January.
   await navigate(page, 'My dashboard')
-  await page.locator('.content').getByRole('heading', { name: /^My hours · / }).waitFor().catch(async () => { await page.screenshot({ path: `${process.env.E2E_SHOTS ?? '/tmp'}/my-dashboard.png` }); throw new Error('My dashboard did not open') })
+  await page.locator('.content').getByRole('heading', { name: /^My hours · / }).waitFor()
   await page.getByRole('button', { name: '＋ Add block…' }).click()
   const dialog = page.getByRole('dialog', { name: 'Add a block' })
   await dialog.waitFor()
