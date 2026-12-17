@@ -883,6 +883,13 @@ Tick or untick the three switches above the chart; your choice is kept for you. 
 - **Export** saves the table (Excel or CSV) with the columns you show; **Columns** adds or removes columns.
 - In a period view the Windchill streams' releases are listed as Completed, as the period table counts them under Releases; on the Month tabs they are Supported, as the Supported summary counts them.
 
+**Counting by PI or by dates.** **Period** offers **PI** and **Date range** besides Month, Quarter, Half-year and Year:
+
+- **Date range** — type **From** and **To** (both days count, at most 3 years). Every stream counts by the date it uses for a month: Digital Platform's DDT and milestone dates, Interoperability's Author Approval Date, Clinical Platform's QA/QE signatures, Tool Validations' completion date and Quality signatures, Content's approval date and the Windchill document dates. A release counts once over the range. The range is compared with the same number of days just before it. Dates are compared as **UTC days**, as months are.
+- **PI** — pick a PI; its dates are shown beside its name. A PI counts the releases of **its months** (each month whose 15th day is inside the PI), exactly as the PI Review Meeting's **Releases in the PI**, so both show the same numbers, and compares with the previous PI. To count the PI's exact days instead, press **Use the PI's dates**: it switches to Date range with the PI's start and finish.
+- The PI list needs the Time Writing iteration tree, read with your own PAT; with sample data or without a PAT the view says why, and Date range still works.
+- The **Counted releases** table and its **Export** follow the period you chose. Counts an Admin entered for a month are not part of a PI or a range (as for a quarter). Your choice is kept for you; Month stays the default.
+
 To chart the same numbers on **My dashboard**, add a block over **Completed releases per stream per month** ([Edit My dashboard](#edit-my-dashboard)): a **line** chart by Month, split by Stream, with **Running total** on.
 
 The Tool Owner (and the Admin) can **Save view for everyone** beside the filter: that is the team default, kept in Git. Your own change is kept for you on every computer; **Use the view for everyone** goes back to the team default.
