@@ -1,4 +1,4 @@
-import { labelForView, streamLabel } from './streams.ts'
+import { allStreams, labelForView, streamLabel } from './streams.ts'
 import type { Area } from './access.ts'
 import type { AppState, AzureWorkItem } from './domain'
 import type { AzureConnectionProfileSummary } from './azureCredentials.ts'
@@ -149,13 +149,40 @@ export const releaseFields: SourceField[] = [
   { id: 'rl-docs', name: 'Documents', type: 'number' }, { id: 'rl-source', name: 'Counted from', type: 'category' },
 ]
 export const enteredRelease = '(entered by an Admin)'
+// QV-97 (product owner, 17 Dec 2026: "If something is considered as Completed, it should not be counted as Supported" —
+// for the dashboard tables): the stream of a month as the release data sources read it — its Supported Releases without
+// those Completed in the period (the dashboard's months), so that a table's Completed + Supported counts a release
+// Completed in the period once, as Completed. Only the sources Releases per stream and Pulse Check · Counted releases
+// read it; the pages keep their own counts (QV-36, QV-43, TVL-21). A copy: the streams are cached and shared with the
+// pages; the entries stay the same objects (their details).
+// The Completed releases by key: counted (DP, CP, IOCC, "Like IOCC", the IOCC tree) or completedKeys (Tool Validations
+// with two queries) — keys that do not depend on the month; a Tool Validations stream read from one query lists its tools
+// as both, so it has no Supported-only tool. A stream without data keeps the counts an Admin entered (LIM-682).
+const completedKeysOf = (stream: ReleaseStream) => stream.noData ? [] : stream.completedKeys ?? (stream.counted ?? []).filter((entry) => entry.completed).map((entry) => entry.key)
+// The keys of the releases Completed in any month of the period, per stream.
+export function periodCompleted(months: string[], streamsOf: (month: string) => ReleaseStream[]) {
+  const done = new Map<string, Set<string>>()
+  for (const month of months) for (const stream of streamsOf(month)) for (const key of completedKeysOf(stream)) { const set = done.get(stream.name) ?? new Set<string>(); set.add(key); done.set(stream.name, set) }
+  return done
+}
+// done: the keys Completed in the period (periodCompleted); without it, those Completed in the stream's own month.
+export function supportedOnly(stream: ReleaseStream, done: ReadonlySet<string> = new Set(completedKeysOf(stream))): ReleaseStream {
+  if (stream.noData) return stream
+  if (!stream.supportedEntries) return allStreams().find((entry) => entry.name === stream.name)?.rule === 'tool' ? { ...stream, supportedEntries: [], supported: 0 } : stream
+  if (!done.size) return stream
+  const supportedEntries = stream.supportedEntries.filter((entry) => !done.has(entry.key))
+  return { ...stream, supportedEntries, supported: supportedEntries.length, ...(stream.supportedReleases ? { supportedReleases: stream.supportedReleases.filter((entry) => !done.has(entry.key)) } : {}) }
+}
+// The streams of each month of the period as the release data sources read them.
+const periodStreams = (months: string[], streamsOf: (month: string) => ReleaseStream[]) => { const done = periodCompleted(months, streamsOf); return (month: string) => streamsOf(month).map((stream) => supportedOnly(stream, done.get(stream.name))) }
 // One row per release Pulse Check counts in each month (Completed: the stream's releases; Supported: its Supported
 // Releases, DP and IOCC) — the counts an Admin entered for a stream without data (QV-58) as that many rows — so a Count
-// per stream and month is the count of Pulse Check and of My dashboard's Release counts.
+// per stream and month is Pulse Check's Completed count and its Supported count without the releases Completed in the
+// period (QV-97, supportedOnly); days: the PI's days (PIS-13).
 export function releaseRows(months: string[], streamsOf: (month: string, days?: DayRange) => ReleaseStream[], days?: DayRange): SourceRow[] {
-  const rows: SourceRow[] = []
+  const rows: SourceRow[] = [], read = periodStreams(months, (month) => days ? streamsOf(month, days) : streamsOf(month))
   for (const month of months) {
-    for (const stream of (days ? streamsOf(month, days) : streamsOf(month))) {
+    for (const stream of read(month)) {
       const base = { 'rl-stream': stream.name, 'rl-month': `${month}-01` }
       const entered = Boolean(stream.noData && stream.entered)
       if (entered && stream.entered?.completed != null) for (let at = 0; at < stream.entered.completed; at++) rows.push({ cells: { ...base, 'rl-release': enteredRelease, 'rl-type': '', 'rl-approved': '', 'rl-status': 'Completed', 'rl-docs': '', 'rl-source': 'Entered by an Admin' } })
@@ -166,8 +193,9 @@ export function releaseRows(months: string[], streamsOf: (month: string, days?: 
   }
   return rows
 }
-// The counts the rows give per stream and month — equal to Pulse Check's completedCount / supportedCount (tests).
-export const releaseCountsOf = (stream: ReleaseStream) => ({ completed: completedCount(stream), supported: supportedCount(stream) })
+// The counts the rows of a one-month period give per stream — Pulse Check's completedCount, and its supportedCount
+// without the releases Completed in the month (QV-97; tests).
+export const releaseCountsOf = (stream: ReleaseStream) => ({ completed: completedCount(stream), supported: supportedCount(supportedOnly(stream)) })
 
 // ---- MYD-25 Completed releases per stream per month ----
 export const completedSource = 'releases:completed'
@@ -196,11 +224,12 @@ export const countedFields: SourceField[] = [
 ]
 // One row per row of Pulse Check's "Counted releases" table of each month of the period (QV-75, QV-76): the rows of
 // monthReleaseRows for the month's streams — the same function the Month tabs' table calls, nothing counted again
-// here. The Streams not counted filter (QV-66) is the Counted field only: the rows stay. Release key (stream · kind ·
+// here — except that a release Completed in the period has no Supported row in it (QV-97, supportedOnly), so Completed +
+// Supported counts it once. The Streams not counted filter (QV-66) is the Counted field only: the rows stay. Release key (stream · kind ·
 // release, an entered row also its month and number) lets a Distinct count count a release once over several months.
 export function countedSourceRows(months: string[], streamsOf: (month: string, days?: DayRange) => ReleaseStream[], windchill: WindchillInput | undefined, profiles: readonly { id: string; viewName?: string; reason?: string }[], excluded: string[] = [], days?: DayRange): SourceRow[] {
-  const data = windchill ?? { views: [], sources: [] }
-  return months.flatMap((month) => monthReleaseRows(days ? streamsOf(month, days) : streamsOf(month), data, month, profiles, monthDays(month, days)).map((row, at) => ({
+  const data = windchill ?? { views: [], sources: [] }, read = periodStreams(months, (month) => days ? streamsOf(month, days) : streamsOf(month))
+  return months.flatMap((month) => monthReleaseRows(read(month), data, month, profiles, monthDays(month, days)).map((row, at) => ({
     ...(row.id != null ? { key: `#${row.id}` } : {}), ...(row.url ? { link: row.url } : {}),
     cells: {
       'cc-stream': row.stream, 'cc-kind': row.kind, 'cc-release': row.release, 'cc-type': row.type, 'cc-date': dateOf(row.date), 'cc-month': `${month}-01`,
@@ -358,7 +387,7 @@ export const sourceKinds: SourceKind[] = [
     entries: (input, wanted) => {
       const name = 'Releases per stream', kind = 'as in Pulse Check'
       if (!input.sees('release') && !input.sees('insights')) return [entry(blocked(releasesSource, name, kind, notAvailable), name)]
-      return [entry(fieldsDataset(releasesSource, name, kind, 'Completed and Supported releases of every stream in each month of the period, counted as Pulse Check counts them (a Count per stream and month is Pulse Check’s)', releaseFields, wanted(releasesSource) ? releaseRows(input.months, input.releases.streamsOf, input.releases.days) : []), name)]
+      return [entry(fieldsDataset(releasesSource, name, kind, 'Completed and Supported releases of every stream in each month of the period, counted as Pulse Check counts them, except that a release Completed in the period is not also Supported in it — Completed + Supported counts it once (also when it was Supported in an earlier month of the period; a count an Admin entered stays as entered)', releaseFields, wanted(releasesSource) ? releaseRows(input.months, input.releases.streamsOf, input.releases.days) : []), name)]
     } },
   { id: 'completed', label: 'Completed releases per stream per month', areas: ['release', 'insights'], describe: 'Each stream’s Completed releases per month as Pulse Check’s Month tabs count them.',
     entries: (input, wanted) => {
@@ -372,7 +401,7 @@ export const sourceKinds: SourceKind[] = [
     entries: (input, wanted) => {
       const name = 'Pulse Check · Counted releases', kind = 'as in Pulse Check'
       if (!input.sees('release') && !input.sees('insights')) return [entry(blocked(countedSource, name, kind, notAvailable), name)]
-      return [entry(fieldsDataset(countedSource, name, kind, 'One row per release and kind of Pulse Check’s Counted releases table in each month of the period (a Count per stream, kind and month is the Month tab’s count); Counted follows your own Streams not counted filter, and the rows of a stream not counted stay. A quarter or year here is the sum of its months: a release counted in two months has a row in each — use a Distinct count of Release key to count it once', countedFields, wanted(countedSource) ? countedSourceRows(input.months, input.releases.streamsOf, input.releases.windchill, input.releases.profiles, input.releases.excluded, input.releases.days) : []), name)]
+      return [entry(fieldsDataset(countedSource, name, kind, 'One row per release and kind of Pulse Check’s Counted releases table in each month of the period, except that a release Completed in the period has no Supported row in it — Completed + Supported counts it once, also when it was Supported in an earlier month of the period (a Count per stream, kind and month is the Month tab’s Completed count and its Supported count without the releases Completed in the period; a count an Admin entered and a Windchill export’s releases stay as they are); Counted follows your own Streams not counted filter, and the rows of a stream not counted stay. A quarter or year here is the sum of its months: a release counted in two months has a row in each — use a Distinct count of Release key to count it once', countedFields, wanted(countedSource) ? countedSourceRows(input.months, input.releases.streamsOf, input.releases.windchill, input.releases.profiles, input.releases.excluded, input.releases.days) : []), name)]
     } },
   { id: 'capacity', label: 'Capacity and utilization', areas: ['insights'], describe: 'Team overview’s figures per team member and month.',
     entries: (input, wanted) => {
