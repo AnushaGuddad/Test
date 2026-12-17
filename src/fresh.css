@@ -402,6 +402,14 @@ table.resizable.wrap th,table.resizable.wrap td{white-space:pre-wrap;overflow-wr
 .release-counts .metric-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .release-counts-info{margin:0}
 .release-counts .dp-counted{margin:0}
+/* TVL-64: the Tool Validations counts as compact tiles in the header row, before ↻ ⋯ and Publish; their sentences in one ⓘ. */
+.page-bar:has(>.release-counts-inline){display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.release-counts-inline{display:flex;align-items:center;gap:6px;margin-right:auto}
+.release-counts-inline .metric-grid{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.release-counts-inline .metric-grid article{display:flex;align-items:center;gap:8px;height:var(--control-height);box-sizing:border-box;padding:0 12px;border-radius:var(--radius)}
+.release-counts-inline .metric-grid strong{line-height:1}
+.page-toolbar-bar:has(.release-counts-inline){align-items:center}
+@media(max-width:760px){.page-toolbar-bar:has(.release-counts-inline){flex-wrap:wrap}.release-counts-inline{margin-right:0}}
 @media(max-width:760px){.release-counts .metric-grid{grid-template-columns:1fr}}
 .release-register .group-indent-0{margin-left:0}.release-register .group-indent-1{margin-left:18px}.release-register .group-indent-2{margin-left:36px}.release-register .group-indent-3{margin-left:54px}
 /* The Windchill Releases panel's controls (Logic, Read from, column, Save locations to Git) wrap on a narrow screen. */
@@ -1354,6 +1362,8 @@ tbody tr.tvl-hl-red td{background:var(--hl-red-bg)}tbody tr.tvl-hl-red td:first-
    then by and Expand all / Collapse all, wrapping where it does not fit; the two groups keep their roles and names. */
 .data-table-filter-line{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 10px;flex:1 1 auto;min-width:0}
 .data-table-filter-line>[role="group"]{display:contents}
+/* TVL-64: a segmented filter of the table's own toolbar (the Tool Validations Master list) keeps its box on that line. */
+.data-table-filter-line>.segmented[role="group"]{display:inline-flex}
 /* The fields as narrow as the Insights filter row (.compact-filters) so that at 1280 px the filters, Reset filters and
    Group by fit on one line (CAP-84: 104 px, with Plan status and Actual status in Group by); a field still grows with its content. */
 .data-table-filter-line .multi-button{min-width:104px}

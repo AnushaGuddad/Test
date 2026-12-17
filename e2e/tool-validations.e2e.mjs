@@ -1,7 +1,7 @@
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
-import { gitDataApi, navigate, openPage, rolesFile, startApp, text } from './helpers.mjs'
+import { gitDataApi, infoText, navigate, openPage, rolesFile, startApp, text } from './helpers.mjs'
 import { startingColumns } from '../src/toolColumns.ts'
 
 // Tool Validations master list (TVL-01…TVL-14): the Tool Owner maps the Tool Validations query; its tools are added to
@@ -188,7 +188,8 @@ test('TC-TVL-07: the Tool Owner maps the Tool Validations query — its tools la
   const left = (locator) => locator.first().evaluate((element) => Math.round(element.getBoundingClientRect().left))
   const lineUp = async (panel) => {
     const title = await left(panel.locator('.panel-heading h2'))
-    const edges = [await left(panel.locator('.data-table-toolbar > *')), await left(panel.locator('.segmented')), await left(panel.locator('thead th').first().locator('span, button').first())]
+    // TVL-64: the Master list's controls on one line (UI-40): its filter line has no box of its own, so its first control counts.
+    const edges = [await left(panel.locator('.data-table-toolbar > :not(.data-table-filter-line), .data-table-filter-line > *')), await left(panel.getByRole('group', { name: 'Status' })), await left(panel.locator('thead th').first().locator('span, button').first())]
     assert.deepEqual(edges, edges.map(() => title), `the left edges line up with the title at ${title}px`)
   }
   await lineUp(expiry)
@@ -242,7 +243,8 @@ test('TC-TVL-07: the Tool Owner maps the Tool Validations query — its tools la
   await tabs.getByRole('tab', { name: 'Master list' }).click()
   await master.locator('tbody tr').first().waitFor()
   assert.equal((await rowsOf(master)).length, 4)
-  assert.match(await text(master.locator('.write-blocked')), /^Tools from Azure DevOps are changed there/, 'nothing blocked for the Tool Owner but the tools of the query (TVL-30)')
+  assert.equal(await master.locator('.write-blocked').count(), 0, 'nothing blocked for the Tool Owner')
+  assert.match(await infoText(page, master), /Tools from Azure DevOps are changed there: Edit is disabled for them/, 'TVL-64: the tools of the query (TVL-30) explained in the ⓘ')
   assert.equal(await page.getByRole('button', { name: /Add tool/ }).count(), 0, 'no ＋ Add tool… anywhere on the page')
   assert.deepEqual(await master.getByRole('group', { name: 'Status' }).getByRole('button').allInnerTexts(), ['All', 'In source (4)'])
   assert.equal(await page.getByText(/added by hand and (is|are) in no source/).count(), 0)
@@ -828,7 +830,19 @@ test('TC-TVL-23: a dashboard block on the Tool Validations master list without t
 // shown on the Master list and the Expiry list (row tint, pill, legend), read only for a Team Member (TC-TVL-25, UAT).
 const rowOf = (panel, name) => panel.locator('tbody tr', { hasText: name })
 const tintOf = async (row) => /\btvl-hl-(\w+)/.exec((await row.getAttribute('class')) ?? '')?.[1] ?? ''
-const legendOf = async (panel) => (await panel.locator('.tvl-legend .tvl-legend-item').allInnerTexts()).map((item) => item.trim())
+// TVL-64: the legend is in the panel's ⓘ (shown on hover, in a pop-up of its own), not above the table.
+const legendOf = async (panel) => {
+  const page = panel.page()
+  assert.equal(await panel.locator('.tvl-legend').count(), 0, 'no legend line above the table')
+  await page.mouse.move(0, 0)
+  await panel.locator('h2 .info-button').first().hover()
+  const tip = page.getByRole('tooltip')
+  await tip.waitFor()
+  const items = (await tip.locator('.tvl-legend .tvl-legend-item').allInnerTexts()).map((item) => item.trim())
+  await page.keyboard.press('Escape')
+  await tip.waitFor({ state: 'detached' })
+  return items
+}
 const pillOf = async (row) => { const pill = row.locator('.tvl-band'); return await pill.count() ? text(pill) : '' }
 
 test('TC-TVL-25: the Tool Owner sets the due date highlights on Setup — saved to Git; the Master list and the Expiry list tint the rows with a pill and a legend; a Team Member sees them read only', async () => {

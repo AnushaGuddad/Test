@@ -88,6 +88,8 @@ const panelTitled = (page, title) => page.locator('.panel').filter({ has: page.l
 const releaseDetails = (page) => page.locator('.sidebar nav .nav-section', { hasText: 'RELEASE DETAILS' })
 const masterRow = (page, name) => panelTitled(page, 'Master list').locator('tbody tr').filter({ has: page.locator('td:nth-child(2)', { hasText: new RegExp(`^${name}$`) }) })
 const cells = async (row, ...labels) => { const heads = (await row.page().locator('.panel').filter({ has: row.page().locator('h2', { hasText: /^Master list/ }) }).locator('thead th').allTextContents()).map((label) => label.replace(/[▴▾]/g, '').trim()); const values = await row.locator('td').allInnerTexts(); return labels.map((label) => values[heads.indexOf(label)]?.replace(/\s+/g, ' ').trim()) }
+// TVL-64: the text of an ⓘ (shown on focus, in a pop-up of its own), closed again with Escape.
+const tipOf = async (scope, name) => { const page = scope.page ? scope.page() : scope; await scope.getByRole('button', { name, exact: true }).first().focus(); const tip = page.getByRole('tooltip'); await tip.waitFor(); const shown = await text(tip); await page.keyboard.press('Escape'); await tip.waitFor({ state: 'detached' }); return shown }
 const tile = (page, label) => page.locator('.release-counts article').filter({ has: page.locator('span', { hasText: new RegExp(`^${label}$`) }) }).locator('strong')
 
 // TVL-33: Add query on a Tool Validations row asks the category — Tool List or Validation Documents — pre-selected by
@@ -143,9 +145,9 @@ test('TC-TVL-18: the Tool Owner sets up the Tools and the Signed documents queri
   await releaseDetails(page).locator('button:not(.nav-missing)', { hasText: 'Tool Validations' }).click()
   await page.locator('.page-loading').waitFor({ state: 'detached' })
   const tabs = page.getByRole('tablist', { name: 'Result' })
-  // TVL-23: the counts are on the Master list tab only, as Validations.
+  // TVL-64: the counts are compact tiles in the header row (until TVL-64 on the Master list tab only, TVL-23).
   await tabs.getByRole('tab', { name: 'Master list' }).click()
-  assert.deepEqual([await text(tile(page, 'Validations in October 2026')), await text(tile(page, 'Completed validations')), await text(tile(page, 'Supported validations'))], ['2', '2', '1'])
+  assert.deepEqual([await text(tile(page, 'Validations in October 2026')), await text(tile(page, 'Completed')), await text(tile(page, 'Supported'))], ['2', '2', '1'])
   // TVL-14: the tabs — Tool List [TFS] and Validation Documents [TFS] after Master list; no Azure tab, no Releases table.
   assert.deepEqual(await tabs.getByRole('tab').allInnerTexts(), ['Expiry list', 'Master list', 'Tool List [TFS]', 'Validation Documents [TFS]', 'Setup'])
   await shot(page, 'tool-validations-tabs', tabs)
@@ -157,7 +159,8 @@ test('TC-TVL-18: the Tool Owner sets up the Tools and the Signed documents queri
   assert.deepEqual(await columnsOf('LabVIEW 2020'), ['502', 'Lab B', 'Active Not in list', 'Test bench', ''])
   await shot(page, 'tool-validations-master-list', panelTitled(page, 'Master list'))
   await tabs.getByRole('tab', { name: 'Tool List [TFS]' }).click()
-  assert.equal(await page.locator('.release-counts').count(), 0, 'TVL-23: no counts on the Tool List [TFS] tab')
+  assert.equal(await page.getByRole('tabpanel').locator('.release-counts').count(), 0, 'TVL-64: no counts on the Tool List [TFS] tab')
+  await page.locator('.page-toolbar .release-counts-inline').waitFor()
   assert.equal(await page.locator('.panel h2', { hasText: /^Releases/ }).count(), 0, 'TVL-14: no Releases table')
   // TVL-31: Tool List (Azure) and Validation Documents, every column in the query's SELECT order; no "Not linked to a
   // tool" table. ↻ fetches both queries, then reads the retired Parent's title by ID (999), read only; a Parent Azure
@@ -217,8 +220,8 @@ test('TC-TVL-18: the Tool Owner sets up the Tools and the Signed documents queri
   await page.locator('.page-loading').waitFor({ state: 'detached' })
   await tabs.getByRole('tab', { name: 'Master list' }).click()
   await masterRow(page, 'LabVIEW 2020').getByText('Completed').waitFor()
-  assert.deepEqual([await text(tile(page, 'Validations in October 2026')), await text(tile(page, 'Completed validations')), await text(tile(page, 'Supported validations'))], ['2', '1', '1'])
-  assert.match(await text(page.locator('.release-counts')), /Completed validations 1 Master list tools whose Validation Completed is in the month/)
+  assert.deepEqual([await text(tile(page, 'Validations in October 2026')), await text(tile(page, 'Completed')), await text(tile(page, 'Supported'))], ['2', '1', '1'], 'TVL-64: compact tiles in the header row')
+  assert.match(await tipOf(page.locator('.release-counts'), 'What was counted'), /Completed validations: 1 — Master list tools whose Validation Completed is in the month/)
   assert.deepEqual([(await columnsOf('LabVIEW 2020'))[4], (await columnsOf('Minitab 21'))[4], (await columnsOf('JMP 17'))[4]], ['Completed', 'Supported', ''])
 
   // TVL-22: Pulse Check counts the same — Current month releases · October 2026.
@@ -317,7 +320,8 @@ test('TC-TVL-27: tools from Azure DevOps are validated on their completion date 
     assert.deepEqual([await edit.isDisabled(), await edit.getAttribute('title')], [true, lock], `${name}: Edit`)
     assert.deepEqual([await remove.isDisabled(), await remove.getAttribute('title')], [true, 'Comes from Azure DevOps (Tool List [TFS]): change it there; it can be removed here once Azure DevOps no longer returns it.'], `${name}: Remove`)
   }
-  assert.equal(await text(master.locator('.write-blocked')), 'Tools from Azure DevOps are changed there: Edit is disabled for them (Edit notes… changes their notes here), and Remove until Azure DevOps no longer returns them.')
+  assert.equal(await master.locator('.write-blocked').count(), 0, 'TVL-64: nothing blocked is shown above the table')
+  assert.match(await infoText(page, master), /Tools from Azure DevOps are changed there: Edit is disabled for them \(Edit notes… changes their notes here\), and Remove until Azure DevOps no longer returns them\./, 'TVL-64: the sentence is in the ⓘ')
   await shot(page, 'master-list-azure-locked')
   if (shots) { await row('Minitab').getByRole('button', { name: 'Remove' }).scrollIntoViewIfNeeded(); await shot(page, 'master-list-azure-locked-actions') }
 
