@@ -38,7 +38,7 @@
 // - PIR-272 "Show the counts on group dividers" (meeting.groupDividerCounts, off by default): the four counts on the group
 //   dividers of PIR-270. Written only when ticked; a value that is not true / false takes the default with a note.
 // Pure: nothing here touches the DOM, Git or the network.
-import { defaultHiddenSlides, defaultSlideOrder, readSlides, type SlideKind } from './piMeetingSlides.ts'
+import { completeHidden, completeOrder, defaultHiddenSlides, defaultSlideOrder, readSlides, type SlideKind } from './piMeetingSlides.ts'
 import { sameStream } from './streams.ts'
 
 export type EpicOrder = 'id' | 'features'
@@ -492,6 +492,21 @@ export const isLongRunning = (created: string, months: number, today: string) =>
 export const monthsLabel = (months: number) => `${months} month${months === 1 ? '' : 's'}`
 // PIR-85: the one-line note while a file still holds the PI-based limits.
 export const oldPiLimitsNote = 'The long-running limits are now in months (default 6): the limits saved in PIs by an earlier version are not used — set them again here if they were set.'
+// PIR-272, PIR-280: the tick's label and help, one text for Edit meeting presentation… and the Conduct PI Meeting pop-up.
+export const groupDividerCountsLabel = 'Show the counts on group dividers'
+export const groupDividerCountsHelp = 'The four counts of the group (In the PI, Created during the PI, Closed, Carried forward) on each group divider of the sections per person. Off: the dividers show the group, its Epics and its people.'
+// The values of Edit meeting presentation… as it opens them: the notes about what the file could not use are left out
+// (they are written as shown at the save) and the slide order and hidden slides are complete.
+export function meetingDraftOf(settings: MeetingSettings): MeetingSettings {
+  const { oldPiLimits: _old, teamNotes: _notes, colourNotes: _colours, slideNotes: _slides, fieldNotes: _fields, ...rest } = settings
+  return { ...rest, slideOrder: completeOrder(rest.slideOrder ?? defaultSlideOrder), hiddenSlides: completeHidden(rest.hiddenSlides ?? []) }
+}
+// PIR-280: the one value the Conduct PI Meeting pop-up changes — the settings as the editor would save them and the
+// change-log entries (the editor's own rule, meetingSettingsChanges: "counts on group dividers" for this tick).
+export function withGroupDividerCounts(settings: MeetingSettings, value: boolean): { next: MeetingSettings; changes: string[] } {
+  const next = { ...meetingDraftOf(settings), groupDividerCounts: value }
+  return { next, changes: meetingSettingsChanges({ ...settings, teamNotes: undefined }, next) }
+}
 // What changed, for the commit message.
 export function meetingSettingsChanges(before: MeetingSettings, after: MeetingSettings): string[] {
   const changes: string[] = []

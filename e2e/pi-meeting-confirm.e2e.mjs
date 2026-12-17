@@ -1,5 +1,6 @@
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { loadSample, meetingConfirm, navigate, openPage, startApp, text } from './helpers.mjs'
 import { fakeGitHub } from './fakeGitHub.mjs'
 import { defaultPolicy, serializeAccess } from '../src/access.ts'
@@ -262,6 +263,86 @@ test('TC-PIR-328: hostile markup in a group name and the Agenda sentence is show
   assert.ok((await text(dialog.locator('table[aria-label="Groups"]'))).includes(`Ops ${hostile}`.slice(0, 60)))
   assert.equal(await dialog.locator('img').count(), 0)
   assert.equal(await page.evaluate(() => window.__ran), undefined)
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+  assert.deepEqual(errors, [])
+  await context.close()
+})
+
+// PIR-280 (TC-PIR-384, UAT; TC-PIR-383 at L1): the tick "Show the counts on group dividers" in the Conduct PI Meeting pop-up,
+// saved by Continue. Rita Gomez (Scrum Master) ticks it, Cancel changes nothing, Continue saves it first and builds the deck
+// with the four counts on the group divider (Sections per person shown in the setup).
+const showTeam = () => serializePiFormSetup({ ...builtInFormSetup(), reviewStart: start, meeting: { ...defaultMeetingSettings(), hiddenSlides: [], teams: [{ name: 'Platform', short: 'PLS', epics: [100] }], agenda: 'Teams presenting in PI {PI} for {team}' } })
+test('TC-PIR-384: the Scrum Master ticks "Show the counts on group dividers" in the Conduct PI Meeting pop-up — Cancel writes nothing; Continue saves it for everyone first, then the deck’s group divider shows the four counts', async () => {
+  const gh = fakeGitHub({ files: { 'access.json': policy(), 'pi-review-form.json': showTeam(), 'pi-review/discussions/checked.json': checked() } })
+  const { page, context, errors } = await open(gh)
+  await navigate(page, 'PI Review')
+  await page.locator('.pir-table tr[data-row-key="example/project/203"]').waitFor()
+  const dialog = meetingConfirm(page)
+  const tick = dialog.getByRole('checkbox', { name: 'Show the counts on group dividers' })
+  const line = dialog.getByText('Saved for everyone when you continue', { exact: true })
+  await page.getByRole('button', { name: 'Conduct PI Meeting', exact: true }).click()
+  await dialog.locator('table[aria-label="Groups"]').waitFor()
+  await tick.waitFor()
+  assert.equal(await tick.isChecked(), false, 'the saved value: off by default')
+  assert.equal(await line.count(), 0, 'unchanged: no line')
+  assert.equal(await dialog.getByText(/^The sections per person are hidden in the Slides list/).count(), 0, 'Sections per person are shown here')
+  const writes = gh.writes.length
+  // Cancel after ticking: nothing is written, the pop-up opens again unticked.
+  await tick.check()
+  await line.waitFor()
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await dialog.waitFor({ state: 'detached' })
+  assert.equal(gh.writes.length, writes, 'Cancel writes nothing')
+  assert.equal(JSON.parse(gh.read('pi-review-form.json')).meeting.groupDividerCounts, undefined)
+  await page.getByRole('button', { name: 'Conduct PI Meeting', exact: true }).click()
+  await dialog.locator('table[aria-label="Groups"]').waitFor()
+  assert.equal(await tick.isChecked(), false, 'the choice was discarded')
+  // Unticking again clears the line; Escape also writes nothing.
+  await tick.check()
+  await line.waitFor()
+  await tick.uncheck()
+  await line.waitFor({ state: 'detached' })
+  await tick.check()
+  await page.keyboard.press('Escape')
+  await dialog.waitFor({ state: 'detached' })
+  assert.equal(gh.writes.length, writes, 'Escape writes nothing')
+  // Tick, Continue: saved first (one commit, the editor’s message), then the deck is built with the saved value.
+  await page.getByRole('button', { name: 'Conduct PI Meeting', exact: true }).click()
+  await dialog.locator('table[aria-label="Groups"]').waitFor()
+  await tick.check()
+  const [download] = await Promise.all([page.waitForEvent('download'), dialog.getByRole('button', { name: 'Continue', exact: true }).click()])
+  await dialog.waitFor({ state: 'detached' })
+  assert.equal(JSON.parse(gh.read('pi-review-form.json')).meeting.groupDividerCounts, true)
+  const setup = gh.writes.filter((write) => write.paths?.includes('pi-review-form.json'))
+  assert.equal(setup.length, 1, 'one commit of the setup')
+  assert.match(setup[0].message, /^PI Review Meeting presentation: counts on group dividers \[saved .+\] \[by Rita Gomez <rita\.gomez@example\.com>\]$/, 'the editor’s message, by name')
+  const html = await readFile(await download.path(), 'utf8')
+  // The divider's own slide (not the rest of the deck): its tiles hold the four counts — the build saw the saved value.
+  const divider = /<section\b(?:(?!<\/section>)[\s\S])*GROUP · 1 OF 1(?:(?!<\/section>)[\s\S])*<\/section>/.exec(html)?.[0] ?? ''
+  assert.ok(divider, 'the group divider is in the deck')
+  assert.ok(divider.includes('<dl class="tiles'), 'the divider has the count tiles')
+  for (const count of ['In the PI', 'Created during the PI', 'Closed', 'Carried forward']) assert.ok(divider.includes(`>${count}</dt>`), `the divider shows ${count}`)
+  // Read back: the pop-up now shows it ticked, with no pending line.
+  await page.getByRole('button', { name: 'Conduct PI Meeting', exact: true }).click()
+  await dialog.locator('table[aria-label="Groups"]').waitFor()
+  await tick.waitFor()
+  assert.equal(await tick.isChecked(), true)
+  assert.equal(await line.count(), 0)
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+  assert.deepEqual(errors, [])
+  await context.close()
+})
+
+test('TC-PIR-384: with Sections per person hidden (the default) the pop-up says the deck has no group dividers; the tick stays usable', async () => {
+  const gh = fakeGitHub({ files: { 'access.json': policy(), 'pi-review-form.json': formFile(), 'pi-review/discussions/checked.json': checked() } })
+  const { page, context, errors } = await open(gh)
+  await navigate(page, 'PI Review')
+  await page.locator('.pir-table tr[data-row-key="example/project/203"]').waitFor()
+  await page.getByRole('button', { name: 'Conduct PI Meeting', exact: true }).click()
+  const dialog = meetingConfirm(page)
+  await dialog.locator('table[aria-label="Groups"]').waitFor()
+  await dialog.getByText('The sections per person are hidden in the Slides list, so the deck has no group dividers (Edit meeting presentation…).', { exact: true }).waitFor()
+  assert.equal(await dialog.getByRole('checkbox', { name: 'Show the counts on group dividers' }).isEnabled(), true)
   await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
   assert.deepEqual(errors, [])
   await context.close()
