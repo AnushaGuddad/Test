@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { cpSignatures } from '../src/cpReporting.ts'
 import { ioccTreeDocumentTypes, ioccTreeLabel, ioccTreeName, ioccTreeReport, ioccTreeSignatures, ioccTreeSignedText } from '../src/ioccTree.ts'
 import { completedCount, countedRows, defaultStreamReleases, releaseDetailOf, supportedCount } from '../src/releaseOverview.ts'
 import { monthReleaseRows } from '../src/pulseReleaseRows.ts'
@@ -27,10 +28,11 @@ const tree = () => [
   item(200, undefined, 'Release', 'Gateway Release 1.0', {}, 'DHP\\IOCC\\Gateway'), item(201, 200, 'Document', 'Gateway Release Plan', qa('2026-10-12T09:00:00Z')),
   item(202, 200, 'Document', 'Release Notes', qa('2026-10-13T09:00:00Z', 1, 'Product Owner')),
   // Bridge 4.2: the container has no Area Path (the type comes from its documents); its Verification Report closes it in
-  // October. A nested Release container: its document belongs to the nested release, not to Bridge.
+  // October. Bridge Patch 4.2.1 is a release of its own beside it (QV-100: a Release under Bridge would make Bridge a
+  // container, not a release — see the QV-100 test).
   item(300, undefined, 'Release', 'Bridge 4.2', {}, ''), item(301, 300, 'Folder', 'Reports', {}, 'DHP\\IOCC\\Conformance'),
   item(302, 301, 'Artifact', 'Verification Report', qa('2026-10-25T09:00:00Z'), 'DHP\\IOCC\\Conformance'),
-  item(310, 300, 'Release', 'Bridge Patch 4.2.1'), item(311, 310, 'Document', 'Patch Notes'),
+  item(310, undefined, 'Release', 'Bridge Patch 4.2.1'), item(311, 310, 'Document', 'Patch Notes'),
   // Hub 3.0: Release Notes signed in September, the Verification Report in October — Completed in September only.
   item(500, undefined, 'Release', 'Hub 3.0', {}, 'DHP\\IOCC\\Core'), item(501, 500, 'Document', 'Hub Release Notes', qa('2026-09-28T09:00:00Z')),
   item(502, 500, 'Document', 'Hub Verification Report', qa('2026-10-08T09:00:00Z')),
@@ -58,7 +60,7 @@ test('QV-98: Completed when the Release Notes or Verification Report is QA/QE-si
   assert.deepEqual([row(november, 100).completed, row(november, 100).completedBy, row(november, 100).completedDate, ioccTreeSignedText(row(november, 100))], [true, 'Release Notes', '2026-11-03T09:00:00Z', '4 of 5 documents QA/QE-signed'], 'Release Notes signed; an unsigned Task, Bug and Risk Analysis do not block it')
   assert.deepEqual(row(november, 100).unsigned.map((document) => document.id), [107], 'only counted types are listed unsigned')
   assert.equal(row(october, 200).completed, false, 'Gateway: its Release Notes has no QA/QE signature')
-  assert.deepEqual([row(october, 300).completed, row(october, 300).completedBy], [true, 'Verification Report'], 'Bridge: its Verification Report; the nested patch release is its own')
+  assert.deepEqual([row(october, 300).completed, row(october, 300).completedBy], [true, 'Verification Report'], 'Bridge: its Verification Report; the patch release is its own')
   assert.equal(row(october, 500).completed, false, 'Hub: the Release Notes (September) is the first closing signature, the October Verification Report does not complete it again')
   assert.deepEqual(ioccTreeReport(read, '2026-09').rows.map((entry) => [entry.container.id, entry.completed]), [[500, true]])
   assert.deepEqual([october.completed, november.completed], [1, 1])
@@ -249,4 +251,30 @@ test('QV-99: a release of the tree carries the same label on its Completed and S
     const completedRelease = releaseRows([month], () => [stream]).find((row) => row.cells['rl-status'] === 'Completed').cells['rl-release']
     assert.deepEqual([...new Set([done.label, supported.label, ...rows.map((row) => row.release), completedRelease, releaseDetailOf(stream.releases[0]).label])], [month === '2026-10' ? 'Conformance Bridge 4.2' : 'Core Mobile 2.3.1'], `${month}: one label everywhere`)
   }
+})
+
+// QV-100: "Take the lowest Release item as the release" — a Release item with another Release below it is a container.
+test('QV-100: only a Release item with no Release below it is a release; documents directly under a Release that holds Releases are not counted and raise a data issue (TC-QV-85)', () => {
+  const big = [
+    item(900, undefined, 'Release', 'IOCC Products', {}, 'DHP\\IOCC\\Core'), item(901, 900, 'Folder', 'Shared'),
+    item(902, 901, 'Document', 'Shared Plan', qa('2026-10-03T09:00:00Z')), item(903, 900, 'Document', 'Release Notes', qa('2026-10-04T09:00:00Z')),
+    item(910, 901, 'Release', 'Mobile Release 2.3.1', {}, 'DHP\\IOCC\\Core'), item(911, 910, 'Folder', 'Reports'), item(912, 911, 'Document', 'Release Notes', qa('2026-10-05T09:00:00Z')),
+    item(920, 900, 'Release', 'Gateway Release 1.0', {}, 'DHP\\IOCC\\Gateway'), item(921, 920, 'Document', 'Release Plan', qa('2026-10-06T09:00:00Z')),
+    item(930, undefined, 'Release', 'Hub 3.0', {}, 'DHP\\IOCC\\Core'), item(931, 930, 'Document', 'Hub Release Plan', qa('2026-10-07T09:00:00Z')),
+  ]
+  const read = ioccTreeSignatures(big, columns)
+  assert.deepEqual([...read.containers.keys()], [910, 920, 930], 'the top Release holding two Releases is not a release; a lone Release stays one')
+  assert.deepEqual([...read.documents].map(([id, documents]) => [id, documents.map((document) => document.id)]), [[910, [912]], [920, [921]], [930, [931]]], 'documents under a lower Release (through folders) belong to it')
+  assert.deepEqual(read.issues.map((issue) => [issue.kind, issue.ids, issue.text]), [['release-holder', [902, 903], '2 documents under a Release that holds other Releases; not counted: 902, 903.']])
+  const october = ioccTreeReport(read, '2026-10')
+  assert.deepEqual(october.rows.map((row) => [row.container.id, row.completed, ioccTreeSignedText(row)]).sort(), [[910, true, '1 of 1 document QA/QE-signed'], [920, false, '1 of 1 document QA/QE-signed'], [930, false, '1 of 1 document QA/QE-signed']])
+  assert.deepEqual([october.supported, october.completed, october.signedDocuments], [3, 1, 3], 'the container’s signed Release Notes completes nothing')
+  // The streams read the tree report: the counted releases and Pulse Check's rows follow.
+  const profiles = [{ id: 'tree', reason: 'IOCC Tree', viewName: 'IOCC', role: 'reference', query: treeQuery }]
+  const stream = defaultStreamReleases({ azureSources: [source('tree', big, { columns })] }, profiles, '2026-10', 'UTC').find((entry) => entry.name === 'IOCC')
+  assert.deepEqual([completedCount(stream), supportedCount(stream), stream.counted.map((entry) => entry.key).sort()], [1, 3, ['910', '920', '930']])
+  // CP is unchanged: every document still belongs to its nearest Release container, the top one included.
+  const cp = cpSignatures(big, columns)
+  assert.deepEqual([...cp.containers.keys()], [900, 910, 920, 930])
+  assert.deepEqual(cp.signatures.map((entry) => [entry.documentId, entry.releaseId]).sort((a, b) => a[0] - b[0]), [[902, 900], [903, 900], [912, 910], [921, 920], [931, 930]])
 })
