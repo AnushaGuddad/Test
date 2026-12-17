@@ -5682,6 +5682,26 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 
 **TC-PIS-27 Features closed in the PI per person** — Req PIS-19 — L1 `pi-review-summary.test.mjs` ("TC-PIS-27: Features closed in the PI per person — a Feature assigned to the person, its Closed Date on a day of the PI; none without the PI’s dates (PIS-19)"; "PIR-225: the Summary rows as a chart source, its builders and its file — the chart settings only (TC-PIR-313)" for the people source's field); E2E `pi-review-summary.e2e.mjs` ("TC-PIR-315: …", the assertions of the column, its Total row and the pop-up listing Rita's Feature; "TC-PIR-346: …", the Total of the people shown); browser check: PI Review → Summary for a PI whose dates are known, with Features closed in the PI, before its start and without a Closed Date. Pre: the Time Writing connection's iterations read. Expected: the column Features closed in the PI after Last review, shown by default and hidden with Columns; each person's count of their own Features (Assigned To) closed from the PI's start to its finish (UTC days), the Unassigned row for the Features nobody is assigned to; the Total row the sum of the people shown (it follows the Person and Review filters); a count opens the pop-up "Features {person} closed in {PI}" with ID (link), Title and Closed Date; "—" with the reason when the PI's dates are not known; ＋ Add block… offers the number field Features closed in the PI for the people of the review; nothing written.
 
+### 6.50 Broadcasts
+
+**TC-BRD-01 Shown from the start day for the number of days; End now** — Req BRD-06, BRD-05 — L1 `broadcasts.test.mjs` ("BRD-06: shown from the start day for the number of days — start ≤ today < start + days; End now ends it today (TC-BRD-01)"). Expected: a 3-day broadcast from 17 Dec is Scheduled on 16 Dec, Active on 17, 18 and 19 Dec and Ended on 20 Dec (UTC days, month and leap-year ends included); End now on 18 Dec makes it Ended from 18 Dec with who ended it; a scheduled one ended before its start is Ended; Remove takes it out of the file.
+
+**TC-BRD-02 Audience, newest first, Dismiss per person** — Req BRD-07, BRD-08 — L1 `broadcasts.test.mjs` ("BRD-07, BRD-08: the audience, newest first, and the dismissals per person (TC-BRD-02)"). Expected: no roles is everyone; a broadcast for Scrum Masters is shown to a person with that role only; the shown list is newest first and leaves out scheduled ones; a dismissal is kept per person (any case of the e-mail), not for another person, stays on the next days, is forgotten once the broadcast leaves the file; blocked browser storage gives no error.
+
+**TC-BRD-03 Validation of a new broadcast** — Req BRD-03, BRD-04 — L1 `broadcasts.test.mjs` ("BRD-03, BRD-04: validation of a new broadcast — message required, at most 300 characters, 1 to 30 days, start today or later (TC-BRD-03)"). Expected: an empty message, 301 characters, 0, 31 or 2.5 days, a start date in the past or not a date are each refused with the reason; 300 characters and 30 days are accepted.
+
+**TC-BRD-04 broadcasts.json read strictly and merged** — Req BRD-01, BRD-09, BRD-10 — L1 `broadcasts.test.mjs` ("BRD-09, BRD-10: broadcasts.json — read strictly, texts cleaned and cut, no e-mail kept, merged by broadcast (TC-BRD-04)"). Expected: a file written is read back the same; not JSON or another schema is refused as a whole; invalid entries (days, start, id, empty message) are left out; a hostile message is kept as text, control characters removed, cut to 300; an unknown severity reads as Info, unknown roles are dropped, an e-mail in `by` becomes "someone"; two saves meanwhile keep both additions and the End now, a removal meanwhile is kept.
+
+**TC-BRD-05 The right, the write guard and the section** — Req BRD-02, BRD-11, BRD-09 — L1 `broadcasts.test.mjs` ("BRD-02, BRD-11: “Broadcasts” is permissions 16 — Tool Owner and Admin by default and for an older access.json; the write guard; Admin → Pages & reports → Broadcasts (TC-BRD-05)"); `admin-pages.test.mjs` ("SET-26, SET-42: nine Admin pages in order, each with its sections (TC-SET-13)"). Expected: the starting matrix gives the right to Tool Owner and Admin only; an access.json of permissions 15 gives it to its Admin and to nobody else, and is written back as permissions 16; the write is refused while the guard is closed; the section Broadcasts follows Table & chart defaults and is hidden without the right; a newer broadcasts.json shows a notice only on Admin → Pages & reports.
+
+**TC-BRD-06 Text only** — Req BRD-10 — L1 `broadcasts.test.mjs` ("BRD-10: the banner and the setup show the message as text only — never HTML, Markdown or a link (TC-BRD-06)"). Inspection: the banner and the setup render the message as a React text child; neither uses `dangerouslySetInnerHTML`, Markdown or a link; no `window.confirm`. Expected: as inspected; see also TC-BRD-07 (a message with HTML and a URL is shown as typed).
+
+**TC-BRD-07 Broadcast for 3 days, dismissed, gone after its last day** — Req BRD-02…BRD-11 — **UAT** (UC-57) — E2E `broadcast-notices.e2e.mjs` ("TC-BRD-07: the Tool Owner broadcasts a notice for 3 days; a Team Member sees it as text and dismisses it; after its last day it is gone; a Team Member cannot add one"). Pre: access.json with a Tool Owner, everyone else a Team Member; broadcasts.json with one 30-day broadcast for everyone; the browser's clock on 17 Dec 2026. Steps: 1. As the Tool Owner open Admin → Pages & reports → Broadcasts, ＋ Add broadcast…, type a message with `<b>…</b>` and a URL, Number of days 3 (7 by default), Severity Warning, Add broadcast. 2. As a Team Member on 19 Dec open the app; Dismiss the broadcast; reload. 3. Open Pages & reports. 4. As a Scrum Master on 20 Dec open the app. Expected: broadcasts.json in Git holds the broadcast (start 17 Dec, 3 days, Warning, everyone) without an e-mail; the table lists it Active and the banner shows it; the Team Member sees it in the Warning tone as the text typed (no bold, no link) and, dismissed, not again after the reload while the other broadcast stays; the Team Member has no Broadcasts section and no Add broadcast; on 20 Dec it is not shown while the 30-day broadcast is.
+
+**TC-BRD-08 ＋n more, End now and Remove** — Req BRD-05, BRD-08 — E2E `broadcast-notices.e2e.mjs` ("TC-BRD-08: more than three broadcasts — the newest three and ＋n more; End now and Remove ask first and are saved to Git"). Expected: of five current broadcasts the newest three are shown and ＋2 more opens a pop-up with all five; End now asks first, writes the end day to Git, lists it as Ended and takes it out of the banner; Remove asks first and takes it out of Git and the table.
+
+**TC-BRD-09 No server, no Azure DevOps** — Req BRD-12 — Inspection: the broadcasts are read and written only through Git storage (`readBroadcasts`, `writeBroadcasts` in `src/useGitSharedFiles.ts`); no request to Azure DevOps or any other host is added; an app version before this one does not read `broadcasts.json` (it treats a change to it as an unknown file: the general newer-data notice). Expected: as inspected.
+
 ## 7. Requirements coverage matrix
 
 | Requirement | Test cases |
@@ -7343,6 +7363,18 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | PIS-18 | TC-PIS-26, TC-PIS-25 |
 | PIS-19 | TC-PIS-27 |
 | GIT-17 (People and access, PAL-04) | TC-PAL-04, TC-PAL-14 |
+| BRD-01 | TC-BRD-04, TC-BRD-07 |
+| BRD-02 | TC-BRD-05, TC-BRD-07 |
+| BRD-03 | TC-BRD-03, TC-BRD-07 |
+| BRD-04 | TC-BRD-03, TC-BRD-07 |
+| BRD-05 | TC-BRD-01, TC-BRD-08 |
+| BRD-06 | TC-BRD-01, TC-BRD-07 |
+| BRD-07 | TC-BRD-02, TC-BRD-07 |
+| BRD-08 | TC-BRD-02, TC-BRD-07, TC-BRD-08 |
+| BRD-09 | TC-BRD-04, TC-BRD-05, TC-BRD-07 |
+| BRD-10 | TC-BRD-04, TC-BRD-06, TC-BRD-07 |
+| BRD-11 | TC-BRD-05, TC-BRD-07 |
+| BRD-12 | TC-BRD-09 |
 
 ### Use-case coverage
 
@@ -7406,6 +7438,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-54 | TC-PAL-01…14, TC-CAP-31, TC-CAP-32, TC-CAP-37 |
 | UC-55 | TC-QFC-01…16 |
 | UC-56 | TC-PIS-01…20, TC-PIS-22…27, TC-CHT-77 |
+| UC-57 | TC-BRD-01…09, TC-SET-13 |
 
 ## 8. Result record
 
