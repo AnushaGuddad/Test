@@ -1341,6 +1341,13 @@ Tool Validations can read two Azure DevOps queries: the **Tool List** query (the
 
 Pulse Check, the Monthly pack and the cumulative chart show the same numbers, counted from the master list; Pulse Check's Tool Validations quadrant lists the tools with their ID and status. With only one Tool Validations connection there is no Validation Documents [TFS] tab, and a tool is Supported when it has a document in the month.
 
+**If the master list says nothing was merged.** The master list remembers which connection its Tool List is. When the Tool Validations query is read from another connection — the Tool List connection was renamed or removed, or another connection took its role — the app merges nothing and writes nothing to Git, so no tool is marked *Not in source now* or removed, and a notice on the **Master list** and under **Setup → Sources** names both connections.
+
+1. If the Tool List connection was renamed: open **Admin → Streams → Stream mapping**, **Edit** it and give it a name that starts with **Tool Validations** again; then check under **Tool Validations queries** that it shows **Tool List**.
+2. If the connection named in the notice really is the new Tool List: a Tool Owner or co-owner chooses **Use this connection as the Tool List…**, checks the preview (tools added, updated, marked *Not in source now*, removed) and confirms. **Cancel** changes nothing.
+
+A list saved before this version has no remembered connection yet: it is merged by itself as long as the fetched data still holds every tool of the list; otherwise the same notice asks a Tool Owner or co-owner to check it.
+
 ## On-Demand pages
 
 On-Demand pages are tables the team sets up itself, without a new release of the app. **CoNQ** (Cost of Non-Quality) is there from the start; the Tool Owner and the pages' co-owners add more (see [Pages & reports](#pages--reports)). Each page has a **Data** tab (the table) and, for *Table + Insights* pages, an **Insights** tab (charts).
@@ -1889,6 +1896,12 @@ The reporting lines (the **Team tree**) are in **Admin → PO & Team mapping →
 **＋ Add stream…** adds a **custom stream** with its own Release page. **Stream mapping** shows each stream's **Epics to match** (Features are matched in them; **Choose…** on the row), **Bulk creation** the shared bulk creation Epics (the Epic each of Digital Platform, Interoperability and Content / Model Releases creates its Features under — none built in, so map each one the team uses; **Save to Git** commits it straight to Git, and Admin → Overview shows a stream without one under Attention; your own choice is in **My settings → My bulk creation Epics**) and **Release counts** the release counts.
 
 Your own read-only views are in **My settings → My views**: they appear under **Other views** in your menu only, and never change a stream.
+
+**Every connection of a stream, and its role.** A connection belongs to a stream because its **view name or name starts with the stream's name** ("CP [Completed Releases]", "Tool Validations Signed documents"). Stream mapping lists every connection of a stream, each with its role: for **CP** the **Release tree** (the query the stream reads), **Names** (the connection the release names come from) and **Other — not used by the stream**; for **Tool Validations** the **Tool List**, the **Validation Documents** and **Not used**; for the other streams the **Stream query** and **Other**. These connections are shared with everyone, so they are not listed under Other views.
+
+**Renaming a connection (Tool Owner).** If a new name would take the connection out of its stream, move it to another stream or change a role, **Save and refresh data** first shows what will happen: the stream and role now and after the save, and what the stream reads afterwards. **Cancel** keeps what you typed and saves nothing. To keep a connection in its stream, let its name start with the stream's name.
+
+**Removing a stream's connection (Tool Owner).** Use **Remove for everyone…** or **Delete for everyone…** on its row in Stream mapping. The confirmation names what the stream reads afterwards; **Removed connections** can restore it.
 
 **Digital Platform milestone Sprints** (roles with *Stream options*). **Admin → Streams → Bulk creation** has the panel **Digital Platform milestone Sprints**, below Digital Platform bulk creation dates. It shows **Automatic updates** (On, or "Off — preview only, nothing is written"), **Only milestones done on or after** and what is due now ("7 User Stories to move and close, 3 IQOQ to move, 4 skipped"), and for this computer the **Last run** and the **Next run** (DMS-22, DMS-23).
 

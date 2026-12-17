@@ -145,7 +145,8 @@ export function cpReportFor(state: Pick<AppState, 'azureSources' | 'releaseSourc
   const chosen = withField('Content') ?? withField('Release')
   const enrichment = chosen?.found, enrichmentName = chosen ? chosen.profile.viewName || chosen.profile.reason : undefined
   const report = cpMonthReport(cpTree(source?.items ?? [], source && 'columns' in source ? source.columns : undefined, timeZone), month, enrichment ? cpNames(enrichment.items, 'columns' in enrichment ? enrichment.columns : undefined) : undefined)
-  return { profile: tree, source, enrichment, enrichmentName, report }
+  // enrichmentId (CON-154): the connection the names are read from, for its role in Stream mapping.
+  return { profile: tree, source, enrichment, enrichmentName, enrichmentId: chosen?.profile.id, report }
 }
 function cpStream(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Partial<Pick<AppState, 'releaseSourceSettings'>>, profiles: AzureConnectionProfileSummary[], month: string, timeZone?: string): ReleaseStream {
   const found = cpReportFor(state, profiles, month, timeZone)!
