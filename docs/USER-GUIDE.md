@@ -352,6 +352,14 @@ Blocks over the Time Writing hours are published as totals without names by defa
 
 ### New in Other views, Git and access
 
+**Broadcasts** [BRD-01…BRD-12]
+
+A notice for the whole team, or some roles, at the top of every page for a set number of days.
+
+1. As an Admin or the Tool Owner open **Admin → Pages & reports → Broadcasts** and choose **＋ Add broadcast…**.
+2. Type the **Message** (plain text, up to 300 characters), choose **Info** or **Warning**, the **Start date** (today) and the **Number of days** (7; 1 to 30), and the **Audience** (empty: everyone). Choose **Add broadcast**.
+3. Everyone in the audience sees it from the start day when they next open the app or load from Git. **Dismiss** hides it for you in this browser; after its last day it goes by itself. **End now** or **Remove** in the list stops it earlier.
+
 **Other views are yours** [v12.0.0, v11.2.0]
 
 Your own views are saved in a file of your own in Git and nobody else sees them. Delete one from its page with **⋯ → Delete this view…**.
