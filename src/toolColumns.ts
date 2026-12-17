@@ -12,11 +12,11 @@ export const columnTypes: { key: ColumnType; label: string }[] = [
   { key: 'text', label: 'Text' }, { key: 'list', label: 'List of values' }, { key: 'date', label: 'Date' }, { key: 'number', label: 'Number' }, { key: 'calculated', label: 'Calculated' },
 ]
 export const typeLabel = (type: ColumnType) => columnTypes.find((entry) => entry.key === type)?.label ?? type
-// The formulas of the app (owners do not write formulas): Upcoming PRR, Validation Status and Source are the three an owner
-// can add; Status (In source / Not in source now), Current Month Status and Added in are the built-in hidden ones.
+// The formulas of the app (owners do not write formulas): Upcoming PRR, Validation Status, Source, Status (In source / Not in
+// source now), Current Month Status and Added in. TVL-59: none is in the starting set; the owners add or choose one.
 export type Calc = 'upcomingPrr' | 'validationStatus' | 'source' | 'state' | 'monthStatus' | 'added'
 export const calcLabel: Record<Calc, string> = { upcomingPrr: 'Upcoming PRR', validationStatus: 'Validation Status', source: 'Source', state: 'Status', monthStatus: 'Current Month Status', added: 'Added in' }
-export const addableCalcs: Calc[] = ['upcomingPrr', 'validationStatus', 'source']
+export const addableCalcs: Calc[] = ['upcomingPrr', 'validationStatus', 'source', 'state', 'monthStatus', 'added']
 // The entry's own fields a built-in column shows.
 export type ColumnField = 'id' | 'name' | 'version' | 'usedBy' | 'type' | 'validated' | 'validationDate' | 'validityMonths' | 'notes'
 const fieldType: Record<ColumnField, ColumnType> = { id: 'text', name: 'text', version: 'text', usedBy: 'text', type: 'text', notes: 'text', validated: 'list', validationDate: 'date', validityMonths: 'number' }
@@ -31,25 +31,23 @@ export const columnIdPattern = /^[a-z0-9][a-z0-9-]{0,39}$/
 export const toolIdColumn = 'tool-id', statusColumnId = 'validation-status', versionColumn = 'version'
 const lower = (value: string) => value.trim().toLowerCase()
 
-// TVL-44: the starting set, in order; Version and the old columns hidden.
+// TVL-44, TVL-59: the starting set, in order; Version and the old columns hidden. No calculated column (the product owner,
+// 17 Dec 2026): Validation Status a list, Upcoming PRR a date, Source a text — same ids, so saved mappings and values match.
 export const startingColumns = (): ColumnDef[] => [
   { id: 'tool-id', name: 'Tool ID', type: 'text', field: 'id' },
   { id: 'tool-name', name: 'Tool Name', type: 'text', field: 'name' },
   { id: 'intended-use', name: 'Intended Use', type: 'text' },
   { id: 'is-tool-validated', name: 'Is Tool Validated', type: 'list', field: 'validated', values: ['Validated', 'Not Validated', 'Validation In-Progress'] },
-  { id: 'validation-status', name: 'Validation Status', type: 'calculated', calculated: 'validationStatus' },
+  { id: 'validation-status', name: 'Validation Status', type: 'list', values: ['Overdue', 'Due soon', 'Later', 'New validation'] },
   { id: 'ai-tool', name: 'AI Tool?', type: 'list', values: ['Yes', 'No'] },
   { id: 'last-validation-date', name: 'Last Validation Date', type: 'date', field: 'validationDate' },
   { id: 'frequency', name: 'Frequency of Validation', type: 'number', field: 'validityMonths' },
-  { id: 'upcoming-prr', name: 'Upcoming PRR', type: 'calculated', calculated: 'upcomingPrr' },
-  { id: 'source', name: 'Source', type: 'calculated', calculated: 'source' },
+  { id: 'upcoming-prr', name: 'Upcoming PRR', type: 'date' },
+  { id: 'source', name: 'Source', type: 'text' },
   { id: 'version', name: 'Version', type: 'text', field: 'version', hidden: true },
   { id: 'used-by', name: 'Used by', type: 'text', field: 'usedBy', hidden: true },
   { id: 'type', name: 'Type', type: 'text', field: 'type', hidden: true },
-  { id: 'status', name: 'Status', type: 'calculated', calculated: 'state', hidden: true },
-  { id: 'month-status', name: 'Current Month Status', type: 'calculated', calculated: 'monthStatus', hidden: true },
   { id: 'notes', name: 'Notes', type: 'text', field: 'notes', hidden: true },
-  { id: 'added', name: 'Added in', type: 'calculated', calculated: 'added', hidden: true },
 ]
 export const isStartingSet = (columns: ColumnDef[]) => JSON.stringify(columns) === JSON.stringify(startingColumns())
 
@@ -188,7 +186,9 @@ export function valuesCount(file: ColumnFile, id: string): number {
   const column = file.columns.find((entry) => entry.id === id)
   return column ? file.tools.filter((entry) => (column.field && column.field !== 'id' ? rawValue(entry, column) : ownValue(entry.values, column.id)) !== undefined).length : 0
 }
-export const columnRemoveReason = (column: ColumnDef) => requiredColumnIds.includes(column.id) ? `${column.name} cannot be removed (the counts and due dates depend on it); it can be renamed, hidden and moved.` : ''
+// TVL-59: Upcoming PRR stays (an older app refuses a set without it), whatever its type; the due dates are worked out from the
+// tool's own dates, never from the column.
+export const columnRemoveReason = (column: ColumnDef) => requiredColumnIds.includes(column.id) ? `${column.name} cannot be removed (${column.id === 'upcoming-prr' ? 'an older app version needs it in the column set' : 'the counts and due dates depend on it'}); it can be renamed, hidden and moved.` : ''
 export function removeColumn<E extends EntryFields, F extends ColumnFile<E>>(file: F, id: string): F {
   const column = file.columns.find((entry) => entry.id === id)
   if (!column || columnRemoveReason(column)) return file
@@ -220,6 +220,8 @@ export function draftProblem(columns: ColumnDef[], given: ColumnDraft): string {
   if (columns.some((column) => column.id !== draft.id && lower(column.name) === lower(name))) return `The list already has a column named “${name}”.`
   if (!draft.id && columns.length >= maxColumns) return `At most ${maxColumns} columns: remove one first.`
   if (draft.type === 'calculated' && !draft.calculated) return 'Choose what is calculated.'
+  const old = draft.id ? columns.find((column) => column.id === draft.id) : undefined
+  if (old && typeLocked(old) && draft.type !== old.type) return typeLocked(old)
   if (draft.type === 'list') {
     const texts = draft.values.map((value) => value.text.replace(/\s+/g, ' ').trim())
     if (texts.length > maxListValues) return `At most ${maxListValues} values.`
@@ -237,13 +239,42 @@ export function draftProblem(columns: ColumnDef[], given: ColumnDraft): string {
 // TVL-49: what saving a draft does to the tools — the values renamed (old → new) and removed, and how many tools change.
 export function draftRewrite(file: ColumnFile, draft: ColumnDraft): { renamed: [string, string][]; removed: string[]; tools: number } {
   const column = draft.id ? file.columns.find((entry) => entry.id === draft.id) : undefined
-  if (!column || column.type !== 'list') return { renamed: [], removed: [], tools: 0 }
+  if (!column || column.type !== 'list' || draft.type !== 'list') return { renamed: [], removed: [], tools: 0 }
   const kept = new Map(draft.values.filter((value) => value.was !== undefined).map((value) => [value.was!, value.text.replace(/\s+/g, ' ').trim()]))
   const renamed = [...kept].filter(([was, now]) => was !== now)
   const removed = (column.values ?? []).filter((value) => !kept.has(value))
   const hit = new Set([...renamed.map(([was]) => was), ...removed].map(lower))
   const tools = file.tools.filter((entry) => { const raw = rawValue(entry, column); return typeof raw === 'string' && hit.has(lower(raw)) }).length
   return { renamed, removed, tools }
+}
+// TVL-59: why the type of a column cannot be changed ('' when it can) — a column that shows the tool's own field keeps its type.
+export const typeLocked = (column: ColumnDef) => column.field ? `${column.name} shows the tool's own ${column.field === 'id' ? 'ID' : 'field'}, so its type stays ${typeLabel(column.type)}.` : ''
+// The column a draft saves as (the type, the calculated value, a list's values and aliases).
+function columnOf(columns: ColumnDef[], draft: ColumnDraft): ColumnDef {
+  const name = draft.name.replace(/\s+/g, ' ').trim()
+  const old = draft.id ? columns.find((entry) => entry.id === draft.id) : undefined
+  const type = old && typeLocked(old) ? old.type : draft.type
+  const values = type === 'list' ? draft.values.map((value) => value.text.replace(/\s+/g, ' ').trim()) : undefined
+  const aliases = Object.fromEntries(draft.aliases.map((alias) => [alias.from.trim(), alias.to.trim()]))
+  const calculated = type === 'calculated' ? draft.calculated ?? old?.calculated : undefined
+  const column: ColumnDef = { ...(old ?? {}), id: old?.id ?? newId(columns, name), name, type, ...(draft.hidden ? { hidden: true } : {}), ...(calculated ? { calculated } : {}), ...(values ? { values } : {}), ...(Object.keys(aliases).length ? { aliases } : {}) }
+  if (!draft.hidden) delete column.hidden
+  if (!calculated) delete column.calculated
+  if (!values) { delete column.values; delete column.aliases }
+  else if (!Object.keys(aliases).length) delete column.aliases
+  return column
+}
+// TVL-59: what a change of type does to the values typed or read into the column — each value the new type can hold is kept
+// (converted: a list value written as the list has it), the others are cleared in the same save. A calculated column keeps
+// none (Validation Status: its override). The pop-up asks first when `cleared` is above 0.
+export function typeChange(file: ColumnFile, draft: ColumnDraft): { from: ColumnType; to: ColumnType; kept: number; cleared: number } | null {
+  const old = draft.id ? file.columns.find((entry) => entry.id === draft.id) : undefined
+  if (!old || draftProblem(file.columns, draft)) return null
+  const next = columnOf(file.columns, settleAliases(file.columns, draft))
+  if (next.type === old.type && next.calculated === old.calculated) return null
+  let kept = 0, cleared = 0
+  for (const entry of file.tools) { const raw = ownValue(entry.values, old.id); if (raw === undefined) continue; if (keepValue(next, raw) === undefined) cleared++; else kept++ }
+  return { from: old.type, to: next.type, kept, cleared }
 }
 const newId = (columns: ColumnDef[], name: string) => {
   const base = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30) || 'column'
@@ -256,22 +287,29 @@ const newId = (columns: ColumnDef[], name: string) => {
 export function saveColumn<E extends EntryFields, F extends ColumnFile<E>>(file: F, given: ColumnDraft): F {
   if (draftProblem(file.columns, given)) return file
   const draft = settleAliases(file.columns, given)
-  const name = draft.name.replace(/\s+/g, ' ').trim()
-  const values = draft.type === 'list' ? draft.values.map((value) => value.text.replace(/\s+/g, ' ').trim()) : undefined
   const old = draft.id ? file.columns.find((entry) => entry.id === draft.id) : undefined
   if (draft.id && !old) return file
+  const column = columnOf(file.columns, draft)
   const rename = new Map<string, string>(), gone = new Set<string>()
-  if (old?.type === 'list') {
+  if (old?.type === 'list' && column.type === 'list') {
     const rewrite = draftRewrite(file, draft)
     for (const [was, now] of rewrite.renamed) rename.set(lower(was), now)
     for (const was of rewrite.removed) gone.add(lower(was))
   }
-  const aliases = Object.fromEntries(draft.aliases.map((alias) => [alias.from.trim(), alias.to.trim()]))
-  const column: ColumnDef = { ...(old ?? {}), id: old?.id ?? newId(file.columns, name), name, type: old?.type ?? draft.type, ...(draft.hidden ? { hidden: true } : {}), ...(draft.type === 'calculated' ? { calculated: old?.calculated ?? draft.calculated } : {}), ...(values ? { values } : {}), ...(Object.keys(aliases).length ? { aliases } : {}) }
-  if (!draft.hidden) delete column.hidden
-  if (!values) { delete column.values; delete column.aliases }
-  else if (!Object.keys(aliases).length) delete column.aliases
-  const tools = !rename.size && !gone.size ? file.tools : file.tools.map((entry) => {
+  const retyped = old && (old.type !== column.type || old.calculated !== column.calculated)
+  // TVL-59: a new type keeps the values it can hold (converted) and clears the others with their "entered" mark.
+  const converted = !retyped ? file.tools : file.tools.map((entry) => {
+    const raw = ownValue(entry.values, column.id)
+    if (raw === undefined) return entry
+    const kept = keepValue(column, raw)
+    if (kept === raw) return entry
+    const next: E = { ...entry }, values = { ...(entry.values ?? {}) }
+    if (kept === undefined) { delete values[column.id]; const entered = (entry.entered ?? []).filter((id) => id !== column.id); if (entered.length) next.entered = entered; else delete next.entered }
+    else values[column.id] = kept
+    if (Object.keys(values).length) next.values = values; else delete next.values
+    return next
+  })
+  const tools = !rename.size && !gone.size ? converted : converted.map((entry) => {
     const raw = rawValue(entry, column)
     if (typeof raw !== 'string') return entry
     const key = lower(raw)

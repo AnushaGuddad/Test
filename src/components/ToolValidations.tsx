@@ -260,25 +260,27 @@ export function ToolMasterList({ status }: { status?: MonthStatus }) {
   const statusPill: Record<string, 'danger' | 'warning' | 'info' | 'neutral'> = { Overdue: 'danger', 'Due soon': 'warning', Later: 'info', 'New validation': 'neutral' }
   const columns: DataColumn<ToolEntry>[] = set.flatMap((column): DataColumn<ToolEntry>[] => {
     const common = { id: column.id, label: column.name, ...(column.hidden ? { defaultHidden: true } : {}) }
-    if (column.calculated === 'monthStatus') return statusColumn<ToolEntry>(status, (entry) => entry).map((found) => ({ ...found, ...common }))
+    // TVL-59: a column with the id of a calculated one that is now plain shows what is typed or read, as any plain column.
+    const calc = column.type === 'calculated' ? column.calculated : undefined
+    if (calc === 'monthStatus') return statusColumn<ToolEntry>(status, (entry) => entry).map((found) => ({ ...found, ...common }))
     const cell = (entry: ToolEntry) => cellOf(entry, column)
     const value = (entry: ToolEntry) => cell(entry).sort
-    const choice = column.type === 'list' || column.calculated === 'validationStatus' || column.calculated === 'state' ? { shown: (entry: ToolEntry) => cell(entry).unknown ? notInList : cell(entry).text, ...(column.type === 'list' ? { filterOptions: [...(column.values ?? []), notInList] } : {}) } : {}
+    const choice = column.type === 'list' || calc === 'validationStatus' || calc === 'state' ? { shown: (entry: ToolEntry) => cell(entry).unknown ? notInList : cell(entry).text, ...(column.type === 'list' ? { filterOptions: [...(column.values ?? []), notInList] } : {}) } : {}
     const unknown = (entry: ToolEntry) => cell(entry).unknown ? <> <Pill tone="warning">Not in list</Pill></> : null
     if (column.field === 'name') return [{ ...common, value, render: (entry) => <>{entry.name}{!versionShown && entry.version && <small> {entry.version}</small>}</> }]
     if (column.field === 'version') return [{ ...common, value, export: 'always' }]
     if (column.field === 'validationDate') return [{ ...common, value: (entry) => entry.validationDate ?? '', render: (entry) => <ValidationDate file={file} entry={entry} /> }]
     if (column.field === 'validityMonths') return [{ ...common, align: 'right', value: (entry) => validityOf(entry).months ?? '', render: (entry) => <>{periodCell(entry)}{entry.manual.includes('validityMonths') && <small> (entered)</small>}</>, exportValue: (entry) => periodExport(entry) }]
-    if (column.calculated === 'upcomingPrr') return [
+    if (calc === 'upcomingPrr') return [
       { ...common, value, render: (entry) => { const due = dueOf(entry); return due.due ? <>{formatDate(due.due)} <BandPill band={bandFor(bands, due.due, today)} /> <small>({dueFromText(due.from, completionDated(file, entry))})</small></> : '—' } },
       { id: `${column.id}-origin`, label: `${column.name} from`, value: (entry) => cell(entry).origin ?? '', export: 'always', defaultHidden: true, groupable: false },
     ]
-    if (column.calculated === 'validationStatus') return [
+    if (calc === 'validationStatus') return [
       { ...common, ...choice, value, render: (entry) => { const found = cell(entry); return <><Pill tone={statusPill[found.text] ?? 'warning'}>{found.text}</Pill>{unknown(entry)}{found.origin && found.origin !== 'calculated' && <small> ({found.origin})</small>}</> } },
       { id: `${column.id}-origin`, label: `${column.name} from`, value: (entry) => cell(entry).origin ?? '', export: 'always', defaultHidden: true, groupable: false },
     ]
-    if (column.calculated === 'state') return [{ ...common, ...choice, value, render: (entry) => <Pill tone={stateTone[entryState(entry)]}>{entryStateLabel[entryState(entry)]}</Pill> }]
-    if (column.calculated === 'added') return [{ ...common, value, render: (entry) => <>{formatDateTime(entry.addedAt)}{entry.addedBy && <small> · {entry.addedBy}</small>}</> }]
+    if (calc === 'state') return [{ ...common, ...choice, value, render: (entry) => <Pill tone={stateTone[entryState(entry)]}>{entryStateLabel[entryState(entry)]}</Pill> }]
+    if (calc === 'added') return [{ ...common, value, render: (entry) => <>{formatDateTime(entry.addedAt)}{entry.addedBy && <small> · {entry.addedBy}</small>}</> }]
     if (column.type === 'list') return [{ ...common, ...choice, value, render: (entry) => <>{cell(entry).text}{unknown(entry)}</>, title: (entry) => cell(entry).alias ? `Shown for the source value “${String(rawValue(entry, column))}” (alias)` : undefined }]
     if (column.type === 'date') return [{ ...common, value, render: (entry) => cell(entry).text ? formatDate(cell(entry).text) : '—' }]
     if (column.type === 'number') return [{ ...common, align: 'right', value }]
@@ -532,7 +534,7 @@ function NotesDialog({ env, entry, onClose }: { env: ToolValidationsEnv; entry: 
 
 function RemoveDialog({ env, entry, onClose }: { env: ToolValidationsEnv; entry: ToolEntry; onClose: () => void }) {
   const { busy, error, run } = useSaving(env, onClose)
-  const holding = Object.entries(entry.sources).filter(([, link]) => link.inSource).map(([id]) => env.store.file.sources.find((source) => source.id === id)?.name ?? id)
+  const holding = Object.entries(entry.sources).filter(([, link]) => link.inSource).map(([id]) => { const found = env.store.file.sources.find((source) => source.id === id); return found ? sourceLabel(found) : id })
   return <Modal title={`Remove ${entry.name}`} eyebrow="TOOL VALIDATIONS · MASTER LIST" onClose={() => { if (!busy) onClose() }}>
     <form onSubmit={(event) => { event.preventDefault(); void run(removeTool(env.store.file, entry.key), `Tool Validations: remove ${entry.name}${entry.version ? ` ${entry.version}` : ''}`, `Tool Validations · remove ${entry.name}`) }}>
       <p>Remove <strong>{entry.name}{entry.version ? ` ${entry.version}` : ''}</strong> from the master list for everyone, with its dates and notes? {toolValidationsFile} keeps its history in Git.</p>

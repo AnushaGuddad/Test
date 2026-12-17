@@ -359,7 +359,7 @@ test('TC-TVL-06: a Team Member reads the master list and the expiry view — eve
   // R due within the window.
   const sasValidated = day(-800), rValidated = day(-720)
   const sasDue = plusMonths(sasValidated, 24), rDue = plusMonths(rValidated, 24)
-  const list = { schema: 1, kind: 'tool-validations', defaultDays: 45, owners: ['co.owner@example.com'], sources: [{ id: 'stream', kind: 'stream', name: 'Tool Validations', mapping: { periodUnit: 'months', confirmed: true, name: '@tool-name', version: '@tool-version', dueDate: 'Microsoft.VSTS.Scheduling.DueDate' } }, { id: 'windchill-tools', kind: 'windchill', name: 'Windchill tools', ref: 'wc-tools', mapping: { periodUnit: 'months', confirmed: true, name: 'Name' } }],
+  const list = { schema: 2, columns: storedSet(), kind: 'tool-validations', defaultDays: 45, owners: ['co.owner@example.com'], sources: [{ id: 'stream', kind: 'stream', name: 'Tool Validations', mapping: { periodUnit: 'months', confirmed: true, name: '@tool-name', version: '@tool-version', dueDate: 'Microsoft.VSTS.Scheduling.DueDate' } }, { id: 'windchill-tools', kind: 'windchill', name: 'Windchill tools', ref: 'wc-tools', mapping: { periodUnit: 'months', confirmed: true, name: 'Name' } }],
     tools: [{ name: 'LabVIEW', version: '2020', dueDate: day(-3), sources: { stream: { inSource: false } }, addedAt: '2026-01-05T10:00:00Z' }, { name: 'Excel Validator', version: '2.0', dueDate: day(40), manual: ['dueDate'], sources: {}, addedAt: '2026-01-05T10:00:00Z' },
       { name: 'SAS', version: '9.4', validationDate: sasValidated, sources: { stream: { inSource: true } }, addedAt: '2026-01-05T10:00:00Z' }, { name: 'R', version: '4.3', validationDate: rValidated, sources: {}, addedAt: '2026-01-05T10:00:00Z' }] }
   const files = { 'azure-views.json': sharedViews, 'tool-validations.json': JSON.stringify(list) }
@@ -407,9 +407,9 @@ test('TC-TVL-06: a Team Member reads the master list and the expiry view — eve
   await tabs.getByRole('tab', { name: 'Master list' }).click()
   const master = panelTitled(page, 'Master list')
   await master.locator('tbody tr', { hasText: 'LabVIEW' }).waitFor()
-  assert.match(await text(master.locator('tbody tr', { hasText: 'LabVIEW' })), /Tool Validations \(not in it now\)/, 'the Source column says the tool is no longer in it')
+  assert.match(await text(master.locator('tbody tr', { hasText: 'LabVIEW' })), /Tool List \[TFS\] \(not in it now\)/, 'the Source column says the tool is no longer in it')
   // TVL-06: the Master list shows the period as "24 (default)" and the due date worked out with it.
-  assert.match(await text(master.locator('tbody tr', { hasText: 'SAS' })), new RegExp(`^SAS 9\\.4 Overdue ${await longDate(page, sasValidated)} \\(completion date\\) 24 \\(default\\) ${await longDate(page, sasDue)} Overdue / today \\(completion date \\+ 24 months \\(default\\)\\) Tool Validations`), 'TVL-29: from the Tool Validations query, whose mapping names no validation date: the completion date')
+  assert.match(await text(master.locator('tbody tr', { hasText: 'SAS' })), new RegExp(`^SAS 9\\.4 Overdue ${await longDate(page, sasValidated)} \\(completion date\\) 24 \\(default\\) ${await longDate(page, sasDue)} Overdue / today \\(completion date \\+ 24 months \\(default\\)\\) Tool List \\[TFS\\]`), 'TVL-29: from the Tool Validations query, whose mapping names no validation date: the completion date')
   assert.equal(await text(master.locator('.write-blocked')), reason)
   // TVL-40: no ＋ Add tool…; the two legacy entries added by hand (R, Excel Validator) are shown, with the notice that
   // they go at the next fetch or merge and the "Added by hand" filter while they remain.
@@ -454,7 +454,13 @@ test('TC-TVL-06: a Team Member reads the master list and the expiry view — eve
 })
 
 // TVL-15…TVL-18: the master list both scenarios below start from (Git), with the Tool Validations connection of the first.
-const listWith = (extra = {}) => JSON.stringify({ schema: 1, kind: 'tool-validations', defaultDays: 60, owners: [], sources: [{ id: 'stream', kind: 'stream', name: 'Tool Validations', mapping: { periodUnit: 'months', confirmed: true, name: '@tool-name', version: '@tool-version', dueDate: 'Microsoft.VSTS.Scheduling.DueDate' } }],
+// TVL-59: the column set a team stored before v21.5 (calculated Validation Status, Upcoming PRR and Source, and the hidden Status,
+// Current Month Status and Added in) — a file that stores it keeps it exactly, so these scenarios read the calculated values.
+const storedSet = () => startingColumns().flatMap((column) => column.id === 'validation-status' ? [{ id: column.id, name: column.name, type: 'calculated', calculated: 'validationStatus' }]
+  : column.id === 'upcoming-prr' ? [{ ...column, type: 'calculated', calculated: 'upcomingPrr' }] : column.id === 'source' ? [{ ...column, type: 'calculated', calculated: 'source' }]
+  : column.id === 'type' ? [column, { id: 'status', name: 'Status', type: 'calculated', calculated: 'state', hidden: true }, { id: 'month-status', name: 'Current Month Status', type: 'calculated', calculated: 'monthStatus', hidden: true }]
+  : column.id === 'notes' ? [column, { id: 'added', name: 'Added in', type: 'calculated', calculated: 'added', hidden: true }] : [column])
+const listWith = (extra = {}) => JSON.stringify({ schema: 2, columns: storedSet(), kind: 'tool-validations', defaultDays: 60, owners: [], sources: [{ id: 'stream', kind: 'stream', name: 'Tool Validations', mapping: { periodUnit: 'months', confirmed: true, name: '@tool-name', version: '@tool-version', dueDate: 'Microsoft.VSTS.Scheduling.DueDate' } }],
   tools: [
     { name: 'LabVIEW', version: '2020', dueDate: day(-3), sources: { stream: { inSource: true } }, addedAt: '2026-01-05T10:00:00Z' },
     { name: 'Minitab', version: '21', dueDate: day(20), sources: { stream: { inSource: true } }, addedAt: '2026-01-05T10:00:00Z' },
@@ -1202,27 +1208,47 @@ const errors0 = (opened) => opened.errors
 const masterHeads = async (panel) => (await panel.locator('thead th').allTextContents()).map((head) => head.replace(/\s+/g, ' ').trim())
 test('TC-TVL-41: the Tool Owner defines the master list’s columns — adds a list column with values, renames a value, hides and moves it, types a value for a tool; the Master list follows; a Team Member sees every change disabled with the reason', async () => {
   assert.ok(sharedViews, 'the first scenario shared the connection setup')
-  const files = { 'azure-views.json': sharedViews, 'tool-validations.json': listWith() }
+  const files = { 'azure-views.json': sharedViews, 'tool-validations.json': listWith({ schema: 1, columns: undefined }) }
   const { page, context, errors } = await openPage(app, { init: setupOwnTabs, width: 1440, height: 1000 })
   page.addLocatorHandler(page.getByRole('dialog', { name: /Could not fetch from Azure DevOps/ }), async (dialog) => { await dialog.getByRole('button', { name: /Close|Not now|Dismiss/ }).first().click() })
   const writes = await mock(context, files)
   await page.reload()
   const tabs = await openToolValidations(page)
 
-  // The starting set: ten columns shown (Version and the older ones hidden) — a file of schema 1 is read as it is.
+  // The starting set: ten columns shown (Version and the older ones hidden) — a file of schema 1 is read as it is; TVL-59: no
+  // column is calculated, so Validation Status and Upcoming PRR are empty until typed, read or made calculated (TC-TVL-69).
   await tabs.getByRole('tab', { name: 'Master list' }).click()
   const master = panelTitled(page, 'Master list')
   await rowOf(master, 'LabVIEW').waitFor()
   const heads = await masterHeads(master)
   for (const name of ['Tool ID', 'Tool Name', 'Intended Use', 'Is Tool Validated', 'Validation Status', 'AI Tool?', 'Last Validation Date', 'Frequency of Validation', 'Upcoming PRR', 'Source']) assert.ok(heads.some((head) => head.startsWith(name)), `${name} is a column`)
   assert.ok(!heads.some((head) => head.startsWith('Version')), 'Version is hidden to start with')
-  assert.match(await text(rowOf(master, 'LabVIEW')), /LabVIEW\s+2020.*Overdue/, 'the version after the name; Overdue calculated from the Upcoming PRR')
+  assert.match(await text(rowOf(master, 'LabVIEW')), /LabVIEW\s+2020/, 'the version after the name')
+  assert.doesNotMatch(await text(rowOf(master, 'LabVIEW')), /Overdue/, 'TVL-59: a plain Validation Status shows no calculated value')
 
-  // Setup → Columns: ＋ Add column… a list with two values.
+  // Setup → Columns: the starting set (no calculated column).
   await tabs.getByRole('tab', { name: 'Setup' }).click()
   const panel = panelTitled(page, 'Columns')
   await panel.locator('tbody tr').first().waitFor()
-  assert.equal(await panel.locator('tbody tr').count(), 17)
+  assert.equal(await panel.locator('tbody tr').count(), 14)
+  assert.equal(await panel.locator('tbody tr', { hasText: /Calculated:/ }).count(), 0, 'no calculated column to start with')
+  // TVL-59: Edit… Validation Status → Type Calculated: Validation Status; no tool has a value, so it saves without asking.
+  await panel.locator('tbody tr', { hasText: 'Validation Status' }).getByRole('button', { name: 'Edit…' }).click()
+  const retype = page.getByRole('dialog', { name: 'Edit Validation Status' })
+  await retype.getByLabel('Type').selectOption('calculated')
+  await retype.getByLabel('Calculated value').selectOption('validationStatus')
+  await retype.getByText(/Type List of values → Calculated: Validation Status: .*No value is kept\./).waitFor()
+  await retype.getByRole('button', { name: 'Save to Git' }).click()
+  await retype.waitFor({ state: 'detached' })
+  const retyped = await until(() => savedList(writes, (entry) => entry.data.columns?.find((column) => column.id === 'validation-status')?.type === 'calculated'), 'the new type saved')
+  assert.deepEqual(retyped.data.columns.find((column) => column.id === 'validation-status'), { id: 'validation-status', name: 'Validation Status', type: 'calculated', calculated: 'validationStatus' })
+  assert.match(retyped.message, /^Tool Validations: change the column Validation Status — type Calculated: Validation Status \[saved /)
+  await tabs.getByRole('tab', { name: 'Master list' }).click()
+  await rowOf(master, 'LabVIEW').getByText('Overdue').waitFor()
+  await tabs.getByRole('tab', { name: 'Setup' }).click()
+  await panel.locator('tbody tr').first().waitFor()
+
+  // ＋ Add column… a list with two values.
   await shot(page, 'tvl-setup-columns', panel)
   assert.equal(await panel.locator('.write-blocked').count(), 0, 'nothing blocked for the Tool Owner')
   await panel.getByRole('button', { name: '＋ Add column…' }).click()
@@ -1281,12 +1307,32 @@ test('TC-TVL-41: the Tool Owner defines the master list’s columns — adds a l
   await removal.getByText('1 tool has a value in it: it is deleted with the column.').waitFor()
   await removal.getByRole('button', { name: 'Cancel' }).click()
   await removal.waitFor({ state: 'detached' })
-  assert.equal(await savedList(writes, (entry) => !entry.data.columns?.some((column) => column.id === 'risk-level')), undefined, 'Cancel removes nothing')
+  assert.equal(await savedList(writes.slice(writes.indexOf(added)), (entry) => !entry.data.columns?.some((column) => column.id === 'risk-level')), undefined, 'Cancel removes nothing')
   await panel.locator('tbody tr', { hasText: 'Risk level' }).getByRole('button', { name: 'Remove…' }).click()
   await removal.getByRole('button', { name: 'Remove Risk level' }).click()
   await removal.waitFor({ state: 'detached' })
   const removed = await until(() => savedList(writes, (entry) => !entry.data.columns?.some((column) => column.id === 'risk-level')), 'the column removed')
   assert.deepEqual(removed.data.tools.find((tool) => tool.name === 'Python').values, { 'ai-tool': 'Yes' }, 'its values went with it, the others stayed')
+  // TVL-59: a type that cannot hold Python's “Yes” asks first, naming the count; Cancel saves nothing.
+  const writesBefore = writes.length
+  await panel.locator('tbody tr', { hasText: 'AI Tool?' }).getByRole('button', { name: 'Edit…' }).click()
+  const aiEdit = page.getByRole('dialog', { name: 'Edit AI Tool?' })
+  await aiEdit.getByLabel('Type').selectOption('number')
+  await aiEdit.getByRole('button', { name: 'Save to Git' }).click()
+  const ask = page.getByRole('dialog', { name: 'Change AI Tool? to Number?' })
+  await ask.getByText(/^1 tool has a value in AI Tool\? that the type Number cannot hold: it is cleared for everyone in the same save\./).waitFor()
+  await ask.getByRole('button', { name: 'Cancel' }).click()
+  await aiEdit.getByRole('button', { name: 'Cancel' }).click()
+  await aiEdit.waitFor({ state: 'detached' })
+  assert.equal(writes.length, writesBefore, 'Cancel changes nothing')
+  // TVL-59: the calculated Validation Status turned into a list starts with the four statuses as its values.
+  await panel.locator('tbody tr', { hasText: 'Validation Status' }).getByRole('button', { name: 'Edit…' }).click()
+  const toList = page.getByRole('dialog', { name: 'Edit Validation Status' })
+  await toList.getByLabel('Type').selectOption('list')
+  assert.deepEqual(await Promise.all([1, 2, 3, 4].map((n) => toList.getByRole('textbox', { name: `Value ${n}`, exact: true }).inputValue())), ['Overdue', 'Due soon', 'Later', 'New validation'])
+  await toList.getByRole('button', { name: 'Cancel' }).click()
+  await toList.waitFor({ state: 'detached' })
+  assert.equal(writes.length, writesBefore, 'Cancel changes nothing')
   assert.deepEqual(errors, [], 'no console errors')
 
   // A Team Member: the columns are read only, with the reason.
