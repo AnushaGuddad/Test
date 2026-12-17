@@ -5623,6 +5623,8 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 
 **TC-PIS-19 Hostile text in topic and title** — Req PIS-02, PIS-03 — L1 `pi-meeting-insights.test.mjs` ("PIS-02, PIS-03: hostile topic and title text is escaped in the slide title and the arrangement item"); browser check: an Insight with the topic `<img src=x onerror=alert(1)>` and the title `"><script>`. Expected: both appear as plain text in the slide title, the arrangement item, the HTML deck and the .pptx; nothing runs.
 
+**TC-PIS-21 The PI's December days in the Insights** — Req PIS-13 — L1 `pi-insights-months.test.mjs` ("PIS-13: a PI ending on 9 Dec — the Insights’ release sources hold the releases of 1–9 Dec (and of 24–30 Sep), not those after the PI’s finish or before its start", "PIS-13: a PI of whole months (1 Oct – 31 Dec) counts its months exactly as before"); browser check: a PI from 24 Sep to 9 Dec 2026 with releases on 5 Dec and 12 Dec; PI Review → Summary → ＋ Add chart… over Pulse Check · Counted releases, a table by Month. Expected: the Month column shows September, October, November and December; December holds the release of 5 Dec, not the one of 12 Dec; Conduct PI Meeting with the Insight ticked as a slide shows the same rows ("n of n rows counted").
+
 **TC-PIS-20 Insights as slides of the PI Review Meeting, end to end** — Req PIS-01…PIS-12 — **UAT** (UC-56) — E2E `pi-meeting-insights.e2e.mjs` ("TC-PIS-20: the Tool Owner ticks two Insights of PI Review → Summary as slides of one topic, and Conduct PI Meeting and Download .pptx hold them — “Tool Validation – Pg 1 / Pg 2”, “Conducted by” on the first slide, the .pptx with a figures table and no chart picture") (L1 of the cases above); UAT (day 6): on a copy of the team’s data repository, the Tool Owner opens PI Review → Summary and adds two Insights over the Tool Validations master list, “Tools by status” and “Tools by due month”, each ticked as a slide with the topic “Tool Validation”, on pages 1 and 2; the panel marks them “Slide: Tool Validation – Pg 1 / Pg 2” and GitHub shows one commit in `dashboards/builtin-pireviewsummary.json`. The Scrum Master hides Tools in the Slides list, clicks Conduct PI Meeting — the deck has the slides “Tool Validation – Pg 1” and “Tool Validation – Pg 2”, each with its chart and figures table, and the first slide says “Conducted by {the Scrum Master’s name}” — and Download .pptx — the same slides with a figures table and the chart note, no picture. A second person opens the saved deck from Git and sees the same figures. Expected: as written; nothing written to Azure DevOps. *Changed 17 Dec 2026 (PIR-281):* the E2E seeds the Meeting presentation as a team saved it before the default flow (`classicMeeting` / `classicHidden` of e2e/helpers.mjs: the earlier order with every earlier kind, Team dividers and Releases per team, Closure and Sections per person hidden); a setup never saved now gets the default flow, which hides these slides (TC-PIR-404).
 
 ## 7. Requirements coverage matrix
@@ -7255,6 +7257,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | PIS-10 | TC-PIS-16, TC-PIS-20 |
 | PIS-11 | TC-PIS-17, TC-PIS-20 |
 | PIS-12 | TC-PIS-13, TC-PIS-18, TC-PIS-20 |
+| PIS-13 | TC-PIS-21 |
 | GIT-17 (People and access, PAL-04) | TC-PAL-04, TC-PAL-14 |
 
 ### Use-case coverage
