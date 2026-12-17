@@ -3388,6 +3388,20 @@ Pre: as TC-OND-156. Steps: enter each formula and read the field and the rows. E
 
 **TC-CHT-72 The value's own name everywhere in one chart** — Req CHT-83 — L1 `pivot-table.test.mjs` ("CHT-83: the value’s own name — the Value name, else the value axis title, else the measure — in every place the chart names its value (TC-CHT-72)"); E2E `pivot-table.e2e.mjs` ("TC-CHT-72: the Y axis title the owners gave a chart ("Services") names its value in the legend and in the Table view — not "Count of rows""); browser check: Value name on the Data tab, the tooltip and a data label with Series name show it.
 
+**TC-CHT-73 Choose the columns of a Simple table** — Req CHT-84 — L1 `simple-table.test.mjs` ("CHT-84: Simple table is a chart type of its own — no category, measure or sort; nothing ticked at first; Data, Filters and Format tabs (TC-CHT-73)", "CHT-84: the columns are ticked in the order they are to appear, moved up and down; a Formula column is not offered (TC-CHT-73)"); E2E `chart-simple-table.e2e.mjs` (TC-CHT-78, TC-CHT-79); browser check: nothing is ticked at first and the line under the boxes says "Choose at least one column."; Save then marks the Data tab; Move … up / down reorder the Column order list and the preview.
+
+**TC-CHT-74 The rows of a Simple table: filters, sort and row limit** — Req CHT-85 — L1 `simple-table.test.mjs` ("CHT-85: the rows after the Simple table’s own filters, sorted by its column (empty last) and cut to its row limit (TC-CHT-74)"); E2E `chart-simple-table.e2e.mjs` (TC-CHT-79).
+
+**TC-CHT-75 The words of a Simple table** — Req CHT-86 — L1 `simple-table.test.mjs` ("CHT-86: the ⓘ words of a Simple table name its columns, sort and limit — never a measure (TC-CHT-75)"); browser check: the ⓘ of a Simple table panel names its columns, sort and limit and the rows that match its filters; Number columns right-aligned; Export is not offered in the editor's preview.
+
+**TC-CHT-76 A Simple table in the page and dashboard files** — Req CHT-87, CHT-88 — L1 `simple-table.test.mjs` ("CHT-87, CHT-88: stored in the page file as list — read back as written; unknown or removed columns ignored, kept in the file; an all-gone table says why (TC-CHT-76)", "CHT-87: a Simple table block in a dashboard file — written, read, merged; the hours never listed; Show expiry status off drops its columns (TC-CHT-76)", "CHT-87: an older app’s rules — an unknown type is left out of a page file and named in a dashboard file (LIM-692, TC-CHT-76)").
+
+**TC-CHT-77 A Simple table as a slide of the PI Review Meeting** — Req CHT-89 — L1 `simple-table.test.mjs` ("CHT-89: a Simple table as a PI Review slide — its columns and the first 50 rows as shown, a note when cut (TC-CHT-77)"); browser check: a Simple table block of PI Review → Summary ticked as a slide shows "On the slide: its first 50 rows" in the panel's list and is a table on its slide in Conduct PI Meeting and in the .pptx; over the Time Writing hours the block pop-up refuses the type with the reason.
+
+**TC-CHT-78 Build a Simple table on a Table + Insights page** — Req CHT-84, CHT-85, CHT-86, CHT-87 — E2E `chart-simple-table.e2e.mjs` ("TC-CHT-78: on a Table + Insights page a Tool Owner adds a Simple table with two columns and a filter — the rows listed, searched and exported; saved in Git").
+
+**TC-CHT-79 A Simple table block on an On-Demand Dashboard page** — Req CHT-84, CHT-85, CHT-86, CHT-87, CHT-89 — E2E `chart-simple-table.e2e.mjs` ("TC-CHT-79: on an On-Demand Dashboard page a Simple table block, sorted by Effort (descending) and cut to 2 rows; saved in the dashboard’s file").
+
 ### 6.33 Tool Validations master list
 
 **TC-TVL-01 The master list file in Git: validated when read, merged when saved** — Req TVL-02, GIT-17, GIT-18 — L1 `tool-validations.test.mjs` ("TVL-02: the master list read from Git — round trip, each source and tool checked on its own, a broken file refused whole (TC-TVL-01)", "GIT-17, TVL-02: two saves of the master list are merged — tools by tool, sources by id, co-owners as sets; the file is mapped for “Newer data in Git” (TC-TVL-01)"); browser check with Git storage: a hand-edited `tool-validations.json` with a tool dated "2026-02-30", one without a name and a source of kind "formula" — the Master list says "Not used — tool-validations.json in Git: …" for each with why and lists the others; a file that is not JSON keeps the list last read, with the warning, and every change disabled with the reason; two browsers each adding a tool at the same time both keep their tool (two commits, each "[saved …] [by …]").
@@ -6618,6 +6632,12 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | CHT-81 | TC-CHT-65, TC-CHT-66 |
 | CHT-82 | TC-CHT-70 |
 | CHT-83 | TC-CHT-72 |
+| CHT-84 | TC-CHT-73, TC-CHT-78, TC-CHT-79 |
+| CHT-85 | TC-CHT-74, TC-CHT-78, TC-CHT-79 |
+| CHT-86 | TC-CHT-75, TC-CHT-78, TC-CHT-79 |
+| CHT-87 | TC-CHT-76, TC-CHT-78, TC-CHT-79 |
+| CHT-88 | TC-CHT-76 |
+| CHT-89 | TC-CHT-77, TC-CHT-79 |
 | TVL-01 | TC-TVL-04, TC-TVL-07 |
 | TVL-02 | TC-TVL-01 |
 | TVL-03 | TC-TVL-02 |
@@ -7326,8 +7346,8 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-34 | TC-EPS-01, TC-EPS-02, TC-EPS-03, TC-EPS-04, TC-EPS-05, TC-EPS-06, TC-EPS-07, TC-EPS-08, TC-EPS-09, TC-EPS-10 |
 | UC-35 | TC-ADM-01, TC-ADM-02, TC-ADM-03 |
 | UC-36 | TC-STT-01, TC-STT-02, TC-STT-03, TC-STT-04, TC-STT-05, TC-STT-06 |
-| UC-37 | TC-OND-01…34, TC-OND-40…65, TC-OND-90…103, TC-OND-120…126, TC-OND-128, TC-OND-129, TC-OND-131…158, TC-CHT-01…42, TC-CHT-50…72, TC-UI-20, TC-UI-25 |
-| UC-38 | TC-CHT-02, TC-CHT-11, TC-CHT-13…27, TC-CHT-29…37, TC-CHT-39, TC-CHT-40, TC-CHT-42, TC-CHT-50…57, TC-CHT-59, TC-CHT-60…69, TC-CHT-71, TC-CHT-72, TC-DSH-01…23, TC-OND-129, TC-OND-131, TC-OND-133, TC-OND-135…137, TC-PGB-01…30, TC-TVL-12, TC-TVL-23, TC-TVL-47 |
+| UC-37 | TC-OND-01…34, TC-OND-40…65, TC-OND-90…103, TC-OND-120…126, TC-OND-128, TC-OND-129, TC-OND-131…158, TC-CHT-01…42, TC-CHT-50…79, TC-UI-20, TC-UI-25 |
+| UC-38 | TC-CHT-02, TC-CHT-11, TC-CHT-13…27, TC-CHT-29…37, TC-CHT-39, TC-CHT-40, TC-CHT-42, TC-CHT-50…57, TC-CHT-59, TC-CHT-60…69, TC-CHT-71, TC-CHT-72, TC-CHT-73…79, TC-DSH-01…23, TC-OND-129, TC-OND-131, TC-OND-133, TC-OND-135…137, TC-PGB-01…30, TC-TVL-12, TC-TVL-23, TC-TVL-47 |
 | UC-39 | TC-TVL-01…51, TC-TVL-01…33, TC-TVL-01…40, TC-TVL-54, TC-TVL-68, TC-TVL-64…67, TC-CON-125, TC-TVL-69, TC-TVL-70, TC-TVL-71…74 |
 | UC-40 | TC-CON-110, TC-CON-111, TC-EPS-10, TC-PIR-01…61, TC-PIR-64…68, TC-PIR-75…79, TC-PIR-81…119, TC-PIR-140…145, TC-PIR-150…175, TC-PIR-180…195, TC-PIR-210…214, TC-PIR-220…226, TC-PIR-230…238, TC-PIR-240…257, TC-PIR-260…315, TC-PIR-319…343, TC-PIR-319…346, TC-PIR-347, TC-PIR-348, TC-PIR-355…357, TC-PIR-359…369, TC-PIR-370…374, TC-PIR-375, TC-PIR-376…393, TC-PIR-395…404, TC-REC-16, TC-SET-21, TC-SET-24, TC-SET-25, TC-SET-27, TC-SET-42, TC-UI-27, TC-UI-29, TC-PIR-376…382, TC-PIR-406, TC-PIR-407 |
 | UC-41 | TC-LST-01…11, TC-OND-98, TC-OND-99 |
@@ -7345,7 +7365,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-53 | retired: see UC-40, TC-PIR-359…369, TC-PIR-375 |
 | UC-54 | TC-PAL-01…14, TC-CAP-31, TC-CAP-32, TC-CAP-37 |
 | UC-55 | TC-QFC-01…16 |
-| UC-56 | TC-PIS-01…20, TC-PIS-22…27 |
+| UC-56 | TC-PIS-01…20, TC-PIS-22…27, TC-CHT-77 |
 
 ## 8. Result record
 
