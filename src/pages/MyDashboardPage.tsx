@@ -225,7 +225,7 @@ export function MyDashboardPage({ month, azure, store, my, navigate, views, canS
       <ol>{arranged.order.map((id, index) => { const block = mine.blocks.find((entry) => entry.id === id); const text = labelOf(id); return <li key={id}>
         <label className="checkbox-label"><input type="checkbox" checked={!arranged.hidden.includes(id)} onChange={() => toggle(id)} />{text}</label>
         <small className="muted">{block ? `${blockTypeLabel(block.type)} · ${sourceOf(block.source).dataset.name}` : 'Built-in section'}</small>
-        {block?.type !== 'kpi' && <SizeFields label={text} kind={block ? kindOf(block.type) : 'table'} size={block ? blockSize(block).size : sectionSize(id)} heightReason={!block || block.type === 'table' || block.type === 'narrative' ? 'Takes the height of its content.' : ''} onChange={(size) => resize(id, size)} />}
+        {block?.type !== 'kpi' && <SizeFields label={text} kind={block ? kindOf(block.type) : 'table'} size={block ? blockSize(block).size : sectionSize(id)} heightReason={!block || block.type === 'table' || block.type === 'narrative' || block.type === 'list' ? 'Takes the height of its content.' : ''} onChange={(size) => resize(id, size)} />}
         <span className="button-row nowrap">
           <button type="button" className="ghost" aria-label={`Move ${text} up`} disabled={index === 0} onClick={() => move(id, -1)}>↑</button>
           <button type="button" className="ghost" aria-label={`Move ${text} down`} disabled={index === arranged.order.length - 1} onClick={() => move(id, 1)}>↓</button>

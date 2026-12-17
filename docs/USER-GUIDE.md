@@ -825,7 +825,7 @@ Its built-in sections — My hours, My open work and My streams and releases —
 **Add a block**
 
 1. Press **＋ Add block…**.
-2. On **Data**, type a **Title**, choose the type — KPI tile, Bar chart, Line chart, Pie chart, Pareto, Pivot table or Narrative (text) — and the **Data source**.
+2. On **Data**, type a **Title**, choose the type — KPI tile, Bar chart, Line chart, Pie chart, Pareto, Pivot table, Narrative (text) or Simple table — and the **Data source**.
 3. Choose **Categories by** (or, for a Pivot table, **Rows** and **Columns** with **＋ then by**), the **Measure** and its column, and, when the source has dates, **Period filter on**.
 4. Set the other tabs if you need them (**Filters**, **Format**, **Elements**; see [Add a chart or table](#add-a-chart-or-table)) and press **Add block**.
 
@@ -1658,7 +1658,7 @@ Each chart also has **Data labels** (your own choice) and **Table** (the numbers
 
 People who may set up the page add charts with **＋ Add chart / table**. The pop-up holds its fields in **tabs**, with a live **Preview** beside them (under them in a narrow window). **Cancel** and the main button always stay in view.
 
-1. On **Data**: type a **Title**, choose the **Type** — Bar / column, Line over time, Pie / donut, Pareto, KPI (one number), Pivot table or Narrative (text) — then **Categories by** (the column to group by; for a bar chart an optional **Stacked by**), the **Measure** — Count of rows, Sum, Average, Minimum, Maximum (of a Number or Currency column) or Distinct count — and **Group dates by**, **Show** and the sort.
+1. On **Data**: type a **Title**, choose the **Type** — Bar / column, Line over time, Pie / donut, Pareto, KPI (one number), Pivot table, Narrative (text) or Simple table — then **Categories by** (the column to group by; for a bar chart an optional **Stacked by**), the **Measure** — Count of rows, Sum, Average, Minimum, Maximum (of a Number or Currency column) or Distinct count — and **Group dates by**, **Show** and the sort.
 2. On **Filters**: **＋ Add filter** narrows this chart only (values of a Dropdown or Multi-select, or a range of months).
 3. On **Format**: the look of the chart — see [Chart options](#chart-options).
 4. On **Elements**: the chart elements and the axis names — see [Chart elements](#chart-elements).
@@ -1674,6 +1674,15 @@ People who may set up the page add charts with **＋ Add chart / table**. The po
 6. Click any number to see the **rows behind** it. **Export** gives a flat table (a column per row field, the Line column marking Subtotal and Total).
 
 The first 10 outer rows are shown, with **Show all**. A very large table draws at most 2,000 numbers at once and says so; Export always has everything.
+
+**A Simple table: the rows with the columns you choose**
+
+1. Choose the type **Simple table**. Under **Columns**, tick the columns to list — they appear in the order you tick them; with two or more, **Column order** moves one with **↑ ↓**. Nothing is ticked at first: Save asks you to **choose at least one column**. Formula columns are not offered.
+2. On **Filters**, **＋ Add filter** keeps only the rows you want (for example State = Active), as for any chart. On a dashboard the period and the filter row apply too.
+3. Optionally choose **Sort by** and **Order** (rows without a value stay last) and a **Row limit** (empty: every row; up to 10,000).
+4. The table lists the rows themselves — nothing is added up. Use its **search box**, **Filter by column**, a click on a heading to sort it for you, **Columns** and **Export**. The count says how many rows match ("3 of 3 rows") and when the row limit cuts the list.
+
+A column that was removed from the data source is left out of the table. Over the Time Writing hours a Simple table cannot be saved: they are shown as totals only. As a slide of the PI Review Meeting it shows its first 50 rows. An older app version does not know the type: it leaves the table out and removes it when it saves the page or dashboard — add Simple tables once everyone has updated.
 
 **Name the value**: by default the chart calls its value after the measure ("Count of rows"). Type a **Value name** on Data (for example "Services") — or give the value axis a title on Elements — and the legend, the Table view, tooltips, data labels, table headings, Rows behind and Export all use it.
 

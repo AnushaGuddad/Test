@@ -8,6 +8,7 @@ import { ChartOptionsFields } from './ChartOptionsFields'
 import { PreviewHeading } from './ChartElements'
 import { ChartCountInfo, InsightView } from './InsightCharts'
 import { NestedPivot } from './NestedPivot'
+import { SimpleTableFields, SimpleTableView } from './SimpleTable'
 import { EmptyState, Info, Metric, Modal, Notice, Pill, RequiredLegend, RequiredMark } from './ui'
 import { optionLabel, hasOptions, hiddenFigure, isHiddenFigure, insightKindOf as kindOf, narrativeError, type ColorPins, type InsightFilter, type InsightMeasure } from '../onDemand'
 import { narrativeInfo } from '../narratives'
@@ -65,7 +66,7 @@ function BlockBody({ dataset, block, narrowed, problems, colors, drill = true, q
   // DSH-06: a dashboard chart starts with its data labels on (UI-17 keeps the viewer's own choice per chart): the choice is
   // set through the shared chart-labels helper once, before the chart reads it — the insight charts stay as they are.
   // CHT-28: not when the block's builders set data labels on or off for everyone (their choice is the default then).
-  useState(() => { if (block.type !== 'table' && block.options?.elements?.labels === undefined && readChartLabels()[`ondemand-${block.id}`] === undefined) saveChartLabel(`ondemand-${block.id}`, true); return true })
+  useState(() => { if (block.type !== 'table' && block.type !== 'list' && block.options?.elements?.labels === undefined && readChartLabels()[`ondemand-${block.id}`] === undefined) saveChartLabel(`ondemand-${block.id}`, true); return true })
   const outer = useContext(ExportNoteContext)
   if (problems.length || !narrowed) return <Notice tone="warning"><strong>This block cannot be shown:</strong> {problems.join(' ')} {dataset.problem ? '' : 'Its owners edit it to choose the columns again, or remove it.'}</Notice>
   // DSH-21: a capped source — the line above the block, and every export of it (summary table, Rows behind) marked.
@@ -76,6 +77,8 @@ function BlockBody({ dataset, block, narrowed, problems, colors, drill = true, q
   return <BlockContent dataset={dataset} block={block} narrowed={narrowed} colors={colors} drill={drill} quiet={quiet} />
 }
 function BlockContent({ block, narrowed, colors, drill, quiet }: { dataset: Dataset; block: DashboardBlock; narrowed: Narrowed; colors?: ColorPins; drill: boolean; quiet: boolean }) {
+  // CHT-84: a Simple table lists the block's rows (no aggregation).
+  if (block.type === 'list') return narrowed.page.rows.length ? <SimpleTableView page={narrowed.page} insight={asInsight(block)} drill={drill} /> : <EmptyState {...noData} />
   const probe = blockData(narrowed.page, block)
   if (!narrowed.page.rows.length || !probe.categories.length) return <EmptyState {...noData} />
   // CHT-74: a Pivot table with nested rows or columns; a one-level one is the summary table.
@@ -159,7 +162,8 @@ export function BlockDialog({ datasets, dashboard, block, isNew, preview, onCanc
   const edit = (change: Partial<DashboardBlock>) => { setDraft({ ...draft, ...change }); setError('') }
   const setFilter = (index: number, change: Partial<InsightFilter>) => edit({ filters: draft.filters.map((filter, at) => at === index ? { ...filter, ...change } : filter) })
   const filterable = filterColumns(page)
-  const chart = draft.type === 'kpi' || draft.type === 'narrative' ? null : draft.type
+  const chart = draft.type === 'kpi' || draft.type === 'narrative' || draft.type === 'list' ? null : draft.type
+  const listed = draft.type === 'list'
   const narrative = draft.type === 'narrative'
   const categories = chart ? categoryColumns(page, chart) : []
   const seconds = chart ? secondColumns(page, chart).filter((column) => column.id !== draft.category) : []
@@ -213,6 +217,8 @@ export function BlockDialog({ datasets, dashboard, block, isNew, preview, onCanc
       </label>}
       {/* CHT-66: a Narrative's Group by takes the place of Categories by. */}
       {narrative && <NarrativeFields part="data" page={page} insight={asDraft} onChange={onNarrative} />}
+      {/* CHT-84: a Simple table's columns, sort and row limit take the place of the fields and the measure. */}
+      {listed && <SimpleTableFields key={draft.source} page={page} spec={draft.list} onChange={(list) => edit({ list })} />}
       {chart && chart !== 'pie' && chart !== 'pareto' && chart !== 'table' && <label>{secondLabel(chart)}
         <select aria-label={secondLabel(chart)} value={draft.second} onChange={(event) => edit({ second: event.target.value })}>
           <option value="">— None —</option>
@@ -220,7 +226,7 @@ export function BlockDialog({ datasets, dashboard, block, isNew, preview, onCanc
           {seconds.map((column) => <option key={column.id} value={column.id}>{column.name}</option>)}
         </select>
       </label>}
-      <div className="form-row">
+      {!listed && <div className="form-row">
         <label>Measure
           <select aria-label="Measure" value={draft.measure} onChange={(event) => { const measure = event.target.value as InsightMeasure; const fits = measureColumns(page, measure); setDraft(withBlockType(dataset, { ...draft, measure, value: measure === 'count' ? '' : fits.some((column) => column.id === draft.value) ? draft.value : fits[0]?.id || '' }, draft.type)); setError('') }}>
             {measuresFor(draft.type).map((measure) => { const none = measure.key !== 'count' && !measureColumns(page, measure.key).length; return <option key={measure.key} value={measure.key} disabled={none}>{measure.label}{none ? measure.key === 'distinct' ? ' (needs a column other than Long text)' : ' (needs a Number or Currency column)' : ''}</option> })}
@@ -232,8 +238,8 @@ export function BlockDialog({ datasets, dashboard, block, isNew, preview, onCanc
             {numbers.map((column) => <option key={column.id} value={column.id}>{column.name}{column.type === 'currency' ? ' (Currency)' : ''}</option>)}
           </select>
         </label>}
-      </div>
-      {!narrative && <ChartOptionsFields part="data" page={page} insight={asDraft} pins={pins} onPins={setPins} scope="dashboard" onOptions={onOptions} />}
+      </div>}
+      {!narrative && !listed && <ChartOptionsFields part="data" page={page} insight={asDraft} pins={pins} onPins={setPins} scope="dashboard" onOptions={onOptions} />}
       {(draft.type === 'bar' || draft.type === 'pie') && <label>Sort
         <select aria-label="Sort" value={draft.sort} onChange={(event) => edit({ sort: event.target.value === 'label' ? 'label' : 'value' })}>
           <option value="value">Largest first</option>

@@ -113,7 +113,7 @@ function InsightsPanel({ page, dataset, env, sources, tools }: { page: BuiltinPa
   const panels = dashboard.blocks.filter((entry) => entry.type !== 'kpi')
   // PIS-02: the slide an Insight is on, visible without opening the editor (an older app version drops it, LIM-592).
   // PIS-16 (LIM-686): what a marked block looks like on its slide when it differs from the panel.
-  const slideNote = (entry: DashboardBlock) => !entry.slide ? '' : isNestedPivot(asInsight(entry)) ? 'On the slide: by its first field' : ['bar', 'line', 'pie', 'pareto'].includes(entry.type) ? 'In the .pptx: its figures table' : ''
+  const slideNote = (entry: DashboardBlock) => !entry.slide ? '' : isNestedPivot(asInsight(entry)) ? 'On the slide: by its first field' : entry.type === 'list' ? 'On the slide: its first 50 rows' : ['bar', 'line', 'pie', 'pareto'].includes(entry.type) ? 'In the .pptx: its figures table' : ''
   const marked = (entry: DashboardBlock, actions: React.ReactNode) => { const mark = slideMarkOf(entry), load = loadOf(entry), note = slideNote(entry); return mark || load ? <>{load}{mark && <Pill>{mark}</Pill>}{note && <small className="muted">{note}</small>}{actions}</> : actions }
   const thing = summary ? 'block' : 'chart'
   const several = periodYears(shown.period, currentYear).length > 1
