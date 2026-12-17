@@ -1,8 +1,10 @@
-import { windchillReleases, windchillSupported } from '../windchillReleases'
+import { windchillReleases } from '../windchillReleases'
 import { DataTable } from '../components/DataTable'
 import { SupportedReleasesTable } from '../components/DpMonthCounts'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { NotCounted, ReleaseQuadrants, SupportedSummary, type SupportedLine } from '../components/ReleaseQuadrants'
+import { MonthCountedReleases, PeriodCountedReleases } from '../components/CountedReleasesTable'
+import { supportedLinesOf } from '../pulseReleaseRows'
 import { MultiSelect } from '../components/MultiSelect'
 import { CumulativeReleasesPanel } from '../components/CumulativeReleasesChart'
 import { cumulativeViewKey, cumulativeYear, defaultSwitches, monthCounts, readSwitches, windchillLinesOf, type CumulativeSwitches, type CumulativeYear } from '../cumulativeReleases'
@@ -85,18 +87,14 @@ export function PulseCheckPage({ month, azure, store, my, navigate, windchill, o
   // The Supported summary (QV-33, QV-34, QV-36): DP's and IOCC's Supported Releases, the Tool Validations' unique tools, then the Windchill
   // streams' releases with a document dated in the month — every line for the tab's month (the month filter follows the
   // page: Releases shows last month, Current month releases the header month), in the default stream order.
-  const supportedLines = (shown: ReleaseStream[], at: string): SupportedLine[] => [
-    ...shown.filter((stream) => stream.supportedEntries).map((stream) => ({ name: stream.name, releases: stream.supportedEntries!.map((entry) => entry.label) })),
-    // Tool Validations: the unique tools with a document in the tab's month (validated or supported), one entry per tool;
-    // with its two queries (TVL-21) its Supported tools are listed above, as supportedEntries.
-    ...shown.filter((stream) => { const rule = allStreams().find((def) => def.name === stream.name)?.rule; return rule === 'tool' && !stream.supportedEntries }).map((stream) => ({ name: stream.name, releases: stream.releases.map((entry) => [entry.name, entry.release].filter(Boolean).join(' ')) })),
-    ...exports.map(({ name, view }) => { const source = view ? windchill.sources.find((entry) => entry.viewId === view.id) : undefined; return { name, releases: source && view ? windchillSupported(source.rows, source.columns.length ? source.columns : view.columns, at, windchillOptionsForView(view)) : [] } }),
-  ]
+  // QV-75: the lines are built in pulseReleaseRows, where the Counted releases table takes its Supported rows from too.
+  const supportedLines = (shown: ReleaseStream[], at: string): SupportedLine[] => supportedLinesOf(shown, windchill, at, azure.connectionProfiles)
   const releases = (shown: ReleaseStream[], at: string) => <>
     {shown.length ? <ReleaseQuadrants streams={shown} month={at} supported={supportedLines(shown, at)} counted={counted} note={note} /> : <><EmptyState title="No Azure DevOps Server views under Release Details." detail="Add an on-prem connection shown in the menu (Admin → Streams); fetch it in the desktop app or load its data from Git." />{supportedLines(shown, at).some((line) => line.releases.length) && <SupportedSummary lines={supportedLines(shown, at)} month={at} counted={counted} note={note} />}</>}
     {shown.filter((stream) => stream.supportedReleases).map((stream) => <TablePanel key={`supported:${stream.id}`} title={`Supported Releases · ${streamLabel(stream.name)} · ${monthName(at)}`} info={<p>Each release once that passed at least one milestone in {monthName(at)} — DT (Design Transfer), SFV (Start of Verification / Hardening), PRD (PRD Milestone) or RPE (Release Planning Event) — with that milestone's Status Done and its Date in the month (UTC). A release passing several milestones in the month counts once; two rows with the same PsName and Release are one release. Completed Releases are those whose DT is among them.</p>} count={`${stream.supportedReleases!.length} release${stream.supportedReleases!.length === 1 ? '' : 's'} · ${stream.milestones ?? 0} milestone${stream.milestones === 1 ? '' : 's'}${counted(stream.name) ? '' : ' · Not counted'}`} action={<button type="button" className="text-button" aria-expanded={dpList} onClick={() => setDpList(!dpList)}>{dpList ? 'Hide list' : 'Show list'}</button>} empty={!dpList ? undefined : stream.supportedReleases!.length ? undefined : stream.fetchedAt ? `No release passed a milestone in ${monthName(at)}.` : 'The DP view has not been fetched yet (Release Details → DP).'}>
       {dpList && stream.supportedReleases!.length > 0 && <SupportedReleasesTable releases={stream.supportedReleases!} />}
     </TablePanel>)}
+    <MonthCountedReleases streams={shown} windchill={windchill} month={at} profiles={azure.connectionProfiles} counted={counted} note={note} />
     {exports.length > 0 && <TablePanel title="Windchill exports" info={<><p>The Windchill streams (S&amp;S IT; ECP later): the export named like the stream, rows as last imported, and the unique releases read from the document names (release name, release number, then the document name). Open one for the release list, its columns, search and filters.</p>{note && <p>{note}</p>}</>} count={`${exports.length} stream${exports.length === 1 ? '' : 's'}${exports.some((entry) => !counted(entry.name)) ? ` · ${exports.filter((entry) => !counted(entry.name)).length} not counted` : ''}`}>
       <DataTable id="pulse:windchill-exports" rows={exports} rowKey={(entry) => entry.view?.id ?? entry.name} exportName="Windchill exports" rowClassName={(entry) => counted(entry.name) ? undefined : 'not-counted'} columns={[
         { id: 'stream', label: 'Stream', value: ({ name }) => name, render: ({ name, view }) => <><strong>{name}</strong>{view?.exportFile && <small>{view.exportFile}</small>}</> },
@@ -121,12 +119,13 @@ export function PulseCheckPage({ month, azure, store, my, navigate, windchill, o
   if (chosen) {
     const before = previousPeriod(chosen)
     const windchillLines = (at: string) => windchillLinesOf(windchill, at)
-    const of = (months: string[]) => periodStreams(months.map((at) => defaultStreamReleases(store.state, azure.connectionProfiles, at)), months.map(windchillLines))
+    const streamsOf = (months: string[]) => months.map((at) => defaultStreamReleases(store.state, azure.connectionProfiles, at))
+    const of = (months: string[]) => periodStreams(streamsOf(months), months.map(windchillLines))
     // QV-68: the Year view's cumulative Completed releases — each month counted as its Month tab counts it, the months
     // after the current one left empty (not read).
     const current = utcToday().slice(0, 7)
     const cumulative = period.kind === 'year' ? cumulativeYear(chosen.months, chosen.months.map((at) => at > current ? [] : monthCounts(defaultStreamReleases(store.state, azure.connectionProfiles, at), windchillLines(at))), utcToday(), excluded) : undefined
-    return <Page actions={settingsGear ?? undefined} bar={periodBar}>{viewLine}<PeriodPulse label={chosen.label} previous={before.label} months={chosen.months} rows={periodComparison(of(chosen.months), of(before.months))} azure={azure} absenceEpicId={capacityContext(store.state).absenceEpicId} counted={counted} note={note} cumulative={cumulative && { data: cumulative, switches, onSwitches: setSwitches }} /></Page>
+    return <Page actions={settingsGear ?? undefined} bar={periodBar}>{viewLine}<PeriodPulse label={chosen.label} previous={before.label} months={chosen.months} rows={periodComparison(of(chosen.months), of(before.months))} azure={azure} absenceEpicId={capacityContext(store.state).absenceEpicId} counted={counted} note={note} cumulative={cumulative && { data: cumulative, switches, onSwitches: setSwitches }} countedReleases={<PeriodCountedReleases key={chosen.kind} months={chosen.months} label={chosen.label} perMonth={streamsOf(chosen.months)} windchill={windchill} profiles={azure.connectionProfiles} counted={counted} note={note} />} /></Page>
   }
   // UI-33: the period bar shares the row of the page actions (⚙ last).
   return <Page actions={settingsGear ?? undefined} bar={periodBar}>
@@ -215,7 +214,7 @@ function LastMonth({ month, last, azure, store, my, navigate, current, canPickPr
 
 // A quarter, half-year or year (QV-50): each stream's releases in the period (each release once) against the period
 // before, and the Features and User Stories opened and closed in it.
-function PeriodPulse({ label, previous, months, rows, azure, absenceEpicId, counted, note, cumulative }: { label: string; previous: string; months: string[]; rows: ReturnType<typeof periodComparison>; azure: AzureWorkspace; absenceEpicId: number; counted: (name: string) => boolean; note: string; cumulative?: { data: CumulativeYear; switches: CumulativeSwitches; onSwitches: (next: CumulativeSwitches) => void } }) {
+function PeriodPulse({ label, previous, months, rows, azure, absenceEpicId, counted, note, cumulative, countedReleases }: { countedReleases: ReactNode; label: string; previous: string; months: string[]; rows: ReturnType<typeof periodComparison>; azure: AzureWorkspace; absenceEpicId: number; counted: (name: string) => boolean; note: string; cumulative?: { data: CumulativeYear; switches: CumulativeSwitches; onSwitches: (next: CumulativeSwitches) => void } }) {
   const monthsKey = months.join(',')
   const flow = useMemo(() => periodWorkFlow(azure.items, monthsKey.split(','), absenceEpicId), [azure.items, monthsKey, absenceEpicId])
   // QV-66: the streams not counted stay in the table, greyed; both periods leave them out, so the Change compares like with like.
@@ -237,6 +236,7 @@ function PeriodPulse({ label, previous, months, rows, azure, absenceEpicId, coun
         <tr className="matrix-total"><td>Total</td><td>{total}</td><td>{totalBefore}</td><td>{change(total, totalBefore)}</td><td /></tr>
       </tbody></table>}
     </TablePanel>
+    {countedReleases}
     {cumulative && <CumulativeReleasesPanel year={label} data={cumulative.data} switches={cumulative.switches} onSwitches={cumulative.onSwitches} note={note} />}
     <TablePanel title={`Work closed and opened · ${label}`} info={`Features and User Stories created (Created Date) and closed (Closed Date) in the months of the period, per stream — the Epic above them. Removed items and work under the absence Epic are left out. ${workNote}`}
       count={`Features +${flow.totals.Feature.created} / ✓${flow.totals.Feature.closed} · Stories +${flow.totals['User Story'].created} / ✓${flow.totals['User Story'].closed}`} empty={flow.streams.length ? undefined : `No Features or User Stories created or closed in ${label}.`}>
