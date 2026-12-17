@@ -2,6 +2,24 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v21.2.0 — 2026-12-17
+
+**Added**
+- **Pulse Check → Counted releases** — one table with every release behind Pulse Check's Completed and Supported counts, all streams together, one row per release and kind, below the counts of the Releases and Current month releases tabs and of the Quarter / Half-year / Year view. The rows come from the same functions that count, so per stream they add up to the numbers on the page; a count an Admin entered for a month without data shows as rows marked “(entered by an Admin)”. Columns: Stream, Counted as, Release (with a link where the data has one), Release type, Date, Month, Source, Data from, State, ID, Documents, Details and Counted; Export (Excel / CSV, formulas neutralised), search, sort, Filter by column, Group by and Columns as in every table. Streams not counted stay listed, greyed. Nothing new is read from Azure DevOps or the on-premises servers (QV-75, QV-76).
+
+LIM-617, LIM-618; OI-51.
+
+PR #217.
+
+## v21.1.0 — 2026-12-17
+
+- **PI Review Meeting: Still open on the team divider and the Closure slide** (PIR-295): each team divider shows **Still open**, the team's Features in the PI that are not Closed / Done and not carried forward, and names the Features closed outside the PI's dates; the Closure slide has a Still open column per team and for All teams, so In the PI is explained by Closed, Carried forward and Still open.
+- **Improvements and AI initiatives hidden by default** (PIR-281, PIR-287): the two list slides no longer show in the default deck; map the Epics with Per-Epic slides (or show the two kinds again in the Slides list). A setup saved with Use the default flow before keeps its own choice.
+- **The Epics on a team divider as a bulleted list** (PIR-283), one Epic per line, instead of one comma-separated line.
+- **Per-Epic slides list every Feature of the Epic that was in the PI** (PIR-291): closed and moved ones included, also for an Epic outside the teams (General / Misc), with a **Created** column, sorted oldest to newest.
+
+PR #219.
+
 ## v21.0.0 — 2026-12-17
 
 **Changed**

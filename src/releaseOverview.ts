@@ -18,6 +18,15 @@ import { ioccDocumentNames, ioccMonthCounts } from './ioccMilestones.ts'
 // IOCC, …), the releases with documents approved (else changed) in the month, in UTC (NAV-51) — the same
 // month rule as the views — with the document count; plus the totals across streams.
 export interface StreamRelease { type?: string; name: string; release: string; documents: number; approvalDate?: string }
+// QV-76: what a counted release carries beyond its name, for Pulse Check's Counted releases table (pulseReleaseRows) —
+// the work item that stands for it (id, url, state), the date that put it in the month where the release itself has
+// none or another one (date), the documents counted for a Supported release, the milestones / documents / status
+// behind it (details) and, for Content's Windchill part, the export it is read from (source, fetchedAt). Kept beside
+// the release, never in it: whatever copies, compares or saves a release or a Supported entry stays as it was.
+export interface ReleaseDetail { id?: number; url?: string; state?: string; date?: string; type?: string; documents?: number; noDocuments?: boolean; details?: { text: string; date?: string }[]; source?: string; fetchedAt?: string }
+const releaseDetails = new WeakMap<object, ReleaseDetail>()
+const withDetail = <T extends object>(entry: T, detail: ReleaseDetail): T => { releaseDetails.set(entry, detail); return entry }
+export const releaseDetailOf = (entry: object): ReleaseDetail | undefined => releaseDetails.get(entry)
 export interface StreamDocument { id: number; title: string; url: string; release: string; approvalDate?: string }
 // supported: DP only — its releases are the Completed Releases and supported the Supported Releases (dpMilestones);
 // DP counts no documents.
@@ -59,7 +68,10 @@ function withModels(stream: ReleaseStream, state: ModelState, month: string): Re
   if (!part) return stream
   const found = modelMonth(part, month)
   let next = -1
-  const releases: StreamRelease[] = found.map(({ release, documents }) => ({ name: release.name, release: release.release, documents: documents.length, ...(release.latestAt !== undefined ? { approvalDate: isoOf(release.latestAt) } : {}) }))
+  const dateOf = (document: { row: Record<string, unknown> }) => part.result?.dateColumn ? parseExportDate(windchillCell(document.row, part.result.dateColumn)) : undefined
+  // QV-76: the release's date in the month is its newest document dated in it, as its UTC day (approvalDate is its
+  // newest of any month).
+  const releases: StreamRelease[] = found.map(({ release, documents }) => withDetail({ name: release.name, release: release.release, documents: documents.length, ...(release.latestAt !== undefined ? { approvalDate: isoOf(release.latestAt) } : {}) }, { date: isoOf(documents.reduce<number | undefined>((latest, document) => { const at = dateOf(document); return at !== undefined && (latest === undefined || at > latest) ? at : latest }, undefined))?.slice(0, 10), source: part.source?.name ?? '', fetchedAt: part.source?.fetchedAt ?? '' }))
   // The Windchill documents in the quadrant without a link (the export has none).
   const titles: StreamDocument[] = found.flatMap(({ release, documents }) => documents.map((document) => ({ id: next--, title: document.name || release.name, url: '', release: [release.name, release.release].filter(Boolean).join(' '), ...(() => { const at = part.result?.dateColumn ? parseExportDate(windchillCell(document.row, part.result.dateColumn)) : undefined; return at !== undefined ? { approvalDate: isoOf(at) } : {} })() })))
   const windchillDocuments = titles.length
@@ -83,10 +95,12 @@ function streamOf(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Part
 function dpStream(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Partial<Pick<AppState, 'releaseSourceSettings'>>, profile: AzureConnectionProfileSummary, releaseConnections: number, month: string, timeZone?: string): ReleaseStream {
   const source = viewSource(state, profile.id, profile.role, profile.query, releaseConnections)
   const counts = dpMonthCounts(source?.items ?? [], month, timeZone)
-  const releases = counts.completed.map(({ name, release, date }) => ({ name, release, documents: 0, approvalDate: date }))
+  const supportedByKey = new Map(counts.supported.map((entry) => [entry.key, entry]))
+  const dpDetail = (entry: SupportedRelease): ReleaseDetail => ({ id: entry.item.id, url: entry.item.url, state: entry.item.state, date: entry.date, noDocuments: true, details: (supportedByKey.get(entry.key) ?? entry).milestones.map((done) => ({ text: `${dpMilestoneLabel(done.milestone)} Done`, date: done.date })) })
+  const releases = counts.completed.map((entry) => withDetail({ name: entry.name, release: entry.release, documents: 0, approvalDate: entry.date }, dpDetail(entry)))
   // One title per supported release, naming the milestones it passed in the month ("SFV · DT Done").
   const titles = counts.supported.map(({ item, name, release, milestones, date }) => ({ id: item.id, title: [name, release].filter(Boolean).join(' ') || item.title, url: item.url, release: `${milestones.map((entry) => dpMilestoneLabel(entry.milestone)).join(' · ')} Done`, approvalDate: date }))
-  return { id: profile.id, name: 'DP', fetchedAt: source?.fetchedAt ?? '', releases, documents: 0, titles, supported: counts.supported.length, supportedReleases: counts.supported, supportedEntries: counts.supported.map((entry) => ({ key: entry.key, label: [entry.name, entry.release].filter(Boolean).join(' '), name: entry.name, release: entry.release })), milestones: counts.milestones.length }
+  return { id: profile.id, name: 'DP', fetchedAt: source?.fetchedAt ?? '', releases, documents: 0, titles, supported: counts.supported.length, supportedReleases: counts.supported, supportedEntries: counts.supported.map((entry) => withDetail({ key: entry.key, label: [entry.name, entry.release].filter(Boolean).join(' '), name: entry.name, release: entry.release }, dpDetail(entry))), milestones: counts.milestones.length }
 }
 
 // IOCC from its own query (ioccMilestones): Completed Releases = Release Notes or Verification Report signed in the
@@ -97,9 +111,10 @@ function ioccStream(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Pa
   const source = viewSource(state, profile.id, profile.role, profile.query, releaseConnections)
   const counts = ioccMonthCounts(source?.items ?? [], month, timeZone, streamPatterns(state.releaseSourceSettings, name), area)
   const label = (entry: { group: string; name: string; release: string }) => `${[entry.name, entry.release].filter(Boolean).join(' ')}${entry.group ? ` (${entry.group})` : ''}`
-  const releases = counts.completed.map((entry) => ({ ...(entry.group ? { type: entry.group } : {}), name: entry.name, release: entry.release, documents: entry.documents.length, approvalDate: entry.date }))
+  const ioccDetail = (entry: (typeof counts.supported)[number]): ReleaseDetail => ({ type: entry.group, date: entry.date, documents: entry.documents.length, details: entry.documents.map((signed) => ({ text: `${ioccDocumentNames[signed.document]} signed`, date: signed.date })) })
+  const releases = counts.completed.map((entry) => withDetail({ ...(entry.group ? { type: entry.group } : {}), name: entry.name, release: entry.release, documents: entry.documents.length, approvalDate: entry.date }, ioccDetail(entry)))
   const titles = counts.documents.map(({ item, document, date }) => ({ id: item.id, title: item.title, url: item.url, release: `${ioccDocumentNames[document]} signed`, approvalDate: date }))
-  return { id: profile.id, name: 'IOCC', fetchedAt: source?.fetchedAt ?? '', releases, documents: counts.documents.length, titles, supported: counts.supported.length, supportedEntries: counts.supported.map((entry) => ({ key: entry.key, label: label(entry), name: entry.name, release: entry.release })) }
+  return { id: profile.id, name: 'IOCC', fetchedAt: source?.fetchedAt ?? '', releases, documents: counts.documents.length, titles, supported: counts.supported.length, supportedEntries: counts.supported.map((entry) => withDetail({ key: entry.key, label: label(entry), name: entry.name, release: entry.release }, ioccDetail(entry))) }
 }
 
 // CP from its release-folder tree (cpReporting): Completed Releases = main Release Notes signed by QA/QE in the month,
@@ -138,10 +153,10 @@ function cpStream(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Part
   const label = (row: (typeof report.rows)[number]) => row.name.displayLabel
   return {
     id: found.profile.id, name: 'CP', fetchedAt: found.source?.fetchedAt ?? '',
-    releases: report.rows.filter((row) => row.completed).map((row) => ({ name: label(row), release: '', documents: row.signedDocuments, ...(row.releaseNotesDate ? { approvalDate: row.releaseNotesDate } : {}) })),
+    releases: report.rows.filter((row) => row.completed).map((row) => withDetail({ name: label(row), release: '', documents: row.signedDocuments, ...(row.releaseNotesDate ? { approvalDate: row.releaseNotesDate } : {}) }, { id: row.container.id, url: row.container.url })),
     documents: report.signedDocuments,
     titles: report.rows.map((row) => ({ id: row.container.id, title: label(row), url: row.container.url, release: `${row.completed ? 'Completed · ' : ''}${row.signedDocuments} QA/QE-signed document${row.signedDocuments === 1 ? '' : 's'}`, ...(row.signatures[0] ? { approvalDate: row.signatures.map((entry) => entry.date).sort()[0] } : {}) })),
-    supported: report.supported, supportedEntries: report.rows.map((row) => ({ key: String(row.container.id), label: label(row) })),
+    supported: report.supported, supportedEntries: report.rows.map((row) => withDetail({ key: String(row.container.id), label: label(row) }, { id: row.container.id, url: row.container.url, documents: row.signedDocuments })),
   }
 }
 
@@ -178,12 +193,13 @@ export function toolReportFor(state: Pick<AppState, 'azureSources' | 'releaseSou
 export function toolStream(found: Pick<NonNullable<ReturnType<typeof toolReportFor>>, 'tools' | 'toolSource' | 'report'>, name: string, master: readonly MasterTool[] | undefined = toolMasterList()): ReleaseStream {
   const { report } = found
   const status = toolMonthStatus(master, { report })
+  const toolDetail = (row: (typeof status.listed)[number]): ReleaseDetail => ({ ...(row.id != null ? { id: row.id } : {}), ...(row.url ? { url: row.url } : {}), date: row.date, documents: row.documents, details: [{ text: statusText(row) }] })
   return {
     id: found.tools.id, name, fetchedAt: found.toolSource?.fetchedAt ?? '',
-    releases: status.completed.map((row) => ({ name: statusLabelOf(row), release: '', documents: row.documents, ...(row.date ? { approvalDate: row.date } : {}) })),
+    releases: status.completed.map((row) => withDetail({ name: statusLabelOf(row), release: '', documents: row.documents, ...(row.date ? { approvalDate: row.date } : {}) }, toolDetail(row))),
     documents: report.signedDocuments,
     titles: status.listed.map((row) => ({ id: row.id ?? 0, title: statusLabelOf(row), url: row.url ?? '', release: [row.id != null ? `ID ${row.id}` : '', statusText(row)].filter(Boolean).join(' · '), ...(row.date ? { approvalDate: row.date } : {}) })),
-    supported: status.supported.length, supportedEntries: status.supported.map((row) => ({ key: `tool:${row.id ?? row.key}`, label: statusLabelOf(row) })),
+    supported: status.supported.length, supportedEntries: status.supported.map((row) => withDetail({ key: `tool:${row.id ?? row.key}`, label: statusLabelOf(row) }, toolDetail(row))),
   }
 }
 
