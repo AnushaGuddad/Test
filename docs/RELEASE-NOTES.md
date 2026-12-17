@@ -2,6 +2,15 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v21.24.0 — 2026-12-17
+
+**Added**
+- **Broadcasts** — an Admin or the Tool Owner adds a notice for the team in Admin → Pages & reports → Broadcasts: a plain-text message (up to 300 characters), Info or Warning, a start date (today) and a number of days (7 by default, 1 to 30), and an audience (everyone, or some roles). It is saved to Git (`broadcasts.json`) with who added it and when, and everyone in the audience sees it at the top of every page from its start day — newest first, at most three and ＋n more — until its last day, when it goes by itself. Each person can Dismiss it for themselves; End now and Remove stop it earlier, each asking first. A new right, “Broadcasts: add, end and remove notices shown to the team” (permissions 16), is given to Tool Owner and Admin, also in an older roles file. The message is shown as text only; people see a new broadcast when they next open the app or load from Git (BRD-01…BRD-12, UC-57, UR-54, SR-61; LIM-705).
+
+DF-1560…DF-1563, SM-760, SM-761 (R-04, R-13, R-16); TC-BRD-01…TC-BRD-09.
+
+PR #249.
+
 ## v21.23.1 — 2026-12-17
 
 **Fixed**
