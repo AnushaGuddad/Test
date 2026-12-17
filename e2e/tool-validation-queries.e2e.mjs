@@ -298,7 +298,7 @@ test('TC-TVL-27: tools from Azure DevOps are validated on their completion date 
   // Its notes are kept here: Edit notes… saves only the notes to Git; Edit stays disabled.
   await row('Minitab').getByRole('button', { name: 'Edit notes…' }).click()
   const notes = page.getByRole('dialog', { name: 'Edit notes of Minitab' })
-  assert.match(await text(notes), /comes from Azure DevOps \(Tool Validations\): its dates are changed there/)
+  assert.match(await text(notes), /comes from Azure DevOps \(Tool List \[TFS\]\): its dates are changed there/)
   await notes.getByLabel('Notes', { exact: true }).fill('Re-check the macro library')
   await notes.getByRole('button', { name: 'Save to Git' }).click()
   await notes.waitFor({ state: 'detached' })
