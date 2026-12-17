@@ -1,12 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { buildMeetingHtml, deckSlides, kindShown, meetingFeatures, meetingSlides, slideMakers } from '../src/piMeeting.ts'
+import { buildMeetingHtml, deckSlides, groupEpicLabels, groupEpicNames, groupSections, kindShown, meetingFeatures, meetingSlides, personThemeSlides, slideMakers, topicSlides } from '../src/piMeeting.ts'
+import { epicWithId } from '../src/piMeetingText.ts'
 import { deckModel, emptyArrangement, scopedKinds, unitOf } from '../src/piMeetingArrange.ts'
 import { meetingExec, releaseStreamsOf, teamStreamsOf } from '../src/piMeetingData.ts'
 import { closureSlides, epicPageItem, epicPageSlides, noTeamFigure, stillOpenCounts, teamDividerSlides, teamReleaseSlides } from '../src/piMeetingFlow.ts'
 import { addActionBlock, emptyNotes, maxItems, notesProblem, withItem } from '../src/piMeetingActions.ts'
-import { deckPlan } from '../src/piMeetingPptx.ts'
+import { deckPlan, featureValues } from '../src/piMeetingPptx.ts'
 import { defaultMeetingSettings, epicPageProblem, epicPagesProblems, groupDividerCountsLabel, groupStreamsFor, groupStreamsProblems, meetingSettingsChanges, mergeMeetingSettings, parseMeetingSettings, readEpicPages, readGroupStreams, serializeMeetingSettings, streamsOfGroup, withDefaultFlow, withGroupStreams } from '../src/piMeetingSettings.ts'
 import { completeHidden, completeOrder, defaultHiddenSlides, defaultSlideOrder, legacySlideOrder, readSlides, slideKindLabel, slideKindNote } from '../src/piMeetingSlides.ts'
 import { expirySourceRows, maxSourceBars, moreBarsText, noSource, toolSlides, toolsSnapshot } from '../src/piMeetingTools.ts'
@@ -177,7 +178,7 @@ test('PIR-283: a team divider — TEAM · n OF N, the name, the short name, the 
   assert.deepEqual(tilesOf(second.body), ['In the PI: 3', 'Still open: 1'], 'the Feature moved to a later PI counts (PIR-98)')
   assert.match(plain(first.body), /1 closed outside the PI’s dates/, 'PLS: 202 closed the day after the PI (PIR-295)')
   assert.match(plain(first.body), />PLS</)
-  assert.match(first.body, /<ul class="epics"><li><div class="[^"]*">Audits<\/div><\/li>/, 'the Epics as bullets (PIR-283)')
+  assert.match(first.body, /<ul class="epics"><li><div class="[^"]*">#110 Audits<\/div><\/li>/, 'the Epics as bullets (PIR-283)')
   assert.doesNotMatch(first.body, /People|under an earlier team/)
   // The tick of PIR-272 / PIR-280 — the one setting: four counts instead of the one.
   assert.equal(groupDividerCountsLabel, 'Show the counts on team dividers')
@@ -469,4 +470,46 @@ test('PIR-295: Still open on the team divider and the Closure slide — not Clos
   const open = teamDividerSlides(meeting, { label: 'Team A', team: { name: 'Team A', short: '', epics: [] }, features: list }, 0, 1, [])
   assert.deepEqual(tilesOf(open[0].body), ['In the PI: 6', 'Still open: 2'])
   assert.match(plain(open[0].body), /not Closed \/ Done, not carried forward/)
+})
+
+// PIR-296 (product owner, 17 Dec 2026: "Add the Feature ID, Epic ID in PI Review"; TC-PIR-406).
+test('PIR-296: the Epics of a team divider with their IDs — "#110 Audits"; General / Misc by Epic ID with "No Epic" last; the .pptx carries the same text', () => {
+  assert.equal(epicWithId(110, 'Audits'), '#110 Audits')
+  assert.equal(epicWithId(110, ''), '#110')
+  assert.equal(epicWithId(undefined, ''), 'No Epic')
+  assert.equal(epicWithId(undefined, 'Loose name'), 'Loose name')
+  const settings = teamed({ teams: [pls], general: { name: 'General / Misc', epics: [], include: true } })
+  const meeting = meetingOf(settings)
+  const sections = groupSections(meeting)
+  assert.deepEqual(sections.map((section) => groupEpicLabels(meeting, section)), [['#110 Audits'], ['#100 Tools', '#120 Plans']])
+  const loose = { label: 'General / Misc', general: settings.general, features: [{ ...features[0], epic: '', epicId: undefined }, ...features.slice(3)] }
+  assert.equal(groupEpicLabels(meeting, loose).at(-1), 'No Epic', '"No Epic" last')
+  const dividers = meetingSlides(meeting).filter((slide) => slide.kind === 'group-flow' && slide.eyebrow.startsWith('TEAM'))
+  assert.deepEqual(dividers.map((slide) => [...slide.body.matchAll(/<li><div class="[^"]*">([^<]*)<\/div><\/li>/g)].map((found) => found[1])), [['#110 Audits'], ['#100 Tools', '#120 Plans']])
+  // PIR-283's other divider (the Sections per person, PIR-271) keeps the names.
+  assert.deepEqual(groupEpicNames(meeting, sections[0]), ['Audits'])
+  // The .pptx draws the same slide from its HTML.
+  const native = deckPlan(meeting).filter((entry) => entry.from === 'native' && entry.slide.kind === 'group-flow' && entry.slide.eyebrow.startsWith('TEAM'))
+  assert.ok(native.length === 2 && native[0].slide.body.includes('#110 Audits'))
+})
+
+test('PIR-296: Topics for discussion names each point’s Features by ID and title, also a point joined from several Features; Learnings and Struggles per person keep the titles', () => {
+  const same = features.map((entry) => entry.id === 204 ? { ...entry, assignedTo: 'Rita Gomez' } : entry)
+  const topics = topicSlides({ ...meetingOf(), features: same })
+  assert.equal(topics.length, 1)
+  assert.match(topics[0].body, /book the rig early<\/div><\/td><td><div class=\"c l1\">#201 Feature 201, #204 Feature 204<\/div>/)
+  assert.match(topics[0].body, /vendor late<\/div><\/td><td><div class=\"c l1\">#201 Feature 201, #204 Feature 204<\/div>/)
+  const untitled = topicSlides({ ...meetingOf(), features: same.map((entry) => entry.id === 201 ? { ...entry, title: '' } : entry) })
+  assert.match(untitled[0].body, />#201, #204 Feature 204<\/div>/, 'a Feature without a title by its ID once')
+  const person = personThemeSlides({ ...meetingOf(), features: same })
+  assert.match(person[0].body, />Feature 201, Feature 204<\/div>/)
+})
+
+test('PIR-296: a Feature slide shows the Epic with its ID — the Epic fact "#110 Audits" in the HTML deck and {Epic} of the .pptx; "No Epic" without one', () => {
+  const meeting = meetingOf()
+  const slide = meetingSlides({ ...meeting, settings: { ...meeting.settings, hiddenSlides: [] } }).find((entry) => entry.title === '#201 Feature 201')
+  assert.match(slide.body, /<dt>Epic<\/dt><dd[^>]*>#110 Audits<\/dd>/)
+  assert.equal(featureValues(meeting, features[0]).Epic, '#110 Audits')
+  assert.equal(featureValues(meeting, features[0]).FeatureId, '201')
+  assert.equal(featureValues(meeting, { ...features[0], epic: '', epicId: undefined }).Epic, 'No Epic')
 })

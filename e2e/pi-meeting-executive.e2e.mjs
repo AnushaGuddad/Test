@@ -253,7 +253,7 @@ test('TC-PIR-61: the Scrum Master sets up the meeting presentation (a low-contra
   // Raised by.
   await go('Rita Gomez')
   assert.equal(await current(file).locator('.eyebrow').innerText(), 'TOPICS FOR DISCUSSION · 1 OF 1')
-  assert.match(await text(current(file)), /Learnings Calibrate first Lab rig upgrade Struggles Vendor was late Lab rig upgrade/)
+  assert.match(await text(current(file)), /Learnings Calibrate first #201 Lab rig upgrade Struggles Vendor was late #201 Lab rig upgrade/)
   assert.doesNotMatch(await text(current(file)), /Ken Ito|Raised by/)
   // Releases of Platform: no Release Details data, said so.
   await go('Releases in the PI')
@@ -629,7 +629,7 @@ test('TC-PIR-108: the Scrum Master sets up the groups with General / Misc and th
   assert.equal(await text(current(file).locator('.eyebrow')), 'TOPICS FOR DISCUSSION · 1 OF 1')
   assert.deepEqual(await current(file).locator('thead th').allInnerTexts(), ['Point', 'Features'])
   assert.deepEqual(await current(file).locator('tr.group').allInnerTexts(), ['Learnings', 'Struggles'])
-  assert.equal(await text(current(file).locator('tr.tone-learnings')), 'Calibrate first Lab rig upgrade')
+  assert.equal(await text(current(file).locator('tr.tone-learnings')), 'Calibrate first #201 Lab rig upgrade')
   await shot(file, 'pi-groups-6-topics')
   assert.deepEqual(requests, [], 'no request leaves the file')
   assert.deepEqual(problems, [])
