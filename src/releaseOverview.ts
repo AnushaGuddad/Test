@@ -6,10 +6,10 @@ import { releaseFor, releaseOf } from './releasePath.ts'
 import { allStreams, defaultStreams, profileForStream, profilesForStream, sitExportRead, streamArea, streamOfProfile, streamsVersion, toolQueries, type ReleaseRule } from './streams.ts'
 import { statusLabelOf, statusText, toolMasterList, toolMasterVersion, toolMonthReport, toolMonthStatus, toolQueryIndex, type MasterTool } from './toolQueries.ts'
 import { cpMonthReport, cpNameIndex, cpSignatures, fieldReader } from './cpReporting.ts'
-import { countStreams, modelFolderFilter, normalizeReleaseSourceSettings, releaseRegister, streamPatterns, viewMonthOf, type EnteredCounts, type ModelFolderFilter } from './releaseSource.ts'
-import { cachedModelReleases, parseExportDate, releasesInMonth } from './windchillReleases.ts'
+import { countStreams, modelFolderFilter, normalizeReleaseSourceSettings, releaseRegister, streamPatterns, viewDateOf, viewMonthOf, type EnteredCounts, type ModelFolderFilter } from './releaseSource.ts'
+import { cachedModelReleases, parseExportDate, releasesOnDays } from './windchillReleases.ts'
 import { windchillCell } from './windchillViews.ts'
-import { utcMonthKey } from './businessTime.ts'
+import { inDays, monthDays, utcMonthKey, type DayRange } from './businessTime.ts'
 import { viewSource } from './viewSources.ts'
 import { dpMilestoneLabel, dpMonthCounts, type SupportedRelease } from './dpMilestones.ts'
 import { ioccDocumentNames, ioccMonthCounts } from './ioccMilestones.ts'
@@ -55,18 +55,19 @@ export function modelPartOf(state: ModelState) {
   return { filter, source: read.source, columns: read.columns, result: cachedModelReleases(read.source.rows, read.columns, filter, { locationColumn: read.locationColumn }) }
 }
 // The month's Windchill releases (a document dated in the month, UTC, CON-73) and their documents dated in it.
-export function modelMonth(part: NonNullable<ReturnType<typeof modelPartOf>>, month: string) {
-  const releases = part.result ? releasesInMonth(part.result.releases, month) : []
+// days (QV-81): only the documents dated on a day of the range, and the releases that have one.
+export function modelMonth(part: NonNullable<ReturnType<typeof modelPartOf>>, month: string, days?: DayRange) {
   const date = part.result?.dateColumn
-  const inMonth = (row: Record<string, unknown>) => { if (!date) return false; const at = parseExportDate(windchillCell(row, date)); return at !== undefined && utcMonthKey(at) === month }
+  const releases = part.result ? releasesOnDays(part.result.releases, month, date, days) : []
+  const inMonth = (row: Record<string, unknown>) => { if (!date) return false; const at = parseExportDate(windchillCell(row, date)); return at !== undefined && utcMonthKey(at) === month && inDays(at, days) }
   return releases.map((release) => ({ release, documents: release.documents.filter((document) => inMonth(document.row)) }))
 }
 const isoOf = (at: number | undefined) => at === undefined ? undefined : new Date(at).toISOString()
 // CMR-07: the stream's Azure DevOps releases of the month with its Windchill releases added, each once.
-function withModels(stream: ReleaseStream, state: ModelState, month: string): ReleaseStream {
+function withModels(stream: ReleaseStream, state: ModelState, month: string, days?: DayRange): ReleaseStream {
   const part = modelPartOf(state)
   if (!part) return stream
-  const found = modelMonth(part, month)
+  const found = modelMonth(part, month, days)
   let next = -1
   const dateOf = (document: { row: Record<string, unknown> }) => part.result?.dateColumn ? parseExportDate(windchillCell(document.row, part.result.dateColumn)) : undefined
   // QV-76: the release's date in the month is its newest document dated in it, as its UTC day (approvalDate is its
@@ -79,9 +80,10 @@ function withModels(stream: ReleaseStream, state: ModelState, month: string): Re
 }
 
 // One view's releases in the month, read with its stream's rule (streams.ts; others use the general path rule).
-function streamOf(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Partial<Pick<AppState, 'releaseSourceSettings'>>, profile: AzureConnectionProfileSummary, releaseConnections: number, month: string, timeZone?: string, rule: ReleaseRule = 'path', patterns: NamingPattern[] = [], area?: string[]): ReleaseStream {
+// days (QV-81): only the documents approved (else changed) on a day of the range.
+function streamOf(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Partial<Pick<AppState, 'releaseSourceSettings'>>, profile: AzureConnectionProfileSummary, releaseConnections: number, month: string, timeZone?: string, rule: ReleaseRule = 'path', patterns: NamingPattern[] = [], area?: string[], days?: DayRange): ReleaseStream {
   const source = viewSource(state, profile.id, profile.role, profile.query, releaseConnections)
-  const inMonth = (source?.items ?? []).filter((item) => viewMonthOf(item, timeZone) === month)
+  const inMonth = (source?.items ?? []).filter((item) => viewMonthOf(item, timeZone) === month && inDays(viewDateOf(item), days))
   const label = (found: { group?: string; name: string; release: string }) => `${[found.name, found.release].filter(Boolean).join(' ')}${found.group ? ` (${found.group})` : ''}`
   const releases = releaseRegister(inMonth, [], { rule, patterns, area }).map(({ group, name, release, documents, approvalDate }) => ({ ...(group ? { type: group } : {}), name, release, documents, ...(approvalDate ? { approvalDate } : {}) }))
   // The month's documents of a release, by the query's Title, oldest approval first.
@@ -92,9 +94,9 @@ function streamOf(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Part
 
 // DP from its own query: Completed Releases = DT (DDT) Done in the month, Supported Releases = DT, SFV, PRD and RPE
 // Done in the month (dpMilestones); the milestones counted are listed as its titles.
-function dpStream(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Partial<Pick<AppState, 'releaseSourceSettings'>>, profile: AzureConnectionProfileSummary, releaseConnections: number, month: string, timeZone?: string): ReleaseStream {
+function dpStream(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Partial<Pick<AppState, 'releaseSourceSettings'>>, profile: AzureConnectionProfileSummary, releaseConnections: number, month: string, timeZone?: string, days?: DayRange): ReleaseStream {
   const source = viewSource(state, profile.id, profile.role, profile.query, releaseConnections)
-  const counts = dpMonthCounts(source?.items ?? [], month, timeZone)
+  const counts = dpMonthCounts(source?.items ?? [], month, timeZone, days)
   const supportedByKey = new Map(counts.supported.map((entry) => [entry.key, entry]))
   const dpDetail = (entry: SupportedRelease): ReleaseDetail => ({ id: entry.item.id, url: entry.item.url, state: entry.item.state, date: entry.date, noDocuments: true, details: (supportedByKey.get(entry.key) ?? entry).milestones.map((done) => ({ text: `${dpMilestoneLabel(done.milestone)} Done`, date: done.date })) })
   const releases = counts.completed.map((entry) => withDetail({ name: entry.name, release: entry.release, documents: 0, approvalDate: entry.date }, dpDetail(entry)))
@@ -107,9 +109,9 @@ function dpStream(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Part
 // month, Supported Releases = Release Plan, Release Notes or Verification Report signed in the month — each release
 // once; the signed documents are its titles.
 // name, area: a custom stream "Like IOCC" (STR-03) — its own naming patterns and the Area Path segment after its name.
-function ioccStream(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Partial<Pick<AppState, 'releaseSourceSettings'>>, profile: AzureConnectionProfileSummary, releaseConnections: number, month: string, timeZone?: string, name = 'IOCC', area?: string[]): ReleaseStream {
+function ioccStream(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Partial<Pick<AppState, 'releaseSourceSettings'>>, profile: AzureConnectionProfileSummary, releaseConnections: number, month: string, timeZone?: string, name = 'IOCC', area?: string[], days?: DayRange): ReleaseStream {
   const source = viewSource(state, profile.id, profile.role, profile.query, releaseConnections)
-  const counts = ioccMonthCounts(source?.items ?? [], month, timeZone, streamPatterns(state.releaseSourceSettings, name), area)
+  const counts = ioccMonthCounts(source?.items ?? [], month, timeZone, streamPatterns(state.releaseSourceSettings, name), area, days)
   const label = (entry: { group: string; name: string; release: string }) => `${[entry.name, entry.release].filter(Boolean).join(' ')}${entry.group ? ` (${entry.group})` : ''}`
   const ioccDetail = (entry: (typeof counts.supported)[number]): ReleaseDetail => ({ type: entry.group, date: entry.date, documents: entry.documents.length, details: entry.documents.map((signed) => ({ text: `${ioccDocumentNames[signed.document]} signed`, date: signed.date })) })
   const releases = counts.completed.map((entry) => withDetail({ ...(entry.group ? { type: entry.group } : {}), name: entry.name, release: entry.release, documents: entry.documents.length, approvalDate: entry.date }, ioccDetail(entry)))
@@ -132,7 +134,7 @@ function cached<T>(cache: WeakMap<object, Map<string, T>>, items: object, key: s
 }
 const cpTree = (items: AzureWorkItem[], columns: Columns, timeZone?: string) => cached(treeCache, items, JSON.stringify([columns ?? null, timeZone ?? '']), () => cpSignatures(items, columns, undefined, timeZone))
 const cpNames = (items: AzureWorkItem[], columns: Columns) => cached(namesCache, items, JSON.stringify(columns ?? null), () => cpNameIndex(items, columns))
-export function cpReportFor(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Partial<Pick<AppState, 'releaseSourceSettings'>>, profiles: AzureConnectionProfileSummary[], month: string, timeZone?: string) {
+export function cpReportFor(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Partial<Pick<AppState, 'releaseSourceSettings'>>, profiles: AzureConnectionProfileSummary[], month: string, timeZone?: string, days?: DayRange) {
   const stream = defaultStreams.find((entry) => entry.rule === 'cp')!
   const tree = profileForStream(stream, profiles)
   if (!tree) return undefined
@@ -144,11 +146,11 @@ export function cpReportFor(state: Pick<AppState, 'azureSources' | 'releaseSourc
   const withField = (name: string) => candidates.map((entry) => ({ ...entry, count: entry.found.items.filter((item) => entry.field(item, name)).length })).filter((entry) => entry.count > 0).sort((a, b) => b.count - a.count)[0]
   const chosen = withField('Content') ?? withField('Release')
   const enrichment = chosen?.found, enrichmentName = chosen ? chosen.profile.viewName || chosen.profile.reason : undefined
-  const report = cpMonthReport(cpTree(source?.items ?? [], source && 'columns' in source ? source.columns : undefined, timeZone), month, enrichment ? cpNames(enrichment.items, 'columns' in enrichment ? enrichment.columns : undefined) : undefined)
+  const report = cpMonthReport(cpTree(source?.items ?? [], source && 'columns' in source ? source.columns : undefined, timeZone), month, enrichment ? cpNames(enrichment.items, 'columns' in enrichment ? enrichment.columns : undefined) : undefined, undefined, days)
   return { profile: tree, source, enrichment, enrichmentName, report }
 }
-function cpStream(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Partial<Pick<AppState, 'releaseSourceSettings'>>, profiles: AzureConnectionProfileSummary[], month: string, timeZone?: string): ReleaseStream {
-  const found = cpReportFor(state, profiles, month, timeZone)!
+function cpStream(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Partial<Pick<AppState, 'releaseSourceSettings'>>, profiles: AzureConnectionProfileSummary[], month: string, timeZone?: string, days?: DayRange): ReleaseStream {
+  const found = cpReportFor(state, profiles, month, timeZone, days)!
   const { report } = found
   const label = (row: (typeof report.rows)[number]) => row.name.displayLabel
   return {
@@ -166,7 +168,7 @@ function cpStream(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Part
 // The index is read once per fetched data set and settings (KB-27).
 const toolIndexCache = new WeakMap<object, WeakMap<object, Map<string, ReturnType<typeof toolQueryIndex>>>>()
 const noDocuments: AzureWorkItem[] = []
-export function toolReportFor(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Partial<Pick<AppState, 'releaseSourceSettings'>>, profiles: AzureConnectionProfileSummary[], month: string, timeZone?: string) {
+export function toolReportFor(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Partial<Pick<AppState, 'releaseSourceSettings'>>, profiles: AzureConnectionProfileSummary[], month: string, timeZone?: string, days?: DayRange) {
   const stream = defaultStreams.find((entry) => entry.rule === 'tool')!
   const queries = toolQueries(stream, profiles)
   if (!queries.tools || !queries.documents) return undefined
@@ -184,7 +186,7 @@ export function toolReportFor(state: Pick<AppState, 'azureSources' | 'releaseSou
   const key = JSON.stringify([settings?.completionField ?? '', timeZone ?? '', patterns, toolColumns ?? null, documentColumns ?? null])
   let index = byKey.get(key)
   if (!index) { index = toolQueryIndex(toolItems, toolColumns, documentItems, documentColumns, { completionField: settings?.completionField, patterns, timeZone }); byKey.set(key, index) }
-  return { tools: queries.tools, documents: queries.documents, how: queries.how, toolSource: tools, documentSource: documents, report: toolMonthReport(index, month) }
+  return { tools: queries.tools, documents: queries.documents, how: queries.how, toolSource: tools, documentSource: documents, report: toolMonthReport(index, month, days) }
 }
 // TVL-36: Tool Validations in Pulse Check, the Monthly pack and the cumulative chart count the master list's tools by
 // their Current Month Status (toolMonthStatus — the same rule as the Master list column and its count cards):
@@ -207,9 +209,13 @@ export function toolStream(found: Pick<NonNullable<ReturnType<typeof toolReportF
 // connection named like it, also before it is fetched; a stream without a connection is listed as not set up.
 // The streams of a month are worked out once per data set (KB-27): the store replaces its arrays on every change, so
 // the same profiles, sources and month always give the same streams. Callers only read the result.
+// days (QV-81, Pulse Check's Date range): only the days of the month in the range — every stream checks each piece of
+// evidence by its own date before it makes its releases unique. A range that covers the whole month is the month
+// itself (monthDays), the same cached streams. The days are part of the cache key.
 const none = {}
 const streamCache = new WeakMap<object, WeakMap<object, WeakMap<object, WeakMap<object, WeakMap<object, Map<string, ReleaseStream[]>>>>>>()
-export function defaultStreamReleases(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Partial<Pick<AppState, 'releaseSourceSettings'>>, profiles: AzureConnectionProfileSummary[], month: string, timeZone?: string): ReleaseStream[] {
+export function defaultStreamReleases(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Partial<Pick<AppState, 'releaseSourceSettings'>>, profiles: AzureConnectionProfileSummary[], month: string, timeZone?: string, range?: DayRange): ReleaseStream[] {
+  const days = monthDays(month, range)
   let bySources = streamCache.get(profiles)
   if (!bySources) { bySources = new WeakMap(); streamCache.set(profiles, bySources) }
   let byRelease = bySources.get(state.azureSources ?? none)
@@ -225,16 +231,16 @@ export function defaultStreamReleases(state: Pick<AppState, 'azureSources' | 're
   if (!byMonth) { byMonth = new Map(); byExports.set(exports, byMonth) }
   // QV-60: my own naming patterns changing works the streams out again; STR-02: so does a custom stream added or changed.
   // TVL-36: so does the master list of Tool Validations.
-  const key = `${month}\u0000${timeZone ?? ''}\u0000${myPatternsVersion()}\u0000${streamsVersion()}\u0000${toolMasterVersion()}`
+  const key = `${month}\u0000${timeZone ?? ''}\u0000${myPatternsVersion()}\u0000${streamsVersion()}\u0000${toolMasterVersion()}${days ? `\u0000${days.from}\u0000${days.to}` : ''}`
   const cached = byMonth.get(key)
   if (cached) return cached
-  const streams = computeStreams(state, profiles, month, timeZone)
+  const streams = computeStreams(state, profiles, month, timeZone, days)
   byMonth.set(key, streams)
   return streams
 }
-function computeStreams(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Partial<Pick<AppState, 'releaseSourceSettings'>>, profiles: AzureConnectionProfileSummary[], month: string, timeZone?: string): ReleaseStream[] {
+function computeStreams(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Partial<Pick<AppState, 'releaseSourceSettings'>>, profiles: AzureConnectionProfileSummary[], month: string, timeZone?: string, days?: DayRange): ReleaseStream[] {
   const overrides = normalizeReleaseSourceSettings(state.releaseSourceSettings).countOverrides ?? {}
-  return computeStreamsOnly(state, profiles, month, timeZone).map((stream) => {
+  return computeStreamsOnly(state, profiles, month, timeZone, days).map((stream) => {
     if (!(countStreams as readonly string[]).includes(stream.name)) return stream
     const noData = stream.notSetUp ? 'not set up' : !stream.fetchedAt ? 'not fetched yet' : ''
     if (!noData) return stream
@@ -245,19 +251,19 @@ function computeStreams(state: Pick<AppState, 'azureSources' | 'releaseSource'> 
 // QV-58: the Completed and Supported counts of a stream in a month — its data, else the counts an Admin entered.
 export const completedCount = (stream: Pick<ReleaseStream, 'releases' | 'entered' | 'noData'>) => stream.noData && stream.entered?.completed != null ? stream.entered.completed : stream.releases.length
 export const supportedCount = (stream: Pick<ReleaseStream, 'supported' | 'entered' | 'noData'>) => stream.noData && stream.entered?.supported != null ? stream.entered.supported : stream.supported
-function computeStreamsOnly(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Partial<Pick<AppState, 'releaseSourceSettings'>>, profiles: AzureConnectionProfileSummary[], month: string, timeZone?: string): ReleaseStream[] {
+function computeStreamsOnly(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Partial<Pick<AppState, 'releaseSourceSettings'>>, profiles: AzureConnectionProfileSummary[], month: string, timeZone?: string, days?: DayRange): ReleaseStream[] {
   const releaseConnections = profiles.filter((profile) => profile.role === 'release-source').length
   // STR-02: the built-in streams, then the custom ones. A custom stream "Like DP" reads its releases with DP's path rule
   // only (DP's milestones and data sets are DP's own); "Like IOCC" counts Completed and Supported as IOCC does.
   return allStreams().filter((stream) => stream.source === 'azure').map((stream) => {
     const profile = profileForStream(stream, profiles)
-    if (stream.rule === 'dp' && profile && !stream.custom) return { ...dpStream(state, profile, releaseConnections, month, timeZone), name: stream.name }
-    if (stream.rule === 'iocc' && profile) return { ...ioccStream(state, profile, releaseConnections, month, timeZone, stream.name, streamArea(stream)), name: stream.name }
-    if (stream.rule === 'cp' && profile) return cpStream(state, profiles, month, timeZone)
-    if (stream.rule === 'tool' && !stream.custom && profile) { const two = toolReportFor(state, profiles, month, timeZone); if (two) return toolStream(two, stream.name) }
-    const found: ReleaseStream = profile ? { ...streamOf(state, profile, releaseConnections, month, timeZone, stream.rule, streamPatterns(state.releaseSourceSettings, stream.name), streamArea(stream)), name: stream.name } : { id: `stream:${stream.name}`, name: stream.name, fetchedAt: '', releases: [], documents: 0, titles: [], notSetUp: true }
+    if (stream.rule === 'dp' && profile && !stream.custom) return { ...dpStream(state, profile, releaseConnections, month, timeZone, days), name: stream.name }
+    if (stream.rule === 'iocc' && profile) return { ...ioccStream(state, profile, releaseConnections, month, timeZone, stream.name, streamArea(stream), days), name: stream.name }
+    if (stream.rule === 'cp' && profile) return cpStream(state, profiles, month, timeZone, days)
+    if (stream.rule === 'tool' && !stream.custom && profile) { const two = toolReportFor(state, profiles, month, timeZone, days); if (two) return toolStream(two, stream.name) }
+    const found: ReleaseStream = profile ? { ...streamOf(state, profile, releaseConnections, month, timeZone, stream.rule, streamPatterns(state.releaseSourceSettings, stream.name), streamArea(stream), days), name: stream.name } : { id: `stream:${stream.name}`, name: stream.name, fetchedAt: '', releases: [], documents: 0, titles: [], notSetUp: true }
     // CMR-07: Content / Model Releases adds its Windchill releases (S&S IT export, folder filter) to every count.
-    return stream.models && !stream.custom ? withModels(found, state, month) : found
+    return stream.models && !stream.custom ? withModels(found, state, month, days) : found
   })
 }
 

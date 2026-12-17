@@ -16,18 +16,23 @@ import { ScopeSwitch } from '../components/ScopeSwitch'
 import { TeamFilterBar } from '../components/TeamFilterBar'
 import { defaultStreamReleases, type ReleaseStream } from '../releaseOverview'
 import { allStreams, streamLabel, windchillOptionsForView, windchillStreamExports } from '../streams'
-import { formatDate, formatDateTime, formatHours, monthName } from '../format'
-import { utcToday } from '../businessTime'
+import { formatDate, formatDateTime, formatHours, formatShortDate, monthName } from '../format'
+import { utcToday, type DayRange } from '../businessTime'
 import type { WindchillWorkspace } from '../useWindchill'
 import { ongoingWork, previousMonth, releaseComparison, workFlow } from '../pulseCheck'
-import { periodComparison, periodKinds, periodStreams, periodWorkFlow, previousPeriod, recentPeriods, type PeriodKind } from '../pulsePeriods'
+import { periodComparison, periodStreams, periodWorkFlow, previousPeriod, pulsePeriodKinds, recentPeriods } from '../pulsePeriods'
+import { daysElapsed, monthRange, previousRange, rangeDays, rangeFileLabel, rangeProblem, rangeSlices, readPulsePeriod, type PulsePeriodChoice, type RangeSlice } from '../pulseRange'
+import { piMonths, piSpanOf, type PiSpan } from '../piSpan'
+import { defaultPi, piLabel, piOptions, samePi } from '../piReview'
+import { usePiIterations } from './usePiChoice'
+import { useNow } from '../useNow'
 import { timeWritingGaps, timeWritingMonth } from '../azureInsights'
 import { capacityContext, capacityModel, inTeam, itemsForPerson, itemsForTeam, teamFiltered } from '../capacity'
 import { withViewedProfile } from '../calculationProfiles'
 import { ProfilePicker } from '../components/CalculationProfilesPanel'
 import { isMine } from '../myWork'
 import { usePersonScope, useTeamFilter } from '../usePersonScope'
-import { EmptyState, Metric, Metrics, Page, Pill, TablePanel } from '../components/ui'
+import { EmptyState, Metric, Metrics, Notice, Page, Pill, TablePanel } from '../components/ui'
 import type { AzureWorkspace } from '../useAzureWorkspace'
 import type { GitStorage } from '../useGitStorage'
 import type { MonthlyPackStore } from '../useMonthlyPack'
@@ -61,9 +66,23 @@ export function PulseCheckPage({ month, azure, store, my, navigate, windchill, o
   const [dpList, setDpListState] = useState(() => { try { return localStorage.getItem(dpListKey) === 'open' } catch { return false } })
   const setDpList = (open: boolean) => { setDpListState(open); try { localStorage.setItem(dpListKey, open ? 'open' : 'closed') } catch { /* convenience only */ } }
   const last = previousMonth(month)
-  // QV-50: Month (the tabs below), or a calendar Quarter / Half-year / Year compared with the period before.
-  const [period, setPeriodState] = useState<{ kind: PeriodKind; key: string }>(() => { try { const saved = (views?.filter('pulse', (value) => value && typeof value === 'object' ? value : undefined) ?? JSON.parse(localStorage.getItem(periodKey) ?? '{}')) as { kind?: PeriodKind; key?: string }; return periodKinds.some(([kind]) => kind === saved.kind) ? { kind: saved.kind!, key: saved.key ?? '' } : { kind: 'month', key: '' } } catch { return { kind: 'month', key: '' } } })
-  const setPeriod = (next: { kind: PeriodKind; key: string }) => { setPeriodState(next); try { localStorage.setItem(periodKey, JSON.stringify(next)) } catch { /* convenience only */ } views?.setFilter('pulse', next) }
+  // QV-50: Month (the tabs below), or a calendar Quarter / Half-year / Year compared with the period before; QV-80: a PI
+  // or a Date range. The saved choice is checked on read (readPulsePeriod): what cannot be read opens Month.
+  const [period, setPeriodState] = useState<PulsePeriodChoice>(() => { try { return readPulsePeriod(views?.filter('pulse', (value) => value && typeof value === 'object' ? value : undefined) ?? JSON.parse(localStorage.getItem(periodKey) ?? '{}')) } catch { return { kind: 'month', key: '' } } })
+  const setPeriod = (next: PulsePeriodChoice) => { setPeriodState(next); try { localStorage.setItem(periodKey, JSON.stringify(next)) } catch { /* convenience only */ } views?.setFilter('pulse', next) }
+  // QV-80: the From / To fields as typed; the range counted is the last valid one (period), the reason shown under them.
+  const [draft, setDraft] = useState<DayRange>(() => period.kind === 'range' && period.from && period.to ? { from: period.from, to: period.to } : monthRange(last))
+  const rangeWhy = period.kind === 'range' ? rangeProblem(draft.from, draft.to) : ''
+  const setRange = (next: DayRange) => { setDraft(next); if (!rangeProblem(next.from, next.to)) setPeriod({ kind: 'range', key: '', from: next.from, to: next.to }) }
+  // QV-82, SM-740: the PIs and their dates — the Time Writing connection's iteration tree, read (read only, the viewer's
+  // own PAT, as PI Review reads it) only while Period is PI; with any other period nothing is read.
+  const iterations = usePiIterations(azure, period.kind === 'pi')
+  const now = useNow(3_600_000)
+  const pis = useMemo(() => period.kind !== 'pi' ? [] : piOptions(iterations.list ?? [], azure.items).map((pi) => ({ pi, ...piSpanOf(iterations.list, pi) })), [period.kind, iterations.list, azure.items])
+  const currentPi = useMemo(() => period.kind !== 'pi' || !iterations.done ? '' : defaultPi(iterations.list, azure.items, now, iterations.problem).pi, [period.kind, iterations.done, iterations.list, azure.items, iterations.problem, now])
+  const piChosen = period.kind !== 'pi' ? undefined : pis.find((entry) => samePi(entry.pi, period.key)) ?? (period.key ? undefined : pis.find((entry) => samePi(entry.pi, currentPi)) ?? pis[0])
+  // A saved PI no longer listed (once the PIs are read) opens Month.
+  const kind: PulsePeriodChoice['kind'] = period.kind === 'pi' && iterations.done && period.key && !piChosen ? 'month' : period.kind
   // The default streams, in order: DP, CP, IOCC, Content and Tool Validations from their connections, S&S IT (and
   // later ECP) from their Windchill exports.
   // Each ECP export on its own line (CON-87).
@@ -107,25 +126,65 @@ export function PulseCheckPage({ month, azure, store, my, navigate, windchill, o
     </TablePanel>}
   </>
   const tabLabels: [Tab, string][] = [['releases', `Releases · ${monthName(last)}`], ['last', `Last month · ${monthName(last)}`], ['ongoing', 'Ongoing activities'], ['current', `Current month releases · ${monthName(month)}`], ['pack', `Monthly pack · ${monthName(last)}`]]
-  const choices = period.kind === 'month' ? [] : recentPeriods(period.kind, last)
+  const calendar = kind === 'quarter' || kind === 'half' || kind === 'year' ? kind : undefined
+  const choices = calendar ? recentPeriods(calendar, last) : []
   const chosen = choices.find((entry) => entry.key === period.key) ?? choices[0]
+  const piText = (entry: { pi: string; span?: PiSpan }) => `${piLabel(entry.pi)} · ${entry.span ? `${formatShortDate(entry.span.start)} – ${formatShortDate(entry.span.end)}` : 'dates not known'}`
+  const choose = (next: string) => {
+    if (next === 'range') { const range = period.kind === 'range' && period.from && period.to ? { from: period.from, to: period.to } : monthRange(last); setDraft(range); setPeriod({ kind: 'range', key: '', ...range }) }
+    else setPeriod({ kind: next as PulsePeriodChoice['kind'], key: '' })
+  }
   const periodBar = <div className="button-row pulse-period" role="group" aria-label="Pulse Check period and streams">
-    <label className="inline-select">Period<select value={period.kind} onChange={(event) => setPeriod({ kind: event.target.value as PeriodKind, key: '' })}>{periodKinds.map(([kind, label]) => <option key={kind} value={kind}>{label}</option>)}</select></label>
-    {chosen && <label className="inline-select">{periodKinds.find(([kind]) => kind === period.kind)?.[1]}<select value={chosen.key} onChange={(event) => setPeriod({ kind: period.kind, key: event.target.value })}>{choices.map((entry) => <option key={entry.key} value={entry.key}>{entry.label}</option>)}</select></label>}
+    <label className="inline-select">Period<select value={kind} onChange={(event) => choose(event.target.value)}>{pulsePeriodKinds.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+    {chosen && <label className="inline-select">{pulsePeriodKinds.find(([value]) => value === kind)?.[1]}<select value={chosen.key} onChange={(event) => setPeriod({ kind: chosen.kind, key: event.target.value })}>{choices.map((entry) => <option key={entry.key} value={entry.key}>{entry.label}</option>)}</select></label>}
+    {kind === 'pi' && (pis.length > 0
+      ? <label className="inline-select">PI<select value={piChosen?.pi ?? ''} onChange={(event) => setPeriod({ kind: 'pi', key: event.target.value })}>{pis.map((entry) => <option key={entry.pi} value={entry.pi}>{piText(entry)}</option>)}</select></label>
+      : <span className="muted">{iterations.done ? 'No PI is known yet.' : 'Reading the PIs…'}</span>)}
+    {kind === 'pi' && <button type="button" className="ghost" disabled={!piChosen?.span} title={piChosen?.span ? `Count ${formatShortDate(piChosen.span.start)} – ${formatShortDate(piChosen.span.end)} by day, as a Date range` : 'The PI’s dates are not known.'} onClick={() => { if (piChosen?.span) setRange({ from: piChosen.span.start, to: piChosen.span.end }) }}>Use the PI’s dates</button>}
+    {kind === 'range' && <>
+      <label className="inline-select">From<input type="date" aria-label="From" value={draft.from} max={draft.to || undefined} aria-invalid={rangeWhy ? true : undefined} onChange={(event) => setRange({ from: event.target.value, to: draft.to })} /></label>
+      <label className="inline-select">To<input type="date" aria-label="To" value={draft.to} min={draft.from || undefined} aria-invalid={rangeWhy ? true : undefined} onChange={(event) => setRange({ from: draft.from, to: event.target.value })} /></label>
+    </>}
     <MultiSelect label="Streams not counted" options={known.map((name) => [name, streamLabel(name)])} value={chosenStreams} onChange={(value) => saveChoice(withChosen(excluded, known, value))} emptyLabel="None — every stream counts" selectAll={false} />
     <button type="button" className="ghost" disabled={!excluded.length} onClick={() => saveChoice({ excluded: [] })}>Reset filters</button>
   </div>
   const viewLine = <PageViewForEveryone entryKey={pulseStreamsKey} what="Pulse Check streams not counted" value={{ excluded }} onUse={() => { /* the page reads the choice from the views */ }} />
+  // QV-50, QV-81, QV-82: a period counted month by month — each slice a month, with the days of it in a Date range.
+  const absenceEpicId = capacityContext(store.state).absenceEpicId
+  const streamsOf = (slices: RangeSlice[]) => slices.map((slice) => defaultStreamReleases(store.state, azure.connectionProfiles, slice.month, undefined, slice.days))
+  const linesOf = (slices: RangeSlice[]) => slices.map((slice) => windchillLinesOf(windchill, slice.month, slice.days))
+  const of = (slices: RangeSlice[]) => periodStreams(streamsOf(slices), linesOf(slices))
+  const whole = (months: string[]): RangeSlice[] => months.map((month) => ({ month }))
+  const periodView = (view: { label: string; previous: string; slices: RangeSlice[]; before: RangeSlice[]; exportLabel: string; about: ReactNode; running?: string; previousWhy?: string; cumulative?: CumulativeYear }) =>
+    <Page actions={settingsGear ?? undefined} bar={periodBar}>{viewLine}{rangeWhy && <Notice tone="error">{rangeWhy} Still showing the last valid range.</Notice>}<PeriodPulse label={view.label} previous={view.previous} previousWhy={view.previousWhy} months={view.slices.map((slice) => slice.month)} days={view.slices.map((slice) => slice.days)} about={view.about} running={view.running} rows={periodComparison(of(view.slices), of(view.before))} azure={azure} absenceEpicId={absenceEpicId} counted={counted} note={note} cumulative={view.cumulative && { data: view.cumulative, switches, onSwitches: setSwitches }} countedReleases={<PeriodCountedReleases key={kind} months={view.slices.map((slice) => slice.month)} days={view.slices.map((slice) => slice.days)} label={view.label} exportLabel={view.exportLabel} perMonth={streamsOf(view.slices)} windchill={windchill} profiles={azure.connectionProfiles} counted={counted} note={note} />} /></Page>
   if (chosen) {
     const before = previousPeriod(chosen)
-    const windchillLines = (at: string) => windchillLinesOf(windchill, at)
-    const streamsOf = (months: string[]) => months.map((at) => defaultStreamReleases(store.state, azure.connectionProfiles, at))
-    const of = (months: string[]) => periodStreams(streamsOf(months), months.map(windchillLines))
     // QV-68: the Year view's cumulative Completed releases — each month counted as its Month tab counts it, the months
     // after the current one left empty (not read).
     const current = utcToday().slice(0, 7)
-    const cumulative = period.kind === 'year' ? cumulativeYear(chosen.months, chosen.months.map((at) => at > current ? [] : monthCounts(defaultStreamReleases(store.state, azure.connectionProfiles, at), windchillLines(at))), utcToday(), excluded) : undefined
-    return <Page actions={settingsGear ?? undefined} bar={periodBar}>{viewLine}<PeriodPulse label={chosen.label} previous={before.label} months={chosen.months} rows={periodComparison(of(chosen.months), of(before.months))} azure={azure} absenceEpicId={capacityContext(store.state).absenceEpicId} counted={counted} note={note} cumulative={cumulative && { data: cumulative, switches, onSwitches: setSwitches }} countedReleases={<PeriodCountedReleases key={chosen.kind} months={chosen.months} label={chosen.label} perMonth={streamsOf(chosen.months)} windchill={windchill} profiles={azure.connectionProfiles} counted={counted} note={note} />} /></Page>
+    const cumulative = kind === 'year' ? cumulativeYear(chosen.months, chosen.months.map((at) => at > current ? [] : monthCounts(defaultStreamReleases(store.state, azure.connectionProfiles, at), windchillLinesOf(windchill, at))), utcToday(), excluded) : undefined
+    const elapsed = chosen.months.filter((entry) => entry <= current).length
+    return periodView({ label: chosen.label, previous: before.label, slices: whole(chosen.months), before: whole(before.months), exportLabel: chosen.label, cumulative, running: elapsed < chosen.months.length ? `${chosen.label} is still running: ${elapsed} of its ${chosen.months.length} months so far.` : undefined,
+      about: <li>Per stream, the releases of every month of {chosen.label} ({chosen.months.length} months), each release once however many months it appears in; documents add up. Digital Platform counts its Completed Releases, and its Supported Releases once each.</li> })
+  }
+  if (kind === 'range' && period.from && period.to) {
+    // QV-81: by the UTC day of each date; against the same number of days just before.
+    const range = { from: period.from, to: period.to }, before = previousRange(range), days = rangeDays(range), elapsed = daysElapsed(range, utcToday())
+    const label = `${formatShortDate(range.from)} – ${formatShortDate(range.to)}`
+    return periodView({ label, previous: `${formatShortDate(before.from)} – ${formatShortDate(before.to)}`, slices: rangeSlices(range), before: rangeSlices(before), exportLabel: rangeFileLabel(range), running: elapsed < days ? `${label} is still running: ${elapsed} of its ${days.toLocaleString('en')} days so far.` : undefined,
+      about: <li>Counted by the UTC day of each date: per stream, the releases whose counting date falls on a day from {formatShortDate(range.from)} to {formatShortDate(range.to)} ({days.toLocaleString('en')} day{days === 1 ? '' : 's'}, both included), each release once however many of its months it appears in; documents add up. Every piece of evidence counts by its own date (Digital Platform: each milestone Done, of a release whose DT Date is on a day of the range in the same month; Interoperability: each document signed; Clinical Platform and Tool Validations: each QA/QE or Quality signature, and a tool's completion date; the other streams: the approval date, else Changed Date; Windchill: each document's date). Counts an Admin entered for a month are not part of a range.</li> })
+  }
+  if (kind === 'pi') {
+    // QV-82: a PI counts its months (the month whose 15th day is inside the PI's dates), as the PI Review Meeting's
+    // Releases in the PI does (PIR-243), against the PI before it by start date.
+    const reason = !iterations.done ? '' : !piChosen ? 'No PI is known: the PIs come from the Time Writing connection’s iterations and the fetched items.' : piChosen.span ? '' : `${piChosen.why}${iterations.problem ? ` (${iterations.problem})` : ''}`
+    if (!piChosen?.span) return <Page actions={settingsGear ?? undefined} bar={periodBar}>{viewLine}{iterations.done ? <EmptyState title={`${piChosen ? piLabel(piChosen.pi) : 'PI'} cannot be counted.`} detail={`${reason} Date range still counts by day.`} /> : <p className="muted">Reading the PIs and their dates…</p>}</Page>
+    const span = piChosen.span, months = piMonths(span)
+    const earlier = pis.filter((entry) => entry.span && entry.span.start < span.start).sort((a, b) => b.span!.start.localeCompare(a.span!.start))[0]
+    const label = piLabel(piChosen.pi), monthsText = months.map(monthName).join(', ')
+    const elapsed = months.filter((entry) => entry <= utcToday().slice(0, 7)).length
+    return periodView({ label, previous: earlier ? piLabel(earlier.pi) : 'the PI before', previousWhy: earlier ? undefined : 'No earlier PI with known dates.', slices: whole(months), before: earlier ? whole(piMonths(earlier.span!)) : [], exportLabel: label, running: elapsed < months.length ? `${label} is still running: ${elapsed} of its ${months.length} months so far.` : undefined,
+      about: <li>{label} runs from {formatShortDate(span.start)} to {formatShortDate(span.end)}. It counts the releases of its months — each month whose 15th day is inside the PI’s dates: {monthsText || 'none'} — as the PI Review Meeting’s Releases in the PI does, each release once; documents add up. Use the PI’s dates counts its exact days as a Date range instead.</li> })
   }
   // UI-33: the period bar shares the row of the page actions (⚙ last).
   return <Page actions={settingsGear ?? undefined} bar={periodBar}>
@@ -212,33 +271,37 @@ function LastMonth({ month, last, azure, store, my, navigate, current, canPickPr
   </>
 }
 
-// A quarter, half-year or year (QV-50): each stream's releases in the period (each release once) against the period
-// before, and the Features and User Stories opened and closed in it.
-function PeriodPulse({ label, previous, months, rows, azure, absenceEpicId, counted, note, cumulative, countedReleases }: { countedReleases: ReactNode; label: string; previous: string; months: string[]; rows: ReturnType<typeof periodComparison>; azure: AzureWorkspace; absenceEpicId: number; counted: (name: string) => boolean; note: string; cumulative?: { data: CumulativeYear; switches: CumulativeSwitches; onSwitches: (next: CumulativeSwitches) => void } }) {
-  const monthsKey = months.join(',')
-  const flow = useMemo(() => periodWorkFlow(azure.items, monthsKey.split(','), absenceEpicId), [azure.items, monthsKey, absenceEpicId])
+// A quarter, half-year or year (QV-50), a Date range or a PI (QV-81, QV-82): each stream's releases in the period (each
+// release once) against the period before, and the Features and User Stories opened and closed in it. days[i]: the days
+// of months[i] in a Date range (undefined: the whole month). previousWhy: why there is no period before to compare with.
+function PeriodPulse({ label, previous, previousWhy, months, days, about, running, rows, azure, absenceEpicId, counted, note, cumulative, countedReleases }: { countedReleases: ReactNode; label: string; previous: string; previousWhy?: string; months: string[]; days: (DayRange | undefined)[]; about: ReactNode; running?: string; rows: ReturnType<typeof periodComparison>; azure: AzureWorkspace; absenceEpicId: number; counted: (name: string) => boolean; note: string; cumulative?: { data: CumulativeYear; switches: CumulativeSwitches; onSwitches: (next: CumulativeSwitches) => void } }) {
+  const monthsKey = months.join(','), daysKey = days.map((entry) => entry ? `${entry.from}/${entry.to}` : '').join(',')
+  // QV-81: the days are part of the key, so a Date range never shows a month's work, nor the reverse.
+  const flow = useMemo(() => periodWorkFlow(azure.items, monthsKey.split(','), absenceEpicId, undefined, daysKey.split(',').map((entry) => entry ? { from: entry.slice(0, 10), to: entry.slice(11) } : undefined)), [azure.items, monthsKey, daysKey, absenceEpicId])
+  const byDay = days.some(Boolean)
   // QV-66: the streams not counted stay in the table, greyed; both periods leave them out, so the Change compares like with like.
   const countedRows = rows.filter((row) => counted(row.name))
   const total = countedRows.reduce((sum, row) => sum + row.releases, 0), totalBefore = countedRows.reduce((sum, row) => sum + row.previousReleases, 0)
-  const elapsed = months.filter((entry) => entry <= utcToday().slice(0, 7)).length
+  const compare = (now: number, before: number) => previousWhy ? <span className="muted">—</span> : change(now, before)
+  const beforeCell = (value: number) => previousWhy ? '—' : value
   return <>
     <Metrics>
-      <Metric label={`Releases · ${label}`} value={total} hint={`${previous}: ${totalBefore}`} />
-      <Metric label="Change" value={<>{change(total, totalBefore)}</>} hint={`against ${previous}`} />
+      <Metric label={`Releases · ${label}`} value={total} hint={previousWhy ?? `${previous}: ${totalBefore}`} />
+      <Metric label="Change" value={<>{compare(total, totalBefore)}</>} hint={previousWhy ?? `against ${previous}`} />
       <Metric label="Features closed" value={flow.totals.Feature.closed} hint={`${flow.totals.Feature.created} opened`} />
       <Metric label="User Stories closed" value={flow.totals['User Story'].closed} hint={`${flow.totals['User Story'].created} opened`} />
     </Metrics>
-    {elapsed < months.length && <p className="muted">{label} is still running: {elapsed} of its {months.length} months so far.</p>}
-    <TablePanel title={`Releases · ${label} vs ${previous}`} info={<ul><li>Per stream, the releases of every month of {label} ({months.length} months), each release once however many months it appears in; documents add up. Digital Platform counts its Completed Releases, and its Supported Releases once each.</li><li>The Windchill streams count the releases with a date in each month.</li><li>{previous} is the period of the same length just before.</li>{note && <li>{note} The tiles, the total and the Change leave them out in both periods.</li>}</ul>}
+    {running && <p className="muted">{running}</p>}
+    <TablePanel title={`Releases · ${label} vs ${previous}`} info={<ul>{about}<li>The Windchill streams count the releases with a {byDay ? 'document dated on a day of the range' : 'date in each month'}.</li><li>{previousWhy ?? `${previous} is the period of the same length just before.`}</li>{note && <li>{note} The tiles, the total and the Change leave them out in both periods.</li>}</ul>}
       empty={rows.length ? undefined : 'No release views under Release Details.'}>
       {rows.length > 0 && <table><thead><tr><th>Stream</th><th>Releases {label}</th><th>Releases {previous}</th><th>Change</th><th>Documents / supported {label}</th></tr></thead><tbody>
-        {rows.map((row) => <tr key={row.name} className={counted(row.name) ? undefined : 'not-counted'}><td><strong>{streamLabel(row.name)}</strong>{!counted(row.name) && <NotCounted />}{row.list.length > 0 && <details><summary><small>{row.list.length} release{row.list.length === 1 ? '' : 's'}</small></summary><small className="plain">{row.list.join(' · ')}</small></details>}</td><td>{row.releases}</td><td>{row.previousReleases}</td><td>{change(row.releases, row.previousReleases)}</td><td>{row.supported != null ? <>{row.supported}<small>supported</small></> : row.documents}</td></tr>)}
-        <tr className="matrix-total"><td>Total</td><td>{total}</td><td>{totalBefore}</td><td>{change(total, totalBefore)}</td><td /></tr>
+        {rows.map((row) => <tr key={row.name} className={counted(row.name) ? undefined : 'not-counted'}><td><strong>{streamLabel(row.name)}</strong>{!counted(row.name) && <NotCounted />}{row.list.length > 0 && <details><summary><small>{row.list.length} release{row.list.length === 1 ? '' : 's'}</small></summary><small className="plain">{row.list.join(' · ')}</small></details>}</td><td>{row.releases}</td><td>{beforeCell(row.previousReleases)}</td><td>{compare(row.releases, row.previousReleases)}</td><td>{row.supported != null ? <>{row.supported}<small>supported</small></> : row.documents}</td></tr>)}
+        <tr className="matrix-total"><td>Total</td><td>{total}</td><td>{beforeCell(totalBefore)}</td><td>{compare(total, totalBefore)}</td><td /></tr>
       </tbody></table>}
     </TablePanel>
     {countedReleases}
     {cumulative && <CumulativeReleasesPanel year={label} data={cumulative.data} switches={cumulative.switches} onSwitches={cumulative.onSwitches} note={note} />}
-    <TablePanel title={`Work closed and opened · ${label}`} info={`Features and User Stories created (Created Date) and closed (Closed Date) in the months of the period, per stream — the Epic above them. Removed items and work under the absence Epic are left out. ${workNote}`}
+    <TablePanel title={`Work closed and opened · ${label}`} info={`Features and User Stories created (Created Date) and closed (Closed Date) ${byDay ? 'on the days of the range (the UTC day of each date)' : 'in the months of the period'}, per stream — the Epic above them. Removed items and work under the absence Epic are left out. ${workNote}`}
       count={`Features +${flow.totals.Feature.created} / ✓${flow.totals.Feature.closed} · Stories +${flow.totals['User Story'].created} / ✓${flow.totals['User Story'].closed}`} empty={flow.streams.length ? undefined : `No Features or User Stories created or closed in ${label}.`}>
       {flow.streams.length > 0 && <table><thead><tr><th>Stream (Epic)</th><th>Features opened</th><th>Features closed</th><th>Stories opened</th><th>Stories closed</th></tr></thead><tbody>
         {flow.streams.map((stream) => <tr key={stream.key}><td>{stream.epic ? <a href={stream.epic.url} target="_blank" rel="noreferrer">#{stream.epic.id} {stream.title}</a> : stream.title}</td><td>{stream.counts.Feature.created}</td><td>{stream.counts.Feature.closed}</td><td>{stream.counts['User Story'].created}</td><td>{stream.counts['User Story'].closed}</td></tr>)}
