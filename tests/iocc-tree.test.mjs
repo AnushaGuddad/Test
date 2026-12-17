@@ -84,14 +84,15 @@ test('QV-90, QV-93: Pulse Check and every count follow the tree; a flat IOCC que
   assert.equal(profileForStream(defaultStreams.find((stream) => stream.name === 'IOCC'), profiles).id, 'tree', 'the tree connection is IOCC’s, as for CP')
   const november = defaultStreamReleases(state, profiles, '2026-11', 'UTC').find((stream) => stream.name === 'IOCC')
   assert.deepEqual([completedCount(november), supportedCount(november)], [1, 1])
-  assert.deepEqual(november.releases.map((entry) => [entry.name, entry.release]), [['Mobile', '2.3.1']])
+  assert.deepEqual(november.releases.map((entry) => [entry.name, entry.release]), [['Mobile', '2.3.1']], 'QV-99: name and number as the Feature matching reads them')
+  assert.equal(releaseDetailOf(november.releases[0]).label, 'Core Mobile 2.3.1', 'QV-99: the text its rows show, as the Supported rows')
   assert.deepEqual(releaseDetailOf(november.releases[0]).details, [{ text: 'Release Notes QA/QE-signed', date: '2026-11-03T09:00:00Z' }, { text: '4 of 5 documents QA/QE-signed' }])
   assert.deepEqual([november.releases[0].type, releaseDetailOf(november.releases[0]).type], ['Core', 'Core'], 'QV-98: the Type of Release from the Area Path')
   const rows = monthReleaseRows(defaultStreamReleases(state, profiles, '2026-10', 'UTC'), { views: [], sources: [] }, '2026-10', profiles).filter((entry) => entry.stream === 'IOCC')
   assert.ok(rows.length >= 3, 'Counted releases rows from the tree')
   // The Monthly pack and the PI Review Meeting's release inputs (Insights read the same streams) count the tree.
   const pack = packStreamsOf(state, profiles, { views: [], sources: [] }, '2026-11').find((entry) => entry.name === 'IOCC')
-  assert.deepEqual([pack.releases, pack.supported], [['Mobile 2.3.1 (Core)'], 1], 'the Type of Release as for the title rule')
+  assert.deepEqual([pack.releases, pack.supported], [['Core Mobile 2.3.1'], 1], 'QV-99: the Type of Release in front, not again in brackets')
   const had = 'localStorage' in globalThis
   if (!had) globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} }
   let meeting
@@ -129,7 +130,7 @@ test('QV-95: the Release page\'s "Counted as" column and the Counted releases ro
   assert.deepEqual(countedRows(october.counted, report.rows.filter((row) => row.container.id !== 300), (row) => String(row.container.id), (row) => [row.container.id]).missing.map((entry) => entry.label), ['Conformance Bridge 4.2'])
   // Pulse Check's Counted releases rows carry the container's ID and its https link, as CP's Release-container rows.
   const rows = monthReleaseRows(defaultStreamReleases(state, profiles, '2026-10', 'UTC'), { views: [], sources: [] }, '2026-10', profiles).filter((entry) => entry.stream === 'IOCC')
-  assert.deepEqual(rows.map((entry) => [entry.kind, entry.release, entry.type, entry.id, entry.url]).sort((a, b) => `${a[0]}${a[3]}`.localeCompare(`${b[0]}${b[3]}`)), [['Completed', 'Bridge 4.2', 'Conformance', 300, 'https://example.invalid/300'], ['Supported', 'Mobile 2.3.1', 'Core', 100, 'https://example.invalid/100'], ['Supported', 'Gateway 1.0', 'Gateway', 200, 'https://example.invalid/200'], ['Supported', 'Bridge 4.2', 'Conformance', 300, 'https://example.invalid/300'], ['Supported', 'Hub 3.0', 'Core', 500, 'https://example.invalid/500']], 'QV-98: the Release type column (cc-type) from the Area Path')
+  assert.deepEqual(rows.map((entry) => [entry.kind, entry.release, entry.type, entry.id, entry.url]).sort((a, b) => `${a[0]}${a[3]}`.localeCompare(`${b[0]}${b[3]}`)), [['Completed', 'Conformance Bridge 4.2', 'Conformance', 300, 'https://example.invalid/300'], ['Supported', 'Core Mobile 2.3.1', 'Core', 100, 'https://example.invalid/100'], ['Supported', 'Gateway 1.0', 'Gateway', 200, 'https://example.invalid/200'], ['Supported', 'Conformance Bridge 4.2', 'Conformance', 300, 'https://example.invalid/300'], ['Supported', 'Core Hub 3.0', 'Core', 500, 'https://example.invalid/500']], 'QV-98: the Release type column (cc-type) from the Area Path')
 })
 
 test('QV-96, QV-98: a Date range (or a PI’s own dates) counts the tree by UTC day, as CP — Supported by a signature on a day of the range, Completed when the first Release Notes / Verification Report signature is (TC-QV-81)', () => {
@@ -171,14 +172,14 @@ test('QV-97: the dashboard data sources — IOCC (tree and title rule) and “Li
   assert.deepEqual([completedCount(october), supportedCount(october)], [1, 4], 'the Release page and Pulse Check keep QV-91 (Supported includes Completed)')
   assert.deepEqual(releaseCountsOf(october), { completed: 1, supported: 3 })
   assert.deepEqual(supportedOf(october).sort(), ['Core Hub 3.0', 'Core Mobile 2.3.1', 'Gateway 1.0'])
-  assert.deepEqual(counted(october, '2026-10').filter((entry) => entry.includes('Bridge')), ['Completed Bridge 4.2'])
+  assert.deepEqual(counted(october, '2026-10').filter((entry) => entry.includes('Bridge')), ['Completed Conformance Bridge 4.2'])
   const november = defaultStreamReleases(state, profiles, '2026-11', 'UTC').find((stream) => stream.name === 'IOCC')
   assert.deepEqual(releaseCountsOf(november), { completed: 1, supported: 0 }, 'Mobile: Completed in November, Supported in October and November — Completed only in November')
-  assert.deepEqual(counted(november, '2026-11'), ['Completed Mobile 2.3.1'])
+  assert.deepEqual(counted(november, '2026-11'), ['Completed Core Mobile 2.3.1'])
   assert.ok(supportedOf(october).includes('Core Mobile 2.3.1'), 'a period of October alone: Supported (not Completed in it)')
   // A period of October and November: Mobile is Completed in it — no Supported row in October either.
   const period = (months) => releaseRows(months, (month) => [month === '2026-10' ? october : november]).map((row) => `${row.cells['rl-month'].slice(0, 7)} ${row.cells['rl-status']} ${row.cells['rl-release']}`).sort()
-  assert.deepEqual(period(['2026-10', '2026-11']), ['2026-10 Completed Bridge 4.2', '2026-10 Supported Core Hub 3.0', '2026-10 Supported Gateway 1.0', '2026-11 Completed Mobile 2.3.1'])
+  assert.deepEqual(period(['2026-10', '2026-11']), ['2026-10 Completed Conformance Bridge 4.2', '2026-10 Supported Core Hub 3.0', '2026-10 Supported Gateway 1.0', '2026-11 Completed Core Mobile 2.3.1'])
   assert.equal(october.supported, 4, 'the cached stream is not changed')
   // The title rule (a flat query): Release Notes signed — Completed and Supported on the page, Completed only here.
   const flatItems = [{ ...item(900, undefined, 'Document', 'Patient Monitor Release Notes 1.4'), areaPath: 'DHP\\IOCC\\Core', approvalDate: '2026-11-05T10:00:00Z' }, { ...item(901, undefined, 'Document', 'Infusion Hub Release Plan 2.0'), areaPath: 'DHP\\IOCC\\Core', approvalDate: '2026-11-06T10:00:00Z' }]
@@ -193,4 +194,59 @@ test('QV-97: the dashboard data sources — IOCC (tree and title rule) and “Li
     const gateways = defaultStreamReleases({ azureSources: [source('gw', tree(), { columns })] }, [{ id: 'gw', reason: 'Gateways', role: 'reference', query: treeQuery }], '2026-10', 'UTC').find((stream) => stream.name === 'Gateways')
     assert.deepEqual(releaseCountsOf(gateways), { completed: 1, supported: 3 })
   } finally { setCustomStreams([]) }
+})
+
+// QV-99: the stream's naming patterns (QV-55) on the Release container's title; the version stays the container's.
+const patterned = () => [
+  // Area Path …\IOCC\Core: the type from the Area Path, the name from the pattern.
+  item(600, undefined, 'Release', 'Conformance Verification Bridge 4.2', {}, 'DHP\\IOCC\\Core'), item(601, 600, 'Document', 'Verification Report', qa('2026-10-06T09:00:00Z')),
+  // The same pattern, another version and no Type of Release in the Area Path: a release of its own, typed by the pattern's group.
+  item(610, undefined, 'Release', 'Conformance Verification Bridge 4.3'), item(611, 610, 'Document', 'Release Plan', qa('2026-10-07T09:00:00Z')),
+  item(620, undefined, 'Release', 'Test Tools DoseSim v1.0'), item(621, 620, 'Document', 'Release Plan', qa('2026-10-08T09:00:00Z')),
+  // No pattern fits: today's tree rule.
+  item(630, undefined, 'Release', 'Mobile Release 2.3.1', {}, 'DHP\\IOCC\\Core'), item(631, 630, 'Document', 'Release Plan', qa('2026-10-09T09:00:00Z')),
+]
+const ioccPatterns = [{ label: 'Conformance Verification', pattern: '*Conformance Verification {*}' }, { label: 'Test Tools', pattern: '*Test Tools {*}' }]
+
+test('QV-99: the IOCC naming patterns name the releases of a tree by the Release container’s title — the version kept, the Type of Release from the Area Path, else the pattern’s group; a title no pattern fits keeps the tree rule (TC-QV-84)', async () => {
+  const { ioccTreeNaming } = await import('../src/ioccTree.ts')
+  const report = ioccTreeReport(ioccTreeSignatures(patterned(), columns), '2026-10', undefined, undefined, ioccPatterns)
+  const rows = report.rows.map((row) => [row.container.id, row.name, row.release, row.group, row.type, ioccTreeLabel(row)]).sort((a, b) => a[0] - b[0])
+  assert.deepEqual(rows, [
+    [600, 'Bridge', '4.2', 'Conformance Verification', 'Core', 'Core Bridge 4.2'],
+    [610, 'Bridge', '4.3', 'Conformance Verification', 'Conformance Verification', 'Conformance Verification Bridge 4.3'],
+    [620, 'DoseSim', '1.0', 'Test Tools', 'Test Tools', 'Test Tools DoseSim 1.0'],
+    [630, 'Mobile', '2.3.1', '', 'Core', 'Core Mobile 2.3.1'],
+  ])
+  assert.equal(report.supported, 4, 'two containers of one pattern with different versions stay two releases')
+  // Without patterns: the tree rule as before.
+  assert.deepEqual(ioccTreeReport(ioccTreeSignatures(patterned(), columns), '2026-10').rows.find((row) => row.container.id === 600).label, 'Conformance Verification Bridge 4.2')
+  assert.deepEqual(ioccTreeNaming('Conformance Verification 4.2', ioccPatterns), { name: 'Conformance Verification', release: '4.2', label: 'Conformance Verification 4.2', group: '' }, 'a pattern name with only the version keeps the tree rule')
+  assert.deepEqual(ioccTreeNaming('Test Tools Simulator', ioccPatterns), { name: 'Simulator', release: '', label: 'Simulator', group: 'Test Tools' })
+  assert.deepEqual(ioccTreeNaming('Report - Conformance Verification Spectral CT Release 2.1', ioccPatterns), { name: 'Spectral CT', release: '2.1', label: 'Spectral CT 2.1', group: 'Conformance Verification' })
+  // Every count and source reads the stream's shared patterns (the built-in IOCC ones here); a custom stream "Like IOCC" its own.
+  const profiles = [{ id: 'tree', reason: 'IOCC', role: 'reference', query: treeQuery }]
+  const october = defaultStreamReleases({ azureSources: [source('tree', patterned(), { columns })] }, profiles, '2026-10', 'UTC').find((stream) => stream.name === 'IOCC')
+  assert.deepEqual([completedCount(october), supportedCount(october)], [1, 4])
+  assert.deepEqual(october.supportedEntries.map((entry) => entry.label).sort(), ['Conformance Verification Bridge 4.3', 'Core Bridge 4.2', 'Core Mobile 2.3.1', 'Test Tools DoseSim 1.0'])
+  setCustomStreams([{ name: 'Gateways', rule: 'iocc', source: 'azure' }])
+  try {
+    const settings = { namingPatterns: { Gateways: [{ label: 'Gate', pattern: 'Conformance Verification {*}' }] } }
+    const gateways = defaultStreamReleases({ azureSources: [source('gw', patterned(), { columns })], releaseSourceSettings: settings }, [{ id: 'gw', reason: 'Gateways', role: 'reference', query: treeQuery }], '2026-10', 'UTC').find((stream) => stream.name === 'Gateways')
+    assert.deepEqual(gateways.supportedEntries.map((entry) => entry.label).sort(), ['Core Bridge 4.2', 'Core Mobile 2.3.1', 'IOCC Bridge 4.3', 'IOCC Test Tools DoseSim 1.0'], 'its own pattern (Bridge), no built-in one (Test Tools DoseSim); its Type of Release from the Area Path’s last segment wins over the group')
+  } finally { setCustomStreams([]) }
+})
+
+test('QV-99: a release of the tree carries the same label on its Completed and Supported rows — Pulse Check’s Counted releases, the dashboard data sources and the counted entries (TC-QV-84)', async () => {
+  const { releaseRows } = await import('../src/dashboardSources.ts')
+  const profiles = [{ id: 'tree', reason: 'IOCC', role: 'reference', query: treeQuery }]
+  const state = { azureSources: [source('tree', tree(), { columns })] }
+  for (const month of ['2026-10', '2026-11']) {
+    const stream = defaultStreamReleases(state, profiles, month, 'UTC').find((entry) => entry.name === 'IOCC')
+    const done = stream.counted.find((entry) => entry.completed)
+    const supported = stream.supportedEntries.find((entry) => entry.key === done.key)
+    const rows = monthReleaseRows([stream], { views: [], sources: [] }, month).filter((row) => row.id === Number(done.key))
+    const completedRelease = releaseRows([month], () => [stream]).find((row) => row.cells['rl-status'] === 'Completed').cells['rl-release']
+    assert.deepEqual([...new Set([done.label, supported.label, ...rows.map((row) => row.release), completedRelease, releaseDetailOf(stream.releases[0]).label])], [month === '2026-10' ? 'Conformance Bridge 4.2' : 'Core Mobile 2.3.1'], `${month}: one label everywhere`)
+  }
 })
