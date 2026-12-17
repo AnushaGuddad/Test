@@ -16,7 +16,7 @@ import { meetingOwners, streamOwners } from './epicOwners.ts'
 import { readDiscussionInto } from './piReviewPost.ts'
 import { historyOf, movedCandidates, movedFeatures, movedReadNote, readHistories, type HistoryRead, type MovedFeature } from './piMeetingMoved.ts'
 import { exportStamp } from './printExport.ts'
-import { maxRiskSlideFields, meetingFeatures, meetingFileName, meetingPi, type Meeting, type MeetingRisk, type MeetingRiskField } from './piMeeting.ts'
+import { hasThemes, maxRiskSlideFields, meetingFeatures, meetingFileName, meetingPi, type Meeting, type MeetingRisk, type MeetingRiskField } from './piMeeting.ts'
 import { inScope, scopedKinds, type MeetingScope } from './piMeetingArrange.ts'
 import type { ToolsRead } from './piMeetingTools.ts'
 import type { InsightsRead } from './piMeetingInsightsRead.ts'
@@ -170,7 +170,11 @@ export function prepareMeeting({ pi, rows, setup, start, config, pat, readBlocke
     const reviews = storyReviews(stories, discussionOf, setup, start, name)
     // PIR-276: with groups and General / Misc not included (PIR-275) its Features leave the deck here, once: every count and
     // list of the deck follows; the Summary, Review and My PI Review read their own data and keep counting them.
-    const features = leaveOutGeneral(settings, meetingFeatures(own, ownDiscussion, setup, start, name), (feature) => feature.epicId).kept.map((feature) => ({ ...feature, ...(teams.get(feature.id) ? { team: teams.get(feature.id), ...(teamSpan?.from ? { teamFrom: teamSpan.from } : {}) } : {}), ...(reviews.get(feature.id) ? { storyReviews: reviews.get(feature.id) } : {}) }))
+    // PIR-297: the reviewed Features left out here whose review has a Learning or a Struggle are kept apart (themeOnly) for
+    // the Learnings and Struggles slides only — those are not limited to the Epics of the teams.
+    const split = leaveOutGeneral(settings, meetingFeatures(own, ownDiscussion, setup, start, name), (feature) => feature.epicId)
+    const themeOnly = split.left.filter(hasThemes)
+    const features = split.kept.map((feature) => ({ ...feature, ...(teams.get(feature.id) ? { team: teams.get(feature.id), ...(teamSpan?.from ? { teamFrom: teamSpan.from } : {}) } : {}), ...(reviews.get(feature.id) ? { storyReviews: reviews.get(feature.id) } : {}) }))
     const keyOf = new Map(own.map((row) => [row.item.id, row.item.key]))
     const exec = ctx && !scoped ? meetingExec({
       pi: name, features, iterations: ctx.iterations, items: ctx.items, capacity: ctx.capacity, today, start, setup, settings, pis,
@@ -184,7 +188,7 @@ export function prepareMeeting({ pi, rows, setup, start, config, pat, readBlocke
     const owners = meetingOwners(ctx?.epicFile), byStream = streamOwners(ctx?.epicFile, streamEpics)
     // PIR-198: the Scrum Masters of the title slide (none with sample data).
     const scrumMasters = ctx && !viewer.isSample ? scrumMastersForMeeting(ctx.capacity.accessRoles, ctx.people ?? [], ctx.capacity.profiles, today) : []
-    const meeting: Meeting = { pi: name, builtAt: exportStamp(at), builtBy, start, features, settings, ...(exec ? { exec } : {}), ...(ctx?.team ? { team: ctx.team } : {}), ...(Object.keys(owners).length ? { owners } : {}), ...(Object.keys(byStream).length ? { streamOwners: byStream } : {}), ...(scoped ? { only: scopedKinds } : {}), ...(scrumMasters.length ? { scrumMasters } : {}) }
+    const meeting: Meeting = { pi: name, builtAt: exportStamp(at), builtBy, start, features, settings, ...(exec ? { exec } : {}), ...(ctx?.team ? { team: ctx.team } : {}), ...(Object.keys(owners).length ? { owners } : {}), ...(Object.keys(byStream).length ? { streamOwners: byStream } : {}), ...(scoped ? { only: scopedKinds } : {}), ...(scrumMasters.length ? { scrumMasters } : {}), ...(themeOnly.length ? { themeOnly } : {}) }
     // PIR-204: the open risks as read now (the slide keeps those of this PI's Features and those without a Feature).
     if (risks) { progress('Reading the risks…'); const read = await risks(); meeting.risks = read.risks; if (read.note) meeting.risksNote = read.note; if (read.hidden?.length) meeting.risksHidden = read.hidden; if (read.ordered) meeting.risksOrdered = true; if (read.fields) { meeting.risksFields = read.fields.slice(0, maxRiskSlideFields); meeting.risksTitle = read.title; const more = read.fields.slice(maxRiskSlideFields).map((field) => field.label); if (more.length) meeting.risksMore = more } }
     // PIR-228: the Tool Validations master list as read now, for the Tools slide (the full deck only: a scoped Review
