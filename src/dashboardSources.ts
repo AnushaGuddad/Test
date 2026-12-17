@@ -13,7 +13,7 @@ import type { OnDemandColumn, OnDemandRow, OnDemandType } from './onDemand.ts'
 import { completedCount, supportedCount, type ReleaseStream } from './releaseOverview.ts'
 import { completedRows, monthCounts, windchillLinesOf, type StreamMonthCount, type WindchillInput } from './cumulativeReleases.ts'
 import { connectionDatasets, isConnectionSource, missingConnection, type ConnectionInput } from './azureQuerySources.ts'
-import { sourceLabel } from './toolValidationsBasics.ts'
+import { streamSourceName, toolListTabLabel } from './toolValidationsBasics.ts'
 import { columnCell, columnsOf, completionDated, daysBetween, dueFromText, dueOf, entryState, entryStateLabel, validityOf, type ToolValidationsFile } from './toolValidations.ts'
 
 // MYD-15…MYD-22 The data sources of My dashboard's blocks, as one registry so that more can be added: each kind of
@@ -265,13 +265,14 @@ export const toolFields: SourceField[] = [
   { id: 'tv-validated', name: 'Validation date', type: 'date' }, { id: 'tv-months', name: 'Validity (months)', type: 'number' },
   { id: 'tv-due', name: 'Due date', type: 'date' }, { id: 'tv-from', name: 'Due date from', type: 'category' },
   { id: 'tv-status', name: 'Status', type: 'category' }, { id: 'tv-days', name: 'Days left', type: 'number' },
-  { id: 'tv-sources', name: 'Sources', type: 'multi' }, { id: 'tv-state', name: 'In source now', type: 'category' },
+  // TVL-57: the cell keeps the stored source name; the built-in source's untouched default name is shown as Tool List [TFS].
+  { id: 'tv-sources', name: 'Sources', type: 'multi', shown: (value) => value === streamSourceName ? toolListTabLabel : value }, { id: 'tv-state', name: 'In source now', type: 'category' },
 ]
 // TVL-50: besides the fields above (unchanged, so blocks built on them keep working), the master list offers one field per column
 // of the team's set — hidden ones too — keyed `tv-col-<column id>` and named by the column, so a rename renames the label only.
 export const toolColumnFields = (file: ToolValidationsFile): SourceField[] => columnsOf(file).map((column) => ({ id: `tv-col-${column.id}`, name: column.name, type: column.type === 'date' ? 'date' : column.type === 'number' ? 'number' : column.type === 'text' ? 'text' : 'category' }))
 export function toolRows(file: ToolValidationsFile, today: string, expiryOnly = false, withColumns = false): SourceRow[] {
-  const sourceName = (id: string) => { const source = file.sources.find((entry) => entry.id === id); return source ? sourceLabel(source) : id }
+  const sourceName = (id: string) => { const source = file.sources.find((entry) => entry.id === id); return source ? source.name : id }
   return file.tools.flatMap((entry) => {
     const { due, from } = dueOf(entry)
     const days = due ? daysBetween(today, due) : undefined

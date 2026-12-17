@@ -841,7 +841,7 @@ test('TVL-57: the built-in source is shown as “Tool List [TFS]” wherever a s
   const basics = await import('../src/toolValidationsBasics.ts')
   const list = await import('../src/toolValidations.ts')
   const { toolsBySource } = await import('../src/piMeetingTools.ts')
-  const { toolRows } = await import('../src/dashboardSources.ts')
+  const { toolRows, toolFields } = await import('../src/dashboardSources.ts')
   assert.equal(basics.toolListTabLabel, 'Tool List [TFS]')
   assert.equal(list.toolListTabLabel, basics.toolListTabLabel, 'one constant: the tab and the source’s shown name')
   assert.equal(toolTabs(emptyFile()).find((tab) => tab.key === 'tool-azure' || tab.label === basics.toolListTabLabel)?.label, 'Tool List [TFS]')
@@ -862,6 +862,7 @@ test('TVL-57: the built-in source is shown as “Tool List [TFS]” wherever a s
   assert.equal(list.kindLabel('stream'), 'Tool List [TFS] (Azure DevOps)')
   const file = parseToolValidations(fileWith([tool('Minitab', '21')])).file
   assert.deepEqual(toolsBySource(file, undefined).sources, [{ name: 'Tool List [TFS]', count: 1 }])
-  assert.deepEqual(toolRows(file, '2026-11-24')[0].cells['tv-sources'], ['Tool List [TFS]'])
+  assert.deepEqual(toolRows(file, '2026-11-24')[0].cells['tv-sources'], ['Tool Validations'], 'the cell keeps the stored name')
+  assert.equal(toolFields.find((field) => field.id === 'tv-sources').shown('Tool Validations'), 'Tool List [TFS]', 'shown as Tool List [TFS]')
   assert.deepEqual(toolsBySource({ ...file, sources: [{ ...stream, name: 'TFS tools APAC' }] }, undefined).sources, [{ name: 'TFS tools APAC', count: 1 }])
 })
