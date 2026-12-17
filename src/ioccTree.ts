@@ -50,8 +50,10 @@ export function ioccTreeSignatures(items: AzureWorkItem[], columns: FieldColumns
   const documents = new Map<number, IoccTreeDocument[]>()
   const issues: CpIssue[] = []
   const parentOf = (item: AzureWorkItem) => item.parentId == null ? undefined : byId.get(item.parentId)
-  // QV-103: an item under an ignored Type of Release (ioccIgnoredReleaseTypes, Compliance Certification) — its own Area
-  // Path or an ancestor's — is out of scope: not a release, not a document, not a data issue.
+  // QV-103: the ignored Types of Release (ioccIgnoredReleaseTypes, Compliance Certification) are out of scope — not a
+  // release, not a document, not a data issue. A release is ignored by its own Area Path (else, without one, by its
+  // ancestors'), so a release typed otherwise under a Compliance Certification container still counts; a document by its
+  // own Area Path or its release's; a document under no release also by an ancestor's (no data issue for it).
   const ignoredMemo = new Map<number, boolean>()
   const ignored = (item: AzureWorkItem): boolean => {
     const known = ignoredMemo.get(item.id)
@@ -62,18 +64,19 @@ export function ioccTreeSignatures(items: AzureWorkItem[], columns: FieldColumns
     ignoredMemo.set(item.id, result)
     return result
   }
+  const ignoredRelease = (item: AzureWorkItem) => isIoccIgnoredAreaPath(item.areaPath) || (!item.areaPath.trim() && ignored(item))
   // QV-100, QV-103: the versioned Release or Folder items that hold another one (an ancestor of one, through any types)
   // are not releases.
   const holders = new Set<number>()
   for (const item of items) {
-    if (!isIoccVersionedRelease(item) || ignored(item)) continue
+    if (!isIoccVersionedRelease(item) || ignoredRelease(item)) continue
     const seen = new Set([item.id])
     for (let parent = parentOf(item); parent && !seen.has(parent.id); parent = parentOf(parent)) {
       seen.add(parent.id)
       if (isIoccVersionedRelease(parent)) holders.add(parent.id)
     }
   }
-  for (const item of items) if (isIoccVersionedRelease(item) && !holders.has(item.id) && !ignored(item)) { containers.set(item.id, { id: item.id, title: item.title, url: item.url, ...(settings.excluded[String(item.id)] ? { excluded: settings.excluded[String(item.id)] } : {}) }); documents.set(item.id, []); areaPaths.set(item.id, item.areaPath) }
+  for (const item of items) if (isIoccVersionedRelease(item) && !holders.has(item.id) && !ignoredRelease(item)) { containers.set(item.id, { id: item.id, title: item.title, url: item.url, ...(settings.excluded[String(item.id)] ? { excluded: settings.excluded[String(item.id)] } : {}) }); documents.set(item.id, []); areaPaths.set(item.id, item.areaPath) }
   // QV-103: a document's release — its nearest versioned Release or Folder (through unversioned Releases, Folders and
   // any other type), with the path of work items from it down to the document, or why there is none.
   const ancestry = (item: AzureWorkItem): { release?: AzureWorkItem; path: AzureWorkItem[]; problem?: 'missing-parent' | 'cycle' } => {
@@ -90,8 +93,9 @@ export function ioccTreeSignatures(items: AzureWorkItem[], columns: FieldColumns
   }
   const missing: number[] = [], cycles: number[] = [], unplaced: number[] = []
   for (const item of items) {
-    if (!documentTypes.has(item.workItemType.trim().toLowerCase()) || ignored(item)) continue
+    if (!documentTypes.has(item.workItemType.trim().toLowerCase()) || isIoccIgnoredAreaPath(item.areaPath)) continue
     const { release, path, problem } = ancestry(item)
+    if (release ? ignoredRelease(release) : ignored(item)) continue
     if (problem === 'missing-parent') { missing.push(item.id); continue }
     if (problem === 'cycle') { cycles.push(item.id); continue }
     if (!release || holders.has(release.id)) { unplaced.push(item.id); continue }

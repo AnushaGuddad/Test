@@ -342,12 +342,20 @@ test('QV-103: a Type of Release Compliance Certification is ignored — not list
     item(804, 800, 'Folder', 'IGT CC 2.4', {}, ''), item(805, 804, 'Document', 'Release Notes', qa('2026-12-05T09:00:00Z'), ''),
     item(810, undefined, 'Release', 'Link Release 7.1', {}, 'DHP\\IOCC\\Compliance Certification'), item(811, 810, 'Document', 'Release Notes', qa('2026-12-06T09:00:00Z')),
     item(820, undefined, 'Release', 'Hub 3.2', {}, 'DHP\\IOCC\\Core'), item(821, 820, 'Document', 'Release Notes', qa('2026-12-07T09:00:00Z'), 'DHP\\IOCC\\Core'),
+    // A release typed otherwise (its own Area Path …\IGT) under the Compliance Certification container still counts; a
+    // Compliance Certification document inside it does not.
+    item(830, 800, 'Folder', 'IGT 2.5', {}, 'DHP\\IOCC\\IGT'), item(831, 830, 'Document', 'Release Plan', qa('2026-12-08T09:00:00Z'), 'DHP\\IOCC\\IGT'), item(832, 830, 'Document', 'Certificate', qa('2026-12-09T09:00:00Z'), cc),
   ]
   const read = ioccTreeSignatures(items, columns)
-  assert.deepEqual([...read.containers.keys()], [820], 'only the release outside Compliance Certification')
+  assert.deepEqual([...read.containers.keys()], [820, 830], 'only the releases outside Compliance Certification, decided by the release item’s own Area Path')
   assert.deepEqual(read.issues, [], 'ignored on purpose: no data issue line')
   const december = ioccTreeReport(read, '2026-12')
-  assert.deepEqual([december.supported, december.completed, december.rows.map((row) => [row.container.id, ioccTreeSignedText(row)])], [1, 1, [[820, '1 of 1 document QA/QE-signed']]])
+  assert.deepEqual([december.supported, december.completed, december.rows.map((row) => [row.container.id, row.type, ioccTreeSignedText(row)]).sort((a, b) => a[0] - b[0])], [2, 1, [[820, 'Core', '1 of 1 document QA/QE-signed'], [830, 'IGT', '1 of 1 document QA/QE-signed']]])
+  // A flat IOCC query (title rule): a signed Compliance Certification Release Notes is neither listed nor counted.
+  const flatProfiles = [{ id: 'flat', reason: 'IOCC', role: 'reference', query: 'SELECT [System.Id] FROM WorkItems' }]
+  const flatItems = [{ ...item(840, undefined, 'Document', 'IGT Release Notes 2.3'), areaPath: cc, approvalDate: '2026-12-05T10:00:00Z' }, { ...item(841, undefined, 'Document', 'Hub Release Notes 3.2'), areaPath: 'DHP\\IOCC\\Core', approvalDate: '2026-12-06T10:00:00Z' }]
+  const flat = defaultStreamReleases({ azureSources: [source('flat', flatItems)] }, flatProfiles, '2026-12', 'UTC').find((stream) => stream.name === 'IOCC')
+  assert.deepEqual([completedCount(flat), supportedCount(flat), flat.releases.map((entry) => entry.name), flat.counted.map((entry) => entry.label), flat.titles.length], [1, 1, ['Hub'], ['Hub 3.2 (Core)'], 1])
   // The flat title rule (QV-36): the same Type of Release is no release either.
   assert.equal(ioccRelease({ areaPath: cc, title: 'IGT Release Notes 2.3' }), undefined)
   assert.equal(ioccReleaseOf({ areaPath: 'DHP\\IOCC\\compliance-certification', title: 'IGT Release Notes 2.3' }), undefined)

@@ -53,6 +53,7 @@ function unique(entries: IoccSigned[], patterns: NamingPattern[] = [], area?: st
 export function ioccMonthCounts(items: AzureWorkItem[], month: string, timeZone?: string, patterns: NamingPattern[] = [], area?: string[], days?: DayRange) {
   const signed: IoccSigned[] = []
   for (const item of items) {
+    if (isIoccIgnoredAreaPath(item.areaPath)) continue // QV-103: Compliance Certification is not listed either.
     const document = ioccDocumentOf(item.title)
     const date = item.approvalDate ?? approvalDateFrom(item.fields ?? {})
     if (document && date && approvalMonthOf(date, timeZone) === month && inDays(date, days)) signed.push({ item, document, date })
