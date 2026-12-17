@@ -84,7 +84,7 @@ export function WindchillPage({ view, windchill, git, gitNote, month, board, oth
     if (!file) return
     void file.text().then((text) => { try { windchill.importExport(text, file.name, '', view.id) } catch (failure) { importError(failure instanceof Error ? failure.message : String(failure)) } }, () => importError('The file could not be read.'))
   }} /> : null
-  const menu = [...(view.exportFile ? [{ key: 'upload', label: 'Upload latest export…', onClick: () => uploadInput.current?.click() }] : []), ...(git?.connected ? [{ key: 'git', label: 'Load from Git', disabled: loading, onClick: loadFromGit }] : []), ...(view.exportFile && !otherView?.other ? [{ key: 'remove', label: 'Remove this export…', danger: true, onClick: () => { if (window.confirm(`Remove the Windchill export “${view.name}” from this app?`)) windchill.removeView(view.id) } }] : [])]
+  const menu = [...(view.exportFile ? [{ key: 'upload', label: 'Upload latest export…', onClick: () => uploadInput.current?.click() }] : []), ...(git?.connected ? [{ key: 'git', label: 'Load from Git', disabled: loading, onClick: loadFromGit }] : []), ...(view.exportFile && !otherView?.other ? [{ key: 'remove', label: 'Remove this export…', danger: true, onClick: () => { if (window.confirm(`Remove the Windchill export “${shown}” from this app?`)) windchill.removeView(view.id) } }] : [])]
   // CON-118: an export under Other views has Delete this export… (its files in Git too) in place of Remove this export….
   const exportActions = useExportActions(view, windchill, git, otherView)
   // (2) QV-64: the releases (ECP: projects) with a document dated in the header month, as the Releases table lists
@@ -143,7 +143,7 @@ export function WindchillExportImport({ windchill, git, onImported, stream = '' 
   const [projectLevel, setProjectLevel] = useState(2)
   const [error, setErrorText] = useState('')
   // An import that fails stays in the form above its button until fixed (§8) and is a Background jobs entry too.
-  const setError = (text: string) => { setErrorText(text); if (text) recordJob('windchill-import', `Import Windchill export · ${name.trim() || stream || 'new export'}`, { text, failed: true }) }
+  const setError = (text: string) => { setErrorText(text); if (text) recordJob('windchill-import', `Import Windchill export · ${labelForView(name.trim() || stream, 'windchill') || 'new export'}`, { text, failed: true }) }
   const loading = useSyncExternalStore(subscribeJobs, () => isRunning('windchill-git:all'))
   // Restore every export saved to Git (e.g. on a new computer): missing ones are added, newer results replace older.
   // QV-63: a Background job; its result names what was loaded.
