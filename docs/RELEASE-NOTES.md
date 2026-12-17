@@ -2,6 +2,15 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v21.20.1 — 2026-12-17
+
+**Fixed**
+- **Interoperability: only "Release Notes" is a Release Notes** — a document counts as a Release Notes only when its Title (in a release tree: its Title, else its Type field) holds the words **Release Notes** or Release Note, case ignored, with spaces, hyphens, underscores or nothing between them ("Release-Notes", "ReleaseNotes 2.1"). A title with only the word Notes ("Gateway Meeting Notes", "Test Notes", "Patch Notes") no longer completes a release, and a bare "Notes" is no longer cut from a release's name. Verification Report and Release Plan are read as before. **Note:** a Release Notes titled without those words, e.g. "Mobile Release 2.3.1 - Notes", no longer counts, so a Completed count can drop; rename such a document or set its Type field to Release Notes (QV-36, QV-98).
+
+DF-1533; LIM-680; TC-QV-21, TC-QV-83.
+
+PR #244.
+
 ## v21.20.0 — 2026-12-17
 
 **Added**

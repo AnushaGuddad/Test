@@ -1,13 +1,14 @@
 import { matchPatterns, type NamingPattern } from './namingPatterns.ts'
 import type { AzureWorkItem } from './domain'
-import { ioccRelease } from './releasePath.ts'
+import { ioccRelease, ioccReleaseNotesWords } from './releasePath.ts'
 import { approvalDateFrom, approvalMonthOf } from './releaseSource.ts'
 import { inDays, type DayRange } from './businessTime.ts'
 
 // IOCC Completed and Supported Releases in a month (QV-36), counted like DP (dpMilestones): each release once.
 // A release is Completed when its Release Notes or its Verification Report is signed (Author Approval Date) in the
 // month; it is Supported when any of its Release Plan, Release Notes or Verification Report is signed in the month —
-// so, as for DP, the Completed Releases are also Supported. The document type is read from the Title.
+// so, as for DP, the Completed Releases are also Supported. The document type is read from the Title: a Release Notes
+// only with the words Release Notes in it ("Release-Notes", "ReleaseNotes" too), never a bare "Notes" ("Meeting Notes").
 export type IoccDocument = 'release-plan' | 'release-notes' | 'verification-report'
 export const ioccDocumentNames: Record<IoccDocument, string> = { 'release-plan': 'Release Plan', 'release-notes': 'Release Notes', 'verification-report': 'Verification Report' }
 export const ioccCompleting: IoccDocument[] = ['release-notes', 'verification-report']
@@ -15,7 +16,7 @@ export const ioccCompleting: IoccDocument[] = ['release-notes', 'verification-re
 export function ioccDocumentOf(title: string | undefined): IoccDocument | undefined {
   const text = (title ?? '').toLowerCase()
   if (/\bverification\b.*\breport\b/.test(text)) return 'verification-report'
-  if (/\brelease\s*notes?\b/.test(text) || /\bnotes?\b/.test(text)) return 'release-notes'
+  if (ioccReleaseNotesWords.test(text)) return 'release-notes'
   if (/\brelease\s*plan\b/.test(text) || (/\bplan\b/.test(text) && /\brelease\b/.test(text) && !/\b(?:test|verification|validation|risk|qualification)\s*plan\b/.test(text))) return 'release-plan'
   return undefined
 }

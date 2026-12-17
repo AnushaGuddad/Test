@@ -278,3 +278,17 @@ test('QV-100: only a Release item with no Release below it is a release; documen
   assert.deepEqual([...cp.containers.keys()], [900, 910, 920, 930])
   assert.deepEqual(cp.signatures.map((entry) => [entry.documentId, entry.releaseId]).sort((a, b) => a[0] - b[0]), [[902, 900], [903, 900], [912, 910], [921, 920], [931, 930]])
 })
+
+test('QV-98: in the tree only the words Release Notes (Title, else Type field) make a Release Notes — a signed “Gateway Meeting Notes” does not complete (TC-QV-83)', () => {
+  const typed = (type) => ({ 'Custom.Type': type })
+  const items = [
+    item(600, undefined, 'Release', 'Gateway Release 2.0', {}, 'DHP\\IOCC\\Gateway'), item(601, 600, 'Document', 'Gateway Meeting Notes', qa('2026-10-05T09:00:00Z')),
+    item(602, 600, 'Document', 'Patch Notes', { ...qa('2026-10-06T09:00:00Z'), ...typed('Notes') }),
+    item(610, undefined, 'Release', 'Bridge 5.0', {}, 'DHP\\IOCC\\Core'), item(611, 610, 'Document', 'Bridge 5.0 Release-Notes', qa('2026-10-07T09:00:00Z')),
+    item(620, undefined, 'Release', 'Hub 6.1', {}, 'DHP\\IOCC\\Core'), item(621, 620, 'Document', 'ReleaseNotes 2.1', qa('2026-10-08T09:00:00Z')),
+    item(630, undefined, 'Release', 'Link 7.0', {}, 'DHP\\IOCC\\Core'), item(631, 630, 'Document', 'Summary', { ...qa('2026-10-09T09:00:00Z'), ...typed('Release Notes') }),
+  ]
+  const october = ioccTreeReport(ioccTreeSignatures(items, [...columns, { ref: 'Custom.Type', name: 'Type' }]), '2026-10')
+  assert.deepEqual(october.rows.map((row) => [row.container.id, row.completed, row.completedBy ?? '']).sort((a, b) => a[0] - b[0]), [[600, false, ''], [610, true, 'Release Notes'], [620, true, 'Release Notes'], [630, true, 'Release Notes']], 'meeting or patch notes leave the release Supported only')
+  assert.deepEqual([october.completed, october.supported], [3, 4])
+})
