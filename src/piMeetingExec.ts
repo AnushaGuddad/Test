@@ -23,7 +23,7 @@ import type { Meeting, MeetingFeature, Slide, SlideKind } from './piMeeting.ts'
 // for Created during the PI and a darker grey for In the PI).
 export const chartColours = { closed: '#257de0', carried: '#f47230', created: '#1baf7a', total: '#8a96a8', other: '#c4ccd6', bar: '#257de0', line: '#257de0', spike: '#c62828', grid: '#e3e7ec', axis: '#8a96a8' }
 const settingsOf = (meeting: Meeting): MeetingSettings => meeting.settings ?? defaultMeetingSettings()
-const noData = 'Not worked out: the executive figures were not given to this meeting.'
+export const noData = 'Not worked out: the executive figures were not given to this meeting.'
 const execOf = (meeting: Meeting): MeetingExec | undefined => meeting.exec
 const number = (value: number, digits = 0) => value.toLocaleString('en', { maximumFractionDigits: digits, minimumFractionDigits: 0 })
 const hours = (value: number) => `${number(value, 1)} h`
@@ -119,8 +119,8 @@ export function lineChart(trend: Trend, width = W): Block {
 // count rows shared by both; chart(start, n) and sheet(start, n, last) draw rows start…start+n−1 (the table's totals row
 // with the last part); after — what follows the last part (the note). As many rows as fit, the next ones on the next
 // slide, each slide the same rows in both.
-const pieceOfBlock = (block: Block): Piece => block.take(Number.MAX_SAFE_INTEGER, true).piece!
-function sideBySide(count: number, chart: (start: number, size: number) => Piece, sheet: (start: number, size: number, last: boolean) => Piece, after?: Block): Block {
+export const pieceOfBlock = (block: Block): Piece => block.take(Number.MAX_SAFE_INTEGER, true).piece!
+export function sideBySide(count: number, chart: (start: number, size: number) => Piece, sheet: (start: number, size: number, last: boolean) => Piece, after?: Block): Block {
   const tail = after ? pieceOfBlock(after) : undefined
   const pieceOf = (start: number, size: number): Piece => {
     const last = start + size >= count, left = chart(start, size), right = sheet(start, size, last)
@@ -274,7 +274,7 @@ export const groupCounts = (features: readonly MeetingFeature[], span: { start: 
 const spanWhyOf = (meeting: Meeting) => { const exec = execOf(meeting); return !exec ? noData : exec.span ? '' : exec.spanWhy }
 // PIR-98: the KPI cards of a group's divider — the same four numbers.
 // PIR-158: whose — whose Features the cards count (a group's, or a person's on their divider).
-export function groupTiles(meeting: Meeting, features: readonly MeetingFeature[], moved = features.filter((feature) => feature.movedTo).length, whose = 'the group'): Tile[] {
+export function groupTiles(meeting: Meeting, features: readonly MeetingFeature[], moved = features.filter((feature) => feature.movedTo).length, whose = 'the team'): Tile[] {
   const counts = groupCounts(features, execOf(meeting)?.span), why = spanWhyOf(meeting)
   return [
     { label: 'In the PI', value: number(counts.inPi), detail: moved ? `${moved} moved to a later PI` : `Features of ${whose}` },
@@ -340,20 +340,20 @@ export function featuresPerGroupSlides(meeting: Meeting, sections: readonly { la
   const rows = sections.map((section) => ({ label: section.label, name: section.team?.short || section.label, count: section.features.length }))
   const total = rows.reduce((sum, row) => sum + row.count, 0), withFeatures = rows.filter((row) => row.count > 0).length
   const shares = wholeShares(rows.map((row) => row.count)), shareOf = (at: number) => total > 0 ? shares[at] : null
-  const cards = tiles([{ label: 'In the PI', value: number(total), detail: 'Features of all groups' }])
+  const cards = tiles([{ label: 'In the PI', value: number(total), detail: 'Features of all teams' }])
   const cell = (value: number | null) => value == null ? cellOf('—', -1) : cellOf(value)
-  const foot = `<tr><th scope="row">All groups</th><td class="num">${number(total)}</td><td class="num">${total > 0 ? 100 : '—'}</td></tr>`
-  const columns: Column[] = [{ label: 'Group', width: 50 }, { label: 'In the PI', width: 25, num: true }, { label: 'Share (%)', width: 25, num: true }]
-  const tableOf = (start: number, size: number, last: boolean, width?: number) => pieceOfBlock(table({ label: 'Features per group', ...(width ? { width } : {}), columns, rows: rows.slice(start, start + size).map((row, at) => [cellOf(row.label), cellOf(row.count), cell(shareOf(start + at))]), ...(last ? { foot } : {}) }))
-  const title = `FEATURES PER GROUP · ${plural(sections.length, 'GROUP', 'GROUPS')}`
+  const foot = `<tr><th scope="row">All teams</th><td class="num">${number(total)}</td><td class="num">${total > 0 ? 100 : '—'}</td></tr>`
+  const columns: Column[] = [{ label: 'Team', width: 50 }, { label: 'In the PI', width: 25, num: true }, { label: 'Share (%)', width: 25, num: true }]
+  const tableOf = (start: number, size: number, last: boolean, width?: number) => pieceOfBlock(table({ label: 'Features per team', ...(width ? { width } : {}), columns, rows: rows.slice(start, start + size).map((row, at) => [cellOf(row.label), cellOf(row.count), cell(shareOf(start + at))]), ...(last ? { foot } : {}) }))
+  const title = `FEATURES PER TEAM · ${plural(sections.length, 'TEAM', 'TEAMS')}`
   if (withFeatures < 2) {
-    const sentence = total === 0 ? `No group has Features in ${meeting.pi}.` : `A pie chart needs at least two groups with Features: one group holds all ${plural(total, 'Feature')}.`
-    return single('groups', title, 'Features per group', [cards, paragraph('', sentence, { font: 15, lineHeight: 21, max: 2 }), table({ label: 'Features per group', columns, rows: rows.map((row, at) => [cellOf(row.label), cellOf(row.count), cell(shareOf(at))]), foot })])
+    const sentence = total === 0 ? `No team has Features in ${meeting.pi}.` : `A pie chart needs at least two teams with Features: one team holds all ${plural(total, 'Feature')}.`
+    return single('groups', title, 'Features per team', [cards, paragraph('', sentence, { font: 15, lineHeight: 21, max: 2 }), table({ label: 'Features per team', columns, rows: rows.map((row, at) => [cellOf(row.label), cellOf(row.count), cell(shareOf(at))]), foot })])
   }
-  const pie = pieChart('Features per group: In the PI per group — pie chart', rows.map((row, at) => ({ category: row.name, value: row.count, legend: `${row.name} — ${row.count} (${shares[at]} %)`, suffix: ` — ${row.count} (${shares[at]} %)`, title: `${row.label}: ${row.count} (${shares[at]} %)` })), { colour: pieColourOf, all: true })
+  const pie = pieChart('Features per team: In the PI per team — pie chart', rows.map((row, at) => ({ category: row.name, value: row.count, legend: `${row.name} — ${row.count} (${shares[at]} %)`, suffix: ` — ${row.count} (${shares[at]} %)`, title: `${row.label}: ${row.count} (${shares[at]} %)` })), { colour: pieColourOf, all: true })
   // The pie's colour is the position among the groups with Features (the order of its slices).
   const none: Piece = { html: '', height: 0 }
-  return single('groups', title, 'Features per group', [cards, sideBySide(rows.length, (start) => start === 0 ? pie : none, (start, size, last) => tableOf(start, size, last, halfWidth))])
+  return single('groups', title, 'Features per team', [cards, sideBySide(rows.length, (start) => start === 0 ? pie : none, (start, size, last) => tableOf(start, size, last, halfWidth))])
 }
 // PIR-54, PIR-242…PIR-245, PIR-248: Releases in the PI — per ticked stream its Completed and Supported releases, a column
 // per month of the PI ("C / S") and its breakdown by its own category; a total row. Layout exception (PIR-109): the

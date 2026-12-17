@@ -2,6 +2,33 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v21.0.0 — 2026-12-17
+
+**Changed**
+- **The PI Review Meeting has a new default flow** — a team that never saved its Meeting presentation now gets: Title, Agenda, for each team its **divider** and its **Releases** slide, **Closure**, Topics for discussion, Tools, Risks, **Improvements**, **AI initiatives**, the Per-Epic slides set up, and the Action list. Every other slide (Features per team, Summary, the executive slides, Sections per person, Learnings and Struggles per person, Insights, the question slides with Focus areas, …) is still there but **hidden by default**: tick Show in Edit meeting presentation… → Slides, or show it for one PI in Conduct. **A team that saved its Meeting presentation keeps its order and its hidden slides**; the new slides are added to it, shown, and can be hidden there (PIR-281, PIR-282, PIR-288).
+- **Team dividers of their own** — a slide per team with its name, its Epics and one count, In the PI; **Show the counts on team dividers** swaps it for the four counts. They no longer depend on Sections per person (PIR-282, PIR-283).
+- **Topics for discussion** takes the Learnings of the Features whose advice shows Learnings and the Struggles of those whose advice shows Struggles; Additional Remarks are no longer on it (PIR-246, PIR-247).
+- **Teams, not Groups** — the meeting and its setup say Team / Teams (Admin → PI Review setup → Teams, Edit teams…); nothing stored is renamed and General / Misc keeps its name (PIR-292).
+- **Tools slides** — the tools per source as a pie with count and share, an expiry status pie, the expiring tools per source, and a Source column for each expiring tool; shown after Topics for discussion (PIR-293, PIR-294).
+
+**Added**
+- **Releases per team** — pick each team's streams in Edit meeting presentation…; its slide shows Completed and Supported in the PI per stream, counted as Releases in the PI counts them (PIR-284, PIR-285).
+- **Closure slide** — per team and for all teams: Closed in the PI and Carried forward (PIR-286).
+- **Improvements** and **AI initiatives** as two slides (PIR-287).
+- **＋ Add action… under every slide in Conduct** — adds to the one Action list, saved with Save actions to Git (PIR-289).
+- **Per-Epic slides** — any Epic with a slide title: every Feature of the Epic in the meeting with State, Assigned To and Moved to (PIR-290, PIR-291).
+
+Limits: LIM-596…LIM-599. DF-1353…DF-1364, SM-698…SM-703; TC-PIR-385…TC-PIR-393, TC-PIR-395…TC-PIR-404.
+
+PR #218.
+
+## v20.7.0 — 2026-12-16
+
+**Added**
+- **Group dividers: the tick in the Conduct PI Meeting pop-up** — the pop-up "Check the Agenda and the groups of {PI}" now has the tick **Show the counts on group dividers** under the Groups table, so it no longer has to be looked for in Edit meeting presentation…. It is the same shared setting; **Continue** saves it for everyone before the meeting is built (Cancel changes nothing), and it is disabled with the reason without the right to set up the review form. When Sections per person are hidden in the Slides list, the pop-up says that the deck has no group dividers (PIR-280, PIR-237, PIR-272).
+
+PR #214.
+
 ## v20.6.0 — 2026-12-16
 
 **Changed**

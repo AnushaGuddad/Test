@@ -26,7 +26,7 @@ const rows = [row('Tool A', '2026-09-06', 1), row('Tool B', '2026-09-07', 2), ro
 const dataset = (key = 'tools:master', problem) => problem ? { ...fieldsDataset(key, 'Tool Validations master list', 'Tool Validations', 'note', fields, []), problem } : fieldsDataset(key, 'Tool Validations master list', 'Tool Validations', 'note', fields, rows)
 const block = (extra = {}) => ({ id: 'b1', title: 'Tools by status', type: 'bar', source: 'tools:master', category: 'f-st', second: '', measure: 'count', value: '', filters: [], sort: 'value', period: '', tab: '', slide: true, slideTopic: 'Tool Validation', slidePage: 1, ...extra })
 const item = (id, topic, page, extra = {}) => ({ id, title: `Insight ${id}`, type: 'kpi', topic, page, kpi: '7', ...extra })
-const meetingOf = (extra = {}) => ({ pi: 'PI 26.4', builtAt: '15 Dec 2026, 10:00 CET', builtBy: 'Rita Gomez', start: '2026-09-01', features: [], settings: { ...defaultMeetingSettings(), subtitle: 'Built {date}, {time}' }, ...extra })
+const meetingOf = (extra = {}) => ({ pi: 'PI 26.4', builtAt: '15 Dec 2026, 10:00 CET', builtBy: 'Rita Gomez', start: '2026-09-01', features: [], settings: { ...defaultMeetingSettings(), hiddenSlides: [], subtitle: 'Built {date}, {time}' }, ...extra })
 
 test('PIS-02: the slide mark is validated when read — only a tick counts, the topic is trimmed, collapsed and cut at 40, the page 1…20 else 1, an unticked block keeps none', () => {
   const file = (blocks) => JSON.stringify({ schema: 1, kind: 'dashboard', id: 'builtin-pireviewsummary', tabs: [], filters: [], blocks })
@@ -167,13 +167,15 @@ test('PIS-07: a source the builder may not see gives the fixed sentence and no r
 })
 
 test('PIS-04, PIS-09, PIS-10: a new kind after Tools and before Risks, moved and hidden like the others, read tolerantly, none in a scoped Review; one arrangement item per topic and page', () => {
-  assert.equal(defaultSlideOrder.indexOf('insights'), defaultSlideOrder.indexOf('tools') + 1)
-  assert.equal(defaultSlideOrder.indexOf('risks'), defaultSlideOrder.indexOf('insights') + 1)
+  // PIS-04 as changed by PIR-281: in the default flow Insights is hidden by default and stands before Topics for discussion.
+  assert.equal(defaultSlideOrder.indexOf('insights'), defaultSlideOrder.indexOf('struggles') + 1)
+  assert.equal(defaultSlideOrder.indexOf('topics'), defaultSlideOrder.indexOf('insights') + 1)
+  assert.ok(defaultMeetingSettings().hiddenSlides.includes('insights'))
   assert.equal(slideKindLabel.insights, 'Insights'); assert.match(slideKindNote.insights, /ticked/)
   assert.ok(!scopedKinds.includes('insights'))
   assert.ok(slideMakers.insights)
   const old = readSlides(['title', 'summary', 'tools', 'risks'], ['tools'])
-  assert.equal(old.slideOrder.indexOf('insights'), old.slideOrder.indexOf('tools') + 1, 'a setup saved before it gets the default place')
+  assert.equal(old.slideOrder.indexOf('insights'), old.slideOrder.indexOf('struggles') + 1, 'a setup saved before it gets the default place: after the kind before it in the default order (PIR-107)')
   assert.deepEqual(readSlides(['title', 'pie-chart'], []).slideOrder.includes('pie-chart'), false)
   const meeting = meetingOf({ insights: { items: [item('a', 'Tool Validation', 1), item('b', 'Releases', 2)] } })
   const slides = meetingSlides(meeting).filter((slide) => slide.kind === 'insights')
