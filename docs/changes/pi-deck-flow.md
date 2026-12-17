@@ -15,4 +15,4 @@ bump: major
 - **＋ Add action… under every slide in Conduct** — adds to the one Action list, saved with Save actions to Git (PIR-289).
 - **Per-Epic slides** — any Epic with a slide title: every Feature of the Epic in the meeting with State, Assigned To and Moved to (PIR-290, PIR-291).
 
-Limits: LIM-596…LIM-599. DF-1353…DF-1364, SM-698…SM-703; TC-PIR-385…TC-PIR-404.
+Limits: LIM-596…LIM-599. DF-1353…DF-1364, SM-698…SM-703; TC-PIR-385…TC-PIR-393, TC-PIR-395…TC-PIR-404.
