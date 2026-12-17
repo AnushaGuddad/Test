@@ -84,7 +84,8 @@ test('QV-90, QV-93: Pulse Check and every count follow the tree; a flat IOCC que
   assert.equal(profileForStream(defaultStreams.find((stream) => stream.name === 'IOCC'), profiles).id, 'tree', 'the tree connection is IOCC’s, as for CP')
   const november = defaultStreamReleases(state, profiles, '2026-11', 'UTC').find((stream) => stream.name === 'IOCC')
   assert.deepEqual([completedCount(november), supportedCount(november)], [1, 1])
-  assert.deepEqual(november.releases.map((entry) => [entry.name, entry.release]), [['Core Mobile', '2.3.1']], 'QV-99: the name with its Type of Release in front, as the Supported rows')
+  assert.deepEqual(november.releases.map((entry) => [entry.name, entry.release]), [['Mobile', '2.3.1']], 'QV-99: name and number as the Feature matching reads them')
+  assert.equal(releaseDetailOf(november.releases[0]).label, 'Core Mobile 2.3.1', 'QV-99: the text its rows show, as the Supported rows')
   assert.deepEqual(releaseDetailOf(november.releases[0]).details, [{ text: 'Release Notes QA/QE-signed', date: '2026-11-03T09:00:00Z' }, { text: '4 of 5 documents QA/QE-signed' }])
   assert.deepEqual([november.releases[0].type, releaseDetailOf(november.releases[0]).type], ['Core', 'Core'], 'QV-98: the Type of Release from the Area Path')
   const rows = monthReleaseRows(defaultStreamReleases(state, profiles, '2026-10', 'UTC'), { views: [], sources: [] }, '2026-10', profiles).filter((entry) => entry.stream === 'IOCC')
@@ -96,7 +97,7 @@ test('QV-90, QV-93: Pulse Check and every count follow the tree; a flat IOCC que
   if (!had) globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} }
   let meeting
   try { meeting = meetingReleaseInputs(['IOCC'], ['2026-10', '2026-11'], state, profiles, { schema: 1, kind: 'epic-setup', lists: [], epics: [] }).find((entry) => entry.stream === 'IOCC') } finally { if (!had) delete globalThis.localStorage }
-  assert.deepEqual(meeting.releases.map((entry) => [entry.type, entry.name, entry.release, entry.month]), [['Conformance', 'Conformance Bridge', '4.2', '2026-10'], ['Core', 'Core Mobile', '2.3.1', '2026-11']], 'QV-98: with the Type of Release')
+  assert.deepEqual(meeting.releases.map((entry) => [entry.type, entry.name, entry.release, entry.month]), [['Conformance', 'Bridge', '4.2', '2026-10'], ['Core', 'Mobile', '2.3.1', '2026-11']], 'QV-98: with the Type of Release')
   // Only the flat connection: the title rule, unchanged.
   const flat = defaultStreamReleases({ azureSources: [source('flat', flatItems)] }, profiles.slice(0, 1), '2026-11', 'UTC').find((stream) => stream.name === 'IOCC')
   assert.deepEqual([completedCount(flat), supportedCount(flat), flat.titles[0].release], [1, 1, 'Release Notes signed'])
@@ -108,7 +109,7 @@ test('QV-94: a custom stream “Like IOCC” with a tree query is counted by the
     const profiles = [{ id: 'gw', reason: 'Gateways', role: 'reference', query: treeQuery }]
     const october = defaultStreamReleases({ azureSources: [source('gw', tree(), { columns })] }, profiles, '2026-10', 'UTC').find((stream) => stream.name === 'Gateways')
     assert.deepEqual([completedCount(october), supportedCount(october)], [1, 4])
-    assert.deepEqual(october.releases.map((entry) => entry.name), ['Conformance Bridge'])
+    assert.deepEqual(october.releases.map((entry) => entry.name), ['Bridge'])
   } finally { setCustomStreams([]) }
 })
 
@@ -154,7 +155,7 @@ test('QV-96, QV-98: a Date range (or a PI’s own dates) counts the tree by UTC 
   const firstHalf = stream('2026-10', { from: '2026-09-20', to: '2026-10-15' })
   assert.deepEqual([completedCount(firstHalf), supportedCount(firstHalf), firstHalf.counted.map((entry) => entry.key).sort()], [0, 3, ['100', '200', '500']], 'Hub: its Release Notes (28 Sep) is outside the month')
   const secondHalf = stream('2026-10', { from: '2026-10-16', to: '2026-11-15' })
-  assert.deepEqual([completedCount(secondHalf), supportedCount(secondHalf), secondHalf.releases.map((entry) => entry.name)], [1, 2, ['Conformance Bridge']])
+  assert.deepEqual([completedCount(secondHalf), supportedCount(secondHalf), secondHalf.releases.map((entry) => entry.name)], [1, 2, ['Bridge']])
   const whole = stream('2026-10', { from: '2026-10-01', to: '2026-10-31' }), none = stream('2026-10')
   assert.deepEqual([completedCount(whole), supportedCount(whole)], [completedCount(none), supportedCount(none)])
 })
@@ -246,6 +247,6 @@ test('QV-99: a release of the tree carries the same label on its Completed and S
     const supported = stream.supportedEntries.find((entry) => entry.key === done.key)
     const rows = monthReleaseRows([stream], { views: [], sources: [] }, month).filter((row) => row.id === Number(done.key))
     const completedRelease = releaseRows([month], () => [stream]).find((row) => row.cells['rl-status'] === 'Completed').cells['rl-release']
-    assert.deepEqual([...new Set([done.label, supported.label, ...rows.map((row) => row.release), completedRelease, [stream.releases[0].name, stream.releases[0].release].join(' ')])], [month === '2026-10' ? 'Conformance Bridge 4.2' : 'Core Mobile 2.3.1'], `${month}: one label everywhere`)
+    assert.deepEqual([...new Set([done.label, supported.label, ...rows.map((row) => row.release), completedRelease, releaseDetailOf(stream.releases[0]).label])], [month === '2026-10' ? 'Conformance Bridge 4.2' : 'Core Mobile 2.3.1'], `${month}: one label everywhere`)
   }
 })

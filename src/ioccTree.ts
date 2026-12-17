@@ -120,11 +120,5 @@ export type IoccTreeReport = ReturnType<typeof ioccTreeReport>
 // QV-93: the Details text of a counted release ("4 of 5 documents QA/QE-signed").
 export const ioccTreeSignedText = (row: Pick<IoccTreeRow, 'signedByMonth' | 'documents'>) => `${row.signedByMonth} of ${row.documents} document${row.documents === 1 ? '' : 's'} QA/QE-signed`
 // QV-98: the release's label with its Type of Release in front ("Core Mobile 2.3.1"), unless the name already starts with it.
-const typed = (type: string, label: string) => type && !label.toLowerCase().startsWith(type.toLowerCase()) ? `${type} ${label}` : label
-export const ioccTreeLabel = (row: Pick<IoccTreeRow, 'type' | 'label'>) => typed(row.type, row.label)
-// QV-99: the name and release a stream's rows carry, so that every Completed and Supported row of the release shows the
-// same text, ioccTreeLabel ("Core Mobile 2.3.1"): [name, release].join(' ') equals the label.
-export function ioccTreeLabelParts(row: Pick<IoccTreeRow, 'type' | 'label' | 'release'>) {
-  const label = ioccTreeLabel(row)
-  return row.release && label.endsWith(` ${row.release}`) ? { name: label.slice(0, -row.release.length - 1), release: row.release, label } : { name: label, release: '', label }
-}
+// QV-99: every Completed and Supported row of the release shows this text (ReleaseDetail.label).
+export const ioccTreeLabel = (row: Pick<IoccTreeRow, 'type' | 'label'>) => row.type && !row.label.toLowerCase().startsWith(row.type.toLowerCase()) ? `${row.type} ${row.label}` : row.label
