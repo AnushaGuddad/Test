@@ -5,7 +5,7 @@ import type { AzureWorkspace } from '../useAzureWorkspace'
 import type { FeatureSetups } from '../featureSetup'
 import type { AzureWorkItem } from '../domain'
 import type { IoccTreeReport, IoccTreeRow } from '../ioccTree'
-import { ioccTreeSignedText } from '../ioccTree'
+import { ioccTreeDocumentTypes, ioccTreeSignedText } from '../ioccTree'
 import { boardMatch, boardMatchText, dpBoardCandidates } from '../dpBoardMatch'
 import { releaseOnlyTitle, timeWritingHours } from '../releaseSource'
 import { matchedFeatureColumns, qmsColumn } from './matchedFeatureColumns'
@@ -18,7 +18,8 @@ import { countedColumn, CountedFilterLine, countedKeeps, CountedMissing, type Co
 
 // QV-92: Release Details → Interoperability with a release tree query (ioccTree) — one row per Release container with a
 // QA/QE signature in the month, as Clinical Platform's report (CpReportView): Release name ▸ (opens the month's
-// signatures and the documents still unsigned), Release, the date it became fully approved, Documents signed of total,
+// signatures and the documents still unsigned), Release, the date its Release Notes or Verification Report was
+// QA/QE-signed, Documents signed of total, Release type (QV-98, a stream column),
 // Container, Completed, the matched Feature's Time Writing columns and the QMS-0025 match last (UI-STANDARDS §10).
 export function IoccTreeView({ counting, report, stream, azure, assign, featureSetup, threshold, keep }: { counting?: CountingView; report: IoccTreeReport; stream: string; azure: AzureWorkspace; assign?: { me: string; canChoose: boolean }; featureSetup?: FeatureSetups | null; threshold: number; keep?: (features: (AzureWorkItem | undefined)[]) => boolean }) {
   const [open, setOpen] = useState('')
@@ -38,7 +39,7 @@ export function IoccTreeView({ counting, report, stream, azure, assign, featureS
   </ul>
   return <>
     <TablePanel title="Releases" count={`${report.rows.length} release${report.rows.length === 1 ? '' : 's'} · ${report.signedDocuments} QA/QE-signed document${report.signedDocuments === 1 ? '' : 's'}`}
-      info={<p>Rule in use: <strong>release tree — all documents QA/QE-signed</strong>. A release is a <strong>Release container</strong> of the tree query; every work item under it counts for its nearest Release above it. A <strong>document</strong> is every work item under the release except folders and nested Release containers. <strong>Supported</strong>: at least one document under it has a QA/QE signature dated in the month (an approver slot with a name, a role on the QA/QE list — {defaultCpReportingSettings.roles.join(', ')} — and a date, the month in UTC). <strong>Completed</strong>: every document under it has a QA/QE signature, and the last of those first signatures falls in the month — the month the release became fully approved. A release without documents is never Completed.</p>}
+      info={<p>Rule in use: <strong>release tree — Release Notes or Verification Report QA/QE-signed</strong>. A release is a <strong>Release container</strong> of the tree query; its <strong>documents</strong> are the work items of type {ioccTreeDocumentTypes.join(', ')} under it (for the nearest Release above them); folders, Tasks, Bugs and other types are not counted. <strong>Supported</strong>: at least one document under it has a QA/QE signature dated in the month (an approver slot with a name, a role on the QA/QE list — {defaultCpReportingSettings.roles.join(', ')} — and a date, the month in UTC). <strong>Completed</strong>: its Release Notes or Verification Report (by the Title, else the Type field) has a QA/QE signature, the first of those in the month. <strong>Release type</strong>: the Area Path segment after the stream’s area, from the Release container (else its documents).</p>}
       empty={report.rows.length ? undefined : allMonths ? 'No QA/QE signature in any month. Refresh the connection.' : `No QA/QE signature in ${month}. Pick another month in the header, choose All months, or refresh the connection.`}>
       {counting && <CountedFilterLine view={counting} />}
       {report.rows.length > 0 && <DataTable id="iocc-tree-report" rows={rows} rowKey={(row) => String(row.container.id)} exportName={`${stream} releases ${report.month}`}
@@ -46,8 +47,9 @@ export function IoccTreeView({ counting, report, stream, azure, assign, featureS
         columns={[
           { id: 'release', label: 'Release name', value: (row) => row.label, render: (row) => <button type="button" className="text-button" aria-expanded={open === String(row.container.id)} onClick={() => setOpen(open === String(row.container.id) ? '' : String(row.container.id))}>{open === String(row.container.id) ? '▾' : '▸'} {row.label}</button> },
           { id: 'version', label: 'Release', value: (row) => row.release, render: (row) => row.release || '—' },
-          { id: 'approved', label: 'Fully approved', firstSortDesc: true, value: (row) => row.completedDate ?? '', render: (row) => row.completedDate ? formatDate(row.completedDate) : '—' },
+          { id: 'approved', label: 'Release Notes / VR signed', firstSortDesc: true, value: (row) => row.completedDate ?? '', render: (row) => row.completedDate ? formatDate(row.completedDate) : '—', title: (row) => row.completedBy && `${row.completedBy} QA/QE-signed` },
           { id: 'signed', label: 'Documents signed', align: 'right', firstSortDesc: true, value: (row) => row.signedByMonth, render: (row) => `${row.signedByMonth} of ${row.documents}`, title: (row) => ioccTreeSignedText(row) },
+          { id: 'type', label: 'Release type', value: (row) => row.type, render: (row) => row.type || '—' },
           { id: 'container', label: 'Container', value: (row) => row.container.id, render: (row) => <a href={row.container.url} target="_blank" rel="noreferrer">{row.container.id}</a> },
           { id: 'completed', label: 'Completed', value: (row) => row.completed ? 'Completed' : '', render: (row) => row.completed ? <Pill tone="open">Completed</Pill> : '—' },
           ...(joined ? [countedColumn<IoccTreeRow>((row) => joined.byRow.get(String(row.container.id)), () => `no QA/QE signature in ${monthName(counting!.month)}`)] : []),
