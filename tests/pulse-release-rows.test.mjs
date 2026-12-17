@@ -260,7 +260,9 @@ test('QV-76: a release named like a formula is neutralised in the CSV export; th
   }
   const panel = read('../src/components/CountedReleasesTable.tsx')
   assert.match(panel, /<DataTable id="pulse:counted-releases"/)
-  assert.match(panel, /exportName=\{`Counted releases \$\{label\}`\}/)
+  // QV-83: the period in the file name (exportLabel: the panel's label, or a Date range's "From to To").
+  assert.match(panel, /exportName=\{`Counted releases \$\{exportLabel\}`\}/)
+  assert.match(panel, /exportLabel = label/)
   assert.match(panel, /target="_blank" rel="noreferrer"/)
   for (const label of ['Stream', 'Counted as', 'Release', 'Release type', 'Date', 'Source', 'Data from', 'State', 'ID', 'Documents', 'Details', 'Counted']) assert.ok(panel.includes(`label: '${label}'`), label)
   assert.match(panel, /label: period \? 'Months' : 'Month'/, 'the Month column (Months in a period view)')
