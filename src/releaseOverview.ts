@@ -152,7 +152,7 @@ export function ioccTreeReportFor(state: Pick<AppState, 'azureSources' | 'releas
 }
 function ioccTreeStream(found: NonNullable<ReturnType<typeof ioccTreeReportFor>>, name: string): ReleaseStream {
   const { report } = found
-  const detail = (row: (typeof report.rows)[number]): ReleaseDetail => ({ id: row.container.id, url: row.container.url, ...(row.type ? { type: row.type } : {}), date: row.completed ? row.completedDate?.slice(0, 10) : row.firstDate?.slice(0, 10), documents: row.signedInMonth, details: [...(row.completedBy ? [{ text: `${row.completedBy} QA/QE-signed`, date: row.completedDate }] : []), { text: ioccTreeSignedText(row) }] })
+  const detail = (row: (typeof report.rows)[number]): ReleaseDetail => ({ id: row.container.id, url: row.container.url, ...(row.type ? { type: row.type } : {}), date: row.completed ? row.completedDate?.slice(0, 10) : row.firstDate?.slice(0, 10), documents: row.signedInMonth, details: [...(row.completed && row.completedBy ? [{ text: `${row.completedBy} QA/QE-signed`, date: row.completedDate }] : []), { text: ioccTreeSignedText(row) }] })
   return {
     id: found.profile.id, name, fetchedAt: found.source?.fetchedAt ?? '',
     releases: report.rows.filter((row) => row.completed).map((row) => withDetail({ ...(row.type ? { type: row.type } : {}), name: row.name, release: row.release, documents: row.signedInMonth, ...(row.completedDate ? { approvalDate: row.completedDate } : {}) }, detail(row))),

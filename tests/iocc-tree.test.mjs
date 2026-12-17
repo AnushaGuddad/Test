@@ -96,7 +96,7 @@ test('QV-90, QV-93: Pulse Check and every count follow the tree; a flat IOCC que
   if (!had) globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} }
   let meeting
   try { meeting = meetingReleaseInputs(['IOCC'], ['2026-10', '2026-11'], state, profiles, { schema: 1, kind: 'epic-setup', lists: [], epics: [] }).find((entry) => entry.stream === 'IOCC') } finally { if (!had) delete globalThis.localStorage }
-  assert.deepEqual(meeting.releases.map((entry) => [entry.name, entry.release, entry.month]), [['Bridge', '4.2', '2026-10'], ['Mobile', '2.3.1', '2026-11']])
+  assert.deepEqual(meeting.releases.map((entry) => [entry.type, entry.name, entry.release, entry.month]), [['Conformance', 'Bridge', '4.2', '2026-10'], ['Core', 'Mobile', '2.3.1', '2026-11']], 'QV-98: with the Type of Release')
   // Only the flat connection: the title rule, unchanged.
   const flat = defaultStreamReleases({ azureSources: [source('flat', flatItems)] }, profiles.slice(0, 1), '2026-11', 'UTC').find((stream) => stream.name === 'IOCC')
   assert.deepEqual([completedCount(flat), supportedCount(flat), flat.titles[0].release], [1, 1, 'Release Notes signed'])
