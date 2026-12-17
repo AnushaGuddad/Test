@@ -8,6 +8,7 @@ import { cellOf, contentWidth, flowSlides, paragraph, pointList, pointsOf, table
 import { streamsOfGroup } from './piMeetingSettings.ts'
 import { sameStream, streamLabel } from './streams.ts'
 import { assigneeOf } from './piMeetingText.ts'
+import { formatShortDate } from './format.ts'
 import { carriedForward, closedInPi, isClosedState, type StreamReleases } from './piMeetingData.ts'
 import type { GroupSection, Meeting, MeetingFeature, Slide } from './piMeeting.ts'
 
@@ -97,10 +98,12 @@ export function closureSlides(meeting: Meeting, sections: readonly GroupSection[
 export const epicPageItem = (epic: number) => `epicpage:${epic}`
 export function epicPageSlides(meeting: Meeting, features: readonly MeetingFeature[]): Slide[] {
   return (meeting.settings?.epicPages ?? []).flatMap((page) => {
-    const list = features.filter((feature) => feature.epicId === page.epic).sort((a, b) => a.id - b.id)
+    // Oldest first by the Created Date (a Feature without one last), then by ID.
+    const created = (feature: MeetingFeature) => (feature.createdDate ?? '').slice(0, 10) || '9999-12-31'
+    const list = features.filter((feature) => feature.epicId === page.epic).sort((a, b) => created(a).localeCompare(created(b)) || a.id - b.id)
     const name = list.find((feature) => feature.epic)?.epic
-    const blocks = list.length ? [table({ label: page.title, className: 'epic-page', columns: [{ label: 'Feature', width: 46, lines: 2 }, { label: 'State', width: 14 }, { label: 'Assigned To', width: 22 }, { label: 'Moved to', width: 18 }],
-      rows: list.map((feature) => [cellOf(`#${feature.id} ${feature.title}`, feature.id), cellOf(feature.state || '—'), cellOf(assigneeOf(feature.assignedTo)), cellOf(feature.movedTo || '—')]) })]
+    const blocks = list.length ? [table({ label: page.title, className: 'epic-page', columns: [{ label: 'Feature', width: 40, lines: 2 }, { label: 'Created', width: 13 }, { label: 'State', width: 12 }, { label: 'Assigned To', width: 20 }, { label: 'Moved to', width: 15 }],
+      rows: list.map((feature) => [cellOf(`#${feature.id} ${feature.title}`, feature.id), cellOf(feature.createdDate ? formatShortDate(feature.createdDate.slice(0, 10)) : '—', feature.createdDate ?? ''), cellOf(feature.state || '—'), cellOf(assigneeOf(feature.assignedTo)), cellOf(feature.movedTo || '—')]) })]
       : [paragraph('muted', `No Feature of this Epic is in the meeting of ${meeting.pi}.`, { max: 2 })]
     return flowSlides('epic-pages', `EPIC · ${name ? `${name} (#${page.epic})` : `#${page.epic}`}`, page.title, blocks).map((slide) => ({ ...slide, item: epicPageItem(page.epic) }))
   })

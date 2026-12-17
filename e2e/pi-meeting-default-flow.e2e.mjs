@@ -162,7 +162,7 @@ test('TC-PIR-404: the default flow — a setup never saved gets Title, Closure, 
   places = order(titles(slides), 'Closure', 'Tools', 'Risks', 'Audit readiness', 'Action list')
   assert.ok(places.every((at, index) => at > 0 && (index === 0 || at > places[index - 1])), titles(slides).join(' | '))
   const epic = slides[places[3]]
-  assert.match(epic.text, /^EPIC · AUDITS \(#110\) Audit readiness Feature State Assigned To Moved to #204 Gauge list Active Ken Ito —/)
+  assert.match(epic.text, /^EPIC · AUDITS \(#110\) Audit readiness Feature Created State Assigned To Moved to #\d+ .* (Active|Closed|Done) .*Ken Ito/, "the Created column, oldest first (PIR-291)")
   assert.ok(!titles(slides).includes('Summary'))
   assert.deepEqual(errors, [])
   await context.close()

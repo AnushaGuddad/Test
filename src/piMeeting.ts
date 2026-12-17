@@ -694,7 +694,7 @@ export const slideMakers: Record<SlideKind, (meeting: Meeting) => Slide[]> = {
   'not-reviewed': notReviewedSlides, learnings: themeSlides('learnings', 'Learnings'), struggles: themeSlides('struggles', 'Struggles'),
   'person-themes': personThemeSlides, tools: toolSlides, insights: insightSlides, risks: riskSlides,
   // PIR-281…PIR-286: the teams' blocks and the Closure slide; PIR-291: the Per-Epic slides.
-  'group-flow': teamFlowSlides, closure: (meeting) => closureSlides(meeting, groupSections(meeting), deckFeaturesOf(meeting)), 'epic-pages': (meeting) => epicPageSlides(meeting, deckFeaturesOf(meeting)),
+  'group-flow': teamFlowSlides, closure: (meeting) => closureSlides(meeting, groupSections(meeting), deckFeaturesOf(meeting)), 'epic-pages': (meeting) => epicPageSlides(meeting, meeting.features),
   // PIR-287, PIR-288: the two list slides, the question slides with Focus areas and the Action list come with the
   // meeting's actions (withActions, piMeetingActions.ts) as slides of these kinds — nothing without them.
   improvements: () => [], 'ai-initiatives': () => [], questions: () => [], actions: () => [],

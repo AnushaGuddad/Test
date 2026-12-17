@@ -299,7 +299,7 @@ test('PIR-291: a Per-Epic slide — every Feature of the Epic in the meeting by 
   const meeting = meetingOf(teamed({ epicPages: [{ epic: 100, title: 'Tools in depth' }, { epic: 999, title: 'Nothing here' }] }))
   const slides = meetingSlides(meeting).filter((slide) => slide.kind === 'epic-pages')
   assert.deepEqual(slides.map((slide) => [slide.eyebrow, slide.title]), [['EPIC · Tools (#100)', 'Tools in depth'], ['EPIC · #999', 'Nothing here']])
-  assert.deepEqual(cellsOf(slides[0].body, 'epic-page'), [['Feature', 'State', 'Assigned To', 'Moved to'], ['#204 Feature 204', 'Active', 'Ken Ito', '—'], ['#205 Feature 205', 'Closed', 'Rita Gomez', '—'], ['#209 Feature 209', 'Active', 'Ken Ito', 'PI 27.1']])
+  assert.deepEqual(cellsOf(slides[0].body, 'epic-page'), [['Feature', 'Created', 'State', 'Assigned To', 'Moved to'], ['#204 Feature 204', '1 Aug 2026', 'Active', 'Ken Ito', '—'], ['#205 Feature 205', '1 Aug 2026', 'Closed', 'Rita Gomez', '—'], ['#209 Feature 209', '1 Aug 2026', 'Active', 'Ken Ito', 'PI 27.1']])
   assert.doesNotMatch(slides[0].body, /example\.com/, 'display names only')
   assert.match(plain(slides[1].body), /No Feature of this Epic is in the meeting of PI 26\.4\./)
   assert.deepEqual(slides.map((slide) => { const unit = unitOf(slide); return `${unit.section} / ${unit.item}` }), ['kind:epic-pages / epicpage:100', 'kind:epic-pages / epicpage:999'])
@@ -316,6 +316,10 @@ test('PIR-291: a Per-Epic slide — every Feature of the Epic in the meeting by 
   assert.doesNotMatch(long[0].body, /<img/)
   assert.ok(long.every((slide) => slide.item === 'epicpage:7'))
   assert.ok(!scopedKinds.includes('epic-pages'))
+  // Oldest first by the Created Date, then by ID; a Feature without one last; closed ones listed (changed 17 Dec 2026).
+  const dated = [{ id: 3, title: 'C', epicId: 8, epic: 'Imp', state: 'Closed', assignedTo: '', createdDate: '2026-09-01T08:00:00Z' }, { id: 1, title: 'A', epicId: 8, epic: 'Imp', state: 'Active', assignedTo: '' }, { id: 2, title: 'B', epicId: 8, epic: 'Imp', state: 'Done', assignedTo: '', createdDate: '2026-07-15T08:00:00Z' }]
+  const sorted = epicPageSlides({ ...meeting, settings: teamed({ epicPages: [{ epic: 8, title: 'Improvements' }] }) }, dated)
+  assert.deepEqual(cellsOf(sorted[0].body, 'epic-page').slice(1).map((row) => [row[0], row[1], row[2]]), [['#2 B', '15 Jul 2026', 'Done'], ['#3 C', '1 Sept 2026', 'Closed'], ['#1 A', '—', 'Active']])
 })
 
 test('PIR-292: Teams, not Groups — the slides, the Slides list, the pop-up texts and the settings say Team; the stored keys, the kind keys and General / Misc keep their names (TC-PIR-400)', async () => {
