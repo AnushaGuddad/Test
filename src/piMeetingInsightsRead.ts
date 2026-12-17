@@ -13,7 +13,7 @@ export interface InsightsGit { connected: boolean; isSample?: boolean; readDashb
 export interface InsightsInput {
   // PIS-13: months — every month the PI's dates touch; the release sources count each on the period's days only.
   pi: string; piText: string; today: string; period?: { start: string; end: string }; months: string[]
-  summaryRows: { person: string; features: number; reviewed: number; pending: number; notRead: number; percent: number | null; moves: number; lastReview: string }[]
+  summaryRows: { person: string; features: number; reviewed: number; pending: number; notRead: number; percent: number | null; moves: number; lastReview: string; closed?: number | null }[]
   releases?: { state: Pick<AppState, 'azureSources' | 'releaseSource'> & Partial<Pick<AppState, 'releaseSourceSettings' | 'windchillSources'>>; profiles: AzureConnectionProfileSummary[]; windchill?: WindchillInput }
   // PIS-17: every other source of the Summary dashboard (PIS-14), as the app has loaded it for the builder.
   site?: SiteInput
