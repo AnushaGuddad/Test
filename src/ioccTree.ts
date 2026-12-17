@@ -1,5 +1,6 @@
 import type { AzureWorkItem } from './domain'
 import { approvalMonthOf } from './releaseSource.ts'
+import { inDays, utcDateOf, type DayRange } from './businessTime.ts'
 import { approverSlotReader, defaultCpReportingSettings, fieldReader, isReleaseContainer, qualifyingRoles, qualifyingSlots, releaseAncestry, signatureDate, type CpContainer, type CpIssue, type CpReportingSettings, type FieldColumns } from './cpReporting.ts'
 
 // QV-90…QV-94: Interoperability (IOCC) counted from a release tree query (FROM WorkItemLinks), almost as Clinical
@@ -64,19 +65,23 @@ export function ioccTreeName(title: string) {
 export interface IoccTreeRow { container: CpContainer; name: string; release: string; label: string; completed: boolean; documents: number; signedByMonth: number; signedInMonth: number; completedDate?: string; completedMonth?: string; firstDate?: string; signatures: IoccTreeSignature[]; unsigned: IoccTreeDocument[] }
 export const ioccTreeAllMonths = 'all'
 // The month's report: one row per release with a qualifying signature in the month (all: in any month), shared apart.
-export function ioccTreeReport(tree: IoccTree, month: string) {
+// days (QV-96, Pulse Check's Date range and a PI's own dates, as CP's cpMonthReport): only the signatures on a day of
+// the range, each by its own UTC date — a release without one is left out; Completed only when the last first signature
+// is on a day of the range; "n of m" and the unsigned documents are those by the range's last day.
+export function ioccTreeReport(tree: IoccTree, month: string, days?: DayRange) {
   const all = month === ioccTreeAllMonths
+  const by = (first: { month: string; date: string } | undefined) => Boolean(first && (all || first.month < month || (first.month === month && (!days || (utcDateOf(first.date) ?? '') <= days.to))))
   const rows: IoccTreeRow[] = []
   for (const [releaseId, documents] of tree.documents) {
-    const signatures = documents.flatMap((document) => document.signatures).filter((entry) => all || entry.month === month)
+    const signatures = documents.flatMap((document) => document.signatures).filter((entry) => (all || entry.month === month) && inDays(entry.date, days))
     if (!signatures.length) continue
     const container = tree.containers.get(releaseId)!
     // The moment the release became fully approved: the last of its documents' first signatures.
     const full = documents.length > 0 && documents.every((document) => document.first)
     const last = full ? documents.map((document) => document.first!).sort((a, b) => Date.parse(a.date) - Date.parse(b.date)).at(-1) : undefined
-    const completed = Boolean(last && (all || last.month === month))
-    const signedByMonth = documents.filter((document) => document.first && (all || document.first.month <= month)).length
-    const unsigned = documents.filter((document) => !document.first || (!all && document.first.month > month))
+    const completed = Boolean(last && (all || last.month === month) && inDays(last.date, days))
+    const signedByMonth = documents.filter((document) => by(document.first)).length
+    const unsigned = documents.filter((document) => !by(document.first))
     rows.push({ container, ...ioccTreeName(container.title), completed, documents: documents.length, signedByMonth, signedInMonth: new Set(signatures.map((entry) => entry.documentId)).size, ...(last ? { completedDate: last.date, completedMonth: last.month } : {}), firstDate: signatures.map((entry) => entry.date).sort((a, b) => Date.parse(a) - Date.parse(b))[0], signatures, unsigned })
   }
   rows.sort((a, b) => Number(b.completed) - Number(a.completed) || b.signedInMonth - a.signedInMonth || b.container.id - a.container.id)

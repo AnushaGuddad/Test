@@ -747,7 +747,7 @@ This document lists every software component of the system: the in-house source 
 | dashboard.test | `tests/dashboard.test.mjs` | Periods, person-month records, overload, concentration, rebalancing and bands. | OVR |
 | desktop-update.test | `tests/desktop-update.test.mjs` | Desktop update manifest, build comparison, verified download and per-platform manifest merge. | DSK, CI |
 | cp-reporting.test | `tests/cp-reporting.test.mjs` | CP release reporting: containers, signatures, slots, months, Supported / Completed, shared work, data issues, names and the Create Feature title. | QV |
-| iocc-tree.test | `tests/iocc-tree.test.mjs` | IOCC from a release tree: documents, Supported and Completed per month, partial approval, the counts of every page, the flat-query fallback and a custom stream Like IOCC, the counted releases behind the tiles (Counted as) (TC-QV-75…TC-QV-78, TC-QV-80). | QV |
+| iocc-tree.test | `tests/iocc-tree.test.mjs` | IOCC from a release tree: documents, Supported and Completed per month, partial approval, the counts of every page, the flat-query fallback and a custom stream Like IOCC, the counted releases behind the tiles (Counted as) and the Date range by day (TC-QV-75…TC-QV-78, TC-QV-80, TC-QV-81). | QV |
 | dp-board-match.test | `tests/dp-board-match.test.mjs` | DP row, Windchill release and Release Details release (IOCC, Content, Tool Validations) to QMS-0025 matching thresholds and Create Feature titles. | QV |
 | dp-milestones.test | `tests/dp-milestones.test.mjs` | DP Completed/Supported Release counts, DDT month and milestone names. | QV |
 | dp-releases.test | `tests/dp-releases.test.mjs` | Pedestal fields and titles, DHFI matching and dating, DP releases and fuzzy match. | QV |

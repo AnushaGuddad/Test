@@ -110,3 +110,30 @@ test('QV-95: the Release page\'s "Counted as" column and the Counted releases ro
   const rows = monthReleaseRows(defaultStreamReleases(state, profiles, '2026-10', 'UTC'), { views: [], sources: [] }, '2026-10', profiles).filter((entry) => entry.stream === 'IOCC')
   assert.deepEqual(rows.map((entry) => [entry.kind, entry.release, entry.id, entry.url]).sort((a, b) => `${a[0]}${a[2]}`.localeCompare(`${b[0]}${b[2]}`)), [['Completed', 'Bridge 4.2', 300, 'https://example.invalid/300'], ['Supported', 'Mobile 2.3.1', 100, 'https://example.invalid/100'], ['Supported', 'Gateway 1.0', 200, 'https://example.invalid/200'], ['Supported', 'Bridge 4.2', 300, 'https://example.invalid/300']])
 })
+
+test('QV-96: a Date range (or a PI’s own dates) counts the tree by UTC day, as CP — Supported by a signature on a day of the range, Completed when the last first signature is (TC-QV-81)', () => {
+  const read = ioccTreeSignatures(tree(), columns)
+  const ids = (report) => report.rows.map((row) => [row.container.id, row.completed]).sort((a, b) => a[0] - b[0])
+  // 1–15 Oct: Mobile (Release Plan 5 Oct) and Gateway (Release Notes 12 Oct); Bridge's only signature (25 Oct) is outside.
+  const early = ioccTreeReport(read, '2026-10', { from: '2026-10-01', to: '2026-10-15' })
+  assert.deepEqual(ids(early), [[100, false], [200, false]])
+  assert.deepEqual([early.supported, early.completed], [2, 0])
+  assert.equal(ioccTreeSignedText(early.rows.find((row) => row.container.id === 100)), '1 of 3 documents QA/QE-signed', 'n of m by the range’s last day')
+  // 16–31 Oct: Mobile (Test Report 20 Oct) and Bridge, Completed on 25 Oct.
+  const late = ioccTreeReport(read, '2026-10', { from: '2026-10-16', to: '2026-10-31' })
+  assert.deepEqual(ids(late), [[100, false], [300, true]])
+  // 1–2 Nov: nothing signed; 3 Nov: Mobile's last first signature — Completed that day, not on 10 Nov (a second signature).
+  assert.deepEqual(ioccTreeReport(read, '2026-11', { from: '2026-11-01', to: '2026-11-02' }).rows, [])
+  assert.deepEqual(ids(ioccTreeReport(read, '2026-11', { from: '2026-11-03', to: '2026-11-03' })), [[100, true]])
+  assert.deepEqual(ids(ioccTreeReport(read, '2026-11', { from: '2026-11-10', to: '2026-11-30' })), [[100, false]], 'Supported by the second signature, Completed earlier')
+  // Pulse Check's streams take the range the same way (defaultStreamReleases(…, range)); the whole month equals no range.
+  const profiles = [{ id: 'tree', reason: 'IOCC Tree', viewName: 'IOCC', role: 'reference', query: treeQuery }]
+  const state = { azureSources: [source('tree', tree(), { columns })] }
+  const stream = (month, range) => defaultStreamReleases(state, profiles, month, 'UTC', range).find((entry) => entry.name === 'IOCC')
+  const firstHalf = stream('2026-10', { from: '2026-09-20', to: '2026-10-15' })
+  assert.deepEqual([completedCount(firstHalf), supportedCount(firstHalf), firstHalf.counted.map((entry) => entry.key).sort()], [0, 2, ['100', '200']])
+  const secondHalf = stream('2026-10', { from: '2026-10-16', to: '2026-11-15' })
+  assert.deepEqual([completedCount(secondHalf), supportedCount(secondHalf), secondHalf.releases.map((entry) => entry.name)], [1, 2, ['Bridge']])
+  const whole = stream('2026-10', { from: '2026-10-01', to: '2026-10-31' }), none = stream('2026-10')
+  assert.deepEqual([completedCount(whole), supportedCount(whole)], [completedCount(none), supportedCount(none)])
+})

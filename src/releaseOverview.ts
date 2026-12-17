@@ -141,12 +141,13 @@ function ioccStream(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Pa
 // releases whose every document became QA/QE-signed in the month (the last first signature), Supported Releases = a
 // QA/QE signature under the release in the month — each Release container once. The tree is read once per data set.
 const ioccTreeCache = new WeakMap<object, Map<string, ReturnType<typeof ioccTreeSignatures>>>()
-export function ioccTreeReportFor(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Partial<Pick<AppState, 'releaseSourceSettings'>>, profile: AzureConnectionProfileSummary, releaseConnections: number, month: string, timeZone?: string) {
+// days (QV-96): Pulse Check's Date range or a PI's own dates, by day as CP (the tree itself stays cached per data set).
+export function ioccTreeReportFor(state: Pick<AppState, 'azureSources' | 'releaseSource'> & Partial<Pick<AppState, 'releaseSourceSettings'>>, profile: AzureConnectionProfileSummary, releaseConnections: number, month: string, timeZone?: string, days?: DayRange) {
   if (!isTreeQuery(profile.query)) return undefined
   const source = viewSource(state, profile.id, profile.role, profile.query, releaseConnections)
   const columns = source && 'columns' in source ? source.columns : undefined
   const tree = cached(ioccTreeCache, source?.items ?? noDocuments, JSON.stringify([columns ?? null, timeZone ?? '']), () => ioccTreeSignatures(source?.items ?? noDocuments, columns, undefined, timeZone))
-  return { profile, source, report: ioccTreeReport(tree, month) }
+  return { profile, source, report: ioccTreeReport(tree, month, days) }
 }
 function ioccTreeStream(found: NonNullable<ReturnType<typeof ioccTreeReportFor>>, name: string): ReleaseStream {
   const { report } = found
@@ -303,7 +304,7 @@ function computeStreamsOnly(state: Pick<AppState, 'azureSources' | 'releaseSourc
   return allStreams().filter((stream) => stream.source === 'azure').map((stream) => {
     const profile = profileForStream(stream, profiles)
     if (stream.rule === 'dp' && profile && !stream.custom) return { ...dpStream(state, profile, releaseConnections, month, timeZone, days), name: stream.name }
-    if (stream.rule === 'iocc' && profile) { const tree = ioccTreeReportFor(state, profile, releaseConnections, month, timeZone); if (tree) return ioccTreeStream(tree, stream.name) }
+    if (stream.rule === 'iocc' && profile) { const tree = ioccTreeReportFor(state, profile, releaseConnections, month, timeZone, days); if (tree) return ioccTreeStream(tree, stream.name) }
     if (stream.rule === 'iocc' && profile) return { ...ioccStream(state, profile, releaseConnections, month, timeZone, stream.name, streamArea(stream), days), name: stream.name }
     if (stream.rule === 'cp' && profile) return cpStream(state, profiles, month, timeZone, days)
     if (stream.rule === 'tool' && !stream.custom && profile) { const two = toolReportFor(state, profiles, month, timeZone, days); if (two) return toolStream(two, stream.name) }
