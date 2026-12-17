@@ -113,6 +113,8 @@ async function mock(context, files, role = 'Tool Owner') {
   return writes
 }
 const releaseDetails = (page) => page.locator('.sidebar nav .nav-section', { hasText: 'RELEASE DETAILS' })
+// TVL-64: the counts of the Expiry list's Status filter, as its buttons read.
+const statusCounts = async (panel) => (await panel.getByRole('group', { name: 'Status' }).getByRole('button').allInnerTexts()).map((label) => label.trim())
 const panelTitled = (page, title) => page.locator('.panel').filter({ has: page.locator('h2', { hasText: new RegExp(`^${title}`) }) })
 const until = async (check, what) => { for (const end = Date.now() + 30000; Date.now() < end;) { const value = check(); if (value) return value; await new Promise((resolve) => setTimeout(resolve, 50)) } throw new Error(`Timed out waiting for ${what}`) }
 const savedList = (writes, test = () => true) => [...writes].reverse().find((entry) => entry.path === 'tool-validations.json' && test(entry))
@@ -176,8 +178,11 @@ test('TC-TVL-07: the Tool Owner maps the Tool Validations query — its tools la
   assert.equal(await master.count(), 0, 'the master list is not on this tab')
   assert.deepEqual([await panelTitled(page, 'Sources').count(), await panelTitled(page, 'Team settings').count()], [0, 0], 'Sources and Team settings are on Setup')
   assert.equal(await page.getByLabel('Days ahead').count(), 1, 'the window N on the Expiry list tab')
-  assert.ok((await page.locator('.tool-expiry-counts').boundingBox()).y < (await expiry.boundingBox()).y, 'the tiles on top')
-  assert.match(await text(page.locator('.tool-expiry-counts')), /Overdue 1 .*Due in the next 60 days 1 .*No due date 1/)
+  // TVL-64: no tiles above the table — the counts are on the Status filter and in the panel's ⓘ; the window is on the table's line.
+  assert.equal(await page.getByRole('tabpanel').locator('.metric-grid').count(), 0, 'no tiles on the Expiry list tab')
+  assert.deepEqual(await statusCounts(expiry), ['All', 'Overdue (1)', 'Due soon (1)', 'No due date (1)'])
+  assert.match(await infoText(page, expiry), /Overdue: 1 — the due date has passed\. Due in the next 60 days: 1 — due by .+\. No due date: 1 — no due date and no validation date\./)
+  assert.equal(await expiry.locator('.data-table-toolbar .tool-expiry-window').count(), 1, 'the window N on the table\'s line of controls')
   const listed = await rowsOf(expiry)
   assert.equal(listed.length, 3, 'JMP is due later: not listed')
   assert.match(listed[0], /^Overdue LabVIEW 2020 .* 10 days overdue/)
@@ -186,23 +191,23 @@ test('TC-TVL-07: the Tool Owner maps the Tool Validations query — its tools la
   await shot(page, 'expiry')
   // KB-93: the window, the filter row and the table's first column line up with the panel's title.
   const left = (locator) => locator.first().evaluate((element) => Math.round(element.getBoundingClientRect().left))
-  const lineUp = async (panel) => {
+  const lineUp = async (panel, statusFirst = true) => {
     const title = await left(panel.locator('.panel-heading h2'))
     // TVL-64: the Master list's controls on one line (UI-40): its filter line has no box of its own, so its first control counts.
-    const edges = [await left(panel.locator('.data-table-toolbar > :not(.data-table-filter-line), .data-table-filter-line > *')), await left(panel.getByRole('group', { name: 'Status' })), await left(panel.locator('thead th').first().locator('span, button').first())]
+    const edges = [await left(panel.locator('.data-table-toolbar > :not(.data-table-filter-line), .data-table-filter-line > *')), ...(statusFirst ? [await left(panel.getByRole('group', { name: 'Status' }))] : []), await left(panel.locator('thead th').first().locator('span, button').first())]
     assert.deepEqual(edges, edges.map(() => title), `the left edges line up with the title at ${title}px`)
   }
-  await lineUp(expiry)
+  await lineUp(expiry, false) // TVL-64: the window N first on the table's line, then the Status filter
   assert.equal(await left(page.locator('.tool-expiry-window')), await left(expiry.locator('.panel-heading h2')), 'the window N lines up with the title')
 
   // TVL-09: my own window — 10 days drops Minitab; Use the team default brings it back.
   const window = page.getByLabel('Days ahead')
   await window.fill('10')
-  await page.locator('.tool-expiry-counts').getByText('Due in the next 10 days').waitFor()
+  await expiry.getByRole('button', { name: 'Due soon (0)' }).waitFor()
   assert.equal((await rowsOf(expiry)).length, 2)
   assert.match(await text(expiry), /Your own window \(10 days\), kept for you; the team default is 60 days\./)
   await page.getByRole('button', { name: 'Use the team default (60)' }).click()
-  await page.locator('.tool-expiry-counts').getByText('Due in the next 60 days').waitFor()
+  await expiry.getByRole('button', { name: 'Due soon (1)' }).waitFor()
   assert.equal((await rowsOf(expiry)).length, 3)
   assert.ok(await page.getByRole('button', { name: 'Set 60 days as team default' }).isDisabled(), 'already the team default')
   // TVL-09: the Tool Owner makes the window shown the team default right here — saved to Git as Team settings saves it.
@@ -210,14 +215,14 @@ test('TC-TVL-07: the Tool Owner maps the Tool Validations query — its tools la
   await page.getByRole('button', { name: 'Set 45 days as team default' }).click()
   const fromExpiry = await until(() => savedList(writes, (entry) => entry.data.defaultDays === 45), 'the team default set on the Expiry list')
   assert.match(fromExpiry.message, /^Tool Validations: team default 45 days, 0 co-owners/)
-  await expiry.getByText('The team default: 45 days.').waitFor()
+  await expiry.getByRole('button', { name: 'Use the team default (45)' }).waitFor() // TVL-64: the team default named on its button only
   assert.ok(await page.getByRole('button', { name: 'Use the team default (45)' }).isDisabled(), 'the window is the team default now, not my own')
 
   // TVL-10, TVL-14: the Master list tab — only the master list: no tiles, no expiry table, no window N.
   await tabs.getByRole('tab', { name: 'Master list' }).click()
   await master.locator('tbody tr').first().waitFor()
   assert.equal(await page.getByRole('tabpanel').locator('.panel').count(), 1, 'only the master list on the Master list tab')
-  assert.deepEqual([await expiry.count(), await page.locator('.tool-expiry-counts').count(), await page.getByLabel('Days ahead').count()], [0, 0, 0], 'no expiry table, no tiles, no window N on the Master list tab')
+  assert.deepEqual([await expiry.count(), await page.getByRole('tabpanel').locator('.metric-grid').count(), await page.getByLabel('Days ahead').count()], [0, 0, 0], 'no expiry table, no tiles, no window N on the Master list tab')
   await lineUp(master)
 
   // TVL-14: the Tool List [TFS] tab — the query's rows, no Releases table, no expiry view.
@@ -384,7 +389,8 @@ test('TC-TVL-06: a Team Member reads the master list and the expiry view — eve
   const expiry = panelTitled(page, 'Validation expiry')
   await expiry.locator('tbody tr', { hasText: 'LabVIEW' }).waitFor()
   assert.equal(await panelTitled(page, 'Master list').count(), 0, 'the master list is on its own tab')
-  assert.match(await text(page.locator('.tool-expiry-counts')), /Overdue 2 .*Due in the next 45 days 2 .*No due date 0/, 'the team default from Git: 45 days; SAS and R have a due date (default)')
+  assert.deepEqual(await statusCounts(expiry), ['All', 'Overdue (2)', 'Due soon (2)', 'No due date (0)'], 'SAS and R have a due date (default)')
+  assert.match(await infoText(page, expiry), /Due in the next 45 days: 2/, 'the team default from Git: 45 days')
   // TVL-06, TVL-08: the defaulted due date, the days left and "(default)" on the Expiry list.
   const defaulted = '24 \\(default\\)'
   assert.match(await text(expiry.locator('tbody tr', { hasText: 'SAS' })), new RegExp(`^Overdue SAS 9\\.4 ${await longDate(page, sasDue)} Overdue / today ${-daysTo(sasDue)} days overdue completion date \\+ 24 months \\(default\\) .*\\(completion date\\) ${defaulted}$`))
@@ -394,7 +400,7 @@ test('TC-TVL-06: a Team Member reads the master list and the expiry view — eve
   assert.deepEqual([await tint(expiry.locator('tbody tr', { hasText: 'SAS' })), await tint(expiry.locator('tbody tr').filter({ has: page.getByRole('cell', { name: 'R', exact: true }) }))], ['red', 'amber'])
   // TVL-09: anyone keeps a window of their own.
   await page.getByLabel('Days ahead').fill('20')
-  await page.locator('.tool-expiry-counts').getByText('Due in the next 20 days').waitFor()
+  await expiry.getByRole('button', { name: 'Due soon (1)' }).waitFor()
   assert.deepEqual((await rowsOf(expiry)).map((row) => /^(Overdue|Due soon) (\S+)/.exec(row)?.slice(1).join(' ')), ['Overdue SAS', 'Overdue LabVIEW', 'Due soon R'], 'R (due in about 10 days, default) stays; Excel Validator (40 days) drops')
   assert.equal(await page.getByRole('button', { name: 'Use the team default (45)' }).isDisabled(), false)
   const reason = 'Only a Tool Owner (“Manage pages and menu groups”) or a co-owner of the Tool Validations list can change it. A Tool Owner names the co-owners in Team settings.'
@@ -422,7 +428,7 @@ test('TC-TVL-06: a Team Member reads the master list and the expiry view — eve
   await master.getByRole('button', { name: 'Reset filters' }).click()
   assert.ok(await master.getByRole('button', { name: 'Edit', exact: true }).first().isDisabled())
   assert.ok(await master.getByRole('button', { name: 'Remove' }).first().isDisabled())
-  assert.deepEqual([await panelTitled(page, 'Sources').count(), await panelTitled(page, 'Team settings').count(), await panelTitled(page, 'Validation expiry').count(), await page.locator('.tool-expiry-counts').count()], [0, 0, 0, 0], 'only the master list on the Master list tab')
+  assert.deepEqual([await panelTitled(page, 'Sources').count(), await panelTitled(page, 'Team settings').count(), await panelTitled(page, 'Validation expiry').count(), await page.getByLabel('Days ahead').count()], [0, 0, 0, 0], 'only the master list on the Master list tab')
   await shot(page, 'read-only')
   // TVL-11, TVL-14: Setup read only — Sources and Team settings shown, every button disabled with the reason.
   await tabs.getByRole('tab', { name: 'Setup' }).click()
