@@ -50,7 +50,8 @@ export const listKeyPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-
 export interface OnDemandColumn { id: string; name: string; type: OnDemandType; options: string[]; required: boolean; description?: string; currency?: string; list?: string; items?: ListItem[]; listMissing?: boolean; formula?: string; shown?: Record<string, string> }
 // STR-11, STR-12: shown — a built-in source's column (the Stream of the release sources) may show a value under another
 // text: the value (the stream's key) stays what rows, filters, colour pins and saved choices hold; never saved for a page.
-export const optionLabel = (column: Pick<OnDemandColumn, 'shown'> | undefined, option: string, none = '(none)') => option ? column?.shown?.[option] ?? option : none
+// SM-705: own text entries only, so a value such as "constructor" is never looked up on Object.prototype.
+export const optionLabel = (column: Pick<OnDemandColumn, 'shown'> | undefined, option: string, none = '(none)') => { if (!option) return none; const shown = column?.shown; return shown && Object.hasOwn(shown, option) && typeof shown[option] === 'string' ? shown[option] : option }
 // OND-21: one entry of a row's update log — who, when (UTC) and what changed per field (column id, old → new as text),
 // written by the app on every saved change; a comment only when a file holds one (the app writes none). The first entry is the row being added (added: true).
 export interface RowChange { column: string; from: string; to: string }
