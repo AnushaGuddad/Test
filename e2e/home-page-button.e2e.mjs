@@ -25,9 +25,10 @@ const signIn = (email) => {
   localStorage.setItem('demand-planning-git-token-v1', 'test-token')
   localStorage.setItem('demand-planning-work-email-v1', email)
 }
-// The data repository: files by path (text), every write recorded.
+// The data repository: files by path (text), every write recorded; read(path) resolves once the app has read that file.
 async function mockGitHub(context, files) {
-  const writes = []
+  const writes = [], waiting = new Map()
+  const read = (path) => { if (!waiting.has(path)) { let done; waiting.set(path, { promise: new Promise((resolve) => { done = resolve }), done }) } return waiting.get(path) }
   await context.route('https://dev.azure.com/**', (route) => route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }))
   await context.route('https://api.github.com/**', (route) => {
     const request = route.request(), url = new URL(request.url())
@@ -45,19 +46,20 @@ async function mockGitHub(context, files) {
       writes.push({ path, data: JSON.parse(files[path]) })
       return json({ content: { sha: `v${writes.length}` }, commit: { html_url: `https://github.com/example/storage/commit/v${writes.length}` } })
     }
+    if (request.method() === 'GET') read(path).done()
     const folder = Object.keys(files).filter((file) => file.startsWith(`${path}/`))
     if (folder.length) return json(folder.map((file) => ({ type: 'file', name: file.slice(path.length + 1), path: file, sha: `s${files[file].length}` })))
     if (files[path] != null) return json({ type: 'file', encoding: 'base64', content: Buffer.from(files[path]).toString('base64'), sha: `s${files[path].length}` })
     return json({ message: 'Not Found' }, 404)
   })
-  return writes
+  return { writes, read: (path) => read(path).promise }
 }
 async function open(email, files) {
   const { page, context } = await openPage(app, { init: signIn, initArg: email })
-  const writes = await mockGitHub(context, files)
+  const { writes, read } = await mockGitHub(context, files)
   await page.reload()
   await page.locator('.sidebar nav').waitFor()
-  return { page, context, writes }
+  return { page, context, writes, read }
 }
 const goHome = async (page) => { await page.locator('.sidebar nav button', { hasText: 'Home' }).first().click(); await page.getByRole('listitem', { name: 'My Work' }).waitFor() }
 const lastLayout = (writes) => writes.filter((write) => write.path === 'menu-layout.json').at(-1)?.data
@@ -109,6 +111,8 @@ test('TC-NAV-60: a page added from Home with Show a button on Home gets a button
   // A person whose role does not open On-Demand pages: no button, no ＋ Add page… on Home.
   files['menu-layout.json'] = JSON.stringify({ schema: 1, kind: 'menu-layout', groups: {}, pages: { conq: { type: 'table', group: 'on-demand', order: 1, icon: '▦', owners: [], home: true } } })
   const other = await open(outsider, files)
+  // The roles and the menu layout (with the button) are read before Home is checked.
+  await Promise.all([other.read('access.json'), other.read('menu-layout.json')])
   await goHome(other.page)
   assert.equal(await other.page.getByRole('listitem', { name: 'Quick links' }).count(), 0)
   assert.equal(await other.page.locator('.home-head-actions').getByRole('button', { name: '＋ Add page…' }).count(), 0)
