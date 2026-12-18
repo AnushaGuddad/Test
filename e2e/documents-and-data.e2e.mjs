@@ -421,6 +421,27 @@ test('TC-UI-45: How it looks shows the sample table, chart and pop-up widths; an
   await context.close()
 })
 
+test('TC-UI-46: Alternating row colours — switched on in Design defaults → Tables, every table shows every second row tinted', async () => {
+  const { page, context, errors } = await openPage(app, { roles: true })
+  await navigate(page, 'Pages & reports')
+  await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab', { name: 'Design defaults' }).click()
+  const looks = page.locator('.panel', { has: page.getByRole('heading', { name: 'How it looks' }) })
+  await looks.locator('.design-preview .data-table').waitFor()
+  assert.equal(await looks.locator('.design-preview .data-table-striped').count(), 0, 'off unless set')
+  await page.locator('.panel', { has: page.getByRole('heading', { name: 'Tables' }) }).getByRole('button', { name: 'Edit…' }).click()
+  const editor = page.getByRole('dialog', { name: 'Edit the table defaults' })
+  await editor.getByRole('checkbox', { name: /^Alternating row colours/ }).check()
+  await editor.locator('.design-preview .data-table-striped').waitFor()
+  await editor.getByRole('button', { name: 'Save' }).click()
+  await editor.waitFor({ state: 'detached' })
+  const table = looks.locator('.design-preview .data-table-striped')
+  await table.waitFor()
+  const colours = await table.locator('tbody tr').evaluateAll((rows) => rows.slice(0, 2).map((row) => getComputedStyle(row.querySelector('td')).backgroundColor))
+  assert.notEqual(colours[0], colours[1], `rows alternate: ${colours.join(' / ')}`)
+  assert.deepEqual(errors, [])
+  await context.close()
+})
+
 test('TC-UI-06: the page tables follow the table default too — My Work keeps its tree, Backlog Health its lists, each with Columns and one Export', async () => {
   const { page, context, errors } = await openPage(app, { roles: true })
   await page.getByRole('button', { name: 'Load synthetic sample' }).click()
