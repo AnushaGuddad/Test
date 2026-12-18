@@ -404,7 +404,7 @@ Cases marked **UAT** are also run in acceptance testing.
   - Step 3: the button is gone from Home's head; the page stays in the menu.
   - Step 4: the second person sees neither the button nor ＋ Add page… on Home.
 
-**TC-NAV-61 Home's head buttons add a row; a Dashboard or query page opens** — Req NAV-62, NAV-60 — L1 `home-page-button.test.mjs` ("NAV-62: Home’s head buttons — a table page’s button adds a row in its own row form on Home (with the page’s rights and save), a Dashboard or query page opens; no Quick links tile (TC-NAV-61)"). Expected: no Quick links tile; the head buttons are built from the pages with Show a button on Home; a table page's button opens HomeAddRow (the page's RowDrawer, new row, its rights via pageRights and the ondemand.edit reason, its own rowSave), a Dashboard or Table (Query) page's button opens the page; the buttons sit after the Record buttons and before ＋ Add page…; HomeAddRow is loaded on demand.
+**TC-NAV-61 Home's head buttons add a row; a Dashboard or query page opens** — Req NAV-62, NAV-60 — L1 `home-page-button.test.mjs` ("KB-347 (NAV-62): a page’s Home button has a background of its own — the accent with white text, in light and dark (TC-NAV-61)", "NAV-62: Home’s head buttons — a table page’s button adds a row in its own row form on Home (with the page’s rights and save), a Dashboard or query page opens; no Quick links tile (TC-NAV-61)"). Expected: no Quick links tile; the head buttons are built from the pages with Show a button on Home; a table page's button opens HomeAddRow (the page's RowDrawer, new row, its rights via pageRights and the ondemand.edit reason, its own rowSave), a Dashboard or Table (Query) page's button opens the page; the buttons sit after the Record buttons and before ＋ Add page…; HomeAddRow is loaded on demand.
 
 **TC-NAV-50 Pages fill the width inside a border, with set margins** — Req NAV-50 — L1 `page-layout.test.mjs` ("NAV-50: the page margins default to 10 / 20 / 10 / 20 px with a border"; "NAV-50: each side is kept between 0 and 64 px; anything else falls back to its default"; "NAV-50: a saved layout is read back; a broken saved value gives the defaults"; "NAV-50: applying sets one CSS variable per side and turns the border off only when asked"); E2E `shell.e2e.mjs` ("TC-NAV-50: every page fills the width beside the menu inside a border, with the margins of Look & feel, also when the menu is folded"); browser check in the desktop app: fold the menu — the page widens; set Left to 40 — the gap grows at once.
 
@@ -2270,6 +2270,11 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 - Expected: the filters before More filters are on one line with Reset filters; n is the number hidden; the fold and its count are right and remembered; no console error.
 
 ### 6.20 CI and deployment
+
+**TC-UI-45 A live preview of the design defaults** — Req UI-50, UI-45 — L1 `design-defaults.test.mjs` ("UI-50: the preview draws the real table and chart under the values given, and the pop-up widths only as scaled boxes (TC-UI-45)"); E2E `documents-and-data.e2e.mjs` ("TC-UI-45: How it looks shows the sample table, chart and pop-up widths; an Edit… pop-up previews its values before Save and Cancel leaves everything as saved") ; browser check (Admin → Pages & reports → Design defaults).
+- Pre: E2E: a fresh browser with the roles file.
+- Steps: open Design defaults; How it looks shows the sample table (Comfortable), the sample chart and Pop-up 620 px; Tables → Edit… → Row density Compact → the pop-up's sample table is compact at once; Cancel → the page's sample table is still Comfortable; Pop-ups → Edit… → Pop-up 720 → its preview shows 720 px while the app's pop-ups stay 620 px; Cancel.
+- Expected: the preview follows the values being chosen; nothing is saved or changed in the app before Save; no console error.
 
 **TC-INS-04 Workflow** — Req CI-01…04, NFR-01, IF-01, IF-03, IF-04
 - Inspect `.github/workflows/build-and-deploy.yml` and the source.
@@ -6259,6 +6264,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UI-45 | TC-UI-41, TC-UI-42 |
 | UI-46 | TC-UI-42 |
 | UI-47 | TC-UI-41, TC-UI-42 |
+| UI-50 | TC-UI-45 |
 | UI-48 | TC-UI-43 |
 | UI-49 | TC-UI-44, TC-UI-36 |
 | CI-01…04 | TC-INS-04, TC-CI-01 |
@@ -7479,7 +7485,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-11 | TC-BAS-01…04 |
 | UC-12 | TC-GIT-01…04, TC-GIT-05, TC-GIT-06, TC-GIT-07, TC-GIT-08, TC-ACC-03…05, TC-GIT-09, TC-GIT-10, TC-GIT-11, TC-GIT-12, TC-GIT-13, TC-GIT-14, TC-GIT-15, TC-GIT-16, TC-GIT-17, TC-GIT-18, TC-GIT-19, TC-GIT-20, TC-GIT-21, TC-GIT-22, TC-CON-62, TC-GIT-23, TC-GIT-24, TC-GIT-25, TC-GIT-26, TC-GIT-27, TC-GIT-28, TC-GIT-29, TC-GIT-30, TC-GIT-35, TC-GIT-36, TC-GIT-37, TC-GIT-31, TC-GIT-38, TC-GIT-39, TC-GIT-40, TC-GIT-41, TC-GIT-42, TC-GIT-43, TC-GIT-44, TC-GIT-45, TC-GIT-47 |
 | UC-13 | TC-SNP-01…03 |
-| UC-14 | TC-SET-01…07, TC-SET-41, TC-CAP-02, TC-CAP-03, TC-NAV-34, TC-CAP-07, TC-CAP-09, TC-CAP-30, TC-CAP-31, TC-CAP-32, TC-CAP-33, TC-CAP-34, TC-UI-15…17, TC-UI-41, TC-UI-42, TC-UI-20, TC-SET-09, TC-SET-10, TC-SET-11, TC-SET-12, TC-SET-13, TC-SET-14, TC-SET-15, TC-SET-16, TC-SET-17…20 (retired), TC-SET-21…24, TC-SET-27, TC-SET-28, TC-SET-26, TC-SET-31…40, TC-SET-42, TC-SET-43, TC-SPD-04 |
+| UC-14 | TC-SET-01…07, TC-SET-41, TC-CAP-02, TC-CAP-03, TC-NAV-34, TC-CAP-07, TC-CAP-09, TC-CAP-30, TC-CAP-31, TC-CAP-32, TC-CAP-33, TC-CAP-34, TC-UI-15…17, TC-UI-41, TC-UI-42, TC-UI-45, TC-UI-20, TC-SET-09, TC-SET-10, TC-SET-11, TC-SET-12, TC-SET-13, TC-SET-14, TC-SET-15, TC-SET-16, TC-SET-17…20 (retired), TC-SET-21…24, TC-SET-27, TC-SET-28, TC-SET-26, TC-SET-31…40, TC-SET-42, TC-SET-43, TC-SPD-04 |
 | UC-15 | TC-STO-01…04, TC-SNP-04 |
 | UC-16 | TC-UPD-01, TC-UPD-02, TC-UPD-03 |
 | UC-17 | TC-DSK-01…03, TC-INS-02 |
