@@ -456,8 +456,6 @@ test('TC-UI-06: the page tables follow the table default too — My Work keeps i
   await navigate(page, 'Backlog Health')
   assert.equal(await page.getByRole('button', { name: 'Export CSV' }).count(), 0, 'no second export: the table has its own')
   assert.equal(await page.locator('.data-table').getByRole('button', { name: /^Columns/ }).count(), 1)
-  await navigate(page, 'Baselines')
-  assert.ok(await page.locator('.data-table').count() >= 1, 'Baselines tables on the default')
   assert.deepEqual(errors, [])
   await context.close()
 })

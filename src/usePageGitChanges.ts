@@ -47,7 +47,7 @@ export function usePageGitChanges({ pageKey, dash, git, azure, access, onDemand,
   })
   const editsHere = useUnsavedEdits()
   const planningChanged = pageChanges.some((change) => change.planning)
-  const unsavedHere = [...editsHere, ...(planningChanged && git.dirty ? ['the planning changes not saved to Git (baselines, release scope, the region / role mapping, the capacity settings, table defaults)'] : [])]
+  const unsavedHere = [...editsHere, ...(planningChanged && git.dirty ? ['the planning changes not saved to Git (the region / role mapping, the capacity settings, table defaults)'] : [])]
   const fullReload = pageChanges.some((change) => targetOf(change.path).loader === 'reload')
   // Load the newer data: each file read again by the area that holds it.
   const [pageReads, setPageReads] = useState(0)

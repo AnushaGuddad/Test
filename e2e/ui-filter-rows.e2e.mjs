@@ -150,7 +150,7 @@ for (const scheme of ['light', 'dark']) {
     }
     const total = counted.reduce((sum, [, rows]) => sum + rows, 0)
     // The pages known to have a filter row or a table toolbar in the sample: the sweep must have found them.
-    for (const wanted of [/Team Capacity/, /Team overview/, /Pulse Check/, /PI Review → Summary/, /Risks → Data/, /Risks → Insights/, /Time Writing/, /My PI Review/, /Backlog Health/, /Baselines/, /Content \/ Model Releases/, /QMS-0025/, /Admin|⚙ Streams/, /⚙ Pages & reports/, /⚙ Data & history/]) assert.ok(counted.some(([where, rows]) => wanted.test(where) && rows > 0), `rows found on ${wanted}`)
+    for (const wanted of [/Team Capacity/, /Team overview/, /Pulse Check/, /PI Review → Summary/, /Risks → Data/, /Risks → Insights/, /Time Writing/, /My PI Review/, /Backlog Health/, /Content \/ Model Releases/, /QMS-0025/, /Admin|⚙ Streams/, /⚙ Pages & reports/, /⚙ Data & history/]) assert.ok(counted.some(([where, rows]) => wanted.test(where) && rows > 0), `rows found on ${wanted}`)
     assert.ok([...seen].some(([, found]) => found.actions >= 2), 'the buttons of a table row’s Actions column were measured')
     assert.ok([...seen.values()].some((found) => found.infos >= 1), 'a heading ⓘ was measured')
     assert.ok(total >= 12, `${total} filter rows measured`)
