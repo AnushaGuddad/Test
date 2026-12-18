@@ -200,7 +200,7 @@ The Summary table's column **Features closed in the PI** counts each person's ow
 
 On My PI Review, **My Epics (as Product Owner)** lists the Features of the Epics you own.
 
-**Your PI presentation** [PIR-408…PIR-410]
+**Your PI presentation** [PIR-408…PIR-411]
 
 1. On **My PI Review**, choose **Preview My PI Presentation**.
 2. You see a slide for each Feature you reviewed, with its Learnings and Struggles, and your Learnings and Struggles per person.
@@ -325,6 +325,16 @@ Make the columns and rows of a new Table (Build your own) page from an Excel or 
 **Replace a value in a column** [v10.27.0]
 
 **⋯ → Replace…** changes one value in every row, for example when a QE hands over their work.
+
+**Edit selected rows** changes several rows at once:
+
+1. Tick the rows in the first column.
+2. Choose **Edit selected rows (n)…**.
+3. Tick the fields to change, for example QE Name.
+4. Type the new value. Leave it empty to clear the field.
+5. Choose **Save to Git**.
+
+Owners can tick any row. Contributors can tick only the rows they added. To let every contributor change every row, an owner ticks **Contributors can change every row** in ⋯ → Page rights….
 
 **Group by and Filter by column** [v10.41.0]
 
@@ -607,7 +617,21 @@ On a phone the menu is behind **☰** at the top left; it closes when you choose
 - The **data status** chip with **↻ Refresh**, which fetches every connection again.
 - The **month** for pages that show one month.
 - The **theme** button: **Auto → Light → Dark**.
+- **Ask the app**: ask how to do something, where to find it or what the app can do (below).
 - Your **profile** (your initial): My settings, Look & feel, Classic / Tile view, View as… (Admins), Search settings (**Ctrl K**, **⌘ K** on a Mac), Customize menu, **Take the tour** and **User guide**.
+
+### Ask the app
+
+**Ask the app** (top bar) answers questions such as "How do I add a broadcast?", "Where do I find Backlog Health?" or "What can the app do?" with the steps of this User guide, the README and the requirements of the version you use [HLP-01…HLP-10].
+
+1. Choose **Ask the app** in the top bar. A panel opens on the right.
+2. Type your question in **Your question** and press **Ask** (or Enter).
+3. Read the answer: the best match in short, with its screenshot when the User guide has one and where it comes from (for example "User guide › Reports › Backlog Health"). **Show all** shows the whole passage; **More answers** shows up to two more.
+4. Choose **Go to … →** under a passage to open the page or the Settings section it names, or **Open in Documentation →** to read the whole section on the Documentation page.
+
+- "What can the app do?" lists the areas of the app.
+- When nothing matches, the panel says so: try the name of the page or the button, or read the User guide.
+- It searches the words of your question in the documents, in your browser. It does not understand the question as a person would, and answers only what the documents say. Nothing you type leaves your computer, and your questions are gone when you close the panel.
 
 ### Theme and zoom
 
@@ -1901,8 +1925,10 @@ The **Admin** group holds the shared setup in nine pages, in this order: **Overv
 **Where the former pages went.** Stream options is part of **Streams** (Epics to match is a column of the Stream mapping; your own bulk creation Epics are in **My settings → My bulk creation Epics**); Epic & Feature setup is **Feature setup**; PI Review Setup — formerly Feature & PI setup → PI Review form — and the Groups of PO & Team mapping are **PI Review setup**, one tab each: **Dates and reminders** (formerly Review start), **Review form**, **Meeting presentation**, **Teams** (named Groups until 16 Dec 2026) and **PowerPoint template**; People & roles is **People & access** (its Capacity roles are under **Capacity & time → Capacity**); Reports and Pages & menu are **Pages & reports** (with **Table & chart defaults**, formerly in Look & feel); Data & sharing and History are **Data & history**. Search settings finds a setting by its former name too, and a page or section you had open before opens in its new place. *SET-26…SET-29*
 
 **Closing a pop-up with changes.** When you have typed, ticked or chosen something in a pop-up or a drawer, × and Escape (and a click beside a drawer) ask **Discard your changes?** first: **Keep editing** takes you back with everything as you left it, **Discard changes** closes it without saving. Nothing changed, or **Cancel**: it closes at once. A search box or a table's filters inside a pop-up are not changes.
+**Filter rows.** The filters of a table or dashboard stand on one line. When they do not all fit, **▾ More filters (n)** at the end shows the rest (**Fewer filters** puts them away again); **Reset filters** is always in view. **▾** (*Fold the filters*) at the start folds the whole row to one button — **▸ Filters · 2 in use** tells you how many filters are set — and the row stays folded the next time you open the page on this computer. A filter that is a plain drop-down (such as PI) is not counted in "in use".
 
 **When the app has moved.** If the app has a new address, a yellow line at the top says **This app has moved to …** — open the link and use the new address from now on. In the desktop app you may be asked once **"Take this app's updates from github.com/…?"**: accept only if your team told you the app has moved. (Tool Owner: set the new address in Admin → Pages & reports → **App address**; the form starts with today's values.)
+**Who changes a page.** If you add an On-Demand page you are its owner; name co-owners and choose **who contributes** — everyone who sees the page (the default), only the people you name, or only the owners. Contributors add rows and change the rows they added; a row someone else added shows its Edit button greyed with who added it. Owners change every row, the columns, the insights and the tabs, and set these rights in the page's ⋯ → **Page rights…**. Set your work e-mail in My settings, so that the rows you add are known as yours.
 
 **Settings on the page.** Where a number on a page depends on a shared setting, a small orange **⚙** sits right after its name — *Change <setting>* — when your role may change that setting. It opens **only that one setting** in a pop-up: on Time Writing the **Capacity** tile opens the Standard deductions (Travel, Breaks, Meetings) and the **last day** tile the Month locks and the **Leave and holidays** block the Holidays and common activities; on Team Capacity the tiles Full capacity, PTO, Holidays and Standard deductions open Funded hours per day, Hour classification, Holidays and common activities and Standard deductions, and the Actual work tile the Utilization bands; each Team overview insight opens its own thresholds; a stream's panel on Pulse Check and the counts of a Release Details page open that stream's Release counts for the month shown. It is the same editor as in Admin, saved the same way (Save, then Save to Git; the same rights) — a value that cannot be saved, such as an empty field, is refused with the reason and nothing is changed —, and the pop-up says where else the setting is used and has **Open in Admin →**. Escape, × or Close (Cancel in a form) closes it.
 
@@ -1939,6 +1965,23 @@ You see only the settings you may change; a Team Member sees no ⚙. In View as 
 - Page names are unique across the whole menu.
 
 ![＋ Add page…](user-guide/images/add-page.png)
+
+### Broadcasts
+
+A broadcast is a notice for the whole team, or some roles, at the top of every page for a set number of days [BRD-01…BRD-21]. You need the right **Broadcasts: add, end and remove notices shown to the team** (Admin and Tool Owner by default).
+
+**Add a broadcast**
+
+1. Open **Admin → Pages & reports → Broadcasts** and choose **＋ Add broadcast…**.
+2. Type the **Message** (plain text, up to 300 characters) and choose **Info** or **Warning**.
+3. Set the **Start date** (today) and the **Number of days** (7; 1 to 30), and the **Audience** (empty: everyone).
+4. To add a button, choose **＋ Add link** (up to 3): **A page of the app** and the page, or **A web link** (https://).
+5. To make it a task for a few people, open **Assign to people** and tick them.
+6. Choose **Add broadcast**. It is saved to Git.
+
+**End or remove a broadcast**
+
+In the list, **End now** stops it today and **Remove** deletes it; both ask first. The **Done** column shows who marked a task done.
 
 ### People & access
 

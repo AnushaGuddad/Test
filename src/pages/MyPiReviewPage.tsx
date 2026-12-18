@@ -250,7 +250,7 @@ export function MyPiReviewPage({ azure, my, store, git, history }: { azure: Azur
         <p>Review… posts the review as a new comment in the Feature’s Discussion in Azure DevOps; Edit review… changes your own review of the chosen PI in place. Tick two or more Features and use Update review for … in the Actions heading to review them all in one table.</p>
       </>}>
         <WriteBlocked reason={readBlocked || pageBlock} />
-        {/* PIR-410: someone else's list — no Preview My PI Presentation, no download and no Export (hidden, as Export without its right), with the reason. */}
+        {/* PIR-411: someone else's list — no Preview My PI Presentation, no download and no Export (hidden, as Export without its right), with the reason. */}
         <WriteBlocked reason={rows.length ? presentWhy : ''} />
         {/* DSC-11: why Check now cannot run, as visible text; DSC-03, DSC-08: a store file not used; DSC-12: the backfill. */}
         {!reviewStore.off && !checking && rows.length > 0 && <WriteBlocked reason={checkBlock(poster.env)} />}

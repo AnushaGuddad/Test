@@ -19,7 +19,7 @@ export function myPresentation(meeting: Meeting): Meeting {
   return { ...meeting, settings: { ...settings, hiddenSlides: settings.hiddenSlides.filter((kind) => !previewKinds.includes(kind)) }, arrangement: emptyArrangement(), everyFeature: true }
 }
 
-// PIR-410: who may preview, download and export the list — the person whose list it is, or the Product Owner (Setup per
+// PIR-411: who may preview, download and export the list — the person whose list it is, or the Product Owner (Setup per
 // Epic, PIR-71) of the Epic of every Feature listed. viewerEpics: the Epics whose Product Owner is the viewer, by their
 // work email (none when it is not known). '' when allowed, else the reason.
 export const presentationRule = 'Preview, download and Export are for your own list, or for the Product Owner of the Epics of all the Features listed.'

@@ -287,7 +287,7 @@ export function usePiMeeting({ pi, rows, setup, start, inRange, config, pat, rea
   useEffect(() => { chosen.current = name }, [name])
   if (deck && !deckFor(deck, name)) setDeck(null)
   const scoped = !scope.full
-  // PIR-410: the preview of someone else's list only for its Product Owner (preview.block).
+  // PIR-411: the preview of someone else's list only for its Product Owner (preview.block).
   const whose = preview?.whose ?? 'you'
   const reviewWhy = preview?.block || why || (scoped && !rows.some((row) => inScope(scope, row.item, row.epic?.id)) ? `None of the Features of ${name} is assigned to ${whose} or under an Epic ${whose === 'you' ? 'you are' : `${whose} is`} the Product Owner of.` : '')
   function openDeck() {
