@@ -2,6 +2,15 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v21.27.0 — 2026-12-18
+
+**Who adds Insights on Risks, Improvements and AI initiatives** (RIN-01…RIN-03; product owner, 18 Dec 2026)
+- Each page's Insights tab (charts and tables) has a right of its own: "Risks: add and change Insights (charts and tables)", and the same for Improvements and AI initiatives (permissions 17). By default these go wherever the right to change anyone's entries is (Tool Owner, Admin, Product Owner). An older roles file gives each one to the roles that held that page's manage right.
+- An Admin or the Tool Owner can also give it to named people, whatever their role: Admin → People & access → the person → Edit → Add Insights. This is saved in access.json by their work e-mail, and Check access explains it.
+- New: UR-55, SR-62, TC-RIN-01…TC-RIN-04 (TC-RIN-04 UAT), DF-1576, DF-1577, SM-765, LIM-713. Amended: REC-05, REC-13, TC-REC-13.
+
+PR #253.
+
 ## v21.26.0 — 2026-12-18
 
 **Broadcasts: links and tasks for a few people** (BRD-13…BRD-20; product owner, 18 Dec 2026)
