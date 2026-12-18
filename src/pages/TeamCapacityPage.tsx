@@ -33,6 +33,8 @@ import { teamCapacityDataset } from '../builtinInsights'
 import { adhocFigures, adhocHoursText, adhocShareHint, adhocShareText, type AdhocFigures } from '../adhocFigures'
 // PGB-39: the page's Insights (charts the team adds over the table's rows), in the page's own chunk (NFR-08).
 import { BuiltinInsights } from '../components/BuiltinInsights'
+import { ViewActions } from '../components/ViewActions'
+import { useBuiltinPageTabs } from '../useBuiltinPageTabs'
 
 // CAP-65…CAP-67: Team Capacity — the month of the top bar (UI-STANDARDS §7: one period control), the people's capacity
 // after PTO, regional holidays and the shared monthly deductions, beside their planned and actual work.
@@ -67,6 +69,9 @@ const datesText = (entry: { joinedOn?: string; leftOn?: string }) => [entry.join
 export function TeamCapacityPage({ azure, store, month: headerMonth, git, team, historyCutoff, navigate, meName = '', canEdit = false, who = 'Admin' }: Props) {
   // SET-50, SET-52: the page ⚙ and the item ⚙s of the tiles a shared setting drives (null without the right, SET-53).
   const settingsGear = usePageSettingsGear(), gear = useSettingGear()
+  // PGB-41: tabs of the page's own after its content (＋ Add tab…, Tabs…, Co-owners… in the page's ⋯).
+  const tabsUi = useBuiltinPageTabs('teamcapacity')
+  const actions = <>{tabsUi.items.length > 0 && <ViewActions label="page Team Capacity" items={tabsUi.items} />}{settingsGear}</>
   const [filter, setFilter] = useState<TeamCapacityFilter>({})
   // CAP-88: the period of Team overview's Year / Quarter / Month (OV-15, OV-16), starting on the top-bar month; not
   // kept when the page is left, so the page opens on the top-bar month each time. pickedMonth: the month Team members
@@ -140,7 +145,7 @@ export function TeamCapacityPage({ azure, store, month: headerMonth, git, team, 
     { id: 'plan', label: 'Original estimate (h)', value: task => task.originalEstimate ?? '', align: 'right', groupable: false },
     { id: 'actual', label: 'Completed work (h)', value: task => task.completedWork ?? '', align: 'right', groupable: false },
   ]
-  if (!azure.items.length) return <Page><EmptyState title="No work items yet." detail="Fetch the Time Writing data from Azure DevOps to see the team's capacity." /></Page>
+  if (!azure.items.length) return <Page actions={actions}>{tabsUi.notice}{tabsUi.wrap(<EmptyState title="No work items yet." detail="Fetch the Time Writing data from Azure DevOps to see the team's capacity." />)}{tabsUi.dialogs}</Page>
   const options = (values: readonly string[]): [string, string][] => values.map(value => [value, value])
   const selected = filter.people?.length === 1 ? model.rows.find(row => row.name === filter.people?.[0]) : undefined
   const { totals } = model
@@ -259,10 +264,17 @@ export function TeamCapacityPage({ azure, store, month: headerMonth, git, team, 
   const intro = tab === 'members'
     ? `Capacity in ${monthName(month)} after PTO, regional holidays and standard deductions, beside the planned and actual work${historicalUntil ? ` — from Historical hours, as every month before ${historicalUntil}` : ''}.`
     : `The team over ${choices.label}: capacity, workload, streams and plan quality, with one utilization model.`
-  return <Page className="team-capacity-page" publishFilters={publishFilters} intro={intro} bar={bar} actions={settingsGear ?? undefined}>
+  // CAP-87, PGB-41: the built-in tabs, then the page's added tabs (＋ Add tab…) in the same row; an added tab chosen is
+  // shown until a built-in tab is chosen again.
+  const added = tabsUi.sections ?? []
+  const shownTab = tabsUi.chosen && added.some(entry => entry.key === tabsUi.chosen) ? tabsUi.chosen : tab
+  const chooseTab = (key: string) => { if (tabs.some(([entry]) => entry === key)) { setTab(key as Tab); tabsUi.choose?.('@main') } else tabsUi.choose?.(key) }
+  return <Page className="team-capacity-page" publishFilters={publishFilters} intro={intro} bar={bar} actions={actions}>
+    {tabsUi.notice}
     {/* CAP-89: Team overview's six headline tiles over the period, each opening its tab (Delivery: Pulse Check). */}
-    <OverviewTiles figures={tiles} bands={overviewBands} capacity={{ label: 'Workload', open: () => setTab('workload') }} quality={{ label: 'Plan quality', open: () => setTab('quality') }} openPulse={() => navigate?.('pulse')} />
-    <SectionTabs page="pages:team-capacity" remember={false} label="Team Capacity tabs" chosen={tab} onChoose={key => setTab(key as Tab)} sections={sections} />
+    <OverviewTiles figures={tiles} bands={overviewBands} capacity={{ label: 'Workload', open: () => chooseTab('workload') }} quality={{ label: 'Plan quality', open: () => chooseTab('quality') }} openPulse={() => navigate?.('pulse')} />
+    <SectionTabs page="pages:team-capacity" remember={false} label="Team Capacity tabs" chosen={shownTab} onChoose={chooseTab} sections={[...sections, ...added]} />
+    {tabsUi.dialogs}
     {linking && source && <SamePersonDialog eyebrow="TEAM CAPACITY · SAME PERSON" from={linking} profile={source} blocked={blocked}
       targets={model.linkTargets.filter(name => name !== linking).map(name => ({ name, profile: profileOf(name, settings) }))}
       onClose={() => setLinking(null)} onLink={to => { void link(linking, to) }} />}

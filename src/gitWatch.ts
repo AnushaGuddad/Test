@@ -125,6 +125,8 @@ export function pagesOfFile(path: string, planningPath: string, dashboardsReadin
   const dashboard = /^dashboards\/[^/]+\.json$/.test(name) ? pageIdOfPath(name, 'dashboards') : null
   if (dashboard) return { pages: [`ondemand:${dashboard.id}`], loader: 'remount' }
   if (name === 'menu-layout.json') return { pages: ['admin:pages'], quiet: 'menu', loader: 'menu' }
+  // PGB-42: the tabs of the built-in pages: the page that shows them opens afresh.
+  if (name === 'builtin-page-tabs.json') return { pages: ['teamcapacity'], loader: 'remount' }
   if (name === 'personal-views-defaults.json' || /^personal-views\/[^/]+\.json$/.test(name)) return { pages: ['admin:my', 'admin:look'], quiet: 'views', loader: 'views' }
   // GIT-23: the roles are loaded quietly on every page (rights update in place); only Admin → People & access, where
   // someone may be editing them, shows the notice.
