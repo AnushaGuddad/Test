@@ -244,7 +244,7 @@ function PersonDrawer({ entry, position, onStep, onClose, names, outside, defaul
     </div>
   </>
 
-  return <Drawer eyebrow="PEOPLE & ROLES · PERSON" title={entry.name} className="person-drawer" onClose={() => guard(onClose)}
+  return <Drawer eyebrow="PEOPLE & ROLES · PERSON" title={entry.name} className="person-drawer" guard={false} onClose={() => guard(onClose)}
     restoreFocus={() => document.querySelector<HTMLElement>(`tr[data-row-key="${CSS.escape(entry.name)}"]`)}
     headerActions={position.of > 1 && <span className="button-row drawer-steps">
       <button type="button" className="ghost" aria-label="Previous person" disabled={busy || position.at <= 0} onClick={() => guard(() => onStep(-1))}>‹</button>

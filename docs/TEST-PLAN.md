@@ -2260,6 +2260,10 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 **TC-UI-42 Design defaults: built-in values, checked values, one width per size** — Req UI-45, UI-46, UI-47 — L1 `design-defaults.test.mjs` ("UI-47: pop-up sizes — the built-in 620 / 680 / 1180 px, only the listed widths kept from Git (TC-UI-42)", "UI-47: every pop-up reads its width from the CSS variables the app sets on the page root (TC-UI-42)", "UI-45: the Design defaults page — summaries with Edit…, Save only after a change, Reset asks first, the person named (TC-UI-42)") ; review of UI-STANDARDS §12 (the precedence rule, UI-46).
 - Pre: L1 none.
 - Expected: the built-in widths are today's; an unlisted width or a text falls back to the built-in; every pop-up size reads its CSS variable (no fixed width left on a large editor); the page has no inline tick that saves; Reset asks first; the audit names the person; §12 states the order own → for everyone → Admin → built-in and that safety rules are not settings.
+**TC-UI-43 Unsaved changes ask first in every pop-up and drawer** — Req UI-48 — L1 `unsaved-guard.test.mjs` ("UI-48: Modal and Drawer ask before unsaved changes are lost; searches, a table's filters and data-guard=off are not changes (TC-UI-43)", "UI-48: the pop-ups with their own question keep it, and no page builds a second Discard your changes? (TC-UI-43)"); E2E `unsaved-guard.e2e.mjs` ("TC-UI-43: a pop-up with a typed field asks on × and Escape — Keep editing keeps it, Discard changes closes it; without a change, and with Cancel, it closes at once") ; browser check (any settings editor).
+- Pre: E2E: a fresh browser with the roles file.
+- Steps: open an Edit… pop-up, press Escape (closes at once); open it again, type in a field, press Escape → the question; Keep editing → still open with the text; × → Discard changes → closed; open, type, Cancel → closed without a question.
+- Expected: the question shows only after a change, names the pop-up, Keep editing first and Discard changes last; nothing is saved by Discard changes; no console error.
 
 ### 6.20 CI and deployment
 
@@ -6251,6 +6255,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UI-45 | TC-UI-41, TC-UI-42 |
 | UI-46 | TC-UI-42 |
 | UI-47 | TC-UI-41, TC-UI-42 |
+| UI-48 | TC-UI-43 |
 | CI-01…04 | TC-INS-04, TC-CI-01 |
 | CI-05 | TC-UPD-01 |
 | CI-06 | TC-CI-02 |
