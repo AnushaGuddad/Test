@@ -2252,6 +2252,14 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
   - The tabs use `role="tab"` and `aria-selected`.
   - Sortable headings have `aria-sort`.
 
+**TC-UI-41 Design defaults: Edit… and Save, pop-up sizes, Reset asks first** — Req UI-45, UI-47, UI-12 — E2E `documents-and-data.e2e.mjs` ("TC-UI-41: Design defaults — each section a summary with Edit… and Save, pop-up sizes for every pop-up, Reset asks first"; and TC-UI-04, which unticks CSV with Tables → Edit… → Save) ; browser check (Admin → Pages & reports → Design defaults).
+- Pre: E2E: a fresh browser with the roles file (the Admin right "Table, chart and page defaults").
+- Steps: open Design defaults; Pop-ups shows Pop-up 620 px; Edit… → Save is disabled before a change → Pop-up 720 → Save; Reset to the built-in defaults… → Cancel; Reset… → Reset for everyone.
+- Expected: the summary and `--popup-width` follow each save (720 px; the confirmation itself 720 px wide); Cancel changes nothing; the reset brings back 620 px; no console error.
+
+**TC-UI-42 Design defaults: built-in values, checked values, one width per size** — Req UI-45, UI-46, UI-47 — L1 `design-defaults.test.mjs` ("UI-47: pop-up sizes — the built-in 620 / 680 / 1180 px, only the listed widths kept from Git (TC-UI-42)", "UI-47: every pop-up reads its width from the CSS variables the app sets on the page root (TC-UI-42)", "UI-45: the Design defaults page — summaries with Edit…, Save only after a change, Reset asks first, the person named (TC-UI-42)") ; review of UI-STANDARDS §12 (the precedence rule, UI-46).
+- Pre: L1 none.
+- Expected: the built-in widths are today's; an unlisted width or a text falls back to the built-in; every pop-up size reads its CSS variable (no fixed width left on a large editor); the page has no inline tick that saves; Reset asks first; the audit names the person; §12 states the order own → for everyone → Admin → built-in and that safety rules are not settings.
 **TC-UI-44 One filter row you can fold** — Req UI-49, UI-43 — L1 `filter-bar.test.mjs` ("UI-49: the filter row — one line, More filters only when something does not fit, Reset filters kept, the fold remembered per row (TC-UI-44)", "UI-49: every table's filters and the dashboard filter rows use the one FilterBar (TC-UI-44)"); E2E `filter-bar.e2e.mjs` ("TC-UI-44: Team Capacity's filters on one line — More filters shows the rest, Reset filters stays, Filters folds the row with the count in use and stays folded after a reload"); and the sweep of TC-UI-39 (every control of a `.filter-bar` is `--control-height`) ; browser check (Team Capacity, PI Review, Dashboard at 1300 and 900 px).
 - Pre: E2E: the synthetic sample, a 1300 px window.
 - Steps: open Team Capacity; the row shows its first filters, Reset filters and ▾ More filters (n); More filters → every filter shown, Fewer filters → one line again; choose a Region; ▾ (Fold the filters) → the row is one button "▸ Filters · 1 in use"; reload → still folded; ▸ Filters → open again.
@@ -6212,7 +6220,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UI-09 | TC-UI-04 |
 | UI-10 | TC-UI-04, TC-UI-05 |
 | UI-11 | TC-UI-05 |
-| UI-12 | TC-UI-04 |
+| UI-12 | TC-UI-04, TC-UI-41 |
 | UI-13 | TC-UI-06 |
 | UI-14 | TC-UI-07 |
 | UI-15 | TC-UI-08 |
@@ -6244,6 +6252,9 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UI-42 | TC-UI-38, TC-SET-27 |
 | UI-43 | TC-UI-39, TC-PIR-346 |
 | UI-44 | TC-UI-40 |
+| UI-45 | TC-UI-41, TC-UI-42 |
+| UI-46 | TC-UI-42 |
+| UI-47 | TC-UI-41, TC-UI-42 |
 | UI-49 | TC-UI-44, TC-UI-36 |
 | CI-01…04 | TC-INS-04, TC-CI-01 |
 | CI-05 | TC-UPD-01 |
@@ -7463,7 +7474,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-11 | TC-BAS-01…04 |
 | UC-12 | TC-GIT-01…04, TC-GIT-05, TC-GIT-06, TC-GIT-07, TC-GIT-08, TC-ACC-03…05, TC-GIT-09, TC-GIT-10, TC-GIT-11, TC-GIT-12, TC-GIT-13, TC-GIT-14, TC-GIT-15, TC-GIT-16, TC-GIT-17, TC-GIT-18, TC-GIT-19, TC-GIT-20, TC-GIT-21, TC-GIT-22, TC-CON-62, TC-GIT-23, TC-GIT-24, TC-GIT-25, TC-GIT-26, TC-GIT-27, TC-GIT-28, TC-GIT-29, TC-GIT-30, TC-GIT-35, TC-GIT-36, TC-GIT-37, TC-GIT-31, TC-GIT-38, TC-GIT-39, TC-GIT-40, TC-GIT-41, TC-GIT-42, TC-GIT-43, TC-GIT-44, TC-GIT-45, TC-GIT-47 |
 | UC-13 | TC-SNP-01…03 |
-| UC-14 | TC-SET-01…07, TC-SET-41, TC-CAP-02, TC-CAP-03, TC-NAV-34, TC-CAP-07, TC-CAP-09, TC-CAP-30, TC-CAP-31, TC-CAP-32, TC-CAP-33, TC-CAP-34, TC-UI-15…17, TC-UI-20, TC-SET-09, TC-SET-10, TC-SET-11, TC-SET-12, TC-SET-13, TC-SET-14, TC-SET-15, TC-SET-16, TC-SET-17…20 (retired), TC-SET-21…24, TC-SET-27, TC-SET-28, TC-SET-26, TC-SET-31…40, TC-SET-42, TC-SET-43, TC-SPD-04 |
+| UC-14 | TC-SET-01…07, TC-SET-41, TC-CAP-02, TC-CAP-03, TC-NAV-34, TC-CAP-07, TC-CAP-09, TC-CAP-30, TC-CAP-31, TC-CAP-32, TC-CAP-33, TC-CAP-34, TC-UI-15…17, TC-UI-41, TC-UI-42, TC-UI-20, TC-SET-09, TC-SET-10, TC-SET-11, TC-SET-12, TC-SET-13, TC-SET-14, TC-SET-15, TC-SET-16, TC-SET-17…20 (retired), TC-SET-21…24, TC-SET-27, TC-SET-28, TC-SET-26, TC-SET-31…40, TC-SET-42, TC-SET-43, TC-SPD-04 |
 | UC-15 | TC-STO-01…04, TC-SNP-04 |
 | UC-16 | TC-UPD-01, TC-UPD-02, TC-UPD-03 |
 | UC-17 | TC-DSK-01…03, TC-INS-02 |

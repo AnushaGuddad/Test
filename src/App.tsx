@@ -19,7 +19,7 @@ import { JobsIndicator } from './components/JobsIndicator'
 import { pageFor, pages, pageMeta, type Page } from './pages/registry'
 import { loadStartView, saveStartView, startPageOf, type HomeLink, type StartView } from './homeTiles'
 import { lookLabel, mySettingsLabel, readSettingsTab, sectionAllowed, settingsPages, resolveSettings, saveSettingsSection, saveSettingsTab, settingsLabel, settingsPagesFor, shownSettingsTab, type SettingsTab } from './settingsTabs'
-import { modelFolderFilter, normalizeReleaseSourceSettings } from './releaseSource'
+import { modelFolderFilter, normalizeReleaseSourceSettings } from './releaseSettings'
 import { ToolValidationsContext } from './useToolValidations'
 import { allStreams, labelOf, dataSets, defaultStreams, profileForDataSet, profileForStream, labelForView, setModelReleaseFilter, setWindchillSetupViews, setToolDocumentsQuery } from './streams'
 import { CustomStreamsContext, useCustomStreams, useStreamsVersion } from './useCustomStreams'
@@ -297,6 +297,8 @@ export default function App() {
   // "＋ ECP" / "＋ S&S IT" (not imported yet) open the import named after that stream, so the export lands on it (CON-85).
   const [windchillFor, setWindchillFor] = useState('')
   const tableDesign = useMemo(() => normalizeTableDefaults(store.state.tableDefaults), [store.state.tableDefaults])
+  // UI-47: the pop-up widths of Admin → Design defaults, for every Modal (they are portalled to <body>, so on the root).
+  useEffect(() => { const root = document.documentElement.style; root.setProperty('--popup-width', `${tableDesign.popupWidth}px`); root.setProperty('--popup-wide-width', `${tableDesign.popupWideWidth}px`); root.setProperty('--popup-large-width', `${tableDesign.popupLargeWidth}px`) }, [tableDesign.popupWidth, tableDesign.popupWideWidth, tableDesign.popupLargeWidth])
   const openWindchill = (id: string, stream = '') => guarded(() => { setWindchillId(id); setWindchillFor(id ? '' : stream); setPageNow('windchill') }, 'page')
   // Views shown in the menu that are not the Time Writing backlog nor a default stream: listed under "Other views".
   const others = otherMenuViews(views, azure.connectionProfiles, windchillViews)
