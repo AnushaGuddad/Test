@@ -69,7 +69,7 @@ Admin has nine pages: **Overview**, **Streams**, **Feature setup**, **PO & Team 
 
 **The Baselines page is gone**
 
-The **Baselines** page is no longer in **Data & governance**, on Home or in the page search. Its release baselines, estimation rules and *Task plan check* went with it. If you pinned it, the pin is left out. The rules and release scopes stay in Git as they are, so an older app version still shows them.
+The **Baselines** page is no longer in **Data & governance**, on Home or in the page search. Its release baselines, estimation rules and *Task plan check* went with it. If you pinned it, the pin is left out. The rules and release scopes stay in Git as they are. An older app version still shows them until this version saves the roles (Role rights), which then leave out the Baselines area.
 
 *NAV-63, CON-159*
 
