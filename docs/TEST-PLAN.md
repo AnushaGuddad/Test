@@ -569,6 +569,8 @@ Cases marked **UAT** are also run in acceptance testing.
 
 ### 6.3 Fetch and auto-save
 
+**TC-CON-128 In use per connection; Clean up duplicates with details and a backup** — Req CON-156, CON-157, CON-158 — **UAT** (UC-02) — L1 `connection-cleanup.test.mjs` ("CON-156, CON-157: Not used = an exact copy of another connection or one its stream does not read; the read one and the Names connection are kept (TC-CON-128)"; "CON-157: before the CP Names connection is known, no CP connection is offered (the Names one is never offered); Time Writing and own views never (TC-CON-128)"; "CON-156…CON-158: Stream mapping shows In use per connection; Clean up duplicates… removes only the ticked ones for everyone, none pre-ticked, each as Remove for everyone (TC-CON-128)"); E2E `stream-safety.e2e.mjs` ("TC-CON-128: Stream mapping says which connections are Used and Not used; Clean up duplicates… removes the ticked ones for everyone, backed up, and the stream still reads its own"). Pre: a Tool Owner; the shared setup with the Digital Platform connections DP [Completed Releases], DP second and DP third and Tool Validations'. Steps: 1. Admin → Streams → Stream mapping. 2. Clean up duplicates… (2). 3. Tick DP second; Download backup (JSON). 4. Remove 1 for everyone. Expected: (1) the column In use: Used for DP [Completed Releases] and Tool Validations, Not used — No stream reads it — for DP second and DP third; (2) none ticked, Remove disabled with "Tick the connections to remove.", each with server · project, last fetch and Show the query; (3) a JSON file with the definition and no PAT; (4) DP second leaves azure-views.json (a backup in azure-views-backups/), DP third and the read connection stay, the button says (1), Digital Platform still reads DP [Completed Releases]; no page errors.
+
 **TC-FET-01 Query fetch with parents** — Req FET-02, FET-03
 - L1: `connections.test.mjs` (query paging, parent backfill), `azure-devops.test.mjs` (batches of 200, no partial import).
 - L3:
@@ -7083,6 +7085,9 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | CON-153 | TC-CON-125, TC-TVL-64 |
 | CON-154 | TC-CON-124, TC-CON-126 |
 | CON-155 | TC-CON-124, TC-CON-127 |
+| CON-156 | TC-CON-128 |
+| CON-157 | TC-CON-128 |
+| CON-158 | TC-CON-128 |
 | GIT-29 | TC-GIT-24 |
 | GIT-30 | TC-GIT-25, TC-CON-79 |
 | GIT-31 | TC-GIT-26 |
@@ -7438,8 +7443,8 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | Use case | Test cases |
 |---|---|
 | UC-01 | TC-NAV-01…06, TC-NAV-33, TC-NAV-37, TC-UI-01, TC-UI-02, TC-UI-03, TC-CON-36, TC-CON-38, TC-NAV-38, TC-NAV-39, TC-NAV-40, TC-NAV-41, TC-NAV-42, TC-NAV-45, TC-NAV-46, TC-NAV-47, TC-NAV-48, TC-UI-09, TC-UI-10, TC-UI-11, TC-UI-12, TC-NAV-50, TC-SET-08, TC-NAV-51, TC-NAV-52, TC-NAV-53, TC-NAV-54, TC-NAV-56, TC-NAV-57, TC-UI-37, TC-UI-38 |
-| UC-02 | TC-CON-01…07, TC-CON-17…19, TC-CON-44, TC-CON-28, TC-NAV-02, TC-NAV-34, TC-QV-14, TC-QV-16, TC-QV-23, TC-QV-24, TC-CON-46, TC-QV-25, TC-CON-47, TC-QV-38, TC-QV-39, TC-QV-40, TC-FET-11, TC-FET-13, TC-FET-14, TC-STR-02, TC-STR-03, TC-CON-75, TC-CON-76, TC-CON-77, TC-CON-78, TC-CON-79, TC-CON-80, TC-CON-100, TC-CON-101, TC-CON-103, TC-STR-12…14, TC-STR-16 |
-| UC-02 | TC-CON-01…07, TC-CON-17…19, TC-CON-44, TC-CON-28, TC-NAV-02, TC-NAV-34, TC-QV-14, TC-QV-16, TC-QV-23, TC-QV-24, TC-CON-46, TC-QV-25, TC-CON-47, TC-QV-38, TC-QV-39, TC-QV-40, TC-FET-11, TC-FET-13, TC-FET-14, TC-STR-02, TC-STR-03, TC-CON-75, TC-CON-76, TC-CON-77, TC-CON-78, TC-CON-79, TC-CON-80, TC-CON-100, TC-CON-101, TC-CON-103, TC-CON-124…127 |
+| UC-02 | TC-CON-01…07, TC-CON-17…19, TC-CON-44, TC-CON-28, TC-NAV-02, TC-NAV-34, TC-QV-14, TC-QV-16, TC-QV-23, TC-QV-24, TC-CON-46, TC-QV-25, TC-CON-47, TC-QV-38, TC-QV-39, TC-QV-40, TC-FET-11, TC-FET-13, TC-FET-14, TC-STR-02, TC-STR-03, TC-CON-75, TC-CON-76, TC-CON-77, TC-CON-78, TC-CON-79, TC-CON-80, TC-CON-100, TC-CON-101, TC-CON-103, TC-STR-12…14, TC-STR-16, TC-CON-128 |
+| UC-02 | TC-CON-01…07, TC-CON-17…19, TC-CON-44, TC-CON-28, TC-NAV-02, TC-NAV-34, TC-QV-14, TC-QV-16, TC-QV-23, TC-QV-24, TC-CON-46, TC-QV-25, TC-CON-47, TC-QV-38, TC-QV-39, TC-QV-40, TC-FET-11, TC-FET-13, TC-FET-14, TC-STR-02, TC-STR-03, TC-CON-75, TC-CON-76, TC-CON-77, TC-CON-78, TC-CON-79, TC-CON-80, TC-CON-100, TC-CON-101, TC-CON-103, TC-CON-124…127, TC-CON-128 |
 | UC-03 | TC-CON-03, TC-FET-01…06, TC-FET-09, TC-FET-12, TC-FET-15 |
 | UC-04 | TC-TWN-01, TC-TWN-02, TC-MON-01…06, TC-MON-09, TC-MON-10, TC-MON-11, TC-ATM-19, TC-BKL-18, TC-ACT-14, TC-ACT-15, TC-ACT-16, TC-ACT-17, TC-ACT-18…22, TC-ACT-23, TC-CAP-35, TC-BKL-29, TC-BKL-30, TC-BKL-31, TC-BKL-33, TC-NAV-51, TC-SPD-07, TC-SPD-08, TC-MON-12, TC-MON-13, TC-BKL-55 |
 | UC-05 | TC-MON-07, TC-FET-11, TC-FET-13, TC-FET-14 |

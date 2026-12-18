@@ -379,6 +379,13 @@ Your admin can give everyone with your role a starting set of views. They appear
 
 When the shared Stream mapping changed, a pop-up asks you to **Load latest Release Details**. The load runs in Background jobs.
 
+**Which connections are used, and cleaning up** [CON-156…CON-158]
+
+1. Open **Admin → Streams → Stream mapping**. The column **In use** says **Used** for each connection a stream reads, and **Not used** (with why) for the others.
+2. Choose **Clean up duplicates… (n)**. Each unused connection shows its server · project, when it was last fetched and its query (**Show the query**).
+3. Tick the ones to remove. **Download backup (JSON)** keeps their definitions on your computer (never a PAT).
+4. Choose **Remove … for everyone**. Each is backed up in Git; **Removed connections** can restore it.
+
 **Remove a view for everyone** [v10.29.0]
 
 The Tool Owner removes a shared view from every computer in **Admin → Data & history → Other views → ⋯ → Remove for everyone…**.
