@@ -608,6 +608,7 @@ On a phone the menu is behind **☰** at the top left; it closes when you choose
 - The **month** for pages that show one month.
 - The **theme** button: **Auto → Light → Dark**.
 - **Ask the app**: ask how to do something, where to find it or what the app can do (below).
+- **ChatGPT** (desktop app only): opens ChatGPT in a panel on the right (below).
 - Your **profile** (your initial): My settings, Look & feel, Classic / Tile view, View as… (Admins), Search settings (**Ctrl K**, **⌘ K** on a Mac), Customize menu, **Take the tour** and **User guide**.
 
 ### Ask the app
@@ -622,6 +623,18 @@ On a phone the menu is behind **☰** at the top left; it closes when you choose
 - "What can the app do?" lists the areas of the app.
 - When nothing matches, the panel says so: try the name of the page or the button, or read the User guide.
 - It searches the words of your question in the documents, in your browser. It does not understand the question as a person would, and answers only what the documents say. Nothing you type leaves your computer, and your questions are gone when you close the panel.
+
+### ChatGPT in the desktop app
+
+In the **desktop app**, the top bar has a **ChatGPT** button [DSK-12]. It opens ChatGPT (chatgpt.com) in a panel on the right of the app window.
+
+1. Choose **ChatGPT** in the top bar. The panel opens.
+2. Sign in with your own ChatGPT account. **Email and password** is the safest choice. Google may say "This browser or app may not be secure"; then sign in with email or Microsoft.
+3. To close the panel, choose **ChatGPT** again, or close its window.
+
+- The panel is kept apart from the app. It cannot see your tokens, your data or the page you are on. Nothing is sent to ChatGPT unless you type or paste it there — follow your company's rules for AI tools.
+- Links to other sites open in your normal browser. Downloads, camera, microphone and notifications are blocked in the panel.
+- The web app has no ChatGPT button: ChatGPT cannot be shown inside another web page.
 
 ### Theme and zoom
 

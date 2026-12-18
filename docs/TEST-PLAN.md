@@ -2038,6 +2038,26 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
   - The PAT is replaced by "[redacted]".
 - L3 on ENV-DW against an on-prem server where available (OI-13).
 
+**TC-DSK-04 ChatGPT panel isolation** — Req DSK-14 — L1 `chatgpt-panel.test.mjs` ("DSK-14: the ChatGPT panel runs in its own session, sandboxed, with no preload and no Node (TC-DSK-04)"); inspect `electron/main.cjs` (the ChatGPT block).
+- Expected:
+  - The panel's webPreferences have partition `persist:chatgpt`, contextIsolation on, nodeIntegration off, sandbox on, no `preload` and no `session` of the app.
+  - Permission requests and checks are refused; a download is cancelled; a `<webview>` is not attached.
+  - Only the app's own frame can open the panel (DSK-03).
+- Not run in a real desktop app for the POC (Electron cannot be started in CI).
+
+**TC-DSK-05 ChatGPT panel navigation allow-list** — Req DSK-13 — L1 `chatgpt-panel.test.mjs` ("DSK-13: the ChatGPT panel shows only the OpenAI / ChatGPT hosts and their sign-in pages; other https links go to the system browser (TC-DSK-05)").
+- Expected:
+  - chatgpt.com, auth.openai.com, openai.com, hosts under oaistatic.com and the Microsoft and Google sign-in pages are shown in the panel.
+  - Look-alike hosts (`chatgpt.com.evil.com`, `evilopenai.com`), a user name in the address, another port, and other https hosts open in the system browser.
+  - http, `javascript:`, `data:` and `file:` links are dropped.
+
+**TC-DSK-06 ChatGPT button and build switch** — Req DSK-12, DSK-15 — L1 `chatgpt-panel.test.mjs` ("DSK-12, DSK-15: the ChatGPT button is desktop-only and the build switch ALLOW_CHATGPT_PANEL is on unless false (TC-DSK-06)"); E2E `shell.e2e.mjs` ("TC-NAV-01 / TC-NAV-17: the sidebar shows the groups in order, with Documentation under Data & governance": no ChatGPT button in the web app; "TC-DSK-06: the ChatGPT button shows in the top bar only with the desktop bridge, and asks the desktop app to open the panel").
+- Expected:
+  - The web app shows no ChatGPT button.
+  - With the desktop bridge, the top bar shows **ChatGPT**; pressing it asks the desktop app to open the panel and marks the button pressed.
+  - The switch is on unless `ALLOW_CHATGPT_PANEL` is `false`; the main process refuses to open the panel when it is off.
+- Desktop check (not done for the POC): press ChatGPT, sign in with email and password, press it again to close the panel.
+
 **TC-DSK-03 Self-update** — Req DSK-07…10 — **UAT** — L1 `desktop-update.test.mjs` (manifest validation, build comparison, checksum mismatch deletes the file).
 - Pre: TD-06.
 - Steps:
@@ -6293,6 +6313,10 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | DSK-04…06 | TC-DSK-02 |
 | DSK-07…10 | TC-DSK-03 |
 | DSK-11 | TC-PIR-05 |
+| DSK-12 | TC-DSK-06 |
+| DSK-13 | TC-DSK-05 |
+| DSK-14 | TC-DSK-04 |
+| DSK-15 | TC-DSK-06 |
 | SMP-01…04 | TC-SMP-01 |
 | SMP-05 | TC-SMP-02 |
 | SMP-06 | TC-SMP-02 |
@@ -7598,7 +7622,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-14 | TC-SET-01…07, TC-SET-41, TC-CAP-02, TC-CAP-03, TC-NAV-34, TC-CAP-07, TC-CAP-09, TC-CAP-30, TC-CAP-31, TC-CAP-32, TC-CAP-33, TC-CAP-34, TC-UI-15…17, TC-UI-41, TC-UI-42, TC-UI-45, TC-UI-46, TC-UI-20, TC-SET-09, TC-SET-10, TC-SET-11, TC-SET-12, TC-SET-13, TC-SET-14, TC-SET-15, TC-SET-16, TC-SET-17…20 (retired), TC-SET-21…24, TC-SET-27, TC-SET-28, TC-SET-26, TC-SET-31…40, TC-SET-42, TC-SET-43, TC-SPD-04 |
 | UC-15 | TC-STO-01…04, TC-SNP-04 |
 | UC-16 | TC-UPD-01, TC-UPD-02, TC-UPD-03 |
-| UC-17 | TC-DSK-01…03, TC-INS-02 |
+| UC-17 | TC-DSK-01…06, TC-INS-02 |
 | UC-18 | TC-SMP-01, TC-ATM-06, TC-GIT-04, TC-SMP-02 |
 | UC-19 | TC-INS-04, TC-CI-01, TC-CI-02, TC-CI-03, TC-CI-07, TC-CI-08, TC-DOC-03 |
 | UC-20 | TC-DOC-01, TC-DOC-02, TC-DOC-03, TC-DOC-04, TC-DOC-05, TC-DOC-06, TC-DOC-07 |

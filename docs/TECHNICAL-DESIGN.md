@@ -107,6 +107,15 @@ Detail for UPD-xx requirements goes here.
 
 Detail for DSK-xx requirements goes here.
 
+#### DSK-12…DSK-15: the ChatGPT panel (POC)
+
+- **Why a window, not a frame.** chatgpt.com answers with a Content-Security-Policy `frame-ancestors 'self'`, so no web page can frame it: the web app has nothing. In Electron a separate top-level window is not a frame and can load it. A `WebContentsView` docked inside the app window was not chosen: it would cover the right of the top bar (the ChatGPT button itself, the theme and the profile), and the panel has no preload to draw its own Close. The panel is a child `BrowserWindow` of the app window (`parent`), placed on its right edge, as high as it, 440 px wide (360 px minimum, at most two thirds of the window; `panelBounds`). It is resizable and has its own close button. One panel at a time; the button closes it when it is open.
+- **Opening it.** `ChatGptButton.tsx` in the top bar (after Ask the app, a `ghost` button with `aria-pressed`) shows only when the preload bridge `window.desktopChatGpt` exists and the build allows it. It calls `chatgpt-panel:toggle`; the handler accepts only the app's own frame (`trustedSender`, DSK-03) and refuses when the switch is off. `chatgpt-panel:closed` tells the button that the panel was closed.
+- **Isolation** (`electron/chatgpt-panel.cjs`, pure functions with unit tests): webPreferences `partition: 'persist:chatgpt'`, `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, `webSecurity: true`, `webviewTag: false`, no `preload`; the session gets `setPermissionRequestHandler` → false, `setPermissionCheckHandler` → false and `will-download` → cancelled. Nothing of the app's session (PATs in its local storage), preload or IPC reaches the panel, and its requests do not go through the app's Azure DevOps proxy.
+- **Navigation.** `routeNavigation(url)`: `allow` for https on the exact hosts `chatgpt.com`, `auth.openai.com`, `openai.com`, `login.microsoftonline.com`, `login.live.com`, `accounts.google.com` and any host under `oaistatic.com` (no user name, no port); `external` (the system browser, `shell.openExternal`) for any other https address; `block` for all else. It is applied to `will-navigate`, `will-redirect` (block only) and the window-open handler, which always denies a new window and loads an allowed address in the panel. Sub-resources and frames of the page are not filtered.
+- **Switch.** The repository variable `ALLOW_CHATGPT_PANEL` is baked into `build-info.json` as `allowChatGptPanel` (`!== 'false'`, so on when unset) by `vite.config.ts`, like `ALLOW_UPDATE_SOURCE_CHANGE`. The button reads it from the build (`__APP_BUILD__`), the main process from `dist/build-info.json`. A setting in the app was not chosen: the main process would have to trust a value from the page or Git to decide.
+- **Not done.** No user agent change (Google may refuse the sign-in, LIM-770); not tried in a real desktop app (LIM-771).
+
 ### Sample data (SMP)
 
 Detail for SMP-xx requirements goes here.
