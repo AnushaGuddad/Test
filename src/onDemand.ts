@@ -3,7 +3,7 @@ import { csvCell } from './csv.ts'
 import type { Merge } from './gitSaveQueue.ts'
 import { cleanElements, type ChartElements } from './chartElements.ts'
 import { pageSourceOut, parsePageSource, type PageSource } from './pageType.ts'
-import { pageTabsPart, parsePageTabs, parseTabOf, tabOfPart, type PageTab } from './pageTabs.ts'
+import { mergePageTabs, pageTabsPart, parsePageTabs, parseTabOf, tabOfPart, type PageTab } from './pageTabs.ts'
 import { compileFormula, formulaCell, formulaContext, formulaCycle, formulaFromStored, formulaResultType, formulaText, formulaToStored, localToday, maxFormulaLength } from './onDemandFormula.ts'
 
 // OND-01…OND-10 On-Demand pages: blank tables the team sets up itself — CoNQ (Cost of Non-Quality) first, more pages
@@ -926,9 +926,7 @@ export const mergeOnDemandText: Merge = (baseText, mineText, theirsText, mineLat
   const source = later(base ? pageSourceOut(base.source) : undefined, pageSourceOut(mine.source), pageSourceOut(theirs.source), mineLater) ?? pageSourceOut(mine.source)
   // PGB-37: the tabs merged by id like the insights (a name both changed: the later save's), their order following the
   // save that changed it; the host a tab page belongs to is one entry.
-  const tabs = mergeById(base?.tabs ?? null, mine.tabs ?? [], theirs.tabs ?? [], mineLater)
-  const tabOrder = later(base ? (base.tabs ?? []).map((entry) => entry.id) : undefined, (mine.tabs ?? []).map((entry) => entry.id), (theirs.tabs ?? []).map((entry) => entry.id), mineLater) ?? []
-  const orderedTabs = [...tabOrder.flatMap((id) => tabs.filter((entry) => entry.id === id)), ...tabs.filter((entry) => !tabOrder.includes(entry.id))]
+  const orderedTabs = mergePageTabs(base ? base.tabs ?? [] : null, mine.tabs ?? [], theirs.tabs ?? [], mineLater)
   const tabOf = later(base ? base.tabOf ?? '' : undefined, mine.tabOf ?? '', theirs.tabOf ?? '', mineLater) ?? ''
   // Read back through the parser: values of columns that are gone are dropped, every rule of the file applies.
   return serializeOnDemandPage(parseOnDemandPage(JSON.stringify({ schema: 1, kind: 'on-demand-page', id: mine.id, ...head, columns: ordered, rows, insights: orderedInsights.map(insightOut), ...(colors ? { colors } : {}), ...(mine.storage === 'rows' || theirs.storage === 'rows' ? { storage: 'rows' } : {}), ...(Math.max(mine.lastSeq ?? 0, theirs.lastSeq ?? 0) ? { lastSeq: Math.max(mine.lastSeq ?? 0, theirs.lastSeq ?? 0) } : {}), ...insightFiltersPart(insightFilters), ...source, ...pageTabsPart(orderedTabs), ...tabOfPart(tabOf) }), mine.id))

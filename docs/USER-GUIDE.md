@@ -1183,6 +1183,8 @@ Example: in a month of 20 weekdays at 8 h, 160 h less 8 h regional holiday and 1
 
 **Charts on Team Capacity.** Under the table, **Insights** shows charts over the table's rows, with its filters. The Tool Owner (or a role allowed to build dashboards) adds one with **＋ Add chart…** — e.g. a bar chart of *Planned work (h)* by *Team member* — and **Arrange on the page** moves (drag ⠿) and sizes (the corner) them for everyone; **Done arranging** ends it. Each chart's **⋯** edits, moves or removes it.
 
+**Tabs on Team Capacity.** The Tool Owner and the co-owners of Team Capacity can add tabs: **⋯ → ＋ Add tab…**, give a name and choose the type (a table, Insights or a dashboard). The tab shows after Team Capacity's own content. **⋯ → Tabs…** renames, reorders or removes tabs. Only the Tool Owner names the co-owners, with **⋯ → Co-owners…**. Others see the tabs but cannot change them.
+
 ### Backlog Health
 
 **Data & governance → Backlog Health** lists what needs attention in the backlog, for everyone:
