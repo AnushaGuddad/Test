@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { normalizeTableDefaults, referenceScreen, tableDefaults, widthChoices, widthCss, widthFromPx, widthOn, widthSizes, widthVariable } from '../src/tableDefaults.ts'
 
-const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
+// Line ends as in the repository: a Windows checkout (core.autocrlf) has CRLF, the source patterns below use \n.
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n')
 const page = read('src/components/DesignDefaultsPage.tsx')
 const tabs = read('src/components/DesignTabs.tsx')
 const preview = read('src/components/DesignPreview.tsx')
