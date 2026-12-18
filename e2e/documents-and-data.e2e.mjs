@@ -390,6 +390,37 @@ test('TC-UI-41: Design defaults — each section a summary with Edit… and Save
   await context.close()
 })
 
+test('TC-UI-45: How it looks shows the sample table, chart and pop-up widths; an Edit… pop-up previews its values before Save and Cancel leaves everything as saved', async () => {
+  const { page, context, errors } = await openPage(app, { roles: true })
+  await navigate(page, 'Pages & reports')
+  await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab', { name: 'Design defaults' }).click()
+  const looks = page.locator('.panel', { has: page.getByRole('heading', { name: 'How it looks' }) })
+  const sample = looks.locator('.design-preview .data-table')
+  await sample.locator('tbody tr', { hasText: 'Sample release 4.2' }).waitFor()
+  assert.equal(await sample.evaluate((table) => table.classList.contains('data-table-comfortable')), true, 'the saved density: Comfortable')
+  await looks.getByRole('checkbox', { name: 'Data labels' }).waitFor()
+  assert.equal(await looks.locator('.design-preview-popup[data-width="620"]').count(), 1, 'Pop-up 620 px')
+  // Tables → Edit… → Compact: the pop-up's sample table is compact at once, before Save.
+  await page.locator('.panel', { has: page.getByRole('heading', { name: 'Tables' }) }).getByRole('button', { name: 'Edit…' }).click()
+  const tables = page.getByRole('dialog', { name: 'Edit the table defaults' })
+  await tables.locator('.design-preview .data-table-comfortable').waitFor()
+  await tables.getByRole('combobox', { name: 'Row density' }).first().selectOption('compact')
+  await tables.locator('.design-preview .data-table-compact').waitFor()
+  await tables.getByRole('button', { name: 'Cancel' }).click()
+  await tables.waitFor({ state: 'detached' })
+  assert.equal(await sample.evaluate((table) => table.classList.contains('data-table-comfortable')), true, 'Cancel: the page still shows the saved density')
+  // Pop-ups → Edit… → 720: the preview shows 720 px, the app's pop-ups stay 620 px until Save.
+  await page.locator('.panel', { has: page.getByRole('heading', { name: 'Pop-ups' }) }).getByRole('button', { name: 'Edit…' }).click()
+  const popups = page.getByRole('dialog', { name: 'Edit the pop-up sizes' })
+  await popups.getByRole('combobox').first().selectOption('720')
+  await popups.locator('.design-preview-popup[data-width="720"]').waitFor()
+  assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue('--popup-width')), '620px', 'nothing changes in the app before Save')
+  await popups.getByRole('button', { name: 'Cancel' }).click()
+  await popups.waitFor({ state: 'detached' })
+  assert.deepEqual(errors, [])
+  await context.close()
+})
+
 test('TC-UI-06: the page tables follow the table default too — My Work keeps its tree, Backlog Health its lists, each with Columns and one Export', async () => {
   const { page, context, errors } = await openPage(app, { roles: true })
   await page.getByRole('button', { name: 'Load synthetic sample' }).click()
