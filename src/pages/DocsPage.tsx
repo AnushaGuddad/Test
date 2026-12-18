@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Page, Panel } from '../components/ui'
 import { Markdown } from '../components/Markdown'
 import { parseMarkdown, plainText } from '../markdown'
-import { mediaUrl, projectDocs } from '../docs'
+import { docPhases, mediaUrl, projectDocs } from '../docs'
 import { downloadMarkdown } from '../download'
 import { VersionHistory } from '../components/VersionHistory'
 
@@ -27,7 +27,16 @@ export function DocsPage() {
     requestAnimationFrame(() => { const element = target ? document.getElementById(target) : null; if (element) element.scrollIntoView({ block: 'start' }); else window.scrollTo({ top: 0 }) })
   }
   return <Page className="docs-page">
-    <div className="overview-tabs" role="tablist" aria-label="Documents">{projectDocs.flatMap((entry) => entry.file === 'RELEASE-NOTES.md' ? [{ file: historyTab, label: 'Version history' }, entry] : [entry]).map((entry) => <button key={entry.file} type="button" role="tab" aria-selected={entry.file === file} className={`backlog-tab ${entry.file === file ? 'backlog-tab-active' : ''}`} onClick={() => { open(entry.file); window.scrollTo({ top: 0 }) }}>{entry.label}</button>)}</div>
+    {/* DOC-17: one tab row, its tabs grouped under the phases of the V-model in their order; the phase names each tab's group. */}
+    <div className="overview-tabs docs-tabs" role="tablist" aria-label="Documents">{docPhases.map((phase, index) => {
+      const entries = projectDocs.filter((entry) => entry.phase === phase).flatMap((entry) => entry.file === 'RELEASE-NOTES.md' ? [{ file: historyTab, label: 'Version history' }, entry] : [entry])
+      if (!entries.length) return null
+      const labelId = `docs-phase-${index}`
+      return <div key={phase} className="docs-phase" role="presentation">
+        <span id={labelId} className="eyebrow docs-phase-label" aria-hidden="true">{phase}</span>
+        <div className="docs-phase-tabs" role="presentation">{entries.map((entry) => <button key={entry.file} type="button" role="tab" aria-selected={entry.file === file} aria-describedby={labelId} className={`backlog-tab ${entry.file === file ? 'backlog-tab-active' : ''}`} onClick={() => { open(entry.file); window.scrollTo({ top: 0 }) }}>{entry.label}</button>)}</div>
+      </div>
+    })}</div>
     <div className="docs-layout">
       {sections.length > 1 && <nav className="docs-toc" aria-label="Sections"><p className="eyebrow">ON THIS PAGE</p><ul>{sections.map((section) => section.kind === 'heading' && <li key={section.id}><a href={`#${section.id}`} onClick={(event) => { event.preventDefault(); go(null, section.id) }}>{plainText(section.text)}</a></li>)}</ul></nav>}
       {history ? <VersionHistory source={doc.source} /> : <Panel className="docs-panel" action={<div className="button-row"><span className="muted">docs/{doc.file} · this build</span><button type="button" className="ghost" onClick={() => downloadMarkdown(doc.source, doc.file)}>Download .md</button></div>}>

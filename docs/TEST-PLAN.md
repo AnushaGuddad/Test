@@ -2072,7 +2072,7 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
   1. Open Documentation.
   2. Open each tab.
 - Expected:
-  - There is one tab per file in `docs/`, in the order of DOC-01, User guide first.
+  - There is one tab per file in `docs/`, User guide first.
   - Headings, tables, nested lists, bold text and code display formatted, with no raw Markdown characters such as `|---|` or `**`.
   - The panel shows "docs/{file} · this build".
   - Inspection: the Markdown component builds React elements and does not use `dangerouslySetInnerHTML`.
@@ -2096,7 +2096,7 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
   3. Open Known issues, Software components, Security assessment, DFMEA and Development process.
   4. In Security assessment §4, follow a mitigation's requirement ID to Requirements and its test case ID to the Test plan.
 - Expected:
-  - The Validation package tab lists the thirteen documents with their standard clauses and the approval table.
+  - The Validation package tab lists the documents of the package, the V-model map (§1.1) with their standard clauses and the approval table.
   - The matrix header shows 0 requirements in force without a test case and 0 trace gaps; §8 says "None".
   - Every document opens, rendered; the Known issues register has the KB, OI, residual-risk and limitation tables; the components inventory lists the in-house files by layer, the SOUP table with versions and licences, and the audit result.
   - The IDs resolve: the requirement row exists and the test case exists and names that requirement.
@@ -2117,6 +2117,17 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
   - The clip plays from the build without sound; the steps next to it describe the same task in full.
   - No section is a placeholder: My dashboard editing, Save view for everyone and the chart editor's tabs are described with their steps and screenshots.
   - The **Quick start** names each button it asks you to click and where it is (the top bar from left to right; ＋ Add a new activity, Planned (h) / Actual (h) and Save n activities on Time Writing; the type filter, Edit and Close <type> on My Tasks [Board]; ＋ Add block… and Customize on My dashboard), each with a close-up that outlines those buttons (`qs-top-bar`, `qs-time-writing`, `qs-my-tasks`, `qs-my-dashboard`); its clip outlines each button in turn.
+
+**TC-DOC-07 Documents grouped by V-model phase** — Req DOC-17 — L1 `validation-package.test.mjs` ("DOC-17: every bundled document has a phase, in the order of the V-model map (TC-DOC-07)"); E2E `documents-and-data.e2e.mjs` ("TC-DOC-07: Documentation groups the document tabs under the V-model phases, in order")
+- Steps:
+  1. Open Documentation.
+  2. Read the group names above the tabs, left to right.
+  3. Open Validation package and read §1.1.
+- Expected:
+  - The groups are, in order: Start here, 1 Plan, 2 Design inputs, 3 Risk and security, 4 Design outputs, 5 Verification, 6 Validation, 7 Release and transfer, Reference.
+  - User guide and Quick start are under Start here.
+  - Every other tab is under the phase that §1.1 gives its document.
+  - Version history is under 7 Release and transfer, right before Release notes.
 
 ### 6.19 User interface
 
@@ -6231,6 +6242,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | DOC-12…14 | TC-DOC-04 |
 | DOC-15 | TC-DOC-05 |
 | DOC-16 | TC-DOC-06 |
+| DOC-17 | TC-DOC-07 |
 | UI-01, UI-02 | TC-UI-01 |
 | UI-03, UI-04 | TC-INS-03 |
 | UI-05 | TC-UI-02 |
@@ -7504,7 +7516,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-17 | TC-DSK-01…03, TC-INS-02 |
 | UC-18 | TC-SMP-01, TC-ATM-06, TC-GIT-04, TC-SMP-02 |
 | UC-19 | TC-INS-04, TC-CI-01, TC-CI-02, TC-CI-03, TC-CI-07, TC-CI-08, TC-DOC-03 |
-| UC-20 | TC-DOC-01, TC-DOC-02, TC-DOC-03, TC-DOC-04, TC-DOC-05, TC-DOC-06 |
+| UC-20 | TC-DOC-01, TC-DOC-02, TC-DOC-03, TC-DOC-04, TC-DOC-05, TC-DOC-06, TC-DOC-07 |
 | UC-21 | TC-SCR-01, TC-NAV-53, TC-NAV-54, TC-NAV-55, TC-NAV-60, TC-CON-105, TC-CON-112, TC-NAV-61 |
 | UC-22 | TC-ACC-01, TC-ACC-02, TC-CON-57, TC-CON-58, TC-CON-63, TC-CON-64, TC-CON-65, TC-CON-66, TC-PGB-06, TC-GIT-15, TC-MYD-07, TC-CON-70, TC-CON-71, TC-LST-07, TC-CON-73, TC-CON-90, TC-CON-91, TC-CON-92, TC-CON-93, TC-CON-94, TC-CON-95, TC-CON-110, TC-CON-113, TC-CON-124, TC-CON-127 |
 | UC-23 | *(Retired — QE Mapping removed, see TC-NAV-54)* TC-QEM-01…10 |
