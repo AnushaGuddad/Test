@@ -2309,9 +2309,9 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 - Pre: L1 none.
 - Expected: Auto and Compact built in; unlisted values fall back; `Metrics` reads the values from the shared defaults (the preview its own); 4, 5 or 6 columns only from 1000 px.
 
-**TC-UI-51 The Filter by column row starts shown or hidden** — Req UI-56 — L1 `design-defaults.test.mjs` ("UI-56: the Filter by column row starts as the Design default says (TC-UI-51)"); E2E `design-defaults-page.e2e.mjs` (TC-UI-55: the Tabs & filters summary) ; browser check (set Starts shown, open a Table page).
+**TC-UI-51 Filter rows and the Filter by column row start as set** — Req UI-56 — L1 `design-defaults.test.mjs` ("UI-56: the Filter by column row starts as the Design default says (TC-UI-51)"); E2E `design-defaults-page.e2e.mjs` (TC-UI-55: the Tabs & filters summary) ; browser check (set both, open a Table page).
 - Pre: L1 none.
-- Expected: hidden by default as before; shown when set; Hide filters still closes it.
+- Expected: filter rows start open and the Filter by column row hidden, as before. When set, a filter row the person has not folded or opened starts folded, and the Filter by column row starts shown. A row the person folded or opened keeps their choice.
 
 **TC-UI-52 Dates and numbers through the shared helpers** — Req UI-57 — L1 `design-defaults.test.mjs` ("UI-57: dates and numbers — the shared helpers follow the team format; the built-in keeps today's output (TC-UI-52)"), `format.test.mjs` (the built-in outputs unchanged); E2E `design-defaults-page.e2e.mjs` (TC-UI-55: the sample date 18 Dec 2026) ; browser check (set 2026-12-18, open Pulse Check).
 - Pre: L1 none.

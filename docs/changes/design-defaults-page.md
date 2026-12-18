@@ -8,7 +8,7 @@ bump: minor
 **Added**
 - **Drawers** — the width of every drawer, the same way (UI-54).
 - **KPI cards** — tiles per row (Auto, 4, 5 or 6) and the room inside a tile (UI-55).
-- **Tabs & filters** — whether a table's Filter by column row starts shown (UI-56).
+- **Tabs & filters** — whether filter rows start folded, and whether a table's Filter by column row starts shown. Your own fold or open of a row wins (UI-56).
 - **Dates & numbers** — the date format on screen, the decimals for hours and the thousands separator, through the app's shared format helpers (UI-57).
 - **Page layout** — a team default of the page margins and border; each person's own Look & feel choice wins, and Look & feel shows **Team default** until they change it, with **Use the team default** to go back (UI-58, NAV-50).
 
