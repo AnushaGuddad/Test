@@ -29,7 +29,7 @@ export function DesignDefaultsPanel({ store, git, canEdit, by }: { store: Return
   return <>
     <GitSyncBar git={git} />
     <Panel className="admin-section" eyebrow="SHARED" title="Tables" info="Every table built on the shared table follows these. Each person's own widths, column order, hidden columns, wrap and density per table stay in their browser and win over these (then a page's view for everyone, then these, then the built-in values)." action={edit('tables')}>
-      <SettingsSummary rows={[['Every table offers', offers], ['Export', current.exportFormats.map((entry) => entry === 'xlsx' ? 'Excel (.xlsx)' : 'CSV (.csv)').join(', ') || 'No Export'], ['Date format in Excel', current.excelDateFormat], ['Rows start', `${current.defaultDensity === 'compact' ? 'Compact' : 'Comfortable'}, ${current.defaultWrap ? 'wrapped' : 'one line'}`]]} />
+      <SettingsSummary rows={[['Every table offers', offers], ['Export', current.exportFormats.map((entry) => entry === 'xlsx' ? 'Excel (.xlsx)' : 'CSV (.csv)').join(', ') || 'No Export'], ['Date format in Excel', current.excelDateFormat], ['Rows start', `${current.defaultDensity === 'compact' ? 'Compact' : 'Comfortable'}, ${current.defaultWrap ? 'wrapped' : 'one line'}`], ['Alternating row colours', yes(current.stripedRows)]]} />
     </Panel>
     <Panel className="admin-section" eyebrow="SHARED" title="Charts" info="Every chart starts with these; each chart can change its own (kept per computer)." action={edit('charts')}>
       <SettingsSummary rows={[['Data labels', yes(current.chartDataLabels)]]} />
@@ -53,7 +53,7 @@ export function DesignDefaultsPanel({ store, git, canEdit, by }: { store: Return
 function EditDefaults({ section, current, onClose, onSave }: { section: Section; current: TableDefaults; onClose: () => void; onSave: (next: TableDefaults, detail: string) => void }) {
   const [draft, setDraft] = useState<TableDefaults>(current)
   const set = (patch: Partial<TableDefaults>) => setDraft({ ...draft, ...patch })
-  const flag = (key: 'resize' | 'reorder' | 'chooseColumns' | 'wrapToggle' | 'densityToggle' | 'defaultWrap' | 'chartDataLabels', label: string, hint: string) =>
+  const flag = (key: 'resize' | 'reorder' | 'chooseColumns' | 'wrapToggle' | 'densityToggle' | 'defaultWrap' | 'stripedRows' | 'chartDataLabels', label: string, hint: string) =>
     <label className="check" key={key}><input type="checkbox" checked={draft[key]} onChange={(event) => set({ [key]: event.target.checked })} /><span><strong>{label}</strong> <small className="muted">{hint}</small></span></label>
   const format = (entry: ExportFormat, label: string) => <label className="check" key={entry}><input type="checkbox" checked={draft.exportFormats.includes(entry)} onChange={(event) => set({ exportFormats: event.target.checked ? [...draft.exportFormats, entry] : draft.exportFormats.filter((item) => item !== entry) })} />{label}</label>
   const changed = (Object.keys(draft) as (keyof TableDefaults)[]).filter((key) => JSON.stringify(draft[key]) !== JSON.stringify(current[key]))
@@ -74,6 +74,7 @@ function EditDefaults({ section, current, onClose, onSave }: { section: Section;
     </fieldset>
     <label>Row density<select value={draft.defaultDensity} onChange={(event) => set({ defaultDensity: event.target.value as TableDefaults['defaultDensity'] })}><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label>
     {flag('defaultWrap', 'Rows start wrapped', 'text wraps until someone switches it off for a table')}
+    {flag('stripedRows', 'Alternating row colours', 'every second row of every table is tinted, to follow a row across')}
   </>
   else if (section === 'charts') body = flag('chartDataLabels', 'Data labels', 'every chart shows its values on the bars, lines and slices; each chart has its own Data labels box, kept per computer')
   else body = (Object.keys(popupWidths) as PopupSize[]).map((key) => <label key={key}>{sizeLabel[key]}<select value={draft[key]} onChange={(event) => set({ [key]: Number(event.target.value) })}>{popupWidths[key].map((width) => <option key={width} value={width}>{width} px</option>)}</select></label>)

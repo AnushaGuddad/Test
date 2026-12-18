@@ -2272,6 +2272,11 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 - Steps: open Design defaults; How it looks shows the sample table (Comfortable), the sample chart and Pop-up 620 px; Tables → Edit… → Row density Compact → the pop-up's sample table is compact at once; Cancel → the page's sample table is still Comfortable; Pop-ups → Edit… → Pop-up 720 → its preview shows 720 px while the app's pop-ups stay 620 px; Cancel.
 - Expected: the preview follows the values being chosen; nothing is saved or changed in the app before Save; no console error.
 
+**TC-UI-46 Alternating row colours** — Req UI-51 — L1 `design-defaults.test.mjs` ("UI-51: Alternating row colours — a Design default of every table, off unless set; kept from Git as a yes/no only (TC-UI-46)"); E2E `documents-and-data.e2e.mjs` ("TC-UI-46: Alternating row colours — switched on in Design defaults → Tables, every table shows every second row tinted").
+- Pre: E2E: a fresh browser with the roles file.
+- Steps: Design defaults → Tables → Edit… → tick Alternating row colours → Save.
+- Expected: off by default; the preview turns striped as soon as it is ticked; after Save every second row is tinted.
+
 **TC-INS-04 Workflow** — Req CI-01…04, NFR-01, IF-01, IF-03, IF-04
 - Inspect `.github/workflows/build-and-deploy.yml` and the source.
 - Expected: the jobs and triggers match CI-01…04, and no server component exists.
@@ -5769,6 +5774,18 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 - Pre: L1 none; E2E: the synthetic sample on a mocked GitHub (its streams not connected in this browser).
 - Steps: Add broadcast… → ＋ Add link → the Page list has the Release Details group with the streams; choose one; save; look at the banner.
 - Expected: the streams are offered by their menu keys, grouped as in the menu; saved as that key; the banner's link says "not set up on this computer"; a key outside the pattern is dropped when read.
+**TC-MOV-01 The app-location file and the links** — Req MOV-01, MOV-03, MOV-04 — L1 `app-location.test.mjs` ("MOV-01, MOV-02: app-location.json is read strictly — https addresses and GitHub owner/name only; written and read back (TC-MOV-01)", "MOV-03, MOV-04: the notice shows away from the new address; the desktop links follow the repository, else the built-in one (TC-MOV-01)").
+- Pre: L1 none.
+- Expected: only https addresses and GitHub owner/name are kept; anything else is ignored; the notice shows on an old address and in the desktop app, not at the new address; the download links are today's until a repository is set.
+
+**TC-MOV-02 The desktop updater's source** — Req MOV-05, MOV-06 — L1 `app-location.test.mjs` ("MOV-05, MOV-06: the desktop updater keeps the fixed desktop-latest release and its SHA-256; a new repository only with the repository switch and the person's own confirmation (TC-MOV-02)") ; desktop check (a build with ALLOW_UPDATE_SOURCE_CHANGE=true: the dialog, Not now, then Take updates from the new place).
+- Pre: L1 none; desktop check: a Windows or macOS build.
+- Expected: the release address is always github.com/{owner/name}/releases/download/desktop-latest/; without the switch the built-in source is used and nothing is asked; with it the desktop app asks in its own dialog; the SHA-256 check is unchanged.
+
+**TC-MOV-03 The Tool Owner sets where the app has moved** — Req MOV-01…MOV-04 — E2E `app-location.e2e.mjs` ("TC-MOV-03: the Tool Owner sets the new web address and repository; every copy says the app has moved and the desktop links follow; a Team Member cannot set it") ; browser check (Admin → Pages & reports → App address).
+- Pre: E2E: a mocked GitHub; a Tool Owner and a Team Member.
+- Steps: the Tool Owner opens App address → Edit… (starts with ponkritz/Test) → a new web address and repository → Save to Git; the Team Member opens the app.
+- Expected: app-location.json holds them (no e-mail); the Team Member sees "This app has moved to …" with the link and the desktop links of the new repository, and no App address section.
 
 ## 7. Requirements coverage matrix
 
@@ -6271,6 +6288,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UI-46 | TC-UI-42 |
 | UI-47 | TC-UI-41, TC-UI-42 |
 | UI-50 | TC-UI-45 |
+| UI-51 | TC-UI-46 |
 | UI-48 | TC-UI-43 |
 | CI-01…04 | TC-INS-04, TC-CI-01 |
 | CI-05 | TC-UPD-01 |
@@ -7472,6 +7490,12 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | BRD-19 | TC-BRD-12, TC-BRD-13 |
 | BRD-20 | TC-BRD-12 |
 | BRD-21 | TC-BRD-14 |
+| MOV-01 | TC-MOV-01, TC-MOV-03 |
+| MOV-02 | TC-MOV-03 |
+| MOV-03 | TC-MOV-01, TC-MOV-03 |
+| MOV-04 | TC-MOV-01, TC-MOV-03 |
+| MOV-05 | TC-MOV-02 |
+| MOV-06 | TC-MOV-02 |
 
 ### Use-case coverage
 
@@ -7492,7 +7516,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-11 | TC-BAS-01…04 |
 | UC-12 | TC-GIT-01…04, TC-GIT-05, TC-GIT-06, TC-GIT-07, TC-GIT-08, TC-ACC-03…05, TC-GIT-09, TC-GIT-10, TC-GIT-11, TC-GIT-12, TC-GIT-13, TC-GIT-14, TC-GIT-15, TC-GIT-16, TC-GIT-17, TC-GIT-18, TC-GIT-19, TC-GIT-20, TC-GIT-21, TC-GIT-22, TC-CON-62, TC-GIT-23, TC-GIT-24, TC-GIT-25, TC-GIT-26, TC-GIT-27, TC-GIT-28, TC-GIT-29, TC-GIT-30, TC-GIT-35, TC-GIT-36, TC-GIT-37, TC-GIT-31, TC-GIT-38, TC-GIT-39, TC-GIT-40, TC-GIT-41, TC-GIT-42, TC-GIT-43, TC-GIT-44, TC-GIT-45, TC-GIT-47 |
 | UC-13 | TC-SNP-01…03 |
-| UC-14 | TC-SET-01…07, TC-SET-41, TC-CAP-02, TC-CAP-03, TC-NAV-34, TC-CAP-07, TC-CAP-09, TC-CAP-30, TC-CAP-31, TC-CAP-32, TC-CAP-33, TC-CAP-34, TC-UI-15…17, TC-UI-41, TC-UI-42, TC-UI-45, TC-UI-20, TC-SET-09, TC-SET-10, TC-SET-11, TC-SET-12, TC-SET-13, TC-SET-14, TC-SET-15, TC-SET-16, TC-SET-17…20 (retired), TC-SET-21…24, TC-SET-27, TC-SET-28, TC-SET-26, TC-SET-31…40, TC-SET-42, TC-SET-43, TC-SPD-04 |
+| UC-14 | TC-SET-01…07, TC-SET-41, TC-CAP-02, TC-CAP-03, TC-NAV-34, TC-CAP-07, TC-CAP-09, TC-CAP-30, TC-CAP-31, TC-CAP-32, TC-CAP-33, TC-CAP-34, TC-UI-15…17, TC-UI-41, TC-UI-42, TC-UI-45, TC-UI-46, TC-UI-20, TC-SET-09, TC-SET-10, TC-SET-11, TC-SET-12, TC-SET-13, TC-SET-14, TC-SET-15, TC-SET-16, TC-SET-17…20 (retired), TC-SET-21…24, TC-SET-27, TC-SET-28, TC-SET-26, TC-SET-31…40, TC-SET-42, TC-SET-43, TC-SPD-04 |
 | UC-15 | TC-STO-01…04, TC-SNP-04 |
 | UC-16 | TC-UPD-01, TC-UPD-02, TC-UPD-03 |
 | UC-17 | TC-DSK-01…03, TC-INS-02 |
@@ -7536,6 +7560,8 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-55 | TC-QFC-01…16 |
 | UC-56 | TC-PIS-01…20, TC-PIS-22…27, TC-CHT-77 |
 | UC-57 | TC-BRD-01…09, TC-BRD-10, TC-BRD-11, TC-BRD-12, TC-BRD-13, TC-SET-13, TC-BRD-14 |
+| UC-57 | TC-BRD-01…09, TC-BRD-10, TC-BRD-11, TC-BRD-12, TC-BRD-13, TC-SET-13 |
+| UC-60 | TC-MOV-01, TC-MOV-02, TC-MOV-03 |
 
 ## 8. Result record
 
