@@ -2,6 +2,15 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v21.29.0 — 2026-12-18
+
+**Stream mapping says which connections are used; Clean up duplicates…** (CON-156…CON-158; product owner, 18 Dec 2026)
+- A new column **In use** in Admin → Streams → Stream mapping. Every connection a stream reads is **Used**. One no stream reads is **Not used**, with the reason: no stream reads it, or it is a copy of another connection.
+- **Clean up duplicates… (n)** lists the Not used connections, each with its server · project, last fetch and query. None is ticked. **Download backup (JSON)** saves the ticked ones' definitions, never a PAT. **Remove … for everyone** removes them the way ⋯ → Remove for everyone does, keeping a backup in Git that Removed connections can restore.
+- New: TC-CON-128 (UAT), DF-1579, SM-767.
+
+PR #257.
+
 ## v21.28.0 — 2026-12-18
 
 **A page's button on Home adds a row, like Record Risk** (NAV-62; product owner, 18 Dec 2026)
