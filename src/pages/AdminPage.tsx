@@ -1,3 +1,4 @@
+import type { LinkPage } from '../broadcasts'
 import { streamLabel } from '../streams'
 import { Fragment, lazy, Suspense, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { subscribeJobs } from '../backgroundJobs'
@@ -93,7 +94,7 @@ const shortMonthName = (month: string) => new Intl.DateTimeFormat('en', { month:
 
 // The Windchill host and views setup is hidden (Windchill exports are imported under Release Details instead).
 // Everyone sets up their own connections and tokens here; the shared sections need the role right to manage them.
-export function AdminPage({ store, month, azure, git, access, featureSetup, epicSetup, sharedLists, setupSteps = [], onSearch = () => undefined, monthlyPack, history, loadEverything, onOpenBoard, tab: requested, onOpenTab, look, piReview, piGroups, pagesMenu, listsOwner = false, only, pageNameOf }: PageProps & { only?: PageSettingsOnly; pageNameOf?: (key: string) => string | null; piReview?: (part: PiSetupPart) => ReactNode; piGroups?: ReactNode; pagesMenu?: ReactNode; listsOwner?: boolean; look?: { startView: StartView; onStartView: (view: StartView) => void; onCustomizeMenu: () => void }; tab: SettingsTab; onOpenTab: (tab: SettingsTab, section?: string) => void; azure: AzureWorkspace; git: GitStorage; access: Access; featureSetup: FeatureSetup; epicSetup: EpicSetupStore; sharedLists?: SharedListsEnv; setupSteps?: SetupStep[]; onSearch?: () => void; monthlyPack: MonthlyPackStore; history: HistoryStore; loadEverything: () => Promise<{ loaded: string[]; failed: string[] }> | null; onOpenBoard: () => void }) {
+export function AdminPage({ store, month, azure, git, access, featureSetup, epicSetup, sharedLists, setupSteps = [], onSearch = () => undefined, monthlyPack, history, loadEverything, onOpenBoard, tab: requested, onOpenTab, look, piReview, piGroups, pagesMenu, listsOwner = false, only, pageNameOf, linkPages }: PageProps & { linkPages?: LinkPage[]; only?: PageSettingsOnly; pageNameOf?: (key: string) => string | null; piReview?: (part: PiSetupPart) => ReactNode; piGroups?: ReactNode; pagesMenu?: ReactNode; listsOwner?: boolean; look?: { startView: StartView; onStartView: (view: StartView) => void; onCustomizeMenu: () => void }; tab: SettingsTab; onOpenTab: (tab: SettingsTab, section?: string) => void; azure: AzureWorkspace; git: GitStorage; access: Access; featureSetup: FeatureSetup; epicSetup: EpicSetupStore; sharedLists?: SharedListsEnv; setupSteps?: SetupStep[]; onSearch?: () => void; monthlyPack: MonthlyPackStore; history: HistoryStore; loadEverything: () => Promise<{ loaded: string[]; failed: string[] }> | null; onOpenBoard: () => void }) {
   const [everything, setEverything] = useState<{ busy: boolean; loaded?: string[]; failed?: string[] }>({ busy: false })
   // GIT-33, GIT-34: Load everything runs as the background job of the forced load (Jobs done); one at a time.
   const loadJobRunning = useSyncExternalStore(subscribeJobs, anyLoadRunning)
@@ -417,7 +418,7 @@ export function AdminPage({ store, month, azure, git, access, featureSetup, epic
       pack: <MonthlyPackSetupPanel pack={monthlyPack} git={git} items={azure.items} />,
       // UI-12: Design defaults.
       tables: <DesignDefaultsPanel store={store} git={git} canEdit={can('layout.defaults')} by={nameOf(azure.items, azure.creatorEmail)} />,
-      broadcasts: <Suspense fallback={<p className="muted" role="status">Loading the broadcasts…</p>}><BroadcastsPanel git={git} by={nameOf(azure.items, azure.creatorEmail)} people={peopleEntries.map((entry) => entry.name)} /></Suspense>,
+      broadcasts: <Suspense fallback={<p className="muted" role="status">Loading the broadcasts…</p>}><BroadcastsPanel git={git} by={nameOf(azure.items, azure.creatorEmail)} people={peopleEntries.map((entry) => entry.name)} linkPages={linkPages} /></Suspense>,
       // REC-08: the setup of each kind of the shared records (SET-43 sub-sections).
       // RCF-06: under it the kind's fields (its manage permission), loaded on demand.
       ...(recordsEnv ? Object.fromEntries(recordKinds.map((kind) => [`records:${kind}`, <Fragment key={kind}><RecordsSetupPanel kind={kind} env={recordsEnv} /><Suspense fallback={<p className="muted" role="status">Loading the fields…</p>}><RecordFieldsPanel kind={kind} env={recordsEnv} />{kind !== 'risks' && <RecordFeatureEpicPanel kind={kind} env={recordsEnv} items={azure.items} />}</Suspense></Fragment>])) : {}),

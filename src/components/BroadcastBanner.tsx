@@ -4,7 +4,6 @@ import { recordJob } from '../backgroundJobs'
 import { broadcastsNow, dismissedFor, dismissFor, emptyBroadcasts, isTask, maxShown, parseBroadcasts, setBroadcasts, shownBroadcasts, subscribeBroadcasts, type Broadcast, type BroadcastLink } from '../broadcasts'
 import { utcToday } from '../businessTime'
 import { freeStartSlot, startSlotHolder, subscribeStartSlot, takeStartSlot } from '../piReviewMove'
-import { pages } from '../pages/registry'
 import { useNow } from '../useNow'
 import type { GitStorage } from '../useGitStorage'
 import { Modal, Notice, WriteBlocked } from './ui'
@@ -12,13 +11,14 @@ import { Modal, Notice, WriteBlocked } from './ui'
 type Shown = { id: string } & Broadcast
 // BRD-14: a link of a broadcast — a page of the app opens it here (disabled with why when the person cannot open it or it
 // no longer exists); a web link opens in a new tab, without this app's address (noopener, noreferrer).
-export interface PageLinks { canOpen: (page: string) => boolean; open: (page: string) => void }
-const known = (page: string) => pages.some((entry) => entry.id === page && !entry.hidden)
+// BRD-21: known — the page is in the app's menu (a built-in page, an added page, a Release Details or Other views entry).
+// why: the reason a known page cannot be opened by this person ('' when it can), e.g. a stream not set up on this computer.
+export interface PageLinks { known: (page: string) => boolean; canOpen: (page: string) => boolean; open: (page: string) => void; why?: (page: string) => string }
 function Links({ links, nav, onOpen }: { links?: BroadcastLink[]; nav: PageLinks; onOpen?: () => void }) {
   if (!links?.length) return null
   return <span className="button-row broadcast-links">{links.map((link, index) => link.url
     ? <a key={index} className="text-button" href={link.url} target="_blank" rel="noopener noreferrer" title={link.url}>{link.label} →</a>
-    : !known(link.page!) || !nav.canOpen(link.page!) ? <span key={index} className="muted">{link.label}: {!known(link.page!) ? 'this page is no longer in the app' : 'your role cannot open this page'}</span>
+    : !nav.known(link.page!) || !nav.canOpen(link.page!) ? <span key={index} className="muted">{link.label}: {!nav.known(link.page!) ? 'this page is no longer in the app' : nav.why?.(link.page!) || 'your role cannot open this page'}</span>
     : <button key={index} type="button" className="text-button" onClick={() => { onOpen?.(); nav.open(link.page!) }}>{link.label} →</button>)}</span>
 }
 

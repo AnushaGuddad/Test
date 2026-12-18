@@ -362,7 +362,7 @@ A notice for the whole team, or some roles, at the top of every page for a set n
 
 **Links and tasks in a broadcast** [BRD-13…BRD-20]
 
-1. In **＋ Add broadcast…**, choose **＋ Add link** (up to 3): **A page of the app** and the page, or **A web link** and its address (it must start with https://), and the **Button text** if you want another one.
+1. In **＋ Add broadcast…**, choose **＋ Add link** (up to 3): **A page of the app** and the page (every page of the menu, grouped as in the menu: the built-in pages, your own added pages and the Release Details streams), or **A web link** and its address (it must start with https://), and the **Button text** if you want another one.
 2. To give a few people a task, open **Assign to people** and tick them. Only they see it; the roles are not used.
 3. Each of them gets a pop-up **A task for you** when they open the app — as the PI review reminder — with the message, the links and **Mark as done**. **Later** closes it until the next time they open the app; the notice stays at the top of every page.
 4. When they have done it, they choose **Mark as done**: it is gone for them. The **Done** column of the list shows "1 of 2 done" (point at it for the names). When everyone is done, the broadcast is **Completed** and nobody sees it any more.
@@ -1213,7 +1213,7 @@ Each tab has its own **Columns**, sorting by a column heading, filters for State
 
 ### Risks, improvements and AI initiatives
 
-**Home → Record Risk** (Record Improvement, Record AI Initiative) records an entry; **Data Insights → Risks** (Improvements, AI Initiatives) lists everyone's, with a filter for each dropdown field next to the search, **Reset filters**, **Export** and, on your own entries, **Change…**, **Close** / **Reopen** and **Remove…**.
+**Home → Record Risk** (Record Improvement, Record AI Initiative) opens its form in a drawer from the right — Cancel and Save to Git at the bottom — and records an entry; **Data Insights → Risks** (Improvements, AI Initiatives) lists everyone's, with a filter for each dropdown field next to the search, **Reset filters**, **Export** and, on your own entries, **Change…**, **Close** / **Reopen** and **Remove…**.
 
 **Who may add charts on the Insights tab** [RIN-01…RIN-03]. Each page has its own right, **"Risks: add and change Insights (charts and tables)"** (Improvements, AI initiatives alike), given by role in Admin → People & access → **Role rights**. To give it to a few people whatever their role, as an Admin or the Tool Owner:
 

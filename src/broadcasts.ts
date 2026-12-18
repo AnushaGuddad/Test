@@ -31,7 +31,11 @@ const who = (value: unknown) => { const text = typeof value === 'string' ? value
 const isDay = (value: unknown): value is string => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value
 const isoTime = (value: unknown) => typeof value === 'string' && Number.isFinite(Date.parse(value)) ? new Date(value).toISOString() : new Date(0).toISOString()
 const idPattern = /^[a-z0-9-]{1,40}$/
-const pagePattern = /^[a-z0-9-]{1,40}$/
+// BRD-21: a page of the menu by its key — a built-in page ("pireview"), an added page ("ondemand:<id>") or a Release
+// Details / Other views entry ("release:<stream>", "view:<id>", "windchill:<id>", the keys of the menu's pins, MYD-36).
+const pagePattern = /^[\w:.-]{1,80}$/
+// BRD-21: a page a broadcast can link to — its key, its name and its menu group (Admin's list, the banner's labels).
+export interface LinkPage { key: string; label: string; group: string }
 // A display name as the app shows it: a trailing "<e-mail>" of an identity is not part of it.
 const bare = (name: string) => name.replace(/\s*<[^>]*>\s*$/, '').replace(/\s+/g, ' ').trim()
 const key = (name: string) => bare(name).toLowerCase()

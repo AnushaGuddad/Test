@@ -64,8 +64,9 @@ import { ZoomControl } from './components/ZoomControl'
 import { applyPageLayout, loadPageLayout } from './pageLayout'
 import { PersonPicker } from './components/PersonPicker'
 import { ProfileMenu, type ProfileAction } from './components/ProfileMenu'
+import { isReleasePinId, releasePins } from './releasePins'
+import type { LinkPage } from './broadcasts'
 import type { AskTarget } from './askTheApp'
-import { releasePins } from './releasePins'
 import { backlogViews, loadBacklogTab, otherMenuViews, saveBacklogTab, timeWritingView } from './backlogViews'
 import { mergeAzureWorkItems } from './azureRead'
 import { formatDateTime } from './format'
@@ -512,6 +513,26 @@ export default function App() {
   // when they are opened); the menu layout and the views are loaded quietly. A page key: the page's id, 'admin:<tab>',
   // or 'ondemand:<page id>' for an added page.
   const pageKey = page === 'ondemand' && onDemandPage ? `ondemand:${onDemandPage.id}` : page === 'admin' ? `admin:${settingsTab}` : page
+  // BRD-21: the pages a broadcast's link can open — every page of the menu: the built-in pages, the Release Details and
+  // Other views entries (by the menu's pin keys, MYD-36) and the added pages (ondemand:<id>), with their menu groups.
+  // Each person's link opens it as their menu does; a page they cannot open, or no longer in the app, says why.
+  const releaseLinks = releasePins({ windchillViews, profiles: azure.connectionProfiles, views, others, sees: () => true })
+  const linkPages: LinkPage[] = [
+    ...pages.filter((item) => !item.hidden && item.id !== 'admin' && item.id !== 'ondemand' && item.id !== 'board').map((item) => ({ key: item.id, label: item.label, group: item.group as string })),
+    ...releaseLinks.map((pin) => ({ key: pin.id, label: pin.label, group: pin.group as string })),
+    ...onDemand.pages.map((entry) => ({ key: `ondemand:${entry.id}`, label: addedLabel(entry), group: groupNameOf(placementOf(menu.layout, entry.id).group) || 'Pages' })),
+  ]
+  const linkNav = {
+    known: (key: string) => linkPages.some((entry) => entry.key === key),
+    canOpen: (key: string) => key.startsWith('ondemand:') ? allowed('ondemand') : isReleasePinId(key) ? Boolean(releasePins({ windchillViews, profiles: azure.connectionProfiles, views, others, sees: access.sees }).find((pin) => pin.id === key)?.target) : allowed(key as Page),
+    why: (key: string) => isReleasePinId(key) && access.sees('release') && !releaseLinks.find((pin) => pin.id === key)?.target ? 'not set up on this computer (its connection or export is missing — Admin → Streams)' : '',
+    open: (key: string) => {
+      if (key.startsWith('ondemand:')) { openOnDemand(key.slice('ondemand:'.length)); return }
+      const target = isReleasePinId(key) ? releaseLinks.find((pin) => pin.id === key)?.target : undefined
+      if (target) { if (target.page === 'board') openView(target.viewId); else openWindchill(target.viewId); return }
+      guarded(() => setPageNow(key as Page), 'page')
+    },
+  }
   // SPD-34: the key a page's draw time is kept under — the page's ID, with the view's ID for a view and the export's ID
   // for a Windchill export (the On-Demand page's ID and the Settings tab are in pageKey already). The render in which
   // it changes starts the draw; PageDrawMark, inside the pages' Suspense, ends it. Not while the guided tour runs
@@ -555,7 +576,7 @@ export default function App() {
       {access.viewingAs && <div className="view-as-banner" role="status"><span>👁 Viewing as <strong>{viewAsLabel(access.viewingAs)}</strong>{access.viewingAs.kind === 'role' ? '' : access.rights.roles.length ? ` (${access.rights.roles.join(', ')})` : ' (default role)'} — read only: nothing is saved to Azure DevOps or Git.</span><button type="button" className="ghost" onClick={() => setViewAsOpen(true)}>Change</button><button type="button" className="primary" onClick={() => viewAs?.kind === 'person' ? guarded(() => setViewAs(null), 'person') : setViewAs(null)}>Exit View as</button></div>}
       {askOpen && <Suspense fallback={null}><AskTheApp nav={askNav} onClose={() => setAskOpen(false)} /></Suspense>}
       {viewAsOpen && <Suspense fallback={null}><ViewAsDialog current={access.viewingAs} people={viewAsPeople(azure.items, access.policy)} onStart={(next) => guarded(() => { setViewAs(next); setViewAsOpen(false); setPageNow(startPageOf(startView)) }, 'page')} onClose={() => setViewAsOpen(false)} /></Suspense>}
-      {git.connected && <Suspense fallback={null}><BroadcastBanner git={git} roles={access.rights.roles} person={access.email} me={access.viewingAs ? '' : my.self.me.name ?? ''} waiting={startPopupsWait || riskAsking || riskOpen} onShown={setBroadcastShown} nav={{ canOpen: (id) => allowed(id as Page), open: (id) => guarded(() => setPageNow(id as Page), 'page') }} /></Suspense>}
+      {git.connected && <Suspense fallback={null}><BroadcastBanner git={git} roles={access.rights.roles} person={access.email} me={access.viewingAs ? '' : my.self.me.name ?? ''} waiting={startPopupsWait || riskAsking || riskOpen} onShown={setBroadcastShown} nav={linkNav} /></Suspense>}
       {!streamsSkipped && !loadRunning && (streamsDue || streamsRun.failed) && <StreamsUpdatePrompt git={git} failed={streamsRun.failed} onRun={() => { void startJob('mapping') }} onContinue={() => { setStreamsSkipped(true); setStreamsRun({}) }} />}
       <DataNotices azure={azure} onOpenConnection={openConnection} />
       {/* CON-101 (fail closed): until the roles file is loaded the app is read-only; say why and what to do. */}
@@ -572,7 +593,7 @@ export default function App() {
       {store.cache.status === 'error' && <Notice tone="error"><p>{store.cache.message}</p><div className="button-row"><button className="ghost" onClick={() => exportStateJson(store.state)}>Export JSON backup now</button><button className="primary" onClick={store.retrySave}>Retry browser save</button></div></Notice>}
       <div className="data-notices"><PageGitNotice key={pageKey} page={pageName} changes={pageChanges} unsaved={unsavedHere} fullReload={fullReload} onLoad={loadNewer} />{git.viewsRemoved && <Notice tone="warning" className="views-removed-note">{git.viewsRemoved}{' '}<button type="button" className="text-button" onClick={git.dismissViewsRemoved}>Dismiss</button></Notice>}{goneNote?.page === pageKey && <Notice tone="success" className="view-gone-note">{goneNote.text}{' '}<button type="button" className="text-button" onClick={() => setGoneNote(null)}>Dismiss</button></Notice>}{accessNote?.page === pageKey && <Notice tone="info" className="access-changed-note">{accessNote.text}{' '}<button type="button" className="text-button" onClick={() => setAccessNote(null)}>Dismiss</button></Notice>}</div>
       <SettingsGearContext.Provider value={settingsGears}><PublishButtonContext.Provider value={publishButton}><PublishNoticeContext.Provider value={publishNotice}>
-      <AppPages page={page} pageReads={pageReads} drawKey={drawKey} homeTiles={homeTiles} homePageButtons={homePageButtons} onHomeAddPage={allowed('ondemand') && !access.viewingAs && !access.readOnly && (groupsForAdding(viewer, menu.layout).length > 0 || viewer.manager) ? () => { setAddFromHome(true); setAddPageFor('') } : undefined} recordActions={recordActions} store={store} pageProps={pageProps} month={month} setMonth={setMonth} setPage={setPage} azure={azure} reportAzure={reportAzure} git={git} access={access} my={my} windchill={windchill} history={history} personalViews={personalViews} onDemand={onDemand} menu={menu} viewer={viewer} viewedEmail={viewedEmail} dataMode={dataMode} dashboardHoursSettings={dashboardHoursSettings} monthlyPack={monthlyPack} saverName={saverName} saverEmail={saverEmail}
+      <AppPages linkPages={linkPages} page={page} pageReads={pageReads} drawKey={drawKey} homeTiles={homeTiles} homePageButtons={homePageButtons} onHomeAddPage={allowed('ondemand') && !access.viewingAs && !access.readOnly && (groupsForAdding(viewer, menu.layout).length > 0 || viewer.manager) ? () => { setAddFromHome(true); setAddPageFor('') } : undefined} recordActions={recordActions} store={store} pageProps={pageProps} month={month} setMonth={setMonth} setPage={setPage} azure={azure} reportAzure={reportAzure} git={git} access={access} my={my} windchill={windchill} history={history} personalViews={personalViews} onDemand={onDemand} menu={menu} viewer={viewer} viewedEmail={viewedEmail} dataMode={dataMode} dashboardHoursSettings={dashboardHoursSettings} monthlyPack={monthlyPack} saverName={saverName} saverEmail={saverEmail}
         recordsVersion={recordsVersion} recordsOn={recordsOn} manageOf={manageOf} setRiskOpen={setRiskOpen} setRecordOpen={setRecordOpen} onDemandPage={onDemandPage} openOnDemand={openOnDemand} setAddPageFor={addPageOn} publisherName={publisherName} toolDatasetList={toolDatasetList} dashboardAzure={dashboardAzure} startFile={startFile} startFileUsed={startFileUsed} assign={assign} featureSetup={featureSetup} teamPeople={teamPeople} timeWritingScope={timeWritingScope} myPirVisit={myPirVisit} piReviewVisit={piReviewVisit} docsVisit={docsVisit} docsAt={docsAt.visit === docsVisit ? docsAt.anchor : ''}
         windchillView={windchillView} windchillViews={windchillViews} windchillFor={windchillFor} openWindchill={openWindchill} otherView={otherView} view={view} openConnection={openConnection} openSettings={openSettings} pageNameOf={pageNameOf} duplicateNames={duplicateNames} piForm={piForm} piFormBlock={piFormBlock} startView={startView} switchView={switchView} setMenuEditor={setMenuEditor} settingsTab={settingsTab} settingsVisit={settingsVisit} epicSetup={epicSetup} listsEnv={listsEnv} steps={steps} setSearchOpen={setSearchOpen} startJob={startJob} />
       </PublishNoticeContext.Provider></PublishButtonContext.Provider></SettingsGearContext.Provider>

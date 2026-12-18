@@ -5399,6 +5399,11 @@ Test data for this section (TD-REC): TD-RSK and TD-IMP, with a few risks, improv
 
 **TC-REC-18 The records' remaining branches** — Req REC-02, RSK-02, RSK-06, RSK-07, RFE-02 — L1 `records-gaps.test.mjs` ("REC-02, RSK-02, RSK-06, RSK-07, RFE-02: the records branches — a base that cannot be read in the merge, a new id drawn again on a collision, a Feature without a usable ID, an Epic without a usable ID, the list while it is read, the save's failure text and time stamp (TC-REC-18)"): a merge whose base cannot be read keeps both sides' records; a new id already in the file, or taken by an earlier draft of the same save, is drawn again; a Feature with an ID that is not a positive safe integer refuses the save; Epic for created Features refuses an ID that is not a work item ID and clears with none; the list says "Reading the improvements from Git storage…" while the file is read; a failed save's text starts with "Not saved" once; the save's time is UTC to the second (M10-047).
 
+**TC-REC-19 The Record form in a drawer** — Req REC-18, REC-03 — E2E `record-risk.e2e.mjs` (every scenario opening Record Risk asserts the drawer on the right: TC-RSK-01 and the others); `record-improvement.e2e.mjs`, `record-ai-initiative.e2e.mjs` (the same form, its footer's reason and Save) ; browser check (Home → Risk, Improvement, AI Initiative).
+- Pre: E2E: a mocked GitHub with the roles file.
+- Steps: Home → Record Risk; type a title; Save to Git; open it again, type, press Escape.
+- Expected: the form opens in a drawer from the right with Cancel and Save to Git in its footer; it saves as before; Escape with a typed title asks "Discard the risk you typed?".
+
 ### 6.44 Content / Model Releases
 
 Test data for this section (TD-CMR): the synthetic sample with a Content connection, and an S&S IT Windchill export (CSV) whose Location column holds group folders at the 2nd folder — e.g. `/Models/GRP-A/Model X/1.0`, `/Models/GRP-A/Model X/v1.0`, `/Models/grp-b/Model Y`, `/Models/GRP-A` (a document directly in a group folder), `/Models/GRP-A 2/Model Q/1.0` (a similar name that must not match) and rows outside the group folders (fixture `e2e/fixtures/windchill-model-releases.csv`). Placeholder folder and model names only.
@@ -5759,6 +5764,11 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 **TC-BRD-12 Mark as done, completed, two people at once** — Req BRD-17, BRD-18, BRD-19, BRD-20, BRD-11 — L1 `broadcasts.test.mjs` ("BRD-17…BRD-19: Mark as done — only one's own name; gone for them; completed when everyone is done; done marks of two saves kept together (TC-BRD-12)"; "BRD-20: marking done needs no right, but never in View as (TC-BRD-12)"). Expected: someone not assigned changes nothing; the mark is stored under the name as assigned with the time; the task is gone for that person and still shown to the other; two saves made at the same time keep both marks and the task is Completed and shown to nobody; a mark for someone not assigned or without a valid time is not read; the save needs no right but is refused in View as, applies only the mark to the file read from Git and, on a merge, only the mark on their file.
 
 **TC-BRD-13 A task with links for two people, each marks it done** — Req BRD-13…BRD-20 — **UAT** (UC-57) — E2E `broadcast-tasks.e2e.mjs` ("TC-BRD-13: a broadcast with links assigned to two people pops up for them, each marks it done, then it is completed; nobody else sees it"). Pre: the synthetic sample's work items with the work e-mails of Ana Costa, Ben Okafor, Chen Wei and Emil Novak; everyone a Tool Owner in access.json; the browser's clock on 17 Dec 2026. Steps: 1. As Emil open Admin → Pages & reports → Broadcasts, ＋ Add broadcast…, type "Sign the PI 2027.1 release plan.", ＋ Add link → Pulse Check, ＋ Add link → A web link http://example.invalid/plan with the button text "The plan", Assign to people Ana Costa and Ben Okafor, Add broadcast; change the address to https://, Add broadcast. 2. As Ana open the app; Later; Pulse Check → in the notice; Mark as done; reload. 3. As Chen open the app and Pages & reports → Broadcasts. 4. As Ben open the app and Mark as done in the pop-up; open Pages & reports → Broadcasts. Expected: (1) the http:// link is refused with its reason; broadcasts.json holds the two names (no e-mail), the two links and no roles; the table says 0 of 2 done; Emil does not see it; (2) "A task for you" pops up with the message, Pulse Check → and The plan → (a new tab, the https:// address); Later closes it; the notice has no Dismiss; Pulse Check → opens Pulse Check; Mark as done saves Ana's name only and the notice goes; after the reload no pop-up; (3) Chen sees neither the notice nor the pop-up; (4) both names are in Git, the row is Completed with 2 of 2 done and nobody sees it; no page errors.
+
+**TC-BRD-14 Every page of the menu as a link** — Req BRD-21, BRD-13, BRD-14 — L1 `broadcasts.test.mjs` ("BRD-21: a link can open every page of the menu — built-in pages, added pages and Release Details entries — and is kept from Git by its key (TC-BRD-14)"); E2E `broadcast-tasks.e2e.mjs` ("TC-BRD-14: a link to a Release Details stream — it is in the Page list under its menu group; where the stream is not set up the link says so"); opening a built-in page: TC-BRD-13 ; browser check (Admin → Pages & reports → Broadcasts → Add broadcast… → Link → Page).
+- Pre: L1 none; E2E: the synthetic sample on a mocked GitHub (its streams not connected in this browser).
+- Steps: Add broadcast… → ＋ Add link → the Page list has the Release Details group with the streams; choose one; save; look at the banner.
+- Expected: the streams are offered by their menu keys, grouped as in the menu; saved as that key; the banner's link says "not set up on this computer"; a key outside the pattern is dropped when read.
 
 ### 6.51 Ask the app
 
@@ -7321,6 +7331,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | REC-15 | TC-REC-15 |
 | REC-16 | TC-REC-16, TC-REC-11 |
 | REC-17 | TC-REC-17, TC-REC-13 |
+| REC-18 | TC-REC-19 |
 | RIN-01 | TC-RIN-01, TC-RIN-04 |
 | RIN-02 | TC-RIN-02, TC-RIN-03, TC-RIN-04 |
 | RIN-03 | TC-RIN-02, TC-RIN-04 |
@@ -7480,6 +7491,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | BRD-18 | TC-BRD-12 |
 | BRD-19 | TC-BRD-12, TC-BRD-13 |
 | BRD-20 | TC-BRD-12 |
+| BRD-21 | TC-BRD-14 |
 | HLP-01 | TC-HLP-07, TC-HLP-09 |
 | HLP-02 | TC-HLP-02 |
 | HLP-03 | TC-HLP-01 |
@@ -7544,7 +7556,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-46 | TC-RSK-01…12, TC-PIR-279, TC-PIR-280, TC-PIR-281, TC-RCF-16 |
 | UC-47 | TC-IMP-01…06, TC-AII-01…07 |
 | UC-48 | TC-DSC-01…15 |
-| UC-49 | TC-REC-01…17, TC-RIN-01, TC-RIN-02, TC-RIN-03, TC-RIN-04 |
+| UC-49 | TC-REC-01…17, TC-RIN-01, TC-RIN-02, TC-RIN-03, TC-RIN-04, TC-REC-19 |
 | UC-50 | TC-CMR-01…21, TC-QV-16, TC-QV-26, TC-QV-33, TC-QV-45, TC-CNB-01, TC-STR-08, TC-PCK-01, TC-STR-11, TC-STR-16, TC-STR-17 |
 | UC-51 | TC-RCF-01…19, TC-REC-01 |
 | UC-52 | TC-RFE-01…07 |
@@ -7552,7 +7564,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-54 | TC-PAL-01…14, TC-CAP-31, TC-CAP-32, TC-CAP-37 |
 | UC-55 | TC-QFC-01…16 |
 | UC-56 | TC-PIS-01…20, TC-PIS-22…27, TC-CHT-77 |
-| UC-57 | TC-BRD-01…09, TC-BRD-10, TC-BRD-11, TC-BRD-12, TC-BRD-13, TC-SET-13 |
+| UC-57 | TC-BRD-01…09, TC-BRD-10, TC-BRD-11, TC-BRD-12, TC-BRD-13, TC-SET-13, TC-BRD-14 |
 | UC-59 | TC-HLP-01…09 |
 
 ## 8. Result record
