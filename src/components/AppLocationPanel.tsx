@@ -25,7 +25,7 @@ export function AppLocationPanel({ git, canEdit, by }: { git: Pick<GitStorage, '
       ['Web address', location.webUrl ? <a href={location.webUrl} target="_blank" rel="noopener noreferrer">{location.webUrl}</a> : `Not moved (this copy: ${currentWebUrl() || 'the desktop app'})`],
       ['GitHub repository', location.repo ? location.repo : `${builtInRepo} (built in)`],
       ['Desktop installers', <a href={links.checksums} target="_blank" rel="noopener noreferrer">{repo} · desktop-latest</a>],
-      ['Desktop updates follow it', updaterAllowed() ? 'Yes — this build allows it (ALLOW_UPDATE_SOURCE_CHANGE); each computer confirms once' : 'No — this build does not allow it (repository variable ALLOW_UPDATE_SOURCE_CHANGE is not true): updates stay with the built-in repository'],
+      ['Desktop updates follow it', updaterAllowed() ? 'Yes (each computer confirms once)' : 'No — off in this build (ALLOW_UPDATE_SOURCE_CHANGE)'],
       ...(location.by ? [['Last set', `${location.by}${location.at ? `, ${location.at.slice(0, 10)}` : ''}`] as [string, string]] : []),
     ]} />
     <WriteBlocked reason={canEdit} />
