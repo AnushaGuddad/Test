@@ -2,6 +2,14 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v21.29.1 — 2026-12-18
+
+**Smaller first script: the release code loads with its pages** (NFR-08)
+- The release register and matching (`releaseSource.ts`) and the DP release code (`dpReleases.ts`) no longer load with the first screen. They load when a Release Details page, Pulse Check or another page that counts releases is opened. The settings and query helpers the first screen needs moved to `releaseSettings.ts`, `releaseQuery.ts` and `fieldOf.ts`, and the old modules re-export them.
+- Nothing changes in what the app shows or saves. The main script goes from 257.6 KB to 255.7 KB compressed.
+
+PR #256.
+
 ## v21.29.0 — 2026-12-18
 
 **Stream mapping says which connections are used; Clean up duplicates…** (CON-156…CON-158; product owner, 18 Dec 2026)
