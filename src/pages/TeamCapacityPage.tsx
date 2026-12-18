@@ -7,6 +7,7 @@ import { EmptyState, Info, Metric, MetricPair, Metrics, Notice, Page, TablePanel
 import { Util } from '../components/Util'
 import { applyFilter, narrowPeriod, personMonths, streamTotals, type Bands, type DashboardFilter, type Period } from '../dashboard'
 import { SectionTabs } from '../components/SectionTabs'
+import { FilterBar } from '../components/FilterBar'
 import { OverviewTiles } from '../components/OverviewTiles'
 import { timeWritingMonth } from '../azureInsights'
 import { streamCounts } from '../releaseOverview'
@@ -242,7 +243,7 @@ export function TeamCapacityPage({ azure, store, month: headerMonth, git, team, 
   const peopleOptions = [...new Set(everyone.map(row => row.person))].sort((a, b) => a.localeCompare(b)).map((name): [string, string] => [name, name === meName ? `${name} (me)` : name])
   // CAP-87, UI-33: the period bar on the row of the page actions (⚙ last) — Year, Quarter, Month, then on the analysis
   // tabs the filters of the page (on Team members they are the table's toolbar, as before) and Reset filters.
-  const bar = <div className="button-row" role="group" aria-label="Team Capacity period and filters">
+  const bar = <FilterBar id="page:teamcapacity" label="Team Capacity period and filters">
     <MultiSelect label="Year" options={choices.years.map(year => [String(year), String(year)])} value={period.years.map(String)} onChange={value => setPeriod({ ...period, years: value.map(Number) })} />
     <MultiSelect label="Quarter" options={choices.quarterOptions} value={period.quarters} onChange={value => setPeriod({ ...period, quarters: value })} />
     <MultiSelect label="Month" options={choices.monthOptions} value={period.months} onChange={value => setPeriod({ ...period, months: value })} />
@@ -253,7 +254,7 @@ export function TeamCapacityPage({ azure, store, month: headerMonth, git, team, 
       <MultiSelect label="Stream" options={streamOptions.map((stream): [string, string] => [stream.key, stream.title])} value={streams} onChange={values => setFilter(current => ({ ...current, streams: values }))} search />
     </>}
     {tab !== 'members' && <button type="button" className="ghost" disabled={!filtered && !periodChanged} onClick={resetAll}>Reset filters</button>}
-  </div>
+  </FilterBar>
   const sections = tabs.map(([key, label]) => ({ key, label, node: key === 'members' ? membersTab : analysis(key) }))
   const intro = tab === 'members'
     ? `Capacity in ${monthName(month)} after PTO, regional holidays and standard deductions, beside the planned and actual work${historicalUntil ? ` — from Historical hours, as every month before ${historicalUntil}` : ''}.`

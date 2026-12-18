@@ -1,3 +1,4 @@
+import { FilterBar } from '../components/FilterBar'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { collectPage, registerPublishParts, type CollectedPart, type PublishParts } from '../publishCollect'
 import { EmptyState, Info, Metric, Metrics, Notice, Page } from '../components/ui'
@@ -123,7 +124,7 @@ export function DashboardPage({ month, azure, store, my, views, navigate, canSet
   const streamTitle = new Map(streamOptions.map((stream) => [stream.key, stream.title]))
   const publishFilters = [{ label: 'Period', values: [periodLabel] }, { label: 'Region', values: [...saved.filter.regions] }, { label: 'Role', values: [...saved.filter.roles] }, { label: 'Team member', values: [...saved.filter.people], person: true }, { label: 'Stream', values: saved.filter.streams.map((key) => streamTitle.get(key) ?? key) }, { label: 'Product Owner', values: owners.active ? ['filtered'] : [] }]
   // UI-33: the filter row shares the row of the page actions (⚙ last).
-  return <Page publishFilters={publishFilters} actions={settingsGear ?? undefined} bar={<div className="dash-filters" role="group" aria-label="Dashboard filters">
+  return <Page publishFilters={publishFilters} actions={settingsGear ?? undefined} bar={<FilterBar id="page:dashboard" className="dash-filters" label="Dashboard filters">
       <MultiSelect label="Year" options={choices.years.map((year) => [String(year), String(year)])} value={saved.period.years.map(String)} onChange={setYears} />
       <MultiSelect label="Quarter" options={choices.quarterOptions} value={saved.period.quarters} onChange={setQuarters} />
       <MultiSelect label="Month" options={choices.monthOptions} value={saved.period.months} onChange={setMonths} />
@@ -134,7 +135,7 @@ export function DashboardPage({ month, azure, store, my, views, navigate, canSet
       <ProductOwnerFilter filter={owners} />
       <button type="button" className="ghost" disabled={!filtered && !periodChanged} onClick={() => { update({ filter: noFilter, period: defaultPeriod(month) }); owners.change([]) }}>Reset filters</button>
       {canLock && <ProfilePicker settings={shared} value={viewProfile} onChange={setViewProfile} />}
-    </div>}>
+    </FilterBar>}>
     {/* OV-17: release 1 of retiring this page — Team Capacity has its tiles and tabs now; the page is removed later. */}
     <Notice className="team-overview-moving">Team overview is moving to <strong>Team Capacity</strong>. Its six tiles and the tabs Capacity and workload (there: Workload), Streams, Plan quality, Old Calculation and Definitions are on Team Capacity now; the Utilization tab stays here for now. A later version removes this page. <button type="button" className="text-button" onClick={() => navigate('teamcapacity')}>Open Team Capacity →</button></Notice>
     <PageViewForEveryone entryKey="dashboard" what="Team overview period, filters and tab" value={saved} onUse={(value) => setSaved(load(month, value))} />

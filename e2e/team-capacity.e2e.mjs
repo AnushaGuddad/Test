@@ -396,7 +396,7 @@ test('TC-CAP-50: Team Capacity fits the window at 1280 and 1920 px, with even ti
   const heavy = item(206, 'Task', `April ${year} | Service update review`, 202, sam, 300, 0)
   const fixtureData = { ...data, azureWorkItems: [...items, heavy],
     azureBacklogScope: { ...data.azureBacklogScope, itemKeys: [...data.azureBacklogScope.itemKeys, heavy.key] } }
-  const { page, context, errors } = await openPage(app, { width: 1280, roles: true, ...initial, initArg: { data: fixtureData, epics } })
+  const { page, context, errors } = await openPage(app, { width: 1280, roles: true, allFilters: false, ...initial, initArg: { data: fixtureData, epics } })
   await outsideWindow(page)
   await navigate(page, 'Team Capacity')
   await chooseMonth(page, `${year}-04`)
@@ -408,18 +408,20 @@ test('TC-CAP-50: Team Capacity fits the window at 1280 and 1920 px, with even ti
     const title = document.querySelector('.table-panel .panel-heading h2').getBoundingClientRect()
     const notice = document.querySelector('.table-panel > .notice')?.getBoundingClientRect()
     const reset = [...document.querySelectorAll('.table-panel [role="group"] button')].find((button) => button.textContent === 'Reset filters').getBoundingClientRect()
-    const fields = [...document.querySelectorAll('.table-panel [role="group"] .multi-button')].map((field) => field.getBoundingClientRect())
+    const fields = [...document.querySelectorAll('.table-panel [role="group"] .multi-button')].filter((field) => !field.closest('[data-filter-hidden]')).map((field) => field.getBoundingClientRect())
     const controls = [...document.querySelectorAll('.team-capacity-striped .data-table-controls > *')].map((control) => control.getBoundingClientRect())
     const tiles = [...document.querySelectorAll('.metric-grid > article')].map((tile) => tile.getBoundingClientRect())
     const rows = [...new Set(tiles.map((tile) => Math.round(tile.top)))].map((top) => tiles.filter((tile) => Math.round(tile.top) === top).length)
     return {
       sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,
       inPanel: [reset, ...fields, ...controls, ...tiles].every((rect) => rect.left >= panel.left - 1 && rect.right <= panel.right + 1),
-      lined: Math.abs(fields[0].left - title.left) <= 1 && (!notice || Math.abs(notice.left - title.left) <= 1),
+      // UI-49: the row starts with its fold button (▾), which lines up with the title.
+      lined: Math.abs(document.querySelector('.table-panel .filter-bar-fold').getBoundingClientRect().left - title.left) <= 1 && (!notice || Math.abs(notice.left - title.left) <= 1),
       resetOnFieldLine: fields.some((field) => Math.abs(field.bottom - reset.bottom) <= 1 && Math.abs(field.height - reset.height) <= 1),
       controlHeights: controls.filter((rect) => rect.height > 20).map((rect) => Math.round(rect.height)),
       // UI-37: Group by on the filters' line — its pick list with the same vertical middle as a filter field.
-      groupByOnFieldLine: (() => { const select = document.querySelector('.team-capacity-striped [role="group"][aria-label="Group the table"] select[aria-label="Group by"]').getBoundingClientRect(), middle = select.top + select.height / 2
+      groupByOnFieldLine: (() => { const element = document.querySelector('.team-capacity-striped [role="group"][aria-label="Group the table"] select[aria-label="Group by"]'); if (element.closest('[data-filter-hidden]')) return true /* UI-49: behind More filters */
+        const select = element.getBoundingClientRect(), middle = select.top + select.height / 2
         return fields.some((field) => Math.abs(field.top + field.height / 2 - middle) <= 3) && select.left > reset.right && select.right <= panel.right + 1 })(),
       rows, widths: [...new Set(tiles.map((tile) => Math.round(tile.width)))].length,
     }
