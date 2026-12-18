@@ -2,6 +2,25 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v21.40.0 — 2026-12-18
+
+- **Edit selected rows on On-Demand pages** (OND-160…OND-163): tick rows in any On-Demand table and set one value in the fields you choose — for example the Release Manager or QE Name of a few releases in Resource Mapping — in one save to Git, each changed row with a History entry. Owners change any row, contributors the rows they added; rows skipped at the save are named in Background jobs.
+- **Contributors can change every row** (PGR-07): the owners of a page can let every contributor change every row, in ⋯ → Page rights…. Off by default.
+
+PR #274.
+
+**Changed**
+- **Filter rows on one line, and you can fold them** — every table's filters and the Dashboard, On-Demand Dashboard, My dashboard and Insights filter rows now stand on one line: the filters that do not fit wait behind **▾ More filters (n)**, and **Reset filters** always stays in view. **▾** (*Fold the filters*) folds the whole row to one button that says how many filters are in use; your choice is remembered per row on this computer. Every button of the row is the same height as the fields, as wide as its text (UI-49).
+
+DF-1582, LIM-714; TC-UI-44.
+
+PR #274.
+
+**Changed**
+- **Known issues in two parts: Open and Fixed** — the Known issues register (Documentation page) now starts with a count line and **§1 Open**: the known bugs not yet fixed or accepted, the open issues, the accepted residual risks and the accepted limitations; every fixed, closed, retired or resolved entry is kept, unchanged, in **§2 Fixed**, one table per kind. No entry is deleted. Four limitations that no longer apply (LIM-99, LIM-172, LIM-543, LIM-548) move to Fixed. 34 notes on what a function does not do are marked **Scope note** and listed apart under the accepted limitations. A new limitation is added only when a user can hit it. A new entry goes into §1; a fix moves its row to §2 with the fixing pull request (CLAUDE.md, DEVELOPMENT-PROCESS.md §4 and §9) (DOC-09, DOC-11).
+
+PR #274.
+
 ## v21.39.0 — 2026-12-18
 
 **Added**
