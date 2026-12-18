@@ -18,7 +18,8 @@ function Links({ links, nav, onOpen }: { links?: BroadcastLink[]; nav: PageLinks
   if (!links?.length) return null
   return <span className="button-row broadcast-links">{links.map((link, index) => link.url
     ? <a key={index} className="text-button" href={link.url} target="_blank" rel="noopener noreferrer" title={link.url}>{link.label} →</a>
-    : <button key={index} type="button" className="text-button" disabled={!known(link.page!) || !nav.canOpen(link.page!)} title={!known(link.page!) ? 'This page is no longer in the app.' : !nav.canOpen(link.page!) ? 'Your role cannot open this page.' : undefined} onClick={() => { onOpen?.(); nav.open(link.page!) }}>{link.label} →</button>)}</span>
+    : !known(link.page!) || !nav.canOpen(link.page!) ? <span key={index} className="muted">{link.label}: {!known(link.page!) ? 'this page is no longer in the app' : 'your role cannot open this page'}</span>
+    : <button key={index} type="button" className="text-button" onClick={() => { onOpen?.(); nav.open(link.page!) }}>{link.label} →</button>)}</span>
 }
 
 // The task pop-up of this page load (BRD-16): not asked yet, open, or closed (Later, ×, Escape, the last task done) — kept
@@ -77,7 +78,7 @@ export function BroadcastBanner({ git, roles, person, me, nav, waiting, onShown 
   }
   const doneButton = (entry: Shown) => <button type="button" className="ghost" disabled={Boolean(blocked) || Boolean(saving)} title={blocked || undefined} aria-label={`Mark “${entry.message.slice(0, 60)}” as done`} onClick={() => void done(entry)}>{saving === entry.id ? 'Saving…' : 'Mark as done'}</button>
   const item = (entry: Shown) => <Notice key={entry.id} tone={entry.severity} className="broadcast"><span className="broadcast-text">{entry.message}</span> <Links links={entry.links} nav={nav} onOpen={() => setAll(false)} />{' '}
-    {isTask(entry) ? doneButton(entry) : <button type="button" className="text-button" aria-label={`Dismiss the broadcast “${entry.message.slice(0, 60)}”`} onClick={() => dismiss(entry.id)}>Dismiss</button>}</Notice>
+    {isTask(entry) ? <>{doneButton(entry)}{blocked && <small className="muted"> {blocked}</small>}</> : <button type="button" className="text-button" aria-label={`Dismiss the broadcast “${entry.message.slice(0, 60)}”`} onClick={() => dismiss(entry.id)}>Dismiss</button>}</Notice>
   return <section className="data-notices broadcasts" aria-label="Broadcasts">
     {shown.slice(0, maxShown).map(item)}
     {shown.length > maxShown && <button type="button" className="text-button" onClick={() => setAll(true)}>＋{shown.length - maxShown} more</button>}
@@ -90,10 +91,10 @@ export function BroadcastBanner({ git, roles, person, me, nav, waiting, onShown 
       {tasks.map((entry) => <div key={entry.id} className="broadcast-task">
         <p><strong>{entry.message}</strong></p>
         <p className="muted">From {entry.by}. It stays at the top of every page until you mark it as done.</p>
-        <div className="button-row"><Links links={entry.links} nav={nav} onOpen={() => setPhase('closed')} />{doneButton(entry)}</div>
+        <div className="button-row"><Links links={entry.links} nav={nav} onOpen={() => setPhase('closed')} />{tasks.length > 1 && doneButton(entry)}</div>
       </div>)}
       {failure && <Notice tone="error">{failure}</Notice>}
-      <div className="modal-actions"><WriteBlocked reason={blocked} /><button type="button" className="primary" autoFocus onClick={() => setPhase('closed')}>Later</button></div>
+      <div className="modal-actions"><WriteBlocked reason={blocked} /><button type="button" className="ghost" onClick={() => setPhase('closed')}>Later</button>{tasks.length === 1 && <button type="button" className="primary" autoFocus disabled={Boolean(blocked) || Boolean(saving)} aria-label={`Mark “${tasks[0].message.slice(0, 60)}” as done`} onClick={() => void done(tasks[0])}>{saving ? 'Saving…' : 'Mark as done'}</button>}</div>
     </Modal>}
   </section>
 }

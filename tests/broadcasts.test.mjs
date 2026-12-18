@@ -154,6 +154,12 @@ test('BRD-15, BRD-16: assigned to people — only they see it (by name, letter c
   assert.deepEqual(shownBroadcasts(file, '2026-12-17', [], ['b-t'], 'Ana Costa').map((entry) => entry.id), ['b-t'], 'a task is not hidden by Dismiss')
   assert.deepEqual(shownBroadcasts(file, '2026-12-17', ['Admin'], [], 'Chen Wei'), [])
   assert.deepEqual(parseBroadcasts(serializeBroadcasts(file)), file, 'round trip')
+  // Never a task turned into a broadcast for everyone: a person with only an e-mail address is refused, not left out.
+  assert.match(broadcastProblem({ message: 'x', days: 3, start: '2026-12-17', people: ['Ana Costa', 'eve@example.com'] }, '2026-12-17'), /eve@example\.com has no display name/)
+  assert.equal(broadcastProblem({ message: 'x', days: 3, start: '2026-12-17', people: ['Ana Costa', 'Ben Okafor <ben@example.com>'] }, '2026-12-17'), '')
+  const named = addBroadcast(emptyBroadcasts(), 'b-n', input({ people: ['Ben Okafor <ben@example.com>'] }), 'Tina', at).broadcasts['b-n']
+  assert.deepEqual(named.people, ['Ben Okafor'], 'a trailing <e-mail> of an identity is not kept')
+  assert.ok(visibleTo(named, [], 'ben okafor <ben@example.com>') && visibleTo(named, [], 'Ben  Okafor'))
 })
 
 test('BRD-17…BRD-19: Mark as done — only one\'s own name; gone for them; completed when everyone is done; done marks of two saves kept together (TC-BRD-12)', () => {

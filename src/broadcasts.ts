@@ -32,7 +32,9 @@ const isDay = (value: unknown): value is string => typeof value === 'string' && 
 const isoTime = (value: unknown) => typeof value === 'string' && Number.isFinite(Date.parse(value)) ? new Date(value).toISOString() : new Date(0).toISOString()
 const idPattern = /^[a-z0-9-]{1,40}$/
 const pagePattern = /^[a-z0-9-]{1,40}$/
-const key = (name: string) => name.trim().toLowerCase()
+// A display name as the app shows it: a trailing "<e-mail>" of an identity is not part of it.
+const bare = (name: string) => name.replace(/\s*<[^>]*>\s*$/, '').replace(/\s+/g, ' ').trim()
+const key = (name: string) => bare(name).toLowerCase()
 // BRD-13: a web link is https:// only (no other scheme, no user name or password in it), at most 500 characters.
 export function safeUrl(value: unknown): string {
   if (typeof value !== 'string') return ''
@@ -55,7 +57,7 @@ export function cleanLink(value: unknown): BroadcastLink | null {
 export function cleanPeople(value: unknown): string[] {
   if (!Array.isArray(value)) return []
   const seen = new Set<string>(), out: string[] = []
-  for (const entry of value) { const name = typeof entry === 'string' ? entry.replace(/\s+/g, ' ').trim().slice(0, 120) : ''; if (!name || name.includes('@') || seen.has(key(name))) continue; seen.add(key(name)); out.push(name) }
+  for (const entry of value) { const name = typeof entry === 'string' ? bare(entry).slice(0, 120) : ''; if (!name || name.includes('@') || seen.has(key(name))) continue; seen.add(key(name)); out.push(name) }
   return out.slice(0, maxPeople)
 }
 export const addDays = (day: string, days: number) => new Date(Date.parse(`${day}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10)
@@ -123,9 +125,14 @@ export function shownBroadcasts(file: BroadcastsFile, today: string, mine: reado
 }
 
 // BRD-04: what is wrong with a new broadcast ('' when it can be added); start: a day from today on.
-export function broadcastProblem(input: { message: string; days: number; start: string; links?: readonly { page?: string; url?: string }[] }, today: string): string {
+export function broadcastProblem(input: { message: string; days: number; start: string; links?: readonly { page?: string; url?: string }[]; people?: readonly string[] }, today: string): string {
   const text = input.message.trim()
   if (!text) return 'Type the message.'
+  // BRD-15: a person who cannot be kept (an e-mail address, no name) is refused — never a task turned into a broadcast for everyone.
+  const people = input.people ?? [], kept = cleanPeople(people)
+  const dropped = people.filter((name) => !kept.some((entry) => key(entry) === key(name)))
+  if (dropped.length) return `Assign to people: ${dropped.join(', ')} has no display name (only an e-mail address); choose people by their name.`
+  if (people.length > maxPeople) return `Assign to people: at most ${maxPeople}.`
   // BRD-13: each link a page, or a web link that starts with https://.
   for (const [index, link] of (input.links ?? []).entries()) if (!link.page && !safeUrl(link.url)) return `Link ${index + 1}: choose a page, or type a web link that starts with https:// (at most ${maxUrl} characters).`
   if ((input.links ?? []).length > maxLinks) return `At most ${maxLinks} links.`

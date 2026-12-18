@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { roles } from '../access'
 import { recordJob } from '../backgroundJobs'
 import { pages } from '../pages/registry'
-import { addBroadcast, doneBy, doneCount, isTask, maxLinks, maxUrl, safeUrl, type BroadcastInput, type BroadcastLink, addDays, broadcastProblem, broadcastsFile, broadcastsNow, defaultDays, emptyBroadcasts, endBroadcast, endOf, maxDays, maxMessage, newBroadcastId, parseBroadcasts, removeBroadcast, serializeBroadcasts, setBroadcasts, statusOf, subscribeBroadcasts, type Broadcast, type BroadcastsFile, type BroadcastStatus, type Severity } from '../broadcasts'
+import { addBroadcast, cleanPeople, doneBy, doneCount, isTask, maxLinks, maxUrl, safeUrl, type BroadcastInput, type BroadcastLink, addDays, broadcastProblem, broadcastsFile, broadcastsNow, defaultDays, emptyBroadcasts, endBroadcast, endOf, maxDays, maxMessage, newBroadcastId, parseBroadcasts, removeBroadcast, serializeBroadcasts, setBroadcasts, statusOf, subscribeBroadcasts, type Broadcast, type BroadcastsFile, type BroadcastStatus, type Severity } from '../broadcasts'
 import { utcToday } from '../businessTime'
 import { formatDate, formatDateTime } from '../format'
 import { useWriteBlock } from '../useCan'
@@ -101,7 +101,7 @@ function AddDialog({ today, blocked, people, onSave, onClose }: { today: string;
   const [failure, setFailure] = useState('')
   const why = blocked || (busy ? 'Saving to Git…' : '')
   async function submit() {
-    const problem = broadcastProblem({ message, days: Number(days), start, links: chosenLinks.map((link) => link.page ? link : { url: safeUrl(link.url) ? link.url : '' }) }, today)
+    const problem = broadcastProblem({ message, days: Number(days), start, people: assigned, links: chosenLinks.map((link) => link.page ? link : { url: safeUrl(link.url) ? link.url : '' }) }, today)
     if (problem || why) { setFailure(problem); return }
     setBusy(true); setFailure('')
     try { await onSave({ message, severity, start, days: Number(days), audience: assigned.length ? [] : roles.filter((role) => audience.includes(role)), links: chosenLinks, people: assigned }) } catch (error) { setFailure(`Not saved: ${error instanceof Error ? error.message : String(error)}`); setBusy(false) }
@@ -128,7 +128,7 @@ function AddDialog({ today, blocked, people, onSave, onClose }: { today: string;
         {links.length < maxLinks && <button type="button" className="text-button" onClick={() => setLinks((list) => [...list, { kind: 'page', page: menuPages[0]?.id ?? 'home', url: '', label: '' }])}>＋ Add link</button>}
         <small>Up to {maxLinks}: a page of the app (opened here, for those whose role can open it) or a web link that starts with https:// (opened in a new tab).</small>
       </fieldset>
-      <MultiSelect label="Assign to people" search options={people.map((name) => [name, name])} value={assigned} onChange={setAssigned} emptyLabel="Nobody (by audience)" />
+      <MultiSelect label="Assign to people" search options={people.filter((name) => cleanPeople([name]).length > 0).map((name) => [name, name])} value={assigned} onChange={setAssigned} emptyLabel="Nobody (by audience)" />
       <small>A task: only these people see it; it pops up for them once each time they open the app, until each marks it as done. When everyone is done it is completed and gone.</small>
       <MultiSelect label="Audience" options={roles.map((role) => [role, role])} value={assigned.length ? [] : audience} onChange={setAudience} emptyLabel={assigned.length ? 'The people assigned' : 'Everyone'} disabled={assigned.length > 0} />
       <small>{assigned.length ? 'Assigned to people: the roles are not used.' : 'No role chosen: everyone sees it.'}</small>
