@@ -2,7 +2,7 @@ import { streamLabel } from './streams.ts'
 import type { Action } from './access.ts'
 import { adminSections, type AdminTab } from './settingsTabs.ts'
 import type { Scope } from './components/ScopeChip'
-import { countStreams } from './releaseSource.ts'
+import { countStreams } from './releaseSettings.ts'
 
 // SET-46…SET-54: targeted settings. One catalogue of the shared settings a page can open (SET-47): each setting is
 // defined once — its name, the shared fields it holds, the Admin section where it lives (Open in Admin →), the rights
