@@ -1,5 +1,6 @@
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
+import { mkdirSync } from 'node:fs'
 import { navigate, startApp, text } from './helpers.mjs'
 import { fakeGitHub } from './fakeGitHub.mjs'
 import { serializeAccess } from '../src/access.ts'
@@ -9,7 +10,9 @@ import { planningParts, splitPlanning } from '../src/planningSplit.ts'
 // Baselines removed (NAV-65, CON-159, GIT-03; TC-NAV-65, TC-CON-129, UAT): the menu, Home, the page search and Role
 // rights no longer show it; a pin, a page count and the access.json rights of it kept from an earlier version are left
 // out without an error; the baseline rules and release scopes in the Git data repository (e2e/fakeGitHub.mjs) stay as
-// they are, for older app versions (LIM-760). Synthetic data only; every step waits for what it needs, never for a time.
+// they are, for older app versions (LIM-760); a broadcast link to it says the page is no longer in the app (BRD-14).
+// Synthetic data only; every step waits for what it needs, never for a time. REMOVE_BASELINES_SHOTS=<folder> saves the
+// screenshots (1440 px, light, scale 2).
 let app
 before(async () => { app = await startApp() })
 after(async () => { await app.stop() })
@@ -29,16 +32,29 @@ const parts = splitPlanning(planningData({
 const planningFiles = Object.fromEntries(planningParts.map(({ part, file }) => [`setup/${file}`, parts[part]]))
 // My personal views as an earlier version saved them: Baselines pinned beside Snapshots.
 const views = () => JSON.stringify({ schema: 1, kind: 'personal-views', sections: {}, menu: { pinned: ['baselines', 'snapshots'], hidden: [] }, filters: {} })
-const repository = () => fakeGitHub({ files: { 'access.json': policy(), ...planningFiles, [`personal-views/${lead}.json`]: views() } })
+// A broadcast saved by an earlier version, with a link to Baselines.
+const broadcasts = () => `${JSON.stringify({ schema: 1, kind: 'broadcasts', broadcasts: { 'b-baselines': { message: 'Check the release baselines before PI planning.', severity: 'info', start: new Date().toISOString().slice(0, 10), days: 30, audience: [], by: 'Tina Owner', at: '2026-01-01T08:00:00.000Z', links: [{ label: 'Baselines', page: 'baselines' }] } } }, null, 2)}\n`
+const repository = () => fakeGitHub({ files: { 'access.json': policy(), ...planningFiles, [`personal-views/${lead}.json`]: views(), 'broadcasts.json': broadcasts() } })
+const shots = process.env.REMOVE_BASELINES_SHOTS
+async function shoot(page, name) {
+  if (!shots) return
+  mkdirSync(shots, { recursive: true })
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
+  await page.screenshot({ path: `${shots}/${name}-1440-light.png` })
+}
 
 async function open(gh) {
-  const context = await app.browser.newContext({ viewport: { width: 1300, height: 1000 } })
+  const context = await app.browser.newContext({ viewport: { width: shots ? 1440 : 1300, height: 1000 }, deviceScaleFactor: shots ? 2 : 1 })
   await context.addInitScript((work) => {
     localStorage.setItem('demand-planning-setup-guide-v1', 'dismissed')
     localStorage.setItem('demand-planning-git-storage-v1', JSON.stringify({ owner: 'example', repo: 'storage', branch: 'main', path: 'planning-data.json' }))
     localStorage.setItem('demand-planning-git-token-v1', 'test-token')
     localStorage.setItem('demand-planning-work-email-v1', work)
     localStorage.setItem('demand-planning-my-name-v1', 'Ana Costa')
+    localStorage.setItem('demand-planning-tour-v1', 'seen')
+    // The monthly risk question is answered, so nothing holds back the broadcasts (RSK-10).
+    const now = new Date()
+    localStorage.setItem('demand-planning-risk-asked-v1', JSON.stringify({ schema: 1, people: { [work]: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}` } }))
     // A page count kept from an earlier version (NAV-45).
     localStorage.setItem('demand-planning-usage-v1', JSON.stringify({ enabled: true, counts: { baselines: 9, snapshots: 2 } }))
   }, lead)
@@ -66,6 +82,11 @@ test('TC-NAV-65: no Baselines in the menu, on Home, in the page search or Role r
   assert.deepEqual(await labels(page, 'PINNED'), ['Snapshots'], 'the Baselines pin falls away')
   assert.deepEqual(await labels(page, 'DATA & GOVERNANCE'), ['Snapshots', 'Backlog Health', 'Documentation'])
   assert.equal(await page.locator('.sidebar nav button', { hasText: 'Baselines' }).count(), 0)
+  await shoot(page, 'menu-without-baselines')
+  // An old broadcast link to Baselines does not open anything: it says the page is no longer in the app.
+  const old = page.locator('.broadcast-links .muted', { hasText: 'Baselines: this page is no longer in the app' }).first()
+  await old.waitFor()
+  await shoot(page, 'old-baselines-link')
   // Step 2: Home has no Planning & Baselines tile, and the page search finds nothing.
   await page.locator('.sidebar nav button', { hasText: 'Home' }).first().click()
   await page.locator('.home-tile-title').first().waitFor()
