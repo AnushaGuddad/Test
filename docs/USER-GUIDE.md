@@ -316,6 +316,16 @@ Make the columns and rows of a new Table (Build your own) page from an Excel or 
 
 **⋯ → Replace…** changes one value in every row, for example when a QE hands over their work.
 
+**Edit selected rows** changes several rows at once:
+
+1. Tick the rows in the first column.
+2. Choose **Edit selected rows (n)…**.
+3. Tick the fields to change, for example QE Name.
+4. Type the new value. Leave it empty to clear the field.
+5. Choose **Save to Git**.
+
+Owners can tick any row. Contributors can tick only the rows they added. To let every contributor change every row, an owner ticks **Contributors can change every row** in ⋯ → Page rights….
+
 **Group by and Filter by column** [v10.41.0]
 
 On-Demand tables group by up to four columns and filter under each heading. See [Group by and Filter by column](#group-by-and-filter-by-column).
@@ -597,7 +607,21 @@ On a phone the menu is behind **☰** at the top left; it closes when you choose
 - The **data status** chip with **↻ Refresh**, which fetches every connection again.
 - The **month** for pages that show one month.
 - The **theme** button: **Auto → Light → Dark**.
+- **Ask the app**: ask how to do something, where to find it or what the app can do (below).
 - Your **profile** (your initial): My settings, Look & feel, Classic / Tile view, View as… (Admins), Search settings (**Ctrl K**, **⌘ K** on a Mac), Customize menu, **Take the tour** and **User guide**.
+
+### Ask the app
+
+**Ask the app** (top bar) answers questions such as "How do I add a broadcast?", "Where do I find Backlog Health?" or "What can the app do?" with the steps of this User guide, the README and the requirements of the version you use [HLP-01…HLP-10].
+
+1. Choose **Ask the app** in the top bar. A panel opens on the right.
+2. Type your question in **Your question** and press **Ask** (or Enter).
+3. Read the answer: the best match in short, with its screenshot when the User guide has one and where it comes from (for example "User guide › Reports › Backlog Health"). **Show all** shows the whole passage; **More answers** shows up to two more.
+4. Choose **Go to … →** under a passage to open the page or the Settings section it names, or **Open in Documentation →** to read the whole section on the Documentation page.
+
+- "What can the app do?" lists the areas of the app.
+- When nothing matches, the panel says so: try the name of the page or the button, or read the User guide.
+- It searches the words of your question in the documents, in your browser. It does not understand the question as a person would, and answers only what the documents say. Nothing you type leaves your computer, and your questions are gone when you close the panel.
 
 ### Theme and zoom
 
@@ -1445,7 +1469,7 @@ On-Demand pages are tables the team sets up itself, without a new release of the
 
 The row under the search box groups and filters the table.
 
-**Every table can be grouped** (UI-61). Every list in the app has **Group by** in its filter row: after **Reset filters**, or — on a table without filters — in a small row of its own at the start of the line with Columns and Export. It folds with the row (**▾**, *Fold the filters*). **Group by** lists the columns whose values repeat; an ID, a key, a figure or a column that differs on every row is not offered, and a table with no such column shows no Group by. **Filter by column** stays on the tables that had it before (the On-Demand and records pages, Tool Validations' master list, Pulse Check's Counted releases, an Insight's table). A few tables have no Group by: the tables in pop-ups, the matrices (rows by month or category with totals), the tables that draw their own groups (a Release page's Releases table has its own Group by) and short key-value lists.
+**Every table can be grouped** (UI-61). Every list has **Group by** in its filter row. On a table without filters, Group by has a small row of its own, next to Columns and Export. Group by folds with the row (**▾**). Group by lists the columns whose values repeat. It does not list an ID, a key or a figure. A table with no such column shows no Group by. **Filter by column** stays on the tables that had it. Tables in pop-ups, matrices and tables with their own groups have no Group by.
 
 ![CoNQ grouped by State, then by Assignee, with one group closed](user-guide/images/table-group-by.png)
 
@@ -1457,7 +1481,7 @@ The row under the search box groups and filters the table.
 ![The filter row under the headings](user-guide/images/table-filter-row.png)
 
 - A **Multi-select** row appears under **each** of its options, so the counts of one level can add up to more than the rows. It is still one row: the count, the selection and Export hold it once.
-- Group by ignores case and the spaces around a value: "Alex Example" and "ALEX EXAMPLE" are one group, shown in the spelling most of its rows use; the cells keep their own spelling, and a pick list under a heading offers each value once (UI-62).
+- Group by ignores case and the spaces around a value. "Alex Example" and "ALEX EXAMPLE" form one group. The group shows the spelling most of its rows use. The cells keep their own spelling. A pick list under a heading shows each value once (UI-62).
 - Dates and amounts are grouped as shown, so "1,200.00 EUR" and "1,200.00 USD" are two groups. The ID and Key are not offered in Group by (one group per row) but can be filtered.
 - While a filter is set, a line says how many rows match and on which columns, also a column you have hidden. **Clear column filters** removes them; **Hide filters** too.
 - **Export** writes the rows you see, in the order of the groups: rows in a **closed group are left out**, and Export says so ("Exports the 4 rows shown (3 rows in closed groups left out)"). Open the group to include them. A grouped-by column is in the file even when it is hidden.
@@ -1896,6 +1920,9 @@ The **Admin** group holds the shared setup in nine pages, in this order: **Overv
 **Closing a pop-up with changes.** When you have typed, ticked or chosen something in a pop-up or a drawer, × and Escape (and a click beside a drawer) ask **Discard your changes?** first: **Keep editing** takes you back with everything as you left it, **Discard changes** closes it without saving. Nothing changed, or **Cancel**: it closes at once. A search box or a table's filters inside a pop-up are not changes.
 **Filter rows.** The filters of a table or dashboard stand on one line; a table's row also holds **Group by** (see [Group by and Filter by column](#group-by-and-filter-by-column)). When they do not all fit, **▾ More filters (n)** at the end shows the rest (**Fewer filters** puts them away again); **Reset filters** is always in view. **▾** (*Fold the filters*) at the start folds the whole row to one button — **▸ Filters · 2 in use** tells you how many filters are set — and the row stays folded the next time you open the page on this computer. A filter that is a plain drop-down (such as PI) is not counted in "in use".
 
+**When the app has moved.** If the app has a new address, a yellow line at the top says **This app has moved to …** — open the link and use the new address from now on. In the desktop app you may be asked once **"Take this app's updates from github.com/…?"**: accept only if your team told you the app has moved. (Tool Owner: set the new address in Admin → Pages & reports → **App address**; the form starts with today's values.)
+**Who changes a page.** If you add an On-Demand page you are its owner; name co-owners and choose **who contributes** — everyone who sees the page (the default), only the people you name, or only the owners. Contributors add rows and change the rows they added; a row someone else added shows its Edit button greyed with who added it. Owners change every row, the columns, the insights and the tabs, and set these rights in the page's ⋯ → **Page rights…**. Set your work e-mail in My settings, so that the rows you add are known as yours.
+
 **Settings on the page.** Where a number on a page depends on a shared setting, a small orange **⚙** sits right after its name — *Change <setting>* — when your role may change that setting. It opens **only that one setting** in a pop-up: on Time Writing the **Capacity** tile opens the Standard deductions (Travel, Breaks, Meetings) and the **last day** tile the Month locks and the **Leave and holidays** block the Holidays and common activities; on Team Capacity the tiles Full capacity, PTO, Holidays and Standard deductions open Funded hours per day, Hour classification, Holidays and common activities and Standard deductions, and the Actual work tile the Utilization bands; each Team overview insight opens its own thresholds; a stream's panel on Pulse Check and the counts of a Release Details page open that stream's Release counts for the month shown. It is the same editor as in Admin, saved the same way (Save, then Save to Git; the same rights) — a value that cannot be saved, such as an empty field, is refused with the reason and nothing is changed —, and the pop-up says where else the setting is used and has **Open in Admin →**. Escape, × or Close (Cancel in a form) closes it.
 
 The pages with settings also have a **⚙** at the top right, named *Settings for <page>*. It **lists the settings used on that page** with their current values; choose one to change it in the same pop-up, and **← All settings for <page>** to go back to the list.
@@ -1931,6 +1958,23 @@ You see only the settings you may change; a Team Member sees no ⚙. In View as 
 - Page names are unique across the whole menu.
 
 ![＋ Add page…](user-guide/images/add-page.png)
+
+### Broadcasts
+
+A broadcast is a notice for the whole team, or some roles, at the top of every page for a set number of days [BRD-01…BRD-21]. You need the right **Broadcasts: add, end and remove notices shown to the team** (Admin and Tool Owner by default).
+
+**Add a broadcast**
+
+1. Open **Admin → Pages & reports → Broadcasts** and choose **＋ Add broadcast…**.
+2. Type the **Message** (plain text, up to 300 characters) and choose **Info** or **Warning**.
+3. Set the **Start date** (today) and the **Number of days** (7; 1 to 30), and the **Audience** (empty: everyone).
+4. To add a button, choose **＋ Add link** (up to 3): **A page of the app** and the page, or **A web link** (https://).
+5. To make it a task for a few people, open **Assign to people** and tick them.
+6. Choose **Add broadcast**. It is saved to Git.
+
+**End or remove a broadcast**
+
+In the list, **End now** stops it today and **Remove** deletes it; both ask first. The **Done** column shows who marked a task done.
 
 ### People & access
 
@@ -2094,7 +2138,7 @@ The notice is then gone. Someone still on an older app version that shows QE Map
 
 ### Look & feel
 
-**Look & feel** (profile menu) has a tab each for **Page layout** (margins and border), **Theme and zoom** and **Start view and menu** — all yours, on this computer. The shared table, chart and pop-up design is in **Admin → Pages & reports → Design defaults**: each section (**Tables**, **Charts**, **Pop-ups**) shows its current values; **Edit…** opens them in a pop-up, **Save** shares them with everyone (after Save to Git), and **Reset to the built-in defaults…** asks first. Pop-ups sets how wide pop-ups open on a wide screen — Pop-up (forms, 620 px built in), Wide pop-up (680 px) and Large editor (1180 px). What you change for yourself on a table still wins. **How it looks**, under the sections, shows a sample table, a sample chart and the pop-up widths to scale with the saved values; in each **Edit…** pop-up the same sample changes as you choose, so you see the result before **Save** (nothing changes for anyone until then).
+**Look & feel** (profile menu) has a tab each for **Page layout** (margins and border), **Theme and zoom** and **Start view and menu** — all yours, on this computer. The shared table, chart and pop-up design is in **Admin → Pages & reports → Design defaults**: each section (**Tables**, **Charts**, **Pop-ups**) shows its current values; **Edit…** opens them in a pop-up, **Save** shares them with everyone (after Save to Git), and **Reset to the built-in defaults…** asks first. Pop-ups sets how wide pop-ups open on a wide screen — Pop-up (forms, 620 px built in), Wide pop-up (680 px) and Large editor (1180 px). What you change for yourself on a table still wins. **Alternating row colours** (Tables → Edit…) tints every second row of every table. **How it looks**, under the sections, shows a sample table, a sample chart and the pop-up widths to scale with the saved values; in each **Edit…** pop-up the same sample changes as you choose, so you see the result before **Save** (nothing changes for anyone until then).
 
 ![Look & feel](user-guide/images/look-and-feel.png)
 

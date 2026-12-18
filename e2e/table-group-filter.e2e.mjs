@@ -59,9 +59,10 @@ async function openConq(page) {
   return table
 }
 // What the table body shows: group rows as "▸ State: Active 3 rows" (indented by level), data rows by their Title.
+// The third cell of a row, not counting the tick box of Edit selected rows (OND-160).
 const body = (table) => table.locator('tbody tr').evaluateAll((list) => list.map((row) => row.classList.contains('data-table-group')
   ? `${'  '.repeat(Number(row.dataset.groupDepth))}${row.innerText.replace(/\s+/g, ' ').trim()}`
-  : row.querySelectorAll('td')[2]?.innerText.trim() ?? row.innerText.trim()))
+  : [...row.querySelectorAll('td')].filter((cell) => !cell.querySelector('input[type=checkbox][aria-label^="Select "]'))[2]?.innerText.trim() ?? row.innerText.trim()))
 const group = (table, name) => table.locator('tr.data-table-group').getByRole('button', { name })
 
 test('TC-UI-20: the Tool Owner saves Group by State → Assignee, a column filter and Start collapsed for everyone; another person sees it collapsed, opens a group, changes their own filter, and Reset layout brings the owner’s view back', async () => {

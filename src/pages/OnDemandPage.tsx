@@ -1,3 +1,4 @@
+import { PageRightsDialog } from '../components/PageRightsDialog'
 import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { ListCatalogContext } from '../useSharedLists'
 import { OlderCopies } from '../components/OlderCopies'
@@ -15,7 +16,7 @@ import { applyColumns, draftColumns, formulaProblem, hasTable, isRowHidden, with
 import { useWriteBlock } from '../useCan'
 import type { GitStorage } from '../useGitStorage'
 import type { OnDemandStore } from '../useOnDemand'
-import { deleteReason, findGroup, hideReason, isHidden, pageMenuReason, pageRights, placementOf, removePlacement, setHidden, type PageKind, type Viewer } from '../menuLayout'
+import { contributeOf, deleteReason, findGroup, hideReason, isHidden, ownRow, pageMenuReason, pageRights, placementOf, removePlacement, setHidden, type PageKind, type Viewer } from '../menuLayout'
 import type { MenuLayoutStore } from '../useMenuLayout'
 import { InsightsTab } from './OnDemandInsights'
 import { usePageTabs } from '../usePageTabs'
@@ -28,6 +29,7 @@ import { isSamplePage, sampleNotice, sampleReason, sampleRowCount } from '../sam
 import { ExportNoteContext, sampleExportNote } from '../exportNote'
 import { PublishDialog } from '../components/PublishDialog'
 import { ReplaceDialog } from '../components/ReplaceDialog'
+import { applyBulkEdit, bulkColumns, bulkCommit, bulkError, bulkResult, maxBulkRows } from '../bulkEdit'
 import { ColumnListEditor } from '../components/ColumnListEditor'
 import { ChangeHistory, type ChangeHistoryItem } from '../components/ChangeHistory'
 import { formulaCell, formulaContext, formulaFromStored, formulaToStored, formulaResultType, formulaSortValue, formulaText, localToday, resultTypeLabel, type Evaluated, type FormulaContext } from '../onDemandFormula'
@@ -75,11 +77,15 @@ export function OnDemandPage({ git, store, pageId, me, onOpen, kind = 'table-ins
   const [drawer, setDrawer] = useState<{ id: string; order: string[]; draft?: OnDemandRow; edit: boolean } | null>(null)
   const [removing, setRemoving] = useState<OnDemandRow | null>(null)
   const [columnsOpen, setColumnsOpen] = useState(false)
-  const [pageDialog, setPageDialog] = useState<'rename' | 'remove' | null>(null)
+  const [pageDialog, setPageDialog] = useState<'rename' | 'remove' | 'rights' | null>(null)
   // OND-73, OND-90: the Publish interactive HTML pop-up, and the page's schedule on this computer (its last failure shown, OND-79).
   const [publishing, setPublishing] = useState(false)
   // OND-100: the Replace… pop-up (a value of one column replaced in every row that holds it).
   const [replacing, setReplacing] = useState(false)
+  // OND-160…OND-163: the rows ticked for Edit selected rows (their ids), and its pop-up.
+  const [selected, setSelected] = useState<string[]>([])
+  const [bulkEditing, setBulkEditing] = useState(false)
+  useEffect(() => { setSelected([]); setBulkEditing(false) }, [pageId])
   // OND-103…OND-108: the Download Excel template and Upload Excel pop-ups (bulk upload).
   const [bulk, setBulk] = useState<'template' | 'upload' | null>(null)
   // OND-136: the Start from a file pop-up — with the file chosen in Add page, or to choose one here.
@@ -93,8 +99,10 @@ export function OnDemandPage({ git, store, pageId, me, onOpen, kind = 'table-ins
   // OND-66: in Sample nothing of the page is saved — rows, columns, charts, its name, converting or deleting it.
   const sample = isSamplePage(page)
   const sampleBlock = sample && page ? sampleReason(page.name) : ''
-  const rights = page ? pageRights(viewer, menu.layout, page.id) : { setup: false, rows: false, owner: false }
-  const rowsReason = gitReason || sampleBlock || (rights.rows ? '' : block.noteFor('on this page', 'ondemand.edit'))
+  const rights = page ? pageRights(viewer, menu.layout, page.id) : { setup: false, rows: false, owner: false, editAll: false, anyRow: false }
+  // PGR-02, PGR-03: who adds rows is the page's own setting (its owners decide, in the page's settings).
+  const contributeMode = page ? contributeOf(placementOf(menu.layout, page.id)) : 'everyone'
+  const rowsReason = gitReason || sampleBlock || (rights.rows ? '' : viewer.readOnly ? block.noteFor('on this page', 'ondemand.edit') : `Only the owners${contributeMode === 'named' ? ' and the contributors named' : ''} of ${page?.name ?? 'this page'} add rows here (its owners set who contributes in the page's settings).`)
   const setupReason = gitReason || sampleBlock || (rights.setup ? '' : block.noteFor('on this page', 'ondemand.setup'))
   const canRows = !rowsReason, canSetup = !setupReason
   // PGB-07: renaming and removing the page is a change of the menu: a Tool Owner, a co-owner of its group, or in
@@ -108,6 +116,8 @@ export function OnDemandPage({ git, store, pageId, me, onOpen, kind = 'table-ins
   // group's) co-owners; never from Sample.
   const publishReason = !page ? '' : sample ? `Switch ${page.name} to Live to publish: sample rows are never published.` : viewer.manager || rights.owner ? '' : `Only the Tool Owner and the co-owners of ${page.name} publish it as an interactive HTML file.`
   const hidden = page ? isHidden(menu.layout, page.id) : false
+  // PGR-05: the page's owners (and the Tool Owner) set its owners and contributors here, without Admin.
+  const rightsReason = gitReason || (viewer.readOnly ? 'Read only: the access roles are not loaded yet.' : viewer.viewingAs ? 'Read only while viewing as someone else.' : viewer.manager || rights.owner ? '' : `Only the owners of ${page?.name ?? 'this page'} (and the Tool Owner) change who owns it and who contributes.`)
   const toggleHidden = () => { if (!page) return; const next = !hidden; void inBackground(`${next ? 'Hide' : 'Show'} page · ${page.name}`, async () => { const saved = await menu.save(setHidden(menu.layout, page.id, next, store.pages.map((entry) => entry.id)), `Pages & menu: ${next ? 'hide' : 'show'} the page ${page.name}`); return { value: saved, text: `${next ? 'Hidden from the menu, Home and search for everyone; its data stays in Git.' : 'Shown in the menu again.'} ${menu.path}` } }).catch(() => undefined) }
   const blocked = [...(rights.rows ? [] : ['ondemand.edit' as const]), ...(rights.setup ? [] : ['ondemand.setup' as const])]
   const rows = useMemo(() => page ? filterRows(showHidden ? page : withoutHidden(page), search) : [], [page, search, showHidden])
@@ -157,6 +167,10 @@ export function OnDemandPage({ git, store, pageId, me, onOpen, kind = 'table-ins
   const lockReason = (row: OnDemandRow) => { const lock = holderOf(row); return lock ? lockedText(lock, rowId(page, row) || row.key || 'this row', timeoutMinutes) : '' }
   const meReason = rowFiles && !me ? 'Set your work email in My settings to edit rows of this page: the row lock names who is editing.' : ''
   const editRowsReason = rowsReason || meReason
+  // PGR-04: a contributor changes, hides and shows the rows they added; the owners change anyone's.
+  const rowReason = (row: OnDemandRow) => editRowsReason || (rights.anyRow || ownRow(row, me) ? '' : `You can change the rows you added; this row was added by ${row.addedBy || 'someone else'}. The owners of ${page.name} change anyone's rows.`)
+  const isNewRow = (row: OnDemandRow) => !page.rows.some((entry) => entry.id === row.id)
+  const ownersOnly = rights.editAll ? '' : `Only the owners of ${page?.name ?? 'this page'} change many rows at once; you can change the rows you added one by one.`
   const canRelease = !gitReason && !viewer.readOnly && (viewer.manager || rights.owner)
   // OND-32: Convert to row files — a Tool Owner, on a table page in Git that is still one file.
   const convertReason = gitReason || sampleBlock || (!store.inGit(page.id) ? `${page.name} is not in Git yet.` : viewer.manager ? '' : 'Only a Tool Owner (“Manage pages and menu groups”) converts a page to row files.')
@@ -204,7 +218,7 @@ export function OnDemandPage({ git, store, pageId, me, onOpen, kind = 'table-ins
   // OND-100…OND-102 Replace…: the right to edit the page's rows (OND-07, PGB-09, PGB-10); fails closed — without Git
   // that can save, in Sample, while viewing as someone else, before the roles are loaded, or without such a right.
   const replaceColumns = replaceableColumns(page)
-  const replaceReason = editRowsReason || (viewer.viewingAs ? 'Read only while viewing as someone else: nothing is saved. Exit View as to replace values.' : '') || (!page.columns.length ? 'The page has no columns yet.' : !replaceColumns.length ? 'The page has no Text, Long text, Dropdown or Multi-select column.' : !page.rows.some((row) => !row.hidden) ? 'The page has no rows.' : '')
+  const replaceReason = editRowsReason || ownersOnly || (viewer.viewingAs ? 'Read only while viewing as someone else: nothing is saved. Exit View as to replace values.' : '') || (!page.columns.length ? 'The page has no columns yet.' : !replaceColumns.length ? 'The page has no Text, Long text, Dropdown or Multi-select column.' : !page.rows.some((row) => !row.hidden) ? 'The page has no rows.' : '')
   // OND-101: rows being edited by someone else (row locks, OND-35) are skipped and counted; hidden rows are left as they are.
   const lockedKeys = new Set(page.rows.flatMap((row) => row.key && holderOf(row) ? [row.key] : []))
   const replaceLabel = (row: OnDemandRow) => rowId(page, row) || row.key || rowLabel(page, row)
@@ -222,7 +236,22 @@ export function OnDemandPage({ git, store, pageId, me, onOpen, kind = 'table-ins
   // OND-103: the template — any viewer of a page with columns; not in Sample (made-up rows with real-looking IDs must
   // never come back as updates). OND-107: Upload Excel… — the right to edit the page's rows, failing closed as Replace….
   const templateReason = sample ? `Switch ${page.name} to Live to download its template: sample rows are made up.` : !page.columns.length ? 'The page has no columns yet.' : ''
-  const uploadReason = editRowsReason || (viewer.viewingAs ? 'Read only while viewing as someone else: nothing is saved. Exit View as to upload.' : '') || (!page.columns.length ? 'The page has no columns yet: start it with Start from a file… or Set up columns….' : '')
+  const uploadReason = editRowsReason || ownersOnly || (viewer.viewingAs ? 'Read only while viewing as someone else: nothing is saved. Exit View as to upload.' : '') || (!page.columns.length ? 'The page has no columns yet: start it with Start from a file… or Set up columns….' : '')
+  // OND-160: Edit selected rows — the right to edit the page's rows; the owners tick any row, a contributor the rows they
+  // added (PGR-04); a row being edited by someone else cannot be ticked. Not in Sample, not while viewing as someone else.
+  const selectReason = editRowsReason || (viewer.viewingAs ? 'Read only while viewing as someone else.' : '') || (!bulkColumns(page).length ? 'The page has no column to set.' : '')
+  const selectable = !selectReason
+  const tickBlock = (row: OnDemandRow) => rowReason(row) || lockReason(row) || (row.hidden ? 'This row is hidden: show it first.' : '')
+  const chosen = selected.filter((id) => page.rows.some((row) => row.id === id))
+  async function bulkNow(values: Record<string, OnDemandValue>) {
+    const ids = [...chosen], fields = bulkColumns(page).filter((column) => column.id in values).map((column) => column.name)
+    let done = { changed: [] as string[], same: 0, skipped: [] as ReturnType<typeof applyBulkEdit>['skipped'] }
+    await inBackground(`Edit selected rows · ${page.name}`, async () => {
+      const saved = await store.update(page.id, (base) => { const next = applyBulkEdit(base, ids, values, { by: me, locked: lockedKeys, mayChange: (row) => rights.anyRow || ownRow(row, me) }); done = next; return next.page }, bulkCommit(page, fields, ids.length))
+      return { value: saved, text: resultText(saved, bulkResult(done, fields)) }
+    })
+    setBulkEditing(false); setSelected([])
+  }
   // OND-140, OND-141, OND-142: columns of the file that the page does not have are added in the same save — ticked in the pop-up,
   // with the right of Set up columns (the page's setup right); the new columns go after the page's own, applied to the
   // page as it is in Git when the save runs.
@@ -275,8 +304,8 @@ export function OnDemandPage({ git, store, pageId, me, onOpen, kind = 'table-ins
     { id: 'od-updated-on', label: 'Last updated on', defaultHidden: true, export: 'always', firstSortDesc: true, shown: (row) => { const last = lastUpdate(row); return last ? formatDateTime(last.at) : '' }, value: (row) => lastUpdate(row)?.at ?? '', render: (row) => { const last = lastUpdate(row); return last ? formatDateTime(last.at) : <span className="muted">—</span> } },
     // OND-27: Edit opens the row's drawer for editing; OND-39: Hide (Show for a hidden row) saves at once.
     { id: '@actions', label: 'Actions', sortable: false, export: false, render: (row) => <span className="button-row nowrap">
-      <button type="button" className="ghost" disabled={Boolean(editRowsReason || lockReason(row))} title={editRowsReason || lockReason(row) || undefined} aria-label={`Edit row ${rowLabel(page, row)}`} onClick={() => open(row, shownRef.current.length ? shownRef.current : rows, true)}>Edit</button>
-      <button type="button" className="text-button" disabled={!canRows || Boolean(lockReason(row))} title={rowsReason || lockReason(row) || undefined} aria-label={`${row.hidden ? 'Show' : 'Hide'} row ${rowLabel(page, row)}`} onClick={() => void hideRowNow(row, !row.hidden).catch(() => undefined)}>{row.hidden ? 'Show' : 'Hide'}</button>
+      <button type="button" className="ghost" disabled={Boolean(rowReason(row) || lockReason(row))} title={rowReason(row) || lockReason(row) || undefined} aria-label={`Edit row ${rowLabel(page, row)}`} onClick={() => open(row, shownRef.current.length ? shownRef.current : rows, true)}>Edit</button>
+      <button type="button" className="text-button" disabled={Boolean(rowReason(row) || lockReason(row))} title={rowReason(row) || lockReason(row) || undefined} aria-label={`${row.hidden ? 'Show' : 'Hide'} row ${rowLabel(page, row)}`} onClick={() => void hideRowNow(row, !row.hidden).catch(() => undefined)}>{row.hidden ? 'Show' : 'Hide'}</button>
     </span> },
   ]
 
@@ -305,6 +334,7 @@ export function OnDemandPage({ git, store, pageId, me, onOpen, kind = 'table-ins
       ...(!embedded && (gitReason || addPageReason) ? [{ key: 'add', label: '＋ Add page…', disabled: true, title: gitReason || addPageReason }] : []),
       ...(embedded ? [] : [
         { key: 'rename', label: 'Rename page…', disabled: Boolean(menuReason), title: menuReason || undefined, onClick: () => setPageDialog('rename') },
+        { key: 'rights', label: 'Page rights…', disabled: Boolean(rightsReason), title: rightsReason || 'Who owns the page and who contributes to it', onClick: () => setPageDialog('rights') },
         { key: 'hide', label: hidden ? 'Show page' : 'Hide page', disabled: Boolean(hidingReason), title: hidingReason || undefined, onClick: toggleHidden },
         { key: 'delete', label: 'Delete page…', danger: true, disabled: Boolean(removeReason), title: removeReason || undefined, onClick: () => setPageDialog('remove') },
       ]),
@@ -335,9 +365,11 @@ export function OnDemandPage({ git, store, pageId, me, onOpen, kind = 'table-ins
       {/* OND-151: a formula that cannot be computed (a column it uses removed, a file edited by hand) is named with why. */}
       {page.columns.filter((column) => formulaProblem(page, column)).map((column) => <Notice key={column.id} tone="warning" className="od-formula-problem">The formula of “{column.name}” is not valid: {formulaProblem(page, column)} Its cells show “—”{canSetup ? '; correct it with Set up columns….' : ' until someone allowed to set up the columns corrects it.'}</Notice>)}
       {page.columns.length ? <DataTable id={`on-demand:${page.id}`} columns={columns} rows={rows} rowKey={(row) => row.id} exportName={page.name} groupFilter shownRef={shownRef}
+        selection={selectable ? { selected: chosen, onChange: (keys) => setSelected(keys.slice(0, maxBulkRows)), label: (row) => rowId(page, row) || row.key || rowLabel(page, row), blocked: tickBlock } : undefined}
         onRowOpen={(row, shown) => open(row, shown)} rowLabel={(row) => `Open row ${rowId(page, row) || row.key || rowLabel(page, row)}`}
         toolbar={<><input className="search" type="search" aria-label={`Search ${page.name}`} placeholder="Search all columns" value={search} onChange={(event) => setSearch(event.target.value)} />
           <button type="button" className="ghost" disabled={Boolean(editRowsReason)} title={editRowsReason || undefined} onClick={() => { const draft = { id: newId('r'), cells: {} }; setDrawer({ id: draft.id, order: [], draft, edit: true }) }}>＋ Add row</button>
+          {chosen.length > 0 && <><button type="button" className="ghost od-bulk-edit" onClick={() => setBulkEditing(true)}>Edit selected rows ({chosen.length})…</button><button type="button" className="text-button" onClick={() => setSelected([])}>Clear selection</button></>}
           {(hiddenCount > 0 || showHidden) && <label className="check od-show-hidden"><input type="checkbox" checked={showHidden} onChange={(event) => toggleHiddenRows(event.target.checked)} />Show hidden rows ({hiddenCount})</label>}</>}
         rowClassName={(row) => row.hidden ? 'od-row-hidden' : undefined}
         status={(shown) => `${shown} of ${showHidden ? page.rows.length : visibleCount} row${(showHidden ? page.rows.length : visibleCount) === 1 ? '' : 's'}${hiddenCount ? ` (${hiddenCount} hidden${showHidden ? ', shown' : ''})` : ''}`}
@@ -353,7 +385,7 @@ export function OnDemandPage({ git, store, pageId, me, onOpen, kind = 'table-ins
     })())}
     {tabsUi.dialogs}
     {drawer && current && <RowDrawer key={drawer.draft ? drawer.draft.id : 'row'} page={page} row={current} isNew={!page.rows.some((entry) => entry.id === current.id)} startEditing={drawer.edit}
-      canEdit={!editRowsReason} editReason={editRowsReason} queueFailed={queue.failed > 0}
+      canEdit={!(isNewRow(current) ? editRowsReason : rowReason(current))} editReason={isNewRow(current) ? editRowsReason : rowReason(current)} queueFailed={queue.failed > 0}
       locking={locking.active && current.key && page.rows.some((entry) => entry.id === current.id) ? (() => { const key = current.key; const held = locking.locks[key]; return {
         holder: holderOf(current), canRelease, timeoutMs: locking.timeoutMs,
         // OND-35: Edit takes the lock, then reads the page again (only its changed rows), so the edit starts from the row as it is in Git.
@@ -364,6 +396,7 @@ export function OnDemandPage({ git, store, pageId, me, onOpen, kind = 'table-ins
       position={drawer.draft ? null : { at: drawer.order.indexOf(current.id), of: drawer.order.length }} onStep={step}
       onSave={(row, isNew) => saveRow(row, isNew)} onRetryQueue={() => store.retry(page.id)} onHide={(hide) => hideRowNow(current, hide)} onRemove={canDelete && current.hidden ? () => setRemoving(current) : undefined}
       onClose={() => setDrawer(null)} />}
+    {bulkEditing && <BulkEditDialog eyebrow={eyebrowOf(page)} page={page} rows={chosen.length} rowFiles={rowFiles} onCancel={() => setBulkEditing(false)} onSave={bulkNow} />}
     {replacing && <ReplaceDialog eyebrow={eyebrowOf(page)} columns={replaceColumns}
       values={(id) => { const column = page.columns.find((entry) => entry.id === id); return distinctValues(page.rows.filter((row) => !row.hidden).map((row) => column?.type === 'multi' ? valuesOf(row.cells[id]) : [cellText(row.cells[id])])) }}
       suggestions={(id) => { const column = page.columns.find((entry) => entry.id === id); return column && hasOptions(column.type) ? column.options : distinctValues(page.rows.filter((row) => !row.hidden).map((row) => [cellText(row.cells[id])])).map((entry) => entry.value) }}
@@ -382,6 +415,10 @@ export function OnDemandPage({ git, store, pageId, me, onOpen, kind = 'table-ins
     }} />}
     {removing && <RemoveRowDialog page={page} row={removing} path={path} onCancel={() => setRemoving(null)} onRemove={async () => { await removeRowNow(removing); setRemoving(null) }} />}
     {columnsOpen && <ColumnsDialog page={page} onCancel={() => setColumnsOpen(false)} onSave={async (change) => { await saveChange('columns', change, `${page.name}: set up the columns`); setColumnsOpen(false) }} />}
+    {pageDialog === 'rights' && <PageRightsDialog layout={menu.layout} page={page} reason={rightsReason} onCancel={() => setPageDialog(null)} onSave={async (next, what) => {
+      await inBackground(what, async () => { const saved = await menu.save(next, `Pages & menu: ${what}`); return { value: saved, text: `${outcomeText(saved)} ${menu.path}` } })
+      setPageDialog(null)
+    }} />}
     {pageDialog === 'rename' && <PageNameDialog title="Rename the page" action="Save to Git" name={page.name} description={page.description} except={`ondemand:${page.id}`} note="Saved to Git for everyone at once." onCancel={() => setPageDialog(null)} onSave={async (name, description) => { await saveChange('rename', (base) => renamePage(base, name, description), `On-Demand: rename ${page.name} to ${name.trim()}`); setPageDialog(null) }} />}
     {pageDialog === 'remove' && <RemovePageDialog page={page} inGit={store.inGit(page.id)} path={path} onCancel={() => setPageDialog(null)} onRemove={async () => {
       await store.remove(page.id, `On-Demand: delete the page ${page.name} (${page.rows.length} rows)`)
@@ -643,6 +680,38 @@ function RemoveRowDialog({ page, row, path, onCancel, onRemove }: { page: PageFi
 
 // OND-21: the row's update log, newest first — when (the viewer's time zone), who and what changed (old → new). A
 // comment written into an entry by hand (or by an earlier build) is shown as well. The shared ChangeHistory block.
+// OND-160, OND-161: the Edit selected rows pop-up — tick the fields to change, give each one value (empty clears it), Save to
+// Git changes every ticked row at once.
+function BulkEditDialog({ eyebrow, page, rows, rowFiles, onCancel, onSave }: { eyebrow: string; page: PageFile; rows: number; rowFiles: boolean; onCancel: () => void; onSave: (values: Record<string, OnDemandValue>) => Promise<void> }) {
+  const columns = bulkColumns(page)
+  const [values, setValues] = useState<Record<string, OnDemandValue>>({})
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const problem = bulkError(page, values, rows)
+  const pick = (id: string, on: boolean) => { setError(''); setValues((current) => { const next = { ...current }; if (on) next[id] = ''; else delete next[id]; return next }) }
+  async function submit(event: React.FormEvent) {
+    event.preventDefault()
+    if (problem || busy) return
+    setBusy(true); setError('')
+    try { await onSave(values) } catch (failure) { setError(failure instanceof Error ? failure.message : String(failure)); setBusy(false) }
+  }
+  return <Modal title={`Change ${rows} row${rows === 1 ? '' : 's'}`} eyebrow={eyebrow} dirty={Object.keys(values).length > 0} onClose={() => { if (!busy) onCancel() }}>
+    <form onSubmit={(event) => void submit(event)} className="od-bulk-form" aria-label="Edit selected rows">
+      <p className="muted">Tick the fields to change. Each gets the same value in all {rows} row{rows === 1 ? '' : 's'}. An empty value clears the field.</p>
+      <fieldset className="od-bulk-fields"><legend>Fields to change</legend>
+        {columns.map((column) => <label key={column.id} className="check"><input type="checkbox" aria-label={`Change ${column.name}`} checked={column.id in values} onChange={(event) => pick(column.id, event.target.checked)} />{column.name}</label>)}
+      </fieldset>
+      {columns.filter((column) => column.id in values).map((column, index) => <Field key={column.id} column={column} value={values[column.id]} first={index === 0} onChange={(value) => { setError(''); setValues((current) => ({ ...current, [column.id]: value })) }} />)}
+      <p className="muted">Rows that someone else is editing are skipped. Background jobs lists them. Each changed row gets a History entry{rowFiles ? '; all rows are saved in one commit' : ''}.</p>
+      {(error || (Object.keys(values).length > 0 && problem)) && <Notice tone="error">{error || problem}</Notice>}
+      <div className="modal-actions">
+        <button type="button" className="ghost" disabled={busy} onClick={onCancel}>Cancel</button>
+        <button className="primary" disabled={busy || Boolean(problem)}>{busy ? 'Saving…' : 'Save to Git'}</button>
+      </div>
+    </form>
+  </Modal>
+}
+
 function History({ page, row }: { page: PageFile; row: OnDemandRow }) {
   const log = [...(row.log ?? [])].reverse()
   const nameOf = (id: string) => page.columns.find((column) => column.id === id)?.name ?? '(removed column)'
