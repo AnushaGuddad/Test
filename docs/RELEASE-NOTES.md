@@ -2,6 +2,15 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v21.25.0 — 2026-12-18
+
+**Interoperability counted by document titles again** (QV-104, QV-36; product owner, 18 Dec 2026: "Let's go back to How it was for IOCC")
+- Interoperability, and a custom stream Like Interoperability, are counted as before 17 Dec 2026, whatever the query (flat or a tree query): each document's Title gives its release; Completed when a Release Notes (a Title with Release Notes or Notes) or a Verification Report is signed in the month, Supported when a Release Plan, Release Notes or Verification Report is.
+- The IOCC release tree is removed: its Releases view, the QA/QE-signature rule, the lowest (versioned) Release or Folder rule, the container naming and the Compliance Certification and Artifact Review exclusions (QV-90…QV-96, QV-98…QV-100 and QV-103 retired; TC-QV-75, TC-QV-77…TC-QV-81, TC-QV-83…TC-QV-85 and TC-QV-93 retired, TC-QV-94 added; DF-1572, SM-762, LIM-711).
+- Clinical Platform keeps its release tree unchanged.
+
+PR #251.
+
 ## v21.24.1 — 2026-12-18
 
 **Dependencies**
