@@ -292,6 +292,10 @@ Detail for BRD-xx requirements goes here.
 
 Detail for RIN-xx requirements goes here.
 
+### Where the app lives — App address (MOV)
+
+Detail for MOV-xx requirements goes here.
+
 ### Non-functional requirements (NFR)
 
 Detail for NFR-xx requirements goes here.
