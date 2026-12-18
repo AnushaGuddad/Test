@@ -37,6 +37,10 @@ test('HLP-02: a document → passages at headings, bold lead-ins and requirement
   // The README's list of what is implemented: one passage per bold-led item.
   const readme = splitDocument({ ...doc(['## Current baseline', '', '- **Backlog Health** (what the Scrum Master needs)', '- **People & access** holds the roles'].join('\n')), file: 'README.md', label: 'README', inDocs: false })
   assert.deepEqual(readme.map((entry) => entry.title), ['Backlog Health', 'People & access'])
+  // In the User guide a list of bold-led items stays with the sentence that introduces it.
+  const list = splitDocument(doc(['## Backlog Health', '', '**Data & governance → Backlog Health** lists:', '', '- **In older Sprints** — open work.', '- **Unassigned** — nobody.'].join('\n')))
+  assert.deepEqual(list.map((entry) => entry.title), ['Backlog Health'])
+  assert.equal(list[0].text, 'Data & governance → Backlog Health lists:\n• In older Sprints — open work.\n• Unassigned — nobody.')
 })
 
 test('HLP-04: ranking — the User guide first for "how do I add a broadcast"; at least half of the words; at most three; best first (TC-HLP-03)', () => {
@@ -45,7 +49,9 @@ test('HLP-04: ranking — the User guide first for "how do I add a broadcast"; a
   assert.equal(hits[0].passage.file, 'USER-GUIDE.md', 'a User guide passage first')
   assert.match(hits[0].passage.title, /broadcast/i)
   assert.ok(hits.every((hit, at) => at === 0 || hits[at - 1].score >= hit.score), 'best first')
-  assert.equal(search(index, 'where do I find Backlog Health')[0].passage.title, 'Backlog Health')
+  const health = search(index, 'where do I find Backlog Health')[0]
+  assert.equal(whereFrom(health.passage), 'User guide › Reports › Backlog Health')
+  assert.match(health.text, /\n• In older Sprints/, 'the whole section, not only its first line')
   assert.equal(search(index, 'what is View as')[0].passage.title, 'View as (Admins)', 'its title said in the question')
   assert.equal(search(index, 'how do I connect Azure DevOps')[0].passage.title, 'Connect Azure DevOps: one PAT per server')
   // The source weight: the same passage in the README and the User guide — the guide first.

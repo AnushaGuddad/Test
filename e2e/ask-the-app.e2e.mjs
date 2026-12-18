@@ -2,7 +2,7 @@ import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { openPage, startApp } from './helpers.mjs'
 
-// HLP-01…HLP-10 (TC-HLP-07, TC-HLP-08, UAT): Ask the app in the top bar opens a drawer that answers from the documents
+// HLP-01…HLP-09 (TC-HLP-07, TC-HLP-08, UAT): Ask the app in the top bar opens a drawer that answers from the documents
 // of this build, in the browser — a User guide passage as plain text with where it comes from, "Go to … →" to the page it
 // names and "Open in Documentation →" at its section; a question the documents do not answer says so. No request
 // leaves the page for an answer. Synthetic data only; every step waits for what it needs, never for a time.

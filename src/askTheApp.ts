@@ -2,7 +2,7 @@ import { parseInline, parseMarkdown, type Block, type ListBlock } from './markdo
 import { pages, type Page } from './pages/registry.ts'
 import { adminSections, settingsPages, type AdminTab } from './settingsTabs.ts'
 
-// HLP-01…HLP-10: Ask the app — answers to "how do I…", "where do I find…" and "what can the app do?" from the app's own
+// HLP-01…HLP-09: Ask the app — answers to "how do I…", "where do I find…" and "what can the app do?" from the app's own
 // documents of this build (the User guide first, then the README and the requirements), found by their words in the
 // browser. Nothing leaves the computer: no server, no AI model, no key. An answer is the documents' own passages as
 // plain text (never HTML), each with where it comes from, the section of the Documentation page it opens and the pages
@@ -57,7 +57,7 @@ const boldLead = /^\*\*([^*]+?)\*\*/
 const requirementId = /^[A-Z][A-Z0-9]*-\d+/
 
 // HLP-02: a document → passages. A passage starts at a heading or at a paragraph that begins with a bold lead-in
-// (and at a top-level list item that begins with one), and holds the paragraphs, lists and tables that follow; its anchor
+// (and, in the README, at each item of a list with bold-led items), and holds the paragraphs, lists and tables that follow; its anchor
 // is its heading's id on the Documentation page (the same ids, the whole document parsed at once). The User guide's
 // Contents is left out (a list of links that would match every question); a requirements row is a passage of its own.
 export function splitDocument(doc: AskSource): Passage[] {
@@ -95,13 +95,15 @@ export function splitDocument(doc: AskSource): Passage[] {
       if (line) { draft.text.push(line); draft.raw.push(block.text) }
     } else if (block.kind === 'list') {
       const leads = block.items.filter((item) => boldLead.test(item.text))
-      if (!block.ordered && leads.length >= 2 && leads.length === block.items.length) {
-        // A list of bold-led items (the README's list of what is implemented): each item a passage of its own.
+      if (doc.file === 'README.md' && leads.length >= 2) {
+        // The README's long lists of what is implemented: each item a passage of its own, titled by its bold lead-in
+        // (an item without one by the heading above it). In the User guide a list stays with the sentence before it.
         for (const item of block.items) {
-          const lead = plain(boldLead.exec(item.text)?.[1] ?? '')
-          const one: ListBlock = { kind: 'list', ordered: false, items: [item] }
-          const draft = start(lead, [lead])
-          draft.text.push(...listText(one).map((line) => line.replace(/^• /, ''))); draft.raw.push(...listRaw(one))
+          const lead = boldLead.exec(item.text)
+          const title = lead ? plain(lead[1]) : stack[stack.length - 1]?.title ?? doc.label
+          const one: ListBlock = { kind: 'list', ordered: block.ordered, items: [item] }
+          const draft = start(title, lead ? [title] : [])
+          draft.text.push(...listText(one).map((line) => line.replace(/^(•|1\.) /, ''))); draft.raw.push(...listRaw(one))
         }
         flush()
         continue

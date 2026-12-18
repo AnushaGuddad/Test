@@ -4,7 +4,7 @@ import { projectDocs } from '../docs'
 import readme from '../../README.md?raw'
 import { answer, askSourceWeights, buildIndex, whereFrom, type AskAnswer, type AskHit, type AskSource, type AskTarget } from '../askTheApp'
 
-// HLP-01…HLP-10: Ask the app — a drawer that answers "how do I…", "where do I find…" and "what can the app do?" from
+// HLP-01…HLP-09: Ask the app — a drawer that answers "how do I…", "where do I find…" and "what can the app do?" from
 // the documents of this build, searched in the browser (src/askTheApp.ts). Loaded on demand with its index (NFR-08).
 // Answers are the documents' own passages as plain text; nothing is sent anywhere.
 export interface AskNav {
