@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Page, Panel } from '../components/ui'
 import { Markdown } from '../components/Markdown'
 import { parseMarkdown, plainText } from '../markdown'
@@ -14,7 +14,8 @@ const files = projectDocs.map((doc) => doc.file)
 const historyTab = 'version-history'
 const initialDoc = () => { try { const saved = localStorage.getItem(docKey); return saved && (files.includes(saved) || saved === historyTab) ? saved : files[0] } catch { return files[0] } }
 
-export function DocsPage() {
+// at (HLP-06): the section to show first — Ask the app's "Open in Documentation →" (a heading's anchor).
+export function DocsPage({ at = '' }: { at?: string }) {
   const [file, setFileState] = useState(initialDoc)
   const history = file === historyTab
   const doc = projectDocs.find((entry) => entry.file === (history ? 'RELEASE-NOTES.md' : file)) ?? projectDocs[0]
@@ -26,6 +27,7 @@ export function DocsPage() {
     if (next && next !== file) open(next)
     requestAnimationFrame(() => { const element = target ? document.getElementById(target) : null; if (element) element.scrollIntoView({ block: 'start' }); else window.scrollTo({ top: 0 }) })
   }
+  useEffect(() => { if (at) requestAnimationFrame(() => document.getElementById(at)?.scrollIntoView({ block: 'start' })) }, [at])
   return <Page className="docs-page">
     {/* DOC-17: one tab row, its tabs grouped under the phases of the V-model in their order; the phase names each tab's group. */}
     <div className="overview-tabs docs-tabs" role="tablist" aria-label="Documents">{docPhases.map((phase, index) => {

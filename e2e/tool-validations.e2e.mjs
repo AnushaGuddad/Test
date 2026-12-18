@@ -191,14 +191,16 @@ test('TC-TVL-07: the Tool Owner maps the Tool Validations query — its tools la
   await shot(page, 'expiry')
   // KB-93: the window, the filter row and the table's first column line up with the panel's title.
   const left = (locator) => locator.first().evaluate((element) => Math.round(element.getBoundingClientRect().left))
-  const lineUp = async (panel, statusFirst = true) => {
+  // UI-49: the row's fold button (▾) is first on the line, so it — not the Status filter — lines up with the title.
+  const lineUp = async (panel) => {
     const title = await left(panel.locator('.panel-heading h2'))
     // TVL-64: the Master list's controls on one line (UI-40): its filter line has no box of its own, so its first control counts.
-    const edges = [await left(panel.locator('.data-table-toolbar > :not(.data-table-filter-line), .data-table-filter-line > *')), ...(statusFirst ? [await left(panel.getByRole('group', { name: 'Status' }))] : []), await left(panel.locator('thead th').first().locator('span, button').first())]
+    const edges = [await left(panel.locator('.data-table-toolbar .filter-bar-fold, .data-table-toolbar > :not(.filter-bar)')), await left(panel.locator('thead th').first().locator('span, button').first())]
     assert.deepEqual(edges, edges.map(() => title), `the left edges line up with the title at ${title}px`)
   }
-  await lineUp(expiry, false) // TVL-64: the window N first on the table's line, then the Status filter
-  assert.equal(await left(page.locator('.tool-expiry-window')), await left(expiry.locator('.panel-heading h2')), 'the window N lines up with the title')
+  await lineUp(expiry) // TVL-64: the window N first on the table's line, then the Status filter
+  // UI-49: the filter row starts with its fold button (▾), which lines up with the title; the window N follows it.
+  assert.equal(await left(expiry.locator('.filter-bar-fold')), await left(expiry.locator('.panel-heading h2')), 'the fold button lines up with the title')
 
   // TVL-09: my own window — 10 days drops Minitab; Use the team default brings it back.
   const window = page.getByLabel('Days ahead')
@@ -668,8 +670,10 @@ test('TC-TVL-13: a Team Member reads the owners’ tabs — the Table and the da
   // The Table tab: the row shown; ＋ Add row and Set up columns… disabled with the reason.
   await tabs.getByRole('tab', { name: 'Open actions' }).click()
   await page.locator('.od-panel tbody tr', { hasText: 'Re-validate LabVIEW 2020' }).waitFor()
-  for (const name of ['＋ Add row', 'Set up columns…']) assert.ok(await page.getByRole('button', { name }).isDisabled(), name)
-  assert.match(await text(page.locator('.od-panel .write-blocked').first()), /Edit On-Demand data/)
+  // PGR-03: a contributor by default — ＋ Add row open; setting the table up is the owners'.
+  assert.equal(await page.getByRole('button', { name: '＋ Add row' }).isDisabled(), false, '＋ Add row')
+  assert.ok(await page.getByRole('button', { name: 'Set up columns…' }).isDisabled(), 'Set up columns…')
+  assert.match(await text(page.locator('.od-panel .write-blocked').first()), /Set up On-Demand pages/)
   // Setup → Tabs read only, with the list's reason (TVL-11).
   await tabs.getByRole('tab', { name: 'Setup' }).click()
   const tabsPanel = panelTitled(page, 'Tabs')

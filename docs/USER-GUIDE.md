@@ -222,7 +222,21 @@ On a phone the menu is behind **☰** at the top left; it closes when you choose
 - The **data status** chip with **↻ Refresh**, which fetches every connection again.
 - The **month** for pages that show one month.
 - The **theme** button: **Auto → Light → Dark**.
+- **Ask the app**: ask how to do something, where to find it or what the app can do (below).
 - Your **profile** (your initial): My settings, Look & feel, Classic / Tile view, View as… (Admins), Search settings (**Ctrl K**, **⌘ K** on a Mac), Customize menu, **Take the tour** and **User guide**.
+
+### Ask the app
+
+**Ask the app** (top bar) answers questions such as "How do I add a broadcast?", "Where do I find Backlog Health?" or "What can the app do?" with the steps of this User guide, the README and the requirements of the version you use [HLP-01…HLP-10].
+
+1. Choose **Ask the app** in the top bar. A panel opens on the right.
+2. Type your question in **Your question** and press **Ask** (or Enter).
+3. Read the answer: the best match in short, with its screenshot when the User guide has one and where it comes from (for example "User guide › Reports › Backlog Health"). **Show all** shows the whole passage; **More answers** shows up to two more.
+4. Choose **Go to … →** under a passage to open the page or the Settings section it names, or **Open in Documentation →** to read the whole section on the Documentation page.
+
+- "What can the app do?" lists the areas of the app.
+- When nothing matches, the panel says so: try the name of the page or the button, or read the User guide.
+- It searches the words of your question in the documents, in your browser. It does not understand the question as a person would, and answers only what the documents say. Nothing you type leaves your computer, and your questions are gone when you close the panel.
 
 ### Theme and zoom
 
@@ -1220,6 +1234,18 @@ When one person hands their work over to another — a QE leaves and their relea
 
 The change is saved to Git at once. Each changed row gets a **History** entry, and the result is in **Background jobs**. Hidden rows are not changed, and rows someone else is editing are skipped. Without the rights or Git storage, **Replace…** is greyed out with the reason.
 
+### Edit selected rows
+
+**Edit selected rows** changes several rows at once:
+
+1. Tick the rows in the first column.
+2. Choose **Edit selected rows (n)…**.
+3. Tick the fields to change, for example QE Name.
+4. Type the new value. Leave it empty to clear the field.
+5. Choose **Save to Git**.
+
+Owners can tick any row. Contributors can tick only the rows they added. To let every contributor change every row, an owner ticks **Contributors can change every row** in ⋯ → Page rights….
+
 ### Add and update many rows from Excel (bulk upload)
 
 To add or change many rows at once, fill the page's Excel template and upload it. Both are in the page's **⋯** menu on a Table or Table + Insights page (and CoNQ).
@@ -1516,8 +1542,10 @@ The **Admin** group holds the shared setup in nine pages, in this order: **Overv
 **Where the former pages went.** Search settings finds a setting by its former name too, and a page you had open before opens in its new place. The list of old and new places is in the Technical design. *SET-26…SET-29*
 
 **Closing a pop-up with changes.** When you have typed, ticked or chosen something in a pop-up or a drawer, × and Escape (and a click beside a drawer) ask **Discard your changes?** first: **Keep editing** takes you back with everything as you left it, **Discard changes** closes it without saving. Nothing changed, or **Cancel**: it closes at once. A search box or a table's filters inside a pop-up are not changes.
+**Filter rows.** The filters of a table or dashboard stand on one line. When they do not all fit, **▾ More filters (n)** at the end shows the rest (**Fewer filters** puts them away again); **Reset filters** is always in view. **▾** (*Fold the filters*) at the start folds the whole row to one button — **▸ Filters · 2 in use** tells you how many filters are set — and the row stays folded the next time you open the page on this computer. A filter that is a plain drop-down (such as PI) is not counted in "in use".
 
 **When the app has moved.** A yellow line at the top says **This app has moved to …**. Open the link and use the new address from now on. In the desktop app, accept **"Take this app's updates from github.com/…?"** only if your team told you the app has moved. (Tool Owner: set the new address in Admin → Pages & reports → **App address**.)
+**Who changes a page.** If you add an On-Demand page, you are its owner. Name co-owners and choose **who contributes**: everyone who sees the page (the default), only the people you name, or only the owners. Contributors add rows and change the rows they added. Owners set these rights in the page's ⋯ → **Page rights…**. Set your work e-mail in My settings, so the app knows which rows you added.
 
 **Settings on the page.** When a number depends on a shared setting, a small orange **⚙** sits after its name — *Change <setting>* — if your role may change it. It opens **only that one setting** in a pop-up, with the same editor as in Admin. The pop-up says where else the setting is used and has **Open in Admin →**.
 
@@ -1554,6 +1582,23 @@ You see only the settings you may change; a Team Member sees no ⚙. In View as,
 - Page names are unique across the whole menu.
 
 ![＋ Add page…](user-guide/images/add-page.png)
+
+### Broadcasts
+
+A broadcast is a notice for the whole team, or some roles, at the top of every page for a set number of days [BRD-01…BRD-21]. You need the right **Broadcasts: add, end and remove notices shown to the team** (Admin and Tool Owner by default).
+
+**Add a broadcast**
+
+1. Open **Admin → Pages & reports → Broadcasts** and choose **＋ Add broadcast…**.
+2. Type the **Message** (plain text, up to 300 characters) and choose **Info** or **Warning**.
+3. Set the **Start date** (today) and the **Number of days** (7; 1 to 30), and the **Audience** (empty: everyone).
+4. To add a button, choose **＋ Add link** (up to 3): **A page of the app** and the page, or **A web link** (https://).
+5. To make it a task for a few people, open **Assign to people** and tick them.
+6. Choose **Add broadcast**. It is saved to Git.
+
+**End or remove a broadcast**
+
+In the list, **End now** stops it today and **Remove** deletes it; both ask first. The **Done** column shows who marked a task done.
 
 ### People & access
 

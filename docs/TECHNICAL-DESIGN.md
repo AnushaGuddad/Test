@@ -751,6 +751,10 @@ The same documents are in the app under **Data & governance → Documentation**,
 
 Detail for UI-xx requirements goes here.
 
+#### Moved from the README (added on main)
+
+- **Filter rows on one line** (UI-49): the filters of every table and of the dashboards stand on one line — what does not fit waits behind **▾ More filters (n)**, **Reset filters** always stays in view, and **▾** (*Fold the filters*) folds the row to one button that says how many filters are in use (remembered per row on this computer).
+
 #### Moved from the README
 
 *README section: Current baseline*
@@ -964,6 +968,10 @@ Detail for STT-xx requirements goes here.
 ### On-Demand pages (OND)
 
 Detail for OND-xx requirements goes here.
+
+#### Moved from the README (added on main)
+
+- **Edit selected rows** (OND-160…OND-163): tick rows, choose **Edit selected rows (n)…**, pick the fields, give one value, and **Save to Git**. Owners can tick any row. Contributors can tick only their own rows, unless the owners turned on **Contributors can change every row** in ⋯ → Page rights… (PGR-07). Skipped rows are listed in Background jobs.
 
 #### Moved from the User guide
 
@@ -1939,6 +1947,26 @@ Detail for MOV-xx requirements goes here.
 
 **When the app moves (App address, MOV-01…MOV-06).** The Tool Owner sets the new web address and GitHub repository in **Admin → Pages & reports → App address** (the form starts with today's values). Every copy running elsewhere then shows **"This app has moved to …"** with the link, and the desktop download links follow the new repository's `desktop-latest` release. Installed desktop apps take their updates from the new repository only if the build allows it — the repository variable **`ALLOW_UPDATE_SOURCE_CHANGE`** = `true` — and each person accepts the new source in the desktop app's own dialog; the SHA-256 check stays.
 
+
+### Page rights on the page (PGR)
+
+Detail for PGR-xx requirements goes here.
+
+#### Moved from the User guide (added on main)
+
+**Who changes a page.** If you add an On-Demand page you are its owner; name co-owners and choose **who contributes** — everyone who sees the page (the default), only the people you name, or only the owners. Contributors add rows and change the rows they added; a row someone else added shows its Edit button greyed with who added it. Owners change every row, the columns, the insights and the tabs, and set these rights in the page's ⋯ → **Page rights…**. Set your work e-mail in My settings, so that the rows you add are known as yours.
+
+#### Moved from the README (added on main)
+
+**Who changes a page — set on the page** (PGR-01…PGR-05). The person who adds an On-Demand page is its owner; with the co-owners they name they set up its columns, insights and tabs and change every row. ＋ Add page… also asks **who contributes**: everyone who sees the page (the default), only the people named, or only the owners. A contributor adds rows and changes, hides and shows **only the rows they added**; everyone else views. The owners change this later in the page's ⋯ → **Page rights…** — no Admin needed. Changing many rows at once (Upload Excel…, Replace…) is the owners'.
+
+### Ask the app (HLP)
+
+The search runs in the browser over the documents bundled in the build (`src/askTheApp.ts`): the User guide ranks first, then the README, then the requirements; passages under "What's new" weigh 0.3. Answers are plain text, never HTML from the documents. The drawer, README and search index load only when the drawer is first opened. Pictures come only from the build's own image files (`mediaUrl`). No network call, no key, no AI.
+
+#### Moved from the README (added on main)
+
+**Ask the app** (HLP-01…HLP-10): a ghost button in the top bar (for everyone who may open Documentation) opens a drawer that answers "how do I…", "where do I find…" and "what can the app do?" from the app's own documents of the running build — the User guide first, then this README and the requirements. It searches the question's words in the browser (common words dropped, light stemming, a ranking that prefers headings and the User guide) and shows the best passage **in short, as plain text** — its lead line and steps, **Show all** for the rest, **More answers (n)** for up to two more — with the User guide's screenshot of that section where there is one, its source ("User guide › Reports › Backlog Health"), **Go to … →** for the pages and Settings sections it names that the person may open, and **Open in Documentation →** at its section. "What can the app do?" lists the README's areas; a question nothing matches says so. No server, AI model or key: nothing leaves the computer, and the drawer and its index load only when first opened. It is a keyword search, English only, and answers only what the documents say (KNOWN-ISSUES LIM-717).
 
 ### Non-functional requirements (NFR)
 

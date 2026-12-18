@@ -4,7 +4,7 @@
 
 Windows desktop MVP for demand planning, effort tracking, capacity, release milestones, governance and monthly reporting.
 
-**User guide: [docs/USER-GUIDE.md](docs/USER-GUIDE.md)** — how to use the app, task by task, with screenshots and short clips. In the app, open it from **Documentation** or from **User guide** in the profile menu. **Documentation → Version history** lists every version as a table. IDs: DOC-15.
+**User guide: [docs/USER-GUIDE.md](docs/USER-GUIDE.md)** — how to use the app, task by task, with screenshots and short clips. In the app, open it from **Documentation** or from **User guide** in the profile menu. **Ask the app** in the top bar answers questions from it (HLP-01). **Documentation → Version history** lists every version as a table. IDs: DOC-15.
 
 **How it works:** [docs/TECHNICAL-DESIGN.md](docs/TECHNICAL-DESIGN.md) holds the detail of each feature, under its requirement ID.
 
@@ -32,6 +32,7 @@ Implemented in the MVP UI:
 - **Tables** follow one design default: resize and move columns, sort, filter, group, export, and choose the columns you see. IDs: LIM-14, LIM-103, OND-132, UI-24, UI-25…UI-28.
 - **Charts** name their axes and can show **Data labels** (the values on the bars, points and slices).
 - **Design defaults** (Admin → Pages & reports): the team's shared look for tables, charts and pop-ups. IDs: UI-45…UI-47, UI-50, UI-51.
+- **Filter rows on one line** (UI-49): the filters of a table or dashboard stand on one line. **▾ More filters (n)** shows the rest, and **▾** folds the row.
 - **Content / Model Releases**: the Content stream also lists the model releases from the Service Platform Windchill export. IDs: CMR-01…CMR-21.
 - **Content releases by Title**: Content names each release by its document title everywhere.
 - **Stream names**: the streams DP, CP and IOCC are shown as Digital Platform, Clinical Platform and Interoperability. IDs: LIM-600, LIM-601, STR-11…STR-14.
@@ -214,6 +215,8 @@ The capacity view on **Pulse Check → Last month** and the Dashboard use the sa
 **Edit review…** changes your own newest review for the chosen PI. IDs: PIR-34.
 
 **Reviews written in the old format** do not count. The app offers to rewrite them with the new heading. IDs: PIR-75…PIR-78, PIR-81.
+
+**Who changes a page — set on the page** (PGR-01…PGR-05). The person who adds an On-Demand page is its owner. The owners choose **who contributes**: everyone, the people named, or only the owners. A contributor changes only the rows they added. Change it in ⋯ → **Page rights…**.
 
 **A button on Home for a page.** When you add or edit a page, tick **Show a button on Home** and give it a label. IDs: LIM-710, NAV-60, NAV-61, NAV-62, PGB-40.
 
@@ -529,6 +532,10 @@ Each role has default rights. The table of roles and their defaults is in TECHNI
 
 **Links and tasks**: a broadcast can carry up to three links, to a page of the app or to a web page. IDs: BRD-13…BRD-20, BRD-21, LIM-712.
 
+### Ask the app
+
+**Ask the app** (HLP-01…HLP-10): a button in the top bar opens a panel that answers "how do I…", "where do I find…" and "what can the app do?" from the app's own documents. It searches in your browser; nothing leaves the computer (LIM-717).
+
 ### Sharing through Git
 
 Shared data lives in a **separate private GitHub repository**. Set it in **My settings → Servers and PATs (Git storage)**. IDs: GIT-24.
@@ -568,6 +575,7 @@ The files in the data repository, what each holds, and who writes and reads it, 
 - **A row in a drawer**: click a row to see all its values and its History on the right. IDs: OND-27.
 - **Rows**: search, sort, export, add, edit and hide rows. IDs: OND-20, OND-21, OND-39, OND-40.
 - **Replace…**: replace one value with another in every row that holds it. IDs: OND-100…OND-102.
+- **Edit selected rows** (OND-160…OND-163): tick rows, choose **Edit selected rows (n)…**, pick the fields, give one value and **Save to Git** (PGR-07).
 - **Bulk upload**: download an Excel template, fill it in and upload it to add or change many rows. IDs: OND-103…OND-108, OND-140, OND-141.
 - **Start from a file**: a new table page can start from an Excel or CSV file. IDs: OND-136…OND-139.
 - **Every save goes straight to Git.** Each change is saved as its own commit. IDs: OND-30.
