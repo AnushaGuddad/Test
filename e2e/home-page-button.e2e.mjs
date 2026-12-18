@@ -120,6 +120,10 @@ test('TC-NAV-60: a page added from Home with Show a button on Home gets a button
   const again = await open(owner, files)
   await goHome(again.page)
   // NAV-62: ＋ CoNQ opens CoNQ's own row form on Home (a new row, for editing); Save to Git adds the row, Home stays.
+  // KB-347: the button is readable — its text colour differs from its own background (the light theme showed white on white).
+  const colours = await again.page.locator('.home-head-actions').getByRole('button', { name: '＋ CoNQ' }).evaluate((button) => { const style = getComputedStyle(button); return [style.color, style.backgroundColor] })
+  assert.notEqual(colours[0], colours[1], `text ${colours[0]} on ${colours[1]}`)
+  assert.notEqual(colours[1], 'rgba(0, 0, 0, 0)', 'a background of its own')
   await again.page.locator('.home-head-actions').getByRole('button', { name: '＋ CoNQ' }).click()
   const drawer = again.page.locator('aside.drawer[role="dialog"]', { has: again.page.getByRole('heading', { name: 'New row', exact: true }) })
   await drawer.getByLabel('Category').fill('Scrap')

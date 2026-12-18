@@ -1540,6 +1540,10 @@ input[type=color].pir-colour{width:64px;height:36px;padding:2px !important;min-w
 .home-record-improvement{background:#16a34a!important}.home-record-improvement:hover{background:#15803d!important}
 .home-record-initiative{background:linear-gradient(90deg,#e11d48,#d97706,#16a34a,#2563eb,#7c3aed)!important}
 .home-record-initiative:hover{filter:brightness(.92)}
+/* KB-347 (NAV-62): a page's Home button (NAV-62) has the colour of a main action (accent, white text) — without its own
+   background the white text of .home-record was invisible on the light theme. */
+.home-record-page{background:var(--accent)!important;color:var(--surface)!important}
+.home-record-page:hover{background:var(--accent-hover)!important}
 /* PIR-231: the Scrum Master completion pop-up — the "Not reviewed yet" list scrolls inside the pop-up when long. */
 .pir-completion-people>p{margin:0 0 4px}
 .pir-completion-list{margin:0;padding-left:18px;max-height:240px;overflow:auto}

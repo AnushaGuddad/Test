@@ -81,3 +81,9 @@ test('NAV-62: Home’s head buttons — a table page’s button adds a row in it
   const modules = readFileSync(new URL('../src/appModules.ts', import.meta.url), 'utf8')
   assert.match(modules, /export const HomeAddRow = lazy\(\(\) => import\('\.\/pages\/OnDemandPage'\)/, 'loaded with the click (NFR-08)')
 })
+
+test('KB-347 (NAV-62): a page’s Home button has a background of its own — the accent with white text, in light and dark (TC-NAV-61)', () => {
+  const home = readFileSync(new URL('../src/pages/HomePage.tsx', import.meta.url), 'utf8'), css = readFileSync(new URL('../src/fresh.css', import.meta.url), 'utf8')
+  assert.match(home, /className="ghost home-record home-record-page"/)
+  assert.match(css, /\.home-record-page\{background:var\(--accent\)!important;color:var\(--surface\)!important\}/, 'not the white text of .home-record on no background')
+})
