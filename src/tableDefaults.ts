@@ -3,7 +3,7 @@ import type { XlsxCell } from './xlsx.ts'
 import { pad2 } from './format.ts'
 
 // The design default of every table (UI-07…12): what a table offers and how it starts. One shared setting
-// (My settings → Admin → Pages & reports → Table & chart defaults, saved with the shared app data); every table built on DataTable reads it, so a change
+// (My settings → Admin → Pages & reports → Design defaults, saved with the shared app data); every table built on DataTable reads it, so a change
 // here changes them all. Each viewer's own choices per table — widths, column order, hidden columns, wrap, density —
 // are kept in their browser.
 export type TableDensity = 'compact' | 'comfortable'
@@ -21,8 +21,15 @@ export interface TableDefaults {
   defaultWrap: boolean
   excelDateFormat: ExcelDateFormat // how dates are shown in an Excel export (they are real date-times either way)
   chartDataLabels: boolean // UI-17: charts start with their values written on them (each chart can switch its own)
+  // UI-46: the widths of the three pop-up sizes (Modal default, wide, and the large editors), in px — Design defaults.
+  popupWidth: number
+  popupWideWidth: number
+  popupLargeWidth: number
 }
-export const tableDefaults: TableDefaults = { resize: true, reorder: true, chooseColumns: true, wrapToggle: true, densityToggle: true, exportFormats: ['xlsx', 'csv'], defaultDensity: 'comfortable', defaultWrap: false, excelDateFormat: 'yyyy-mm-dd hh:mm', chartDataLabels: false }
+// UI-46: the widths an Admin may choose for each pop-up size (px); the first of each list is the narrowest.
+export const popupWidths = { popupWidth: [560, 620, 720], popupWideWidth: [680, 840, 1040], popupLargeWidth: [980, 1180, 1400] } as const
+export type PopupSize = keyof typeof popupWidths
+export const tableDefaults: TableDefaults = { resize: true, reorder: true, chooseColumns: true, wrapToggle: true, densityToggle: true, exportFormats: ['xlsx', 'csv'], defaultDensity: 'comfortable', defaultWrap: false, excelDateFormat: 'yyyy-mm-dd hh:mm', chartDataLabels: false, popupWidth: 620, popupWideWidth: 680, popupLargeWidth: 1180 }
 
 // Only known values are kept (a shared setting read from Git is checked like any other input).
 export function normalizeTableDefaults(raw: unknown): TableDefaults {
@@ -34,6 +41,7 @@ export function normalizeTableDefaults(raw: unknown): TableDefaults {
     exportFormats: formats,
     defaultDensity: value.defaultDensity === 'compact' || value.defaultDensity === 'comfortable' ? value.defaultDensity : tableDefaults.defaultDensity,
     excelDateFormat: (excelDateFormats as readonly string[]).includes(value.excelDateFormat as string) ? value.excelDateFormat as ExcelDateFormat : tableDefaults.excelDateFormat,
+    ...Object.fromEntries((Object.keys(popupWidths) as PopupSize[]).map((key) => [key, (popupWidths[key] as readonly number[]).includes(value[key] as number) ? value[key] as number : tableDefaults[key]])) as Pick<TableDefaults, PopupSize>,
   }
 }
 

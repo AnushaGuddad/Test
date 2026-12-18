@@ -28,7 +28,7 @@ import { groupOf } from '../history'
 import { fetchTeamMembers } from '../azureDevOps'
 import { HistoryPanel } from '../components/HistoryPanel'
 import type { HistoryStore } from '../useHistory'
-import { TableDefaultsPanel } from '../components/TableDefaultsPanel'
+import { DesignDefaultsPanel } from '../components/DesignDefaultsPanel'
 import { PageLayoutPanel, StartViewPanel, ThemePanel } from '../components/LookAndFeel'
 import type { StartView } from '../homeTiles'
 import { EmptyState, Info, Modal, Notice, Page, Panel, Pill, SettingsSummary } from '../components/ui'
@@ -415,8 +415,8 @@ export function AdminPage({ store, month, azure, git, access, featureSetup, epic
       // PGB-12: the menu groups, the added pages and the row locks.
       menu: pagesMenu,
       pack: <MonthlyPackSetupPanel pack={monthlyPack} git={git} items={azure.items} />,
-      // UI-12: Table & chart defaults.
-      tables: <TableDefaultsPanel store={store} git={git} canEdit={can('layout.defaults')} />,
+      // UI-12: Design defaults.
+      tables: <DesignDefaultsPanel store={store} git={git} canEdit={can('layout.defaults')} by={nameOf(azure.items, azure.creatorEmail)} />,
       broadcasts: <Suspense fallback={<p className="muted" role="status">Loading the broadcasts…</p>}><BroadcastsPanel git={git} by={nameOf(azure.items, azure.creatorEmail)} people={peopleEntries.map((entry) => entry.name)} /></Suspense>,
       // REC-08: the setup of each kind of the shared records (SET-43 sub-sections).
       // RCF-06: under it the kind's fields (its manage permission), loaded on demand.

@@ -10,7 +10,7 @@ import { countStreams } from './releaseSource.ts'
 // ways: the item ⚙ "Change <setting>" right after the tile / panel / figure the setting drives (itemSettings,
 // SET-48…SET-51) and the page ⚙ "Settings for <page>", which lists the settings used on the page (pageSettingRows,
 // SET-52). Both are shown only to people who hold a right that changes the setting (SET-53; in View as the viewed
-// person's or role's rights). Personal settings and Table & chart defaults stay in Admin / My settings.
+// person's or role's rights). Personal settings and Design defaults stay in Admin / My settings.
 export type SettingsPage = 'activities' | 'mywork' | 'release' | 'mydash' | 'overview' | 'teamcapacity' | 'pulse' | 'risks' | 'improvements' | 'initiatives'
 
 // The eight insights of Team overview (the `group` of insightThresholds.ts thresholdFields), one setting each.
