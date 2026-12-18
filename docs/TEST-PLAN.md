@@ -5765,6 +5765,10 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 
 **TC-BRD-13 A task with links for two people, each marks it done** — Req BRD-13…BRD-20 — **UAT** (UC-57) — E2E `broadcast-tasks.e2e.mjs` ("TC-BRD-13: a broadcast with links assigned to two people pops up for them, each marks it done, then it is completed; nobody else sees it"). Pre: the synthetic sample's work items with the work e-mails of Ana Costa, Ben Okafor, Chen Wei and Emil Novak; everyone a Tool Owner in access.json; the browser's clock on 17 Dec 2026. Steps: 1. As Emil open Admin → Pages & reports → Broadcasts, ＋ Add broadcast…, type "Sign the PI 2027.1 release plan.", ＋ Add link → Pulse Check, ＋ Add link → A web link http://example.invalid/plan with the button text "The plan", Assign to people Ana Costa and Ben Okafor, Add broadcast; change the address to https://, Add broadcast. 2. As Ana open the app; Later; Pulse Check → in the notice; Mark as done; reload. 3. As Chen open the app and Pages & reports → Broadcasts. 4. As Ben open the app and Mark as done in the pop-up; open Pages & reports → Broadcasts. Expected: (1) the http:// link is refused with its reason; broadcasts.json holds the two names (no e-mail), the two links and no roles; the table says 0 of 2 done; Emil does not see it; (2) "A task for you" pops up with the message, Pulse Check → and The plan → (a new tab, the https:// address); Later closes it; the notice has no Dismiss; Pulse Check → opens Pulse Check; Mark as done saves Ana's name only and the notice goes; after the reload no pop-up; (3) Chen sees neither the notice nor the pop-up; (4) both names are in Git, the row is Completed with 2 of 2 done and nobody sees it; no page errors.
 
+**TC-BRD-14 Every page of the menu as a link** — Req BRD-21, BRD-13, BRD-14 — L1 `broadcasts.test.mjs` ("BRD-21: a link can open every page of the menu — built-in pages, added pages and Release Details entries — and is kept from Git by its key (TC-BRD-14)"); E2E `broadcast-tasks.e2e.mjs` ("TC-BRD-14: a link to a Release Details stream — it is in the Page list under its menu group; where the stream is not set up the link says so"); opening a built-in page: TC-BRD-13 ; browser check (Admin → Pages & reports → Broadcasts → Add broadcast… → Link → Page).
+- Pre: L1 none; E2E: the synthetic sample on a mocked GitHub (its streams not connected in this browser).
+- Steps: Add broadcast… → ＋ Add link → the Page list has the Release Details group with the streams; choose one; save; look at the banner.
+- Expected: the streams are offered by their menu keys, grouped as in the menu; saved as that key; the banner's link says "not set up on this computer"; a key outside the pattern is dropped when read.
 **TC-MOV-01 The app-location file and the links** — Req MOV-01, MOV-03, MOV-04 — L1 `app-location.test.mjs` ("MOV-01, MOV-02: app-location.json is read strictly — https addresses and GitHub owner/name only; written and read back (TC-MOV-01)", "MOV-03, MOV-04: the notice shows away from the new address; the desktop links follow the repository, else the built-in one (TC-MOV-01)").
 - Pre: L1 none.
 - Expected: only https addresses and GitHub owner/name are kept; anything else is ignored; the notice shows on an old address and in the desktop app, not at the new address; the download links are today's until a repository is set.
@@ -7479,6 +7483,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | BRD-18 | TC-BRD-12 |
 | BRD-19 | TC-BRD-12, TC-BRD-13 |
 | BRD-20 | TC-BRD-12 |
+| BRD-21 | TC-BRD-14 |
 | MOV-01 | TC-MOV-01, TC-MOV-03 |
 | MOV-02 | TC-MOV-03 |
 | MOV-03 | TC-MOV-01, TC-MOV-03 |
@@ -7548,6 +7553,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-54 | TC-PAL-01…14, TC-CAP-31, TC-CAP-32, TC-CAP-37 |
 | UC-55 | TC-QFC-01…16 |
 | UC-56 | TC-PIS-01…20, TC-PIS-22…27, TC-CHT-77 |
+| UC-57 | TC-BRD-01…09, TC-BRD-10, TC-BRD-11, TC-BRD-12, TC-BRD-13, TC-SET-13, TC-BRD-14 |
 | UC-57 | TC-BRD-01…09, TC-BRD-10, TC-BRD-11, TC-BRD-12, TC-BRD-13, TC-SET-13 |
 | UC-60 | TC-MOV-01, TC-MOV-02, TC-MOV-03 |
 
