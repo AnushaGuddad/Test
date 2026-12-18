@@ -199,7 +199,7 @@ export function RecordDialog({ kind, store, name, email, items, fields, people =
   const unusable = Boolean(store.blocked) && !store.reading
   const link = seeAll ? <button type="button" className="text-button" onClick={seeAll}>See all {many} →</button> : null
   return <>
-    <Modal eyebrow={`${area} · RECORD`} title={spec.record} full onClose={close}>
+    <Modal eyebrow={`${area} · RECORD`} title={spec.record} full guard={false} onClose={close}>
       <div className="risk-popup"><form className="risk-form" onSubmit={(event) => { event.preventDefault(); save() }}>
         {unusable && <Notice tone="warning">{store.blocked}{link && <> {link}</>}</Notice>}
         <RequiredLegend />

@@ -40,7 +40,7 @@ export function CleanupConnections({ candidates, git, azure, blocked, whereOf, l
     <form className="cleanup-connections" onSubmit={(event) => { event.preventDefault(); void run() }}>
       <p>These connections are in the shared setup in Git ({repository}) but <strong>no stream reads them</strong>. Removing one removes it for everyone at their next start; a backup of its definition (never a PAT) is kept in Git and <strong>Removed connections</strong> can restore it.</p>
       <div className="button-row"><button type="button" className="text-button" disabled={busy} onClick={() => setChosen(candidates.map((entry) => entry.profile.id))}>Select all</button><button type="button" className="text-button" disabled={busy || !chosen.length} onClick={() => setChosen([])}>Clear</button></div>
-      <ul className="cleanup-list">{candidates.map((candidate) => <li key={candidate.profile.id}><label className="check">
+      <ul className="cleanup-list" data-guard="off">{candidates.map((candidate) => <li key={candidate.profile.id}><label className="check">
         <input type="checkbox" disabled={busy} checked={chosen.includes(candidate.profile.id)} onChange={(event) => toggle(candidate.profile.id, event.target.checked)} />
         <span><strong>{viewNameOf(candidate.profile)}</strong>{candidate.stream && <> · {streamLabel(candidate.stream)}</>}<small className="muted"> {cleanupReasonText(candidate)}</small></span>
       </label>
