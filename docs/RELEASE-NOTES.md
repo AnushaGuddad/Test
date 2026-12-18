@@ -2,6 +2,16 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v21.26.0 — 2026-12-18
+
+**Broadcasts: links and tasks for a few people** (BRD-13…BRD-20; product owner, 18 Dec 2026)
+- A broadcast can carry up to three links, each a page of the app or an https:// web link, shown as buttons after the message.
+- Assign to people makes a broadcast a task shown only to them. It pops up once each time they open the app, the way the PI review reminder does, and stays at the top of every page, without Dismiss, until they mark it as done.
+- Mark as done saves the person's own name and time to Git; it needs no right and changes nothing else. The Done column shows who is done. Once everyone is done, the broadcast is Completed and gone.
+- BRD-05, BRD-07, BRD-08, BRD-10 and BRD-11 are amended. New: TC-BRD-10…TC-BRD-13 (TC-BRD-13 UAT), DF-1573…DF-1575, SM-763, SM-764, LIM-712.
+
+PR #252.
+
 ## v21.25.0 — 2026-12-18
 
 **Interoperability counted by document titles again** (QV-104, QV-36; product owner, 18 Dec 2026: "Let's go back to How it was for IOCC")

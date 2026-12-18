@@ -5720,13 +5720,21 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 
 **TC-BRD-05 The right, the write guard and the section** — Req BRD-02, BRD-11, BRD-09 — L1 `broadcasts.test.mjs` ("BRD-02, BRD-11: “Broadcasts” is permissions 16 — Tool Owner and Admin by default and for an older access.json; the write guard; Admin → Pages & reports → Broadcasts (TC-BRD-05)"); `admin-pages.test.mjs` ("SET-26, SET-42: nine Admin pages in order, each with its sections (TC-SET-13)"). Expected: the starting matrix gives the right to Tool Owner and Admin only; an access.json of permissions 15 gives it to its Admin and to nobody else, and is written back as permissions 16; the write is refused while the guard is closed; the section Broadcasts follows Table & chart defaults and is hidden without the right; a newer broadcasts.json shows a notice only on Admin → Pages & reports.
 
-**TC-BRD-06 Text only** — Req BRD-10 — L1 `broadcasts.test.mjs` ("BRD-10: the banner and the setup show the message as text only — never HTML, Markdown or a link (TC-BRD-06)"). Inspection: the banner and the setup render the message as a React text child; neither uses `dangerouslySetInnerHTML`, Markdown or a link; no `window.confirm`. Expected: as inspected; see also TC-BRD-07 (a message with HTML and a URL is shown as typed).
+**TC-BRD-06 Text only** — Req BRD-10, BRD-14 — L1 `broadcasts.test.mjs` ("BRD-10, BRD-14: the banner and the setup show the message as text only — never HTML, Markdown or a link; a link only as its own button (TC-BRD-06)"). Inspection: the banner and the setup render the message as a React text child; neither uses `dangerouslySetInnerHTML` or Markdown; the only `href` is the banner's `link.url` (a link's own address, checked https:// when read); no `window.confirm`. Expected: as inspected; see also TC-BRD-07 (a message with HTML and a URL is shown as typed).
 
 **TC-BRD-07 Broadcast for 3 days, dismissed, gone after its last day** — Req BRD-02…BRD-11 — **UAT** (UC-57) — E2E `broadcast-notices.e2e.mjs` ("TC-BRD-07: the Tool Owner broadcasts a notice for 3 days; a Team Member sees it as text and dismisses it; after its last day it is gone; a Team Member cannot add one"). Pre: access.json with a Tool Owner, everyone else a Team Member; broadcasts.json with one 30-day broadcast for everyone; the browser's clock on 17 Dec 2026. Steps: 1. As the Tool Owner open Admin → Pages & reports → Broadcasts, ＋ Add broadcast…, type a message with `<b>…</b>` and a URL, Number of days 3 (7 by default), Severity Warning, Add broadcast. 2. As a Team Member on 19 Dec open the app; Dismiss the broadcast; reload. 3. Open Pages & reports. 4. As a Scrum Master on 20 Dec open the app. Expected: broadcasts.json in Git holds the broadcast (start 17 Dec, 3 days, Warning, everyone) without an e-mail; the table lists it Active and the banner shows it; the Team Member sees it in the Warning tone as the text typed (no bold, no link) and, dismissed, not again after the reload while the other broadcast stays; the Team Member has no Broadcasts section and no Add broadcast; on 20 Dec it is not shown while the 30-day broadcast is.
 
 **TC-BRD-08 ＋n more, End now and Remove** — Req BRD-05, BRD-08 — E2E `broadcast-notices.e2e.mjs` ("TC-BRD-08: more than three broadcasts — the newest three and ＋n more; End now and Remove ask first and are saved to Git"). Expected: of five current broadcasts the newest three are shown and ＋2 more opens a pop-up with all five; End now asks first, writes the end day to Git, lists it as Ended and takes it out of the banner; Remove asks first and takes it out of Git and the table.
 
 **TC-BRD-09 No server, no Azure DevOps** — Req BRD-12 — Inspection: the broadcasts are read and written only through Git storage (`readBroadcasts`, `writeBroadcasts` in `src/useGitSharedFiles.ts`); no request to Azure DevOps or any other host is added; an app version before this one does not read `broadcasts.json` (it treats a change to it as an unknown file: the general newer-data notice). Expected: as inspected.
+
+**TC-BRD-10 Links: a page of the app or an https:// web link** — Req BRD-13, BRD-10 — L1 `broadcasts.test.mjs` ("BRD-13: links — up to three, a page of the app or an https:// web link; anything else is left out (TC-BRD-10)"). Expected: an https:// address is kept; http://, javascript:, data:, ftp:, an address with a user name and password, one without a scheme and one over 500 characters are refused; a page link keeps its id, a link without a button text gets the page id or the host; a broadcasts.json with a bad link, more than three links or a page id that is not an id keeps the good ones, at most three; Add broadcast… names the link that is not https:// ("Link 1: choose a page, or type a web link that starts with https://").
+
+**TC-BRD-11 Assigned to people — only they see it, as a pop-up** — Req BRD-15, BRD-16 — L1 `broadcasts.test.mjs` ("BRD-15, BRD-16: assigned to people — only they see it (by name, letter case ignored), it cannot be dismissed, roles are not used; no e-mail kept (TC-BRD-11)"; "BRD-16: the task pop-up — once per opening of the app, after the other start pop-ups, never together with the PI review pop-ups; the risk question waits for it (TC-BRD-11)"). Expected: the people are kept by display name, each once, never an e-mail address, and the roles are dropped; only the people see it (letter case ignored), not an Admin who is not assigned; Dismiss does not hide a task; the file round-trips; the pop-up takes the PI review pop-ups' start slot, opens once per page load and the risk question waits for it; a page link goes through the leave guard.
+
+**TC-BRD-12 Mark as done, completed, two people at once** — Req BRD-17, BRD-18, BRD-19, BRD-20, BRD-11 — L1 `broadcasts.test.mjs` ("BRD-17…BRD-19: Mark as done — only one's own name; gone for them; completed when everyone is done; done marks of two saves kept together (TC-BRD-12)"; "BRD-20: marking done needs no right, but never in View as (TC-BRD-12)"). Expected: someone not assigned changes nothing; the mark is stored under the name as assigned with the time; the task is gone for that person and still shown to the other; two saves made at the same time keep both marks and the task is Completed and shown to nobody; a mark for someone not assigned or without a valid time is not read; the save needs no right but is refused in View as, applies only the mark to the file read from Git and, on a merge, only the mark on their file.
+
+**TC-BRD-13 A task with links for two people, each marks it done** — Req BRD-13…BRD-20 — **UAT** (UC-57) — E2E `broadcast-tasks.e2e.mjs` ("TC-BRD-13: a broadcast with links assigned to two people pops up for them, each marks it done, then it is completed; nobody else sees it"). Pre: the synthetic sample's work items with the work e-mails of Ana Costa, Ben Okafor, Chen Wei and Emil Novak; everyone a Tool Owner in access.json; the browser's clock on 17 Dec 2026. Steps: 1. As Emil open Admin → Pages & reports → Broadcasts, ＋ Add broadcast…, type "Sign the PI 2027.1 release plan.", ＋ Add link → Pulse Check, ＋ Add link → A web link http://example.invalid/plan with the button text "The plan", Assign to people Ana Costa and Ben Okafor, Add broadcast; change the address to https://, Add broadcast. 2. As Ana open the app; Later; Pulse Check → in the notice; Mark as done; reload. 3. As Chen open the app and Pages & reports → Broadcasts. 4. As Ben open the app and Mark as done in the pop-up; open Pages & reports → Broadcasts. Expected: (1) the http:// link is refused with its reason; broadcasts.json holds the two names (no e-mail), the two links and no roles; the table says 0 of 2 done; Emil does not see it; (2) "A task for you" pops up with the message, Pulse Check → and The plan → (a new tab, the https:// address); Later closes it; the notice has no Dismiss; Pulse Check → opens Pulse Check; Mark as done saves Ana's name only and the notice goes; after the reload no pop-up; (3) Chen sees neither the notice nor the pop-up; (4) both names are in Git, the row is Completed with 2 of 2 done and nobody sees it; no page errors.
 
 ## 7. Requirements coverage matrix
 
@@ -7401,14 +7409,22 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | BRD-02 | TC-BRD-05, TC-BRD-07 |
 | BRD-03 | TC-BRD-03, TC-BRD-07 |
 | BRD-04 | TC-BRD-03, TC-BRD-07 |
-| BRD-05 | TC-BRD-01, TC-BRD-08 |
+| BRD-05 | TC-BRD-01, TC-BRD-08, TC-BRD-13 |
 | BRD-06 | TC-BRD-01, TC-BRD-07 |
 | BRD-07 | TC-BRD-02, TC-BRD-07 |
 | BRD-08 | TC-BRD-02, TC-BRD-07, TC-BRD-08 |
 | BRD-09 | TC-BRD-04, TC-BRD-05, TC-BRD-07 |
-| BRD-10 | TC-BRD-04, TC-BRD-06, TC-BRD-07 |
-| BRD-11 | TC-BRD-05, TC-BRD-07 |
+| BRD-10 | TC-BRD-04, TC-BRD-06, TC-BRD-07, TC-BRD-10 |
+| BRD-11 | TC-BRD-05, TC-BRD-07, TC-BRD-12 |
 | BRD-12 | TC-BRD-09 |
+| BRD-13 | TC-BRD-10, TC-BRD-13 |
+| BRD-14 | TC-BRD-06, TC-BRD-11, TC-BRD-13 |
+| BRD-15 | TC-BRD-11, TC-BRD-13 |
+| BRD-16 | TC-BRD-11, TC-BRD-13 |
+| BRD-17 | TC-BRD-12, TC-BRD-13 |
+| BRD-18 | TC-BRD-12 |
+| BRD-19 | TC-BRD-12, TC-BRD-13 |
+| BRD-20 | TC-BRD-12 |
 
 ### Use-case coverage
 
@@ -7472,7 +7488,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-54 | TC-PAL-01…14, TC-CAP-31, TC-CAP-32, TC-CAP-37 |
 | UC-55 | TC-QFC-01…16 |
 | UC-56 | TC-PIS-01…20, TC-PIS-22…27, TC-CHT-77 |
-| UC-57 | TC-BRD-01…09, TC-SET-13 |
+| UC-57 | TC-BRD-01…09, TC-BRD-10, TC-BRD-11, TC-BRD-12, TC-BRD-13, TC-SET-13 |
 
 ## 8. Result record
 
