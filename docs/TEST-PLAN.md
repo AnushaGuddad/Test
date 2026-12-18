@@ -5791,6 +5791,8 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 - Expected: the creator's e-mail is the first owner; ＋ Add page… asks who contributes; Page rights… is on the page for its owners and the Tool Owner.
 
 **TC-PGR-03 A Team Member contributes; the owner limits it on the page** — Req PGR-01…PGR-05 — E2E `page-rights.e2e.mjs` ("TC-PGR-03: a Team Member contributes by default and edits only the rows they added; the owner sets \"Only the owners\" in Page rights…, and then the Team Member views only") ; browser check (an On-Demand page as a Team Member and as its owner).
+
+**TC-PGR-04 Contributors can change every row** — Req PGR-07, PGR-04 — L1 `page-builder.test.mjs` ("PGR-07: \"Contributors can change every row\" — off by default; on, every contributor changes any row, not the owners' bulk tools (TC-PGR-04)"); E2E `bulk-edit.e2e.mjs` ("TC-OND-163: …"); browser check: the owner ticks **Contributors can change every row** in ⋯ → Page rights… and saves; a contributor can then tick and edit a row someone else added.
 - Pre: E2E: a mocked GitHub; everyone a Team Member without On-Demand role rights; CoNQ owned by Ana with a row by Tom and a row by Ana.
 - Steps: Tom opens CoNQ; Ana opens ⋯ → Page rights… → Only the owners → Save to Git; Tom opens CoNQ again.
 - Expected: Tom adds rows and edits his row, not Ana's (the reason names who added it), and cannot open Page rights… or Upload Excel…; menu-layout.json holds contribute "owners"; then Tom's ＋ Add row and Edit are disabled with the reason.
@@ -7507,6 +7509,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | PGR-03 | TC-PGR-01, TC-PGR-03 |
 | PGR-04 | TC-PGR-01, TC-PGR-03 |
 | PGR-05 | TC-PGR-02, TC-PGR-03 |
+| PGR-07 | TC-PGR-04, TC-OND-163 |
 
 ### Use-case coverage
 
@@ -7572,7 +7575,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-56 | TC-PIS-01…20, TC-PIS-22…27, TC-CHT-77 |
 | UC-57 | TC-BRD-01…09, TC-BRD-10, TC-BRD-11, TC-BRD-12, TC-BRD-13, TC-SET-13, TC-BRD-14 |
 | UC-57 | TC-BRD-01…09, TC-BRD-10, TC-BRD-11, TC-BRD-12, TC-BRD-13, TC-SET-13 |
-| UC-58 | TC-PGR-01, TC-PGR-02, TC-PGR-03 |
+| UC-58 | TC-PGR-01, TC-PGR-02, TC-PGR-03, TC-PGR-04 |
 
 ## 8. Result record
 

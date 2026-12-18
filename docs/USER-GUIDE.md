@@ -324,7 +324,7 @@ Make the columns and rows of a new Table (Build your own) page from an Excel or 
 4. Type the new value. Leave it empty to clear the field.
 5. Choose **Save to Git**.
 
-Owners can tick any row. Contributors can tick only the rows they added.
+Owners can tick any row. Contributors can tick only the rows they added. To let every contributor change every row, an owner ticks **Contributors can change every row** in ⋯ → Page rights….
 
 **Group by and Filter by column** [v10.41.0]
 

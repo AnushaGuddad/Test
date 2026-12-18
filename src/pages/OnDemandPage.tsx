@@ -99,7 +99,7 @@ export function OnDemandPage({ git, store, pageId, me, onOpen, kind = 'table-ins
   // OND-66: in Sample nothing of the page is saved — rows, columns, charts, its name, converting or deleting it.
   const sample = isSamplePage(page)
   const sampleBlock = sample && page ? sampleReason(page.name) : ''
-  const rights = page ? pageRights(viewer, menu.layout, page.id) : { setup: false, rows: false, owner: false, editAll: false }
+  const rights = page ? pageRights(viewer, menu.layout, page.id) : { setup: false, rows: false, owner: false, editAll: false, anyRow: false }
   // PGR-02, PGR-03: who adds rows is the page's own setting (its owners decide, in the page's settings).
   const contributeMode = page ? contributeOf(placementOf(menu.layout, page.id)) : 'everyone'
   const rowsReason = gitReason || sampleBlock || (rights.rows ? '' : viewer.readOnly ? block.noteFor('on this page', 'ondemand.edit') : `Only the owners${contributeMode === 'named' ? ' and the contributors named' : ''} of ${page?.name ?? 'this page'} add rows here (its owners set who contributes in the page's settings).`)
@@ -168,7 +168,7 @@ export function OnDemandPage({ git, store, pageId, me, onOpen, kind = 'table-ins
   const meReason = rowFiles && !me ? 'Set your work email in My settings to edit rows of this page: the row lock names who is editing.' : ''
   const editRowsReason = rowsReason || meReason
   // PGR-04: a contributor changes, hides and shows the rows they added; the owners change anyone's.
-  const rowReason = (row: OnDemandRow) => editRowsReason || (rights.editAll || ownRow(row, me) ? '' : `You can change the rows you added; this row was added by ${row.addedBy || 'someone else'}. The owners of ${page.name} change anyone's rows.`)
+  const rowReason = (row: OnDemandRow) => editRowsReason || (rights.anyRow || ownRow(row, me) ? '' : `You can change the rows you added; this row was added by ${row.addedBy || 'someone else'}. The owners of ${page.name} change anyone's rows.`)
   const isNewRow = (row: OnDemandRow) => !page.rows.some((entry) => entry.id === row.id)
   const ownersOnly = rights.editAll ? '' : `Only the owners of ${page?.name ?? 'this page'} change many rows at once; you can change the rows you added one by one.`
   const canRelease = !gitReason && !viewer.readOnly && (viewer.manager || rights.owner)
@@ -247,7 +247,7 @@ export function OnDemandPage({ git, store, pageId, me, onOpen, kind = 'table-ins
     const ids = [...chosen], fields = bulkColumns(page).filter((column) => column.id in values).map((column) => column.name)
     let done = { changed: [] as string[], same: 0, skipped: [] as ReturnType<typeof applyBulkEdit>['skipped'] }
     await inBackground(`Edit selected rows · ${page.name}`, async () => {
-      const saved = await store.update(page.id, (base) => { const next = applyBulkEdit(base, ids, values, { by: me, locked: lockedKeys, mayChange: (row) => rights.editAll || ownRow(row, me) }); done = next; return next.page }, bulkCommit(page, fields, ids.length))
+      const saved = await store.update(page.id, (base) => { const next = applyBulkEdit(base, ids, values, { by: me, locked: lockedKeys, mayChange: (row) => rights.anyRow || ownRow(row, me) }); done = next; return next.page }, bulkCommit(page, fields, ids.length))
       return { value: saved, text: resultText(saved, bulkResult(done, fields)) }
     })
     setBulkEditing(false); setSelected([])
@@ -697,12 +697,12 @@ function BulkEditDialog({ eyebrow, page, rows, rowFiles, onCancel, onSave }: { e
   }
   return <Modal title={`Change ${rows} row${rows === 1 ? '' : 's'}`} eyebrow={eyebrow} dirty={Object.keys(values).length > 0} onClose={() => { if (!busy) onCancel() }}>
     <form onSubmit={(event) => void submit(event)} className="od-bulk-form" aria-label="Edit selected rows">
-      <p className="muted">Tick the fields to change: each ticked field gets the value you give in all {rows} selected row{rows === 1 ? '' : 's'}; left empty, it is cleared. The other fields stay as they are.</p>
+      <p className="muted">Tick the fields to change. Each gets the same value in all {rows} row{rows === 1 ? '' : 's'}. An empty value clears the field.</p>
       <fieldset className="od-bulk-fields"><legend>Fields to change</legend>
         {columns.map((column) => <label key={column.id} className="check"><input type="checkbox" aria-label={`Change ${column.name}`} checked={column.id in values} onChange={(event) => pick(column.id, event.target.checked)} />{column.name}</label>)}
       </fieldset>
       {columns.filter((column) => column.id in values).map((column, index) => <Field key={column.id} column={column} value={values[column.id]} first={index === 0} onChange={(value) => { setError(''); setValues((current) => ({ ...current, [column.id]: value })) }} />)}
-      <p className="muted">Rows being edited by someone else when you save are skipped and named in Background jobs. Each changed row gets an entry in its History; saved to Git at once{rowFiles ? ', every changed row file in one commit' : ''}.</p>
+      <p className="muted">Rows that someone else is editing are skipped. Background jobs lists them. Each changed row gets a History entry{rowFiles ? '; all rows are saved in one commit' : ''}.</p>
       {(error || (Object.keys(values).length > 0 && problem)) && <Notice tone="error">{error || problem}</Notice>}
       <div className="modal-actions">
         <button type="button" className="ghost" disabled={busy} onClick={onCancel}>Cancel</button>

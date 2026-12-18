@@ -15,7 +15,7 @@ after(async () => { await app.stop() })
 
 const lead = 'lead@example.com', kim = 'kim@example.com'
 const policy = () => { const value = defaultPolicy(); value.defaultRole = 'Team Member'; value.members = { [lead]: ['Tool Owner'] }; return serializeAccess(value) }
-const layout = () => JSON.stringify({ schema: 1, kind: 'menu-layout', groups: {}, pages: { 'qe-releases': { type: 'table', group: 'on-demand', order: 1, icon: '▦', owners: [] } } })
+const layout = () => JSON.stringify({ schema: 1, kind: 'menu-layout', groups: {}, pages: { 'qe-releases': { type: 'table', group: 'on-demand', order: 1, icon: '▦', owners: [lead] } } })
 const releases = () => JSON.stringify({
   schema: 1, kind: 'on-demand-page', id: 'qe-releases', name: 'QE releases', description: 'Releases and their QE', keyPrefix: 'QER',
   columns: [{ id: 'c1', name: 'Release', type: 'text', options: [], required: true }, { id: 'c2', name: 'QE', type: 'text', options: [], required: false }],
@@ -59,7 +59,7 @@ async function shoot(page, name) {
   await page.screenshot({ path: `${shots}/${name}-1440-light.png` })
 }
 
-test('TC-OND-163: Edit selected rows — the owner ticks two rows, sets the QE once, saved to Git with a History entry per row; a contributor ticks only their own rows', async () => {
+test('TC-OND-163: Edit selected rows — the owner ticks two rows, sets the QE once, saved to Git with a History entry per row; a contributor ticks only their own rows, or every row once the owner allows it (TC-PGR-04)', async () => {
   const gh = repository()
   const { page, context, errors } = await open(gh)
   await navigate(page, 'QE releases')
@@ -102,4 +102,27 @@ test('TC-OND-163: Edit selected rows — the owner ticks two rows, sets the QE o
   await shoot(member.page, 'bulk-edit-contributor')
   assert.deepEqual(member.errors, [])
   await member.context.close()
+
+  // PGR-07: the owner lets contributors change every row (⋯ → Page rights…); then the contributor can tick any row.
+  const owner = await open(gh)
+  await navigate(owner.page, 'QE releases')
+  await owner.page.locator('.od-panel table tbody tr', { hasText: 'QER-0003' }).waitFor()
+  await (await menuOf(owner.page, 'page QE releases')).getByRole('menuitem', { name: 'Page rights…' }).click()
+  const rights = owner.page.getByRole('dialog', { name: 'Who changes QE releases' })
+  const shared = rights.getByRole('checkbox', { name: /Contributors can change every row/ })
+  assert.equal(await shared.isChecked(), false, 'off by default')
+  await shared.check()
+  await shoot(owner.page, 'bulk-edit-shared-rows')
+  await rights.getByRole('button', { name: 'Save to Git' }).click()
+  await rights.waitFor({ state: 'detached' })
+  await until(() => (gh.read('menu-layout.json') ?? '').includes('"sharedRows": true'), 'the setting saved to Git')
+  await owner.context.close()
+  const anyone = await open(gh, kim)
+  await navigate(anyone.page, 'QE releases')
+  const first = anyone.page.locator('.od-panel table tbody tr', { hasText: 'QER-0001' })
+  await first.waitFor()
+  await first.getByRole('checkbox', { name: 'Select QER-0001' }).check()
+  assert.equal(await first.getByRole('button', { name: /^Edit row/ }).isDisabled(), false, 'and edit it one by one')
+  assert.deepEqual(anyone.errors, [])
+  await anyone.context.close()
 })
