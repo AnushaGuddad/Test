@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { roles } from '../access'
 import { recordJob } from '../backgroundJobs'
 import { pages } from '../pages/registry'
-import { addBroadcast, cleanPeople, doneBy, doneCount, isTask, maxLinks, maxUrl, safeUrl, type BroadcastInput, type BroadcastLink, addDays, broadcastProblem, broadcastsFile, broadcastsNow, defaultDays, emptyBroadcasts, endBroadcast, endOf, maxDays, maxMessage, newBroadcastId, parseBroadcasts, removeBroadcast, serializeBroadcasts, setBroadcasts, statusOf, subscribeBroadcasts, type Broadcast, type BroadcastsFile, type BroadcastStatus, type Severity } from '../broadcasts'
+import { addBroadcast, cleanPeople, doneBy, doneCount, isTask, maxLinks, maxUrl, safeUrl, type BroadcastInput, type BroadcastLink, type LinkPage, addDays, broadcastProblem, broadcastsFile, broadcastsNow, defaultDays, emptyBroadcasts, endBroadcast, endOf, maxDays, maxMessage, newBroadcastId, parseBroadcasts, removeBroadcast, serializeBroadcasts, setBroadcasts, statusOf, subscribeBroadcasts, type Broadcast, type BroadcastsFile, type BroadcastStatus, type Severity } from '../broadcasts'
 import { utcToday } from '../businessTime'
 import { formatDate, formatDateTime } from '../format'
 import { useWriteBlock } from '../useCan'
@@ -19,16 +19,18 @@ const audienceText = (entry: Pick<Broadcast, 'audience' | 'people'>) => entry.pe
 // BRD-19: who of the people assigned marked it done, and who not yet.
 const doneText = (entry: Broadcast) => isTask(entry) ? `${doneCount(entry)} of ${entry.people!.length} done` : ''
 const doneTitle = (entry: Broadcast) => isTask(entry) ? `Done: ${entry.people!.filter((name) => doneBy(entry, name)).join(', ') || 'nobody yet'}. Not yet: ${entry.people!.filter((name) => !doneBy(entry, name)).join(', ') || 'nobody'}.` : ''
-const menuPages = pages.filter((page) => !page.hidden && page.id !== 'admin')
-const pageLabel = (id: string) => pages.find((page) => page.id === id)?.label ?? id
-const linkText = (link: BroadcastLink) => link.url ? `${link.label} (${link.url})` : `${link.label} (page ${pageLabel(link.page!)})`
+// BRD-21: the pages a link can open — every page of the menu (given by the app: built-in, added and Release Details pages),
+// else the built-in ones; a page no longer in the menu keeps its key as its name.
+const builtIn: LinkPage[] = pages.filter((page) => !page.hidden && page.id !== 'admin').map((page) => ({ key: page.id, label: page.label, group: page.group }))
 const short = (message: string) => message.length > 60 ? `${message.slice(0, 59)}…` : message
 
 // BRD-02…BRD-05: Admin → Pages & reports → Broadcasts — every broadcast in broadcasts.json (current, scheduled and ended,
 // newest start first) with End now and Remove, and Add broadcast… (message, Info / Warning, start date, number of days,
 // audience). Changed by the holders of “Broadcasts: add, end and remove notices shown to the team” (by default Tool Owner
 // and Admin); saved to Git at once (queued and merged, GIT-17) with who and when. Everyone else does not see the section.
-export function BroadcastsPanel({ git, by, people }: { git: GitStorage; by: string; people: string[] }) {
+export function BroadcastsPanel({ git, by, people, linkPages = builtIn }: { git: GitStorage; by: string; people: string[]; linkPages?: LinkPage[] }) {
+  const pageLabel = (key: string) => linkPages.find((page) => page.key === key)?.label ?? builtIn.find((page) => page.key === key)?.label ?? key
+  const linkText = (link: BroadcastLink) => link.url ? `${link.label} (${link.url})` : `${link.label} (page ${pageLabel(link.page!)})`
   const file = useSyncExternalStore(subscribeBroadcasts, broadcastsNow)
   const today = utcToday(useNow(60000))
   const [error, setError] = useState('')
@@ -74,7 +76,7 @@ export function BroadcastsPanel({ git, by, people }: { git: GitStorage; by: stri
       <WriteBlocked reason={blocked} />
       <DataTable id="admin-broadcasts" columns={columns} rows={rows} rowKey={(row) => row.id} exportName="Broadcasts" defaultSort={{ id: 'start', desc: true }} empty="No broadcasts yet." />
     </TablePanel>
-    {adding && <AddDialog today={today} blocked={blocked} people={people} onClose={() => setAdding(false)} onSave={async (input) => {
+    {adding && <AddDialog linkPages={linkPages} today={today} blocked={blocked} people={people} onClose={() => setAdding(false)} onSave={async (input) => {
       await save(addBroadcast(broadcastsNow(), newBroadcastId(new Date()), input, by, new Date().toISOString()), `Add broadcast: ${short(input.message)}`, `Saved to Git: the broadcast “${short(input.message)}”, shown from ${formatDate(input.start)} for ${input.days} day${input.days === 1 ? '' : 's'}.`)
       setAdding(false)
     }} />}
@@ -87,7 +89,9 @@ export function BroadcastsPanel({ git, by, people }: { git: GitStorage; by: stri
   </>
 }
 
-function AddDialog({ today, blocked, people, onSave, onClose }: { today: string; blocked: string; people: string[]; onSave: (input: BroadcastInput) => Promise<void>; onClose: () => void }) {
+function AddDialog({ linkPages, today, blocked, people, onSave, onClose }: { linkPages: LinkPage[]; today: string; blocked: string; people: string[]; onSave: (input: BroadcastInput) => Promise<void>; onClose: () => void }) {
+  const pageLabel = (key: string) => linkPages.find((page) => page.key === key)?.label ?? key
+  const groups = [...new Set(linkPages.map((page) => page.group))]
   const [message, setMessage] = useState('')
   const [severity, setSeverity] = useState<Severity>('info')
   const [start, setStart] = useState(today)
@@ -120,12 +124,12 @@ function AddDialog({ today, blocked, people, onSave, onClose }: { today: string;
         {links.map((link, index) => <div key={index} className="form-row">
           <label>Link {index + 1}<select value={link.kind} onChange={(event) => setLink(index, { kind: event.target.value === 'url' ? 'url' : 'page' })}><option value="page">A page of the app</option><option value="url">A web link</option></select></label>
           {link.kind === 'page'
-            ? <label>Page<select value={link.page} onChange={(event) => setLink(index, { page: event.target.value })}>{menuPages.map((page) => <option key={page.id} value={page.id}>{page.label}</option>)}</select></label>
+            ? <label>Page<select value={link.page} onChange={(event) => setLink(index, { page: event.target.value })}>{groups.map((group) => <optgroup key={group} label={group}>{linkPages.filter((page) => page.group === group).map((page) => <option key={page.key} value={page.key}>{page.label}</option>)}</optgroup>)}</select></label>
             : <label>Web link<input type="url" inputMode="url" placeholder="https://…" maxLength={maxUrl} value={link.url} onChange={(event) => setLink(index, { url: event.target.value })} /></label>}
           <label>Button text<input type="text" maxLength={60} placeholder={link.kind === 'page' ? pageLabel(link.page) : 'The web site’s name'} value={link.label} onChange={(event) => setLink(index, { label: event.target.value })} /></label>
           <button type="button" className="text-button danger-text" aria-label={`Remove link ${index + 1}`} onClick={() => setLinks((list) => list.filter((_, at) => at !== index))}>Remove</button>
         </div>)}
-        {links.length < maxLinks && <button type="button" className="text-button" onClick={() => setLinks((list) => [...list, { kind: 'page', page: menuPages[0]?.id ?? 'home', url: '', label: '' }])}>＋ Add link</button>}
+        {links.length < maxLinks && <button type="button" className="text-button" onClick={() => setLinks((list) => [...list, { kind: 'page', page: linkPages[0]?.key ?? 'home', url: '', label: '' }])}>＋ Add link</button>}
         <small>Up to {maxLinks}: a page of the app (opened here, for those whose role can open it) or a web link that starts with https:// (opened in a new tab).</small>
       </fieldset>
       <MultiSelect label="Assign to people" search options={people.filter((name) => cleanPeople([name]).length > 0).map((name) => [name, name])} value={assigned} onChange={setAssigned} emptyLabel="Nobody (by audience)" />
