@@ -42,3 +42,14 @@ test('UI-50: the preview draws the real table and chart under the values given, 
   assert.match(panel, /<DesignPreview defaults=\{current\} \/>/, 'How it looks: the saved values')
   assert.match(panel, /<DesignPreview defaults=\{normalizeTableDefaults\(draft\)\} parts=\{\[section\]\} \/>/, 'each Edit… pop-up: the values being chosen')
 })
+
+test('UI-51: Alternating row colours — a Design default of every table, off unless set; kept from Git as a yes/no only (TC-UI-46)', async () => {
+  const { normalizeTableDefaults, tableDefaults } = await import('../src/tableDefaults.ts')
+  assert.equal(tableDefaults.stripedRows, false, 'off: tables look as before')
+  assert.equal(normalizeTableDefaults({ stripedRows: true }).stripedRows, true)
+  assert.equal(normalizeTableDefaults({ stripedRows: 'yes' }).stripedRows, false, 'only true or false')
+  const table = readFileSync(new URL('../src/components/DataTable.tsx', import.meta.url), 'utf8')
+  assert.match(table, /\$\{defaults\.stripedRows \? ' data-table-striped' : ''\}/)
+  assert.match(css, /\.data-table-striped tbody tr:not\(\.data-table-group\):not\(\.matrix-total\):not\(\[class\*="hl-"\]\):nth-child\(even\) td\{background:var\(--surface-2\)\}/, 'a token, not a colour of its own')
+  assert.match(panel, /flag\('stripedRows', 'Alternating row colours'/, 'set in Design defaults → Tables → Edit…')
+})

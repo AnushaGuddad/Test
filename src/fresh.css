@@ -1609,3 +1609,7 @@ input[type=color].pir-colour{width:64px;height:36px;padding:2px !important;min-w
 .design-preview-screen{display:grid;gap:10px;padding:12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface-2)}
 .design-preview-popup{display:grid;gap:4px}
 .design-preview-box{display:block;block-size:20px;border:1px solid var(--accent-line);border-radius:6px;background:var(--accent-soft)}
+
+/* UI-51: Design defaults → Tables → Alternating row colours — every second body row tinted (not group, total or highlighted
+   rows, which keep their own look); hover as every table. */
+.data-table-striped tbody tr:not(.data-table-group):not(.matrix-total):not([class*="hl-"]):nth-child(even) td{background:var(--surface-2)}
