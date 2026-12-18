@@ -47,7 +47,7 @@ import { AccessPanel } from '../components/AccessPanel'
 import { SharedTimePanel } from '../components/SharedTimePanel'
 import { CalculationProfilesPanel } from '../components/CalculationProfilesPanel'
 import { CapacityRolesPanel } from '../components/CapacityRolesPanel'
-import { defaultPolicy, toolOwnerExists, withGrants, type Action, type Role } from '../access'
+import { canManagePages, defaultPolicy, toolOwnerExists, withGrants, type Action, type Role } from '../access'
 import { PeoplePanel } from '../components/PeoplePanel'
 import { ChangeLogPanel } from '../components/PeopleLog'
 import { usePeopleLog } from '../usePeopleLog'
@@ -73,6 +73,7 @@ import { RecordsSetupPanel } from '../components/RecordsSetupPanel'
 const RecordFieldsPanel = lazy(() => import('../components/RecordFieldsPanel').then((module) => ({ default: module.RecordFieldsPanel })))
 // RFE-02: the Epic for created Features of improvements and AI initiatives, loaded on demand.
 // BRD-02: the broadcasts setup, loaded when its section is opened (NFR-08).
+const AppLocationPanel = lazy(() => import('../components/AppLocationPanel').then((module) => ({ default: module.AppLocationPanel })))
 const BroadcastsPanel = lazy(() => import('../components/BroadcastsPanel').then((module) => ({ default: module.BroadcastsPanel })))
 const RecordFeatureEpicPanel = lazy(() => import('../components/RecordFeatureEpicPanel').then((module) => ({ default: module.RecordFeatureEpicPanel })))
 import { recordKinds, type RecordKindKey } from '../recordsSetup'
@@ -417,6 +418,8 @@ export function AdminPage({ store, month, azure, git, access, featureSetup, epic
       pack: <MonthlyPackSetupPanel pack={monthlyPack} git={git} items={azure.items} />,
       // UI-12: Design defaults.
       tables: <DesignDefaultsPanel store={store} git={git} canEdit={can('layout.defaults')} by={nameOf(azure.items, azure.creatorEmail)} />,
+      // MOV-02: where the app lives — the Tool Owner ("Manage pages and menu groups") only.
+      location: <Suspense fallback={<p className="muted" role="status">Loading the app address…</p>}><AppLocationPanel git={git} by={nameOf(azure.items, azure.creatorEmail)} canEdit={!git.connected ? 'Connect Git storage first: the app address is shared through Git.' : git.readOnly ? 'View only: your Git token can read but not save.' : git.isSample ? 'Synthetic sample data is loaded: nothing is saved to Git.' : access.viewingAs ? 'Read only while viewing as someone else.' : canManagePages(access.policy, access.rights) ? '' : 'Only the Tool Owner (“Manage pages and menu groups”) sets where the app lives.'} /></Suspense>,
       broadcasts: <Suspense fallback={<p className="muted" role="status">Loading the broadcasts…</p>}><BroadcastsPanel git={git} by={nameOf(azure.items, azure.creatorEmail)} people={peopleEntries.map((entry) => entry.name)} /></Suspense>,
       // REC-08: the setup of each kind of the shared records (SET-43 sub-sections).
       // RCF-06: under it the kind's fields (its manage permission), loaded on demand.

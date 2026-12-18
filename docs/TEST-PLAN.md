@@ -5765,6 +5765,19 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 
 **TC-BRD-13 A task with links for two people, each marks it done** — Req BRD-13…BRD-20 — **UAT** (UC-57) — E2E `broadcast-tasks.e2e.mjs` ("TC-BRD-13: a broadcast with links assigned to two people pops up for them, each marks it done, then it is completed; nobody else sees it"). Pre: the synthetic sample's work items with the work e-mails of Ana Costa, Ben Okafor, Chen Wei and Emil Novak; everyone a Tool Owner in access.json; the browser's clock on 17 Dec 2026. Steps: 1. As Emil open Admin → Pages & reports → Broadcasts, ＋ Add broadcast…, type "Sign the PI 2027.1 release plan.", ＋ Add link → Pulse Check, ＋ Add link → A web link http://example.invalid/plan with the button text "The plan", Assign to people Ana Costa and Ben Okafor, Add broadcast; change the address to https://, Add broadcast. 2. As Ana open the app; Later; Pulse Check → in the notice; Mark as done; reload. 3. As Chen open the app and Pages & reports → Broadcasts. 4. As Ben open the app and Mark as done in the pop-up; open Pages & reports → Broadcasts. Expected: (1) the http:// link is refused with its reason; broadcasts.json holds the two names (no e-mail), the two links and no roles; the table says 0 of 2 done; Emil does not see it; (2) "A task for you" pops up with the message, Pulse Check → and The plan → (a new tab, the https:// address); Later closes it; the notice has no Dismiss; Pulse Check → opens Pulse Check; Mark as done saves Ana's name only and the notice goes; after the reload no pop-up; (3) Chen sees neither the notice nor the pop-up; (4) both names are in Git, the row is Completed with 2 of 2 done and nobody sees it; no page errors.
 
+**TC-MOV-01 The app-location file and the links** — Req MOV-01, MOV-03, MOV-04 — L1 `app-location.test.mjs` ("MOV-01, MOV-02: app-location.json is read strictly — https addresses and GitHub owner/name only; written and read back (TC-MOV-01)", "MOV-03, MOV-04: the notice shows away from the new address; the desktop links follow the repository, else the built-in one (TC-MOV-01)").
+- Pre: L1 none.
+- Expected: only https addresses and GitHub owner/name are kept; anything else is ignored; the notice shows on an old address and in the desktop app, not at the new address; the download links are today's until a repository is set.
+
+**TC-MOV-02 The desktop updater's source** — Req MOV-05, MOV-06 — L1 `app-location.test.mjs` ("MOV-05, MOV-06: the desktop updater keeps the fixed desktop-latest release and its SHA-256; a new repository only with the repository switch and the person's own confirmation (TC-MOV-02)") ; desktop check (a build with ALLOW_UPDATE_SOURCE_CHANGE=true: the dialog, Not now, then Take updates from the new place).
+- Pre: L1 none; desktop check: a Windows or macOS build.
+- Expected: the release address is always github.com/{owner/name}/releases/download/desktop-latest/; without the switch the built-in source is used and nothing is asked; with it the desktop app asks in its own dialog; the SHA-256 check is unchanged.
+
+**TC-MOV-03 The Tool Owner sets where the app has moved** — Req MOV-01…MOV-04 — E2E `app-location.e2e.mjs` ("TC-MOV-03: the Tool Owner sets the new web address and repository; every copy says the app has moved and the desktop links follow; a Team Member cannot set it") ; browser check (Admin → Pages & reports → App address).
+- Pre: E2E: a mocked GitHub; a Tool Owner and a Team Member.
+- Steps: the Tool Owner opens App address → Edit… (starts with ponkritz/Test) → a new web address and repository → Save to Git; the Team Member opens the app.
+- Expected: app-location.json holds them (no e-mail); the Team Member sees "This app has moved to …" with the link and the desktop links of the new repository, and no App address section.
+
 ## 7. Requirements coverage matrix
 
 | Requirement | Test cases |
@@ -7466,6 +7479,12 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | BRD-18 | TC-BRD-12 |
 | BRD-19 | TC-BRD-12, TC-BRD-13 |
 | BRD-20 | TC-BRD-12 |
+| MOV-01 | TC-MOV-01, TC-MOV-03 |
+| MOV-02 | TC-MOV-03 |
+| MOV-03 | TC-MOV-01, TC-MOV-03 |
+| MOV-04 | TC-MOV-01, TC-MOV-03 |
+| MOV-05 | TC-MOV-02 |
+| MOV-06 | TC-MOV-02 |
 
 ### Use-case coverage
 
@@ -7530,6 +7549,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-55 | TC-QFC-01…16 |
 | UC-56 | TC-PIS-01…20, TC-PIS-22…27, TC-CHT-77 |
 | UC-57 | TC-BRD-01…09, TC-BRD-10, TC-BRD-11, TC-BRD-12, TC-BRD-13, TC-SET-13 |
+| UC-60 | TC-MOV-01, TC-MOV-02, TC-MOV-03 |
 
 ## 8. Result record
 
