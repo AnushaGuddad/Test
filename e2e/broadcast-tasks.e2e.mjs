@@ -100,3 +100,32 @@ test('TC-BRD-13: a broadcast with links assigned to two people pops up for them,
   assert.deepEqual(ben.errors, [])
   await ben.context.close()
 })
+
+// BRD-21 (TC-BRD-14): the Page list offers every page of the menu, grouped as in the menu — here a Release Details stream of
+// the synthetic sample — and where it is not set up, the link says so (as the menu's "not set up" entry).
+test('TC-BRD-14: a link to a Release Details stream — it is in the Page list under its menu group; where the stream is not set up the link says so', async () => {
+  const repo = peopleRepo({ profiles: sampleProfiles })
+  const owner = await open(repo, 'emil@example.com')
+  await openSection(owner.page, 'Pages & reports', 'Broadcasts')
+  await owner.page.locator('.broadcasts-setup').getByRole('button', { name: '＋ Add broadcast…' }).click()
+  const dialog = owner.page.getByRole('dialog', { name: 'Add a broadcast' })
+  await dialog.getByRole('textbox', { name: 'Message' }).fill('Check the Clinical Platform releases.')
+  await dialog.getByRole('button', { name: '＋ Add link' }).click()
+  const pageList = dialog.getByRole('combobox', { name: 'Page' })
+  const groups = await pageList.locator('optgroup').evaluateAll((list) => list.map((group) => group.label))
+  assert.ok(groups.includes('Release Details'), `grouped as in the menu: ${groups.join(', ')}`)
+  const streams = await pageList.locator('optgroup[label="Release Details"] option').evaluateAll((list) => list.map((option) => ({ value: option.value, label: option.textContent })))
+  const stream = streams.find((entry) => /^release:/.test(entry.value))
+  assert.ok(stream, `a stream by the menu's key: ${streams.map((entry) => entry.value).join(', ')}`)
+  await pageList.selectOption(stream.value)
+  await dialog.getByRole('button', { name: 'Add broadcast' }).click()
+  await dialog.waitFor({ state: 'detached' })
+  const saved = () => Object.values(file(repo).broadcasts).find((entry) => entry.message === 'Check the Clinical Platform releases.')
+  await until(() => Boolean(saved()), 'broadcasts.json saved to Git')
+  assert.deepEqual(saved().links, [{ label: stream.label, page: stream.value }])
+  // Everyone (the sender too) sees it. The sample's streams have no connection in this browser, so the link says why it
+  // cannot open (as the menu's "not set up" entry) instead of "your role cannot open this page".
+  await banner(owner.page).getByText(`${stream.label}: not set up on this computer`).waitFor()
+  assert.deepEqual(owner.errors, [])
+  await owner.context.close()
+})
