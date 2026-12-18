@@ -135,7 +135,7 @@ async function everyTab(page, where, counted) {
 
 for (const scheme of ['light', 'dark']) {
   test(`TC-UI-39: every filter bar, controls row and toolbar of the pages of the sample has one control height (36 px) and one line (${scheme})`, { timeout: 900_000 }, async () => {
-    const { page, errors } = await openSampleOnGit(app, { width: 1440, height: 900 })
+    const { page, errors } = await openSampleOnGit(app, { width: 1440, height: 900, allFilters: false })
     await page.emulateMedia({ colorScheme: scheme })
     await page.evaluate((value) => document.documentElement.setAttribute('data-theme', value), scheme)
     for (const group of await page.locator('.sidebar nav button.nav-group').all()) if ((await group.getAttribute('aria-expanded')) === 'false') await group.click()
@@ -160,7 +160,7 @@ for (const scheme of ['light', 'dark']) {
 
 test('TC-UI-40: a tab has a hover tint and a focus ring, and the chosen tab is marked (light and dark)', { timeout: 120_000 }, async () => {
   for (const scheme of ['light', 'dark']) {
-    const { page } = await openSampleOnGit(app, { width: 1440, height: 900 })
+    const { page } = await openSampleOnGit(app, { width: 1440, height: 900, allFilters: false })
     await page.emulateMedia({ colorScheme: scheme })
     await page.evaluate((value) => document.documentElement.setAttribute('data-theme', value), scheme)
     await navigate(page, 'PI Review')

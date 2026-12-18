@@ -1598,5 +1598,6 @@ input[type=color].pir-colour{width:64px;height:36px;padding:2px !important;min-w
    (UI-40) it shares the line with them. Folded, it is just its button. */
 .data-table-toolbar>.filter-bar{flex:1 1 100%}
 .data-table-one-line>.filter-bar,.data-table-toolbar>.filter-bar-folded{flex:0 1 auto}
-.data-table-one-line>.filter-bar:not(.filter-bar-folded){flex:1 1 0}
+/* On a one-line table the row's filters flow on the table's own line with its controls (UI-40), as before. */
+.data-table-one-line>.filter-bar:not(.filter-bar-folded){display:contents}
 .filter-bar-folded{flex:0 1 auto}

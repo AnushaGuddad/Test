@@ -13,7 +13,7 @@ description: How to build tabs, filter bars and period controls in the Demand Pl
 - `.segmented` — `src/fresh.css` (two to four exclusive options, `role="radiogroup"`, buttons with `role="radio"` and `aria-checked`)
 - `Segmented` — `src/components/ui.tsx` (the segmented control with the keyboard of a radio group: one Tab stop, ← → ↑ ↓ Home End choose, disabled options skipped and greyed; `label`, `options: { key, label, disabled?, title? }[]`, `value`, `onChange`). New segmented controls use it; the hand-built ones are brought onto it area by area
 - `.inline-select` — `src/fresh.css` (a labelled `<select>` inside a toolbar, e.g. Group by)
-- `FilterBar` — `src/components/FilterBar.tsx` (the one filter row, UI-49: one line, ▾ More filters, Reset filters kept in view, ▾ Filters folds it, remembered by `id`; `DataTable` wraps its `toolbar` in it — never wrap it again)
+- `FilterBar` — `src/components/FilterBar.tsx` (the one filter row, UI-49: one line, ▾ More filters, Reset filters kept in view, ▾ (Fold the filters) folds it, remembered by `id`; `DataTable` wraps its `toolbar` in it — never wrap it again)
 
 ## Rules
 

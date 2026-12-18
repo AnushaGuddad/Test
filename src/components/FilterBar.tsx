@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
 // UI-49 (UI-STANDARDS §7): the one filter row of a page or table. The filters stand on one line; those that do not fit
 // are hidden behind "▾ More filters (n)" (shown only when something does not fit; "Fewer filters" puts them away again);
-// "▾ Filters" folds the whole row to one button "▸ Filters · n in use", which opens it again. The fold and More filters are
+// "▾" (Fold the filters) folds the whole row to one button "▸ Filters · n in use", which opens it again. The fold and More filters are
 // remembered per filter row (id) on this computer. Nothing is clipped: a filter that does not fit is hidden whole (data-filter-hidden),
 // so a list opened from a filter is never cut off; Reset filters always stays in view. In use: a MultiSelect with a choice, a search box with text, or a
 // control marked data-filter-active="true"; active (when the page knows better) replaces that count.
@@ -60,7 +60,9 @@ export function FilterBar({ id, children, active, label = 'Filters', className =
       let off = all.filter((item) => !pinned.includes(item) && below(item))
       for (const item of off) item.setAttribute('data-filter-hidden', 'true')
       const shown = all.filter((item) => !pinned.includes(item) && !item.hasAttribute('data-filter-hidden') && item.getClientRects().length > 0)
-      const stray = () => [...pinned, ...(off.length && moreButton ? [moreButton] : [])].some(below)
+      // On a one-line table (UI-40) the row flows on the table's own line: its controls (Columns, Export) must stay on it too.
+      const line = getComputedStyle(box).display === 'contents' ? [...(box.parentElement?.querySelectorAll<HTMLElement>(':scope > .data-table-controls > *') ?? [])] : []
+      const stray = () => [...pinned, ...line, ...(off.length && moreButton ? [moreButton] : [])].some(below)
       while (stray() && shown.length) { const last = shown.pop()!; last.setAttribute('data-filter-hidden', 'true'); off = [...off, last] }
       if (moreButton && !off.length) moreButton.hidden = true
       setHiddenCount(off.length)
@@ -74,7 +76,7 @@ export function FilterBar({ id, children, active, label = 'Filters', className =
   const fold = (next: boolean) => { setFolded(next); saveShown(id, next ? 'folded' : more ? 'all' : undefined) }
   const showAll = (next: boolean) => { setMore(next); saveShown(id, next ? 'all' : undefined) }
   return <div className={`filter-bar${folded ? ' filter-bar-folded' : ''} ${className}`.trim()} role="group" aria-label={label} data-guard="off" ref={items}>
-    <button type="button" className="ghost filter-bar-fold" aria-expanded={!folded} onClick={() => fold(!folded)}>{folded ? `▸ Filters${inUse ? ` · ${inUse} in use` : ''}` : '▾ Filters'}</button>
+    <button type="button" className="ghost filter-bar-fold" aria-expanded={!folded} aria-label={folded ? undefined : 'Fold the filters'} title={folded ? 'Show the filters' : 'Fold the filters'} onClick={() => fold(!folded)}>{folded ? `▸ Filters${inUse ? ` · ${inUse} in use` : ''}` : '▾'}</button>
     {children}
     {!folded && <button type="button" className="ghost filter-bar-more" aria-expanded={more} hidden={!more && hiddenCount === 0} onClick={() => showAll(!more)}>{more ? 'Fewer filters' : `▾ More filters (${hiddenCount})`}</button>}
   </div>
