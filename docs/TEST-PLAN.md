@@ -480,7 +480,7 @@ Cases marked **UAT** are also run in acceptance testing.
 
 **TC-OV-10 Releases summary, tracking Feature and approval dates** — Req QV-18, QV-19, OV-10 — L1 `release-overview.test.mjs`, `format.test.mjs`, `release-source.test.mjs` (the same UTC instant is shown as 30 September in New York and 1 October in India, and counted in its UTC month for everyone); browser check in Asia/Kolkata with CP, DP and IOCC loaded from Git: October shows three stream quadrants and the total (3 releases, 4 documents); September shows the CP release approved 29 Sep 18:30 UTC as “September 30, 2026”, in both the quadrant and the CP view.
 
-**TC-PERF-01 Pages load on demand** — Req NFR-08 — L1 `bundle-split.test.mjs` ("NFR-08: pages load on demand — the shell imports only the Home page; the documents come with the Documentation page (TC-PERF-01)"); E2E `main-script-size.e2e.mjs` ("NFR-08: the main script index-*.js of the build stays under 1,000,000 bytes (300,000 compressed) (TC-PERF-01)", reads the build, no browser, runs in CI after `pnpm build:web`); E2E every page opened through `navigate` (helpers.mjs waits for the page's code) and "TC-DOC-01" (the documents load with the page); browser check: `pnpm build:web` lists the main script under 1 MB (300 KB compressed) and one chunk per page.
+**TC-PERF-01 Pages load on demand** — Req NFR-08 — L1 `bundle-split.test.mjs` ("NFR-08: pages load on demand — the shell imports only the Home page; the documents come with the Documentation page (TC-PERF-01)"); E2E `main-script-size.e2e.mjs` ("NFR-08: the main script index-*.js of the build stays under 1,000,000 bytes (300,000 compressed) (TC-PERF-01)", reads the build, no browser, runs in CI after `pnpm build:web`); E2E every page opened through `navigate` (helpers.mjs waits for the page's code) and "TC-DOC-01" (the documents load with the page); since HLP-09 the documents and the README are imported only by the Documentation page and the Ask the app drawer, which loads on demand; browser check: `pnpm build:web` lists the main script under 1 MB (300 KB compressed) and one chunk per page.
 
 **TC-PERF-02 Rendered with Preact, pinned, compat layer guarded** — Req NFR-10 — L1 `preact-compat.test.mjs` ("preact is pinned to an exact version that matches the lockfile (TC-PERF-02)"; "Preact's build still keeps a rendered vnode's element in __e, which preactCompat reads (TC-PERF-02)"; "preactCompat is imported first by the app and the published-page viewer, and vite aliases react to preact/compat (TC-PERF-02)"); E2E the full suite `pnpm test:e2e` and `E2E_CPU_SLOWDOWN=4 pnpm test:e2e` as regression evidence (parts 1–4 of `src/preactCompat.ts`: effects after a click or key, focus and `tabIndex` / `maxLength` / `autoFocus`, empty attributes removed, an input's `value` attribute) — no scenario of its own.
 - Pre: a clean checkout with `pnpm install --frozen-lockfile`; `pnpm build:web` done for the E2E runs.
@@ -5760,6 +5760,26 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 
 **TC-BRD-13 A task with links for two people, each marks it done** — Req BRD-13…BRD-20 — **UAT** (UC-57) — E2E `broadcast-tasks.e2e.mjs` ("TC-BRD-13: a broadcast with links assigned to two people pops up for them, each marks it done, then it is completed; nobody else sees it"). Pre: the synthetic sample's work items with the work e-mails of Ana Costa, Ben Okafor, Chen Wei and Emil Novak; everyone a Tool Owner in access.json; the browser's clock on 17 Dec 2026. Steps: 1. As Emil open Admin → Pages & reports → Broadcasts, ＋ Add broadcast…, type "Sign the PI 2027.1 release plan.", ＋ Add link → Pulse Check, ＋ Add link → A web link http://example.invalid/plan with the button text "The plan", Assign to people Ana Costa and Ben Okafor, Add broadcast; change the address to https://, Add broadcast. 2. As Ana open the app; Later; Pulse Check → in the notice; Mark as done; reload. 3. As Chen open the app and Pages & reports → Broadcasts. 4. As Ben open the app and Mark as done in the pop-up; open Pages & reports → Broadcasts. Expected: (1) the http:// link is refused with its reason; broadcasts.json holds the two names (no e-mail), the two links and no roles; the table says 0 of 2 done; Emil does not see it; (2) "A task for you" pops up with the message, Pulse Check → and The plan → (a new tab, the https:// address); Later closes it; the notice has no Dismiss; Pulse Check → opens Pulse Check; Mark as done saves Ana's name only and the notice goes; after the reload no pop-up; (3) Chen sees neither the notice nor the pop-up; (4) both names are in Git, the row is Completed with 2 of 2 done and nobody sees it; no page errors.
 
+### 6.51 Ask the app
+
+**TC-HLP-01 Words of a question** — Req HLP-03 — L1 `ask-the-app.test.mjs` ("HLP-03: words of a question — lower case, no common words, the same light stemming on both sides; ＋ and → are not words (TC-HLP-01)"). Expected: "How do I add a broadcast?" gives the words add and broadcast; add / adding / added, write / writing, broadcast / broadcasts, entry / entries have one stem each; ＋ and → are no words; a question of common words only has none.
+
+**TC-HLP-02 Passages and their anchors** — Req HLP-02 — L1 `ask-the-app.test.mjs` ("HLP-02: a document → passages at headings, bold lead-ins and requirement rows; anchors are the Documentation page's heading ids; Contents left out (TC-HLP-02)"). Expected: a lead-in sentence right under a heading stays in the heading's passage, a title-only lead-in starts one; the Contents list and images are left out; two headings of one name get the ids broadcasts and broadcasts-1; every User guide passage's anchor is a heading id of the Documentation page; a requirement row is a passage "BRD-04 Add a broadcast" with only its requirement text; each bold-led item of a README list is a passage.
+
+**TC-HLP-03 Ranking, the User guide first** — Req HLP-04 — L1 `ask-the-app.test.mjs` ("HLP-04: ranking — the User guide first for "how do I add a broadcast"; at least half of the words; at most three; best first (TC-HLP-03)"). Expected: three passages, best first, a User guide passage on broadcasts first; "where do I find Backlog Health", "what is View as" and "how do I connect Azure DevOps" give the guide's section of that name first; the same text in the README comes after the User guide; a passage with one word of three does not count.
+
+**TC-HLP-04 Places a passage names** — Req HLP-05 — L1 `ask-the-app.test.mjs` ("HLP-05: the places a passage names — Admin → Settings page → section and bold pages of the menu, in order, at most three, never a hidden page (TC-HLP-04)"). Expected: "Admin → Pages & reports → Broadcasts" gives the Settings page Pages & reports at its section Broadcasts; "Settings → People & access" the page alone; "**Data & governance → Backlog Health**" Backlog Health; a hidden page (KPI tracker), plain text and a second mention give nothing; at most three.
+
+**TC-HLP-05 Plain text, cut at 900 characters** — Req HLP-06 — L1 `ask-the-app.test.mjs` ("HLP-06: plain text — no Markdown marks, no HTML, at most 900 characters cut at a line or sentence; the source path (TC-HLP-05)"). Expected: bold, italic, code and links become their words, an image is left out, an HTML tag in a document stays visible text; a long passage is cut at a sentence end with " …"; no answer to three questions holds Markdown; the drawer renders a passage as one text child (no innerHTML, no Markdown renderer). Inspection: `src/components/AskTheApp.tsx`.
+
+**TC-HLP-06 What the app can do; no answer** — Req HLP-07, HLP-08 — L1 `ask-the-app.test.mjs` ("HLP-07, HLP-08: what the app can do — the README areas; a question the documents do not answer (TC-HLP-06)"). Expected: "What can the app do?", "what are its capabilities", "What is the app for?" are capability questions, "how do I add a broadcast" is not; the answer is the User guide's "What the app is for" and the README's areas (Broadcasts, On-Demand pages …, not Desktop downloads); "xyzzy plugh frobnicate" and "how do I" have no answer.
+
+**TC-HLP-07 Ask how to add a broadcast and go there; nonsense** — Req HLP-01, HLP-04, HLP-05, HLP-06, HLP-08, HLP-09 — **UAT** (UC-59) — E2E `ask-the-app.e2e.mjs` ("TC-HLP-07: "how do I add a broadcast" answers with a User guide passage as text, and Go to … → opens Settings → Pages & reports → Broadcasts; nonsense says nothing matches"). Pre: the synthetic start, the Tool Owner's rights. Steps: 1. Top bar → **Ask the app**. 2. Type "how do I add a broadcast", press Enter. 3. Choose **Go to Pages & reports → Broadcasts →** under the first passage. 4. Open Ask the app again, ask "xyzzy plugh frobnicate". 5. Press Escape. Expected: the drawer opens with the focus in Your question and an empty state with examples; the answer shows "You asked: how do I add a broadcast", at most three passages, the first from "User guide › … Broadcasts" as plain text naming ＋ Add broadcast, with Open in Documentation →; step 3 closes the drawer and opens Settings → Pages & reports on Broadcasts; step 4 says "Nothing in the documents of this build matches your question." with Open the User guide →; Escape closes without a question; no request leaves the app; no page error.
+
+**TC-HLP-08 What the app can do; Open in Documentation at the section** — Req HLP-06, HLP-07 — E2E `ask-the-app.e2e.mjs` ("TC-HLP-08: "What can the app do?" lists the README areas; Open in Documentation → opens the User guide at the passage's section"). Expected: "What can the app do?" shows the User guide's "What the app is for" and at least ten README areas, Broadcasts among them; "where do I find Backlog Health" shows "User guide › Reports › Backlog Health" first, and its Open in Documentation → opens Documentation on the User guide with the heading Backlog Health in the window.
+
+**TC-HLP-09 No request, loaded on demand, only places one may open** — Req HLP-01, HLP-05, HLP-06, HLP-09 — L1 `ask-the-app.test.mjs` ("HLP-09: in the browser only — the answer code makes no request and holds no key; the drawer loads on demand (TC-HLP-09)"); `bundle-split.test.mjs` (TC-PERF-01). Expected: `src/askTheApp.ts` and `src/components/AskTheApp.tsx` call no fetch, XMLHttpRequest, WebSocket or beacon, name no http(s) address and use no browser storage; the shell imports the drawer only through `lazy()` in `appModules.ts`; the button needs the Documentation page; Go to … → is offered only for allowed pages and Settings sections, Open in Documentation → only with the Documentation page; the drawer never asks to discard. Inspection: the built main script `index-*.js` holds no passage text (TC-PERF-01's size check stays under 300,000 bytes compressed).
+
 ## 7. Requirements coverage matrix
 
 | Requirement | Test cases |
@@ -7460,6 +7480,15 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | BRD-18 | TC-BRD-12 |
 | BRD-19 | TC-BRD-12, TC-BRD-13 |
 | BRD-20 | TC-BRD-12 |
+| HLP-01 | TC-HLP-07, TC-HLP-09 |
+| HLP-02 | TC-HLP-02 |
+| HLP-03 | TC-HLP-01 |
+| HLP-04 | TC-HLP-03, TC-HLP-07 |
+| HLP-05 | TC-HLP-04, TC-HLP-07, TC-HLP-09 |
+| HLP-06 | TC-HLP-05, TC-HLP-07, TC-HLP-08, TC-HLP-09 |
+| HLP-07 | TC-HLP-06, TC-HLP-08 |
+| HLP-08 | TC-HLP-06, TC-HLP-07 |
+| HLP-09 | TC-HLP-07, TC-HLP-09 |
 
 ### Use-case coverage
 
@@ -7524,6 +7553,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-55 | TC-QFC-01…16 |
 | UC-56 | TC-PIS-01…20, TC-PIS-22…27, TC-CHT-77 |
 | UC-57 | TC-BRD-01…09, TC-BRD-10, TC-BRD-11, TC-BRD-12, TC-BRD-13, TC-SET-13 |
+| UC-59 | TC-HLP-01…09 |
 
 ## 8. Result record
 

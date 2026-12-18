@@ -597,7 +597,21 @@ On a phone the menu is behind **☰** at the top left; it closes when you choose
 - The **data status** chip with **↻ Refresh**, which fetches every connection again.
 - The **month** for pages that show one month.
 - The **theme** button: **Auto → Light → Dark**.
+- **Ask the app**: ask how to do something, where to find it or what the app can do (below).
 - Your **profile** (your initial): My settings, Look & feel, Classic / Tile view, View as… (Admins), Search settings (**Ctrl K**, **⌘ K** on a Mac), Customize menu, **Take the tour** and **User guide**.
+
+### Ask the app
+
+**Ask the app** (top bar) answers questions such as "How do I add a broadcast?", "Where do I find Backlog Health?" or "What can the app do?" with the steps of this User guide, the README and the requirements of the version you use [HLP-01…HLP-09].
+
+1. Choose **Ask the app** in the top bar. A panel opens on the right.
+2. Type your question in **Your question** and press **Ask** (or Enter).
+3. Read the answer: up to three passages, the best first, each with where it comes from (for example "User guide › Reports › Backlog Health").
+4. Choose **Go to … →** under a passage to open the page or the Settings section it names, or **Open in Documentation →** to read the whole section on the Documentation page.
+
+- "What can the app do?" lists the areas of the app.
+- When nothing matches, the panel says so: try the name of the page or the button, or read the User guide.
+- It searches the words of your question in the documents, in your browser. It does not understand the question as a person would, and answers only what the documents say. Nothing you type leaves your computer, and your questions are gone when you close the panel.
 
 ### Theme and zoom
 
