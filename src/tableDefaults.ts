@@ -19,6 +19,7 @@ export interface TableDefaults {
   exportFormats: ExportFormat[] // the formats Export offers (none: no Export)
   defaultDensity: TableDensity
   defaultWrap: boolean
+  stripedRows: boolean // UI-51: every table's rows in alternating colours (off: as before)
   excelDateFormat: ExcelDateFormat // how dates are shown in an Excel export (they are real date-times either way)
   chartDataLabels: boolean // UI-17: charts start with their values written on them (each chart can switch its own)
   // UI-46: the widths of the three pop-up sizes (Modal default, wide, and the large editors), in px — Design defaults.
@@ -29,7 +30,7 @@ export interface TableDefaults {
 // UI-46: the widths an Admin may choose for each pop-up size (px); the first of each list is the narrowest.
 export const popupWidths = { popupWidth: [560, 620, 720], popupWideWidth: [680, 840, 1040], popupLargeWidth: [980, 1180, 1400] } as const
 export type PopupSize = keyof typeof popupWidths
-export const tableDefaults: TableDefaults = { resize: true, reorder: true, chooseColumns: true, wrapToggle: true, densityToggle: true, exportFormats: ['xlsx', 'csv'], defaultDensity: 'comfortable', defaultWrap: false, excelDateFormat: 'yyyy-mm-dd hh:mm', chartDataLabels: false, popupWidth: 620, popupWideWidth: 680, popupLargeWidth: 1180 }
+export const tableDefaults: TableDefaults = { resize: true, reorder: true, chooseColumns: true, wrapToggle: true, densityToggle: true, exportFormats: ['xlsx', 'csv'], defaultDensity: 'comfortable', defaultWrap: false, stripedRows: false, excelDateFormat: 'yyyy-mm-dd hh:mm', chartDataLabels: false, popupWidth: 620, popupWideWidth: 680, popupLargeWidth: 1180 }
 
 // Only known values are kept (a shared setting read from Git is checked like any other input).
 export function normalizeTableDefaults(raw: unknown): TableDefaults {
@@ -37,7 +38,7 @@ export function normalizeTableDefaults(raw: unknown): TableDefaults {
   const flag = (key: keyof TableDefaults) => typeof value[key] === 'boolean' ? value[key] as boolean : tableDefaults[key] as boolean
   const formats = Array.isArray(value.exportFormats) ? [...new Set(value.exportFormats.filter((entry): entry is ExportFormat => entry === 'xlsx' || entry === 'csv'))] : tableDefaults.exportFormats
   return {
-    resize: flag('resize'), reorder: flag('reorder'), chooseColumns: flag('chooseColumns'), wrapToggle: flag('wrapToggle'), densityToggle: flag('densityToggle'), defaultWrap: flag('defaultWrap'), chartDataLabels: flag('chartDataLabels'),
+    resize: flag('resize'), reorder: flag('reorder'), chooseColumns: flag('chooseColumns'), wrapToggle: flag('wrapToggle'), densityToggle: flag('densityToggle'), defaultWrap: flag('defaultWrap'), stripedRows: flag('stripedRows'), chartDataLabels: flag('chartDataLabels'),
     exportFormats: formats,
     defaultDensity: value.defaultDensity === 'compact' || value.defaultDensity === 'comfortable' ? value.defaultDensity : tableDefaults.defaultDensity,
     excelDateFormat: (excelDateFormats as readonly string[]).includes(value.excelDateFormat as string) ? value.excelDateFormat as ExcelDateFormat : tableDefaults.excelDateFormat,
