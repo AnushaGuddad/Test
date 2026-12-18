@@ -16,7 +16,7 @@ import { Info, Modal } from './ui'
 import { StickyScrollbar } from './StickyScrollbar'
 import { registerPublishTable } from '../publishCollect'
 import type { CollectedTable, ReportCell } from '../publishReport'
-import { activeFilters, canCollapseAll, canExpandAll, filterTableRows, groupMode, offeredByDefault, groupedOrder, groupKeys, groupLines, groupRowLayout, groupTree, isGroupOpen, maxGroupLevels, toggleGroup, visibleRows, type GroupState, type ShownValue } from '../tableGroups'
+import { activeFilters, canCollapseAll, canExpandAll, filterTableRows, groupMode, groupValueKey, offeredByDefault, uniqueOptions, groupedOrder, groupKeys, groupLines, groupRowLayout, groupTree, isGroupOpen, maxGroupLevels, toggleGroup, visibleRows, type GroupState, type ShownValue } from '../tableGroups'
 
 // The one table of the app (UI-07…12). Every table is built on it and follows the design default (Settings → Table
 // defaults): resizable columns, columns moved by dragging a heading or with ↑ ↓ in the Columns list, columns ticked on
@@ -398,7 +398,7 @@ export function DataTable<T>({ id, columns: ownColumns, rows, rowKey, exportName
         </th>
       })}</tr>
       {columnFilters && (filterRow || filterNames.length > 0) && <tr className="data-table-filters">{shownColumns.map((column) => <th key={column.id} style={defaults.resize ? widths.style(column.id) : undefined}>{filterable(column) && (column.filterOptions?.length
-        ? <select aria-label={`Filter ${column.label}`} value={filters[column.id] ?? ''} onChange={(event) => setFilter(column.id, event.target.value)}><option value="">All</option>{filters[column.id] && !column.filterOptions.some((option) => option.toLowerCase() === filters[column.id].trim().toLowerCase()) && <option value={filters[column.id]}>Contains “{filters[column.id]}”</option>}{column.filterOptions.map((option) => <option key={option} value={option}>{option}</option>)}</select>
+        ? <select aria-label={`Filter ${column.label}`} value={uniqueOptions(column.filterOptions).find((option) => groupValueKey(option) === groupValueKey(filters[column.id] ?? '')) ?? filters[column.id] ?? ''} onChange={(event) => setFilter(column.id, event.target.value)}><option value="">All</option>{filters[column.id] && !column.filterOptions.some((option) => groupValueKey(option) === groupValueKey(filters[column.id])) && <option value={filters[column.id]}>Contains “{filters[column.id]}”</option>}{uniqueOptions(column.filterOptions).map((option) => <option key={option} value={option}>{option}</option>)}</select>
         : <input type="search" aria-label={`Filter ${column.label}`} placeholder="Filter…" value={filters[column.id] ?? ''} onChange={(event) => setFilter(column.id, event.target.value)} />)}</th>)}</tr>}
       </thead>
       <tbody>{groups ? groupBody() : group ? group(drawn, (row) => rowLines(row, drawn.indexOf(row)), shownColumns.length) : drawn.flatMap((row, index) => rowLines(row, index))}{!shownRows.length && rows.length > 0 && <tr className="data-table-no-match"><td colSpan={shownColumns.length} className="muted">No row matches the column filters.</td></tr>}{totals && <tr className="matrix-total">{shownColumns.map((column, index) => <td key={column.id} className={column.align ? `align-${column.align}` : undefined}>{column.id in totals.values ? totals.values[column.id] : index === shownColumns.findIndex((entry) => !(entry.id in totals.values)) ? totals.label ?? 'Total' : ''}</td>)}</tr>}{footer}</tbody>

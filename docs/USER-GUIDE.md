@@ -1457,6 +1457,7 @@ The row under the search box groups and filters the table.
 ![The filter row under the headings](user-guide/images/table-filter-row.png)
 
 - A **Multi-select** row appears under **each** of its options, so the counts of one level can add up to more than the rows. It is still one row: the count, the selection and Export hold it once.
+- Group by ignores case and the spaces around a value: "Alex Example" and "ALEX EXAMPLE" are one group, shown in the spelling most of its rows use; the cells keep their own spelling, and a pick list under a heading offers each value once (UI-62).
 - Dates and amounts are grouped as shown, so "1,200.00 EUR" and "1,200.00 USD" are two groups. The ID and Key are not offered in Group by (one group per row) but can be filtered.
 - While a filter is set, a line says how many rows match and on which columns, also a column you have hidden. **Clear column filters** removes them; **Hide filters** too.
 - **Export** writes the rows you see, in the order of the groups: rows in a **closed group are left out**, and Export says so ("Exports the 4 rows shown (3 rows in closed groups left out)"). Open the group to include them. A grouped-by column is in the file even when it is hidden.

@@ -295,3 +295,26 @@ test('TC-UI-56: a table that had no Group by — Baselines\' Release baselines �
   await table.locator('tr.data-table-group').first().waitFor()
   assert.deepEqual(errors, [])
 })
+
+// UI-62 (TC-UI-58): values that differ only in case or surrounding spaces are one group, labelled with the spelling most
+// rows use; the cells keep their own spelling.
+test('TC-UI-58: Group by ignores case — "Rita Gomez", "rita gomez" and " RITA GOMEZ" are one group of 4 rows labelled "Rita Gomez"; the cells keep their spelling', async () => {
+  const spelled = [['Pump seal check', 'Rita Gomez'], ['Valve audit', 'rita gomez'], ['Label review', ' RITA GOMEZ'], ['Torque spec', 'Omar Haddad'], ['Gasket trial', 'Rita Gomez']]
+  const cased = { ...conq, rows: spelled.map(([title, assignee], index) => ({ id: `r${index + 1}`, seq: index + 1, cells: { c1: title, c2: 'Active', c3: assignee, c4: ['Berlin'] } })) }
+  const gh = fakeGitHub({ files: { 'access.json': serializeAccess(policy), 'on-demand/conq.json': JSON.stringify(cased) } })
+  const member = await open(gh, 'member@example.com')
+  const table = await openConq(member.page)
+  const bar = table.getByRole('group', { name: 'Group and filter the table' })
+  await bar.getByRole('combobox', { name: 'Group by' }).selectOption({ label: 'Assignee' })
+  await table.locator('tr.data-table-group').first().waitFor()
+  assert.deepEqual(await body(table), ['▾ Assignee: Omar Haddad 1 row', 'Torque spec', '▾ Assignee: Rita Gomez 4 rows', 'Pump seal check', 'Valve audit', 'Label review', 'Gasket trial'])
+  const cells = await table.locator('tbody tr[data-row-key]').evaluateAll((rows) => rows.map((row) => [...row.querySelectorAll('td')].map((cell) => cell.innerText.trim()).join('|')))
+  assert.ok(cells.some((line) => line.includes('rita gomez')) && cells.some((line) => line.includes('RITA GOMEZ')), 'the cells keep their own spelling')
+  // Collapse the merged group: all 4 rows go; open it again: all 4 back.
+  await group(table, /Assignee: Rita Gomez/).click()
+  await until(async () => (await table.locator('tbody tr[data-row-key]').count()) === 1, 'the merged group closed')
+  await group(table, /Assignee: Rita Gomez/).click()
+  await until(async () => (await table.locator('tbody tr[data-row-key]').count()) === 5, 'the merged group open')
+  assert.deepEqual(member.errors, [])
+  await member.context.close()
+})

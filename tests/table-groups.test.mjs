@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { canCollapseAll, canExpandAll, compareGroupValues, filterTableRows, groupedOrder, groupKeys, groupLines, groupMode, groupRowLayout, groupTree, isGroupOpen, matchesColumnFilter, offeredByDefault, shownValues, toggleGroup, visibleRows } from '../src/tableGroups.ts'
+import { canCollapseAll, canExpandAll, compareGroupValues, filterTableRows, groupedOrder, groupKeys, groupLines, groupMode, groupRowLayout, groupTree, isGroupOpen, matchesColumnFilter, offeredByDefault, shownValues, toggleGroup, uniqueOptions, visibleRows } from '../src/tableGroups.ts'
 import { chooseTableView, fitTableView, parseTableView, readOwnView, shareableView, startOwnView, tableGrouping, writeOwnView } from '../src/tableViews.ts'
 import { readFileSync } from 'node:fs'
 
@@ -209,4 +209,28 @@ test('UI-61: on a table with Group by by default only columns whose values repea
   assert.equal(offeredByDefault({ groupable: false }, states), false, 'groupable false: never')
   assert.equal(offeredByDefault({}, ids, true), true, 'a column already chosen stays offered (a saved grouping keeps working)')
   assert.equal(offeredByDefault({}, []), false, 'no rows: nothing to group')
+})
+
+test('UI-62: Group by ignores case and the spaces around a value — one group, labelled with the spelling most rows use (the first on a tie), every row counted; pick lists once per value; the cells unchanged (TC-UI-58)', () => {
+  const people = [
+    { id: 'p1', Who: 'Alex Example', Sites: ['Berlin'] },
+    { id: 'p2', Who: 'ALEX EXAMPLE', Sites: ['berlin', 'BERLIN '] },
+    { id: 'p3', Who: ' alex example ', Sites: ['Leeds'] },
+    { id: 'p4', Who: 'ALEX EXAMPLE', Sites: [] },
+    { id: 'p5', Who: 'Sam Sample', Sites: ['Leeds'] },
+  ]
+  const tree = groupTree(people, ['Who'], valueOf)
+  assert.deepEqual(shape(tree), [['ALEX EXAMPLE', ['p1', 'p2', 'p3', 'p4'], []], ['Sam Sample', ['p5'], []]], 'one group; the spelling most rows use')
+  const tie = groupTree([{ id: 'a', Who: 'alex' }, { id: 'b', Who: 'Alex' }], ['Who'], valueOf)
+  assert.deepEqual(shape(tie), [['alex', ['a', 'b'], []]], 'a tie: the first spelling met')
+  const sites = groupTree(people, ['Sites'], valueOf)
+  assert.deepEqual(shape(sites), [['Berlin', ['p1', 'p2'], []], ['Leeds', ['p3', 'p5'], []], ['', ['p4'], []]], 'a row with Berlin twice (any case) is in the group once')
+  assert.equal(groupTree(people, ['Who'], valueOf)[0].key, groupTree(people.slice().reverse(), ['Who'], valueOf)[0].key, 'the key does not depend on the spelling shown')
+  const nested = groupTree(people, ['Who', 'Sites'], valueOf)
+  assert.deepEqual(nested[0].children.map((child) => [child.value, child.rows.length]), [['Berlin', 2], ['Leeds', 1], ['', 1]], 'subtotals and counts take every row of the merged group')
+  assert.equal(people[1].Who, 'ALEX EXAMPLE', 'the rows are not changed')
+  // Saved values and filters still match whatever their case; a pick list offers each value once.
+  assert.equal(matchesColumnFilter(['Alex Example'], 'alex example ', ['ALEX EXAMPLE']), true, 'a saved pick-list value in another case')
+  assert.deepEqual(uniqueOptions(['Open', 'open', ' OPEN', 'Closed', '']), ['Open', 'Closed'])
+  assert.deepEqual(groupTree(people, ['Who'], valueOf).length, 2)
 })
