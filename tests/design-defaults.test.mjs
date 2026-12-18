@@ -95,6 +95,9 @@ test('UI-56: the Filter by column row starts as the Design default says (TC-UI-5
   assert.equal(tableDefaults.filterRowOpen, false, 'hidden, as before')
   assert.equal(normalizeTableDefaults({ filterRowOpen: true }).filterRowOpen, true)
   assert.match(read('src/components/DataTable.tsx'), /const \[filterRow, setFilterRow\] = useState\(defaults\.filterRowOpen\)/)
+  assert.equal(tableDefaults.filterBarFolded, false, 'filter rows open, as before')
+  assert.equal(normalizeTableDefaults({ filterBarFolded: true }).filterBarFolded, true)
+  assert.match(read('src/components/FilterBar.tsx'), /const own = readShown\(id\); return own \? own === 'folded' : filterBarFolded/, 'the person\'s own fold or open wins')
 })
 
 test('UI-57: dates and numbers — the shared helpers follow the team format; the built-in keeps today\'s output (TC-UI-52)', async () => {
@@ -155,5 +158,5 @@ test('UI-59: a tab for every kind of component of UI-STANDARDS, each with its fi
   }
   for (const section of ['1. Page layout', '2. Panels', '3. Forms', '4. Pop-ups', '4a. Drawers', '5. Tables', '6. Buttons', '7. Tabs and filters', '8. Messages', '9. KPI tiles and charts', '11. Colours, type and spacing', '12. UI defaults']) assert.ok(designTabs.some((tab) => tab.heading === section), `§ ${section} has a tab`)
   assert.match(page, /openDocs\('UI-STANDARDS\.md', slug\(tab\.heading\)\)/)
-  assert.match(app, /guarded\(\(\) => \{ rememberDocsTarget\(/, 'opened through the leave guard')
+  assert.match(app, /openDocAt\(file, section\)/, 'opened as Ask the app opens it, through the leave guard (HLP-06)')
 })

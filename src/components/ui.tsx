@@ -66,9 +66,17 @@ export function Info({ children, label = 'Info', iconOnly = false }: { children:
   useEffect(() => {
     if (!at) return
     const hide = () => setAt(null)
+    // On a scroll the tip follows its ⓘ (focusing an ⓘ near the edge scrolls it into view); it closes once the ⓘ is
+    // off screen.
+    const follow = () => {
+      const box = anchor.current?.getBoundingClientRect()
+      if (!box || box.bottom < 0 || box.top > window.innerHeight) { hide(); return }
+      const next = { top: box.bottom + 6, left: Math.max(8, Math.min(box.left, window.innerWidth - 428)) }
+      setAt((current) => current && current.top === next.top && current.left === next.left ? current : next)
+    }
     const key = (event: KeyboardEvent) => { if (event.key === 'Escape') hide() }
-    window.addEventListener('scroll', hide, true); window.addEventListener('keydown', key)
-    return () => { window.removeEventListener('scroll', hide, true); window.removeEventListener('keydown', key) }
+    window.addEventListener('scroll', follow, true); window.addEventListener('keydown', key)
+    return () => { window.removeEventListener('scroll', follow, true); window.removeEventListener('keydown', key) }
   }, [at])
   useEffect(() => () => window.clearTimeout(timer.current), [])
   return <>

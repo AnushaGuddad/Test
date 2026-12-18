@@ -48,7 +48,7 @@ export interface GroupSettings { name?: string; order?: number; acceptsPages: bo
 // PGR-01…PGR-05: contribute — who adds rows to the page and changes the rows they added: everyone who sees the page
 // (absent, the default), only the people named in contributors ('named', work e-mails) or only its owners ('owners').
 export type ContributeMode = 'everyone' | 'named' | 'owners'
-export interface Placement { type: string; group: string; order: number; icon: string; owners: string[]; hidden?: boolean; ownersFromList?: string[]; home?: boolean; homeLabel?: string; contribute?: 'named' | 'owners'; contributors?: string[] }
+export interface Placement { type: string; group: string; order: number; icon: string; owners: string[]; hidden?: boolean; ownersFromList?: string[]; home?: boolean; homeLabel?: string; contribute?: 'named' | 'owners'; contributors?: string[]; sharedRows?: true }
 export interface MenuLayout { schema: 1; kind: 'menu-layout'; groups: Record<string, GroupSettings>; pages: Record<string, Placement> }
 export const emptyLayout = (): MenuLayout => ({ schema: 1, kind: 'menu-layout', groups: {}, pages: {} })
 
@@ -96,7 +96,7 @@ export function parseMenuLayout(raw: string): MenuLayout {
     const group = typeof entry.group === 'string' && (customIdPattern.test(entry.group) || builtInGroups.some((item) => item.id === entry.group)) ? entry.group : onDemandGroup
     const icon = pageIcons.some((item) => item.icon === entry.icon) ? entry.icon as string : defaultIcon
     const owners = ownersOf(entry.owners)
-    pages[id] = { type, group, order: number(entry.order) ?? 0, icon, owners, ...optional({ hidden: entry.hidden === true, home: entry.home === true, homeLabel: entry.homeLabel }), ...fromList(owners, entry.ownersFromList), ...contributing(entry.contribute, entry.contributors) }
+    pages[id] = { type, group, order: number(entry.order) ?? 0, icon, owners, ...optional({ hidden: entry.hidden === true, home: entry.home === true, homeLabel: entry.homeLabel }), ...fromList(owners, entry.ownersFromList), ...contributing(entry.contribute, entry.contributors), ...(entry.sharedRows === true ? { sharedRows: true as const } : {}) }
   }
   return { schema: 1, kind: 'menu-layout', groups, pages }
 }
@@ -128,7 +128,7 @@ function fromList(owners: string[], value: unknown): { ownersFromList?: string[]
 export function serializeMenuLayout(layout: MenuLayout) {
   const sortedKeys = <T>(entries: Record<string, T>) => Object.fromEntries(Object.keys(entries).sort().map((key) => [key, entries[key]]))
   const groups = sortedKeys(Object.fromEntries(Object.entries(layout.groups).map(([id, group]) => [id, { ...(group.name != null ? { name: group.name, order: group.order ?? 0 } : {}), acceptsPages: group.acceptsPages, owners: group.owners }])))
-  const pages = sortedKeys(Object.fromEntries(Object.entries(layout.pages).map(([id, page]) => [id, { type: page.type, group: page.group, order: page.order, icon: page.icon, owners: page.owners, ...optional(page), ...fromList(page.owners, page.ownersFromList), ...contributing(page.contribute, page.contributors) }])))
+  const pages = sortedKeys(Object.fromEntries(Object.entries(layout.pages).map(([id, page]) => [id, { type: page.type, group: page.group, order: page.order, icon: page.icon, owners: page.owners, ...optional(page), ...fromList(page.owners, page.ownersFromList), ...contributing(page.contribute, page.contributors), ...(page.sharedRows ? { sharedRows: true as const } : {}) }])))
   return `${JSON.stringify({ schema: 1, kind: 'menu-layout', groups, pages }, null, 2)}\n`
 }
 
@@ -221,7 +221,7 @@ export function placePage(layout: MenuLayout, pageId: string, placement: Partial
   const others = pageIds.filter((id) => id !== pageId && placementOf(layout, id).group === group).map((id) => placementOf(layout, id).order).filter((order) => order < Number.MAX_SAFE_INTEGER)
   const order = placement.order ?? (moved ? Math.max(0, ...others) + 1 : current.order)
   const owners = ownersOf(placement.owners ?? current.owners)
-  return { ...layout, pages: { ...layout.pages, [pageId]: { type: placement.type ?? current.type, group, order, icon: placement.icon ?? current.icon, owners, ...optional({ hidden: placement.hidden ?? current.hidden, home: placement.home ?? current.home, homeLabel: 'homeLabel' in placement ? placement.homeLabel : current.homeLabel }), ...fromList(owners, placement.ownersFromList ?? current.ownersFromList), ...('contribute' in placement ? contributing(placement.contribute, placement.contributors) : contributing(current.contribute, current.contributors)) } } }
+  return { ...layout, pages: { ...layout.pages, [pageId]: { type: placement.type ?? current.type, group, order, icon: placement.icon ?? current.icon, owners, ...optional({ hidden: placement.hidden ?? current.hidden, home: placement.home ?? current.home, homeLabel: 'homeLabel' in placement ? placement.homeLabel : current.homeLabel }), ...fromList(owners, placement.ownersFromList ?? current.ownersFromList), ...('contribute' in placement ? contributing(placement.contribute, placement.contributors) : contributing(current.contribute, current.contributors)), ...(('sharedRows' in placement ? placement.sharedRows : current.sharedRows) ? { sharedRows: true as const } : {}) } } }
 }
 // Reorder within a group (↑ ↓): the group's pages get orders 1…n, so pages never placed before are placed too.
 export function movePage<T extends { id: string; name: string }>(layout: MenuLayout, pages: T[], pageId: string, by: -1 | 1): MenuLayout {
@@ -335,10 +335,13 @@ export function moveReason(viewer: Viewer, layout: MenuLayout, pageId: string, t
 // PGR-06 retires it, the role right "Edit On-Demand data"). contribute: everyone who sees the page, the people named, or
 // only the owners (PGR-02).
 export function pageRights(viewer: Viewer, layout: MenuLayout, pageId: string) {
-  if (viewer.readOnly) return { setup: false, rows: false, owner: false, editAll: false }
+  if (viewer.readOnly) return { setup: false, rows: false, owner: false, editAll: false, anyRow: false }
   const owner = isPageOwner(layout, pageId, viewer.email) || isGroupOwner(layout, placementOf(layout, pageId).group, viewer.email)
   const editAll = viewer.manager || viewer.can('ondemand.edit') || owner
-  return { setup: viewer.manager || viewer.can('ondemand.setup') || owner, rows: editAll || contributes(layout, pageId, viewer.email), owner, editAll }
+  const rows = editAll || contributes(layout, pageId, viewer.email)
+  // PGR-07: anyRow — changing any row one by one or with Edit selected rows: the owners, or every contributor when the
+  // page's owners chose "Contributors can change every row" (sharedRows). Replace… and Upload Excel stay with editAll.
+  return { setup: viewer.manager || viewer.can('ondemand.setup') || owner, rows, owner, editAll, anyRow: editAll || (rows && layout.pages[pageId]?.sharedRows === true) }
 }
 // PGR-02: whether the viewer is a contributor of the page by its setting (not counting owners).
 export function contributes(layout: MenuLayout, pageId: string, email: string) {

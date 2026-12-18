@@ -42,6 +42,7 @@ export interface TableDefaults {
   kpiPerRow: KpiPerRow // UI-55
   kpiSize: KpiSize // UI-55
   filterRowOpen: boolean // UI-56: the Filter by column row of a table starts shown
+  filterBarFolded: boolean // UI-56: every filter row (FilterBar, UI-49) starts folded until the person opens or folds it
   dateFormat: DateFormat // UI-57
   hoursDecimals: 0 | 1 | 2 // UI-57: hours shown with at most this many decimals
   thousands: boolean // UI-57: hours and counts grouped in thousands (1,234)
@@ -64,7 +65,7 @@ export const tableDefaults: TableDefaults = {
   resize: true, reorder: true, chooseColumns: true, wrapToggle: true, densityToggle: true, exportFormats: ['xlsx', 'csv'], defaultDensity: 'comfortable', defaultWrap: false, stripedRows: false, excelDateFormat: 'yyyy-mm-dd hh:mm', chartDataLabels: false,
   // On a 1440 px screen: 620, 680 and 1180 px (the fixed widths before UI-53), the drawer 520 px.
   popupWidth: { pct: 50, min: 480, max: 620 }, popupWideWidth: { pct: 50, min: 560, max: 680 }, popupLargeWidth: { pct: 90, min: 720, max: 1180 }, drawerWidth: { pct: 40, min: 400, max: 520 },
-  kpiPerRow: 'auto', kpiSize: 'compact', filterRowOpen: false, dateFormat: 'builtin', hoursDecimals: 2, thousands: true, pageLayout: builtInPageLayout,
+  kpiPerRow: 'auto', kpiSize: 'compact', filterRowOpen: false, filterBarFolded: false, dateFormat: 'builtin', hoursDecimals: 2, thousands: true, pageLayout: builtInPageLayout,
 }
 
 // The width a rule gives on a screen this wide (px), as CSS clamp() does.
@@ -111,7 +112,7 @@ export function normalizeTableDefaults(raw: unknown): TableDefaults {
     popupLargeWidth: normalizeWidth(value.popupLargeWidth, tableDefaults.popupLargeWidth), drawerWidth: normalizeWidth(value.drawerWidth, tableDefaults.drawerWidth),
     kpiPerRow: oneOf(['auto', '4', '5', '6'] as const, value.kpiPerRow, tableDefaults.kpiPerRow),
     kpiSize: oneOf(['compact', 'roomy'] as const, value.kpiSize, tableDefaults.kpiSize),
-    filterRowOpen: flag('filterRowOpen'),
+    filterRowOpen: flag('filterRowOpen'), filterBarFolded: flag('filterBarFolded'),
     dateFormat: oneOf(dateFormats, value.dateFormat, tableDefaults.dateFormat),
     hoursDecimals: oneOf([0, 1, 2] as const, value.hoursDecimals, tableDefaults.hoursDecimals),
     thousands: flag('thousands'),

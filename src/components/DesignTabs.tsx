@@ -69,8 +69,11 @@ export const tabEditors: Partial<Record<DesignTabKey, TabEditor>> = {
   },
   filters: {
     title: 'Edit the filter defaults', preview: ['filters'],
-    summary: (value) => [['Filter by column row', value.filterRowOpen ? 'Starts shown' : 'Starts hidden']],
-    fields: (draft, set) => flag(draft, set, 'filterRowOpen', 'The Filter by column row starts shown', 'on every table that offers Filter by column; Hide filters closes it for that visit'),
+    summary: (value) => [['Filter rows', value.filterBarFolded ? 'Start folded' : 'Start open'], ['Filter by column row', value.filterRowOpen ? 'Starts shown' : 'Starts hidden']],
+    fields: (draft, set) => <>
+      {flag(draft, set, 'filterBarFolded', 'Filter rows start folded', 'every filter row of a table or page starts as one ▸ Filters button; each person\'s own fold or open of a row is remembered on their computer and wins')}
+      {flag(draft, set, 'filterRowOpen', 'The Filter by column row starts shown', 'on every table that offers Filter by column; Hide filters closes it for that visit')}
+    </>,
   },
   kpi: {
     title: 'Edit the KPI card defaults', preview: ['kpi'],

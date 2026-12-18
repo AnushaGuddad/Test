@@ -60,7 +60,7 @@ export function DesignPreview({ defaults, parts }: { defaults: TableDefaults; pa
       {parts.includes('drawers') && widths(['drawerWidth'])}
       {(parts.includes('tables') || parts.includes('filters')) && <div className="design-preview-part" key={`tables:${key}`}>
         <p className="field-label">Sample table</p>
-        <DataTable id="design-defaults-preview" columns={sampleColumns} rows={sampleRows} rowKey={(row) => row.id} exportName="Sample table" caption="A sample table with the design defaults" groupFilter={parts.includes('filters')} />
+        <DataTable id="design-defaults-preview" columns={sampleColumns} rows={sampleRows} rowKey={(row) => row.id} exportName="Sample table" caption="A sample table with the design defaults" groupFilter={parts.includes('filters')} toolbar={parts.includes('filters') ? <input type="search" className="search" aria-label="Search the sample" placeholder="Search the sample" /> : undefined} />
       </div>}
       {parts.includes('kpi') && <div className="design-preview-part">
         <p className="field-label">Sample KPI tiles</p>

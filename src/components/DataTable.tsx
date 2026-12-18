@@ -1,3 +1,4 @@
+import { FilterBar } from './FilterBar'
 import { useContext, useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react'
 import { useCan } from '../useCan'
 import { ExportNoteContext } from '../exportNote'
@@ -349,7 +350,8 @@ export function DataTable<T>({ id, columns: ownColumns, rows, rowKey, exportName
     <div className={oneLine ? 'data-table-toolbar data-table-one-line' : 'data-table-toolbar'}>
       {/* UI-37: Group by only (no Filter by column) beside the table's own filter bar: on the filters' line, after them;
           UI-40 (oneLine): with Filter by column too, and the table's actions on the same line. */}
-      {groupInToolbar ? <div className="data-table-filter-line">{toolbar}{groupBar}</div> : toolbar}
+      {/* UI-49: the table's filters are the one filter row (FilterBar): one line, ▾ More filters, ▸ Filters folds it. */}
+      {toolbar ? <FilterBar id={`table:${id}`}>{toolbar}{groupInToolbar && groupBar}</FilterBar> : null}
       {statusText && <span className="muted data-table-status">{statusText}</span>}
       <span className="data-table-controls">
         {actions}
