@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
 import { navigate, openPage, rolesFile, startApp, text } from './helpers.mjs'
 
+const until = async (check, what) => { for (const end = Date.now() + 60000; Date.now() < end;) { if (await check()) return; await new Promise((resolve) => setTimeout(resolve, 50)) } assert.fail(`timed out waiting for ${what}`) }
+
 // Custom streams (STR-01…06): the Tool Owner adds a stream "Labeling" (Azure DevOps, Like Content) without a code
 // change, maps a connection named "Labeling", and its Release page appears under Release Details with the parts of
 // UI-STANDARDS §10 (TC-STR-06, UAT); a viewer without “Change the stream mapping” sees ＋ Add stream… disabled with the
@@ -75,11 +77,12 @@ test('TC-STR-06: as Tool Owner add a stream “Labeling” (Azure DevOps, Like C
   await page.locator('.sidebar nav').waitFor()
   assert.equal(await releaseDetails(page).getByRole('button', { name: /Labeling/ }).count(), 0, 'no Labeling stream yet')
 
-  // Settings → Streams → Custom streams: ＋ Add stream… with name, source and rule.
+  // Admin → Streams → Stream mapping: ＋ Add stream… with name, source and rule (STR-17: on the Stream mapping itself).
   await navigate(page, /Streams$/)
-  const panel = page.locator('.custom-streams')
-  await panel.getByText('No custom streams yet.').waitFor()
-  await panel.getByRole('button', { name: '＋ Add stream…' }).click()
+  const mapping = page.locator('.connection-panel', { hasText: 'STEP 2' })
+  const add = mapping.getByRole('button', { name: '＋ Add stream…' })
+  await until(async () => !(await add.isDisabled()), 'Add stream enabled once the file is read')
+  await add.click()
   const dialog = page.getByRole('dialog', { name: 'Add stream' })
   await dialog.getByLabel('Name', { exact: true }).fill('Labeling')
   assert.equal(await dialog.getByLabel('Source', { exact: true }).inputValue(), 'azure')
@@ -96,17 +99,20 @@ test('TC-STR-06: as Tool Owner add a stream “Labeling” (Azure DevOps, Like C
   const saved = savedOf()
   assert.deepEqual(saved.data, { schema: 1, kind: 'custom-streams', streams: [{ name: 'Labeling', rule: 'title', fuzzy: false }] }, 'saved to the shared setup in Git')
   assert.match(saved.message, /^Add stream: Labeling \(Like Content \/ Model Releases\)( \[by [^\]]+\])?$/)
-  assert.match(await text(panel.locator('tbody')), /Labeling Custom Azure DevOps query connection “Labeling” Like Content \/ Model Releases — each document is a release by its title/)
+  // STR-16: the stream is a parent row with its source under it; no "Custom" mark, "Added by the Tool Owner" instead.
+  const parent = mapping.locator('tr.stream-parent[data-stream="Labeling"]')
+  await parent.waitFor()
+  assert.match(await text(parent), /Labeling Added by the Tool Owner 1 source: Stream query Like Content \/ Model Releases — each document is a release by its title · Feature matching: Exact Whole board Not mapped Edit Remove/)
+  assert.equal(await mapping.getByText('Custom', { exact: true }).count(), 0, 'the word Custom is not shown')
 
   // The menu lists Labeling under Release Details (one list A–Z, NAV-52), not set up yet (＋).
   const missing = releaseDetails(page).locator('button.nav-missing', { hasText: 'Labeling' })
   await missing.waitFor()
   assert.equal(await missing.getAttribute('title'), 'Not set up: add a connection named “Labeling”')
 
-  // The Stream mapping has its row; Add query maps a connection named “Labeling”.
-  const mapping = page.locator('.connection-panel', { hasText: 'STEP 2' })
-  const row = mapping.locator('tbody tr', { hasText: 'Labeling' })
-  assert.match(await text(row), /Labeling Custom .*Like Content \/ Model Releases — each document is a release by its title Whole board Not mapped/)
+  // Its source row; Add query maps a connection named “Labeling”.
+  const row = mapping.locator('tr.stream-source[data-stream="Labeling"]')
+  assert.match(await text(row), /^Labeling Stream query .*Like Content \/ Model Releases — each document is a release by its title — Not mapped/)
   await row.getByRole('button', { name: 'Add query' }).click()
   const form = page.getByRole('dialog', { name: 'New connection' })
   assert.equal(await form.getByLabel('Name', { exact: true }).inputValue(), 'Labeling')
@@ -149,7 +155,7 @@ test('TC-STR-06: as Tool Owner add a stream “Labeling” (Azure DevOps, Like C
   await context.close()
 })
 
-test('TC-STR-07: a viewer without “Change the stream mapping” sees the custom streams read only — ＋ Add stream…, Edit and Remove disabled with the reason; the stream is still in the menu', async () => {
+test('TC-STR-07: a viewer without “Change the stream mapping” sees the added streams read only — ＋ Add stream…, Edit and Remove disabled with the reason; the stream is still in the menu', async () => {
   const files = { 'custom-streams.json': JSON.stringify({ schema: 1, kind: 'custom-streams', streams: [{ name: 'Labeling', rule: 'title', fuzzy: false }, { name: 'Tree', rule: 'cp', fuzzy: false }] }) }
   const { page, context, errors } = await openPage(app, { init: setup })
   const writes = await mock(context, files, 'Team Member')
@@ -157,18 +163,93 @@ test('TC-STR-07: a viewer without “Change the stream mapping” sees the custo
   await page.locator('.sidebar nav').waitFor()
   await releaseDetails(page).locator('button', { hasText: 'Labeling' }).waitFor()
   await navigate(page, /Streams$/)
-  const panel = page.locator('.custom-streams')
+  const panel = page.locator('.connection-panel', { hasText: 'STEP 2' })
   const add = panel.getByRole('button', { name: '＋ Add stream…' })
-  await panel.locator('tbody tr', { hasText: 'Labeling' }).waitFor()
+  const parent = panel.locator('tr.stream-parent[data-stream="Labeling"]')
+  await parent.waitFor()
   assert.equal(await add.isDisabled(), true)
   const reason = 'Your role does not allow “Change the stream mapping and its query logic: servers, projects and queries of the streams, their data sets, release naming (Tool Owner)”. An Admin can change this in Admin → People & access → Role rights.'
-  assert.equal(await text(panel.locator('.write-blocked')), reason, 'the reason, visible next to the button')
+  assert.equal(await text(panel.locator('.write-blocked', { hasText: 'Add stream' })), `＋ Add stream…, Edit and Remove of an added stream: ${reason}`, 'the reason, visible under the button')
   assert.equal(await add.getAttribute('title'), reason)
-  assert.equal(await panel.getByRole('button', { name: 'Edit' }).isDisabled(), true)
-  assert.equal(await panel.getByRole('button', { name: 'Remove' }).isDisabled(), true)
+  assert.equal(await parent.getByRole('button', { name: 'Edit' }).isDisabled(), true)
+  assert.equal(await parent.getByRole('button', { name: 'Remove' }).isDisabled(), true)
   assert.match(await text(panel), /Not used — custom-streams\.json in Git: Tree: “Tree”: Clinical Platform’s release-folder tree rule cannot be used by a custom stream; choose another rule\./, 'a refused stream is named with why')
   await shot(page, 'viewer-disabled')
   assert.equal(writes.length, 0, 'nothing written')
+  assert.deepEqual(errors, [])
+  await context.close()
+})
+
+// STR-16…STR-19 (TC-STR-18, UAT; TC-STR-19): the Stream mapping as a hierarchy — every stream a row with its sources
+// and their roles under it, ▾ / ▸ folds them; ＋ Add stream… on the Stream mapping; the Epics of Add / Edit stream picked
+// from the known Epics (here the shared Epic setup in Git), with Other Epic IDs typed; a chosen Epic that is not known
+// survives an edit; ECP shown as IEN (Capabilities) in the menu and the mapping.
+test('TC-STR-18: the Stream mapping lists every stream with its sources and roles; ＋ Add stream… with the Epic picker; IEN (Capabilities) in the menu', async () => {
+  const files = { 'epic-setup.json': JSON.stringify({ schema: 1, kind: 'epic-setup', lists: [], epics: [{ epicId: 4101, epicTitle: 'Labeling releases', fields: [] }, { epicId: 4102, epicTitle: 'Clinical content', fields: [] }] }) }
+  const { page, context, errors } = await openPage(app, { init: setup, scale: shots ? 2 : undefined })
+  const writes = await mock(context, files)
+  await page.reload()
+  await page.locator('.sidebar nav').waitFor()
+  // D: ECP is shown as IEN (Capabilities) in Release Details (not imported yet: ＋).
+  await releaseDetails(page).locator('button.nav-missing', { hasText: 'IEN (Capabilities)' }).waitFor()
+  assert.equal(await releaseDetails(page).locator('button', { hasText: /^\S*\s*ECP$/ }).count(), 0, 'no entry named ECP')
+  await shot(page, 'menu-ien-capabilities')
+
+  await navigate(page, /Streams$/)
+  const mapping = page.locator('.connection-panel', { hasText: 'STEP 2' })
+  await mapping.locator('tr.stream-parent').first().waitFor()
+  const parents = (await mapping.locator('tr.stream-parent td:first-child strong').allInnerTexts()).map((name) => name.trim())
+  assert.deepEqual(parents, ['Time Writing', 'Digital Platform', 'Clinical Platform', 'Interoperability', 'Content / Model Releases', 'Tool Validations', 'Service Platform', 'IEN (Capabilities)'])
+  const roles = async (key) => (await mapping.locator(`tr.stream-source[data-stream="${key}"] .stream-role`).allInnerTexts()).map((role) => role.trim())
+  assert.deepEqual(await roles('DP'), ['Stream query', 'Release register (Pedestal)', 'Approved documents (DHFI)'], 'DP: its query, Pedestal and DHFI')
+  assert.deepEqual(await roles('CP'), ['Release tree', 'Names'], 'CP: release tree and names')
+  assert.deepEqual(await roles('Content'), ['Stream query', 'Model releases (Windchill)'], 'Content / Model Releases: two sources')
+  assert.deepEqual(await roles('Tool Validations'), ['Tool List', 'Validation Documents'])
+  assert.deepEqual(await roles('ECP'), ['Windchill export'])
+  assert.match(await text(mapping.locator('tr.stream-parent[data-stream="DP"]')), /Digital Platform 3 sources: Stream query · Release register \(Pedestal\) · Approved documents \(DHFI\)/)
+  // ▾ / ▸ folds a stream's sources.
+  const toggle = mapping.getByRole('button', { name: 'Fold the sources of Digital Platform' })
+  await toggle.click()
+  assert.equal(await mapping.locator('tr.stream-source[data-stream="DP"]').count(), 0, 'folded')
+  await mapping.getByRole('button', { name: 'Show the sources of Digital Platform' }).click()
+  await mapping.locator('tr.stream-source[data-stream="DP"]').first().waitFor()
+  await mapping.locator('tr.stream-parent[data-stream="DP"]').scrollIntoViewIfNeeded()
+  await shot(page, 'stream-hierarchy')
+
+  // ＋ Add stream… with the Epic picker: the Epics of the Epic setup, A–Z by title; another typed.
+  const add = mapping.getByRole('button', { name: '＋ Add stream…' })
+  await until(async () => !(await add.isDisabled()), 'Add stream enabled')
+  await add.click()
+  const dialog = page.getByRole('dialog', { name: 'Add stream' })
+  await dialog.getByLabel('Name', { exact: true }).fill('Labeling')
+  const picker = dialog.getByRole('button', { name: /^Epics to match Features in: / })
+  assert.equal(await picker.getAttribute('aria-label'), 'Epics to match Features in: Whole board')
+  await picker.click()
+  const list = dialog.getByRole('listbox', { name: 'Epics to match Features in' })
+  assert.deepEqual((await list.locator('label.multi-option').allInnerTexts()).map((label) => label.trim()), ['#4102 Clinical content', '#4101 Labeling releases'])
+  await list.getByText('#4101 Labeling releases').click()
+  await shot(page, 'add-stream-epic-picker')
+  await page.keyboard.press('Escape')
+  await dialog.getByLabel('Other Epic IDs').fill('#5555')
+  await dialog.getByRole('button', { name: 'Add stream' }).click()
+  await dialog.waitFor({ state: 'detached' })
+  const savedOf = () => writes.filter((entry) => entry.path === 'custom-streams.json').pop()
+  await until(() => Boolean(savedOf()), 'the stream saved to Git')
+  assert.deepEqual(savedOf().data.streams, [{ name: 'Labeling', rule: 'title', fuzzy: false, epics: [4101, 5555] }])
+
+  // Edit: the typed Epic is offered as not on the board now; unticking the known one keeps it.
+  const parent = mapping.locator('tr.stream-parent[data-stream="Labeling"]')
+  await parent.getByRole('button', { name: 'Edit' }).click()
+  const edit = page.getByRole('dialog', { name: 'Edit stream “Labeling”' })
+  await edit.getByRole('button', { name: 'Epics to match Features in: 2 selected' }).click()
+  await edit.getByRole('listbox', { name: 'Epics to match Features in' }).getByText('#4101 Labeling releases').click()
+  await page.keyboard.press('Escape')
+  assert.equal(await edit.getByRole('button', { name: /^Epics to match Features in: / }).getAttribute('aria-label'), 'Epics to match Features in: #5555 (not on the board now)')
+  const before = writes.length
+  await edit.getByRole('button', { name: 'Save to Git' }).click()
+  await edit.waitFor({ state: 'detached' })
+  await until(() => writes.length > before && savedOf().data.streams[0].epics?.length === 1, 'the change saved')
+  assert.deepEqual(savedOf().data.streams[0].epics, [5555])
   assert.deepEqual(errors, [])
   await context.close()
 })

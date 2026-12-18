@@ -3194,9 +3194,9 @@ Pre: as TC-OND-156. Steps: enter each formula and read the field and the rows. E
 
 **TC-STR-05 Custom Windchill streams** — Req STR-03, STR-02 — L1 `custom-streams.test.mjs` ("STR-03: a custom Windchill stream — “Like S&S IT” has its export, “Like ECP” its exports read by project; ECP keeps its own (TC-STR-05)"); browser check: a custom stream "Field Actions" (Like ECP): ＋ Field Actions under Windchill exports opens the import with the ECP logic; two exports "Field Actions - EU" and "Field Actions - US" are listed on their own and in Pulse Check, read by project; ECP's own exports stay under ECP
 
-**TC-STR-06 Tool Owner adds “Labeling” and gets its Release page** — Req STR-01, STR-02, STR-03 — **UAT** — E2E `custom-streams.e2e.mjs` ("TC-STR-06: as Tool Owner add a stream “Labeling” (Azure DevOps, Like Content), map a connection named “Labeling” — the menu lists it under Release Details and its Release page has the §10 parts"); UAT with Git storage: add the stream, map its query in the Stream mapping (Add query), open Release Details → Labeling — source bar, Releases in the month with "What was counted", Releases | Source data tabs, the common columns with Time Writing Feature, Planned (h), Booked (h), QMS-0025 match (Create Feature) and Select / Create Features; another computer gets the stream at its next start
+**TC-STR-06 Tool Owner adds “Labeling” and gets its Release page** — Req STR-01, STR-17, STR-02, STR-03 — **UAT** — E2E `custom-streams.e2e.mjs` ("TC-STR-06: as Tool Owner add a stream “Labeling” (Azure DevOps, Like Content), map a connection named “Labeling” — the menu lists it under Release Details and its Release page has the §10 parts"); UAT with Git storage: add the stream, map its query in the Stream mapping (Add query), open Release Details → Labeling — source bar, Releases in the month with "What was counted", Releases | Source data tabs, the common columns with Time Writing Feature, Planned (h), Booked (h), QMS-0025 match (Create Feature) and Select / Create Features; another computer gets the stream at its next start
 
-**TC-STR-07 Read only without the right** — Req STR-07 — E2E `custom-streams.e2e.mjs` ("TC-STR-07: a viewer without “Change the stream mapping” sees the custom streams read only — ＋ Add stream…, Edit and Remove disabled with the reason; the stream is still in the menu"); browser check: as Team Member ＋ Add stream…, Edit and Remove are disabled with the reason; without Git storage the line says to connect it; with the synthetic sample loaded nothing is saved
+**TC-STR-07 Read only without the right** — Req STR-07, STR-17 — E2E `custom-streams.e2e.mjs` ("TC-STR-07: a viewer without “Change the stream mapping” sees the added streams read only — ＋ Add stream…, Edit and Remove disabled with the reason; the stream is still in the menu"); browser check: as Team Member ＋ Add stream…, Edit and Remove are disabled with the reason; without Git storage the line says to connect it; with the synthetic sample loaded nothing is saved
 
 **TC-STR-08 A custom stream never takes a built-in stream's connection** — Req STR-08, STR-05 — L1 `custom-streams.test.mjs` ("STR-08: a custom stream (or earlier name) that would take a built-in stream’s connection is refused; “DP Labels” still keeps its own (TC-STR-08)"); browser check as Tool Owner: ＋ Add stream… "DP Completed" (Like DP) is refused naming "DP [Completed Releases]" and DP; "DP Labels" is added and DP stays set up on Pulse Check. Changed by CMR-10: the refusal names the built-in stream as "Content / Model Releases", and that name itself is refused (TC-CMR-10).
 
@@ -3238,6 +3238,17 @@ Pre: as TC-OND-156. Steps: enter each formula and read the field and the rows. E
 - Pre: the stream definitions of the build; the synthetic Windchill export imported under the name "S&S IT" (Release Details → ＋ Service Platform fills in that name); a custom stream file with a stream "Service Platform" saved before.
 - Steps: (1) read the shown name of the key "S&S IT"; (2) the titles of exports named "S&S IT", "S&S IT export", "ECP - Type 1" and "Service Platform"; (3) the Release Details menu with and without the export, and the export page's title, ⋯ and Background jobs entry after the import; (4) Pulse Check: the Supported summary, Windchill exports table, Counted releases and the Year chart; tick Service Platform under Streams not counted and read ⓘ; (5) the rule of a custom Windchill stream, the folder filter summary of Content / Model Releases and the PI Review Meeting's reason without an export; (6) the keys: the stream's name, the stream of "S&S IT export", the Monthly pack line Serviceability, the pin id, the Streams not counted entry saved, the export's stored name; (7) the stream of "Service Platform" and "Service Platform export"; add a custom stream "Service Platform"; read the saved one.
 - Expected: (1) Service Platform; (2) "Service Platform", "Service Platform export", "ECP - Type 1" and "Service Platform" (an export of that name stays as named); (3) Service Platform between Interoperability and Tool Validations, imported or with ＋; the title "Service Platform", "More actions: Service Platform", "Import Windchill export · Service Platform"; (4) "Service Platform [4]", its row, cells, legend and column read Service Platform; "Not counted (Streams filter): Service Platform."; (5) "Like Service Platform — Windchill path", "Service Platform export · 2nd folder of the Location: …", "No Windchill export imported for Service Platform (Release Details → Service Platform)."; (6) S&S IT, S&S IT, `streams: ["S&S IT"]`, `release:s-s-it`, the filter keeps "S&S IT", the export keeps its name "S&S IT" in the Windchill data and in Git; (7) no stream; refused with "“Service Platform” is the name of the built-in stream or page “Service Platform”: choose another name."; the saved one read, named in the note with the built-in S&S IT.
+
+**TC-STR-18 The Stream mapping as a hierarchy; ＋ Add stream… with the Epic picker; IEN (Capabilities)** — Req STR-16, STR-17, STR-18, STR-19, STR-20 — **UAT** — E2E `custom-streams.e2e.mjs` ("TC-STR-18: the Stream mapping lists every stream with its sources and roles; ＋ Add stream… with the Epic picker; IEN (Capabilities) in the menu"), `custom-streams.e2e.mjs` ("TC-STR-06: …": the added stream's parent row "Added by the Tool Owner" and its Stream query row).
+- Pre: Git storage with an Epic setup holding two Epics; the Tool Owner role; no stream added yet.
+- Steps: (1) Release Details in the menu; (2) Admin → Streams → Stream mapping: the parent rows and the roles of the source rows of Digital Platform, Clinical Platform, Content / Model Releases, Tool Validations and IEN (Capabilities); (3) ▾ on Digital Platform, then ▸; (4) ＋ Add stream…, name "Labeling", open Epics to match Features in, tick one Epic, type another ID under Other Epic IDs, Add stream; (5) Edit on the Labeling row, untick the known Epic, Save to Git.
+- Expected: (1) IEN (Capabilities) with ＋, no entry named ECP; (2) Time Writing, Digital Platform, Clinical Platform, Interoperability, Content / Model Releases, Tool Validations, Service Platform, IEN (Capabilities); DP: Stream query, Release register (Pedestal), Approved documents (DHFI); CP: Release tree, Names; Content: Stream query, Model releases (Windchill); Tool Validations: Tool List, Validation Documents; IEN (Capabilities): Windchill export; (3) the DP sources fold and show again; (4) the Epics A–Z by title; custom-streams.json holds both Epic IDs; the row says Added by the Tool Owner, no "Custom"; (5) the typed Epic is shown as "(not on the board now)" and kept; only it is saved.
+
+**TC-STR-19 ＋ Add stream… on the Stream mapping, for everyone to see** — Req STR-17, STR-07 — E2E `custom-streams.e2e.mjs` ("TC-STR-06: …": ＋ Add stream… in the Stream mapping's actions; "TC-STR-07: …": disabled with the line "＋ Add stream…, Edit and Remove of an added stream: …" and Edit / Remove of the added stream's row disabled); browser check: Admin → Streams with one stream shown (a Release page's ⚙ → Stream mapping) still has ＋ Add stream….
+
+**TC-STR-20 ECP is shown as IEN (Capabilities); the key ECP stays** — Req STR-19 — L1 `stream-names.test.mjs` ("STR-19: ECP is shown as IEN (Capabilities) — menu, export names, rule name; the key ECP stays what is stored and matched; the label claims nothing (TC-STR-20)"), `custom-streams.test.mjs` ("NAV-52: …"), `release-pins.test.mjs` ("MYD-36: Windchill exports and Other views"), `pi-meeting-sources.test.mjs` ("PIR-208: a Windchill stream without an imported export says why …"); E2E `shell.e2e.mjs` ("TC-NAV-52: …"), `documents-and-data.e2e.mjs` ("TC-CON-53 / TC-QV-43: …", "TC-CON-55 / TC-QV-28: …"), `pulse-streams.e2e.mjs` ("TC-QV-48: …": Streams not counted keeps the key ECP).
+
+**TC-STR-21 The Epics offered in Add / Edit stream** — Req STR-18, STR-20 — L1 `custom-streams.test.mjs` ("STR-18: the Epics offered in Add / Edit stream — fetched Epics and the Epic setup, each once, A–Z; a chosen Epic not known stays offered; typed IDs checked (TC-STR-21)"); E2E in TC-STR-18.
 
 ### 6.30 Page builder
 
@@ -6706,6 +6717,11 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | STR-13 | TC-STR-13, TC-STR-14 |
 | STR-14 | TC-STR-15, TC-STR-16 |
 | STR-15 | TC-STR-17, TC-STR-16 |
+| STR-16 | TC-STR-18 |
+| STR-17 | TC-STR-06, TC-STR-07, TC-STR-18, TC-STR-19 |
+| STR-18 | TC-STR-18, TC-STR-21 |
+| STR-19 | TC-STR-20, TC-STR-18 |
+| STR-20 | TC-STR-18, TC-STR-21 |
 | CON-106 | TC-PGB-06 |
 | CON-107 | TC-DSH-13 |
 | CON-108 | TC-CON-67 |
@@ -7583,7 +7599,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | Use case | Test cases |
 |---|---|
 | UC-01 | TC-NAV-01…06, TC-NAV-33, TC-NAV-37, TC-UI-01, TC-UI-02, TC-UI-03, TC-CON-36, TC-CON-38, TC-NAV-38, TC-NAV-39, TC-NAV-40, TC-NAV-41, TC-NAV-42, TC-NAV-45, TC-NAV-46, TC-NAV-47, TC-NAV-48, TC-UI-09, TC-UI-10, TC-UI-11, TC-UI-12, TC-NAV-50, TC-SET-08, TC-NAV-51, TC-NAV-52, TC-NAV-53, TC-NAV-54, TC-NAV-56, TC-NAV-57, TC-UI-37, TC-UI-38 |
-| UC-02 | TC-CON-01…07, TC-CON-17…19, TC-CON-44, TC-CON-28, TC-NAV-02, TC-NAV-34, TC-QV-14, TC-QV-16, TC-QV-23, TC-QV-24, TC-CON-46, TC-QV-25, TC-CON-47, TC-QV-38, TC-QV-39, TC-QV-40, TC-FET-11, TC-FET-13, TC-FET-14, TC-STR-02, TC-STR-03, TC-CON-75, TC-CON-76, TC-CON-77, TC-CON-78, TC-CON-79, TC-CON-80, TC-CON-100, TC-CON-101, TC-CON-103, TC-STR-12…14, TC-STR-16, TC-CON-128, TC-CON-124…127 |
+| UC-02 | TC-STR-18, TC-STR-19, TC-STR-21, TC-CON-01…07, TC-CON-17…19, TC-CON-44, TC-CON-28, TC-NAV-02, TC-NAV-34, TC-QV-14, TC-QV-16, TC-QV-23, TC-QV-24, TC-CON-46, TC-QV-25, TC-CON-47, TC-QV-38, TC-QV-39, TC-QV-40, TC-FET-11, TC-FET-13, TC-FET-14, TC-STR-02, TC-STR-03, TC-CON-75, TC-CON-76, TC-CON-77, TC-CON-78, TC-CON-79, TC-CON-80, TC-CON-100, TC-CON-101, TC-CON-103, TC-STR-12…14, TC-STR-16, TC-CON-128, TC-CON-124…127 |
 | UC-03 | TC-CON-03, TC-FET-01…06, TC-FET-09, TC-FET-12, TC-FET-15 |
 | UC-04 | TC-TWN-01, TC-TWN-02, TC-MON-01…06, TC-MON-09, TC-MON-10, TC-MON-11, TC-ATM-19, TC-BKL-18, TC-ACT-14, TC-ACT-15, TC-ACT-16, TC-ACT-17, TC-ACT-18…22, TC-ACT-23, TC-CAP-35, TC-BKL-29, TC-BKL-30, TC-BKL-31, TC-BKL-33, TC-NAV-51, TC-SPD-07, TC-SPD-08, TC-MON-12, TC-MON-13, TC-BKL-55 |
 | UC-05 | TC-MON-07, TC-FET-11, TC-FET-13, TC-FET-14 |
@@ -7631,7 +7647,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-47 | TC-IMP-01…06, TC-AII-01…07 |
 | UC-48 | TC-DSC-01…15 |
 | UC-49 | TC-REC-01…17, TC-RIN-01, TC-RIN-02, TC-RIN-03, TC-RIN-04, TC-REC-19 |
-| UC-50 | TC-CMR-01…21, TC-QV-16, TC-QV-26, TC-QV-33, TC-QV-45, TC-CNB-01, TC-STR-08, TC-PCK-01, TC-STR-11, TC-STR-16, TC-STR-17 |
+| UC-50 | TC-STR-20, TC-CMR-01…21, TC-QV-16, TC-QV-26, TC-QV-33, TC-QV-45, TC-CNB-01, TC-STR-08, TC-PCK-01, TC-STR-11, TC-STR-16, TC-STR-17 |
 | UC-51 | TC-RCF-01…19, TC-REC-01 |
 | UC-52 | TC-RFE-01…07 |
 | UC-53 | retired: see UC-40, TC-PIR-359…369, TC-PIR-375 |

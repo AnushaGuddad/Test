@@ -196,6 +196,19 @@ Detail for OND-xx requirements goes here.
 
 Detail for STR-xx requirements goes here.
 
+- **Stream mapping hierarchy (STR-16).** `AzureConnections.tsx` builds one list of rows (`mapping`), each with the key
+  of the stream it belongs to (`group`; Pedestal and DHFI belong to DP). The table groups these rows under one parent row
+  per stream (Time Writing, then `allStreams()`); the role of a source row comes from `streamRoles` (CON-153) or, for a
+  row without a connection, from what the row is (data set, model releases, Validation Documents, CP names). Folding is
+  kept per visit only.
+- **Adding a stream (STR-17).** `useStreamEditor` (`CustomStreamsPanel.tsx`) gives the Stream mapping the reason the
+  viewer cannot add or change a stream, the notices about `custom-streams.json`, the Add / Edit pop-up and the Remove
+  confirmation. The file, its schema and the code names stay "custom".
+- **Epics (STR-18).** `epicChoices` (`customStreams.ts`) merges the Epics of the fetched data with the Epic setup's and
+  keeps every chosen Epic as an option, so the `MultiSelect` never drops one; `typedEpicIds` reads Other Epic IDs.
+- **IEN (Capabilities) (STR-19).** The `label` of the ECP stream in `streams.ts`; `releaseMenuEntries` shows an ECP
+  export with `labelForView` and the add entry with `labelOf`. Keys and matching are unchanged.
+
 ### Page builder (PGB)
 
 Detail for PGB-xx requirements goes here.

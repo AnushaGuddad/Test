@@ -1635,3 +1635,4 @@ input[type=color].pir-colour{width:64px;height:36px;padding:2px !important;min-w
 .azure-table tr.stream-parent td small{display:block}
 .azure-table tr.stream-source td:first-child{padding-left:30px}
 .stream-epics{display:grid;gap:6px}
+.azure-table tr.stream-parent td:first-child strong{display:inline}

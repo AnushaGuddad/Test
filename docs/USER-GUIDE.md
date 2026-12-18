@@ -586,7 +586,7 @@ The menu on the left groups the pages: **Data Insights**, **My Work** (ending wi
 
 ![The menu](user-guide/images/menu.png)
 
-- **Release Details** is one list: **BRITE**, then every stream — Azure DevOps and Windchill exports alike — from A to Z, then **＋ ECP export** and **Import Windchill export**.
+- **Release Details** is one list: **BRITE**, then every stream — Azure DevOps and Windchill exports alike — from A to Z, then **＋ IEN (Capabilities) export** and **Import Windchill export**.
 - Click a group heading to fold or unfold it; **Expand all** / **Collapse all** do every group at once. The app remembers your choice.
 - **«** in the menu header folds the menu to icons; **»** shows the names again.
 - **Customize menu** (profile menu) pins or hides pages in your own menu. The entries of **Release Details** (Digital Platform, Clinical Platform and the other streams, the Windchill exports) have the **Pinned** box only: tick it to see the entry under **Pinned**. A stream that is not set up yet is listed as "not set up" and shows nowhere until it is.
@@ -1327,7 +1327,7 @@ Point at the column's heading to see whether automatic updates are On or Off. Th
 
 Both are of this computer only: other people's runs are not shown, and nothing is saved to Git or a backup.
 
-To switch it on or off, see [Streams and custom streams](#streams-and-custom-streams).
+To switch it on or off, see [Streams and custom streams](#streams-and-added-streams).
 
 *DMS-01…DMS-23*
 
@@ -1358,7 +1358,7 @@ The column can be **sorted** (as a number, a date or a text), found with **Searc
 
 A Windchill search exported to CSV becomes a Release page.
 
-1. Choose **Import Windchill export** (or **＋ Service Platform** / **＋ ECP** for a stream without its export yet; ＋ Service Platform names the export "S&S IT", its key).
+1. Choose **Import Windchill export** (or **＋ Service Platform** / **＋ IEN (Capabilities)** for a stream without its export yet; they name the export by its key, "S&S IT" or "ECP").
 2. Choose the CSV file. The page lists the unique releases read from the **Location** folders (or else the document names), each with its documents.
 3. Use **All months** (next to ↻) to see every release, not only those of the header month.
 4. To update the page with a newer export, choose **⋯ → Upload latest export…** (or ↻) and pick the new CSV: the same page keeps its name and setup.
@@ -2025,13 +2025,24 @@ The reporting lines (the **Team tree**) are in **Admin → PO & Team mapping →
 - The **ⓘ** says what the log proves: the changes saved by this app; *who* is the work email set on the saver's computer (not checked); anyone who can write to the data repository can edit the files outside the app (its Git history shows that); and anyone who can read the repository can read them.
 - **Fill the log from Git history…** (Tool Owner): fills the log once with the changes made before, read from the Git history of `access.json` and the people files. A pop-up says how many commits it reads and about how many GitHub requests on your token; **Fill the log** runs it in **Background jobs** (with **Stop**). A long history is read 1,500 versions per run — run it again later for the rest. Running it again adds nothing twice.
 
-### Streams and custom streams
+### Streams and added streams
 
-**Admin → Streams** (Tool Owner) maps each stream to its server, project and query: **Time Writing** (QMS-0025) and the release streams Digital Platform, Clinical Platform, Interoperability, Content / Model Releases (with its Windchill folder filter), Tool Validations, Service Platform (key S&S IT) and ECP. **Set up** adds a stream from the team's defaults. The mapping is shared through Git and applied for everyone at their next start; your PAT is never part of it.
+**Admin → Streams** (Tool Owner) maps each stream to its server, project and query: **Time Writing** (QMS-0025) and the release streams Digital Platform, Clinical Platform, Interoperability, Content / Model Releases (with its Windchill folder filter), Tool Validations, Service Platform (key S&S IT) and IEN (Capabilities) (key ECP). **Set up** adds a stream from the team's defaults. The mapping is shared through Git and applied for everyone at their next start; your PAT is never part of it.
 
 ![Admin → Streams (here read only, with server names replaced by made-up ones)](user-guide/images/streams.png)
 
-**＋ Add stream…** adds a **custom stream** with its own Release page. **Stream mapping** shows each stream's **Epics to match** (Features are matched in them; **Choose…** on the row), **Bulk creation** the shared bulk creation Epics (the Epic each of Digital Platform, Interoperability and Content / Model Releases creates its Features under — none built in, so map each one the team uses; **Save to Git** commits it straight to Git, and Admin → Overview shows a stream without one under Attention; your own choice is in **My settings → My bulk creation Epics**) and **Release counts** the release counts.
+**The streams and their sources.** Stream mapping shows each stream as a row, with its sources under it. Each source has a role. Digital Platform: its **Stream query**, the **Release register (Pedestal)** and the **Approved documents (DHFI)**. Clinical Platform: **Release tree** and **Names**. Content / Model Releases: **Stream query** and **Model releases (Windchill)**. Tool Validations: **Tool List** and **Validation Documents**. Service Platform and IEN (Capabilities): their **Windchill export**. Click ▾ to hide the sources of a stream, ▸ to show them again. Pedestal and DHFI are set up for Digital Platform, but its page and counts read only its own query.
+
+**How to add a stream (Tool Owner).**
+1. Open **Admin → Streams → Stream mapping** and click **＋ Add stream…**.
+2. Type the **Name**. Choose the **Source** (an Azure DevOps query, or a Windchill export) and the **Release rule**.
+3. Under **Epics to match Features in**, tick the Epics. The list shows the Epics of the fetched Time Writing data and of the Epic setup. For an Epic that is not in the list, type its ID under **Other Epic IDs**. Tick none to search the whole board.
+4. Click **Add stream**. The stream is saved to Git at once.
+5. On the new stream's row, click **Add query** (or import its Windchill export) to fill its Release page.
+
+The new stream is marked **Added by the Tool Owner**. It gets a Release page, a Pulse Check line, the Dashboard counts and the Monthly pack, like the other streams. It reads one source; other connections named like it are listed as not used (LIM-735). Use **Edit** or **Remove** on its row to change it. Other people see **＋ Add stream…** turned off, with the reason.
+
+**Stream mapping** shows each stream's **Epics to match** (Features are matched in them; **Choose…** on the row), **Bulk creation** the shared bulk creation Epics (the Epic each of Digital Platform, Interoperability and Content / Model Releases creates its Features under — none built in, so map each one the team uses; **Save to Git** commits it straight to Git, and Admin → Overview shows a stream without one under Attention; your own choice is in **My settings → My bulk creation Epics**) and **Release counts** the release counts.
 
 Your own read-only views are in **My settings → My views**: they appear under **Other views** in your menu only, and never change a stream.
 

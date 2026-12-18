@@ -162,7 +162,7 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
   // Validations its Tool List and Validation Documents, a Windchill stream its export.
   type Row = typeof mapping[number]
   const groups = [{ key: 'Time Writing', label: 'Time Writing', added: undefined as CustomStreamEntry | undefined, stream: undefined as StreamDef | undefined }, ...allStreams().map((entry) => ({ key: entry.name, label: labelOf(entry), added: entry.custom ? streamEditor.entries.find((item) => sameStream(item.name, entry.name)) : undefined, stream: entry as StreamDef | undefined }))]
-    .map((group) => ({ ...group, rows: mapping.filter((row) => row.group === group.key) }))
+    .map((group) => ({ ...group, rows: [...mapping.filter((row) => row.group === group.key && !('dataSet' in row && row.dataSet)), ...mapping.filter((row) => row.group === group.key && 'dataSet' in row && row.dataSet)] }))
   const dataSetRole: Record<string, string> = { Pedestal: 'Release register (Pedestal)', DHFI: 'Approved documents (DHFI)' }
   const roleText = (row: Row) => row.timeWriting ? 'Team backlog' : 'dataSet' in row && row.dataSet ? dataSetRole[row.name] ?? 'Data set' : 'modelReleases' in row && row.modelReleases ? 'Model releases (Windchill)'
     : 'cpNames' in row && row.cpNames ? streamRoleLabel.names : row.windchill ? 'Windchill export' : 'roleKey' in row && row.roleKey ? streamRoleLabel[row.roleKey]
