@@ -391,18 +391,20 @@ Cases marked **UAT** are also run in acceptance testing.
   - Step 8: (c) and (d) give no Sprint: Time Writing items go to the project root with "No current Sprint was found …: the new Time Writing item is at the project root.", Sprint check shows "No current Sprint found: …".
   - Step 9: the milestone still gets no Sprint by this rule (EPS-10 unchanged); PI Review's current and next PI are unchanged (PIR-02, PIR-25).
 
-**TC-NAV-60 A page with a button on Home: added from Home, opened from Quick links, unticked, not shown without access** — Req NAV-60, NAV-61, PGB-40 — **UAT** — E2E `home-page-button.e2e.mjs` ("TC-NAV-60: a page added from Home with Show a button on Home gets a button in Quick links that opens it; unticked, the button is gone; no button for a person who may not open the page"); browser check: as a Tool Owner, Home → ＋ Add page… — Show a button on Home is ticked; add a Table page "Supplier issues" with the Button label "Suppliers" — Home shows Quick links with Suppliers, which opens the page; Admin → Pages & reports → Edit page → untick → Save to Git — Quick links is gone; a person whose role does not include On-Demand pages sees neither Quick links nor ＋ Add page… on Home.
+**TC-NAV-60 A page with a button on Home: added from Home, a button in Home's head that adds a row, unticked, not shown without access** — Req NAV-60, NAV-61, NAV-62, PGB-40 — **UAT** — E2E `home-page-button.e2e.mjs` ("TC-NAV-60: a page added from Home with Show a button on Home gets a button in Home’s head next to Record Risk; unticked, the button is gone; no button for a person who may not open the page; the button adds a row in the page’s own form"); browser check: as a Tool Owner, Home → ＋ Add page… — Show a button on Home is ticked; add a Table page "Supplier issues" with the Button label "Suppliers" — Home shows Quick links with Suppliers, which opens the page; Admin → Pages & reports → Edit page → untick → Save to Git — Quick links is gone; a person whose role does not include On-Demand pages sees neither Quick links nor ＋ Add page… on Home.
 - Pre: Git storage set up; a Tool Owner and a second person whose role does not include On-Demand pages; the tile view (NAV-46).
 - Steps:
   1. As the Tool Owner, Home → ＋ Add page…; add a Table page "Supplier issues" with the Button label "Suppliers".
-  2. Home → Quick links → Suppliers.
+  2. Home → ＋ Suppliers in the head (next to Record Risk).
   3. Admin → Pages & reports → Menu groups & pages → Edit page Supplier issues: untick Show a button on Home, Save to Git; open Home.
   4. Tick it again; open Home as the second person.
 - Expected:
   - Step 1: Show a button on Home is ticked in the pop-up; the page opens after Add page; `menu-layout.json` has `home: true` and `homeLabel: "Suppliers"` for the page.
-  - Step 2: Home shows the tile Quick links first with the button Suppliers (the page's icon); it opens Supplier issues.
-  - Step 3: Quick links is gone from Home; the page stays in the menu.
-  - Step 4: the second person sees neither Quick links nor ＋ Add page… on Home.
+  - Step 2: Home's head shows ＋ Suppliers after the Record buttons (no Quick links tile); it opens the page's New row form on Home; a value typed and Save to Git adds the row to the page's file in Git and Home stays (the E2E does this with CoNQ).
+  - Step 3: the button is gone from Home's head; the page stays in the menu.
+  - Step 4: the second person sees neither the button nor ＋ Add page… on Home.
+
+**TC-NAV-61 Home's head buttons add a row; a Dashboard or query page opens** — Req NAV-62, NAV-60 — L1 `home-page-button.test.mjs` ("NAV-62: Home’s head buttons — a table page’s button adds a row in its own row form on Home (with the page’s rights and save), a Dashboard or query page opens; no Quick links tile (TC-NAV-61)"). Expected: no Quick links tile; the head buttons are built from the pages with Show a button on Home; a table page's button opens HomeAddRow (the page's RowDrawer, new row, its rights via pageRights and the ondemand.edit reason, its own rowSave), a Dashboard or Table (Query) page's button opens the page; the buttons sit after the Record buttons and before ＋ Add page…; HomeAddRow is loaded on demand.
 
 **TC-NAV-50 Pages fill the width inside a border, with set margins** — Req NAV-50 — L1 `page-layout.test.mjs` ("NAV-50: the page margins default to 10 / 20 / 10 / 20 px with a border"; "NAV-50: each side is kept between 0 and 64 px; anything else falls back to its default"; "NAV-50: a saved layout is read back; a broken saved value gives the defaults"; "NAV-50: applying sets one CSS variable per side and turns the border off only when asked"); E2E `shell.e2e.mjs` ("TC-NAV-50: every page fills the width beside the menu inside a border, with the margins of Look & feel, also when the menu is folded"); browser check in the desktop app: fold the menu — the page widens; set Left to 40 — the gap grows at once.
 
@@ -5785,8 +5787,9 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | NAV-57 | TC-NAV-57 |
 | NAV-58 | TC-NAV-58 |
 | NAV-59 | TC-NAV-59 |
-| NAV-60 | TC-NAV-60, TC-PGB-31 |
+| NAV-60 | TC-NAV-60, TC-PGB-31, TC-NAV-61 |
 | NAV-61 | TC-NAV-60 |
+| NAV-62 | TC-NAV-60, TC-NAV-61 |
 | CON-01…03 | TC-CON-01 |
 | CON-04…08, CON-19 | TC-CON-02 |
 | CON-09 | TC-CON-03 |
@@ -7461,7 +7464,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-18 | TC-SMP-01, TC-ATM-06, TC-GIT-04, TC-SMP-02 |
 | UC-19 | TC-INS-04, TC-CI-01, TC-CI-02, TC-CI-03, TC-CI-07, TC-CI-08, TC-DOC-03 |
 | UC-20 | TC-DOC-01, TC-DOC-02, TC-DOC-03, TC-DOC-04, TC-DOC-05, TC-DOC-06 |
-| UC-21 | TC-SCR-01, TC-NAV-53, TC-NAV-54, TC-NAV-55, TC-NAV-60, TC-CON-105, TC-CON-112 |
+| UC-21 | TC-SCR-01, TC-NAV-53, TC-NAV-54, TC-NAV-55, TC-NAV-60, TC-CON-105, TC-CON-112, TC-NAV-61 |
 | UC-22 | TC-ACC-01, TC-ACC-02, TC-CON-57, TC-CON-58, TC-CON-63, TC-CON-64, TC-CON-65, TC-CON-66, TC-PGB-06, TC-GIT-15, TC-MYD-07, TC-CON-70, TC-CON-71, TC-LST-07, TC-CON-73, TC-CON-90, TC-CON-91, TC-CON-92, TC-CON-93, TC-CON-94, TC-CON-95, TC-CON-110, TC-CON-113, TC-CON-124, TC-CON-127 |
 | UC-23 | *(Retired — QE Mapping removed, see TC-NAV-54)* TC-QEM-01…10 |
 | UC-24 | TC-PCK-01…10 |
