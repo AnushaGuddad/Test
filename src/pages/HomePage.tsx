@@ -23,7 +23,7 @@ export function HomePage({ tiles, name, records, onAddPage, pageButtons = [] }: 
         <div className="home-head-actions">
           <label className="home-search"><span className="sr-only">Search pages</span><input type="search" aria-label="Search pages" placeholder="Search pages, streams and settings…" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
           <div className="home-records">{records.map((record) => <button key={record.key} type="button" className={`ghost home-record home-record-${record.key}`} title={record.detail} aria-label={record.label} onClick={record.onClick}>{record.label.replace(/^Record /, '')}</button>)}</div>
-          {pageButtons.length > 0 && <div className="home-records home-page-buttons">{pageButtons.map((entry) => <button key={entry.key} type="button" className="ghost home-record" title={entry.detail} onClick={entry.onClick}>＋ {entry.label}</button>)}</div>}
+          {pageButtons.length > 0 && <div className="home-records home-page-buttons">{pageButtons.map((entry) => <button key={entry.key} type="button" className="ghost home-record home-record-page" title={entry.detail} onClick={entry.onClick}>＋ {entry.label}</button>)}</div>}
           {onAddPage && <button type="button" className="ghost" onClick={onAddPage}>＋ Add page…</button>}
         </div>
       </div>
