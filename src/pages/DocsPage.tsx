@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { docsTabKey, takeDocsTarget } from '../docsLink'
 import { Page, Panel } from '../components/ui'
 import { Markdown } from '../components/Markdown'
 import { parseMarkdown, plainText } from '../markdown'
@@ -8,7 +9,7 @@ import { VersionHistory } from '../components/VersionHistory'
 
 // Documentation: the requirements, test plan and other project documents of this build, read in the app. The chosen
 // document is remembered in this browser; links between documents and to sections stay in the page.
-const docKey = 'demand-planning-docs-tab-v1'
+const docKey = docsTabKey
 const files = projectDocs.map((doc) => doc.file)
 // DOC-15: the Version history is a tab of its own (a table read from the release notes), right before them.
 const historyTab = 'version-history'
@@ -26,6 +27,9 @@ export function DocsPage() {
     if (next && next !== file) open(next)
     requestAnimationFrame(() => { const element = target ? document.getElementById(target) : null; if (element) element.scrollIntoView({ block: 'start' }); else window.scrollTo({ top: 0 }) })
   }
+  // UI-59: opened from a link to a section (Design defaults → Fixed rules): scroll to it once.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on opening
+  useEffect(() => { const target = takeDocsTarget(); if (target) go(null, target) }, [])
   return <Page className="docs-page">
     <div className="overview-tabs" role="tablist" aria-label="Documents">{projectDocs.flatMap((entry) => entry.file === 'RELEASE-NOTES.md' ? [{ file: historyTab, label: 'Version history' }, entry] : [entry]).map((entry) => <button key={entry.file} type="button" role="tab" aria-selected={entry.file === file} className={`backlog-tab ${entry.file === file ? 'backlog-tab-active' : ''}`} onClick={() => { open(entry.file); window.scrollTo({ top: 0 }) }}>{entry.label}</button>)}</div>
     <div className="docs-layout">

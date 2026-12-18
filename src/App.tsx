@@ -4,7 +4,7 @@ import { ChartSizeEnvContext } from './useChartSize'
 import { runInBackground } from './backgroundJobs'
 import { TableDefaultsContext } from './components/tableDesign'
 import { ReleaseSettingsContext } from './useStreamEpics'
-import { normalizeTableDefaults } from './tableDefaults'
+import { normalizeTableDefaults, widthCss, widthSizes, widthVariable } from './tableDefaults'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, Suspense } from 'react'
 import { recordVisit } from './usageCounts'
 import './App.css'
@@ -63,14 +63,15 @@ import { DesktopDownload } from './components/DesktopDownload'
 import { exportStateJson } from './download'
 import { BuildStatus } from './components/BuildStatus'
 import { ZoomControl } from './components/ZoomControl'
-import { applyPageLayout, loadPageLayout } from './pageLayout'
+import { applyPageLayout, effectivePageLayout, loadOwnPageLayout } from './pageLayout'
+import { openDocsEvent, rememberDocsTarget, type DocsTarget } from './docsLink'
 import { PersonPicker } from './components/PersonPicker'
 import { ProfileMenu, type ProfileAction } from './components/ProfileMenu'
 import { isReleasePinId, releasePins } from './releasePins'
 import type { LinkPage } from './broadcasts'
 import { backlogViews, loadBacklogTab, otherMenuViews, saveBacklogTab, timeWritingView } from './backlogViews'
 import { mergeAzureWorkItems } from './azureRead'
-import { formatDateTime } from './format'
+import { formatDateTime, setDisplayFormat } from './format'
 import { utcMonthKey, utcToday } from './businessTime'
 import { loadModule, useModule } from './useModule'
 import { HeaderSlot } from './headerSlot'
@@ -241,8 +242,6 @@ export default function App() {
   const dpMilestoneView = useDpMilestones(store, azure, git, access, my, releaseSources)
   // NAV-42, NAV-46: the start page — Home (the tiles) in the tile view, My dashboard in the classic view.
   const [startView, setStartView] = useState<StartView>(() => loadStartView())
-  // NAV-50: the page margins and border of My settings → Look & feel, applied once at start (and at once when changed there).
-  useEffect(() => { applyPageLayout(loadPageLayout()) }, [])
   const [requested, setPageNow] = useState<Page>(() => startPageOf(loadStartView()))
   // ACT-46, ACT-47, ACT-51: with unsaved Time Writing changes (the page's own count, ACT-45) what the person asked for
   // waits for the answer to one question; without them it runs at once. go: what was asked for; why: the reason named.
@@ -299,12 +298,23 @@ export default function App() {
   const windchillView = windchillViews.find((entry) => entry.id === windchillId)
   // "＋ ECP" / "＋ S&S IT" (not imported yet) open the import named after that stream, so the export lands on it (CON-85).
   const [windchillFor, setWindchillFor] = useState('')
-  const tableDesign = useMemo(() => normalizeTableDefaults(store.state.tableDefaults), [store.state.tableDefaults])
+  // UI-57: the team's date and number format is set for the shared format helpers before the pages render with it.
+  const tableDesign = useMemo(() => { const design = normalizeTableDefaults(store.state.tableDefaults); setDisplayFormat(design); return design }, [store.state.tableDefaults])
   // MOV-01, MOV-03: where the app now lives (Admin → App address), read from Git; the notice and the download links follow it.
   const [appLocation, setAppLocation] = useAppLocation(git.connected ? git.readAppLocation : null, git.accessScope ?? '')
   const appLocationValue = useMemo(() => ({ location: appLocation, setLocation: setAppLocation }), [appLocation, setAppLocation])
-  // UI-47: the pop-up widths of Admin → Design defaults, for every Modal (they are portalled to <body>, so on the root).
-  useEffect(() => { const root = document.documentElement.style; root.setProperty('--popup-width', `${tableDesign.popupWidth}px`); root.setProperty('--popup-wide-width', `${tableDesign.popupWideWidth}px`); root.setProperty('--popup-large-width', `${tableDesign.popupLargeWidth}px`) }, [tableDesign.popupWidth, tableDesign.popupWideWidth, tableDesign.popupLargeWidth])
+  // UI-47, UI-53, UI-54: the pop-up and drawer widths of Admin → Design defaults (% of the window with limits), for every
+  // Modal and Drawer (they are portalled to <body>, so on the root).
+  const widthsCss = widthSizes.map((size) => widthCss(tableDesign[size])).join('|')
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- set again when one of the widths changes
+  useEffect(() => { const root = document.documentElement.style; for (const size of widthSizes) root.setProperty(widthVariable[size], widthCss(tableDesign[size])) }, [widthsCss])
+  // NAV-50, UI-58: the page margins and border — the person's own (Look & feel, applied at once when changed there), else
+  // the team default of Admin → Design defaults → Page layout, else the built-in one.
+  const teamLayout = JSON.stringify(tableDesign.pageLayout)
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- applied again when the team default changes
+  useEffect(() => { applyPageLayout(effectivePageLayout(loadOwnPageLayout(), tableDesign.pageLayout)) }, [teamLayout])
+  // UI-59: a Documentation link (a fixed rule of Design defaults) opens the Documentation page on its section.
+  useEffect(() => { const go = (event: Event) => guarded(() => { rememberDocsTarget((event as CustomEvent<DocsTarget>).detail); setDocsVisit((visit) => visit + 1); setPageNow('docs') }, 'page'); window.addEventListener(openDocsEvent, go); return () => window.removeEventListener(openDocsEvent, go) })
   const openWindchill = (id: string, stream = '') => guarded(() => { setWindchillId(id); setWindchillFor(id ? '' : stream); setPageNow('windchill') }, 'page')
   // Views shown in the menu that are not the Time Writing backlog nor a default stream: listed under "Other views".
   const others = otherMenuViews(views, azure.connectionProfiles, windchillViews)
