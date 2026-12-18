@@ -418,7 +418,7 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
             {row.profile && <button type="button" className="ghost" disabled={status?.state === 'busy' || fetchingAll} onClick={() => void azure.fetchConnection(row.profile!.id)}>Fetch</button>}
             {row.profile && (canManageStreams || row.timeWriting) && <button type="button" className="ghost" onClick={() => edit(row.profile!)}>Edit</button>}
             {/* CON-155: a stream's connection is removed from its row here, for everyone (CON-109, CON-110), with the consequence. */}
-            {row.profile && 'streamRow' in row && row.streamRow && <ViewActions label={`Shared view ${viewNameOf(row.profile)}`} items={[
+            {row.profile && 'streamRow' in row && row.streamRow === true && <ViewActions label={`Shared view ${viewNameOf(row.profile)}`} items={[
               { key: 'remove', label: 'Remove for everyone…', disabled: Boolean(removeBlocked), title: removeBlocked || 'Remove this connection of the stream from the shared setup in Git for everyone (a backup is kept; Removed connections can restore it)', onClick: () => setRemoving({ view: row.profile!, mode: 'remove' }) },
               { key: 'delete', label: 'Delete for everyone…', danger: true, disabled: Boolean(removeBlocked), title: removeBlocked || 'Remove this connection of the stream for everyone and delete its data files in Git', onClick: () => setRemoving({ view: row.profile!, mode: 'delete' }) },
             ]} />}
