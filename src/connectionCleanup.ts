@@ -1,7 +1,8 @@
 import type { AzureConnectionProfileSummary } from './azureCredentials.ts'
 import type { StreamRole } from './streamRoles.ts'
+import { streamLabel } from './streams.ts'
 
-// CON-170…CON-172 Clean up duplicates (Admin → Streams → Stream mapping): the connections of the shared setup that are
+// CON-156…CON-158 Clean up duplicates (Admin → Streams → Stream mapping): the connections of the shared setup that are
 // not needed — (copy) an exact copy of another connection (the same server, collection, project and query, letter case
 // and spaces aside), the one a stream reads (or the first) being kept; (unused) a further connection of a stream that the
 // stream does not read ("Other — not used by the stream", Tool Validations' "Not used"). Clinical Platform's further
@@ -32,4 +33,4 @@ export function cleanupCandidates<P extends Profile>(profiles: P[], roles: Strea
   }
   return out
 }
-export const cleanupReasonText = (candidate: CleanupCandidate) => candidate.reason === 'copy' ? `A copy of “${candidate.of}” (same server, project and query)` : `Not read by ${candidate.stream || 'its stream'}`
+export const cleanupReasonText = (candidate: CleanupCandidate) => candidate.reason === 'copy' ? `A copy of “${candidate.of}” (same server, project and query)` : `Not read by ${candidate.stream ? streamLabel(candidate.stream) : 'its stream'}`
