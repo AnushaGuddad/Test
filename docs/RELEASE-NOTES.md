@@ -2,6 +2,15 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v21.28.0 — 2026-12-18
+
+**A page's button on Home adds a row, like Record Risk** (NAV-62; product owner, 18 Dec 2026)
+- A page with **Show a button on Home** now has its button, "＋ {label}", in Home's head next to Record Risk, Record Improvement and Record AI Initiative. The Quick links tile is gone.
+- For a table page, the button opens the page's own **New row** form on Home, with the page's rights, checks and Save to Git. Home stays open after the save. A Dashboard or query page's button opens the page.
+- Amended: NAV-60, TC-NAV-60. New: TC-NAV-61, DF-1578, SM-766.
+
+PR #255.
+
 ## v21.27.1 — 2026-12-18
 
 **Fetch results say which connections failed, and a failed fetch shows Failed** (FET-26, FET-27; product owner, 18 Dec 2026)
