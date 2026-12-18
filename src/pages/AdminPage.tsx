@@ -47,7 +47,7 @@ import { AccessPanel } from '../components/AccessPanel'
 import { SharedTimePanel } from '../components/SharedTimePanel'
 import { CalculationProfilesPanel } from '../components/CalculationProfilesPanel'
 import { CapacityRolesPanel } from '../components/CapacityRolesPanel'
-import { defaultPolicy, toolOwnerExists, type Action, type Role } from '../access'
+import { defaultPolicy, toolOwnerExists, withGrants, type Action, type Role } from '../access'
 import { PeoplePanel } from '../components/PeoplePanel'
 import { ChangeLogPanel } from '../components/PeopleLog'
 import { usePeopleLog } from '../usePeopleLog'
@@ -172,7 +172,7 @@ export function AdminPage({ store, month, azure, git, access, featureSetup, epic
     : `${teamNames.has(person.name) || person.sources.includes('team') ? 'Team member' : 'Assigned To in Azure DevOps'} · no Time Writing yet`
   const entryOf = (name: string, inAzure: boolean, note?: string): PersonEntry => {
     const profile = profiles[name] ?? {}, email = emailOf(name)
-    return { name, email, emailSaved: Boolean(email) && !emailOfName.has(name), roles: appRolesOf(email), profile, status: personStatus(profile, inAzure, utcToday()), note }
+    return { name, email, emailSaved: Boolean(email) && !emailOfName.has(name), roles: appRolesOf(email), grants: email ? access.policy?.grants?.[email] ?? [] : [], profile, status: personStatus(profile, inAzure, utcToday()), note }
   }
   const listedNames = new Set(resources.map((person) => person.name))
   const peopleEntries: PersonEntry[] = [
@@ -201,15 +201,17 @@ export function AdminPage({ store, month, azure, git, access, featureSetup, epic
     audit('Resource', names.length === 1 ? names[0] : `${names.length} people`, detail)
   }
   // CAP-59, PAL-04: the drawer, Mark as left… and Not part of the team — the profile and the roles in ONE commit.
-  async function savePerson(person: { name: string; email?: string }, patch: Partial<ResourceProfile>, chosen: Role[] | null, detail: string) {
+  async function savePerson(person: { name: string; email?: string }, patch: Partial<ResourceProfile>, chosen: Role[] | null, detail: string, given: Action[] | null = null) {
     const changesProfile = Object.keys(patch).length > 0
     if (changesProfile && peopleReason) throw new Error(peopleReason)
     const base = profilesNow()
     const profilesPart = changesProfile ? { profiles: { base, mine: patchProfiles(base, [person.name], patch) } } : {}
     const roles = chosen ? setRolesFor(access.policy ?? defaultPolicy(access.email), [person], chosen) : null
-    if (roles?.changed.length) {
+    // RIN-03: the person's own Insights rights, in the same access.json save (and commit) as their roles.
+    const granted = given && person.email ? withGrants(roles?.policy ?? access.policy ?? defaultPolicy(access.email), person.email, given) : null
+    if (roles?.changed.length || granted) {
       if (!accessEditable) throw new Error(accessReason)
-      await access.save(roles.policy, `People & access: ${detail}`, undefined, { ...profilesPart, ...named })
+      await access.save(granted ?? roles!.policy, `People & access: ${detail}`, undefined, { ...profilesPart, ...named })
     } else if (changesProfile) await git.savePeople({ message: `People & access: ${detail}`, ...profilesPart, ...named })
     else return
     if (changesProfile) audit('Resource', person.name, detail)

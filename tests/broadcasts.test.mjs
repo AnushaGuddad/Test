@@ -109,7 +109,7 @@ test('BRD-02, BRD-11: “Broadcasts” is permissions 16 — Tool Owner and Admi
   const read = parseAccess(JSON.stringify(older))
   assert.ok(rightsFor(read, 'ada@example.com').actions.has('broadcast.manage'), 'an older file: Admin gets it')
   assert.ok(!rightsFor(read, 'tm@example.com').actions.has('broadcast.manage') && !rightsFor(read, 'sm@example.com').actions.has('broadcast.manage'), 'nobody else')
-  assert.match(serializeAccess(read), /"permissions": 16/)
+  assert.match(serializeAccess(read), /"permissions": 17/)
   setBroadcastsGuard(false)
   assert.throws(() => assertCanManageBroadcasts(), /Not saved: only people with “Broadcasts/)
   setBroadcastsGuard(true)
