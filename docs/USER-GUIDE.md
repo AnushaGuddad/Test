@@ -2090,7 +2090,7 @@ The notice is then gone. Someone still on an older app version that shows QE Map
 
 ### Look & feel
 
-**Look & feel** (profile menu) has a tab each for **Page layout** (margins and border), **Theme and zoom** and **Start view and menu** — all yours, on this computer. The shared table, chart and pop-up design is in **Admin → Pages & reports → Design defaults**: each section (**Tables**, **Charts**, **Pop-ups**) shows its current values; **Edit…** opens them in a pop-up, **Save** shares them with everyone (after Save to Git), and **Reset to the built-in defaults…** asks first. Pop-ups sets how wide pop-ups open on a wide screen — Pop-up (forms, 620 px built in), Wide pop-up (680 px) and Large editor (1180 px). What you change for yourself on a table still wins.
+**Look & feel** (profile menu) has a tab each for **Page layout** (margins and border), **Theme and zoom** and **Start view and menu** — all yours, on this computer. The shared table, chart and pop-up design is in **Admin → Pages & reports → Design defaults**: each section (**Tables**, **Charts**, **Pop-ups**) shows its current values; **Edit…** opens them in a pop-up, **Save** shares them with everyone (after Save to Git), and **Reset to the built-in defaults…** asks first. Pop-ups sets how wide pop-ups open on a wide screen — Pop-up (forms, 620 px built in), Wide pop-up (680 px) and Large editor (1180 px). What you change for yourself on a table still wins. **How it looks**, under the sections, shows a sample table, a sample chart and the pop-up widths to scale with the saved values; in each **Edit…** pop-up the same sample changes as you choose, so you see the result before **Save** (nothing changes for anyone until then).
 
 ![Look & feel](user-guide/images/look-and-feel.png)
 
