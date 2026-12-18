@@ -854,9 +854,11 @@ export function pageFileBytes(page: OnDemandPage) { try { return new TextEncoder
 export const suggestRowFiles = (rows: number, bytes: number) => rows > suggestRowFilesAt.rows || bytes > suggestRowFilesAt.bytes
 // GIT-21: what a newer menu layout makes the app read: the pages listed in Git and not known here (read), and the pages
 // known here that are no longer listed (dropped) — except keep(id), the page in use with edits not saved here.
-export function pageListChange(known: string[], listed: { id: string; rows: boolean }[], keep: (id: string) => boolean = () => false) {
+// PGB-47 (KB-348): a known page whose file moved since it was read here (`moved`: renamed by someone else, its file named
+// after the page, OND-120) is read again too — unless keep(id) (the page in use with edits not saved here).
+export function pageListChange(known: string[], listed: { id: string; rows: boolean; moved?: boolean }[], keep: (id: string) => boolean = () => false) {
   const ids = new Set(listed.map((entry) => entry.id))
-  return { read: listed.filter((entry) => !known.includes(entry.id)), dropped: known.filter((id) => !ids.has(id) && !keep(id)) }
+  return { read: listed.filter((entry) => !known.includes(entry.id) || (entry.moved && !keep(entry.id))), dropped: known.filter((id) => !ids.has(id) && !keep(id)) }
 }
 export const sortPages = (pages: OnDemandPage[]) => [...pages].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true }) || a.id.localeCompare(b.id))
 

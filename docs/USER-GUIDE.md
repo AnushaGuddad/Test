@@ -1923,10 +1923,21 @@ You see only the settings you may change; a Team Member sees no ⚙. In View as 
 ![Admin → Pages & reports → Menu groups & pages](user-guide/images/pages-menu.png)
 
 - **＋ Add page…** — tick the **Page type**: **Table (Build your own)**, **Table (Query)**, **Insights** or **Dashboard**. Only Dashboard alone, one table source alone, or one table source with Insights can be ticked; a tick box that does not fit is greyed out with the reason. With Table (Query), choose the query (see [Table (Query) pages](#table-query-pages)); with Table (Build your own), you can **Start from a file (optional)** (see [Start a table from a file](#start-a-table-from-a-file)). Then give a name, an optional description, an icon, the **menu group** (or **＋ New group…**) and optional **co-owners**. The page is created in Git at once and opens.
-- **Menu groups** — the built-in groups keep their place; set whether a group **accepts added pages** and its **co-owners**. Your own groups can be renamed, reordered and removed once empty.
+- **Menu groups** — set whether a group **accepts added pages** and its **co-owners**. Your own groups can be renamed and removed once empty.
 - **Pages** — **Edit**, **↑ ↓**, **Hide** / **Show** (a hidden page leaves everyone's menu; dashboards keep reading it) and **Delete** (Tool Owner; it asks first). The **Storage** column shows one file or row files, with **Convert…**.
 - **Co-owners** are picked from a searchable list of the people the app knows. A group co-owner looks after the group's pages; a page co-owner sets up that page and edits its rows.
 - Page names are unique across the whole menu.
+
+#### How to change the order of groups and pages
+
+You need the Tool Owner role. The order is for everyone.
+
+1. Open **Admin → Pages & reports → Menu groups & pages**.
+2. **Groups**: in **Menu groups**, click **↑** or **↓** on a group. Built-in groups move too. The menu changes at once. **Admin** is always last.
+3. **Pages**: in **Pages**, click **↑** or **↓** on a page. Pages of the tool (for example Team Capacity, Pulse Check) move among themselves and come first in their group. Added pages move among themselves.
+4. To go back, click **Restore the default order** in **Menu groups**.
+
+A tab page (of Tool Validations or of another page) is shown under its page, without ↑ ↓. Change its order on that page. A sorted table cannot move rows: sort it by **Order** first.
 
 ![＋ Add page…](user-guide/images/add-page.png)
 
