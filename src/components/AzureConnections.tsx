@@ -253,6 +253,8 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
     const status = connectionStatus[profile.id]
     if (status?.state === 'busy') return ['info', 'Fetching…']
     if (status?.state === 'error') return ['danger', 'Failed']
+    // FET-27: a fetch that failed and loaded the data saved to Git instead is Failed (its line says why and what was loaded).
+    if (status?.state === 'ok' && status.message.startsWith('Fetch failed')) return ['danger', 'Failed']
     if (status?.state === 'ok') return ['open', status.message.startsWith('Connection works') ? 'Connected' : 'Fetched']
     return lastFetch(profile) ? ['open', 'Data saved'] : ['neutral', 'Not fetched']
   }
