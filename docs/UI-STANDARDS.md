@@ -264,6 +264,11 @@ both ⟳ and ↻, both ✕ and ×, both ＋ and +.
   month / All months, Data / Live / Sample) is a choice of a setting, not a tab row, and keeps its own look (§7 Filters).
 - **Filters**: one filter bar under the panel heading: `MultiSelect` for a filter with several values, a segmented
   control for two to four exclusive options, a search box last, and **Reset filters** (ghost) at the end. Every control of the bar is **36 px high** (`--control-height`), with its label (PI, Person, Review …) **above** it, on one row with the bottoms aligned (product owner, 14 Dec 2026: "all the filters of the same height, aligned in the same row, neat" — "an issue in every page").
+- **One filter row you can fold** (approved 2026-12-18, UI-49): every filter row is the shared **`FilterBar`** — a
+  table's `toolbar` is wrapped in it by `DataTable`; a page's own filter row is `<FilterBar id label>`. Its filters stand
+  on **one line**; what does not fit is hidden whole behind **▾ More filters (n)** (**Fewer filters** puts it away);
+  **Reset filters** always stays in view; **▾ Filters** first folds the row to **▸ Filters · n in use**, remembered per
+  row. In a table the row has its own line above the table's controls. Never clip a row or give it a scroll bar.
   An **Epic** filter is the Epic picker of §3: `MultiSelect`, options "#id title".
 - **One control height in every row of controls** (approved 14 Dec 2026, UI-43): in every filter bar, controls row and toolbar —
   a table's toolbar and its Group by line, the filter rows of People, PI Review, My PI Review, Tool Validations, Insights and
@@ -474,6 +479,7 @@ wrong for a real case as an Improvement to the standard.
 
 | Date | Change | Approved by |
 |---|---|---|
+| 2026-12-18 | §7 Tabs and filters: **one filter row you can fold** — the shared `FilterBar` for every table's filters and the dashboard and insights filter rows: one line, ▾ More filters (n) for what does not fit, Reset filters always in view, ▾ Filters folds the row to ▸ Filters · n in use, remembered per row; the fold and More buttons are `--control-height` like the rest of the row. ("I need to be able to Minimize, Filters row.. By default set it in 1 row.. Ensure all icons, buttons are of the same height" — UI-49.) | Product owner, 2026-12-18 |
 | 2026-12-17 | §7 Tabs and filters: **Tool Validations' sources are top tabs** — the tab Tool List [Other Source] and its row of source sub tabs give way to one top tab per other source, named after it, each still with the nested row Table and Source; no other change to the nested row rule. ("I want to remove the other sources.. the Windchill, Alm, Npss are sources on its own" — TVL-58.) |
 | 2026-12-16 | §3 Forms (shared settings: a summary plus an Edit… pop-up, "nothing shared is saved on a single tick") — **an exception**: in the PI Review Meeting's Conduct PI Meeting confirmation (PIR-280) the tick **"Show the counts on team dividers"** (named "… on group dividers" until PIR-292) is shown inline, with its help line and the note "Saved for everyone when you continue". It is a pending choice (the saved value until touched), **saved by Continue** with the editor's own saver before the build; Cancel discards it; a failed save stays in the pop-up as a "Not saved: …" error Notice. | Product owner, 2026-12-16 |
 | 2026-12-15 | §10 Release pages and §11 Colours: **the columns from the QMS-0025 board share one soft tint** — Time Writing Feature, Planned (h), Booked (h) and QMS-0025 match, heading and cells, tokens `--qms-soft` / `--qms-line` (light and dark), with the hint "From QMS-0025 (the Time Writing board)" on each heading; QV-74. (Product owner: "In Release details - give a different colour to the column which is pointing to QMS-0025 ID.. it is confusing.") | Product owner, 2026-12-15 |

@@ -2252,6 +2252,11 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
   - The tabs use `role="tab"` and `aria-selected`.
   - Sortable headings have `aria-sort`.
 
+**TC-UI-44 One filter row you can fold** — Req UI-49, UI-43 — L1 `filter-bar.test.mjs` ("UI-49: the filter row — one line, More filters only when something does not fit, Reset filters kept, the fold remembered per row (TC-UI-44)", "UI-49: every table's filters and the dashboard filter rows use the one FilterBar (TC-UI-44)"); E2E `filter-bar.e2e.mjs` ("TC-UI-44: Team Capacity's filters on one line — More filters shows the rest, Reset filters stays, Filters folds the row with the count in use and stays folded after a reload"); and the sweep of TC-UI-39 (every control of a `.filter-bar` is `--control-height`) ; browser check (Team Capacity, PI Review, Dashboard at 1300 and 900 px).
+- Pre: E2E: the synthetic sample, a 1300 px window.
+- Steps: open Team Capacity; the row shows its first filters, Reset filters and ▾ More filters (n); More filters → every filter shown, Fewer filters → one line again; choose a Region; ▾ Filters → the row is one button "▸ Filters · 1 in use"; reload → still folded; ▸ Filters → open again.
+- Expected: the filters before More filters are on one line with Reset filters; n is the number hidden; the fold and its count are right and remembered; no console error.
+
 ### 6.20 CI and deployment
 
 **TC-INS-04 Workflow** — Req CI-01…04, NFR-01, IF-01, IF-03, IF-04
@@ -6239,6 +6244,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UI-42 | TC-UI-38, TC-SET-27 |
 | UI-43 | TC-UI-39, TC-PIR-346 |
 | UI-44 | TC-UI-40 |
+| UI-49 | TC-UI-44 |
 | CI-01…04 | TC-INS-04, TC-CI-01 |
 | CI-05 | TC-UPD-01 |
 | CI-06 | TC-CI-02 |
