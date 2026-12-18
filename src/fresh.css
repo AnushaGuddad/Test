@@ -1468,7 +1468,7 @@ input[type=color].pir-colour{width:64px;height:36px;padding:2px !important;min-w
    A deliberate exception to UI-STANDARDS §5 (one DataTable look): asked for this page by the product owner.
    CAP-80: a group row keeps the group look of every table (UI-25) — not striped, not highlighted on hover. */
 .team-capacity-striped tbody tr:not(.matrix-total):not(.data-table-group):nth-child(odd) td { background: var(--surface); }
-.team-capacity-striped tbody tr:not(.matrix-total):not(.data-table-group):nth-child(even) td { background: var(--surface-2); }
+.team-capacity-striped tbody tr:not(.matrix-total):not(.data-table-group):nth-child(even) td { background: var(--row-stripe); }
 .team-capacity-striped tbody tr:not(.matrix-total):not(.data-table-group):hover td { background: var(--accent-soft); }
 /* CAP-72, CAP-85: a row "Planning not completed" keeps the app's row highlight (Tool Validations' amber band: tint and left line,
    tokens only) over the stripes. */
@@ -1626,5 +1626,6 @@ input[type=color].pir-colour{width:64px;height:36px;padding:2px !important;min-w
 .filter-bar-folded{flex:0 1 auto}
 
 /* UI-51: Design defaults → Tables → Alternating row colours — every second body row tinted (not group, total or highlighted
-   rows, which keep their own look); hover as every table. */
-.data-table-striped tbody tr:not(.data-table-group):not(.matrix-total):not([class*="hl-"]):nth-child(even) td{background:var(--surface-2)}
+   rows, which keep their own look); hover as every table. The tint is --row-stripe (KB-351): --surface-2 is too close to
+   white to see on many light screens. */
+.data-table-striped tbody tr:not(.data-table-group):not(.matrix-total):not([class*="hl-"]):nth-child(even) td{background:var(--row-stripe)}

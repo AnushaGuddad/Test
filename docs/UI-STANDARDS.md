@@ -431,6 +431,11 @@ no rule for them — Content: Completed and Supported; Tool Validations, S&S IT,
   tint of every second panel on the Admin pages. Measured on it: `--text` 16.40:1 light / 13.22:1 dark, `--text-2`
   6.98:1 / 6.82:1 (at least 4.5:1), `--field-border` 3.48:1 / 4.07:1 (at least 3:1, UI-32); against `--surface`
   1.08:1 / 1.09:1 — a light tint, visibly different from a plain panel, not a colour of its own.
+- **Alternating row colours** (2026-12-18, §5, UI-51, KB-351): `--row-stripe` (light #eceff3, dark #1f232c) is the tint
+  of every second row of a striped table (`.data-table-striped`, Team Capacity's `.team-capacity-striped`). Measured on
+  it: `--text` 15.38:1 light / 13.06:1 dark, `--text-2` 6.55:1 / 6.74:1, `--field-border` 3.26:1 / 4.02:1; against
+  `--surface` 1.15:1 / 1.11:1. The light tint is darker than `--surface-2` (1.10:1 on white), which looked white on many
+  light screens.
 - **QMS-0025 columns** (2026-12-15, QV-74, §10): `--qms-soft` is the tint of the heading and cells of the columns that
   come from the QMS-0025 board and `--qms-line` the line under their heading (light #e1e5fb / #4f46e5, dark #252a5a /
   #818cf8). Measured on the tint, light / dark: `--text` 14.19:1 / 11.19:1, `--text-2` 6.05:1 / 5.78:1 (at least 4.5:1),

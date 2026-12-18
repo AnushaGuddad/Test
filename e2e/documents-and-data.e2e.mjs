@@ -458,6 +458,8 @@ test('TC-UI-46: Alternating row colours — switched on in Design defaults → T
   await table.waitFor()
   const colours = await table.locator('tbody tr').evaluateAll((rows) => rows.slice(0, 2).map((row) => getComputedStyle(row.querySelector('td')).backgroundColor))
   assert.notEqual(colours[0], colours[1], `rows alternate: ${colours.join(' / ')}`)
+  // KB-351: in the light theme the tint is --row-stripe (#eceff3), not the near-white --surface-2 (#f3f4f6).
+  assert.equal(colours[1], 'rgb(236, 239, 243)', 'the light stripe is the visible --row-stripe')
   assert.deepEqual(errors, [])
   await context.close()
 })

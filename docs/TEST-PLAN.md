@@ -2287,10 +2287,10 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 - Steps: open Design defaults; How it looks shows the sample table (Comfortable), the sample chart and Pop-up 620 px; Tables → Edit… → Row density Compact → the pop-up's sample table is compact at once; Cancel → the page's sample table is still Comfortable; Pop-ups → Edit… → Pop-up 720 → its preview shows 720 px while the app's pop-ups stay 620 px; Cancel.
 - Expected: the preview follows the values being chosen; nothing is saved or changed in the app before Save; no console error.
 
-**TC-UI-46 Alternating row colours** — Req UI-51 — L1 `design-defaults.test.mjs` ("UI-51: Alternating row colours — a Design default of every table, off unless set; kept from Git as a yes/no only (TC-UI-46)"); E2E `documents-and-data.e2e.mjs` ("TC-UI-46: Alternating row colours — switched on in Design defaults → Tables, every table shows every second row tinted").
+**TC-UI-46 Alternating row colours** — Req UI-51 — L1 `design-defaults.test.mjs` ("UI-51: Alternating row colours — a Design default of every table, off unless set; kept from Git as a yes/no only (TC-UI-46)", "UI-51: the stripe token --row-stripe shows on a light screen — at least 1.15:1 on --surface in the light theme, text still readable on it (TC-UI-46, KB-351)"); E2E `documents-and-data.e2e.mjs` ("TC-UI-46: Alternating row colours — switched on in Design defaults → Tables, every table shows every second row tinted").
 - Pre: E2E: a fresh browser with the roles file.
 - Steps: Design defaults → Tables → Edit… → tick Alternating row colours → Save.
-- Expected: off by default; the preview turns striped as soon as it is ticked; after Save every second row is tinted.
+- Expected: off by default; the preview turns striped as soon as it is ticked; after Save every second row is tinted, with a tint that is easy to see in the light theme too (`--row-stripe`, at least 1.15:1 on white, KB-351).
 
 **TC-INS-04 Workflow** — Req CI-01…04, NFR-01, IF-01, IF-03, IF-04
 - Inspect `.github/workflows/build-and-deploy.yml` and the source.

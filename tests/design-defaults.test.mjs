@@ -50,6 +50,23 @@ test('UI-51: Alternating row colours — a Design default of every table, off un
   assert.equal(normalizeTableDefaults({ stripedRows: 'yes' }).stripedRows, false, 'only true or false')
   const table = readFileSync(new URL('../src/components/DataTable.tsx', import.meta.url), 'utf8')
   assert.match(table, /\$\{defaults\.stripedRows \? ' data-table-striped' : ''\}/)
-  assert.match(css, /\.data-table-striped tbody tr:not\(\.data-table-group\):not\(\.matrix-total\):not\(\[class\*="hl-"\]\):nth-child\(even\) td\{background:var\(--surface-2\)\}/, 'a token, not a colour of its own')
+  assert.match(css, /\.data-table-striped tbody tr:not\(\.data-table-group\):not\(\.matrix-total\):not\(\[class\*="hl-"\]\):nth-child\(even\) td\{background:var\(--row-stripe\)\}/, 'a token, not a colour of its own')
   assert.match(panel, /flag\('stripedRows', 'Alternating row colours'/, 'set in Design defaults → Tables → Edit…')
+})
+
+// KB-351: --surface-2 (#f3f4f6, 1.10:1 on white) was too light to see on many light screens.
+test('UI-51: the stripe token --row-stripe shows on a light screen — at least 1.15:1 on --surface in the light theme, text still readable on it (TC-UI-46, KB-351)', () => {
+  const tokens = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8')
+  const blocks = [tokens.split(':root[data-theme="dark"]')[0], ...tokens.split(/:root\[data-theme="dark"\]|:root:not\(\[data-theme="light"\]\)/).slice(1, 3)]
+  const hex = (block, name) => `#${new RegExp(`--${name}:\\s*#([0-9a-fA-F]{6})\\b`).exec(block)?.[1]}`
+  const luminance = (value) => { const [r, g, b] = [1, 3, 5].map((at) => parseInt(value.slice(at, at + 2), 16) / 255).map((c) => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b }
+  const ratio = (a, b) => { const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y); return (high + 0.05) / (low + 0.05) }
+  assert.equal(blocks.length, 3)
+  for (const [index, block] of blocks.entries()) {
+    const stripe = hex(block, 'row-stripe'), surface = block === blocks[0] ? '#ffffff' : hex(block, 'surface')
+    assert.match(stripe, /^#[0-9a-f]{6}$/i, 'every theme block defines --row-stripe')
+    assert.ok(ratio(stripe, surface) >= (index === 0 ? 1.15 : 1.1), `the stripe ${stripe} on ${surface}: ${ratio(stripe, surface).toFixed(3)}:1`)
+    assert.ok(ratio(hex(block, 'text-2'), stripe) >= 4.5, 'secondary text stays readable on a striped row')
+  }
+  assert.match(css, /\.team-capacity-striped tbody tr:not\(\.matrix-total\):not\(\.data-table-group\):nth-child\(even\) td \{ background: var\(--row-stripe\); \}/, 'Team Capacity uses the same stripe')
 })
