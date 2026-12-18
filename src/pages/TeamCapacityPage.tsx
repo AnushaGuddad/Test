@@ -48,7 +48,8 @@ export function TeamCapacityPage({ azure, store, month, git, team, historyCutoff
   const settingsGear = usePageSettingsGear(), gear = useSettingGear()
   // PGB-41: tabs of the page's own after its content (＋ Add tab…, Tabs…, Co-owners… in the page's ⋯).
   const tabsUi = useBuiltinPageTabs('teamcapacity')
-  const actions = <>{settingsGear}{tabsUi.items.length > 0 && <ViewActions label="page Team Capacity" items={tabsUi.items} />}</>
+  // UI-STANDARDS §6: the page ⚙ stays last in the page actions.
+  const actions = <>{tabsUi.items.length > 0 && <ViewActions label="page Team Capacity" items={tabsUi.items} />}{settingsGear}</>
   const [filter, setFilter] = useState<TeamCapacityFilter>({})
   const [linking, setLinking] = useState<string | null>(null)
   // CAP-70: linking changes the People profiles, as the People drawer does (Edit people); PAL-04: saved to Git at once,
