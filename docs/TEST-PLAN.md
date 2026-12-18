@@ -2276,6 +2276,16 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 - Steps: open Design defaults; How it looks shows the sample table (Comfortable), the sample chart and Pop-up 620 px; Tables → Edit… → Row density Compact → the pop-up's sample table is compact at once; Cancel → the page's sample table is still Comfortable; Pop-ups → Edit… → Pop-up 720 → its preview shows 720 px while the app's pop-ups stay 620 px; Cancel.
 - Expected: the preview follows the values being chosen; nothing is saved or changed in the app before Save; no console error.
 
+**TC-UI-56 Group by on every table by default** — Req UI-61, UI-25, UI-37, UI-49, UI-43 — L1 `table-groups.test.mjs` ("UI-61: Group by is on every table by default — Group by only; groupFilter true keeps Group by and Filter by column, false opts out (TC-UI-56)"); E2E `table-group-filter.e2e.mjs` ("TC-UI-56: a table that had no Group by — Baselines' Release baselines — offers Group by in a filter row of its own, groups by Stream, keeps the grouping after a reload, and folding the row hides Group by"); and the full E2E suite (the tables that had Group by unchanged: TC-UI-20…TC-UI-25, TC-UI-33, TC-UI-36, TC-CAP-50, TC-CAP-51) ; browser check (Baselines, Pulse Check, PI Review, Pages & reports at 1400 and 900 px).
+- Pre: E2E: the synthetic sample, a 1400 px window, a fresh browser.
+- Steps: open Baselines; the Release baselines table shows a row "Group the table" with ▾ and Group by (no Filter by column), as high as the fold button; Group by lists Stream, no ID; choose Stream → group rows "▾ Stream: value n rows", every row still shown; ▾ (Fold the filters) → Group by hidden, the table still grouped; ▸ Filters → Group by back with Stream; reload → still grouped. A saved view without a grouping loads without one (or with the built-in grouping); a table with `groupFilter={false}` has no Group by.
+- Expected: Group by on a table that had none, in its foldable filter row, without Filter by column; the grouping kept in the own view; the tables that had Group by unchanged; no console error.
+
+**TC-UI-57 The columns offered by Group by by default** — Req UI-61, QFC-13 — L1 `table-groups.test.mjs` ("UI-61: on a table with Group by by default only columns whose values repeat are offered — no ID, figure or column without values; groupable true or a chosen column always (TC-UI-57)") ; browser check (PI Review's Features: Epic, State, Assigned to, Iteration offered, no ID; a table whose columns all differ per row has no Group by).
+- Pre: L1: synthetic rows (State, Sites, IDs, figures).
+- Steps: offer a column of IDs, of repeated states (any case), a Multi-select, a column without values, a right-aligned figure, a column marked groupable / not groupable, a chosen column whose values no longer repeat, no rows.
+- Expected: offered only when two rows share a value (not within one row), never a figure unless marked groupable, never one marked not groupable; a chosen column stays offered; no rows → nothing offered.
+
 **TC-INS-04 Workflow** — Req CI-01…04, NFR-01, IF-01, IF-03, IF-04
 - Inspect `.github/workflows/build-and-deploy.yml` and the source.
 - Expected: the jobs and triggers match CI-01…04, and no server component exists.
@@ -6252,7 +6262,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UI-22 | TC-UI-14, TC-UI-16 |
 | UI-23 | TC-UI-15, TC-UI-17 |
 | UI-24 | TC-UI-18, TC-UI-19 |
-| UI-25 | TC-UI-20, TC-UI-21, TC-OND-103, TC-REC-10 |
+| UI-25 | TC-UI-20, TC-UI-21, TC-OND-103, TC-REC-10, TC-UI-56 |
 | UI-26 | TC-UI-20, TC-UI-22, TC-OND-103, TC-REC-10 |
 | UI-27 | TC-UI-20, TC-UI-23 |
 | UI-28 | TC-UI-20, TC-UI-24 |
@@ -6263,7 +6273,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UI-33 | TC-UI-29, TC-QV-55 |
 | UI-35 | TC-UI-31, TC-CAP-51 |
 | UI-36 | TC-UI-32, TC-CAP-53 |
-| UI-37 | TC-UI-33, TC-CAP-50, TC-CAP-51, TC-UI-36 |
+| UI-37 | TC-UI-33, TC-CAP-50, TC-CAP-51, TC-UI-36, TC-UI-56 |
 | UI-38 | TC-UI-34 |
 | UI-39 | TC-UI-35 |
 | UI-40 | TC-UI-36, TC-RFE-07 |
@@ -6276,7 +6286,8 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UI-47 | TC-UI-41, TC-UI-42 |
 | UI-50 | TC-UI-45 |
 | UI-48 | TC-UI-43 |
-| UI-49 | TC-UI-44, TC-UI-36 |
+| UI-49 | TC-UI-44, TC-UI-36, TC-UI-56 |
+| UI-61 | TC-UI-56, TC-UI-57 |
 | CI-01…04 | TC-INS-04, TC-CI-01 |
 | CI-05 | TC-UPD-01 |
 | CI-06 | TC-CI-02 |
@@ -7430,7 +7441,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | QFC-10 | TC-QFC-05, TC-QFC-15 |
 | QFC-11 | TC-QFC-09, TC-QFC-15 |
 | QFC-12 | TC-QFC-10, TC-QFC-15 |
-| QFC-13 | TC-QFC-14 |
+| QFC-13 | TC-QFC-14, TC-UI-57 |
 | QFC-14 | TC-QFC-11 |
 | QFC-15 | TC-QFC-07, TC-QFC-12, TC-QFC-15 |
 | QFC-16 | TC-QFC-13 |
@@ -7490,8 +7501,8 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-05 | TC-MON-07, TC-FET-11, TC-FET-13, TC-FET-14 |
 | UC-06 | TC-ATM-01…11, TC-ATM-21, TC-ATM-22, TC-ATM-23, TC-ATM-24, TC-ATM-25, TC-ATM-26, TC-ATM-27, TC-BKL-50, TC-TWN-03, TC-CON-20, TC-CON-33, TC-CON-34, TC-CON-43, TC-BKL-30, TC-BKL-31, TC-BKL-32, TC-SPD-07, TC-SPD-08, TC-NAV-59 |
 | UC-07 | TC-BKL-01…09, TC-BKL-34, TC-BKL-35, TC-BKL-36, TC-BKL-37, TC-BKL-38, TC-BKL-39, TC-BKL-40, TC-BKL-41, TC-BKL-42, TC-BKL-15, TC-BKL-16, TC-BKL-17, TC-BKL-18, TC-BKL-19, TC-BKL-20, TC-BKL-21, TC-BKL-22, TC-BKL-23, TC-BKL-24, TC-BKL-25, TC-BKL-26, TC-BKL-27, TC-BKL-28, TC-DPF-06, TC-NAV-36, TC-CON-23, TC-CON-25…27, TC-CON-29…32, TC-CON-35, TC-BKL-43, TC-BKL-47, TC-BKL-48, TC-BKL-49, TC-BKL-50, TC-BKL-51, TC-UI-35, TC-SET-37, TC-MON-12, TC-BKL-52, TC-BKL-53, TC-BKL-54, TC-BKL-55, TC-BKL-56, TC-NAV-59 |
-| UC-08 | TC-QV-01…05, TC-FET-07, TC-CON-08, TC-CON-11…16, TC-QV-08, TC-QV-09, TC-QV-10, TC-QV-11, TC-QV-12, TC-QV-13, TC-QV-14, TC-QV-15, TC-QV-16, TC-CON-37, TC-CON-38, TC-CON-39, TC-CON-40, TC-CON-41, TC-QV-18, TC-QV-19, TC-QV-20, TC-QV-21, TC-QV-22, TC-CON-42, TC-QV-41, TC-QV-42, TC-CON-61, TC-NAV-51, TC-QV-43, TC-QV-44, TC-QV-45, TC-QV-46, TC-STR-01…10, TC-QV-53, TC-QV-54, TC-CON-104, TC-UI-13…16, TC-TVL-14…18, TC-CON-68, TC-CON-69, TC-UI-18, TC-UI-19, TC-UI-20…25, TC-CON-72, TC-CON-74, TC-QV-55, TC-QV-56, TC-STR-11…16, TC-QV-75, TC-QV-76, TC-QV-77, TC-QV-78, TC-QV-79, TC-QV-80, TC-QV-83, TC-QV-84, TC-QV-85, TC-QV-93, TC-QV-86…90, TC-QV-94 |
-| UC-08 | TC-QV-01…05, TC-FET-07, TC-CON-08, TC-CON-11…16, TC-QV-08, TC-QV-09, TC-QV-10, TC-QV-11, TC-QV-12, TC-QV-13, TC-QV-14, TC-QV-15, TC-QV-16, TC-CON-37, TC-CON-38, TC-CON-39, TC-CON-40, TC-CON-41, TC-QV-18, TC-QV-19, TC-QV-20, TC-QV-21, TC-QV-22, TC-CON-42, TC-QV-41, TC-QV-42, TC-CON-61, TC-NAV-51, TC-QV-43, TC-QV-44, TC-QV-45, TC-QV-46, TC-STR-01…10, TC-QV-53, TC-QV-54, TC-CON-104, TC-UI-13…16, TC-TVL-14…18, TC-CON-68, TC-CON-69, TC-UI-18, TC-UI-19, TC-UI-20…25, TC-CON-72, TC-CON-74, TC-QV-55, TC-QV-56, TC-CON-124, TC-CON-126, TC-TVL-64, TC-TVL-66, TC-QV-75, TC-QV-76, TC-QV-77, TC-QV-78, TC-QV-79, TC-QV-80, TC-QV-83, TC-QV-84, TC-QV-85, TC-QV-93, TC-QV-86…90, TC-QV-94 |
+| UC-08 | TC-QV-01…05, TC-FET-07, TC-CON-08, TC-CON-11…16, TC-QV-08, TC-QV-09, TC-QV-10, TC-QV-11, TC-QV-12, TC-QV-13, TC-QV-14, TC-QV-15, TC-QV-16, TC-CON-37, TC-CON-38, TC-CON-39, TC-CON-40, TC-CON-41, TC-QV-18, TC-QV-19, TC-QV-20, TC-QV-21, TC-QV-22, TC-CON-42, TC-QV-41, TC-QV-42, TC-CON-61, TC-NAV-51, TC-QV-43, TC-QV-44, TC-QV-45, TC-QV-46, TC-STR-01…10, TC-QV-53, TC-QV-54, TC-CON-104, TC-UI-13…16, TC-TVL-14…18, TC-CON-68, TC-CON-69, TC-UI-18, TC-UI-19, TC-UI-20…25, TC-CON-72, TC-CON-74, TC-QV-55, TC-QV-56, TC-STR-11…16, TC-QV-75, TC-QV-76, TC-QV-77, TC-QV-78, TC-QV-79, TC-QV-80, TC-QV-83, TC-QV-84, TC-QV-85, TC-QV-93, TC-QV-86…90, TC-QV-94, TC-UI-56 |
+| UC-08 | TC-QV-01…05, TC-FET-07, TC-CON-08, TC-CON-11…16, TC-QV-08, TC-QV-09, TC-QV-10, TC-QV-11, TC-QV-12, TC-QV-13, TC-QV-14, TC-QV-15, TC-QV-16, TC-CON-37, TC-CON-38, TC-CON-39, TC-CON-40, TC-CON-41, TC-QV-18, TC-QV-19, TC-QV-20, TC-QV-21, TC-QV-22, TC-CON-42, TC-QV-41, TC-QV-42, TC-CON-61, TC-NAV-51, TC-QV-43, TC-QV-44, TC-QV-45, TC-QV-46, TC-STR-01…10, TC-QV-53, TC-QV-54, TC-CON-104, TC-UI-13…16, TC-TVL-14…18, TC-CON-68, TC-CON-69, TC-UI-18, TC-UI-19, TC-UI-20…25, TC-CON-72, TC-CON-74, TC-QV-55, TC-QV-56, TC-CON-124, TC-CON-126, TC-TVL-64, TC-TVL-66, TC-QV-75, TC-QV-76, TC-QV-77, TC-QV-78, TC-QV-79, TC-QV-80, TC-QV-83, TC-QV-84, TC-QV-85, TC-QV-93, TC-QV-86…90, TC-QV-94, TC-UI-56 |
 | UC-09 | TC-OV-11…15, TC-CAP-35, TC-CAP-01, TC-CAP-02, TC-CAP-03, TC-CAP-08, TC-CAP-10, TC-CAP-11, TC-CAP-12, TC-CAP-13, TC-CAP-14, TC-CAP-15, TC-CAP-16, TC-CAP-17, TC-CAP-18, TC-CAP-19, TC-CAP-20, TC-CAP-21, TC-CAP-22, TC-CAP-23, TC-CAP-24, TC-CAP-25, TC-CAP-26, TC-CAP-27, TC-QV-17, TC-CON-21, TC-QV-10, TC-QV-11, TC-QV-21, TC-CHT-17, TC-CHT-19, TC-CAP-36, TC-CAP-37, TC-CAP-38, TC-CAP-39, TC-CAP-42, TC-CAP-43, TC-CAP-44, TC-CAP-45, TC-CAP-46, TC-CAP-47, TC-CAP-48, TC-CAP-49, TC-CAP-50, TC-CAP-51, TC-UI-31, TC-CAP-52, TC-CAP-53, TC-UI-32, TC-UI-33, TC-CAP-54, TC-CAP-55, TC-UI-34, TC-CAP-56, TC-CAP-57 |
 | UC-10 | TC-OV-11 (Months, Streams), TC-OV-13 |
 | UC-11 | TC-BAS-01…04 |

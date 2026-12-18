@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { canCollapseAll, canExpandAll, compareGroupValues, filterTableRows, groupedOrder, groupKeys, groupLines, groupRowLayout, groupTree, isGroupOpen, matchesColumnFilter, shownValues, toggleGroup, visibleRows } from '../src/tableGroups.ts'
-import { chooseTableView, fitTableView, parseTableView, readOwnView, shareableView, startOwnView, writeOwnView } from '../src/tableViews.ts'
+import { canCollapseAll, canExpandAll, compareGroupValues, filterTableRows, groupedOrder, groupKeys, groupLines, groupMode, groupRowLayout, groupTree, isGroupOpen, matchesColumnFilter, offeredByDefault, shownValues, toggleGroup, visibleRows } from '../src/tableGroups.ts'
+import { chooseTableView, fitTableView, parseTableView, readOwnView, shareableView, startOwnView, tableGrouping, writeOwnView } from '../src/tableViews.ts'
+import { readFileSync } from 'node:fs'
 
 // Synthetic rows of an On-Demand Table page: State (Dropdown), Assignee (Text), Sites (Multi-select), Due (Date as shown).
 const rows = [
@@ -175,4 +176,37 @@ test('UI-35: a group row with subtotals spans the label over the columns before 
   assert.deepEqual(groupRowLayout(['name', 'role'], sums), { span: 2, rest: [] })
   // An empty subtotal still has its column ('' kept as a cell).
   assert.deepEqual(groupRowLayout(['name', 'hours'], { hours: '' }), { span: 1, rest: ['hours'] })
+})
+
+test('UI-61: Group by is on every table by default — Group by only; groupFilter true keeps Group by and Filter by column, false opts out (TC-UI-56)', () => {
+  assert.deepEqual(groupMode(undefined), { grouping: true, columnFilters: false, byDefault: true }, 'left out: Group by only, never Filter by column')
+  assert.deepEqual(groupMode(undefined, true), { grouping: true, columnFilters: false, byDefault: true }, 'filterByColumn alone does not add Filter by column')
+  assert.deepEqual(groupMode(true), { grouping: true, columnFilters: true, byDefault: false }, 'groupFilter: as before')
+  assert.deepEqual(groupMode(true, false), { grouping: true, columnFilters: false, byDefault: false }, 'groupFilter filterByColumn={false}: as before')
+  assert.deepEqual(groupMode(false), { grouping: false, columnFilters: false, byDefault: false }, 'opted out')
+  const source = readFileSync(new URL('../src/components/DataTable.tsx', import.meta.url), 'utf8')
+  assert.match(source, /selection, groupFilter, filterByColumn = true,/, 'DataTable leaves groupFilter undefined by default')
+  assert.match(source, /groupMode\(groupFilter, filterByColumn\)/, 'DataTable takes its mode from groupMode')
+  assert.match(source, /groupOnly \? <FilterBar id=\{`table:\$\{id\}`\}/, 'a table without filters gets Group by in a filter row of its own, which folds')
+  // A saved view from before (no groupBy) still loads, without grouping (or with the table's built-in one).
+  const old = parseTableView({ order: ['b', 'a'], hidden: ['c'], wrap: true, density: 'compact', sort: { id: 'a', desc: true } })
+  assert.equal(old.groupBy, undefined)
+  assert.deepEqual(tableGrouping(old), [], 'no grouping')
+  assert.deepEqual(tableGrouping(old, ['role']), ['role'], 'or the built-in grouping')
+  assert.deepEqual(tableGrouping(parseTableView({ groupBy: ['State'] })), ['State'], 'a saved grouping is kept')
+})
+
+test('UI-61: on a table with Group by by default only columns whose values repeat are offered — no ID, figure or column without values; groupable true or a chosen column always (TC-UI-57)', () => {
+  const ids = rows.map((row) => row.id), states = rows.map((row) => row.State), sites = rows.map((row) => row.Sites)
+  assert.equal(offeredByDefault({}, ids), false, 'one value per row (an ID): not offered')
+  assert.equal(offeredByDefault({}, states), true, 'State repeats: offered')
+  assert.equal(offeredByDefault({}, ['Active', 'active']), true, 'any case')
+  assert.equal(offeredByDefault({}, sites), true, 'a Multi-select whose values repeat')
+  assert.equal(offeredByDefault({}, [['Berlin', 'Berlin'], ['Leeds']]), false, 'a value twice in one row is no repeat')
+  assert.equal(offeredByDefault({}, ['', '', undefined, []]), false, 'no value at all')
+  assert.equal(offeredByDefault({ align: 'right' }, ['3', '3', '5']), false, 'a figure (right-aligned) is not offered')
+  assert.equal(offeredByDefault({ groupable: true, align: 'right' }, ['1', '2']), true, 'groupable true: always offered')
+  assert.equal(offeredByDefault({ groupable: false }, states), false, 'groupable false: never')
+  assert.equal(offeredByDefault({}, ids, true), true, 'a column already chosen stays offered (a saved grouping keeps working)')
+  assert.equal(offeredByDefault({}, []), false, 'no rows: nothing to group')
 })

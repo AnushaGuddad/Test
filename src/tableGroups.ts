@@ -102,3 +102,23 @@ export function groupRowLayout(columnIds: string[], totals: Record<string, unkno
   const span = first < 0 ? columnIds.length : Math.max(1, first)
   return { span, rest: columnIds.slice(span) }
 }
+
+// UI-61: Group by is on every table by default. groupFilter left out — Group by only, no Filter by column; true — Group by
+// and Filter by column as before (filterByColumn false: Group by only); false — the table opts out (a matrix, a table
+// that draws its own group or total rows, a key-value or one-row table, a table inside a pop-up).
+export function groupMode(groupFilter: boolean | undefined, filterByColumn = true) {
+  return { grouping: groupFilter !== false, columnFilters: groupFilter === true && filterByColumn, byDefault: groupFilter === undefined }
+}
+// UI-61: on a table with Group by by default, a column is offered when it says so (groupable: true), else when it is not
+// a figure (align right) and its values repeat — at least two rows share a value — so an ID, a key, a name or a time of
+// its own (one group per row) is not offered, nor a column with no value at all. A column already chosen stays offered.
+export function offeredByDefault(column: { groupable?: boolean; align?: string }, values: ShownValue[], chosen = false): boolean {
+  if (column.groupable === false) return false
+  if (chosen || column.groupable === true) return true
+  if (column.align === 'right') return false
+  const seen = new Set<string>()
+  for (const value of values) {
+    for (const entry of new Set(shownValues(value).map((text) => text.toLowerCase()))) { if (seen.has(entry)) return true; seen.add(entry) }
+  }
+  return false
+}
