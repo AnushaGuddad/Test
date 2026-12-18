@@ -2272,6 +2272,11 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 - Steps: open Design defaults; How it looks shows the sample table (Comfortable), the sample chart and Pop-up 620 px; Tables → Edit… → Row density Compact → the pop-up's sample table is compact at once; Cancel → the page's sample table is still Comfortable; Pop-ups → Edit… → Pop-up 720 → its preview shows 720 px while the app's pop-ups stay 620 px; Cancel.
 - Expected: the preview follows the values being chosen; nothing is saved or changed in the app before Save; no console error.
 
+**TC-UI-46 Alternating row colours** — Req UI-51 — L1 `design-defaults.test.mjs` ("UI-51: Alternating row colours — a Design default of every table, off unless set; kept from Git as a yes/no only (TC-UI-46)"); E2E `documents-and-data.e2e.mjs` ("TC-UI-46: Alternating row colours — switched on in Design defaults → Tables, every table shows every second row tinted").
+- Pre: E2E: a fresh browser with the roles file.
+- Steps: Design defaults → Tables → Edit… → tick Alternating row colours → Save.
+- Expected: off by default; the preview turns striped as soon as it is ticked; after Save every second row is tinted.
+
 **TC-INS-04 Workflow** — Req CI-01…04, NFR-01, IF-01, IF-03, IF-04
 - Inspect `.github/workflows/build-and-deploy.yml` and the source.
 - Expected: the jobs and triggers match CI-01…04, and no server component exists.
@@ -6291,6 +6296,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UI-46 | TC-UI-42 |
 | UI-47 | TC-UI-41, TC-UI-42 |
 | UI-50 | TC-UI-45 |
+| UI-51 | TC-UI-46 |
 | UI-48 | TC-UI-43 |
 | CI-01…04 | TC-INS-04, TC-CI-01 |
 | CI-05 | TC-UPD-01 |
@@ -7521,7 +7527,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-11 | TC-BAS-01…04 |
 | UC-12 | TC-GIT-01…04, TC-GIT-05, TC-GIT-06, TC-GIT-07, TC-GIT-08, TC-ACC-03…05, TC-GIT-09, TC-GIT-10, TC-GIT-11, TC-GIT-12, TC-GIT-13, TC-GIT-14, TC-GIT-15, TC-GIT-16, TC-GIT-17, TC-GIT-18, TC-GIT-19, TC-GIT-20, TC-GIT-21, TC-GIT-22, TC-CON-62, TC-GIT-23, TC-GIT-24, TC-GIT-25, TC-GIT-26, TC-GIT-27, TC-GIT-28, TC-GIT-29, TC-GIT-30, TC-GIT-35, TC-GIT-36, TC-GIT-37, TC-GIT-31, TC-GIT-38, TC-GIT-39, TC-GIT-40, TC-GIT-41, TC-GIT-42, TC-GIT-43, TC-GIT-44, TC-GIT-45, TC-GIT-47 |
 | UC-13 | TC-SNP-01…03 |
-| UC-14 | TC-SET-01…07, TC-SET-41, TC-CAP-02, TC-CAP-03, TC-NAV-34, TC-CAP-07, TC-CAP-09, TC-CAP-30, TC-CAP-31, TC-CAP-32, TC-CAP-33, TC-CAP-34, TC-UI-15…17, TC-UI-41, TC-UI-42, TC-UI-45, TC-UI-20, TC-SET-09, TC-SET-10, TC-SET-11, TC-SET-12, TC-SET-13, TC-SET-14, TC-SET-15, TC-SET-16, TC-SET-17…20 (retired), TC-SET-21…24, TC-SET-27, TC-SET-28, TC-SET-26, TC-SET-31…40, TC-SET-42, TC-SET-43, TC-SPD-04 |
+| UC-14 | TC-SET-01…07, TC-SET-41, TC-CAP-02, TC-CAP-03, TC-NAV-34, TC-CAP-07, TC-CAP-09, TC-CAP-30, TC-CAP-31, TC-CAP-32, TC-CAP-33, TC-CAP-34, TC-UI-15…17, TC-UI-41, TC-UI-42, TC-UI-45, TC-UI-46, TC-UI-20, TC-SET-09, TC-SET-10, TC-SET-11, TC-SET-12, TC-SET-13, TC-SET-14, TC-SET-15, TC-SET-16, TC-SET-17…20 (retired), TC-SET-21…24, TC-SET-27, TC-SET-28, TC-SET-26, TC-SET-31…40, TC-SET-42, TC-SET-43, TC-SPD-04 |
 | UC-15 | TC-STO-01…04, TC-SNP-04 |
 | UC-16 | TC-UPD-01, TC-UPD-02, TC-UPD-03 |
 | UC-17 | TC-DSK-01…03, TC-INS-02 |
