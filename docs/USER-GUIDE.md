@@ -316,6 +316,16 @@ Make the columns and rows of a new Table (Build your own) page from an Excel or 
 
 **⋯ → Replace…** changes one value in every row, for example when a QE hands over their work.
 
+**Edit selected rows** changes several rows at once:
+
+1. Tick the rows in the first column.
+2. Choose **Edit selected rows (n)…**.
+3. Tick the fields to change, for example QE Name.
+4. Type the new value. Leave it empty to clear the field.
+5. Choose **Save to Git**.
+
+Owners can tick any row. Contributors can tick only the rows they added. To let every contributor change every row, an owner ticks **Contributors can change every row** in ⋯ → Page rights….
+
 **Group by and Filter by column** [v10.41.0]
 
 On-Demand tables group by up to four columns and filter under each heading. See [Group by and Filter by column](#group-by-and-filter-by-column).

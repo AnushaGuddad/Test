@@ -3134,6 +3134,14 @@ Pre: as TC-OND-156. Steps: enter each formula and read the field and the rows. E
 
 **TC-OND-158 A Tool Owner adds the "Next validation date" Formula column** — Req OND-152, OND-145, OND-146, OND-147, OND-148, OND-149, OND-150 — **UAT** — E2E `on-demand-formula.e2e.mjs` ("TC-OND-158: a Tool Owner adds the Formula column “Next validation date” = EDATE([Validation date], [Frequency (months)]) — live preview, a wrong kind refused with the reason, the table shows and sorts the dates"); browser check: as the E2E — Set up columns… → add "Next validation date", type Formula, `=EDATE([Validation date], [Frequency (months)])`: the preview on the first rows shows the dates, a wrong kind (`=EDATE([Frequency (months)], 1)`) is refused with the reason, Save keeps the formula with column ids in the page file, and the table shows and sorts the dates.
 
+**TC-OND-160 Edit selected rows: one value in the chosen fields of every ticked row** — Req OND-160, OND-161, OND-162 — L1 `bulk-edit.test.mjs` ("Edit selected rows: the chosen fields get one value in every ticked row, nothing else changes (TC-OND-160)", "Edit selected rows: an empty value clears the field; a row that already holds the values gets no entry (TC-OND-160)"); browser check: TC-OND-163.
+
+**TC-OND-161 Edit selected rows: hidden, locked and other people's rows are skipped and named** — Req OND-160, OND-163, PGR-04 — L1 `bulk-edit.test.mjs` ("Edit selected rows: hidden, locked and not-own rows are skipped and named (TC-OND-161)"); browser check: TC-OND-163 (a contributor cannot tick another person's row).
+
+**TC-OND-162 Edit selected rows: the checks of the pop-up** — Req OND-161 — L1 `bulk-edit.test.mjs` ("Edit selected rows: the pop-up's checks — rows, fields, required, options, numbers, formulas (TC-OND-162)").
+
+**TC-OND-163 Edit selected rows on a Table page: tick, Change {n} rows, Save to Git, History, Background jobs** — Req OND-160, OND-161, OND-162, OND-163, PGR-04 — E2E `bulk-edit.e2e.mjs` ("TC-OND-163: Edit selected rows — the owner ticks two rows, sets the QE once, saved to Git with a History entry per row; a contributor ticks only their own rows"); browser check (also on a 4x slower CPU): tick QER-0001 and QER-0002 → **Edit selected rows (2)…** → "Change 2 rows": Save to Git disabled, tick **Change QE**, type "Sam Example", **Save to Git** — both rows show Sam Example, each with a History entry "Changed with Edit selected rows", the third row unchanged, the selection cleared, Background jobs "Edit selected rows · QE releases": "QE: 2 rows changed". As a contributor, another person's row cannot be ticked; their own row can.
+
 **TC-OND-103 Grouped and filtered On-Demand rows: drawer, search and Export** — Req OND-132, UI-25, UI-26 — E2E `table-group-filter.e2e.mjs` ("TC-OND-103: on a grouped and filtered On-Demand table a row opens in the drawer with Previous / Next in the order shown, a text filter works with the search, and Export writes the filtered rows in the order of the groups"); browser check: group an On-Demand page by a Multi-select column and filter a text column; a row opens in the drawer with "n of m" over the rows shown; Edit and Hide in the row and a row locked by someone else (TC-OND-30) behave as without grouping; Export (Excel and CSV) holds the filtered rows shown once each, in the order of the groups (rows in closed groups left out, TC-UI-25), with a hidden grouped-by column included; the sticky scroll bar (TC-UI-18) follows the table when groups open and close.
 
 ### 6.28a Page file names
@@ -5810,6 +5818,8 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 - Expected: the creator's e-mail is the first owner; ＋ Add page… asks who contributes; Page rights… is on the page for its owners and the Tool Owner.
 
 **TC-PGR-03 A Team Member contributes; the owner limits it on the page** — Req PGR-01…PGR-05 — E2E `page-rights.e2e.mjs` ("TC-PGR-03: a Team Member contributes by default and edits only the rows they added; the owner sets \"Only the owners\" in Page rights…, and then the Team Member views only") ; browser check (an On-Demand page as a Team Member and as its owner).
+
+**TC-PGR-04 Contributors can change every row** — Req PGR-07, PGR-04 — L1 `page-builder.test.mjs` ("PGR-07: \"Contributors can change every row\" — off by default; on, every contributor changes any row, not the owners' bulk tools (TC-PGR-04)"); E2E `bulk-edit.e2e.mjs` ("TC-OND-163: …"); browser check: the owner ticks **Contributors can change every row** in ⋯ → Page rights… and saves; a contributor can then tick and edit a row someone else added.
 - Pre: E2E: a mocked GitHub; everyone a Team Member without On-Demand role rights; CoNQ owned by Ana with a row by Tom and a row by Ana.
 - Steps: Tom opens CoNQ; Ana opens ⋯ → Page rights… → Only the owners → Save to Git; Tom opens CoNQ again.
 - Expected: Tom adds rows and edits his row, not Ana's (the reason names who added it), and cannot open Page rights… or Upload Excel…; menu-layout.json holds contribute "owners"; then Tom's ＋ Add row and Edit are disabled with the reason.
@@ -6676,6 +6686,10 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | OND-150 | TC-OND-154, TC-OND-155, TC-OND-156, TC-OND-158 |
 | OND-151 | TC-OND-152 |
 | OND-152 | TC-OND-156, TC-OND-157, TC-OND-158 |
+| OND-160 | TC-OND-160, TC-OND-161, TC-OND-163 |
+| OND-161 | TC-OND-160, TC-OND-162, TC-OND-163 |
+| OND-162 | TC-OND-160, TC-OND-163 |
+| OND-163 | TC-OND-161, TC-OND-163 |
 | CON-103 | TC-OND-06, TC-OND-07, TC-OND-13, TC-PUB-01 |
 | CON-104 | TC-CON-65 |
 | CON-105 | TC-CON-66, TC-CON-113 |
@@ -7552,6 +7566,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | PGR-03 | TC-PGR-01, TC-PGR-03 |
 | PGR-04 | TC-PGR-01, TC-PGR-03 |
 | PGR-05 | TC-PGR-02, TC-PGR-03 |
+| PGR-07 | TC-PGR-04, TC-OND-163 |
 | HLP-01 | TC-HLP-07, TC-HLP-09 |
 | HLP-02 | TC-HLP-02 |
 | HLP-03 | TC-HLP-01 |
@@ -7607,7 +7622,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-38 | TC-CHT-02, TC-CHT-11, TC-CHT-13…27, TC-CHT-29…37, TC-CHT-39, TC-CHT-40, TC-CHT-42, TC-CHT-50…57, TC-CHT-59, TC-CHT-60…69, TC-CHT-71, TC-CHT-72, TC-CHT-73…79, TC-DSH-01…23, TC-OND-129, TC-OND-131, TC-OND-133, TC-OND-135…137, TC-PGB-01…31, TC-TVL-12, TC-TVL-23, TC-TVL-47 |
 | UC-39 | TC-TVL-01…51, TC-TVL-01…33, TC-TVL-01…40, TC-TVL-54, TC-TVL-68, TC-TVL-64…67, TC-CON-125, TC-TVL-69, TC-TVL-70, TC-TVL-71…74 |
 | UC-40 | TC-CON-110, TC-CON-111, TC-EPS-10, TC-PIR-01…61, TC-PIR-64…68, TC-PIR-75…79, TC-PIR-81…119, TC-PIR-140…145, TC-PIR-150…175, TC-PIR-180…195, TC-PIR-210…214, TC-PIR-220…226, TC-PIR-230…238, TC-PIR-240…257, TC-PIR-260…315, TC-PIR-319…343, TC-PIR-319…346, TC-PIR-347, TC-PIR-348, TC-PIR-355…357, TC-PIR-359…369, TC-PIR-370…374, TC-PIR-375, TC-PIR-376…393, TC-PIR-395…404, TC-REC-16, TC-SET-21, TC-SET-24, TC-SET-25, TC-SET-27, TC-SET-42, TC-UI-27, TC-UI-29, TC-PIR-376…382, TC-PIR-406, TC-PIR-407 |
-| UC-41 | TC-LST-01…11, TC-OND-98, TC-OND-99 |
+| UC-41 | TC-LST-01…11, TC-OND-98, TC-OND-99, TC-OND-160…163 |
 | UC-42 | TC-PUB-01…13 |
 | UC-43 | TC-TOUR-01…06 |
 | UC-44 | TC-SPD-01…16 |
@@ -7624,8 +7639,8 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-55 | TC-QFC-01…16 |
 | UC-56 | TC-PIS-01…20, TC-PIS-22…27, TC-CHT-77 |
 | UC-57 | TC-BRD-01…09, TC-BRD-10, TC-BRD-11, TC-BRD-12, TC-BRD-13, TC-SET-13, TC-BRD-14 |
+| UC-58 | TC-PGR-01, TC-PGR-02, TC-PGR-03, TC-PGR-04 |
 | UC-60 | TC-MOV-01, TC-MOV-02, TC-MOV-03 |
-| UC-58 | TC-PGR-01, TC-PGR-02, TC-PGR-03 |
 | UC-59 | TC-HLP-01…09, TC-HLP-10 |
 
 ## 8. Result record
