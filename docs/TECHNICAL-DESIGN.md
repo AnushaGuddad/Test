@@ -296,6 +296,10 @@ Detail for RIN-xx requirements goes here.
 
 Detail for MOV-xx requirements goes here.
 
+### Ask the app (HLP)
+
+The search runs in the browser over the documents bundled in the build (`src/askTheApp.ts`): the User guide ranks first, then the README, then the requirements; passages under "What's new" weigh 0.3. Answers are plain text, never HTML from the documents. The drawer, README and search index load only when the drawer is first opened. Pictures come only from the build's own image files (`mediaUrl`). No network call, no key, no AI.
+
 ### Non-functional requirements (NFR)
 
 Detail for NFR-xx requirements goes here.
