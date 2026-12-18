@@ -5399,6 +5399,11 @@ Test data for this section (TD-REC): TD-RSK and TD-IMP, with a few risks, improv
 
 **TC-REC-18 The records' remaining branches** — Req REC-02, RSK-02, RSK-06, RSK-07, RFE-02 — L1 `records-gaps.test.mjs` ("REC-02, RSK-02, RSK-06, RSK-07, RFE-02: the records branches — a base that cannot be read in the merge, a new id drawn again on a collision, a Feature without a usable ID, an Epic without a usable ID, the list while it is read, the save's failure text and time stamp (TC-REC-18)"): a merge whose base cannot be read keeps both sides' records; a new id already in the file, or taken by an earlier draft of the same save, is drawn again; a Feature with an ID that is not a positive safe integer refuses the save; Epic for created Features refuses an ID that is not a work item ID and clears with none; the list says "Reading the improvements from Git storage…" while the file is read; a failed save's text starts with "Not saved" once; the save's time is UTC to the second (M10-047).
 
+**TC-REC-19 The Record form in a drawer** — Req REC-18, REC-03 — E2E `record-risk.e2e.mjs` (every scenario opening Record Risk asserts the drawer on the right: TC-RSK-01 and the others); `record-improvement.e2e.mjs`, `record-ai-initiative.e2e.mjs` (the same form, its footer's reason and Save) ; browser check (Home → Risk, Improvement, AI Initiative).
+- Pre: E2E: a mocked GitHub with the roles file.
+- Steps: Home → Record Risk; type a title; Save to Git; open it again, type, press Escape.
+- Expected: the form opens in a drawer from the right with Cancel and Save to Git in its footer; it saves as before; Escape with a typed title asks "Discard the risk you typed?".
+
 ### 6.44 Content / Model Releases
 
 Test data for this section (TD-CMR): the synthetic sample with a Content connection, and an S&S IT Windchill export (CSV) whose Location column holds group folders at the 2nd folder — e.g. `/Models/GRP-A/Model X/1.0`, `/Models/GRP-A/Model X/v1.0`, `/Models/grp-b/Model Y`, `/Models/GRP-A` (a document directly in a group folder), `/Models/GRP-A 2/Model Q/1.0` (a similar name that must not match) and rows outside the group folders (fixture `e2e/fixtures/windchill-model-releases.csv`). Placeholder folder and model names only.
@@ -7301,6 +7306,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | REC-15 | TC-REC-15 |
 | REC-16 | TC-REC-16, TC-REC-11 |
 | REC-17 | TC-REC-17, TC-REC-13 |
+| REC-18 | TC-REC-19 |
 | RIN-01 | TC-RIN-01, TC-RIN-04 |
 | RIN-02 | TC-RIN-02, TC-RIN-03, TC-RIN-04 |
 | RIN-03 | TC-RIN-02, TC-RIN-04 |
@@ -7515,7 +7521,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-46 | TC-RSK-01…12, TC-PIR-279, TC-PIR-280, TC-PIR-281, TC-RCF-16 |
 | UC-47 | TC-IMP-01…06, TC-AII-01…07 |
 | UC-48 | TC-DSC-01…15 |
-| UC-49 | TC-REC-01…17, TC-RIN-01, TC-RIN-02, TC-RIN-03, TC-RIN-04 |
+| UC-49 | TC-REC-01…17, TC-RIN-01, TC-RIN-02, TC-RIN-03, TC-RIN-04, TC-REC-19 |
 | UC-50 | TC-CMR-01…21, TC-QV-16, TC-QV-26, TC-QV-33, TC-QV-45, TC-CNB-01, TC-STR-08, TC-PCK-01, TC-STR-11, TC-STR-16, TC-STR-17 |
 | UC-51 | TC-RCF-01…19, TC-REC-01 |
 | UC-52 | TC-RFE-01…07 |
