@@ -39,7 +39,7 @@ import { convertBlock, isOldFormat, oldFormatComments, oldFormatNote, oldFormatS
 import { ConvertButton, OldFormatFlag } from './OldFormatParts'
 import { DiscussionSearch } from './DiscussionSearch'
 import { oldsOf, piReviewReadWhere, reviewColumns, suggestedHint, type Latest, type Row, type Split } from './piReviewColumns'
-import { backfillText, combinedComments, storeStatusLine, usePiReviewStore, type StoredComment } from '../piReviewStore'
+import { backfillText, combinedComments, cutNote, storeStatusLine, usePiReviewStore, type StoredComment } from '../piReviewStore'
 
 // PI Review (PIR-01…PIR-16): choose a PI, see its Features, and read each Feature's Discussion (all pages, newest
 // first, as plain text) in a drawer, or every Discussion at once as a background job; the latest review of each read
@@ -167,7 +167,7 @@ export function PiReviewPage({ sees, azure, store, self, git, history, windchill
   }
 
   // PIR-04…PIR-20: the columns — the one list PI Review and My PI Review share (PIR-408, src/pages/piReviewColumns.tsx).
-  const columns = reviewColumns({ pi, setup, latestOf, storeHint, ownerOf: owners.options.length ? (epicId) => ownerName(owners.ofEpic(epicId)) : undefined, readWhere: piReviewReadWhere, filters: true,
+  const columns = reviewColumns({ cutNote, pi, setup, latestOf, storeHint, ownerOf: owners.options.length ? (epicId) => ownerName(owners.ofEpic(epicId)) : undefined, readWhere: piReviewReadWhere, filters: true,
     // PIR-13: the row action — Write review…, disabled with the reason (the page's, or the Feature's right) as its tooltip;
     // PIR-34: Edit review… in its place when my own review of the Feature counts for the chosen PI.
     actions: { id: 'actions', label: 'Actions', export: false, sortable: false,

@@ -200,6 +200,16 @@ The Summary table's column **Features closed in the PI** counts each person's ow
 
 On My PI Review, **My Epics (as Product Owner)** lists the Features of the Epics you own.
 
+**Your PI presentation** [PIR-408…PIR-410]
+
+1. On **My PI Review**, choose **Preview My PI Presentation**.
+2. You see a slide for each Feature you reviewed, with its Learnings and Struggles, and your Learnings and Struggles per person.
+3. Choose **Download .pptx** or **Download HTML** to keep a copy. The copy is not saved to Git.
+
+You can use it on your own list. On someone else’s list it is there only for the Product Owner of the Epics of all the Features listed; otherwise there is no Preview and no **Export**.
+
+The table has every column of PI Review. Open **Columns** to show more; the columns shown before stay shown.
+
 **Conduct the PI Review meeting** [v12.9.0, v14.20.0, v14.25.0, v14.29.0]
 
 1. On **PI Review**, choose **Conduct PI Meeting** to build the meeting as one HTML file, or **Download .pptx** for a PowerPoint deck.
@@ -1101,7 +1111,7 @@ The file is a **snapshot**: reviews written after you built it are not in it —
 
 #### Present the meeting: Open PI Meeting, slides and the PowerPoint template
 
-**Open PI Meeting** on PI Review (and My PI Review) shows the meeting in the app. **Review** is for everyone and is look only: a Team Member or Product Owner sees only the sections of their own Features. **Conduct** needs the right **PI Review Meeting: conduct**.
+**Open PI Meeting** on PI Review (on My PI Review: **Preview My PI Presentation**) shows the meeting in the app. **Review** is for everyone and is look only: a Team Member or Product Owner sees only the sections of their own Features. **Conduct** needs the right **PI Review Meeting: conduct**.
 
 1. On **PI Review**, choose the PI and press **Open PI Meeting**.
 2. Choose **Conduct**. **Arrange slides** lists the sections and their slides: **↑** and **↓** move one, the **Show** tick box hides or shows it, and **Reset to setup order** goes back to the setup's order.

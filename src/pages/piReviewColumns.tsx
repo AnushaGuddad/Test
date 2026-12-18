@@ -6,7 +6,6 @@ import { discussionOf, moveLabel, oneLine, piLabel, reviewHeadingNote, reviewHea
 import { customFields, type PiFormSetup } from '../piReviewSetup'
 import { oldFormatComments, oldFormatNote, oldFormatSearch } from '../piReviewOldFormat'
 import { OldFormatFlag } from './OldFormatParts'
-import { cutNote, type StoredComment } from '../piReviewStore'
 import type { AzureWorkItem } from '../domain'
 
 // PIR-04…PIR-20, PIR-408: the columns of the PI Review Features table — one list for PI Review and My PI Review, so both
@@ -40,10 +39,12 @@ export interface ReviewColumnsInput {
   reviewColumns?: DataColumn<Row>[]
   // The page's Actions column, last.
   actions: DataColumn<Row>
+  // DSC-03: the note after a review stored cut at 20,000 characters (cutNote of the store, passed so the store stays loaded on demand, DSC-14).
+  cutNote: string
   // PIR-408: the columns hidden until ticked in Columns (none: as each column says).
   hidden?: (id: string) => boolean
 }
-export function reviewColumns({ pi, setup, latestOf, storeHint, ownerOf, readWhere, filters, reviewColumns: own, actions, hidden }: ReviewColumnsInput): DataColumn<Row>[] {
+export function reviewColumns({ cutNote, pi, setup, latestOf, storeHint, ownerOf, readWhere, filters, reviewColumns: own, actions, hidden }: ReviewColumnsInput): DataColumn<Row>[] {
   const unreadHint = `The Discussion is not read yet: ${readWhere}.`
   const filterNote = (name: string) => filters ? ` Filter it with ${name}.` : ''
   const text = (id: string, label: string, hint: string, pick: (latest: Latest) => string | undefined) => textColumnOf(id, label, hint, pick, latestOf, readWhere)
@@ -69,7 +70,7 @@ export function reviewColumns({ pi, setup, latestOf, storeHint, ownerOf, readWhe
         value: ({ item }) => { const comment = latestOf(item)?.comment; return comment ? shownDateOf(comment) : '' }, title: ({ item }) => { const latest = latestOf(item), hint = latest ? storeHint(item) : ''; return !latest ? unreadHint : `${latest.comment ? `By ${latest.comment.author}` : `Not reviewed: no comment headed “${reviewHeadingOf(piLabel(pi))}”. ${reviewHeadingNote}`}${hint ? `\n${hint}` : ''}` },
         render: ({ item }) => { const latest = latestOf(item), hint = latest ? storeHint(item) : ''; const shown = latest?.comment ? formatDateTime(shownDateOf(latest.comment)) : latest ? <span className="muted">Not reviewed</span> : <span className="muted">—</span>; return hint ? <span className="pir-store-hint">{shown} <small className="muted">{hint.startsWith('Not checked') ? '(not checked yet)' : '(changed since the check)'}</small></span> : shown } },
     ]),
-    text('latest-comment', 'Comment', 'The whole latest review for the chosen PI, as plain text; the full text is in the tooltip and in the Feature’s drawer. A review stored cut at 20,000 characters says so (DSC-03).', (latest) => latest.comment ? `${latest.comment.text}${(latest.comment as StoredComment).cut ? ` ${cutNote}` : ''}` : undefined),
+    text('latest-comment', 'Comment', 'The whole latest review for the chosen PI, as plain text; the full text is in the tooltip and in the Feature’s drawer. A review stored cut at 20,000 characters says so (DSC-03).', (latest) => latest.comment ? `${latest.comment.text}${(latest.comment as WorkItemComment & { cut?: boolean }).cut ? ` ${cutNote}` : ''}` : undefined),
     text('struggles', 'Struggles', `The text after the heading “Struggles:” (or Challenges, Issues, Problems, Blockers, Impediments, Risks, Pain points, What went wrong, What didn’t go well) in the latest review. Without any heading in the comment, the sentences with words such as blocked, delayed, issue or risk, marked “(suggested)”. ${keywordNote}`, (latest) => latest.split.struggles),
     text('learnings', 'Learnings', `The text after the heading “Learnings:” (or Lessons, Lessons learnt, Takeaways, What went well, Improvements, Next time) in the latest review. Without any heading in the comment, the sentences with words such as learned, lesson, next time or went well, marked “(suggested)”. ${keywordNote}`, (latest) => latest.split.learnings),
     { id: 'move', label: 'Move to Next PI', hint: `The text after the heading “Move to next PI:” (or Next PI, Spill over, Carry over, Moving to next PI, Continue in next PI) in the latest review; when it starts with Yes, No or Partly (or Y / N) that value comes first, e.g. “Yes — waiting for vendor”. Without any heading in the comment, the sentences with carry over, next PI, spill over or move to, marked “(suggested)”.${filterNote('Move to next PI')} ${keywordNote} Filled once the Discussion is read: ${readWhere}.`,

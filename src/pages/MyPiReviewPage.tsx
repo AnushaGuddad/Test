@@ -38,7 +38,7 @@ import { ownedEpics, ownedFeatures } from '../epicOwners'
 import { epicOf } from '../piReview'
 import { convertBlock, convertTargetOf, oldFormatComments, oldFormatSearch } from '../piReviewOldFormat'
 import { ConvertButton, OldFormatFlag } from './OldFormatParts'
-import { backfillText, checkBlock, checkFeatures, checkJobKey, checkJobLabel, lastCheckedText, storeStatusLine, usePiReviewStore, type StoredComment } from '../piReviewStore'
+import { backfillText, checkBlock, checkFeatures, checkJobKey, checkJobLabel, lastCheckedText, cutNote, storeStatusLine, usePiReviewStore, type StoredComment } from '../piReviewStore'
 import { rateLimitWait } from '../azureDevOps'
 import { isRunning, runInBackground } from '../backgroundJobs'
 
@@ -203,7 +203,7 @@ export function MyPiReviewPage({ azure, my, store, git, history }: { azure: Azur
   const latestOf = (item: AzureWorkItem): Latest | undefined => { const shown = status(item); if (shown.state === 'unread' || shown.state === 'loading' || shown.state === 'error') return undefined; return shown.comment && shown.split ? { comment: shown.comment, split: { ...shown.split, from: shown.split.from ?? 'Headings' } } : { split: { from: 'None' } } }
   const storeHint = (item: AzureWorkItem) => discussionOf(item.key)?.state === 'done' ? '' : reviewStore.hint(item)
   const ownerOf = (epicFile?.epics ?? []).some((entry) => entry.productOwner) ? (epicId: number | undefined) => ownerName(productOwnerOf(epicFile, epicId)) : undefined
-  const columns: DataColumn<Row>[] = reviewColumns({ pi, setup, latestOf, storeHint, ownerOf, readWhere: myPiReviewReadWhere, filters: false, hidden: (id) => myPiReviewHidden(id, asOwner),
+  const columns: DataColumn<Row>[] = reviewColumns({ cutNote, pi, setup, latestOf, storeHint, ownerOf, readWhere: myPiReviewReadWhere, filters: false, hidden: (id) => myPiReviewHidden(id, asOwner),
     reviewColumns: [
     { id: 'status', label: who ? 'Their review' : 'My review', hint: `Reviewed: ${who ? `${who} wrote` : 'you wrote'} a review comment for the chosen PI — a comment headed “Feature Review for PI 26.4” counts for PI 26.4 only. Not reviewed: none yet, or only a review for another PI (its date and PI shown)${who ? '; a review posted by someone else does not count' : ''}. ${reviewHeadingNote} Read from Azure DevOps when the page opens.`,
       value: ({ item }: Row) => statusText(status(item)), title: ({ item }: Row) => status(item).error || (discussionOf(item.key)?.state === 'done' ? undefined : reviewStore.hint(item) || undefined),
