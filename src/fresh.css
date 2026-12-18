@@ -1628,3 +1628,10 @@ input[type=color].pir-colour{width:64px;height:36px;padding:2px !important;min-w
 /* UI-51: Design defaults → Tables → Alternating row colours — every second body row tinted (not group, total or highlighted
    rows, which keep their own look); hover as every table. */
 .data-table-striped tbody tr:not(.data-table-group):not(.matrix-total):not([class*="hl-"]):nth-child(even) td{background:var(--surface-2)}
+
+/* STR-16: the Stream mapping as a hierarchy — a stream's row, its sources indented 18 px under it (UI-STANDARDS §5). */
+.azure-table tr.stream-parent td{background:var(--surface-2);border-top:1px solid var(--line)}
+.azure-table tr.stream-parent .stream-toggle{margin-right:6px}.azure-table tr.stream-parent .pill{margin-left:6px}
+.azure-table tr.stream-parent td small{display:block}
+.azure-table tr.stream-source td:first-child{padding-left:30px}
+.stream-epics{display:grid;gap:6px}

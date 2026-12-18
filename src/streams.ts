@@ -33,8 +33,9 @@ export const defaultStreams: StreamDef[] = [
   { name: 'Content', label: 'Content / Model Releases', labelClaims: true, source: 'azure', rule: 'title', fuzzy: false, models: true },
   { name: 'Tool Validations', source: 'azure', rule: 'tool', fuzzy: false },
   { name: 'S&S IT', label: 'Service Platform', source: 'windchill', rule: 'path', fuzzy: false },
-  // ECP: projects "<number> <name>" from the Location's second folder (CON-83).
-  { name: 'ECP', source: 'windchill', rule: 'path', fuzzy: false, project: true, aliases: ['QRE'] },
+  // ECP: projects "<number> <name>" from the Location's second folder (CON-83). STR-19: shown as IEN (Capabilities);
+  // "ECP" stays the key and the name its Windchill exports are matched by (the label claims nothing, as STR-15).
+  { name: 'ECP', label: 'IEN (Capabilities)', source: 'windchill', rule: 'path', fuzzy: false, project: true, aliases: ['QRE'] },
 ]
 export const defaultMatchThreshold = 80
 
@@ -310,8 +311,10 @@ export function releaseMenuEntries<T extends SetupView & { id: string }>(views: 
   const azure: ReleaseMenuEntry<T>[] = allStreams().filter((stream) => stream.source === 'azure').map((stream) => ({ kind: 'azure', stream, label: labelOf(stream) }))
   const exports = windchillStreamExports(views)
   // STR-15: a stream's one export is listed under the stream's label (S&S IT → Service Platform); an ECP export by its name.
-  const windchill: ReleaseMenuEntry<T>[] = exports.map(({ stream, name, view }) => ({ kind: 'windchill', stream, label: stream.project ? name : labelOf(stream), view }))
+  // STR-19: an export of a stream read by project shows the stream's label in place of its key ("ECP - Type 1" →
+  // "IEN (Capabilities) - Type 1"); one not imported yet is the stream's label.
+  const windchill: ReleaseMenuEntry<T>[] = exports.map(({ stream, name, view }) => ({ kind: 'windchill', stream, label: stream.project ? view ? labelForView(name, 'windchill') : labelOf(stream) : labelOf(stream), view }))
   // After the last export of a stream read by project, one entry adds another (only once it has an export).
-  const adds: ReleaseMenuEntry<T>[] = exports.filter(({ stream, view }, index) => view && stream.project && exports[index + 1]?.stream !== stream).map(({ stream }) => ({ kind: 'add-export', stream, label: `${stream.name} export` }))
+  const adds: ReleaseMenuEntry<T>[] = exports.filter(({ stream, view }, index) => view && stream.project && exports[index + 1]?.stream !== stream).map(({ stream }) => ({ kind: 'add-export', stream, label: `${labelOf(stream)} export` }))
   return [...[...azure, ...windchill].sort((a, b) => byLabel(a.label, b.label)), ...adds]
 }

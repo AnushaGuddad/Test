@@ -23,7 +23,7 @@ export const ruleOptions: RuleOption[] = [
   { key: 'title', source: 'azure', rule: 'title', label: 'Like Content / Model Releases — each document is a release by its title', example: 'Title “Label Set ABC_RELEASE v4” → release “Label Set ABC_RELEASE v4”', gives: 'Every document is a release named by its Title (or by the stream’s naming patterns), from the stream’s own Azure DevOps connection only (no Windchill model releases).', bulk: true, counts: 'Releases in the month', epics: true, fuzzy: false },
   { key: 'tool', source: 'azure', rule: 'tool', label: 'Like Tool Validations — one per tool', example: 'Area Path …\\Tools\\Minitab, Title “Minitab 21 Validation Report” → Minitab', gives: 'One entry per tool (its Area Path folder, else the Title before its version or document word), whatever the number of its documents.', bulk: false, counts: 'Releases in the month, Supported', epics: false, fuzzy: false },
   { key: 'windchill', source: 'windchill', rule: 'path', label: 'Like Service Platform — Windchill path', example: 'Location /Products/Service Tool/Release 3.1 → Service Tool, Release 3.1', gives: 'Releases from the Windchill export’s Location and document names.', bulk: false, counts: 'Releases in the month, Supported', epics: false, fuzzy: false },
-  { key: 'windchill-project', source: 'windchill', rule: 'path', project: true, label: 'Like ECP — Windchill projects', example: 'Location /Parent/123456 Patient Monitor/Phase → project 123456 Patient Monitor', gives: 'Projects “<number> <name>” from the Location’s project folder (2nd by default); each export named after the stream on its own.', bulk: false, counts: 'Projects in the month, Supported', epics: false, fuzzy: false },
+  { key: 'windchill-project', source: 'windchill', rule: 'path', project: true, label: 'Like IEN (Capabilities) — Windchill projects', example: 'Location /Parent/123456 Patient Monitor/Phase → project 123456 Patient Monitor', gives: 'Projects “<number> <name>” from the Location’s project folder (2nd by default); each export named after the stream on its own.', bulk: false, counts: 'Projects in the month, Supported', epics: false, fuzzy: false },
 ]
 export const ruleOf = (stream: Pick<StreamDef, 'source' | 'rule' | 'project'>): RuleOption | undefined => ruleOptions.find((option) => option.source === stream.source && option.rule === stream.rule && Boolean(option.project) === Boolean(stream.project))
 
@@ -176,3 +176,22 @@ export function changeCustomStream(list: CustomStreamEntry[], name: string, entr
   return list.map((item, index) => index === at ? clean(next as unknown as Record<string, unknown>) : item)
 }
 export const removeCustomStream = (list: CustomStreamEntry[], name: string) => list.filter((item) => !sameStream(item.name, name))
+
+// STR-18: the Epics the Add / Edit stream pop-up offers — the Epics of the fetched Time Writing data (QMS-0025, not
+// Removed) and the Epics of the shared Epic setup, each once, A–Z by title; an Epic already chosen that is in neither
+// (not fetched yet, or no longer on the board) stays offered as "#id (not on the board now)", so a save never drops it.
+export interface EpicChoice { id: number; label: string; known: boolean }
+export function epicChoices(items: readonly { id: number; title: string; workItemType: string; state: string }[], setup: readonly { epicId: number; epicTitle: string }[] = [], chosen: readonly number[] = []): EpicChoice[] {
+  const found = new Map<number, string>()
+  for (const item of items) if (item.workItemType === 'Epic' && Number.isSafeInteger(item.id) && item.id > 0 && (item.state.trim().toLowerCase() !== 'removed' || chosen.includes(item.id))) found.set(item.id, item.title)
+  for (const epic of setup) if (Number.isSafeInteger(epic.epicId) && epic.epicId > 0 && !found.has(epic.epicId)) found.set(epic.epicId, epic.epicTitle)
+  const known = [...found].map(([id, title]) => ({ id, label: `#${id} ${title}`.trim(), known: true })).sort((a, b) => a.label.replace(/^#\d+\s*/, '').localeCompare(b.label.replace(/^#\d+\s*/, ''), 'en', { sensitivity: 'base' }) || a.id - b.id)
+  const missing = [...new Set(chosen)].filter((id) => !found.has(id)).map((id) => ({ id, label: `#${id} (not on the board now)`, known: false }))
+  return [...known, ...missing]
+}
+// STR-18: the Epic IDs typed for an Epic not in the list ("12345, #67890"): the IDs, or the first part that is not one.
+export function typedEpicIds(text: string): { ids: number[]; bad?: string } {
+  const parts = text.split(/[,;\s]+/).map((part) => part.trim()).filter(Boolean)
+  const bad = parts.find((part) => !/^#?\d+$/.test(part) || Number(part.replace(/^#/, '')) <= 0)
+  return bad ? { ids: [], bad } : { ids: [...new Set(parts.map((part) => Number(part.replace(/^#/, ''))))] }
+}

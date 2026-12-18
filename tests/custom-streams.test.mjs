@@ -47,7 +47,7 @@ test('STR-05: the file read from Git — round trip, each stream checked on its 
 test('STR-01, STR-06: add, rename (the old name kept as an earlier name) and remove; the offered rules by plain names (TC-STR-03)', () => {
   assert.deepEqual(ruleOptions.map((option) => option.label), [
     'Like Digital Platform — release from Area/Iteration path', 'Like Interoperability — grouped by area, name from title', 'Like Content / Model Releases — each document is a release by its title',
-    'Like Tool Validations — one per tool', 'Like Service Platform — Windchill path', 'Like ECP — Windchill projects',
+    'Like Tool Validations — one per tool', 'Like Service Platform — Windchill path', 'Like IEN (Capabilities) — Windchill projects',
   ])
   assert.ok(ruleOptions.every((option) => option.example && option.gives), 'each with an example')
   let list = addCustomStream([], { name: 'Labeling', rule: 'title', fuzzy: false })
@@ -135,10 +135,10 @@ test('NAV-52: Release Details is one list — every stream A–Z (case ignored),
     { id: 'ecp2', name: 'ECP - Type 2', exportFile: 'e2.csv', logic: 'ecp', projectLevel: 3 },
   ]
   const shown = (entries) => entries.map((entry) => `${entry.kind}:${entry.label}${entry.kind === 'windchill' ? `:${entry.view?.id ?? '+'}` : ''}`)
-  assert.deepEqual(shown(releaseMenuEntries(views)), ['azure:Clinical Platform', 'azure:Content / Model Releases', 'azure:Digital Platform', 'windchill:ECP - Type 1:ecp1', 'windchill:ECP - Type 2:ecp2', 'windchill:Field Actions:+', 'azure:Interoperability', 'azure:labeling', 'windchill:Service Platform:ss', 'azure:Tool Validations', 'add-export:ECP export'])
+  assert.deepEqual(shown(releaseMenuEntries(views)), ['azure:Clinical Platform', 'azure:Content / Model Releases', 'azure:Digital Platform', 'windchill:Field Actions:+', 'windchill:IEN (Capabilities) - Type 1:ecp1', 'windchill:IEN (Capabilities) - Type 2:ecp2', 'azure:Interoperability', 'azure:labeling', 'windchill:Service Platform:ss', 'azure:Tool Validations', 'add-export:IEN (Capabilities) export'])
   // Without exports: each Windchill stream is listed by its shown name (＋, not imported yet; S&S IT as Service Platform, STR-15) and nothing is added after them.
   setCustomStreams([])
-  assert.deepEqual(shown(releaseMenuEntries([])), ['azure:Clinical Platform', 'azure:Content / Model Releases', 'azure:Digital Platform', 'windchill:ECP:+', 'azure:Interoperability', 'windchill:Service Platform:+', 'azure:Tool Validations'])
+  assert.deepEqual(shown(releaseMenuEntries([])), ['azure:Clinical Platform', 'azure:Content / Model Releases', 'azure:Digital Platform', 'windchill:IEN (Capabilities):+', 'azure:Interoperability', 'windchill:Service Platform:+', 'azure:Tool Validations'])
 })
 
 import * as customStreamsModule from '../src/customStreams.ts'
@@ -205,4 +205,24 @@ test('STR-07: writeCustomStreams checks “Change the stream mapping” itself (
   const source = [useGitStorageMain, ...[...useGitStorageMain.matchAll(/^import .* from '\.\/(useGit\w+)'\r?$/gm)].map((part) => readFileSync(new URL(`../src/${part[1]}.ts`, import.meta.url), 'utf8'))].join('\n')
   const start = source.indexOf('async function writeCustomStreams(')
   assert.match(source.slice(start, source.indexOf('\n  }\n', start)), /assertCanManageStreams\(\)/)
+})
+
+test('STR-18: the Epics offered in Add / Edit stream — fetched Epics and the Epic setup, each once, A–Z; a chosen Epic not known stays offered; typed IDs checked (TC-STR-21)', async () => {
+  const { epicChoices, typedEpicIds } = await import('../src/customStreams.ts')
+  const items = [
+    { id: 30, title: 'Tools', workItemType: 'Epic', state: 'Active' },
+    { id: 10, title: 'Clinical', workItemType: 'Epic', state: 'New' },
+    { id: 40, title: 'Old', workItemType: 'Epic', state: 'Removed' },
+    { id: 50, title: 'A Feature', workItemType: 'Feature', state: 'Active' },
+  ]
+  const setup = [{ epicId: 10, epicTitle: 'Clinical (setup)' }, { epicId: 20, epicTitle: 'Labels' }]
+  assert.deepEqual(epicChoices(items, setup).map((choice) => choice.label), ['#10 Clinical', '#20 Labels', '#30 Tools'], 'Epics only, not Removed, each once (the fetched title first), A–Z by title')
+  const kept = epicChoices(items, setup, [40, 99])
+  assert.deepEqual(kept.map((choice) => [choice.id, choice.known]), [[10, true], [20, true], [40, true], [30, true], [99, false]], 'a chosen Removed Epic is offered; a chosen unknown one last')
+  assert.equal(kept.at(-1).label, '#99 (not on the board now)')
+  assert.deepEqual(epicChoices([], [], []), [], 'nothing known: nothing offered (Other Epic IDs instead)')
+  assert.deepEqual(typedEpicIds('12345, #67890 12345'), { ids: [12345, 67890] })
+  assert.deepEqual(typedEpicIds(''), { ids: [] })
+  assert.equal(typedEpicIds('12a').bad, '12a')
+  assert.equal(typedEpicIds('0').bad, '0')
 })
