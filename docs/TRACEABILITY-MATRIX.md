@@ -269,7 +269,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | NAV-59 | SR-01 | UR-01, UR-20 | T | M | TC-NAV-59 | 3 | `sprint-gap.test.mjs` | KB-295 |
 | NAV-60 | SR-01 | UR-01, UR-20 | T | S | TC-NAV-60, TC-NAV-61, TC-PGB-31 | 1 | `home-page-button.test.mjs` | — |
 | NAV-61 | SR-01 | UR-01, UR-20 | T | S | TC-NAV-60 | 1 | — | — |
-| NAV-62 | SR-01 | UR-01, UR-20 | T | S | TC-NAV-60, TC-NAV-61 | 1 | `home-page-button.test.mjs` | — |
+| NAV-62 | SR-01 | UR-01, UR-20 | T | S | TC-NAV-60, TC-NAV-61 | 1 | `home-page-button.test.mjs` | KB-347 |
 | OV-11 | SR-09 | UR-07 | T | S | TC-OV-11 | 4 | `dashboard.test.mjs` | — |
 | OV-12 | SR-09 | UR-07 | T | S | TC-OV-12 | — | `dashboard.test.mjs` | — |
 | OV-13 *(retired)* | SR-09 | UR-07 | T | S | TC-OV-13 | 4 | `insights.test.mjs` | — |
