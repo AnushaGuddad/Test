@@ -2,6 +2,22 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v21.38.0 — 2026-12-18
+
+**Added**
+- **How we write documents** — a new rule for every document: Simple English, one measurable "shall" sentence per requirement row (following the INCOSE Guide for Writing Requirements), and the detail in the new Technical design document (DEVELOPMENT-PROCESS.md §12).
+- **Technical design** — `docs/TECHNICAL-DESIGN.md`: the architecture overview and one section per requirement area for the detail of each requirement. Shown on the Documentation page.
+- **Documents by V-model phase** — the Validation package has a V-model map: each document's phase, what it proves and its ISO 13485 design-control element, with a separate risk and security track. The Documentation page groups its tabs under the same phases (DOC-17).
+
+**Changed**
+- The validation package is arranged under ISO 13485 §4.1.6 and the V-model. It no longer claims IEC 62304 compliance or a software safety class; QA should confirm the regulatory position (DEVELOPMENT-PROCESS.md §1).
+- DOC-01 is one short requirement; its detail moved to Technical design.
+- The agents and CLAUDE.md follow the writing rule; the review agents check it.
+
+DF-1596; TC-DOC-07.
+
+PR #270.
+
 ## v21.37.0 — 2026-12-18
 
 **Changed**
