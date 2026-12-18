@@ -656,6 +656,8 @@ Cases marked **UAT** are also run in acceptance testing.
 
 **TC-FET-12 Fetch results in Background jobs** — Req FET-25, FET-22, FET-09 — L1 `app-frame.test.mjs` ("FET-25: the result of a fetch is a Background jobs entry, not a notice above every page; partly done counts as failed (TC-FET-12)"); E2E `month-task-states.e2e.mjs` ("TC-FET-12: the result of ⟳ Time Writing and of ↻ Refresh is a Background jobs entry, not a notice above the page"); browser check: ⟳ Time Writing adds "Fetch Time Writing · {connection}" — "Time Writing fetched from Azure DevOps and saved." to Background jobs and no notice above the page; ↻ Refresh adds "Fetch all connections" — "1 of 1 connection fetched and saved."; with a refused PAT the entry needs a look and the error notice about the kept data stays above the page; Discard of an empty preview adds "Discard preview".
 
+**TC-FET-15 The connections not fetched are named; a failed fetch shows Failed** — Req FET-26, FET-27 — L1 `app-frame.test.mjs` ("FET-25: the result of a fetch is a Background jobs entry, not a notice above every page; partly done counts as failed (TC-FET-12)"). Expected: 11 of 13 with two names says "Not fetched: Pedestal, CP — see Admin → Streams for the reason."; without names "… for the 2 that failed."; Admin → Streams gives a fetch that failed and loaded the data saved to Git the Status Failed (danger), checked before Fetched.
+
 **TC-FET-08 Cloud fetch at start** — Req FET-20, CON-45 — browser check with Azure DevOps mocked: with a cloud Time Writing connection and an on-prem connection, opening the app sends the cloud fetch once and nothing to the on-prem server; a rejected PAT shows the usual error and keeps the saved data. Settings shows one tab at a time, the shared tabs only with "manage shared settings", and reopens on the last tab; "Fetch work items from Azure DevOps →" opens the Azure DevOps tab. Live check needed: the QMS-0025 data refreshes after Force Update. **UAT**
 
 **TC-FET-07 Query fields and names** — Req FET-18, FET-19, QV-04
@@ -5875,6 +5877,8 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | FET-22 | TC-FET-10 |
 | FET-23, FET-24 | TC-FET-11, TC-FET-13 (FET-24), TC-FET-14 (FET-24) |
 | FET-25 | TC-FET-12 |
+| FET-26 | TC-FET-15 |
+| FET-27 | TC-FET-15 |
 | TWN-01…06 | TC-TWN-01 |
 | TWN-07, TWN-08 | TC-TWN-02 |
 | TWN-09 | TC-TWN-03, TC-ATM-05 |
@@ -7436,7 +7440,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-01 | TC-NAV-01…06, TC-NAV-33, TC-NAV-37, TC-UI-01, TC-UI-02, TC-UI-03, TC-CON-36, TC-CON-38, TC-NAV-38, TC-NAV-39, TC-NAV-40, TC-NAV-41, TC-NAV-42, TC-NAV-45, TC-NAV-46, TC-NAV-47, TC-NAV-48, TC-UI-09, TC-UI-10, TC-UI-11, TC-UI-12, TC-NAV-50, TC-SET-08, TC-NAV-51, TC-NAV-52, TC-NAV-53, TC-NAV-54, TC-NAV-56, TC-NAV-57, TC-UI-37, TC-UI-38 |
 | UC-02 | TC-CON-01…07, TC-CON-17…19, TC-CON-44, TC-CON-28, TC-NAV-02, TC-NAV-34, TC-QV-14, TC-QV-16, TC-QV-23, TC-QV-24, TC-CON-46, TC-QV-25, TC-CON-47, TC-QV-38, TC-QV-39, TC-QV-40, TC-FET-11, TC-FET-13, TC-FET-14, TC-STR-02, TC-STR-03, TC-CON-75, TC-CON-76, TC-CON-77, TC-CON-78, TC-CON-79, TC-CON-80, TC-CON-100, TC-CON-101, TC-CON-103, TC-STR-12…14, TC-STR-16 |
 | UC-02 | TC-CON-01…07, TC-CON-17…19, TC-CON-44, TC-CON-28, TC-NAV-02, TC-NAV-34, TC-QV-14, TC-QV-16, TC-QV-23, TC-QV-24, TC-CON-46, TC-QV-25, TC-CON-47, TC-QV-38, TC-QV-39, TC-QV-40, TC-FET-11, TC-FET-13, TC-FET-14, TC-STR-02, TC-STR-03, TC-CON-75, TC-CON-76, TC-CON-77, TC-CON-78, TC-CON-79, TC-CON-80, TC-CON-100, TC-CON-101, TC-CON-103, TC-CON-124…127 |
-| UC-03 | TC-CON-03, TC-FET-01…06, TC-FET-09, TC-FET-12 |
+| UC-03 | TC-CON-03, TC-FET-01…06, TC-FET-09, TC-FET-12, TC-FET-15 |
 | UC-04 | TC-TWN-01, TC-TWN-02, TC-MON-01…06, TC-MON-09, TC-MON-10, TC-MON-11, TC-ATM-19, TC-BKL-18, TC-ACT-14, TC-ACT-15, TC-ACT-16, TC-ACT-17, TC-ACT-18…22, TC-ACT-23, TC-CAP-35, TC-BKL-29, TC-BKL-30, TC-BKL-31, TC-BKL-33, TC-NAV-51, TC-SPD-07, TC-SPD-08, TC-MON-12, TC-MON-13, TC-BKL-55 |
 | UC-05 | TC-MON-07, TC-FET-11, TC-FET-13, TC-FET-14 |
 | UC-06 | TC-ATM-01…11, TC-ATM-21, TC-ATM-22, TC-ATM-23, TC-ATM-24, TC-ATM-25, TC-ATM-26, TC-ATM-27, TC-BKL-50, TC-TWN-03, TC-CON-20, TC-CON-33, TC-CON-34, TC-CON-43, TC-BKL-30, TC-BKL-31, TC-BKL-32, TC-SPD-07, TC-SPD-08, TC-NAV-59 |
