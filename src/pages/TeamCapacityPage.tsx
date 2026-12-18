@@ -1,11 +1,20 @@
-import { useContext, useMemo, useState } from 'react'
-import { azureEmailsVersion, capacityContext, normalizeProfiles, profileKeyOf, profileOf, type Region, type ResourceRole } from '../capacity'
+import { lazy, Suspense, useContext, useMemo, useState, type ReactNode } from 'react'
+import { azureEmailsVersion, capacityContext, normalizeProfiles, profileKeyOf, profileOf, regions, resourceRoles, type Region, type ResourceRole } from '../capacity'
 import { DataTable, type DataColumn } from '../components/DataTable'
 import { MultiSelect } from '../components/MultiSelect'
 import { SamePersonDialog } from '../components/SamePersonDialog'
-import { EmptyState, Metric, MetricPair, Metrics, Notice, Page, TablePanel, WriteBlocked } from '../components/ui'
+import { EmptyState, Info, Metric, MetricPair, Metrics, Notice, Page, TablePanel, WriteBlocked } from '../components/ui'
 import { Util } from '../components/Util'
-import type { Bands } from '../dashboard'
+import { applyFilter, narrowPeriod, personMonths, streamTotals, type Bands, type DashboardFilter, type Period } from '../dashboard'
+import { SectionTabs } from '../components/SectionTabs'
+import { OverviewTiles } from '../components/OverviewTiles'
+import { timeWritingMonth } from '../azureInsights'
+import { streamCounts } from '../releaseOverview'
+import { utcToday } from '../businessTime'
+import { thresholdsOf } from '../insightThresholds'
+import { defaultProfile, profileFormula } from '../calculationProfiles'
+import { monthOfPeriod, monthPeriod, overviewFigures, periodChoices, samePeriod, shortMonth } from '../teamOverview'
+import type { Page as PageId } from './registry'
 import { actualTint, adhocCell, teamCapacityColumns } from '../teamCapacityColumns'
 import { countedFromText, share, utilOf, type TeamCapacityRow } from '../teamCapacityColumnSpecs'
 import { recordJob } from '../backgroundJobs'
@@ -29,7 +38,20 @@ import { BuiltinInsights } from '../components/BuiltinInsights'
 // CAP-71: team — the members of the Time Writing connection's team, read once per session by the app (none with the sample).
 // CAP-79: azure — the report pages' items (the Historical hours merged in before historyCutoff by HIS-05, once in App);
 // historyCutoff — the first month from Azure DevOps when a history file exists.
-type Props = { azure: AzureWorkspace; store: PageProps['store']; month: string; git?: GitStorage; team?: readonly { name: string }[]; historyCutoff?: string }
+// CAP-87…CAP-90 (the redesign, release 1 of retiring Team overview): month — the top-bar month, the default of the
+// period (CAP-88); navigate — the Delivery tile opens Pulse Check; meName — "(me)" in the Team member list of the
+// analysis tabs; canEdit — CAP-90: the right of Team overview’s Old Calculation to change Standard Hours and the groups counted
+// (layout.defaults, CAP-36, CAP-37); who — the name in the audit entries of those changes.
+type Props = { azure: AzureWorkspace; store: PageProps['store']; month: string; git?: GitStorage; team?: readonly { name: string }[]; historyCutoff?: string; navigate?: (page: PageId) => void; meName?: string; canEdit?: boolean; who?: string }
+// CAP-87: the built-in tabs, in this order; Team members is the first, today's Team Capacity table. The tiles open
+// Workload and Plan quality (CAP-89). The tabs other than Team members are Team overview's and load with the first of
+// them that is opened (NFR-08).
+const tabs = [['members', 'Team members'], ['workload', 'Workload'], ['streams', 'Streams'], ['quality', 'Plan quality'], ['old', 'Old Calculation'], ['definitions', 'Definitions']] as const
+type Tab = typeof tabs[number][0]
+const tabKey = 'demand-planning-team-capacity-tab-v1'
+const readTab = (): Tab => { try { const value = localStorage.getItem(tabKey); return tabs.some(([key]) => key === value) ? value as Tab : 'members' } catch { return 'members' } }
+const saveTab = (tab: Tab) => { try { localStorage.setItem(tabKey, tab) } catch { /* this visit only */ } }
+const TeamTab = lazy(() => import('../components/TeamOverviewTabs').then((module) => ({ default: module.TeamTab })))
 const hours = (value: number | undefined) => value == null ? '—' : formatHours(value)
 const kindLabel: Record<TeamCapacityTask['kind'], string> = { work: 'Work', pto: 'PTO', holiday: 'Holiday', shared: 'Common activity', other: 'Other (NPRA, training)' }
 type Row = TeamCapacityRow
@@ -41,10 +63,23 @@ const statusFilterOf = (values: string[]) => ({
   actualStatuses: values.filter(value => value.startsWith('actual:')).map(value => value.slice(7) as TeamCapacityActualStatus),
 })
 const datesText = (entry: { joinedOn?: string; leftOn?: string }) => [entry.joinedOn && `from ${formatDate(entry.joinedOn)}`, entry.leftOn && `left on ${formatDate(entry.leftOn)}`].filter(Boolean).join(', ')
-export function TeamCapacityPage({ azure, store, month, git, team, historyCutoff }: Props) {
+export function TeamCapacityPage({ azure, store, month: headerMonth, git, team, historyCutoff, navigate, meName = '', canEdit = false, who = 'Admin' }: Props) {
   // SET-50, SET-52: the page ⚙ and the item ⚙s of the tiles a shared setting drives (null without the right, SET-53).
   const settingsGear = usePageSettingsGear(), gear = useSettingGear()
   const [filter, setFilter] = useState<TeamCapacityFilter>({})
+  // CAP-88: the period of Team overview's Year / Quarter / Month (OV-15, OV-16), starting on the top-bar month; not
+  // kept when the page is left, so the page opens on the top-bar month each time. pickedMonth: the month Team members
+  // shows of a period of several months.
+  const [period, setPeriodState] = useState<Period>(() => monthPeriod(headerMonth))
+  const [pickedMonth, setPickedMonth] = useState('')
+  const [tab, setTabState] = useState<Tab>(readTab)
+  const setTab = (next: Tab) => { setTabState(next); saveTab(next) }
+  const today = utcToday()
+  // The years offered: Team overview's (OV-15) and the next year, to plan ahead in December as the top-bar month allowed.
+  const choices = periodChoices(period, { dataYears: [...azure.items.map((item) => Number(timeWritingMonth(item.title)?.slice(0, 4))), Number(today.slice(0, 4)) + 1], today, month: headerMonth })
+  const months = choices.months
+  const month = monthOfPeriod(months, headerMonth, pickedMonth)
+  const setPeriod = (next: Period) => setPeriodState(narrowPeriod(next, choices.currentYear))
   const [linking, setLinking] = useState<string | null>(null)
   // CAP-70: linking changes the People profiles, as the People drawer does (Edit people); PAL-04: saved to Git at once,
   // so it is disabled with the reason wherever such a save cannot be made (no writable Git token, sample, View as, the
@@ -56,6 +91,17 @@ export function TeamCapacityPage({ azure, store, month, git, team, historyCutoff
   const settings = useMemo(() => capacityContext(store.state), [store.state, emailsVersion]) // eslint-disable-line react-hooks/exhaustive-deps
   const people = useMemo(() => team?.map(member => member.name), [team])
   const bands: Bands = { overloadedAt: settings.overloadedAt, availableBelow: settings.availableBelow }
+  // CAP-89: the analysis of Team overview over the period, with the insight thresholds of Settings (CAP-47) — the
+  // same bands and thresholds as there.
+  const overviewBands: Bands = { ...bands, thresholds: thresholdsOf(settings) }
+  const monthsKey = months.join()
+  const everyone = useMemo(() => personMonths(azure.items, monthsKey.split(','), today, settings), [azure.items, monthsKey, today, settings])
+  const streamOptions = streamTotals(everyone)
+  // No Product Owner filter on Team Capacity (removed 3 Dec 2026: choose the streams); the Stream filter applies.
+  const streams = [...(filter.streams ?? [])]
+  const overviewFilter: DashboardFilter = { regions: [...(filter.regions ?? [])], roles: [...(filter.roles ?? [])], people: [...(filter.people ?? [])], streams }
+  const rows = applyFilter(everyone, overviewFilter)
+  const tiles = overviewFigures({ rows, months, today, bands: overviewBands, delivery: streamCounts(store.state, azure.connectionProfiles, months) })
   const utilCell = (hours: number, capacity: number) => <Util value={utilOf(hours, capacity)} bands={bands} unit={false} />
   // CAP-83: the tint of the actual-hours figures — amber while the actuals are not completed (CAP-82, CAP-85), else the band of the
   // actual utilization (over red, balanced green; spare: blue on the tile, none in a row, so the table stays calm).
@@ -119,8 +165,26 @@ export function TeamCapacityPage({ azure, store, month, git, team, historyCutoff
     }
   }
   // PUB-11: the filters as set, for a published file (Team member: names — PUB-09).
-  const publishFilters = [{ label: 'Region', values: [...(filter.regions ?? [])] }, { label: 'Role', values: [...(filter.roles ?? [])] }, { label: 'Team member', values: [...(filter.people ?? [])], person: true }, { label: 'Stream', values: [...(filter.streams ?? [])] }, { label: 'Status', values: [...statusValue] }]
-  return <Page publishFilters={publishFilters} intro={`Capacity in ${monthName(month)} after PTO, regional holidays and standard deductions, beside the planned and actual work${historicalUntil ? ` — from Historical hours, as every month before ${historicalUntil}` : ''}.`} actions={settingsGear ?? undefined}>
+  const publishFilters = [{ label: 'Period', values: [choices.label] }, ...(tab === 'members' && months.length > 1 ? [{ label: 'Month shown', values: [monthName(month)] }] : []), { label: 'Region', values: [...(filter.regions ?? [])] }, { label: 'Role', values: [...(filter.roles ?? [])] }, { label: 'Team member', values: [...(filter.people ?? [])], person: true }, { label: 'Stream', values: [...(filter.streams ?? [])] }, { label: 'Status', values: [...statusValue] }]
+  // Reset filters: the table's (Team members, as before: the period stays) or the page's (the analysis tabs: the period
+  // goes back to the top-bar month too, as on Team overview).
+  const resetFilters = () => setFilter({})
+  const resetAll = () => { resetFilters(); setPeriodState(monthPeriod(headerMonth)); setPickedMonth('') }
+  const periodChanged = !samePeriod(period, monthPeriod(headerMonth))
+  // CAP-88: Team members shows one month: of a period of several months, the one chosen here (the top-bar month while it
+  // is in the period, else the period's last month).
+  const monthChoice = months.length > 1 ? <label className="inline-select">Month shown<select aria-label="Month shown" value={month} onChange={event => setPickedMonth(event.target.value)}>{months.map(entry => <option key={entry} value={entry}>{monthName(entry)}</option>)}</select></label> : null
+  // The analysis tabs (Team overview's): the scope line, then the tab; loaded with the first one opened (NFR-08).
+  const chartPeople = new Set(applyFilter(everyone, { ...overviewFilter, streams: [] }).map(row => row.person))
+  const filtered = Boolean(overviewFilter.regions.length || overviewFilter.roles.length || overviewFilter.people.length || streams.length)
+  const chartItems = filtered ? azure.items.filter(item => item.workItemType !== 'Task' || !item.assignedTo || chartPeople.has(item.assignedTo)) : azure.items
+  const notNow = months.filter(entry => entry >= today.slice(0, 7))
+  const analysis = (key: Exclude<Tab, 'members'>): ReactNode => <>
+    <p className="muted dash-scope">{choices.label} · {tiles.all.people} {tiles.all.people === 1 ? 'person' : 'people'} · {rows.length} person-months{notNow.length > 0 && <> · <span className="warning-text">{notNow.length === 1 ? `${shortMonth(notNow[0])} is` : `${notNow.map(shortMonth).join(', ')} are`} not finished: {notNow.length === 1 ? 'its' : 'their'} ratios are not results</span></>} <Info label="Utilization colours">{profileFormula(defaultProfile(settings), settings)} <span className="util util-over">↑ red</span> above {bands.overloadedAt}% (overloaded), <span className="util util-balanced">green</span> balanced, <span className="util util-spare">↓ blue</span> below {bands.availableBelow}% (spare). The thresholds come from Admin → Capacity & time and apply to every number on this page. Hour differences carry no colour: + and − only say the direction. Partial and future months do not establish spare capacity or results.</Info></p>
+    {!rows.length ? <EmptyState title="No Time Writing data for this selection." detail="Change the period or filters, refresh from Azure, or load the synthetic sample." />
+      : <Suspense fallback={<p className="muted" role="status">Loading the tab…</p>}><TeamTab tab={key} rows={rows} months={months} today={today} bands={overviewBands} settings={settings} items={azure.items} chartItems={chartItems} filter={overviewFilter} headerMonth={headerMonth} store={store} who={who} canEdit={canEdit} canLock={false} /></Suspense>}
+  </>
+  const membersTab = <>
     <Metrics people={model.rows.length}>
       <Metric label="Full capacity (h)" setting={gear('fullCapacity')} value={hours(totals.grossHours)} />
       <Metric label="PTO (h)" setting={gear('pto')} value={hours(totals.ptoHours)} hint="Actual when recorded, otherwise planned" />
@@ -152,12 +216,13 @@ export function TeamCapacityPage({ azure, store, month, git, team, historyCutoff
         // CAP-66, CAP-80, UI-37: the page's one filter (the tiles and the Total / team row follow it) as the table's
         // toolbar, Group by on its line; grouped by Role, then Region until a view says otherwise; group subtotals.
         toolbar={<div className="button-row" role="group" aria-label="Team capacity filters">
+          {monthChoice}
           <MultiSelect label="Region" options={options(model.options.regions)} value={[...(filter.regions ?? [])]} onChange={values => setFilter(current => ({ ...current, regions: values as Region[] }))} />
           <MultiSelect label="Role" options={options(model.options.roles)} value={[...(filter.roles ?? [])]} onChange={values => setFilter(current => ({ ...current, roles: values as ResourceRole[] }))} />
           <MultiSelect label="Team member" options={options(model.options.people)} value={[...(filter.people ?? [])]} onChange={values => setFilter(current => ({ ...current, people: values }))} search />
           <MultiSelect label="Stream" options={model.options.streams} value={[...(filter.streams ?? [])]} onChange={values => setFilter(current => ({ ...current, streams: values }))} search />
           <MultiSelect label="Status" options={statusOptions} value={statusValue} onChange={values => setFilter(current => ({ ...current, ...statusFilterOf(values) }))} />
-          <button type="button" className="ghost" onClick={() => setFilter({})}>Reset filters</button>
+          <button type="button" className="ghost" onClick={resetFilters}>Reset filters</button>
         </div>}
         groupFilter filterByColumn={false} defaultGroupBy={['role', 'region']} groupTotals={rows => ({ ...figures(capacitySums(rows)), ...adhocValues(adhocOf(adhocSums(rows))) })}
         totals={{ label: 'Total / team', values: { ...figures(totals), ...adhocValues(teamAdhoc) }, exportValues: { ...adhocExport(teamAdhoc),
@@ -173,6 +238,30 @@ export function TeamCapacityPage({ azure, store, month, git, team, historyCutoff
       <DataTable className="team-capacity-striped" id="team-capacity-person" columns={taskColumns} rows={selected.tasks} rowKey={task => task.key} exportName="Team member Time Writing" publishPeople={{ kind: 'one' }}
         groupFilter filterByColumn={false} groupTotals={tasks => { const sums = taskSums(tasks); return { plan: sums.originalEstimate ?? '', actual: sums.completedWork ?? '' } }} empty={`No Tasks in ${monthName(month)}.`} />
     </TablePanel>}
+  </>
+  const peopleOptions = [...new Set(everyone.map(row => row.person))].sort((a, b) => a.localeCompare(b)).map((name): [string, string] => [name, name === meName ? `${name} (me)` : name])
+  // CAP-87, UI-33: the period bar on the row of the page actions (⚙ last) — Year, Quarter, Month, then on the analysis
+  // tabs the filters of the page (on Team members they are the table's toolbar, as before) and Reset filters.
+  const bar = <div className="button-row" role="group" aria-label="Team Capacity period and filters">
+    <MultiSelect label="Year" options={choices.years.map(year => [String(year), String(year)])} value={period.years.map(String)} onChange={value => setPeriod({ ...period, years: value.map(Number) })} />
+    <MultiSelect label="Quarter" options={choices.quarterOptions} value={period.quarters} onChange={value => setPeriod({ ...period, quarters: value })} />
+    <MultiSelect label="Month" options={choices.monthOptions} value={period.months} onChange={value => setPeriod({ ...period, months: value })} />
+    {tab !== 'members' && <>
+      <MultiSelect label="Region" options={options(regions)} value={[...(filter.regions ?? [])]} onChange={values => setFilter(current => ({ ...current, regions: values as Region[] }))} />
+      <MultiSelect label="Role" options={options(resourceRoles)} value={[...(filter.roles ?? [])]} onChange={values => setFilter(current => ({ ...current, roles: values as ResourceRole[] }))} />
+      <MultiSelect label="Team member" options={peopleOptions} value={[...(filter.people ?? [])]} onChange={values => setFilter(current => ({ ...current, people: values }))} search />
+      <MultiSelect label="Stream" options={streamOptions.map((stream): [string, string] => [stream.key, stream.title])} value={streams} onChange={values => setFilter(current => ({ ...current, streams: values }))} search />
+    </>}
+    {tab !== 'members' && <button type="button" className="ghost" disabled={!filtered && !periodChanged} onClick={resetAll}>Reset filters</button>}
+  </div>
+  const sections = tabs.map(([key, label]) => ({ key, label, node: key === 'members' ? membersTab : analysis(key) }))
+  const intro = tab === 'members'
+    ? `Capacity in ${monthName(month)} after PTO, regional holidays and standard deductions, beside the planned and actual work${historicalUntil ? ` — from Historical hours, as every month before ${historicalUntil}` : ''}.`
+    : `The team over ${choices.label}: capacity, workload, streams and plan quality, with one utilization model.`
+  return <Page className="team-capacity-page" publishFilters={publishFilters} intro={intro} bar={bar} actions={settingsGear ?? undefined}>
+    {/* CAP-89: Team overview's six headline tiles over the period, each opening its tab (Delivery: Pulse Check). */}
+    <OverviewTiles figures={tiles} bands={overviewBands} capacity={{ label: 'Workload', open: () => setTab('workload') }} quality={{ label: 'Plan quality', open: () => setTab('quality') }} openPulse={() => navigate?.('pulse')} />
+    <SectionTabs page="pages:team-capacity" remember={false} label="Team Capacity tabs" chosen={tab} onChoose={key => setTab(key as Tab)} sections={sections} />
     {linking && source && <SamePersonDialog eyebrow="TEAM CAPACITY · SAME PERSON" from={linking} profile={source} blocked={blocked}
       targets={model.linkTargets.filter(name => name !== linking).map(name => ({ name, profile: profileOf(name, settings) }))}
       onClose={() => setLinking(null)} onLink={to => { void link(linking, to) }} />}

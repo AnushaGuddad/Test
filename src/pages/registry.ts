@@ -8,8 +8,10 @@ export interface PageMeta { id: Page; label: string; icon: string; group: PageGr
 export const pages: PageMeta[] = [
   // NAV-42: Home is above the menu groups (not in pageGroups): the start page, open to everyone.
   { id: 'home', label: 'Home', icon: '⌂', group: 'Home', detail: 'Every area of the app as a tile: open an area, or jump straight to one of its pages.', usesMonth: false },
-  { id: 'teamcapacity', label: 'Team Capacity', icon: '◑', group: 'Data Insights', detail: 'Monthly available hours, planned and actual work by team member.', usesMonth: true },
-  { id: 'overview', label: 'Team overview', icon: '▦', group: 'Data Insights', detail: 'The team at a glance: six headline tiles, each opening its analysis — capacity and workload, streams, plan quality — for a period and filters.', usesMonth: false },
+  // CAP-87, CAP-88: Team Capacity has its own period (Year, Quarter, Month; the top-bar month by default), so no month
+  // in the top bar (UI-STANDARDS §7: one period control). OV-17: Team overview moves to Team Capacity (removed later).
+  { id: 'teamcapacity', label: 'Team Capacity', icon: '◑', group: 'Data Insights', detail: 'The team at a glance and by member: six headline tiles, then Team members (available hours, planned and actual work), Workload, Streams, Plan quality, Old Calculation and Definitions — for a period and filters.', usesMonth: false },
+  { id: 'overview', label: 'Team overview', icon: '▦', group: 'Data Insights', detail: 'Moving to Team Capacity: six headline tiles, each opening its analysis — capacity and workload, streams, plan quality — for a period and filters.', usesMonth: false },
   { id: 'pulse', label: 'Pulse Check', icon: '◔', group: 'Data Insights', detail: 'Last month’s releases and analysis, ongoing activities, and the current month’s releases.', usesMonth: true },
   { id: 'pireview', label: 'PI Review', icon: '◈', group: 'Data Insights', detail: 'The Features of a PI and their Discussions, read from Azure DevOps.', usesMonth: false },
   // REC-01: the shared records, each a page of its own at the end of Data Insights (after PI Review).

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { seedState } from '../src/seed.ts'
 import { connectionPresets } from '../src/connectionPresets.ts'
 import { buildHistoryFile, serializeHistory } from '../src/history.ts'
-import { cachedRoles, navigate, openPage, startApp, text, toggleFilter } from './helpers.mjs'
+import { cachedRoles, navigate, openPage, startApp, text, toggleFilter, choosePeriodMonth } from './helpers.mjs'
 import { fakeGitHub } from './fakeGitHub.mjs'
 
 let app
@@ -50,7 +50,9 @@ const init = ({ data }) => {
 }
 const tile = (page, label) => page.locator('.metric-grid article').filter({ has: page.getByText(label, { exact: true }) })
 const checkTile = (page, label, expected) => tile(page, label).getByText(String(expected), { exact: true }).waitFor()
-const chooseMonth = (page, key) => page.locator('header.topbar input[aria-label="Month"]').fill(key)
+// CAP-88: the month of Team Capacity's period bar (the page has no month in the top bar since the redesign).
+const chooseMonth = (page, key) => choosePeriodMonth(page, key)
+const chooseTopMonth = (page, key) => page.locator('header.topbar input[aria-label="Month"]').fill(key)
 const rowOf = (page, name) => page.getByRole('row').filter({ has: page.getByRole('cell', { name, exact: true }) })
 
 test('TC-CAP-49: Team Capacity shows the Historical hours for a month before the cut-off and Azure DevOps from it on, never both', async () => {
@@ -116,7 +118,7 @@ test('TC-MYD-20: My hours on My dashboard shows the Historical hours of a month 
   await page.reload()
   await page.locator('.sidebar nav').waitFor()
   await navigate(page, 'My dashboard')
-  await chooseMonth(page, `${year}-07`) // the table: July and the six months before it, April among them
+  await chooseTopMonth(page, `${year}-07`) // the table: July and the six months before it, April among them
   const table = page.locator('.content .data-table').first()
   const aprilName = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' }).format(new Date(`${april}-01T00:00:00`))
   const row = table.locator('tbody tr', { has: page.getByRole('cell', { name: aprilName, exact: true }) })

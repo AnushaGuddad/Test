@@ -198,6 +198,23 @@ export async function peopleSource(page) {
 // A value of a MultiSelect filter ticked or unticked (the list opened, then closed with Escape).
 // A pop-up that opens meanwhile and is closed by a locator handler (the Get started guide after a failed fetch, loaded on
 // demand, NFR-08) also closes the list: the list is opened again and the box set to the state wanted, never toggled twice.
+// CAP-88: Team Capacity's period — one month ("2026-04"): its year, its quarter and the month in the Year, Quarter and
+// Month drop-downs of the page's period bar (Team Capacity has no month in the top bar). Waits until the Month shows it.
+export async function choosePeriodMonth(page, key) {
+  const bar = page.getByRole('group', { name: 'Team Capacity period and filters' })
+  const month = Number(key.slice(5))
+  const short = new Intl.DateTimeFormat('en', { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, month - 1, 15)))
+  for (const [label, option] of [['Year', key.slice(0, 4)], ['Quarter', `Q${Math.ceil(month / 3)}`], ['Month', short]]) {
+    const list = page.getByRole('listbox', { name: label, exact: true })
+    await bar.getByRole('button', { name: new RegExp(`^${label}: `) }).click()
+    await list.getByRole('button', { name: 'All', exact: true }).click()
+    await list.getByRole('checkbox', { name: option, exact: true }).check()
+    await page.keyboard.press('Escape')
+    await list.waitFor({ state: 'detached' })
+  }
+  await bar.getByRole('button', { name: `Month: ${short}`, exact: true }).waitFor()
+}
+
 export async function toggleFilter(page, label, option) {
   const button = page.getByRole('button', { name: new RegExp(`^${label}: `) })
   const list = page.getByRole('listbox', { name: label, exact: true })

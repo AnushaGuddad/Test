@@ -900,6 +900,8 @@ A block's **⋯** also has Move up, Move down, Edit… and Remove…; drag its b
 
 **Data Insights → Team overview** shows the team at a glance for a period and a group of people.
 
+Team overview is moving to **Team Capacity**: its tiles and tabs are there now, and a notice at the top has **Open Team Capacity →**. A later version removes Team overview. The **Utilization** tab stays here for now.
+
 ![Team overview](user-guide/images/team-overview.png)
 
 1. Choose the period with **Year**, **Quarter** and **Month** (nothing ticked: the current year and all its quarters and months).
@@ -1151,9 +1153,17 @@ PI Review reads your headings and still the built-in ones and the earlier format
 
 ### Team Capacity
 
-**Data Insights → Team Capacity** shows each member's capacity, planned work and actual work for one month.
+**Data Insights → Team Capacity** shows the team at a glance and each member's capacity, planned work and actual work.
 
-1. Choose the month in the top bar.
+At the top are six tiles — Utilization, Overload and headroom, Plan accuracy, Plan health, Delivery and Forecast. Click a tile's link to open its tab; Delivery opens Pulse Check. Below them are the tabs:
+
+- **Team members** — the table of each member, described in the steps below.
+- **Workload** — demand against capacity, rebalancing, the workload monitor, the month-end forecast, unusual months, utilization by month and the workload by person, role or region.
+- **Streams**, **Plan quality**, **Old Calculation** and **Definitions** — as on Team overview, with the same figures.
+
+Choose the period with **Year**, **Quarter** and **Month** in the bar at the top. It starts on the top-bar month each time you open the page. On Workload and the other tabs, the bar also has **Region**, **Role**, **Team member**, **Stream** and **Reset filters** (back to the top-bar month).
+
+1. On **Team members**, a period of several months shows one month: choose it in **Month shown**.
 2. Narrow the team with **Region**, **Role** or **Team member**, the work with **Stream** (the capacity stays each member's own), and the rows with **Status**. **Reset filters** clears them.
 3. Read **Team workload**. It opens grouped by **Role**, then by **Region**, each group with its subtotals. Change the grouping with **Group by** on the filters' line, after Reset filters; your choice (also no grouping) is kept, and **Reset layout** goes back to Role and Region.
 4. Choose one member to see their Time Writing Tasks of the month.
@@ -1904,7 +1914,7 @@ The pages with settings also have a **⚙** at the top right, named *Settings fo
 | My Tasks [Board] | Team Holidays and Training Epic, Setup per Epic, User Story templates |
 | My dashboard | Standard deductions, Funded hours per day, Utilization bands, Calculation profiles, Hour classification, Holidays and common activities, Team Holidays and Training Epic |
 | Team overview | Utilization bands, Standard deductions, Funded hours per day, Calculation profiles, Capacity roles, Hour classification, Holidays and common activities, the thresholds of each of the eight insights, Release counts |
-| Team Capacity | Standard deductions, Funded hours per day, Holidays and common activities, Hour classification, Capacity roles, Team Holidays and Training Epic, Utilization bands |
+| Team Capacity | Standard deductions, Funded hours per day, Holidays and common activities, Hour classification, Capacity roles, Team Holidays and Training Epic, Utilization bands, Calculation profiles, the thresholds of each of Team overview’s insights, Release counts |
 | Pulse Check | Release counts, Monthly pack setup, Calculation profiles, NPRA maximum |
 | A Release Details page (Digital Platform, Clinical Platform, Interoperability, Content / Model Releases, …) | That stream's row of Stream mapping, its Release counts (Clinical Platform, Digital Platform, Interoperability) and its Release Classification — Setup per Epic of the stream's bulk creation Epic (Digital Platform, Interoperability, Content), where the Release Classification field and its rules are under Fields & title |
 

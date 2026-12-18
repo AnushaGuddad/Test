@@ -2,7 +2,7 @@ import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { seedState } from '../src/seed.ts'
 import { connectionPresets } from '../src/connectionPresets.ts'
-import { menuOf, navigate, openPage, rolesFile, startApp } from './helpers.mjs'
+import { choosePeriodMonth, menuOf, navigate, openPage, rolesFile, startApp } from './helpers.mjs'
 
 // PGB-32…PGB-39 against a mocked GitHub, synthetic data only: the Add page pop-up is never left busy (TC-PGB-24); a tab
 // added to an existing page, renamed and removed (TC-PGB-26, UAT); ＋ Add insights on a page, choosing the page the
@@ -209,7 +209,7 @@ test('TC-PGB-30: charts are added to Team Capacity over its rows, moved and size
   const files = {}
   const { page, context, errors, writes } = await open(files, { initArg: { 'demand-planning-mvp-v1': JSON.stringify(planning) }, scale: shots ? 2 : undefined })
   await navigate(page, 'Team Capacity')
-  await page.locator('header.topbar input[aria-label="Month"]').fill(`${year}-04`)
+  await choosePeriodMonth(page, `${year}-04`)
   const insights = page.locator('.builtin-insights')
   await insights.getByText('No charts yet.').waitFor()
   for (const [title, value] of [['Planned work by member', 'planned'], ['Actual work by member', 'actual']]) {
@@ -253,7 +253,7 @@ test('TC-PGB-30: charts are added to Team Capacity over its rows, moved and size
   await page.reload()
   await page.locator('.sidebar nav').waitFor()
   await navigate(page, 'Team Capacity')
-  await page.locator('header.topbar input[aria-label="Month"]').fill(`${year}-04`)
+  await choosePeriodMonth(page, `${year}-04`)
   await insights.locator('.dsh-block', { has: page.locator('h2', { hasText: 'Planned work by member' }) }).locator('.viz-root').waitFor()
   const titles = await insights.locator('.dsh-block h2').allInnerTexts()
   assert.deepEqual(titles.map((title) => title.replace(/ⓘ.*$/s, '').trim()).sort(), ['Actual work by member', 'Planned work by member'])

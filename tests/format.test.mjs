@@ -28,7 +28,7 @@ test('page registry has unique ids, known groups and header text for every page'
   assert.equal(new Set(pages.map((page) => page.id)).size, pages.length)
   for (const page of pages) { assert.ok(pageGroups.includes(page.group) || (['home', 'board'].includes(page.id) && page.group === 'Home'), page.id); assert.ok(page.label.trim() && page.detail.trim(), page.id) }
   assert.equal(pageMeta('overview').label, 'Team overview')
-  assert.deepEqual(pages.filter((page) => page.usesMonth).map((page) => page.id), ['teamcapacity', 'pulse', 'mydash', 'activities', 'baselines', 'windchill', 'snapshots', 'admin'])
+  assert.deepEqual(pages.filter((page) => page.usesMonth).map((page) => page.id), ['pulse', 'mydash', 'activities', 'baselines', 'windchill', 'snapshots', 'admin'], 'CAP-88: Team Capacity has its own period (Year, Quarter, Month), not the top-bar month')
   assert.deepEqual(pages.filter((page) => page.group === 'Data Insights').map((page) => page.id), ['teamcapacity', 'overview', 'pulse', 'pireview', 'risks', 'improvements', 'initiatives', 'kpitracker'], 'REC-01: Risks, Improvements and AI Initiatives right after PI Review (and PRT-01: the preview PI Review Testing between them)')
   assert.deepEqual(pages.filter((page) => page.group === 'My Work').map((page) => page.label), ['My dashboard', 'Time Writing', 'My Tasks [Board]', 'Sprint check', 'My PI Review'], 'NAV-58: My dashboard leads My Work; QMS-0025 is under Home')
 })
