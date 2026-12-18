@@ -2250,6 +2250,11 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
   - The tabs use `role="tab"` and `aria-selected`.
   - Sortable headings have `aria-sort`.
 
+**TC-UI-43 Unsaved changes ask first in every pop-up and drawer** — Req UI-48 — L1 `unsaved-guard.test.mjs` ("UI-48: Modal and Drawer ask before unsaved changes are lost; searches, a table's filters and data-guard=off are not changes (TC-UI-43)", "UI-48: the pop-ups with their own question keep it, and no page builds a second Discard your changes? (TC-UI-43)"); E2E `unsaved-guard.e2e.mjs` ("TC-UI-43: a pop-up with a typed field asks on × and Escape — Keep editing keeps it, Discard changes closes it; without a change, and with Cancel, it closes at once") ; browser check (any settings editor).
+- Pre: E2E: a fresh browser with the roles file.
+- Steps: open an Edit… pop-up, press Escape (closes at once); open it again, type in a field, press Escape → the question; Keep editing → still open with the text; × → Discard changes → closed; open, type, Cancel → closed without a question.
+- Expected: the question shows only after a change, names the pop-up, Keep editing first and Discard changes last; nothing is saved by Discard changes; no console error.
+
 ### 6.20 CI and deployment
 
 **TC-INS-04 Workflow** — Req CI-01…04, NFR-01, IF-01, IF-03, IF-04
@@ -6237,6 +6242,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UI-42 | TC-UI-38, TC-SET-27 |
 | UI-43 | TC-UI-39, TC-PIR-346 |
 | UI-44 | TC-UI-40 |
+| UI-48 | TC-UI-43 |
 | CI-01…04 | TC-INS-04, TC-CI-01 |
 | CI-05 | TC-UPD-01 |
 | CI-06 | TC-CI-02 |

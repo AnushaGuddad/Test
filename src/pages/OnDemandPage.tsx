@@ -554,7 +554,7 @@ function RowDrawer({ page, row, isNew, startEditing, canEdit, editReason, queueF
   </>
   const restore = offer && editing ? draftRestore(offer, row.cells, page.columns) : null
   const shownNote = note?.row === row.id && !editing ? note : null
-  return <Drawer eyebrow={eyebrowOf(page)} title={title} className="od-drawer" onClose={() => guard(onClose)}
+  return <Drawer eyebrow={eyebrowOf(page)} title={title} className="od-drawer" guard={false} onClose={() => guard(onClose)}
     restoreFocus={() => document.querySelector<HTMLElement>(`tr[data-row-key="${CSS.escape(row.id)}"]`)}
     headerActions={position && position.of > 1 && <span className="button-row drawer-steps">
       <button type="button" className="ghost" aria-label="Previous row" disabled={busy || position.at <= 0} onClick={() => guard(() => onStep(-1))}>‹</button>
