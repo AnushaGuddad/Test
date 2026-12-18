@@ -31,3 +31,14 @@ test('UI-45: the Design defaults page — summaries with Edit…, Save only afte
   assert.match(panel, /Reset every design default\?/); assert.match(panel, /Cancel<\/button><button type="button" className="danger-button"/, 'Cancel first, the reset last')
   assert.match(panel, /— by \$\{by/, 'the change log names the person')
 })
+
+test('UI-50: the preview draws the real table and chart under the values given, and the pop-up widths only as scaled boxes (TC-UI-45)', () => {
+  const preview = readFileSync(new URL('../src/components/DesignPreview.tsx', import.meta.url), 'utf8')
+  assert.match(preview, /<TableDefaultsContext\.Provider value=\{defaults\}>/, 'the values reach the preview alone')
+  assert.match(preview, /<DataTable id="design-defaults-preview"/, 'the shared table')
+  assert.match(preview, /<ParetoChart /, 'a real chart with its Data labels')
+  assert.doesNotMatch(preview, /setProperty\(|--popup-width/, 'never the app\'s pop-up widths')
+  assert.match(preview, /data-guard="off"/, 'trying the sample is no unsaved change (UI-48)')
+  assert.match(panel, /<DesignPreview defaults=\{current\} \/>/, 'How it looks: the saved values')
+  assert.match(panel, /<DesignPreview defaults=\{normalizeTableDefaults\(draft\)\} parts=\{\[section\]\} \/>/, 'each Edit… pop-up: the values being chosen')
+})

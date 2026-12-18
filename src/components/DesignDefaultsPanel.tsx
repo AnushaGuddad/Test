@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { excelDateFormats, normalizeTableDefaults, popupWidths, tableDefaults, type ExcelDateFormat, type ExportFormat, type PopupSize, type TableDefaults } from '../tableDefaults'
 import type { useAppStore } from '../store'
 import type { GitStorage } from '../useGitStorage'
+import { DesignPreview } from './DesignPreview'
 import { GitSyncBar } from './GitStorage'
 import { Modal, Panel, SettingsSummary, WriteBlocked } from './ui'
 
@@ -35,6 +36,9 @@ export function DesignDefaultsPanel({ store, git, canEdit, by }: { store: Return
     </Panel>
     <Panel className="admin-section" eyebrow="SHARED" title="Pop-ups" info="The width of each pop-up size on a wide screen (smaller screens use the whole width). Pop-ups always ask before unsaved changes are lost, Cancel first: those are fixed rules, not defaults." action={edit('popups')}>
       <SettingsSummary rows={(Object.keys(popupWidths) as PopupSize[]).map((key) => [sizeLabel[key], `${current[key]} px`])} />
+    </Panel>
+    <Panel className="admin-section" eyebrow="PREVIEW" title="How it looks" info="A sample table, a sample chart and the pop-up widths with the saved design defaults (synthetic data). Each Edit… pop-up shows its part with the values you are choosing, before Save.">
+      <DesignPreview defaults={current} />
     </Panel>
     <div className="button-row"><button type="button" className="ghost" disabled={!canEdit} title={reason || undefined} onClick={() => setResetting(true)}>Reset to the built-in defaults…</button></div>
     <WriteBlocked reason={reason} />
@@ -73,9 +77,10 @@ function EditDefaults({ section, current, onClose, onSave }: { section: Section;
   </>
   else if (section === 'charts') body = flag('chartDataLabels', 'Data labels', 'every chart shows its values on the bars, lines and slices; each chart has its own Data labels box, kept per computer')
   else body = (Object.keys(popupWidths) as PopupSize[]).map((key) => <label key={key}>{sizeLabel[key]}<select value={draft[key]} onChange={(event) => set({ [key]: Number(event.target.value) })}>{popupWidths[key].map((width) => <option key={width} value={width}>{width} px</option>)}</select></label>)
-  return <Modal eyebrow="SETTINGS · DESIGN DEFAULTS" title={title[section]} onClose={onClose}>
+  return <Modal eyebrow="SETTINGS · DESIGN DEFAULTS" title={title[section]} wide onClose={onClose}>
     <form onSubmit={(event) => { event.preventDefault(); if (changed.length) onSave(draft, `${title[section].replace('Edit the ', '')}: ${changed.join(', ')}`) }}>
       {body}
+      <DesignPreview defaults={normalizeTableDefaults(draft)} parts={[section]} />
       <p className="muted">Saved for everyone (after Save to Git).</p>
       <div className="modal-actions"><WriteBlocked reason={changed.length ? '' : 'Nothing is changed yet.'} /><button type="button" className="ghost" onClick={onClose}>Cancel</button><button className="primary" disabled={!changed.length}>Save</button></div>
     </form>

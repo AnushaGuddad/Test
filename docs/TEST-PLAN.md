@@ -2267,6 +2267,11 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 
 ### 6.20 CI and deployment
 
+**TC-UI-45 A live preview of the design defaults** — Req UI-50, UI-45 — L1 `design-defaults.test.mjs` ("UI-50: the preview draws the real table and chart under the values given, and the pop-up widths only as scaled boxes (TC-UI-45)"); E2E `documents-and-data.e2e.mjs` ("TC-UI-45: How it looks shows the sample table, chart and pop-up widths; an Edit… pop-up previews its values before Save and Cancel leaves everything as saved") ; browser check (Admin → Pages & reports → Design defaults).
+- Pre: E2E: a fresh browser with the roles file.
+- Steps: open Design defaults; How it looks shows the sample table (Comfortable), the sample chart and Pop-up 620 px; Tables → Edit… → Row density Compact → the pop-up's sample table is compact at once; Cancel → the page's sample table is still Comfortable; Pop-ups → Edit… → Pop-up 720 → its preview shows 720 px while the app's pop-ups stay 620 px; Cancel.
+- Expected: the preview follows the values being chosen; nothing is saved or changed in the app before Save; no console error.
+
 **TC-INS-04 Workflow** — Req CI-01…04, NFR-01, IF-01, IF-03, IF-04
 - Inspect `.github/workflows/build-and-deploy.yml` and the source.
 - Expected: the jobs and triggers match CI-01…04, and no server component exists.
@@ -5394,6 +5399,11 @@ Test data for this section (TD-REC): TD-RSK and TD-IMP, with a few risks, improv
 
 **TC-REC-18 The records' remaining branches** — Req REC-02, RSK-02, RSK-06, RSK-07, RFE-02 — L1 `records-gaps.test.mjs` ("REC-02, RSK-02, RSK-06, RSK-07, RFE-02: the records branches — a base that cannot be read in the merge, a new id drawn again on a collision, a Feature without a usable ID, an Epic without a usable ID, the list while it is read, the save's failure text and time stamp (TC-REC-18)"): a merge whose base cannot be read keeps both sides' records; a new id already in the file, or taken by an earlier draft of the same save, is drawn again; a Feature with an ID that is not a positive safe integer refuses the save; Epic for created Features refuses an ID that is not a work item ID and clears with none; the list says "Reading the improvements from Git storage…" while the file is read; a failed save's text starts with "Not saved" once; the save's time is UTC to the second (M10-047).
 
+**TC-REC-19 The Record form in a drawer** — Req REC-18, REC-03 — E2E `record-risk.e2e.mjs` (every scenario opening Record Risk asserts the drawer on the right: TC-RSK-01 and the others); `record-improvement.e2e.mjs`, `record-ai-initiative.e2e.mjs` (the same form, its footer's reason and Save) ; browser check (Home → Risk, Improvement, AI Initiative).
+- Pre: E2E: a mocked GitHub with the roles file.
+- Steps: Home → Record Risk; type a title; Save to Git; open it again, type, press Escape.
+- Expected: the form opens in a drawer from the right with Cancel and Save to Git in its footer; it saves as before; Escape with a typed title asks "Discard the risk you typed?".
+
 ### 6.44 Content / Model Releases
 
 Test data for this section (TD-CMR): the synthetic sample with a Content connection, and an S&S IT Windchill export (CSV) whose Location column holds group folders at the 2nd folder — e.g. `/Models/GRP-A/Model X/1.0`, `/Models/GRP-A/Model X/v1.0`, `/Models/grp-b/Model Y`, `/Models/GRP-A` (a document directly in a group folder), `/Models/GRP-A 2/Model Q/1.0` (a similar name that must not match) and rows outside the group folders (fixture `e2e/fixtures/windchill-model-releases.csv`). Placeholder folder and model names only.
@@ -6260,6 +6270,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UI-45 | TC-UI-41, TC-UI-42 |
 | UI-46 | TC-UI-42 |
 | UI-47 | TC-UI-41, TC-UI-42 |
+| UI-50 | TC-UI-45 |
 | UI-48 | TC-UI-43 |
 | CI-01…04 | TC-INS-04, TC-CI-01 |
 | CI-05 | TC-UPD-01 |
@@ -7300,6 +7311,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | REC-15 | TC-REC-15 |
 | REC-16 | TC-REC-16, TC-REC-11 |
 | REC-17 | TC-REC-17, TC-REC-13 |
+| REC-18 | TC-REC-19 |
 | RIN-01 | TC-RIN-01, TC-RIN-04 |
 | RIN-02 | TC-RIN-02, TC-RIN-03, TC-RIN-04 |
 | RIN-03 | TC-RIN-02, TC-RIN-04 |
@@ -7480,7 +7492,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-11 | TC-BAS-01…04 |
 | UC-12 | TC-GIT-01…04, TC-GIT-05, TC-GIT-06, TC-GIT-07, TC-GIT-08, TC-ACC-03…05, TC-GIT-09, TC-GIT-10, TC-GIT-11, TC-GIT-12, TC-GIT-13, TC-GIT-14, TC-GIT-15, TC-GIT-16, TC-GIT-17, TC-GIT-18, TC-GIT-19, TC-GIT-20, TC-GIT-21, TC-GIT-22, TC-CON-62, TC-GIT-23, TC-GIT-24, TC-GIT-25, TC-GIT-26, TC-GIT-27, TC-GIT-28, TC-GIT-29, TC-GIT-30, TC-GIT-35, TC-GIT-36, TC-GIT-37, TC-GIT-31, TC-GIT-38, TC-GIT-39, TC-GIT-40, TC-GIT-41, TC-GIT-42, TC-GIT-43, TC-GIT-44, TC-GIT-45, TC-GIT-47 |
 | UC-13 | TC-SNP-01…03 |
-| UC-14 | TC-SET-01…07, TC-SET-41, TC-CAP-02, TC-CAP-03, TC-NAV-34, TC-CAP-07, TC-CAP-09, TC-CAP-30, TC-CAP-31, TC-CAP-32, TC-CAP-33, TC-CAP-34, TC-UI-15…17, TC-UI-41, TC-UI-42, TC-UI-20, TC-SET-09, TC-SET-10, TC-SET-11, TC-SET-12, TC-SET-13, TC-SET-14, TC-SET-15, TC-SET-16, TC-SET-17…20 (retired), TC-SET-21…24, TC-SET-27, TC-SET-28, TC-SET-26, TC-SET-31…40, TC-SET-42, TC-SET-43, TC-SPD-04 |
+| UC-14 | TC-SET-01…07, TC-SET-41, TC-CAP-02, TC-CAP-03, TC-NAV-34, TC-CAP-07, TC-CAP-09, TC-CAP-30, TC-CAP-31, TC-CAP-32, TC-CAP-33, TC-CAP-34, TC-UI-15…17, TC-UI-41, TC-UI-42, TC-UI-45, TC-UI-20, TC-SET-09, TC-SET-10, TC-SET-11, TC-SET-12, TC-SET-13, TC-SET-14, TC-SET-15, TC-SET-16, TC-SET-17…20 (retired), TC-SET-21…24, TC-SET-27, TC-SET-28, TC-SET-26, TC-SET-31…40, TC-SET-42, TC-SET-43, TC-SPD-04 |
 | UC-15 | TC-STO-01…04, TC-SNP-04 |
 | UC-16 | TC-UPD-01, TC-UPD-02, TC-UPD-03 |
 | UC-17 | TC-DSK-01…03, TC-INS-02 |
@@ -7515,7 +7527,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-46 | TC-RSK-01…12, TC-PIR-279, TC-PIR-280, TC-PIR-281, TC-RCF-16 |
 | UC-47 | TC-IMP-01…06, TC-AII-01…07 |
 | UC-48 | TC-DSC-01…15 |
-| UC-49 | TC-REC-01…17, TC-RIN-01, TC-RIN-02, TC-RIN-03, TC-RIN-04 |
+| UC-49 | TC-REC-01…17, TC-RIN-01, TC-RIN-02, TC-RIN-03, TC-RIN-04, TC-REC-19 |
 | UC-50 | TC-CMR-01…21, TC-QV-16, TC-QV-26, TC-QV-33, TC-QV-45, TC-CNB-01, TC-STR-08, TC-PCK-01, TC-STR-11, TC-STR-16, TC-STR-17 |
 | UC-51 | TC-RCF-01…19, TC-REC-01 |
 | UC-52 | TC-RFE-01…07 |
