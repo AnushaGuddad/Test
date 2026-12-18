@@ -65,8 +65,8 @@ test('GIT-28: the file is deleted in one commit at the version downloaded; a fil
   assert.equal(gh.read('planning-data.json'), '{}', 'nothing else changed')
 })
 
-// NAV-63: Baselines removed (product owner, 18 Dec 2026) — the page and its Home tile are gone; its data stays in Git.
-test('NAV-63: Baselines is no longer a page — not in the menu, Data & governance or the page search; a remembered visit or a key of it names no page (TC-NAV-63)', () => {
+// NAV-65: Baselines removed (product owner, 18 Dec 2026) — the page and its Home tile are gone; its data stays in Git.
+test('NAV-65: Baselines is no longer a page — not in the menu, Data & governance or the page search; a remembered visit or a key of it names no page (TC-NAV-65)', () => {
   assert.equal(pages.some((page) => page.id === 'baselines' || /baseline/i.test(page.label)), false, 'not in the registry the menu, Home, pins and Ctrl K are built from')
   assert.deepEqual(pages.filter((page) => page.group === 'Data & governance').map((page) => page.id), ['snapshots', 'health', 'docs'])
   assert.equal(pageFor('baselines'), null, 'an old link or remembered page of it opens Home')

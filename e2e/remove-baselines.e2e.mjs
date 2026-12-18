@@ -6,10 +6,10 @@ import { serializeAccess } from '../src/access.ts'
 import { planningData } from '../src/gitStorage.ts'
 import { planningParts, splitPlanning } from '../src/planningSplit.ts'
 
-// Baselines removed (NAV-63, CON-159, GIT-03; TC-NAV-63, TC-CON-129, UAT): the menu, Home, the page search and Role
+// Baselines removed (NAV-65, CON-159, GIT-03; TC-NAV-65, TC-CON-129, UAT): the menu, Home, the page search and Role
 // rights no longer show it; a pin, a page count and the access.json rights of it kept from an earlier version are left
 // out without an error; the baseline rules and release scopes in the Git data repository (e2e/fakeGitHub.mjs) stay as
-// they are, for older app versions (LIM-730). Synthetic data only; every step waits for what it needs, never for a time.
+// they are, for older app versions (LIM-760). Synthetic data only; every step waits for what it needs, never for a time.
 let app
 before(async () => { app = await startApp() })
 after(async () => { await app.stop() })
@@ -58,7 +58,7 @@ async function open(gh) {
 const quiet = (errors) => errors.filter((entry) => !/401|Unauthorized/.test(entry))
 const labels = async (page, heading) => (await page.locator('.sidebar nav .nav-section', { has: page.locator('.nav-group', { hasText: heading }) }).locator('.nav-items button').allInnerTexts()).map((entry) => entry.replace(/^\s*\S+\s*/u, '').replace(/\s+/g, ' ').trim())
 
-test('TC-NAV-63: no Baselines in the menu, on Home, in the page search or Role rights — an old pin, page count and right of it are left out; the baseline data stays in Git', async () => {
+test('TC-NAV-65: no Baselines in the menu, on Home, in the page search or Role rights — an old pin, page count and right of it are left out; the baseline data stays in Git', async () => {
   const gh = repository()
   const { page, context, errors } = await open(gh)
   // Step 1: the pins come from the personal views in Git: Snapshots shows, the Baselines pin falls away.

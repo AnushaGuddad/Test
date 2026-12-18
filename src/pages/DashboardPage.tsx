@@ -1,3 +1,4 @@
+import { FilterBar } from '../components/FilterBar'
 import { streamLabel } from '../streams'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { collectPage, registerPublishParts, type CollectedPart, type PublishParts } from '../publishCollect'
@@ -213,7 +214,7 @@ export function DashboardPage({ month, azure, store, my, views, navigate, canSet
   const streamTitle = new Map(streamOptions.map((stream) => [stream.key, stream.title]))
   const publishFilters = [{ label: 'Period', values: [periodLabel] }, { label: 'Region', values: [...saved.filter.regions] }, { label: 'Role', values: [...saved.filter.roles] }, { label: 'Team member', values: [...saved.filter.people], person: true }, { label: 'Stream', values: saved.filter.streams.map((key) => streamTitle.get(key) ?? key) }, { label: 'Product Owner', values: owners.active ? ['filtered'] : [] }]
   // UI-33: the filter row shares the row of the page actions (⚙ last).
-  return <Page publishFilters={publishFilters} actions={settingsGear ?? undefined} bar={<div className="dash-filters" role="group" aria-label="Dashboard filters">
+  return <Page publishFilters={publishFilters} actions={settingsGear ?? undefined} bar={<FilterBar id="page:dashboard" className="dash-filters" label="Dashboard filters">
       <MultiSelect label="Year" options={years.map((year) => [String(year), String(year)])} value={saved.period.years.map(String)} onChange={setYears} />
       <MultiSelect label="Quarter" options={quarterOptions.map((quarter) => [quarter, several ? `Q${quarter.slice(6)} ${quarter.slice(0, 4)}` : `Q${quarter.slice(6)}`])} value={saved.period.quarters} onChange={setQuarters} />
       <MultiSelect label="Month" options={monthOptions.map((entry) => [entry, several ? `${monthLabels[Number(entry.slice(5)) - 1]} ${entry.slice(0, 4)}` : monthLabels[Number(entry.slice(5)) - 1]])} value={saved.period.months} onChange={setMonths} />
@@ -224,7 +225,7 @@ export function DashboardPage({ month, azure, store, my, views, navigate, canSet
       <ProductOwnerFilter filter={owners} />
       <button type="button" className="ghost" disabled={!filtered && !periodChanged} onClick={() => { update({ filter: noFilter, period: defaultPeriod(month) }); owners.change([]) }}>Reset filters</button>
       {canLock && <ProfilePicker settings={shared} value={viewProfile} onChange={setViewProfile} />}
-    </div>}>
+    </FilterBar>}>
     <PageViewForEveryone entryKey="dashboard" what="Team overview period, filters and tab" value={saved} onUse={(value) => setSaved(load(month, value))} />
     <p className="muted dash-scope">{periodLabel} · {all.people} {all.people === 1 ? 'person' : 'people'} · {rows.length} person-months · {filterNote}{months.some((entry) => activeFigureLock(settings, entry)) && <> · <span role="note">🔒 Locked figures: {months.filter((entry) => activeFigureLock(settings, entry)).map((entry) => { const lock = activeFigureLock(settings, entry)!; return `${short(entry)} (${lock.profileName}, ${formatDateTime(lock.lockedOn)} by ${lock.lockedBy})` }).join(', ')}</span></>}{notNow.length > 0 && <> · <span className="warning-text">{notNow.length === 1 ? `${short(notNow[0])} is` : `${notNow.map(short).join(', ')} are`} not finished: {notNow.length === 1 ? 'its' : 'their'} ratios are not results</span></>} <Info label="Utilization colours">{profileFormula(defaultProfile(settings), settings)} Locked months keep the figures they were locked with. <span className="util util-over">↑ red</span> above {bands.overloadedAt}% (overloaded), <span className="util util-balanced">green</span> balanced, <span className="util util-spare">↓ blue</span> below {bands.availableBelow}% (spare). The thresholds come from Admin → Capacity & time and apply to every number on this page. Hour differences carry no colour: + and − only say the direction. Partial and future months do not establish spare capacity or results.</Info></p>
     {!rows.length ? <EmptyState title="No Time Writing data for this selection." detail="Change the period or filters, refresh from Azure, or load the synthetic sample." /> : <>

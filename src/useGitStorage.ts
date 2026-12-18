@@ -32,7 +32,7 @@ export type { GitStatus } from './useGitPlanning'
 export type { RecordFileKind } from './useGitRecords'
 
 // Keeps the resource mapping, the capacity settings (and the baseline rules and release scopes of the removed
-// Baselines page, NAV-63, carried as read) in a GitHub data file. Loads it on start when a
+// Baselines page, NAV-65, carried as read) in a GitHub data file. Loads it on start when a
 // repository and token are configured in this browser; saving is an explicit commit with a message.
 // The hook is split by concern into the useGit*.ts modules it calls below; they are called in this order so that their
 // effects run in the order they had in one hook.

@@ -2,9 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { exampleBaselineRules, normalizeRules, normalizeScopes } from '../src/baseline.ts'
 
-// NAV-63: the Baselines page was removed (18 Dec 2026). Its formula, release rows and sample scopes went with it (their
+// NAV-65: the Baselines page was removed (18 Dec 2026). Its formula, release rows and sample scopes went with it (their
 // tests with TC-BAS-01…04, retired); the rules and scopes stay in the shared planning data, read and written as before
-// so that an older app version still shows them (GIT-03, LIM-730).
+// so that an older app version still shows them (GIT-03, LIM-760).
 
 test('GIT-03: the baseline rules and release scopes kept in the planning data are normalised as read, including the earlier types + line items shape (TC-GIT-02)', () => {
   assert.deepEqual(normalizeRules(undefined), exampleBaselineRules)

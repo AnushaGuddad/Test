@@ -1,4 +1,4 @@
-// NAV-63, GIT-03: the Baselines page was removed (18 Dec 2026). Its data — the estimation rules (baselineRules) and the
+// NAV-65, GIT-03: the Baselines page was removed (18 Dec 2026). Its data — the estimation rules (baselineRules) and the
 // release scopes (releaseScopes) — stays in the shared planning data, read and written as before, so that an older app
 // version still shows it; only these normalisers and types are left.
 // Baseline = one estimation rule per stream, the same formula for every stream:

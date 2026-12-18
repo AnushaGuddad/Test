@@ -18,7 +18,7 @@ export const areas = [
   { key: 'board', label: 'I&D Board backlogs' },
   { key: 'health', label: 'Backlog Health' },
   { key: 'release', label: 'Release Details (on-prem views, Windchill exports)' },
-  // CON-159: the Baselines area ('baselines') and its action ('baselines.edit') were removed with the page (NAV-63); an
+  // CON-159: the Baselines area ('baselines') and its action ('baselines.edit') were removed with the page (NAV-65); an
   // older access.json that lists them is still read — the unknown keys are dropped, nothing is refused.
   // CON-117: the QE Mapping area ('qemapping') and its action ('qemapping.edit') were removed with the page; an older
   // access.json that lists them is still read — the unknown keys are dropped, nothing is refused.
