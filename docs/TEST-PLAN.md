@@ -5346,7 +5346,15 @@ Test data for this section (TD-REC): TD-RSK and TD-IMP, with a few risks, improv
 
 **TC-REC-12 The order in the file** — Req REC-11, REC-12 — L1 `records-on-demand.test.mjs` ("REC-11, REC-12: the order — set by a manager, schema 3 only while it is set, read back byte for byte; entries recorded later follow, oldest first; a removal leaves it (TC-REC-12)"; "REC-11: an entry moved before or after another (movedIds)"): no order is schema 1 and listed as released; the order written as `{ ids, changedAt, changedBy }` and read back byte for byte; two entries added later follow, oldest first, and are not written into it; a removed entry leaves it; every ordered entry removed drops it (schema 1 again); Close keeps the place; a save of the fields keeps it (schema 3 with the setup).
 
-**TC-REC-13 The Insights tab of a records page; a viewer sees it read only** — Req REC-13, REC-14, REC-17 — **UAT** — L1 `records-on-demand.test.mjs` ("REC-13: the Insights page of a kind — a column per field shown (dropdowns as Dropdown, Features as Multi-select), Recorded by / Recorded / Last changed / Closed, a row per entry in the order (TC-REC-13)"); E2E `records-on-demand.e2e.mjs` ("TC-REC-13: a manager adds a chart on the Insights tab of Risks, saved in risks/risks.json; a viewer without the manage right sees it read only"): against a mocked GitHub and a fake dev.azure.com, also with `E2E_CPU_SLOWDOWN=4`; UAT with TD-REC.
+**TC-REC-13 The Insights tab of a records page; a viewer sees it read only** — Req REC-13, REC-14, REC-17, RIN-02 — **UAT** — L1 `records-on-demand.test.mjs` ("REC-13: the Insights page of a kind — a column per field shown (dropdowns as Dropdown, Features as Multi-select), Recorded by / Recorded / Last changed / Closed, a row per entry in the order (TC-REC-13)"); E2E `records-on-demand.e2e.mjs` ("TC-REC-13: a manager adds a chart on the Insights tab of Risks, saved in risks/risks.json; a viewer without the manage right sees it read only"): against a mocked GitHub and a fake dev.azure.com, also with `E2E_CPU_SLOWDOWN=4`; UAT with TD-REC. *(Changed 18 Dec 2026 by RIN-02: the viewer without the right reads "Risks: add and change Insights" as the reason, not the manage right.)*
+
+**TC-RIN-01 One Insights right per kind, and older roles files** — Req RIN-01 — L1 `records-setup.test.mjs` ("RIN-01: each kind has its own Insights right (permissions 17) — the starting matrix gives it where the manage right is; an older access.json gives it to the roles holding that kind's manage right, no one else (TC-RIN-01)"), with `access.test.mjs` and the permissions tests of the other areas (permissions 17). Expected: the three rights are in the group Risks, improvements and AI initiatives, since 17, labelled "…: add and change Insights (charts and tables)"; the starting matrix gives each where the kind's manage right is; a file written with permissions 16 gives each to exactly the roles that hold the kind's manage right there (a Team Member holding improvements.manage gets improvements.insights only; a Product Owner without risks.manage does not get risks.insights from the starting matrix); saved again, a right taken away stays away while the manage right stays.
+
+**TC-RIN-02 Named people and the Insights tab** — Req RIN-02, RIN-03 — L1 `records-setup.test.mjs` ("RIN-02, RIN-03: a person named in People & access gets a kind's Insights right whatever their roles; only the Insights rights can be given; the records pages and Check access follow it (TC-RIN-02)"). Expected: a grant is kept by the lower-case work e-mail and only for the Insights rights (work.edit given is dropped); the person holds it, nobody else, and their roles are unchanged; Check access says allowed, given to the person; access.json writes `grants` and reads it back, leaving out a non-e-mail key and any other right; no grant writes no `grants` key; the records page checks the kind's Insights right; People & access saves the grant with the roles in one access.json save.
+
+**TC-RIN-03 Without the right, the Insights tab says which right** — Req RIN-02 — E2E `records-on-demand.e2e.mjs` (TC-REC-13: Tia Member, a Team Member, sees the chart and a disabled ＋ Add chart / table whose reason names "Risks: add and change Insights"). Expected: as TC-REC-13, the reason naming the kind's Insights right.
+
+**TC-RIN-04 Add Insights given to a person in People & access** — Req RIN-01, RIN-02, RIN-03 — **UAT** (UC-49) — E2E `records-insights-access.e2e.mjs` ("TC-RIN-04: the Tool Owner gives a Team Member Add Insights for Improvements in People & access; she adds a chart there, not on Risks"). Pre: access.json with Tom Owner as Tool Owner and Tia Member as Team Member (no Insights right by role); a fake dev.azure.com giving both their names. Steps: 1. As Tom open Admin → People & access, open Tia Member, Edit, Add Insights → Improvements, Save. 2. As Tia open Improvements → Insights, ＋ Add chart / table, title "Improvements by status", Add chart. 3. Open Risks → Insights. Expected: (1) access.json holds `"grants": { "tia.member@example.com": ["improvements.insights"] }`, permissions 17, her roles unchanged, and her drawer shows Add Insights: Improvements; (2) the button is enabled and the chart is saved in improvements/improvements.json, changed by Tia Member; (3) ＋ Add chart / table is disabled and the reason names "Risks: add and change Insights"; no page errors.
 - Pre: as TC-REC-11.
 - Steps:
   1. As the Tool Owner open Risks → Insights (0); press ＋ Add chart / table; title "Risks by severity", Bar / column, Categories by Severity (Dropdown); read the preview; press Add chart.
@@ -7245,7 +7253,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | REC-02 | TC-REC-01, TC-REC-02, TC-REC-18 |
 | REC-03 | TC-REC-01 |
 | REC-04 | TC-REC-04, TC-REC-05 |
-| REC-05 | TC-REC-01, TC-REC-02, TC-REC-04, TC-REC-05 |
+| REC-05 | TC-REC-01, TC-REC-02, TC-REC-04, TC-REC-05, TC-RIN-01 |
 | REC-06 | TC-REC-01, TC-REC-03, TC-REC-09 |
 | REC-07 | TC-REC-01, TC-REC-03, TC-REC-07, TC-REC-08, TC-RCF-01 |
 | REC-08 | TC-REC-01, TC-REC-06, TC-REC-09 |
@@ -7253,11 +7261,14 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | REC-10 | TC-REC-10, TC-REC-11, TC-UI-36 |
 | REC-11 | TC-REC-11, TC-REC-12 |
 | REC-12 | TC-REC-11, TC-REC-12, TC-REC-14 |
-| REC-13 | TC-REC-13 |
+| REC-13 | TC-REC-13, TC-RIN-02, TC-RIN-04 |
 | REC-14 | TC-REC-13, TC-REC-14 |
 | REC-15 | TC-REC-15 |
 | REC-16 | TC-REC-16, TC-REC-11 |
 | REC-17 | TC-REC-17, TC-REC-13 |
+| RIN-01 | TC-RIN-01, TC-RIN-04 |
+| RIN-02 | TC-RIN-02, TC-RIN-03, TC-RIN-04 |
+| RIN-03 | TC-RIN-02, TC-RIN-04 |
 | DSC-01 | TC-DSC-01 |
 | DSC-02 | TC-DSC-02, TC-DSC-15, TC-DSC-45, TC-DSC-46 |
 | DSC-03 | TC-DSC-03, TC-DSC-20, TC-DSC-21, TC-DSC-27, TC-DSC-40, TC-DSC-45, TC-DSC-47 |
@@ -7469,7 +7480,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-46 | TC-RSK-01…12, TC-PIR-279, TC-PIR-280, TC-PIR-281, TC-RCF-16 |
 | UC-47 | TC-IMP-01…06, TC-AII-01…07 |
 | UC-48 | TC-DSC-01…15 |
-| UC-49 | TC-REC-01…17 |
+| UC-49 | TC-REC-01…17, TC-RIN-01, TC-RIN-02, TC-RIN-03, TC-RIN-04 |
 | UC-50 | TC-CMR-01…21, TC-QV-16, TC-QV-26, TC-QV-33, TC-QV-45, TC-CNB-01, TC-STR-08, TC-PCK-01, TC-STR-11, TC-STR-16, TC-STR-17 |
 | UC-51 | TC-RCF-01…19, TC-REC-01 |
 | UC-52 | TC-RFE-01…07 |
