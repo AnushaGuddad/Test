@@ -2,7 +2,7 @@ import { parseInline, parseMarkdown, type Block, type ListBlock } from './markdo
 import { pages, type Page } from './pages/registry.ts'
 import { adminSections, settingsPages, type AdminTab } from './settingsTabs.ts'
 
-// HLP-01…HLP-09: Ask the app — answers to "how do I…", "where do I find…" and "what can the app do?" from the app's own
+// HLP-01…HLP-10: Ask the app — answers to "how do I…", "where do I find…" and "what can the app do?" from the app's own
 // documents of this build (the User guide first, then the README and the requirements), found by their words in the
 // browser. Nothing leaves the computer: no server, no AI model, no key. An answer is the documents' own passages as
 // plain text (never HTML), each with where it comes from, the section of the Documentation page it opens and the pages
@@ -14,15 +14,21 @@ export type AskTarget = { kind: 'page'; page: Page; label: string } | { kind: 's
 export interface Passage {
   file: string; docLabel: string; inDocs: boolean; weight: number
   title: string; trail: string[]; anchor: string; text: string; raw: string
+  // HLP-10: the User guide's screenshot of the passage, or of its section (a path as the document writes it).
+  image?: AskImage
   terms: Map<string, number>; length: number; head: Set<string>; trailTerms: Set<string>; sequence: string[]; titleWords: string[]
 }
 export interface AskIndex { passages: Passage[]; df: Map<string, number>; averageLength: number; features: string[]; purpose?: Passage }
-export interface AskHit { passage: Passage; score: number; text: string; targets: AskTarget[] }
+export interface AskImage { alt: string; src: string }
+export interface AskHit { passage: Passage; score: number; text: string; brief: string; targets: AskTarget[] }
 export type AskAnswer = { kind: 'passages'; hits: AskHit[] } | { kind: 'capabilities'; intro?: AskHit; features: string[] } | { kind: 'none' }
 
 // HLP-02: the sources in order of preference; the weight favours the User guide when two passages match as well.
 export const askSourceWeights: Record<string, number> = { 'USER-GUIDE.md': 1, 'README.md': 0.7, 'REQUIREMENTS-SPECIFICATION.md': 0.55 }
 export const maxPassageChars = 900
+// HLP-04: the weight of a passage under a release-history heading of the User guide.
+export const whatsNewWeight = 0.3
+const whatsNew = /^(what's new|new in |release notes|version history)/i
 export const maxHits = 3
 
 // Words that say nothing about the subject of a question.
@@ -64,13 +70,14 @@ export function splitDocument(doc: AskSource): Passage[] {
   const blocks: Block[] = parseMarkdown(doc.source)
   const out: Passage[] = []
   const stack: { level: number; title: string; id: string }[] = []
-  type Draft = { title: string; trail: string[]; anchor: string; text: string[]; raw: string[] }
+  type Draft = { title: string; trail: string[]; anchor: string; text: string[]; raw: string[]; images: AskImage[] }
+  const sectionImage = new Map<string, AskImage>()
   let current: Draft | null = null
   let skipping = false
-  const flush = () => { if (current && current.text.join('').trim()) out.push(passage(doc, current.title, current.trail, current.anchor, current.text.join('\n'), current.raw.join('\n'))); current = null }
+  const flush = () => { if (current && current.text.join('').trim()) out.push({ ...passage(doc, current.title, current.trail, current.anchor, current.text.join('\n'), current.raw.join('\n')), ...(current.images[0] ? { image: current.images[0] } : {}) }); current = null }
   const anchor = () => stack[stack.length - 1]?.id ?? ''
   const trail = () => stack.filter((entry) => entry.level > 1).map((entry) => entry.title)
-  const start = (title: string, extra: string[] = []): Draft => { flush(); const draft = { title, trail: [...trail(), ...extra], anchor: anchor(), text: [], raw: [] }; current = draft; return draft }
+  const start = (title: string, extra: string[] = []): Draft => { flush(); const draft: Draft = { title, trail: [...trail(), ...extra], anchor: anchor(), text: [], raw: [], images: [] }; current = draft; return draft }
   // The passage in progress, or one under the current heading (text before any heading or lead-in).
   const pending = (): Draft | null => current
   const open = (): Draft => pending() ?? start(stack[stack.length - 1]?.title ?? doc.label)
@@ -93,6 +100,11 @@ export function splitDocument(doc: AskSource): Passage[] {
       const draft = lead && (titleOnly || pending()?.text.length !== 0) ? start(plain(lead[1]), [plain(lead[1])]) : open()
       const line = plain(block.text)
       if (line) { draft.text.push(line); draft.raw.push(block.text) }
+      if (doc.file === 'USER-GUIDE.md') for (const part of parseInline(block.text)) if (part.kind === 'image') {
+        const image = { alt: part.text, src: part.href }
+        draft.images.push(image)
+        if (!sectionImage.has(draft.anchor)) sectionImage.set(draft.anchor, image)
+      }
     } else if (block.kind === 'list') {
       const leads = block.items.filter((item) => boldLead.test(item.text))
       if (doc.file === 'README.md' && leads.length >= 2) {
@@ -127,7 +139,8 @@ export function splitDocument(doc: AskSource): Passage[] {
     }
   }
   flush()
-  return out
+  // A passage without a screenshot of its own shows its section's first one.
+  return out.map((entry) => entry.image || !sectionImage.has(entry.anchor) ? entry : { ...entry, image: sectionImage.get(entry.anchor) })
 }
 
 function passage(doc: AskSource, title: string, trail: string[], anchor: string, text: string, raw: string): Passage {
@@ -135,8 +148,9 @@ function passage(doc: AskSource, title: string, trail: string[], anchor: string,
   const counts = new Map<string, number>()
   for (const term of sequence) counts.set(term, (counts.get(term) ?? 0) + 1)
   const head = new Set(terms(title)), trailTerms = new Set(terms(trail.join(' ')))
-  // The User guide's "What's new" repeats the guide's own sections in short: the section itself comes first.
-  const weight = /^what's new/i.test(trail[0] ?? '') ? doc.weight * 0.85 : doc.weight
+  // Release history ("What's new", "New in …", the release notes) ranks well below the how-to sections: still shown
+  // when nothing else matches.
+  const weight = trail.some((part) => whatsNew.test(part)) ? doc.weight * whatsNewWeight : doc.weight
   return { file: doc.file, docLabel: doc.label, inDocs: doc.inDocs, weight, title, trail, anchor, text, raw, terms: counts, length: sequence.length, head, trailTerms, sequence, titleWords: words(title.replace(/\([^)]*\)|\[[^\]]*\]/g, ' ')).map(stem) }
 }
 
@@ -234,7 +248,7 @@ export function search(index: AskIndex, question: string, limit = maxHits): AskH
     score *= (matched / asked.length) ** 2 * entry.weight
     scored.push({ passage: entry, score })
   }
-  return scored.sort((a, b) => b.score - a.score).slice(0, limit).map(({ passage: entry, score }) => ({ passage: entry, score, text: shorten(entry.text), targets: targetsOf(entry.raw) }))
+  return scored.sort((a, b) => b.score - a.score).slice(0, limit).map(({ passage: entry, score }) => ({ passage: entry, score, text: shorten(entry.text), brief: brief(entry.text), targets: targetsOf(entry.raw) }))
 }
 function hasRun(haystack: string[], needle: string[]) {
   outer: for (let at = 0; at + needle.length <= haystack.length; at += 1) {
@@ -242,6 +256,35 @@ function hasRun(haystack: string[], needle: string[]) {
     return true
   }
   return false
+}
+// HLP-06 (product owner, 18 Dec 2026: "Less words.. Keep it precise to the point"): the short form of a passage — its
+// lead line and its numbered steps (else its first bullets), each cut at a sentence end, at most maxBriefChars in all.
+export const maxBriefChars = 320
+export function brief(text: string, max = maxBriefChars): string {
+  const lines = text.split('\n').map((line) => line.trim()).filter(Boolean)
+  if (!lines.length) return ''
+  const steps = lines.filter((line) => /^\d+\.\s/.test(line))
+  const rest = (steps.length ? steps : lines.slice(1).filter((line) => line.startsWith('•')).slice(0, 3))
+  const lead = /^(\d+\.|•)\s/.test(lines[0]) ? '' : sentence(lines[0], 160)
+  const out: string[] = lead ? [lead] : []
+  let used = lead.length
+  for (const line of rest) {
+    const one = sentence(line, 140)
+    if (out.length && used + one.length > max) { out.push('…'); break }
+    out.push(one); used += one.length
+  }
+  return out.join('\n')
+}
+// The first sentence of a line, or the line cut at a word, at most max characters.
+function sentence(line: string, max: number): string {
+  const prefix = /^(\d+\.|•)\s+/.exec(line)?.[0] ?? ''
+  const body = line.slice(prefix.length)
+  // A sentence ends at ". " or ": " before a capital or a digit (not "e.g. a"), or at the end of the line.
+  const end = body.search(/[.:](?=\s+[A-Z0-9(“"＋]|$)/)
+  const first = prefix + (end >= 0 ? body.slice(0, end + 1) : body)
+  if (first.length <= max) return first
+  const cut = first.slice(0, max)
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), max / 2)).trimEnd()} …`
 }
 // HLP-06: at most maxPassageChars, cut at the end of a line or a sentence.
 export function shorten(text: string, max = maxPassageChars): string {
@@ -254,7 +297,7 @@ export function shorten(text: string, max = maxPassageChars): string {
 // HLP-04, HLP-07, HLP-08: the answer to a question.
 export function answer(index: AskIndex, question: string): AskAnswer {
   if (isCapabilityQuestion(question) && index.features.length) {
-    const intro = index.purpose ? { passage: index.purpose, score: 0, text: shorten(index.purpose.text), targets: targetsOf(index.purpose.raw) } : undefined
+    const intro = index.purpose ? { passage: index.purpose, score: 0, text: shorten(index.purpose.text), brief: brief(index.purpose.text), targets: targetsOf(index.purpose.raw) } : undefined
     return { kind: 'capabilities', features: index.features, ...(intro ? { intro } : {}) }
   }
   const hits = search(index, question)

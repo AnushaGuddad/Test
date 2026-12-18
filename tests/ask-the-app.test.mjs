@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { answer, askSourceWeights, buildIndex, featureHeadings, isCapabilityQuestion, maxPassageChars, search, shorten, splitDocument, stem, targetsOf, terms, whereFrom } from '../src/askTheApp.ts'
+import { answer, askSourceWeights, brief, buildIndex, featureHeadings, maxBriefChars, isCapabilityQuestion, maxPassageChars, search, shorten, splitDocument, stem, targetsOf, terms, whereFrom } from '../src/askTheApp.ts'
 import { parseMarkdown } from '../src/markdown.ts'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
@@ -48,6 +48,15 @@ test('HLP-04: ranking — the User guide first for "how do I add a broadcast"; a
   assert.equal(hits.length, 3)
   assert.equal(hits[0].passage.file, 'USER-GUIDE.md', 'a User guide passage first')
   assert.match(hits[0].passage.title, /broadcast/i)
+  assert.deepEqual(hits[0].passage.trail.slice(0, 2), ['Admin', 'Broadcasts'], 'the how-to section, not the release history')
+  // Release history ("What's new", "New in …") ranks well below the how-to sections, and is still found alone.
+  for (const question of ['how do I add a broadcast', 'how do I connect Azure DevOps', 'where do I find Backlog Health', 'how do I create a feature']) {
+    const top = search(index, question)[0]
+    assert.ok(!top.passage.trail.some((part) => /^(what's new|new in )/i.test(part)), `${question}: ${whereFrom(top.passage)}`)
+  }
+  const history = buildIndex([doc("## What's new\n\n### New in Admin\n\n**Broadcasts** [BRD-01]\n\nAdd a broadcast in Admin.\n\n## Admin\n\n### Broadcasts\n\nAdd a broadcast here.")])
+  assert.deepEqual(search(history, 'add a broadcast').map((hit) => hit.passage.trail[0]), ['Admin', "What's new"])
+  assert.ok(history.passages.find((entry) => entry.trail[0] === "What's new").weight <= 0.3)
   assert.ok(hits.every((hit, at) => at === 0 || hits[at - 1].score >= hit.score), 'best first')
   const health = search(index, 'where do I find Backlog Health')[0]
   assert.equal(whereFrom(health.passage), 'User guide › Reports › Backlog Health')
@@ -91,7 +100,7 @@ test('HLP-06: plain text — no Markdown marks, no HTML, at most 900 characters 
   // The panel renders passages as text children only (no innerHTML, no Markdown renderer).
   const panel = read('src/components/AskTheApp.tsx')
   assert.doesNotMatch(panel, /dangerouslySetInnerHTML|innerHTML|<Markdown/)
-  assert.match(panel, /<p className="ask-text">\{entry\.text\}<\/p>/)
+  assert.match(panel, /<p className="ask-text">\{all \? entry\.text : entry\.brief\}<\/p>/)
 })
 
 test('HLP-07, HLP-08: what the app can do — the README areas; a question the documents do not answer (TC-HLP-06)', () => {
@@ -122,4 +131,27 @@ test('HLP-09: in the browser only — the answer code makes no request and holds
   // HLP-05, HLP-06: only places the person may open; the Documentation link only with the Documentation page.
   assert.match(shell, /canOpen: \(target: AskTarget\) => target\.kind === 'page' \? allowed\(target\.page\) : allowed\('admin'\) && settingsPagesFor\(access\.can\)/)
   assert.match(shell, /\.\.\.\(allowed\('docs'\) \? \{ openDoc: openDocAt \} : \{\}\)/)
+})
+
+test('HLP-06, HLP-10: the short form — lead line and numbered steps, at most 320 characters; the User guide screenshot of the passage or its section (TC-HLP-10)', () => {
+  assert.equal(brief('Add a broadcast. It is shown to everyone.\n1. Open Admin. Then wait.\n2. Choose Add.\nA note that is not a step.'), 'Add a broadcast.\n1. Open Admin.\n2. Choose Add.', 'the lead sentence and the first sentence of each step')
+  assert.equal(brief('Backlog Health lists:\n• One.\n• Two.\n• Three.\n• Four.'), 'Backlog Health lists:\n• One.\n• Two.\n• Three.', 'without steps: the first three bullets')
+  const many = brief(['Lead line.', ...Array.from({ length: 12 }, (_, at) => `${at + 1}. Step number ${at + 1} with some words to make it long enough to count.`)].join('\n'))
+  assert.ok(many.length <= maxBriefChars + 160 && many.endsWith('…'), many)
+  for (const question of ['how do I add a broadcast', 'how do I connect Azure DevOps', 'where do I find Backlog Health']) {
+    const top = search(index, question)[0]
+    assert.ok(top.brief.length > 0 && top.brief.length < top.text.length + 1 && top.brief.length <= maxBriefChars + 160, question)
+    assert.doesNotMatch(top.brief, /\*\*|!\[|\]\(/)
+  }
+  // Pictures: the passage's own image, else its section's first; only from the User guide; the alt text of the document.
+  const pictures = splitDocument(doc(['## Backlog Health', '', '**Data & governance → Backlog Health** lists:', '', '![Backlog Health](user-guide/images/backlog-health.png)', '', '**Fix Time Writing titles…** renames them.', '', '## Other', '', 'No picture here.'].join('\n')))
+  assert.deepEqual(pictures.map((entry) => entry.image), [{ alt: 'Backlog Health', src: 'user-guide/images/backlog-health.png' }, { alt: 'Backlog Health', src: 'user-guide/images/backlog-health.png' }, undefined])
+  assert.equal(splitDocument({ ...doc('## A\n\n![x](user-guide/images/home.png)\n\nText.'), file: 'README.md', label: 'README', inDocs: false })[0].image, undefined, 'README passages have no pictures')
+  const health = search(index, 'where do I find Backlog Health')[0]
+  assert.equal(health.passage.image?.src, 'user-guide/images/backlog-health.png')
+  // Every picture an answer can show is a file of the build (DOC-13), never an address from elsewhere.
+  for (const entry of index.passages.filter((one) => one.image)) assert.match(entry.image.src, /^user-guide\/images\/[\w.-]+\.png$/, entry.image.src)
+  const panel = read('src/components/AskTheApp.tsx')
+  assert.match(panel, /const src = entry\.passage\.image \? mediaUrl\(entry\.passage\.image\.src\) : undefined/, 'only through the build\'s own media files')
+  assert.match(panel, /More answers \(\{hits\.length - 1\}\)/)
 })

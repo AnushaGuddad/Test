@@ -602,11 +602,11 @@ On a phone the menu is behind **☰** at the top left; it closes when you choose
 
 ### Ask the app
 
-**Ask the app** (top bar) answers questions such as "How do I add a broadcast?", "Where do I find Backlog Health?" or "What can the app do?" with the steps of this User guide, the README and the requirements of the version you use [HLP-01…HLP-09].
+**Ask the app** (top bar) answers questions such as "How do I add a broadcast?", "Where do I find Backlog Health?" or "What can the app do?" with the steps of this User guide, the README and the requirements of the version you use [HLP-01…HLP-10].
 
 1. Choose **Ask the app** in the top bar. A panel opens on the right.
 2. Type your question in **Your question** and press **Ask** (or Enter).
-3. Read the answer: up to three passages, the best first, each with where it comes from (for example "User guide › Reports › Backlog Health").
+3. Read the answer: the best match in short, with its screenshot when the User guide has one and where it comes from (for example "User guide › Reports › Backlog Health"). **Show all** shows the whole passage; **More answers** shows up to two more.
 4. Choose **Go to … →** under a passage to open the page or the Settings section it names, or **Open in Documentation →** to read the whole section on the Documentation page.
 
 - "What can the app do?" lists the areas of the app.
@@ -1941,6 +1941,23 @@ You see only the settings you may change; a Team Member sees no ⚙. In View as 
 - Page names are unique across the whole menu.
 
 ![＋ Add page…](user-guide/images/add-page.png)
+
+### Broadcasts
+
+A broadcast is a notice for the whole team, or some roles, at the top of every page for a set number of days [BRD-01…BRD-21]. You need the right **Broadcasts: add, end and remove notices shown to the team** (Admin and Tool Owner by default).
+
+**Add a broadcast**
+
+1. Open **Admin → Pages & reports → Broadcasts** and choose **＋ Add broadcast…**.
+2. Type the **Message** (plain text, up to 300 characters) and choose **Info** or **Warning**.
+3. Set the **Start date** (today) and the **Number of days** (7; 1 to 30), and the **Audience** (empty: everyone).
+4. To add a button, choose **＋ Add link** (up to 3): **A page of the app** and the page, or **A web link** (https://).
+5. To make it a task for a few people, open **Assign to people** and tick them.
+6. Choose **Add broadcast**. It is saved to Git.
+
+**End or remove a broadcast**
+
+In the list, **End now** stops it today and **Remove** deletes it; both ask first. The **Done** column shows who marked a task done.
 
 ### People & access
 

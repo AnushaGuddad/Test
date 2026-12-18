@@ -2,7 +2,7 @@ import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { openPage, startApp } from './helpers.mjs'
 
-// HLP-01…HLP-09 (TC-HLP-07, TC-HLP-08, UAT): Ask the app in the top bar opens a drawer that answers from the documents
+// HLP-01…HLP-10 (TC-HLP-07, TC-HLP-08, UAT): Ask the app in the top bar opens a drawer that answers from the documents
 // of this build, in the browser — a User guide passage as plain text with where it comes from, "Go to … →" to the page it
 // names and "Open in Documentation →" at its section; a question the documents do not answer says so. No request
 // leaves the page for an answer. Synthetic data only; every step waits for what it needs, never for a time.
@@ -37,12 +37,20 @@ test('TC-HLP-07: "how do I add a broadcast" answers with a User guide passage as
   const turn = await ask(drawer, 'how do I add a broadcast')
   assert.match(await turn.locator('.ask-question').innerText(), /You asked:\s+how do I add a broadcast/)
   const first = turn.locator('.ask-passage').first()
-  assert.match(await first.locator('.ask-source').innerText(), /^User guide › .*Broadcasts$/, 'HLP-04: the User guide first')
+  assert.match(await first.locator('.ask-source').innerText(), /^User guide › Admin › Broadcasts/, 'HLP-04: the User guide\'s how-to first, not its release history')
   const passage = await first.locator('.ask-text').innerText()
   assert.match(passage, /Add broadcast/)
   assert.doesNotMatch(passage, /\*\*|\[BRD-\d+\]\(|<\/?[a-z]+>/, 'HLP-06: plain text, no Markdown or HTML')
   assert.equal(await first.locator('.ask-text *').count(), 0, 'the passage is one text node, nothing rendered from the document')
-  assert.ok(await turn.locator('.ask-passage').count() <= 3, 'at most three passages')
+  // HLP-06: one passage, short (its lead line and steps); Show all gives the whole passage; the others behind More answers.
+  assert.equal(await turn.locator('.ask-passage').count(), 1, 'one answer shown')
+  assert.ok(passage.length <= 700, `short: ${passage.length} characters`)
+  await first.getByRole('button', { name: 'Show all' }).click()
+  await first.getByRole('button', { name: 'Show less' }).waitFor()
+  assert.ok((await first.locator('.ask-text').innerText()).length > passage.length, 'Show all: the whole passage')
+  await turn.getByRole('button', { name: 'More answers (2)' }).click()
+  await turn.locator('.ask-passage').nth(2).waitFor()
+  assert.equal(await turn.locator('.ask-passage').count(), 3, 'at most three passages')
   assert.equal(await first.getByRole('button', { name: 'Open in Documentation →' }).count(), 1)
 
   // HLP-05: Go to … → closes the drawer and opens the Settings page and its section the passage names.
@@ -77,6 +85,13 @@ test('TC-HLP-08: "What can the app do?" lists the README areas; Open in Document
   const where = await ask(drawer, 'where do I find Backlog Health')
   const first = where.locator('.ask-passage').first()
   assert.match(await first.locator('.ask-source').innerText(), /^User guide › Reports › Backlog Health$/)
+  // HLP-10: the section's screenshot, a file of this build, with the document's alt text; a click opens it full size.
+  const picture = first.getByRole('img', { name: 'Backlog Health' })
+  await picture.waitFor()
+  await page.waitForFunction((element) => element.complete && element.naturalWidth > 0, await picture.elementHandle())
+  const src = await picture.evaluate((element) => element.currentSrc || element.src)
+  assert.ok(src.startsWith('data:') || new URL(src).origin === new URL(app.url).origin, `served by the app itself: ${src.slice(0, 60)}`)
+  assert.equal(await first.locator('a.ask-image').getAttribute('target'), '_blank')
   await first.getByRole('button', { name: 'Open in Documentation →' }).click()
   await drawer.waitFor({ state: 'detached' })
   await page.getByRole('tablist', { name: 'Documents' }).getByRole('tab', { name: 'User guide', selected: true }).waitFor()
