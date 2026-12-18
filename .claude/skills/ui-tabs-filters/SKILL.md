@@ -13,6 +13,7 @@ description: How to build tabs, filter bars and period controls in the Demand Pl
 - `.segmented` — `src/fresh.css` (two to four exclusive options, `role="radiogroup"`, buttons with `role="radio"` and `aria-checked`)
 - `Segmented` — `src/components/ui.tsx` (the segmented control with the keyboard of a radio group: one Tab stop, ← → ↑ ↓ Home End choose, disabled options skipped and greyed; `label`, `options: { key, label, disabled?, title? }[]`, `value`, `onChange`). New segmented controls use it; the hand-built ones are brought onto it area by area
 - `.inline-select` — `src/fresh.css` (a labelled `<select>` inside a toolbar, e.g. Group by)
+- `FilterBar` — `src/components/FilterBar.tsx` (the one filter row, UI-49: one line, ▾ More filters, Reset filters kept in view, ▾ (Fold the filters) folds it, remembered by `id`; `DataTable` wraps its `toolbar` in it — never wrap it again)
 
 ## Rules
 
@@ -47,7 +48,7 @@ A page's filters (not of one table, e.g. a period bar):
 </div>
 ```
 
-The wrapper is a `button-row` with `role="group"` and an `aria-label`, as on Pulse Check (`src/pages/PulseCheckPage.tsx`, its period bar). Do not invent a new wrapper class.
+A page's filter row (not a table's) is a `FilterBar` (UI-49) around those controls: `<FilterBar id="page:<page key>" label="Release filters">…</FilterBar>` — it gives the row its group, one line, More filters and the fold. Do not invent a new wrapper class.
 
 ## Pattern — tabs
 
@@ -67,6 +68,6 @@ The wrapper is a `button-row` with `role="group"` and an `aria-label`, as on Pul
 - [ ] A new segmented control is `Segmented` (arrow keys, one Tab stop); a disabled option has its reason in visible text next to it.
 - [ ] Filter bar order: MultiSelect → segmented → search → Reset filters.
 - [ ] Every control of the row is 36 px (`--control-height`) from the shared rule — no `height`, `min-height`, `line-height` or padding tricks on a field or button of a row; the row is a `button-row` group (or a listed row class) so the rule reaches it.
-- [ ] A table's filter bar is its `DataTable` `toolbar` (a `button-row` group), not a bar above the table.
+- [ ] A table's filter bar is its `DataTable` `toolbar` (a `button-row` group), not a bar above the table; a page's filter row is a `FilterBar` (UI-49); the label of Reset filters is exactly "Reset filters" (the row keeps it in view).
 - [ ] Period defaults to the top-bar month; one period control at most.
 - [ ] An Epic filter is `MultiSelect` with `search` and "#id title" options.

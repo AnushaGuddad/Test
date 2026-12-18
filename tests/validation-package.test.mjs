@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { idsIn, readKnownIssues, readRequirements, readTestCases } from '../scripts/traceability.mjs'
 
 // The Validation Package documents (DOC-09, DOC-11): each has its required sections, its own IDs are unique, and every
@@ -14,8 +14,9 @@ const sections = {
   'SECURITY-ASSESSMENT.md': ['## 1. Scope and assets', '## 2. Code analysis and penetration test', '### 2.2 Findings', '### 2.3 Controls confirmed working', '## 3. Product security risk assessment', '## 4. Mitigations and their trace to the requirements', '## 5. Re-assessment'],
   'DFMEA.md': ['## 1. Credentials and connections', '## 2. Reading and writing Azure DevOps', '## 3. Capacity, baselines and releases', '## 4. Storage, sharing and recovery', '## 5. Exports, imports and rendering', '## 6. Update and deployment', '## 7. Summary'],
   'DEVELOPMENT-PROCESS.md': ['## 1. Intended use and classification', '## 2. Roles', '## 3. Life-cycle model', '## 4. Change procedure (one pull request)', '## 5. Verification strategy', '## 6. Computer Software Assurance (FDA CSA) approach', '## 7. Risk management file', '## 8. Configuration management', '## 9. Problem resolution', '## 10. Training and competence', '## 11. Gaps against the standards (as of this revision)'],
-  'KNOWN-ISSUES.md': ['## 1. Known bugs (KB)', '## 2. Open issues (OI)', '## 3. Accepted residual risks', '## 4. Accepted limitations'],
+  'KNOWN-ISSUES.md': ['## 1. Open', '### 1.1 Known bugs (KB)', '### 1.2 Open issues (OI)', '### 1.3 Accepted residual risks', '### 1.4 Accepted limitations', '## 2. Fixed', '### 2.1 Fixed bugs (KB)', '### 2.2 Closed open issues (OI)', '### 2.3 Closed residual risks', '### 2.4 Closed limitations'],
   'SOFTWARE-COMPONENTS.md': ['## 1. In-house components', '## 2. Third-party components (SOUP)', '## 3. Platforms and services', '## 4. Known vulnerabilities in third-party components'],
+  'TECHNICAL-DESIGN.md': ['## 1. Purpose', '## 2. Architecture overview', '## 3. Detail by requirement area'],
   'REQUIREMENTS-SPECIFICATION.md': ['## 2. Stakeholders and use cases', '## 3. User requirements', '## 4. System requirements', '## 5. Detailed requirements', '## 6. Non-functional requirements', '## 7. Interface requirements', '## 8. Open issues', '## 9. Traceability'],
 }
 
@@ -47,7 +48,7 @@ test('every ID cited in the package exists where it is defined', () => {
   ])
   // Prefixes that are not cross-references: asset and boundary labels, test data, environments, document IDs.
   const local = /^(A|B|TD|ENV|S|O|D|RPN|DPH|SRS|TP|VP|SA|KI|SC|SDP|DFMEA|CFR|ISO|IEC|GHSA|CVE|SHA|QMS|L|X|Q)$/
-  for (const file of ['VALIDATION-PACKAGE.md', 'SECURITY-ASSESSMENT.md', 'DFMEA.md', 'DEVELOPMENT-PROCESS.md', 'KNOWN-ISSUES.md', 'SOFTWARE-COMPONENTS.md']) {
+  for (const file of ['VALIDATION-PACKAGE.md', 'SECURITY-ASSESSMENT.md', 'DFMEA.md', 'DEVELOPMENT-PROCESS.md', 'KNOWN-ISSUES.md', 'SOFTWARE-COMPONENTS.md', 'TECHNICAL-DESIGN.md']) {
     const text = doc(file).replace(/`[^`]*`/g, '').replace(/\d+ CFR \d+\.\d+\(\w\)/g, '').replace(/ISO \d+(:\d+)?/g, '').replace(/IEC \d+/g, '')
     // Test-case IDs are matched whole first, so that "INS-01" inside "TC-INS-01" is not read as a requirement.
     const cited = [...new Set([...idsIn(text.replace(/\bTC-[A-Z]+-\d+\b/g, '')), ...[...text.matchAll(/\b(TC-[A-Z]+-\d+)\b/g)].map((m) => m[1])])]
@@ -65,5 +66,33 @@ test('the package index lists every document in docs/, and the app bundles them 
   for (const file of Object.keys(sections)) {
     if (file !== 'VALIDATION-PACKAGE.md') assert.ok(index.includes(`[${file}](${file})`), `VALIDATION-PACKAGE.md lists ${file}`)
     assert.ok(bundled.includes(`docs/${file}?raw`), `${file} is bundled for the Documentation page`)
+  }
+})
+
+// DEVELOPMENT-PROCESS.md §12: the detail of each requirement area goes to TECHNICAL-DESIGN.md under the area's prefix, so
+// every prefix of the requirement rows has its section there (use cases, user and system requirements excepted).
+test('TECHNICAL-DESIGN.md has a section for every requirement area prefix', () => {
+  const { detailed } = readRequirements()
+  const design = doc('TECHNICAL-DESIGN.md')
+  const prefixes = [...new Set(detailed.map((req) => req.id.split('-')[0]))]
+  for (const prefix of ['NFR', 'IF']) if (!prefixes.includes(prefix)) prefixes.push(prefix)
+  for (const prefix of prefixes) assert.match(design, new RegExp(String.raw`^### .+ \(${prefix}\)`, 'm'), `TECHNICAL-DESIGN.md has a section for ${prefix}`)
+})
+
+// DOC-17 (TC-DOC-07): the Documentation page groups the documents by the phases of the V-model map, in its order.
+test('DOC-17: every bundled document has a phase, in the order of the V-model map (TC-DOC-07)', () => {
+  const bundled = readFileSync(new URL('../src/docs/index.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
+  const phases = JSON.parse(/export const docPhases = (\[[^\]]+\])/.exec(bundled)[1].replaceAll("'", '"'))
+  assert.deepEqual(phases, ['Start here', '1 Plan', '2 Design inputs', '3 Risk and security', '4 Design outputs', '5 Verification', '6 Validation', '7 Release and transfer', 'Reference'])
+  const entries = [...bundled.matchAll(/\{ file: '([^']+)', label: '[^']+', source: \w+, phase: '([^']+)' \}/g)].map((m) => ({ file: m[1], phase: m[2] }))
+  const files = readdirSync(new URL('../docs/', import.meta.url)).filter((file) => file.endsWith('.md'))
+  assert.deepEqual(entries.map((e) => e.file).sort(), files.sort(), 'every document in docs/ has one entry with a phase')
+  const order = entries.map((e) => phases.indexOf(e.phase))
+  assert.ok(order.every((n) => n >= 0), 'every phase is one of the list')
+  assert.deepEqual(order, [...order].sort((a, b) => a - b), 'the documents are listed in phase order')
+  const map = doc('VALIDATION-PACKAGE.md').split('### 1.1 V-model map')[1].split('\n## ')[0]
+  for (const { file, phase } of entries) {
+    if (phase === 'Start here') continue
+    assert.match(map, new RegExp(String.raw`^\| ${phase} \| [^|]*${file.replace(/[.]/g, '\\.')}`, 'm'), `VALIDATION-PACKAGE.md §1.1 puts ${file} under ${phase}`)
   }
 })

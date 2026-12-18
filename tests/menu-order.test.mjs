@@ -106,6 +106,10 @@ test('PGB-46: ↑ ↓ of an added page skip the tab pages and move a shown page 
   assert.equal(movePage(layout, pages, 'c', 1, ['tv']), layout, 'C is the last page: the tab pages are not slots of the group')
   assert.equal(down.pages.t.order, 5, 'a tab page keeps its place (its order is its host’s tabs)')
   assert.deepEqual(order(movePage(layout, pages, 'h', -1, ['tv'])), ['a', 'h', 'b', 'c'], 'a hidden page moves one place')
+  // KB-352: a move keeps the page's rights (who may add and change rows, PGB-41…).
+  const rights = placePage(layout, 'b', { contribute: 'named', contributors: ['x@example.com'], sharedRows: true })
+  const kept = movePage(rights, pages, 'b', 1, ['tv']).pages.b
+  assert.deepEqual([kept.contribute, kept.contributors, kept.sharedRows], ['named', ['x@example.com'], true])
 })
 
 test('PGB-47: a page renamed elsewhere (its file moved) is read again when the folder is listed, unless it is the page in use with unsaved edits (TC-PGB-38)', () => {
