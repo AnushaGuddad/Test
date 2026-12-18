@@ -35,7 +35,7 @@ const repository = () => fakeGitHub({ files: {
 } })
 
 async function person(gh, email) {
-  const context = await app.browser.newContext({ viewport: { width: 1400, height: 1000 }, deviceScaleFactor: process.env.MENU_ORDER_SHOTS ? 2 : 1 })
+  const context = await app.browser.newContext({ viewport: { width: 1400, height: process.env.MENU_ORDER_SHOTS ? 2600 : 1000 }, deviceScaleFactor: process.env.MENU_ORDER_SHOTS ? 2 : 1 })
   await context.clock.install()
   await context.addInitScript((work) => {
     localStorage.setItem('demand-planning-setup-guide-v1', 'dismissed')

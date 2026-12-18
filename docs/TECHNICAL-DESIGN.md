@@ -39,6 +39,8 @@ Each section takes the detail of its area when the area is rewritten. Write it u
 
 Detail for NAV-xx requirements goes here.
 
+**Tool Validations sources (NAV-63).** `toolSourceRefs` reads the `azure` and `windchill` sources of `tool-validations.json` (their `ref` is a connection id or an export id). `otherMenuViews` takes them out of Other views and returns them as `tool`. `AppSidebar` lists them right after the Tool Validations entry of Release Details. `releasePins` keeps their pin ids and puts them in the group Release Details.
+
 ### Overview and Team overview (OV)
 
 Detail for OV-xx requirements goes here.
@@ -199,6 +201,14 @@ Detail for STR-xx requirements goes here.
 ### Page builder (PGB)
 
 Detail for PGB-xx requirements goes here.
+
+**Order of the groups (PGB-44).** Every group entry in `menu-layout.json` can have `order`. A custom group always has one. `menuGroups` uses the orders only when every built-in group has one (`hasGroupOrder`); otherwise it gives the default order: the built-in groups, with the custom groups after On-Demand. `moveGroup` writes 1…n on all groups. `resetGroupOrder` takes the orders off the built-in groups. Equal orders keep the default order. The merge (`mergeMenuLayoutText`) merges `order` field by field, as every other field. An older app drops the built-in orders when it saves; the menu then shows the default order (LIM-731). Admin (Settings) is not a layout group and stays last.
+
+**Order of the pages of the tool (PGB-45).** A built-in group entry can have `pageOrder`, a list of page ids of that group (`builtInPagesInGroup`: Data Insights, My Work, Data & governance; not Release Details). The parser drops unknown ids. `builtInPagesOf` gives the kept order, then the pages not in the list in build order. The sidebar, Customize menu and the Home tiles use it.
+
+**Tab pages and ↑ ↓ (PGB-46).** The Pages table builds its rows per group: pages of the tool, Tool Validations tabs (in Release Details), then each added page followed by its tab pages (`tabOf`). `movePage` leaves out tab pages, moves a shown page past hidden ones, and keeps every field of the page's place (also `contribute`, `contributors`, `sharedRows`, KB-352).
+
+**Renamed pages (PGB-47).** `listOnDemand` marks a page as `moved` when its file stem changed. `pageListChange` reads such a page again, unless it is the page in use with unsaved edits. `usePageGitChanges` lists the folder quietly when the open-app check finds a changed file in `on-demand/`. Menu groups & pages allows no change until `menu.loaded`.
 
 ### On-Demand Dashboard pages (DSH)
 
