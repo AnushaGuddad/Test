@@ -480,7 +480,7 @@ Cases marked **UAT** are also run in acceptance testing.
 
 **TC-OV-10 Releases summary, tracking Feature and approval dates** — Req QV-18, QV-19, OV-10 — L1 `release-overview.test.mjs`, `format.test.mjs`, `release-source.test.mjs` (the same UTC instant is shown as 30 September in New York and 1 October in India, and counted in its UTC month for everyone); browser check in Asia/Kolkata with CP, DP and IOCC loaded from Git: October shows three stream quadrants and the total (3 releases, 4 documents); September shows the CP release approved 29 Sep 18:30 UTC as “September 30, 2026”, in both the quadrant and the CP view.
 
-**TC-PERF-01 Pages load on demand** — Req NFR-08 — L1 `bundle-split.test.mjs` ("NFR-08: pages load on demand — the shell imports only the Home page; the documents come with the Documentation page (TC-PERF-01)"); E2E `main-script-size.e2e.mjs` ("NFR-08: the main script index-*.js of the build stays under 1,000,000 bytes (300,000 compressed) (TC-PERF-01)", reads the build, no browser, runs in CI after `pnpm build:web`); E2E every page opened through `navigate` (helpers.mjs waits for the page's code) and "TC-DOC-01" (the documents load with the page); browser check: `pnpm build:web` lists the main script under 1 MB (300 KB compressed) and one chunk per page.
+**TC-PERF-01 Pages load on demand** — Req NFR-08 — L1 `bundle-split.test.mjs` ("NFR-08: pages load on demand — the shell imports only the Home page; the documents come with the Documentation page (TC-PERF-01)"); E2E `main-script-size.e2e.mjs` ("NFR-08: the main script index-*.js of the build stays under 1,000,000 bytes (300,000 compressed) (TC-PERF-01)", reads the build, no browser, runs in CI after `pnpm build:web`); E2E every page opened through `navigate` (helpers.mjs waits for the page's code) and "TC-DOC-01" (the documents load with the page); since HLP-09 the documents and the README are imported only by the Documentation page and the Ask the app drawer, which loads on demand; browser check: `pnpm build:web` lists the main script under 1 MB (300 KB compressed) and one chunk per page.
 
 **TC-PERF-02 Rendered with Preact, pinned, compat layer guarded** — Req NFR-10 — L1 `preact-compat.test.mjs` ("preact is pinned to an exact version that matches the lockfile (TC-PERF-02)"; "Preact's build still keeps a rendered vnode's element in __e, which preactCompat reads (TC-PERF-02)"; "preactCompat is imported first by the app and the published-page viewer, and vite aliases react to preact/compat (TC-PERF-02)"); E2E the full suite `pnpm test:e2e` and `E2E_CPU_SLOWDOWN=4 pnpm test:e2e` as regression evidence (parts 1–4 of `src/preactCompat.ts`: effects after a click or key, focus and `tabIndex` / `maxLength` / `autoFocus`, empty attributes removed, an input's `value` attribute) — no scenario of its own.
 - Pre: a clean checkout with `pnpm install --frozen-lockfile`; `pnpm build:web` done for the E2E runs.
@@ -2072,7 +2072,7 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
   1. Open Documentation.
   2. Open each tab.
 - Expected:
-  - There is one tab per file in `docs/`, in the order of DOC-01, User guide first.
+  - There is one tab per file in `docs/`, User guide first.
   - Headings, tables, nested lists, bold text and code display formatted, with no raw Markdown characters such as `|---|` or `**`.
   - The panel shows "docs/{file} · this build".
   - Inspection: the Markdown component builds React elements and does not use `dangerouslySetInnerHTML`.
@@ -2096,7 +2096,7 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
   3. Open Known issues, Software components, Security assessment, DFMEA and Development process.
   4. In Security assessment §4, follow a mitigation's requirement ID to Requirements and its test case ID to the Test plan.
 - Expected:
-  - The Validation package tab lists the thirteen documents with their standard clauses and the approval table.
+  - The Validation package tab lists the documents of the package, the V-model map (§1.1) with their standard clauses and the approval table.
   - The matrix header shows 0 requirements in force without a test case and 0 trace gaps; §8 says "None".
   - Every document opens, rendered; the Known issues register has the KB, OI, residual-risk and limitation tables; the components inventory lists the in-house files by layer, the SOUP table with versions and licences, and the audit result.
   - The IDs resolve: the requirement row exists and the test case exists and names that requirement.
@@ -2117,6 +2117,17 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
   - The clip plays from the build without sound; the steps next to it describe the same task in full.
   - No section is a placeholder: My dashboard editing, Save view for everyone and the chart editor's tabs are described with their steps and screenshots.
   - The **Quick start** names each button it asks you to click and where it is (the top bar from left to right; ＋ Add a new activity, Planned (h) / Actual (h) and Save n activities on Time Writing; the type filter, Edit and Close <type> on My Tasks [Board]; ＋ Add block… and Customize on My dashboard), each with a close-up that outlines those buttons (`qs-top-bar`, `qs-time-writing`, `qs-my-tasks`, `qs-my-dashboard`); its clip outlines each button in turn.
+
+**TC-DOC-07 Documents grouped by V-model phase** — Req DOC-17 — L1 `validation-package.test.mjs` ("DOC-17: every bundled document has a phase, in the order of the V-model map (TC-DOC-07)"); E2E `documents-and-data.e2e.mjs` ("TC-DOC-07: Documentation groups the document tabs under the V-model phases, in order")
+- Steps:
+  1. Open Documentation.
+  2. Read the group names above the tabs, left to right.
+  3. Open Validation package and read §1.1.
+- Expected:
+  - The groups are, in order: Start here, 1 Plan, 2 Design inputs, 3 Risk and security, 4 Design outputs, 5 Verification, 6 Validation, 7 Release and transfer, Reference.
+  - User guide and Quick start are under Start here.
+  - Every other tab is under the phase that §1.1 gives its document.
+  - Version history is under 7 Release and transfer, right before Release notes.
 
 ### 6.19 User interface
 
@@ -2220,7 +2231,7 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 
 **TC-UI-35 Assigned to stays in its column on the Edit form** — Req UI-39, BKL-20 — E2E `backlog.e2e.mjs` ("TC-UI-35: the Edit form of a User Story keeps every field in its own column — Assigned to does not run into State": a User Story read from a fake dev.azure.com into the Edit form at 1440 px; no input, drop-down or person picker of the first row of fields ends past its column — before the fix Assigned to ran 63 px into State; KB-249); browser check: open Edit on a User Story — Assigned to, State, Sprint, Story Points and Priority each in their own box.
 
-**TC-UI-36 The controls of a records table on one line** — Req UI-40, REC-10, UI-37 — E2E `records-on-demand.e2e.mjs` ("TC-UI-36: the Risks table has its filters, Search, Reset filters, Filter by column, Group by and Export on one line of one control height at 1440 px, wrapping at 800 px"): with one synthetic risk and a Severity dropdown (two filters, Status and Severity) at 1440 × 900 the buttons Status: All and Severity: All, Search, Reset filters, Filter by column, Group by, Columns, the density pick list and Export stand on one line (the same top within 3 px), in this order, each 36 px tall (`--control-height`); the filter's label is inside its button ("Status: All ▾"); the filters and the grouping are the groups "Risk filters" and "Group and filter the table"; Tab from Status goes Severity, Search, Reset filters, Filter by column, Group by, Columns, Wrap text, density — the visual order; grouped by Severity, Group by stays on the filters' line (then by and Expand all / Collapse all follow, the table's actions wrap to the right of the next line); at 800 px the controls wrap onto further lines, all inside the window, and the page does not scroll sideways (also with `E2E_CPU_SLOWDOWN=4`); the On-Demand tables (`table-group-filter.e2e.mjs`, TC-UI-20) and Team Capacity (`team-capacity.e2e.mjs`, TC-CAP-50, TC-UI-33) keep their layout ; browser check: Improvements and AI Initiatives at 1280, 1440 and 1920 px and on a phone in both themes — one line where it fits, wrapping otherwise, with more dropdown filters set up; a screen reader names "Status: All" and the groups.
+**TC-UI-36 The controls of a records table on one line** — Req UI-49, UI-40, REC-10, UI-37 — E2E `records-on-demand.e2e.mjs` ("TC-UI-36: the Risks table has its filters, Search, Reset filters, Filter by column, Group by and Export on one line of one control height at 1440 px, wrapping at 800 px"): with one synthetic risk and a Severity dropdown (two filters, Status and Severity) at 1440 × 900 the buttons Status: All and Severity: All, Search, Reset filters, Filter by column, Group by, Columns, the density pick list and Export stand on one line (the same top within 3 px), in this order, each 36 px tall (`--control-height`); the filter's label is inside its button ("Status: All ▾"); the filters and the grouping are the groups "Risk filters" and "Group and filter the table"; Tab from Status goes Severity, Search, Reset filters, Filter by column, Group by, Columns, Wrap text, density — the visual order; grouped by Severity, Group by stays on the filters' line (then by and Expand all / Collapse all follow, the table's actions wrap to the right of the next line); at 800 px the controls wrap onto further lines, all inside the window, and the page does not scroll sideways (also with `E2E_CPU_SLOWDOWN=4`); the On-Demand tables (`table-group-filter.e2e.mjs`, TC-UI-20) and Team Capacity (`team-capacity.e2e.mjs`, TC-CAP-50, TC-UI-33) keep their layout ; browser check: Improvements and AI Initiatives at 1280, 1440 and 1920 px and on a phone in both themes — one line where it fits, wrapping otherwise, with more dropdown filters set up; a screen reader names "Status: All" and the groups. Since UI-49 the scenario opens the real filter row (not every filter in view): the controls in view — ▾, the filters shown, Reset filters, ▾ More filters (n) when something waits behind it, Columns, density, Export — are on one line of one height in that order, and Group by is chosen from More filters.
 
 **TC-UI-37 Every mandatory field is marked** — Req UI-41 — L1 `required-fields.test.mjs` ("UI-41: RequiredMark is the red * hidden from screen readers, RequiredLegend the "* Required" line (TC-UI-37)", "UI-41: a required control is tinted until filled (not when disabled or read-only) and red with its reason once left empty — tokens only (TC-UI-37)", "UI-41: no label says "(optional)" or "— required" — a field without * is optional (TC-UI-37)", "UI-41: every label with a required control carries the * on the line of its text (TC-UI-37)", "UI-41: a form with a required field shows the "* Required" legend (TC-UI-37)"): a scan of `src/` — no label with its own text directly before a required control lacks the \*, the \* always sits in the label's `field-label` span, every file that marks a field shows the legend (or the form that holds it does), no "(optional)" / "— required" / "(required)" in a label or in the Tool Validations field mapping, the tint, border and reason rules use tokens only and `--required-soft` is in the light and both dark token blocks; E2E `required-fields.e2e.mjs` ("TC-UI-37: required fields — a red * on each required label, "* Required" once per form, no "(optional)", a tint until filled and a red border with its reason once left empty (Record risk, Add server; light and dark)", "TC-UI-37: Add server (My settings → Servers and PATs) — Organization / collection and PAT carry the *, Server URL does not; the legend once"): in the Record risk pop-up the legend "\* Required" shows once, the title's label has the red \* (aria-hidden, generated content without alternative text, on the line of the label text), the optional Description none; the empty title is tinted #fff7e0, the normal surface once typed in, and emptied and left (Tab) it has the red border #dc2626 and "Required: fill this in."; in dark mode the tint #2b2410 and the light-red \*; in Add server, Organization / collection and PAT carry the \* and the tint, the accessible name stays "Organization / collection", Server URL has neither; also `record-ai-initiative.e2e.mjs` (Initiative, Tool and Status carry the \*, Benefit and Description not) and `pi-review-form.e2e.mjs` (the bulk review's required column headings carry the \*) ; browser check the forms in light and dark mode at 1440 and 390 px.
 
@@ -2264,6 +2275,10 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 - Pre: E2E: a fresh browser with the roles file.
 - Steps: open an Edit… pop-up, press Escape (closes at once); open it again, type in a field, press Escape → the question; Keep editing → still open with the text; × → Discard changes → closed; open, type, Cancel → closed without a question.
 - Expected: the question shows only after a change, names the pop-up, Keep editing first and Discard changes last; nothing is saved by Discard changes; no console error.
+**TC-UI-44 One filter row you can fold** — Req UI-49, UI-43 — L1 `filter-bar.test.mjs` ("UI-49: the filter row — one line, More filters only when something does not fit, Reset filters kept, the fold remembered per row (TC-UI-44)", "UI-49: every table's filters and the dashboard filter rows use the one FilterBar (TC-UI-44)"); E2E `filter-bar.e2e.mjs` ("TC-UI-44: Team Capacity's filters on one line — More filters shows the rest, Reset filters stays, Filters folds the row with the count in use and stays folded after a reload"); and the sweep of TC-UI-39 (every control of a `.filter-bar` is `--control-height`) ; browser check (Team Capacity, PI Review, Dashboard at 1300 and 900 px).
+- Pre: E2E: the synthetic sample, a 1300 px window.
+- Steps: open Team Capacity; the row shows its first filters, Reset filters and ▾ More filters (n); More filters → every filter shown, Fewer filters → one line again; choose a Region; ▾ (Fold the filters) → the row is one button "▸ Filters · 1 in use"; reload → still folded; ▸ Filters → open again.
+- Expected: the filters before More filters are on one line with Reset filters; n is the number hidden; the fold and its count are right and remembered; no console error.
 
 ### 6.20 CI and deployment
 
@@ -3118,6 +3133,14 @@ Pre: a table page with a Date column "Validation date" and a Number column "Freq
 Pre: as TC-OND-156. Steps: enter each formula and read the field and the rows. Expected: the reasons quoted above; no rolling over to the next month.
 
 **TC-OND-158 A Tool Owner adds the "Next validation date" Formula column** — Req OND-152, OND-145, OND-146, OND-147, OND-148, OND-149, OND-150 — **UAT** — E2E `on-demand-formula.e2e.mjs` ("TC-OND-158: a Tool Owner adds the Formula column “Next validation date” = EDATE([Validation date], [Frequency (months)]) — live preview, a wrong kind refused with the reason, the table shows and sorts the dates"); browser check: as the E2E — Set up columns… → add "Next validation date", type Formula, `=EDATE([Validation date], [Frequency (months)])`: the preview on the first rows shows the dates, a wrong kind (`=EDATE([Frequency (months)], 1)`) is refused with the reason, Save keeps the formula with column ids in the page file, and the table shows and sorts the dates.
+
+**TC-OND-160 Edit selected rows: one value in the chosen fields of every ticked row** — Req OND-160, OND-161, OND-162 — L1 `bulk-edit.test.mjs` ("Edit selected rows: the chosen fields get one value in every ticked row, nothing else changes (TC-OND-160)", "Edit selected rows: an empty value clears the field; a row that already holds the values gets no entry (TC-OND-160)"); browser check: TC-OND-163.
+
+**TC-OND-161 Edit selected rows: hidden, locked and other people's rows are skipped and named** — Req OND-160, OND-163, PGR-04 — L1 `bulk-edit.test.mjs` ("Edit selected rows: hidden, locked and not-own rows are skipped and named (TC-OND-161)"); browser check: TC-OND-163 (a contributor cannot tick another person's row).
+
+**TC-OND-162 Edit selected rows: the checks of the pop-up** — Req OND-161 — L1 `bulk-edit.test.mjs` ("Edit selected rows: the pop-up's checks — rows, fields, required, options, numbers, formulas (TC-OND-162)").
+
+**TC-OND-163 Edit selected rows on a Table page: tick, Change {n} rows, Save to Git, History, Background jobs** — Req OND-160, OND-161, OND-162, OND-163, PGR-04 — E2E `bulk-edit.e2e.mjs` ("TC-OND-163: Edit selected rows — the owner ticks two rows, sets the QE once, saved to Git with a History entry per row; a contributor ticks only their own rows"); browser check (also on a 4x slower CPU): tick QER-0001 and QER-0002 → **Edit selected rows (2)…** → "Change 2 rows": Save to Git disabled, tick **Change QE**, type "Sam Example", **Save to Git** — both rows show Sam Example, each with a History entry "Changed with Edit selected rows", the third row unchanged, the selection cleared, Background jobs "Edit selected rows · QE releases": "QE: 2 rows changed". As a contributor, another person's row cannot be ticked; their own row can.
 
 **TC-OND-103 Grouped and filtered On-Demand rows: drawer, search and Export** — Req OND-132, UI-25, UI-26 — E2E `table-group-filter.e2e.mjs` ("TC-OND-103: on a grouped and filtered On-Demand table a row opens in the drawer with Previous / Next in the order shown, a text filter works with the search, and Export writes the filtered rows in the order of the groups"); browser check: group an On-Demand page by a Multi-select column and filter a text column; a row opens in the drawer with "n of m" over the rows shown; Edit and Hide in the row and a row locked by someone else (TC-OND-30) behave as without grouping; Export (Excel and CSV) holds the filtered rows shown once each, in the order of the groups (rows in closed groups left out, TC-UI-25), with a hidden grouped-by column included; the sticky scroll bar (TC-UI-18) follows the table when groups open and close.
 
@@ -5799,9 +5822,33 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 - Expected: the creator's e-mail is the first owner; ＋ Add page… asks who contributes; Page rights… is on the page for its owners and the Tool Owner.
 
 **TC-PGR-03 A Team Member contributes; the owner limits it on the page** — Req PGR-01…PGR-05 — E2E `page-rights.e2e.mjs` ("TC-PGR-03: a Team Member contributes by default and edits only the rows they added; the owner sets \"Only the owners\" in Page rights…, and then the Team Member views only") ; browser check (an On-Demand page as a Team Member and as its owner).
+
+**TC-PGR-04 Contributors can change every row** — Req PGR-07, PGR-04 — L1 `page-builder.test.mjs` ("PGR-07: \"Contributors can change every row\" — off by default; on, every contributor changes any row, not the owners' bulk tools (TC-PGR-04)"); E2E `bulk-edit.e2e.mjs` ("TC-OND-163: …"); browser check: the owner ticks **Contributors can change every row** in ⋯ → Page rights… and saves; a contributor can then tick and edit a row someone else added.
 - Pre: E2E: a mocked GitHub; everyone a Team Member without On-Demand role rights; CoNQ owned by Ana with a row by Tom and a row by Ana.
 - Steps: Tom opens CoNQ; Ana opens ⋯ → Page rights… → Only the owners → Save to Git; Tom opens CoNQ again.
 - Expected: Tom adds rows and edits his row, not Ana's (the reason names who added it), and cannot open Page rights… or Upload Excel…; menu-layout.json holds contribute "owners"; then Tom's ＋ Add row and Edit are disabled with the reason.
+
+### 6.51 Ask the app
+
+**TC-HLP-01 Words of a question** — Req HLP-03 — L1 `ask-the-app.test.mjs` ("HLP-03: words of a question — lower case, no common words, the same light stemming on both sides; ＋ and → are not words (TC-HLP-01)"). Expected: "How do I add a broadcast?" gives the words add and broadcast; add / adding / added, write / writing, broadcast / broadcasts, entry / entries have one stem each; ＋ and → are no words; a question of common words only has none.
+
+**TC-HLP-02 Passages and their anchors** — Req HLP-02 — L1 `ask-the-app.test.mjs` ("HLP-02: a document → passages at headings, bold lead-ins and requirement rows; anchors are the Documentation page's heading ids; Contents left out (TC-HLP-02)"). Expected: a lead-in sentence right under a heading stays in the heading's passage, a title-only lead-in starts one; the Contents list and images are left out; two headings of one name get the ids broadcasts and broadcasts-1; every User guide passage's anchor is a heading id of the Documentation page; a requirement row is a passage "BRD-04 Add a broadcast" with only its requirement text; each bold-led item of a README list is a passage, while a User guide list stays with its introducing sentence.
+
+**TC-HLP-03 Ranking, the User guide first** — Req HLP-04 — L1 `ask-the-app.test.mjs` ("HLP-04: ranking — the User guide first for "how do I add a broadcast"; at least half of the words; at most three; best first (TC-HLP-03)"). Expected: three passages, best first, the User guide's how-to "Admin › Broadcasts" first — never a "What's new" passage first for the four sample questions, while a "What's new" passage alone is still found; "where do I find Backlog Health", "what is View as" and "how do I connect Azure DevOps" give the guide's section of that name first (Backlog Health with its whole list, not only its first line); the same text in the README comes after the User guide; a passage with one word of three does not count.
+
+**TC-HLP-04 Places a passage names** — Req HLP-05 — L1 `ask-the-app.test.mjs` ("HLP-05: the places a passage names — Admin → Settings page → section and bold pages of the menu, in order, at most three, never a hidden page (TC-HLP-04)"). Expected: "Admin → Pages & reports → Broadcasts" gives the Settings page Pages & reports at its section Broadcasts; "Settings → People & access" the page alone; "**Data & governance → Backlog Health**" Backlog Health; a hidden page (KPI tracker), plain text and a second mention give nothing; at most three.
+
+**TC-HLP-05 Plain text, cut at 900 characters** — Req HLP-06 — L1 `ask-the-app.test.mjs` ("HLP-06: plain text — no Markdown marks, no HTML, at most 900 characters cut at a line or sentence; the source path (TC-HLP-05)"). Expected: bold, italic, code and links become their words, an image is left out, an HTML tag in a document stays visible text; a long passage is cut at a sentence end with " …"; no answer to three questions holds Markdown; the drawer renders a passage as one text child (no innerHTML, no Markdown renderer). Inspection: `src/components/AskTheApp.tsx`.
+
+**TC-HLP-06 What the app can do; no answer** — Req HLP-07, HLP-08 — L1 `ask-the-app.test.mjs` ("HLP-07, HLP-08: what the app can do — the README areas; a question the documents do not answer (TC-HLP-06)"). Expected: "What can the app do?", "what are its capabilities", "What is the app for?" are capability questions, "how do I add a broadcast" is not; the answer is the User guide's "What the app is for" and the README's areas (Broadcasts, On-Demand pages …, not Desktop downloads); "xyzzy plugh frobnicate" and "how do I" have no answer.
+
+**TC-HLP-07 Ask how to add a broadcast and go there; nonsense** — Req HLP-01, HLP-04, HLP-05, HLP-06, HLP-08, HLP-09 — **UAT** (UC-59) — E2E `ask-the-app.e2e.mjs` ("TC-HLP-07: "how do I add a broadcast" answers with a User guide passage as text, and Go to … → opens Settings → Pages & reports → Broadcasts; nonsense says nothing matches"). Pre: the synthetic start, the Tool Owner's rights. Steps: 1. Top bar → **Ask the app**. 2. Type "how do I add a broadcast", press Enter. 3. Choose **Go to Pages & reports → Broadcasts →** under the first passage. 4. Open Ask the app again, ask "xyzzy plugh frobnicate". 5. Press Escape. Expected: the drawer opens with the focus in Your question and an empty state with examples; the answer shows "You asked: how do I add a broadcast", at most three passages, the first from "User guide › Admin › Broadcasts" (not the release history) as plain text naming ＋ Add broadcast, with Open in Documentation →; only that one passage is shown, short — Show all gives the whole passage and More answers (2) the other two; step 3 closes the drawer and opens Settings → Pages & reports on Broadcasts; step 4 says "Nothing in the documents of this build matches your question." with Open the User guide →; Escape closes without a question; no request leaves the app; no page error.
+
+**TC-HLP-08 What the app can do; a picture; Open in Documentation at the section** — Req HLP-06, HLP-07, HLP-10 — E2E `ask-the-app.e2e.mjs` ("TC-HLP-08: "What can the app do?" lists the README areas; Open in Documentation → opens the User guide at the passage's section"). Expected: "What can the app do?" shows the User guide's "What the app is for" and at least ten README areas, Broadcasts among them; "where do I find Backlog Health" shows "User guide › Reports › Backlog Health" first with its screenshot (alt text "Backlog Health", loaded from the app itself, opening full size in a new tab), and its Open in Documentation → opens Documentation on the User guide with the heading Backlog Health in the window.
+
+**TC-HLP-10 Short form and pictures** — Req HLP-06, HLP-10 — L1 `ask-the-app.test.mjs` ("HLP-06, HLP-10: the short form — lead line and numbered steps, at most 320 characters; the User guide screenshot of the passage or its section (TC-HLP-10)"). Expected: the short form is the lead sentence and the first sentence of each step (else the first three bullets), "…" when steps are left out, no Markdown; a passage shows its own screenshot, else its section's first, never one from the README; every picture an answer can show is a `user-guide/images/*.png` of the build, shown only through `mediaUrl`; More answers (n) in the drawer.
+
+**TC-HLP-09 No request, loaded on demand, only places one may open** — Req HLP-01, HLP-05, HLP-06, HLP-09 — L1 `ask-the-app.test.mjs` ("HLP-09: in the browser only — the answer code makes no request and holds no key; the drawer loads on demand (TC-HLP-09)"); `bundle-split.test.mjs` (TC-PERF-01). Expected: `src/askTheApp.ts` and `src/components/AskTheApp.tsx` call no fetch, XMLHttpRequest, WebSocket or beacon, name no http(s) address and use no browser storage; the shell imports the drawer only through `lazy()` in `appModules.ts`; the button needs the Documentation page; Go to … → is offered only for allowed pages and Settings sections, Open in Documentation → only with the Documentation page; the drawer never asks to discard. Inspection: the built main script `index-*.js` holds no passage text (TC-PERF-01's size check stays under 300,000 bytes compressed).
 
 ## 7. Requirements coverage matrix
 
@@ -6259,6 +6306,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | DOC-12…14 | TC-DOC-04 |
 | DOC-15 | TC-DOC-05 |
 | DOC-16 | TC-DOC-06 |
+| DOC-17 | TC-DOC-07 |
 | UI-01, UI-02 | TC-UI-01 |
 | UI-03, UI-04 | TC-INS-03 |
 | UI-05 | TC-UI-02 |
@@ -6306,6 +6354,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UI-50 | TC-UI-45 |
 | UI-51 | TC-UI-46 |
 | UI-48 | TC-UI-43 |
+| UI-49 | TC-UI-44, TC-UI-36 |
 | CI-01…04 | TC-INS-04, TC-CI-01 |
 | CI-05 | TC-UPD-01 |
 | CI-06 | TC-CI-02 |
@@ -6641,6 +6690,10 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | OND-150 | TC-OND-154, TC-OND-155, TC-OND-156, TC-OND-158 |
 | OND-151 | TC-OND-152 |
 | OND-152 | TC-OND-156, TC-OND-157, TC-OND-158 |
+| OND-160 | TC-OND-160, TC-OND-161, TC-OND-163 |
+| OND-161 | TC-OND-160, TC-OND-162, TC-OND-163 |
+| OND-162 | TC-OND-160, TC-OND-163 |
+| OND-163 | TC-OND-161, TC-OND-163 |
 | CON-103 | TC-OND-06, TC-OND-07, TC-OND-13, TC-PUB-01 |
 | CON-104 | TC-CON-65 |
 | CON-105 | TC-CON-66, TC-CON-113 |
@@ -7520,6 +7573,17 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | PGR-03 | TC-PGR-01, TC-PGR-03 |
 | PGR-04 | TC-PGR-01, TC-PGR-03 |
 | PGR-05 | TC-PGR-02, TC-PGR-03 |
+| PGR-07 | TC-PGR-04, TC-OND-163 |
+| HLP-01 | TC-HLP-07, TC-HLP-09 |
+| HLP-02 | TC-HLP-02 |
+| HLP-03 | TC-HLP-01 |
+| HLP-04 | TC-HLP-03, TC-HLP-07 |
+| HLP-05 | TC-HLP-04, TC-HLP-07, TC-HLP-09 |
+| HLP-06 | TC-HLP-05, TC-HLP-07, TC-HLP-08, TC-HLP-09, TC-HLP-10 |
+| HLP-07 | TC-HLP-06, TC-HLP-08 |
+| HLP-08 | TC-HLP-06, TC-HLP-07 |
+| HLP-09 | TC-HLP-07, TC-HLP-09 |
+| HLP-10 | TC-HLP-08, TC-HLP-10 |
 
 ### Use-case coverage
 
@@ -7544,7 +7608,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-17 | TC-DSK-01…03, TC-INS-02 |
 | UC-18 | TC-SMP-01, TC-ATM-06, TC-GIT-04, TC-SMP-02 |
 | UC-19 | TC-INS-04, TC-CI-01, TC-CI-02, TC-CI-03, TC-CI-07, TC-CI-08, TC-DOC-03 |
-| UC-20 | TC-DOC-01, TC-DOC-02, TC-DOC-03, TC-DOC-04, TC-DOC-05, TC-DOC-06 |
+| UC-20 | TC-DOC-01, TC-DOC-02, TC-DOC-03, TC-DOC-04, TC-DOC-05, TC-DOC-06, TC-DOC-07 |
 | UC-21 | TC-SCR-01, TC-NAV-53, TC-NAV-54, TC-NAV-55, TC-NAV-60, TC-CON-105, TC-CON-112, TC-NAV-61 |
 | UC-22 | TC-ACC-01, TC-ACC-02, TC-CON-57, TC-CON-58, TC-CON-63, TC-CON-64, TC-CON-65, TC-CON-66, TC-PGB-06, TC-GIT-15, TC-MYD-07, TC-CON-70, TC-CON-71, TC-LST-07, TC-CON-73, TC-CON-90, TC-CON-91, TC-CON-92, TC-CON-93, TC-CON-94, TC-CON-95, TC-CON-110, TC-CON-113, TC-CON-124, TC-CON-127 |
 | UC-23 | *(Retired — QE Mapping removed, see TC-NAV-54)* TC-QEM-01…10 |
@@ -7565,7 +7629,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-38 | TC-CHT-02, TC-CHT-11, TC-CHT-13…27, TC-CHT-29…37, TC-CHT-39, TC-CHT-40, TC-CHT-42, TC-CHT-50…57, TC-CHT-59, TC-CHT-60…69, TC-CHT-71, TC-CHT-72, TC-CHT-73…79, TC-DSH-01…23, TC-OND-129, TC-OND-131, TC-OND-133, TC-OND-135…137, TC-PGB-01…33, TC-TVL-12, TC-TVL-23, TC-TVL-47 |
 | UC-39 | TC-TVL-01…51, TC-TVL-01…33, TC-TVL-01…40, TC-TVL-54, TC-TVL-68, TC-TVL-64…67, TC-CON-125, TC-TVL-69, TC-TVL-70, TC-TVL-71…74 |
 | UC-40 | TC-CON-110, TC-CON-111, TC-EPS-10, TC-PIR-01…61, TC-PIR-64…68, TC-PIR-75…79, TC-PIR-81…119, TC-PIR-140…145, TC-PIR-150…175, TC-PIR-180…195, TC-PIR-210…214, TC-PIR-220…226, TC-PIR-230…238, TC-PIR-240…257, TC-PIR-260…315, TC-PIR-319…343, TC-PIR-319…346, TC-PIR-347, TC-PIR-348, TC-PIR-355…357, TC-PIR-359…369, TC-PIR-370…374, TC-PIR-375, TC-PIR-376…393, TC-PIR-395…404, TC-REC-16, TC-SET-21, TC-SET-24, TC-SET-25, TC-SET-27, TC-SET-42, TC-UI-27, TC-UI-29, TC-PIR-376…382, TC-PIR-406, TC-PIR-407 |
-| UC-41 | TC-LST-01…11, TC-OND-98, TC-OND-99 |
+| UC-41 | TC-LST-01…11, TC-OND-98, TC-OND-99, TC-OND-160…163 |
 | UC-42 | TC-PUB-01…13 |
 | UC-43 | TC-TOUR-01…06 |
 | UC-44 | TC-SPD-01…16 |
@@ -7582,8 +7646,9 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-55 | TC-QFC-01…16 |
 | UC-56 | TC-PIS-01…20, TC-PIS-22…27, TC-CHT-77 |
 | UC-57 | TC-BRD-01…09, TC-BRD-10, TC-BRD-11, TC-BRD-12, TC-BRD-13, TC-SET-13, TC-BRD-14 |
+| UC-58 | TC-PGR-01, TC-PGR-02, TC-PGR-03, TC-PGR-04 |
 | UC-60 | TC-MOV-01, TC-MOV-02, TC-MOV-03 |
-| UC-58 | TC-PGR-01, TC-PGR-02, TC-PGR-03 |
+| UC-59 | TC-HLP-01…09, TC-HLP-10 |
 
 ## 8. Result record
 
