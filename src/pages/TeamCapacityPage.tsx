@@ -71,6 +71,7 @@ export function TeamCapacityPage({ azure, store, month: headerMonth, git, team, 
   const settingsGear = usePageSettingsGear(), gear = useSettingGear()
   // PGB-41: tabs of the page's own after its content (＋ Add tab…, Tabs…, Co-owners… in the page's ⋯).
   const tabsUi = useBuiltinPageTabs('teamcapacity')
+  // UI-STANDARDS §6: the page ⚙ stays last in the page actions.
   const actions = <>{tabsUi.items.length > 0 && <ViewActions label="page Team Capacity" items={tabsUi.items} />}{settingsGear}</>
   const [filter, setFilter] = useState<TeamCapacityFilter>({})
   // CAP-88: the period of Team overview's Year / Quarter / Month (OV-15, OV-16), starting on the top-bar month; not
