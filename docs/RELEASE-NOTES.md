@@ -2,6 +2,14 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v22.7.0 — 2026-12-19
+
+- **Connection presets from Git storage** (CON-160) — the team's pre-filled connections (server, organization, project and query of the Time Writing backlog and the built-in streams' release views) are no longer in the app; the app reads them at start from `connection-presets.json` in your Git storage, next to `custom-streams.json`. Streams already in the shared setup are not affected; after updating, a Tool Owner saves the presets once with **Save connections as presets…** (LIM-742). A PAT in the file is never read.
+- **No company-internal server names in the app** (CON-161) — the code, tests and documents name only example servers; a first-time user no longer gets the Time Writing project filled in.
+- **Save the connection presets from the app** (CON-162) — a Tool Owner saves the connections of the Stream mapping as `connection-presets.json` in Git storage with **Save connections as presets…** in Admin → Streams → Connection presets; the file never holds a PAT, token or password, and a file changed in Git meanwhile is refused. **Download presets** saves them as a file.
+
+PR #294.
+
 ## v22.6.0 — 2026-12-19
 
 - **A copy of Digital Platform has its own bulk dates and milestone Sprints** (STR-28) — Admin → Streams → Bulk creation shows, for each copy, its own bulk creation dates and its own milestone Sprints; the copy's milestone Sprints start Off (a preview only) until a Tool Owner turns them on, and use only the copy's own releases and Epics. Digital Platform's own settings and job do not change. Update every computer first (LIM-741).
