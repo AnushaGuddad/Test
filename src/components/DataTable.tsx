@@ -230,7 +230,8 @@ export function DataTable<T>({ id, columns: ownColumns, rows, rowKey, exportName
   const shownSig = onShown ? JSON.stringify([visible.map(keyOf), Boolean(sortColumn?.value), levels.length > 0]) : ''
   // eslint-disable-next-line react-hooks/exhaustive-deps -- told when the keys shown or the sort / grouping change
   useEffect(() => { onShown?.(visible, { sorted: Boolean(sortColumn?.value), grouped: levels.length > 0 }) }, [shownSig])
-  const [filterRow, setFilterRow] = useState(false)
+  // UI-56: the Filter by column row starts shown when Design defaults → Tabs & filters says so (each table's own Hide filters wins).
+  const [filterRow, setFilterRow] = useState(defaults.filterRowOpen)
   const [savingView, setSavingView] = useState<{ collapsed: boolean } | null>(null)
   const setFilter = (id: string, text: string) => { const next = { ...filters }; if (text.trim()) next[id] = text; else delete next[id]; setLayout({ filters: next }) }
   const regroup = (next: string[]) => setLayout({ groupBy: next })

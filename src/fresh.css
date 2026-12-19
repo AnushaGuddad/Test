@@ -1024,7 +1024,7 @@ th .info-button{margin-left:4px;padding:0 6px;font-size:10px}
    overlay beside it; header and footer stay, the body scrolls. A row that opens it shows it can be clicked and focused. */
 .drawer-backdrop{position:fixed;inset:0;background:var(--overlay);z-index:1000;display:flex;justify-content:flex-end;animation:drawer-fade .16s ease-out}
 body:has(.drawer-backdrop){overflow:hidden}
-.drawer{width:min(520px,100vw);height:100%;max-height:100dvh;background:var(--surface);color:var(--text);box-shadow:-18px 0 50px var(--shadow-strong);display:flex;flex-direction:column;border-left:1px solid var(--line);animation:drawer-in .2s ease-out}
+.drawer{width:min(var(--drawer-width,520px),100vw);height:100%;max-height:100dvh;background:var(--surface);color:var(--text);box-shadow:-18px 0 50px var(--shadow-strong);display:flex;flex-direction:column;border-left:1px solid var(--line);animation:drawer-in .2s ease-out}
 .drawer:focus{outline:none}.drawer:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .drawer-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 20px 14px;border-bottom:1px solid var(--line)}
 .drawer-heading h2{margin:3px 0 0;font-size:16px;color:var(--heading);overflow-wrap:anywhere}
@@ -1624,6 +1624,19 @@ input[type=color].pir-colour{width:64px;height:36px;padding:2px !important;min-w
 /* On a one-line table the row's filters flow on the table's own line with its controls (UI-40), as before. */
 .data-table-one-line>.filter-bar:not(.filter-bar-folded){display:contents}
 .filter-bar-folded{flex:0 1 auto}
+/* UI-55: KPI tiles per row and room from Design defaults (Metrics reads them); Auto keeps the count rule of §9. The
+   breakpoints (two tiles under 1000 px, one on a phone) still apply. */
+@media(min-width:1000px){html body .metric-grid[data-per-row="4"]:not(.od-kpi-cards):not(.od-kpi){grid-template-columns:repeat(4,minmax(0,1fr))}html body .metric-grid[data-per-row="5"]:not(.od-kpi-cards):not(.od-kpi){grid-template-columns:repeat(5,minmax(0,1fr))}html body .metric-grid[data-per-row="6"]:not(.od-kpi-cards):not(.od-kpi){grid-template-columns:repeat(6,minmax(0,1fr))}}
+.metric-grid[data-size="roomy"]{gap:20px}.metric-grid[data-size="roomy"] article{padding:22px 24px}
+/* UI-52: Design defaults — the page's actions, the fixed rules, the preview's screen choice and the page-layout sample. */
+.design-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.design-page .settings-sections{flex-wrap:wrap;overflow:visible;row-gap:6px}
+.design-width-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:560px){.design-width-row{grid-template-columns:1fr}}
+.design-rules{margin:0;padding-left:18px;display:grid;gap:6px;font-size:13px;color:var(--text-2)}
+.design-preview-window{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface-2);block-size:120px;display:flex;box-sizing:border-box}
+.design-preview-page{flex:1;border-radius:6px;background:var(--surface)}
+.design-preview-page[data-border="on"]{border:1px solid var(--field-border)}
+.design-preview-values{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0;font-size:13px}.design-preview-values dt{color:var(--text-2);font-weight:700}.design-preview-values dd{margin:0;font-variant-numeric:tabular-nums}
 
 /* UI-51: Design defaults → Tables → Alternating row colours — every second body row tinted (not group, total or highlighted
    rows, which keep their own look); hover as every table. The tint is --row-stripe (KB-351): --surface-2 is too close to

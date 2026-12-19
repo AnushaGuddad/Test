@@ -128,6 +128,59 @@ Detail for DOC-xx requirements goes here. The first entries:
 
 Detail for UI-xx requirements goes here.
 
+#### UI-52 Design defaults page
+
+- Product owner, 18 Dec 2026: "Make design defaults as a separate page in Admin and move sections as tabs", "Also bring in the page layout into this", "Do a clean up".
+- Admin → **Design defaults** is the page after Pages & reports (`settingsTabs.ts`, page key `design`). It needs the right "Table, chart and page defaults" (`layout.defaults`). It loads when opened (`DesignDefaultsPage.tsx`, lazy in `AdminPage.tsx`).
+- Tabs, in order (`designTabs.ts`): Page layout, Panels, Forms, Pop-ups, Drawers, Tables, Buttons, Tabs & filters, Messages, KPI cards, Charts, Colours & type, Dates & numbers, UI defaults. The last tab is remembered.
+- A tab with values to set shows a summary with **Edit…**, **How it looks** and **Fixed rules**. Edit… is a pop-up with the fields, a live preview, Cancel and Save. Save is enabled only after a change (`DesignTabs.tsx`).
+- One **Reset to the built-in defaults…** for the page asks first: "Reset every design default?", Cancel, **Reset for everyone**.
+- Every save writes an audit entry with the changed keys and the person's name. The values stay in `table-defaults.json` (key `tableDefaults`).
+- Old places open the new page (SET-28): `tables`, `pack:tables`, `look:tables` and `pages:tables` (a remembered Pages & reports tab follows).
+
+#### UI-53 Pop-up widths
+
+- Product owner, 18 Dec 2026: "set defaults in terms of percentages"; chose a share of the window with a minimum and a maximum.
+- Each size (Pop-up, Wide pop-up, Large editor) is `{ pct, min, max }`. Lists: share 30–100 %, at least 320–800 px, at most 520–1600 px (`widthChoices`).
+- The app root gets `--popup-width`, `--popup-wide-width`, `--popup-large-width` as `clamp(min px, pct vw, max px)`. The `.modal` rules keep `min(var(…),100%)`, so a phone uses its whole width.
+- Built in: 50 % 480–620 px, 50 % 560–680 px, 90 % 720–1180 px. On a 1440 px screen that is 620, 680 and 1180 px, as before.
+- An older file with a number (px) is read as the same width on a 1440 px screen (`widthFromPx`). An unlisted value falls back to the built-in. "At least" above "at most" cannot be saved; when read, the lower limit is lowered.
+- The preview draws the widths on a screen of 1024, 1280, 1440, 1920 or 2560 px. Fonts and control heights stay fixed.
+
+#### UI-54 Drawer width
+
+- `--drawer-width`, built in 40 %, 400–520 px (520 px on 1440 px). The `.drawer` rule keeps `min(var(--drawer-width),100vw)`; a phone uses the whole width.
+- Whether a row opens in a drawer or a pop-up stays each table's own.
+
+#### UI-55 KPI cards
+
+- Tiles per row: Auto (built in: the count rule of UI-STANDARDS §9), 4, 5 or 6, from 1000 px. Room: Compact (built in) or Roomy.
+- `Metrics` reads both from `useTableDefaults()` and sets `data-per-row` and `data-size`. Tile rows built by hand do not follow (LIM-719). A change against last month on a tile is top-10 item D7, not done.
+
+#### UI-56 Filters
+
+- **Filter rows start folded** (built in: open): `FilterBar` (UI-49) starts folded when the person has no own choice for that row (`demand-planning-filter-bars-v1`).
+- **The Filter by column row starts shown** (built in: hidden): `DataTable` starts its filter row from `filterRowOpen`.
+
+#### UI-57 Dates and numbers
+
+- Date format: As built in (long dates in text, "5 Dec 2026" in tables), 18 Dec 2026, 2026-12-18 or 18/12/2026. Hour decimals 0, 1 or 2 (built in 2). Thousands separator on (built in) or off.
+- The app sets the format once for the helpers of `format.ts` (`setDisplayFormat`): `formatDate`, `formatShortDate`, `formatDateTime`, `formatHours`, `formatInteger`. The PI Review Meeting deck uses these helpers too.
+- Exports keep real dates (Excel and CSV) and file names keep YYYY-MM-DD. Text a page formats by itself does not follow (LIM-719).
+
+#### UI-58 Team page layout
+
+- Product owner, 18 Dec 2026: chose "Team default + own".
+- Margins top, right, bottom, left (0–64 px) and the border, built in 10 / 20 / 10 / 20 px with the border (`pageLayout` in the design defaults).
+- Order: the person's own layout (Look & feel, `demand-planning-page-layout-v1`), else the team default, else built in (`effectivePageLayout`).
+- Look & feel shows **Team default** or **Your own layout**. **Use the team default** removes the own layout. A layout saved before this version counts as the person's own.
+
+#### UI-59 Fixed rules per component
+
+- Product owner, 18 Dec 2026: "Every UI / UX design is there — put it in Design Defaults."
+- Each tab lists the fixed rules of its kind of component, a line each (`designTabs.ts`), and **Read §n in Documentation →**. The link opens the Documentation page on that heading with `openDocAt` (HLP-06), through the leave guard.
+- Tabs without values to set: Panels, Forms, Buttons, Messages, Colours & type, UI defaults.
+
 ### Build and deployment (CI)
 
 Detail for CI-xx requirements goes here.
