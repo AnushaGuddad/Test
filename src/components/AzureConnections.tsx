@@ -27,6 +27,7 @@ import { FeatureEpicsPanel } from './FeatureEpicsPanel'
 import { ReleaseCountsAdmin } from './ReleaseCounts'
 import { BulkEpicsPanel } from './BulkEpicsPanel'
 import { DpBulkDatesPanel } from './DpBulkDatesPanel'
+import { dpCopyNames } from '../bulkEpics'
 import { DpMilestoneSprintsPanel } from './DpMilestoneSprintsPanel'
 import { markViewsSynced, shareStreamMapping } from '../viewDefinitions'
 import { recordJob } from '../backgroundJobs'
@@ -467,7 +468,7 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
     {show('epics') && <FeatureEpicsPanel store={store} items={azure.items} canManage={canManage} />}
     {show('bulk') && <BulkEpicsPanel store={store} items={azure.items} canManage={canManage} git={git} mode="shared" />}
     {show('mybulk') && <BulkEpicsPanel store={store} items={azure.items} canManage={canManage} git={git} mode="mine" />}
-    {show('bulk') && <DpBulkDatesPanel store={store} profiles={connectionProfiles} canManage={canManage} git={git} />}
+    {show('bulk') && ['DP', ...dpCopyNames()].map((name) => <DpBulkDatesPanel key={name} stream={name} store={store} profiles={connectionProfiles} canManage={canManage} git={git} />)}
     {show('bulk') && <DpMilestoneSprintsPanel store={store} canManage={canManage} git={git} />}
     {show('counts') && <ReleaseCountsAdmin key={`${stream ?? ''}:${countsMonth ?? ''}`} store={store} canManage={canEnterCounts} month={countsMonth ?? utcMonthKey()!} initialStream={stream} fixed={Boolean(stream && countsMonth)} />}
     {show('views') && <Panel className="connection-panel" eyebrow="STEP 3" title="Other views" info="Any other Azure DevOps view: custom queries, backlog views and background sources. Each is saved as soon as it is fetched (an empty Time Writing result never replaces saved data without asking). Nothing is written to Azure DevOps when fetching. Connections on a server with a PAT need no PAT of their own."
