@@ -4,7 +4,7 @@ import { actionRow, cachedRoles, infoText, loadSample, navigate, openGitStorage,
 import { fakeGitHub } from './fakeGitHub.mjs'
 
 // Shell, navigation and first-run scenarios of the UAT (TC-NAV-01, TC-NAV-03, TC-NAV-37, TC-NAV-52, TC-NAV-53, TC-HIS-01, TC-ACC-04, TC-NAV-31, TC-NAV-33, TC-UI-01, TC-SMP-01,
-// TC-UPD-02, TC-GIT-06, TC-GIT-16, TC-GIT-17, TC-GIT-20, TC-SET-05, TC-UI-29), automated against the built web app.
+// TC-UPD-02, TC-DSK-06, TC-GIT-06, TC-GIT-16, TC-GIT-17, TC-GIT-20, TC-SET-05, TC-UI-29), automated against the built web app.
 let app
 before(async () => { app = await startApp() })
 after(async () => { await app.stop() })
@@ -19,6 +19,17 @@ test('TC-NAV-01 / TC-NAV-17: the sidebar shows the groups in order, with Documen
   for (const entry of ['My dashboard', 'Team overview', 'Pulse Check', 'My Tasks [Board]', 'Time Writing', 'Sprint check', 'Backlog Health', 'Overview', 'Streams', 'People & access', 'Pages & reports', 'Data & history', 'Documentation']) assert.ok(entries.some((item) => item.endsWith(entry)), `${entry} is in the menu`)
   assert.match(await text(page.locator('footer.app-footer')), /v\d+\.\d+\.\d+/, 'the footer shows the version (NAV-15, NAV-49)')
   assert.equal(await page.locator('header.topbar').getByRole('button', { name: /^Profile/ }).count(), 1, 'My settings opens from the profile at the top right (SET-15, NAV-48)')
+  assert.equal(await page.getByRole('button', { name: 'ChatGPT' }).count(), 0, 'the web app shows no ChatGPT button: the panel is desktop only (DSK-12, TC-DSK-06)')
+  assert.deepEqual(errors, [])
+  await context.close()
+})
+
+test('TC-DSK-06: the ChatGPT button shows in the top bar only with the desktop bridge, and asks the desktop app to open the panel', async () => {
+  const { page, context, errors } = await openPage(app, { init: () => { window.chatGptCalls = 0; window.desktopChatGpt = { toggle: async () => { window.chatGptCalls += 1; return { open: true } }, onClosed: () => () => {} } } })
+  const button = page.locator('header.topbar').getByRole('button', { name: 'ChatGPT' })
+  await button.click()
+  await page.locator('header.topbar button[aria-pressed="true"]', { hasText: 'ChatGPT' }).waitFor()
+  assert.equal(await page.evaluate(() => window.chatGptCalls), 1)
   assert.deepEqual(errors, [])
   await context.close()
 })
