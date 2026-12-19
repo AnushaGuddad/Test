@@ -2302,7 +2302,6 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 - Steps: group by Assignee; close and open the merged group; read the cells.
 - Expected: one group "Rita Gomez 4 rows" (the spelling most rows use); closing it hides all 4 rows; the cells keep "rita gomez" and "RITA GOMEZ"; a saved pick-list filter in another case still matches; a pick list offers each value once.
 
-**TC-UI-46 Alternating row colours** — Req UI-51 — L1 `design-defaults.test.mjs` ("UI-51: Alternating row colours — a Design default of every table, off unless set; kept from Git as a yes/no only (TC-UI-46)"); E2E `documents-and-data.e2e.mjs` ("TC-UI-46: Alternating row colours — switched on in Design defaults → Tables, every table shows every second row tinted").
 **TC-UI-46 Alternating row colours** — Req UI-51 — L1 `design-defaults.test.mjs` ("UI-51: Alternating row colours — a Design default of every table, off unless set; kept from Git as a yes/no only (TC-UI-46)", "UI-51: the stripe token --row-stripe shows on a light screen — at least 1.15:1 on --surface in the light theme, text still readable on it (TC-UI-46, KB-351)"); E2E `documents-and-data.e2e.mjs` ("TC-UI-46: Alternating row colours — switched on in Design defaults → Tables, every table shows every second row tinted").
 - Pre: E2E: a fresh browser with the roles file.
 - Steps: Design defaults → Tables → Edit… → tick Alternating row colours → Save.
