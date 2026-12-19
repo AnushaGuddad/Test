@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 
 const require = createRequire(import.meta.url)
-const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
+// The Windows runner checks files out with CRLF: patterns below expect \n.
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n')
 const panel = require('../electron/chatgpt-panel.cjs')
 
 test('DSK-13: the ChatGPT panel shows only the OpenAI / ChatGPT hosts and their sign-in pages; other https links go to the system browser (TC-DSK-05)', () => {
