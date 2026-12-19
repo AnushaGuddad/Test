@@ -88,6 +88,15 @@ Other coding agents (e.g. Codex) follow the same rules through `AGENTS.md`, whic
 
 The lead starts every change: it writes the requirement rows and a hand-off brief naming the specialists and what each must do, and lists open questions for the user instead of assuming. The main session runs the specialists from the brief (an agent does not start another agent): Settings / Export (or the main session for other code), then Test Protocol and Automation Testing, then DFMEA and Security, and the lead again for the checklist before the pull request. The agents follow CLAUDE.md and the constraints in it; they do not replace the human review of the pull request.
 
+
+### 4.1 Ruflo (agent tooling)
+
+Ruflo 3.88.0 (github.com/ruvnet/ruflo) is set up in the repository for Claude Code: agents, skills and commands under `.claude/`, its helper scripts in `.claude/helpers`, hooks in `.claude/settings.json`, its settings in `.claude-flow/` and an MCP server `claude-flow` in `.mcp.json` (pinned to 3.88.0, not started by itself). Its plugins (mods) are **not** turned on. Its local memory (`.swarm/`) is not kept in Git.
+
+- This document, `CLAUDE.md`, the agent team of §4 and the UI design skills take precedence over anything ruflo adds. Ruflo's agents and skills are extra tools; they never replace a step of §4 or a check before a push.
+- Every change ruflo helps make goes through the same pull request, documents and checks as any other change.
+- Updating ruflo (a new version, `ruflo init upgrade`, turning on its plugins) is a change of its own, with a pull request, a SECURITY-ASSESSMENT row and a change note.
+
 ## 5. Verification strategy
 
 | Level | What | Tooling | Frequency |
