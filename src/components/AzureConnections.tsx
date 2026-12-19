@@ -2,7 +2,7 @@ import { utcMonthKey } from '../businessTime'
 import { useMemo, useState } from 'react'
 import { EmptyState, Modal, Notice, Panel, Pill, type Tone, Info, RequiredLegend, RequiredMark, SettingsSummary, WriteBlocked } from './ui'
 import { formatDateTime } from '../format'
-import { allStreams, labelOf, sameStream, type StreamDef, defaultMatchThreshold, namesStream, profileForStream, sitStream, streamLabel, streamOfProfile, toolCategoryGuess, toolDocumentsSettingFor, toolQueries, toolRoleLabel, type ToolQueryRole } from '../streams'
+import { allStreams, readsLikeDp, labelOf, sameStream, type StreamDef, defaultMatchThreshold, namesStream, profileForStream, sitStream, streamLabel, streamOfProfile, toolCategoryGuess, toolDocumentsSettingFor, toolQueries, toolRoleLabel, type ToolQueryRole } from '../streams'
 import { ToolQueriesPanel } from './ToolQueriesPanel'
 import { roleQuestion, rolesChanged, streamRoleDiff, streamRoleLabel, streamRoles, streamRoleUse, type RoleQuestion, type StreamRoleKey } from '../streamRoles'
 import { cpReportFor } from '../releaseOverview'
@@ -27,6 +27,7 @@ import { FeatureEpicsPanel } from './FeatureEpicsPanel'
 import { ReleaseCountsAdmin } from './ReleaseCounts'
 import { BulkEpicsPanel } from './BulkEpicsPanel'
 import { DpBulkDatesPanel } from './DpBulkDatesPanel'
+import { dpCopyNames } from '../bulkEpics'
 import { DpMilestoneSprintsPanel } from './DpMilestoneSprintsPanel'
 import { markViewsSynced, shareStreamMapping } from '../viewDefinitions'
 import { recordJob } from '../backgroundJobs'
@@ -71,10 +72,10 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
   // CON-124: Remove one of my own Other views (here, from my file in Git, and by a removal marker on my other computers).
   const [removingOwn, setRemovingOwn] = useState<AzureConnectionProfileSummary | null>(null)
   // SET-29: the Epics to match Features in, one cell per stream row: DP, CP, IOCC and Content from the shared settings
-  // (Choose… opens them; View for everyone else), an added stream's own Epics from custom-streams.json (STR-26, STR-27:
+  // (Choose… opens them; View for everyone else), an added stream's own Epics from custom-streams.json (STR-29, STR-30:
   // the same Choose… and View, by the right to change the stream mapping), else the whole board.
   const [epicsFor, setEpicsFor] = useState<string | null>(null)
-  // STR-27: an added stream's ticks are a draft of this page (filled when the pop-up opens, dropped when it closes):
+  // STR-30: an added stream's ticks are a draft of this page (filled when the pop-up opens, dropped when it closes):
   // nothing is written while ticking, Save Epics to Git writes it once, Cancel drops it. epicsSave: what the pop-up
   // shows while it writes and when the write failed (as the Add / Edit stream pop-up does).
   const [epicsDraft, setEpicsDraft] = useState<number[] | null>(null)
@@ -109,7 +110,7 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
       return `The connection “${viewName}” copies “${viewNameOf(profile)}” (same server, project and query)${copied ? `, with its ${copied} Formula column${copied === 1 ? '' : 's'}` : ''}.`
     },
   }
-  // STR-27: the Epics an added stream matches its Features in are saved with the stream itself (custom-streams.json in
+  // STR-30: the Epics an added stream matches its Features in are saved with the stream itself (custom-streams.json in
   // Git), and the save is recorded in the audit as the built-in streams' Epics are — the planning store is the page's,
   // so the Stream mapping writes the entry and useStreamEditor calls it with the Epics the file now holds.
   const auditEpics = (name: string, epics: number[]) => store.update((state) => {
@@ -119,7 +120,7 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
   const streamEditor = useStreamEditor({ git, canManageStreams, isSample: azure.isSample, taken: takenConnections(connectionProfiles), items: azure.items, hooks: duplicateHooks, audit: auditEpics })
   const featureEpics = normalizeReleaseSourceSettings(store.state.releaseSourceSettings).featureEpics ?? {}
   const epicsText = (ids: number[]) => ids.length ? `${ids.length} Epic${ids.length === 1 ? '' : 's'}` : 'Whole board'
-  // SET-29, STR-26: the Epics to match cell of a stream's parent row, the same for a built-in and an added stream — the
+  // SET-29, STR-29: the Epics to match cell of a stream's parent row, the same for a built-in and an added stream — the
   // number of Epics (or Whole board) and Choose…, View for a viewer who may not change it (an added stream: its own
   // right, streamEditor.why). A rule that never matches in Epics (Tool Validations, the two Windchill rules) keeps —.
   // An added stream opens with its saved Epics as the draft (added); a built-in stream has none: its ticks go straight
@@ -184,7 +185,7 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
     // STR-02: the built-in streams, then the custom ones (their rule by the built-in stream it is like).
     // CON-154: every connection of an Azure DevOps stream has its row, with its role (streamRoles: the role the app reads
     // it in) — the connection the stream reads first, then the others; a stream without a connection keeps its one row.
-    ...allStreams().flatMap((stream) => { const profile = profileForStream(stream, connectionProfiles), preset = stream.source === 'azure' && !stream.custom ? presetFor(stream.name) : undefined; const own = roles.filter((entry) => entry.stream.name === stream.name); const row = { name: stream.name, group: stream.name, custom: Boolean(stream.custom), timeWriting: false, windchill: stream.source === 'windchill', profile, preset, rule: stream.custom ? ruleOf(stream)?.label ?? stream.rule : stream.source === 'windchill' ? 'Windchill export' : ruleLabel[stream.rule], where: profile ? whereOf(profile) : preset ? whereOf(placeOf(preset)) : '', query: profile?.query ?? preset?.query ?? '', streamRow: stream.source === 'azure', roleKey: own.find((entry) => entry.profile === profile)?.role as StreamRoleKey | undefined, extra: false }
+    ...allStreams().flatMap((stream) => { const profile = profileForStream(stream, connectionProfiles), preset = stream.source === 'azure' && !stream.custom ? presetFor(stream.name) : undefined; const own = roles.filter((entry) => entry.stream.name === stream.name); const row = { name: stream.name, group: stream.name, custom: Boolean(stream.custom), timeWriting: false, windchill: stream.source === 'windchill', profile, preset, rule: stream.custom && !readsLikeDp(stream) ? ruleOf(stream)?.label ?? stream.rule : stream.source === 'windchill' ? 'Windchill export' : ruleLabel[stream.rule], where: profile ? whereOf(profile) : preset ? whereOf(placeOf(preset)) : '', query: profile?.query ?? preset?.query ?? '', streamRow: stream.source === 'azure', roleKey: own.find((entry) => entry.profile === profile)?.role as StreamRoleKey | undefined, extra: false }
       const tool = stream.rule === 'tool' && !stream.custom
       const further = own.filter((entry) => entry.profile !== profile && !(tool && entry.role === 'documents')).map((entry) => ({ ...row, extra: true, profile: entry.profile, preset: undefined, roleKey: entry.role, rule: streamRoleUse[entry.role] ?? row.rule, where: whereOf(entry.profile), query: entry.profile.query ?? '' }))
       // CMR-03: Content / Model Releases' second source, the S&S IT Windchill export by its folder filter (its own row).
@@ -481,7 +482,7 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
     {show('mapping') && streamEditor.dialogs}
     {/* SET-29, AR-051: the Epics to match Features in of one stream, from its row. */}
     {modelEdit && <ModelReleaseSettingsDialog store={store} onClose={() => setModelEdit(false)} />}
-    {/* STR-26, STR-27: an added stream's own Epics (custom-streams.json in Git, at most maxEpics) are ticked as a draft
+    {/* STR-29, STR-30: an added stream's own Epics (custom-streams.json in Git, at most maxEpics) are ticked as a draft
         of this page and written once by Save Epics to Git; Cancel drops the draft and writes nothing, and × or Escape
         ask the unsaved-changes question (dirty). A built-in stream's Epics come from the shared settings: every tick
         applies to the planning data at once and is shared later by Save to Git, so that path keeps its one Close. */}
@@ -523,8 +524,8 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
     {show('epics') && <FeatureEpicsPanel store={store} items={azure.items} canManage={canManage} />}
     {show('bulk') && <BulkEpicsPanel store={store} items={azure.items} canManage={canManage} git={git} mode="shared" />}
     {show('mybulk') && <BulkEpicsPanel store={store} items={azure.items} canManage={canManage} git={git} mode="mine" />}
-    {show('bulk') && <DpBulkDatesPanel store={store} profiles={connectionProfiles} canManage={canManage} git={git} />}
-    {show('bulk') && <DpMilestoneSprintsPanel store={store} canManage={canManage} git={git} />}
+    {show('bulk') && ['DP', ...dpCopyNames()].map((name) => <DpBulkDatesPanel key={name} stream={name} store={store} profiles={connectionProfiles} canManage={canManage} git={git} />)}
+    {show('bulk') && ['DP', ...dpCopyNames()].map((name) => <DpMilestoneSprintsPanel key={name} stream={name} store={store} canManage={canManage} git={git} />)}
     {show('counts') && <ReleaseCountsAdmin key={`${stream ?? ''}:${countsMonth ?? ''}`} store={store} canManage={canEnterCounts} month={countsMonth ?? utcMonthKey()!} initialStream={stream} fixed={Boolean(stream && countsMonth)} />}
     {show('views') && <Panel className="connection-panel" eyebrow="STEP 3" title="Other views" info="Any other Azure DevOps view: custom queries, backlog views and background sources. Each is saved as soon as it is fetched (an empty Time Writing result never replaces saved data without asking). Nothing is written to Azure DevOps when fetching. Connections on a server with a PAT need no PAT of their own."
       action={<div className="button-row"><button type="button" className="ghost" onClick={() => { setFormError(''); setForm(empty(connectionProfiles.some((profile) => profile.role === 'time-tracking') ? 'reference' : 'time-tracking')) }}>＋ Add connection</button><button type="button" className="primary" disabled={!connectionProfiles.length || fetchingAll || busy} onClick={() => { setFetchingAll(true); void azure.fetchAll().finally(() => setFetchingAll(false)) }}>{fetchingAll ? 'Fetching all…' : 'Fetch all'}</button></div>}>

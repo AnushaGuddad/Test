@@ -600,6 +600,8 @@ Opening the creation form reads team iterations and the project iteration tree. 
 
 Shared data is kept in the private Git data repository (Git storage); every save is a commit and is refused if the file changed since it was loaded — except the historical hours, default views, KPI tracker copy, connection backups and the Monthly pack template, which are queued and merged (GIT-17). *(The SharePoint central storage is in the backlog.)*
 
+**Loads by themselves (GIT-60…GIT-62).** `useLoadJobs` starts `startJob('mapping')` when `streamsDue` is true, once per `git.streamsVersion` (`autoVersion`); `App.tsx` shows `StreamsUpdatePrompt` only for `streamsRun.failed`. `loadReleaseDetails` adds the step Windchill exports (`git.pullWindchillChanged`). `pullWindchillChanged` (`useGitSnapshots.ts`) lists `windchill-data/` and reads only the files whose blob sha differs from `exportVersions` (all when empty). After `setupSynced` and on every `watchTick` it runs quietly; a newer `custom-streams.json` in `remoteChanges` reloads the custom streams. `useGitUpdateWatch` returns `checkSoon` (its own once-a-minute limit); `App.tsx` calls it when a Release page, a Windchill export or Admin → Streams opens.
+
 
 ### Snapshots (SNP)
 
@@ -723,6 +725,8 @@ Detail for UPD-xx requirements goes here.
 *README section: Desktop downloads*
 
 **After a new release, an open page loads the new version** (UPD-07). When a release is published while the app is open, a page you open next may no longer find its code on the server. The app then says **A newer version of the app was published** and **Load the new version** opens the new build (not the browser's cached copy); your data stays as it is.
+
+**Loading the new version (UPD-10).** `ErrorBoundary.componentDidCatch` loads `freshLoadUrl` at once for a stale build error when `autoReloadAllowed` (`appUpdate.ts`, a time in sessionStorage, once a minute per tab) allows; otherwise the state `stuck` shows Try again. The page shows only "Loading the new version…".
 
 
 ### Desktop app and updater (DSK)
@@ -1207,9 +1211,9 @@ Detail for STR-xx requirements goes here.
 - **Adding a stream (STR-17).** `useStreamEditor` (`CustomStreamsPanel.tsx`) gives the Stream mapping the reason the
   viewer cannot add or change a stream, the notices about `custom-streams.json`, the Add / Edit pop-up and the Remove
   confirmation. The file, its schema and the code names stay "custom".
-  The parent row of an added stream (`AzureConnections.tsx`, `tr.stream-parent`) holds what a built-in stream's row
-  holds and nothing more: no `Pill` "Added by the Tool Owner", no "Duplicate of …" text and no second line with the
-  rule, Feature matching and earlier names. **Edit…** and **Remove…** are items of the row's one `ViewActions` menu
+  The parent row of an added stream (STR-26; `AzureConnections.tsx`, `tr.stream-parent`) holds what a built-in stream's
+  row holds and nothing more: no `Pill` "Added by the Tool Owner", no "Duplicate of …" text and no second line with the
+  rule, Feature matching and earlier names — for every added stream, not only for a copy of a built-in one. **Edit…** and **Remove…** are items of the row's one `ViewActions` menu
   ("More actions: <stream>"), in the order Edit…, Duplicate stream…, Remove… (Remove with `danger`). Each item keeps the
   right and the title it had: `streamEditor.why` disables it and is its title, else "Change or rename <name>",
   "A new stream with the rules and settings of <stream>" and "Remove <name>". A built-in stream's menu holds
@@ -1235,7 +1239,7 @@ Detail for STR-xx requirements goes here.
   the original for `duplicateOf`, the start-up clean-up or the Git sync. The stream is saved first; a failed source copy
   is a failed Background job and leaves the stream (use Add query).
 - **A copy of DP uses its own Epics (STR-25).** `BoardPage` passes the stream it shows (`dpName`: DP, or the copy) to `useDpBoardColumn` and `useStreamEpics`, and provides it as `DpStreamContext` (`useStreamEpics.ts`) to the create hooks: `useDpCreateContext` (Create Feature, Create Features) reads `useBulkEpic(useDpStream())`. `BulkStream` is a string: `bulkStreamNames()` lists DP, IOCC, Content and every copy of DP (`dpCopyNames`); `normalizeBulkEpics` keeps a built-in key in any case and any other name of 2 to 40 characters (not `__proto__`, `constructor`, `prototype`); a copy has no fallback to DP's Epic. `changeCustomStream` keeps the old `copyOf` while the rule is the same (the Edit pop-up does not send it).
-- **An added stream's Epics from its row (STR-26, STR-27).** `epicsCell` (`AzureConnections.tsx`) gives an added stream
+- **An added stream's Epics from its row (STR-29, STR-30).** `epicsCell` (`AzureConnections.tsx`) gives an added stream
   the same cell as a built-in one: the Epic count (or "Whole board") and **Choose…**, **View** without the right. The
   cell is shown when `ruleOf(stream)?.epics` is true (the rules `dp`, `iocc`, `title`); the other rules (`tool`,
   `windchill`, `windchill-project`) keep "—", as Tool Validations does. The right is the stream's own
@@ -1249,7 +1253,7 @@ Detail for STR-xx requirements goes here.
   path is unchanged. `limit` (`maxEpics`, 100) disables the unticked Epics once that many are ticked and shows the
   reason; the built-in path passes no limit. The panel never writes to Git itself and knows nothing of drafts: the
   caller decides what a tick means.
-  **The draft (STR-27).** The Stream mapping holds the added stream's ticks in its own state
+  **The draft (STR-30).** The Stream mapping holds the added stream's ticks in its own state
   (`epicsDraft: number[] | null`, filled from `streamEditor.epicsOf(name)` when the pop-up opens) and passes it as
   `chosen`, with `onApply` setting it. Nothing is written while ticking. **Save** calls
   `streamEditor.saveEpics(name, draft)` once; **Cancel** drops the draft; `Modal` gets
@@ -1311,6 +1315,10 @@ Detail for STR-xx requirements goes here.
 *README section: Release Details and Windchill exports*
 
 **Custom streams** (STR-01…07). The Tool Owner adds a Release page for a new stream without a new version of the app: Admin → Streams → Stream mapping → **Custom streams** → **＋ Add stream…** with a **Name**, a **Source** (an Azure DevOps query connection, or a Windchill export) and a **Release rule** taken from the built-in streams, each named by what it does with an example — *Like DP — release from Area/Iteration path*, *Like IOCC — grouped by area, name from title* (Type of Release from the Area Path segment after the stream's name; Completed and Supported as IOCC), *Like Content — each document is a release by its title*, *Like Tool Validations — one per tool*, *Like S&S IT — Windchill path* and *Like ECP — Windchill projects* (CP's tree rule is not offered) — plus **Fuzzy Feature matching**, **Earlier names** and the **Epics to match Features in**. The stream is saved at once to the shared setup in Git (`custom-streams.json`, next to the stream mapping) and everyone gets it at their next start. It then works like a built-in stream: a row in the Stream mapping (**Add query** maps a connection named like it; a Windchill stream's export is imported under Release Details), its **Release page** under Release Details with the standard parts (source bar, counts with *What was counted*, Releases | Source data, the common columns with the Time Writing Feature, Planned and Booked hours and Create Feature, and Create Features where the rule has bulk creation), and its line in Pulse Check, the Dashboard delivery counts, the Monthly pack setup, My dashboard and Release naming patterns. **Edit** renames it (the old name stays an earlier name, so its connection and data stay with it); **Remove** asks first and keeps its connection, export and data (then under Other views). The built-in streams stay as they are. A stream from Git with an unknown rule or a built-in stream's name is not used, and the panel says why. A name that would take a built-in stream's connection ("DP Completed" would take "DP [Completed Releases]" from DP, STR-08) and names such as "constructor" are refused the same way. Only the Tool Owner (*Change the stream mapping*) may add, change or remove custom streams; for everyone else the buttons are disabled with the reason, and Git storage refuses the write too. The result of every Stream mapping change saved to Git right away (Set up, Save and refresh data, Save stream mapping to Git) is listed in **Background jobs** (CON-143).
+
+**An added or copied stream's row looks like a built-in stream's (STR-26).** In `AzureConnections.tsx` every added stream's parent row carries what a built-in stream's row carries — no badge, no "Duplicate of", no rule line, the Epics cell of STR-29 and Edit…, Duplicate stream… and Remove… in its `ViewActions` (the `copy` flag that gated this for copies only is gone, and with it the `defaultStreams` import). A copy of DP gets the built-in DP rule text on its source row (`readsLikeDp`). The detail is under STR-17 and STR-26/STR-29/STR-30 in *Custom streams (STR)* above. **STR-27:** `BoardPage`'s `countStream` includes a stream that `readsLikeDp`, with DP's count rules (`countRules.DP`).
+
+**A copy's own bulk dates and milestone Sprints (STR-28).** `releaseSourceSettings.dpBulkDatesByStream` and `dpMilestoneSprintsByStream` hold a copy's settings by its name (`byStream`, `dpBulkDatesSaved`, `dpMilestoneSprintsSaved`; 'DP' reads the old fields). `DpBulkDatesPanel` and `DpMilestoneSprintsPanel` take `stream`; `AzureConnections` renders one of each for DP and every `dpCopyNames()`. `useDpBulkDates` reads `DpStreamContext`. `useDpMilestones(…, stream)` takes the copy's own connection and Epics; App runs a hidden `DpCopyMilestones` per copy and provides `DpMilestoneContext` as a map by stream (`useDpMilestoneView(shown, stream)`). The match cache, job day and last run keys and the job key (`milestoneJobKeyOf`) are DP's constants for 'DP' and suffixed `:{copy}` otherwise.
 
 
 ### Page builder (PGB)

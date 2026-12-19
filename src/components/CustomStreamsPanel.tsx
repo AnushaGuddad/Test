@@ -16,7 +16,7 @@ import { Modal, Notice, RequiredLegend, RequiredMark } from './ui'
 // the file and code names stay "custom" so stored data is not broken). They are listed in Admin → Streams → Stream
 // mapping like the built-in ones (STR-16), where ＋ Add stream… is always shown (STR-17); this hook gives the mapping
 // the reason the viewer cannot change them, the notices, the Add / Edit pop-up, the Remove confirmation and the save of
-// the Epics chosen on the stream's row (STR-26, STR-27).
+// the Epics chosen on the stream's row (STR-29, STR-30).
 // Everyone else sees ＋ Add stream…, Edit… and Remove… (the row's ⋯ menu) disabled with the reason (CON-101, CON-102).
 type Draft = { name: string; source: 'azure' | 'windchill'; rule: CustomRule; fuzzy: boolean; aliases: string; epics: number[]; otherEpics: string }
 const blank: Draft = { name: '', source: 'azure', rule: 'title', fuzzy: false, aliases: '', epics: [], otherEpics: '' }
@@ -29,7 +29,7 @@ export interface StreamEditor { why: string; entries: CustomStreamEntry[]; add: 
 // server, project and query, shared like every stream connection); copySource returns what was done.
 export interface DuplicateHooks { epicsOf: (stream: StreamDef) => number[]; sourceText: (stream: StreamDef, name: string) => string; copySource: (stream: StreamDef, name: string) => Promise<string> }
 // The same Epics in either order: only a real change is saved and recorded, and the Stream mapping's Save Epics to Git
-// is off while the draft is the list the file holds (STR-27).
+// is off while the draft is the list the file holds (STR-30).
 export const sameEpics = (a: number[], b: number[]) => a.length === b.length && [...a].sort((one, two) => one - two).join(',') === [...b].sort((one, two) => one - two).join(',')
 // The Epics a list of entries holds for a stream — the file's own list, after clean (deduplicated, at most maxEpics).
 const savedEpicsOf = (list: CustomStreamEntry[], name: string) => list.find((item) => sameStream(item.name, name))?.epics ?? []
@@ -70,7 +70,7 @@ export function useStreamEditor({ git, canManageStreams, isSample, taken = [], i
     const renamed = editing.name && editing.name !== entry.name ? `Rename stream: ${editing.name} → ${entry.name}` : ''
     const message = renamed || `${editing.name ? 'Change' : 'Add'} stream: ${entry.name} (${chosen?.label.split(' — ')[0] ?? entry.rule})`
     setBusy(true); setError('')
-    // STR-27: the Epics changed here are recorded in the audit as the stream's row (Choose…) records them, with the list
+    // STR-30: the Epics changed here are recorded in the audit as the stream's row (Choose…) records them, with the list
     // the file now holds (clean has deduplicated and capped it), never with the list as it was asked for.
     const had = editing.name ? savedEpicsOf(entries, editing.name) : []
     const kept = savedEpicsOf(next, entry.name)
@@ -82,7 +82,7 @@ export function useStreamEditor({ git, canManageStreams, isSample, taken = [], i
     } catch (failure) { setError(failure instanceof Error ? failure.message : String(failure)) }
     finally { setBusy(false) }
   }
-  // STR-26, STR-27: the Epics of an added stream, read and saved from its row of the Stream mapping (Choose… → Save
+  // STR-29, STR-30: the Epics of an added stream, read and saved from its row of the Stream mapping (Choose… → Save
   // Epics to Git) — the same `epics` of custom-streams.json the Edit pop-up holds. The pop-up ticks a draft and calls
   // this once: one commit, one Background job entry and one audit entry, each naming the Epics the file now holds. It
   // throws the reason it cannot be saved, so the pop-up can show it and keep the draft.

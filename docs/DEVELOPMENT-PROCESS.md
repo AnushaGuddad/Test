@@ -88,6 +88,11 @@ Other coding agents (e.g. Codex) follow the same rules through `AGENTS.md`, whic
 
 The lead starts every change: it writes the requirement rows and a hand-off brief naming the specialists and what each must do, and lists open questions for the user instead of assuming. The main session runs the specialists from the brief (an agent does not start another agent): Settings / Export (or the main session for other code), then Test Protocol and Automation Testing, then DFMEA and Security, and the lead again for the checklist before the pull request. The agents follow CLAUDE.md and the constraints in it; they do not replace the human review of the pull request.
 
+
+### 4.1 Ruflo (agent tooling) — removed
+
+*(Removed 19 Dec 2026, product owner: "Remove Ruflo from repo".)* Ruflo 3.88.0 was set up in v22.4.1 (its agents, skills, commands and helper scripts under `.claude/`, hooks in `.claude/settings.json`, `.claude-flow/` and the MCP server in `.mcp.json`); all of it is removed again. Bringing a third-party agent tool into the repository needs the product owner's decision first, then a pull request of its own with a SECURITY-ASSESSMENT row and a change note.
+
 ## 5. Verification strategy
 
 | Level | What | Tooling | Frequency |

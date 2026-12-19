@@ -319,7 +319,7 @@ test('STR-25: Edit keeps a copy of Digital Platform a copy; a copy of DP has a b
   try { assert.deepEqual(bulkStreamNames(), ['DP', 'IOCC', 'Content', 'Service Platform [Pedestal]'], 'Admin → Streams → Bulk creation lists the copy') } finally { setCustomStreams([]) }
 })
 
-// STR-17, STR-21, STR-26, STR-27: the Stream mapping row of an added stream and the Epics it matches Features in.
+// STR-17, STR-21, STR-29, STR-30: the Stream mapping row of an added stream and the Epics it matches Features in.
 // The row, its ⋯ menu and the Epics pop-up live in .tsx files, which node cannot import (JSX): their shape is read
 // from the source, as the write guard of writeCustomStreams is above (TC-STR-10). A Windows checkout has CRLF line
 // ends: every file is read with LF only, so the patterns below match on any OS.
@@ -372,7 +372,7 @@ test('STR-17, STR-21, STR-07: the ⋯ of a stream row — Edit…, Duplicate str
   assert.match(streamsPanelSource(), /rename the added stream \(⋯ → Edit… on its row\)/)
 })
 
-test('STR-26: the Epics to match cell of an added stream — its own Epic count or Whole board with Choose…, View without the right, and — for the rules that never match in Epics (TC-STR-27)', () => {
+test('STR-29: the Epics to match cell of an added stream — its own Epic count or Whole board with Choose…, View without the right, and — for the rules that never match in Epics (TC-STR-29)', () => {
   // The rules that match in Epics: Like DP, Like Interoperability and Like Content; the others search the whole board.
   assert.deepEqual(ruleOptions.filter((option) => option.epics).map((option) => option.key), ['dp', 'iocc', 'title'])
   assert.deepEqual(ruleOptions.filter((option) => !option.epics).map((option) => option.key), ['tool', 'windchill', 'windchill-project'])
@@ -391,7 +391,7 @@ test('STR-26: the Epics to match cell of an added stream — its own Epic count 
   assert.match(source, /reason=\{streamEditor\.why \? `Epics of the added stream “\$\{entry\.name\}”: \$\{streamEditor\.why\}` : ''\}/)
 })
 
-test('STR-27: one save writes the Epics of an added stream to its entry in custom-streams.json, and the row, the pop-up and the Edit read them back alike; without “Change the stream mapping” nothing is written and the reason is returned (TC-STR-28)', () => {
+test('STR-30: one save writes the Epics of an added stream to its entry in custom-streams.json, and the row, the pop-up and the Edit read them back alike; without “Change the stream mapping” nothing is written and the reason is returned (TC-STR-30)', () => {
   // One entry, one place: the Epics saved from the row are the `epics` of custom-streams.json the Edit pop-up holds.
   const entries = [{ name: 'Labeling', rule: 'title', fuzzy: true, aliases: ['Labels'], epics: [101], copyOf: 'Content' }, { name: 'Recalls', rule: 'iocc', fuzzy: false, epics: [7] }]
   const saved = changeCustomStream(entries, 'Labeling', { ...entries[0], epics: [102] })
@@ -417,7 +417,7 @@ test('STR-27: one save writes the Epics of an added stream to its entry in custo
   assert.match(body, /if \(!entry\) throw new Error\(`“\$\{name\}” is not an added stream\.`\)/)
 })
 
-test('STR-27: a save that changes the Epics writes one Background job entry and one audit entry (Update · CustomStream · epics:<name>) with the list the file holds, from the row\'s pop-up and from the Edit alike; an unchanged save writes none (TC-STR-28)', () => {
+test('STR-30: a save that changes the Epics writes one Background job entry and one audit entry (Update · CustomStream · epics:<name>) with the list the file holds, from the row\'s pop-up and from the Edit alike; an unchanged save writes none (TC-STR-30)', () => {
   const body = bodyOf(streamsPanelSource(), 'async function saveEpics(name: string, epics: number[])')
   // An unchanged save writes nothing at all: no commit, no job entry, no audit entry.
   const skip = body.indexOf('if (sameEpics(entry.epics ?? [], epics)) return')
@@ -444,7 +444,7 @@ test('STR-27: a save that changes the Epics writes one Background job entry and 
   assert.match(epicsPanelSource(), /entity: 'ReleaseSourceSettings', entityId: `epics:\$\{stream\}`, detail: next\.length \? `\$\{stream\} Features matched in Epics/, 'the built-in panel keeps its own entry')
 })
 
-test('STR-27: at most 100 Epics per added stream — once 100 are ticked the unticked Epics are disabled with the reason while the ticked ones can still be unticked, and a file with more IDs is read as the first 100 (TC-STR-29)', () => {
+test('STR-30: at most 100 Epics per added stream — once 100 are ticked the unticked Epics are disabled with the reason while the ticked ones can still be unticked, and a file with more IDs is read as the first 100 (TC-STR-31)', () => {
   assert.equal(maxEpics, 100)
   const many = Array.from({ length: 120 }, (_, index) => 1001 + index)
   const parsed = parseCustomStreams(file([{ name: 'Labeling', rule: 'title', epics: many }]))
@@ -464,7 +464,7 @@ test('STR-27: at most 100 Epics per added stream — once 100 are ticked the unt
   assert.match(connectionsSource(), /\{\.\.\.\(entry && draft \? \{ chosen: draft, limit: maxEpics, onApply: setEpicsDraft \} : \{\}\)\}/)
 })
 
-test('STR-25, STR-27: saving the Epics of a copy of Digital Platform keeps its copyOf, so it still reads and counts as Digital Platform; releaseSourceSettings.featureEpics is never written by an added stream\'s save, and the built-in panel keeps its own path without a limit (TC-STR-29)', async () => {
+test('STR-25, STR-30: saving the Epics of a copy of Digital Platform keeps its copyOf, so it still reads and counts as Digital Platform; releaseSourceSettings.featureEpics is never written by an added stream\'s save, and the built-in panel keeps its own path without a limit (TC-STR-31)', async () => {
   const { duplicateEntry } = await import('../src/customStreams.ts')
   const { readsLikeDp } = await import('../src/streams.ts')
   const dp = defaultStreams.find((stream) => stream.name === 'DP')

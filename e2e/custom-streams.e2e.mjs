@@ -69,7 +69,7 @@ async function mock(context, files, role = 'Tool Owner') {
 }
 const releaseDetails = (page) => page.locator('.sidebar nav .nav-section', { hasText: 'RELEASE DETAILS' })
 
-// The QMS-0025 team backlog with three Epics, for the scenarios that choose an added stream's Epics to match (STR-27);
+// The QMS-0025 team backlog with three Epics, for the scenarios that choose an added stream's Epics to match (STR-30);
 // read only, like every fetch of the suite.
 const boardEpics = [{ id: 101, title: 'Labeling' }, { id: 102, title: 'Packaging' }, { id: 103, title: 'Artwork' }]
 const boardItems = boardEpics.map(({ id, title }) => ({ id, rev: 1, fields: { 'System.TeamProject': 'Quality', 'System.WorkItemType': 'Epic', 'System.Title': title, 'System.State': 'Active', 'System.AreaPath': 'Quality\\Labels', 'System.IterationPath': 'Quality\\PI 1' } }))
@@ -410,10 +410,10 @@ test('TC-STR-26: an added stream\'s row reads like a built-in stream\'s and its 
   await context.close()
 })
 
-// STR-26, STR-27 (TC-STR-28, UAT): the Epics an added stream matches its Features in, chosen on its Stream mapping row.
+// STR-29, STR-30 (TC-STR-30, UAT): the Epics an added stream matches its Features in, chosen on its Stream mapping row.
 // Ticking holds a draft and writes nothing; Save Epics to Git writes it once (one commit, one Background job entry, one
 // Changes entry) and the stream's Edit shows the same Epics; Cancel and "Discard changes" write nothing.
-test('TC-STR-28: the Tool Owner chooses an added stream\'s Epics from its Stream mapping row — Save Epics to Git writes them once, Cancel and Discard changes write nothing, and the stream\'s Edit shows the same Epics', async () => {
+test('TC-STR-30: the Tool Owner chooses an added stream\'s Epics from its Stream mapping row — Save Epics to Git writes them once, Cancel and Discard changes write nothing, and the stream\'s Edit shows the same Epics', async () => {
   const files = { 'custom-streams.json': JSON.stringify({ schema: 1, kind: 'custom-streams', streams: [{ name: 'Labeling', rule: 'title', fuzzy: true, aliases: ['Labels'], epics: [101] }] }) }
   const { page, context, errors } = await openPage(app, { init: () => {
     localStorage.setItem('demand-planning-git-storage-v1', JSON.stringify({ owner: 'example', repo: 'storage', branch: 'main', path: 'planning-data.json' }))

@@ -9,7 +9,7 @@ import { Panel } from './ui'
 // Features (and User Stories) its releases are matched to — the Board column, Create Feature's existing-match check
 // and the 100% rule; none chosen: the whole board. Applied to the shared settings and saved to Git with the planning data.
 // SET-29: opened from the stream's row of the Stream mapping (fixed: that stream, in a pop-up, without the panel frame).
-// STR-26, STR-27: an added stream keeps its Epics in custom-streams.json, not in the shared settings. Its row passes
+// STR-29, STR-30: an added stream keeps its Epics in custom-streams.json, not in the shared settings. Its row passes
 // `chosen` and `onApply` together: the panel then shows those Epics and hands every tick to `onApply`, and `limit`
 // (maxEpics) disables the Epics not ticked once that many are ticked. What a tick means is the caller's — the Stream
 // mapping holds them as a draft and writes them to Git on Save; this panel never writes to Git and knows no draft.
@@ -25,7 +25,7 @@ export function FeatureEpicsPanel({ store, items, canManage, fixed, chosen: give
   const shown = [...epics].sort((a, b) => Number(chosen.includes(b.id)) - Number(chosen.includes(a.id)) || a.title.localeCompare(b.title))
   const [filter, setFilter] = useState('')
   const visible = shown.filter((epic) => !filter.trim() || `#${epic.id} ${epic.title}`.toLowerCase().includes(filter.trim().toLowerCase()))
-  // At most `limit` Epics per stream (STR-27): the Epics not ticked are disabled with the reason, so nothing is dropped.
+  // At most `limit` Epics per stream (STR-30): the Epics not ticked are disabled with the reason, so nothing is dropped.
   const full = Boolean(limit && chosen.length >= limit)
   const fullReason = `At most ${limit} Epics for this stream: untick one to choose another.`
   const apply = (next: number[]) => onApply ? onApply(next) : store.update((state) => {
