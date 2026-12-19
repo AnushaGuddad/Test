@@ -67,3 +67,7 @@ Declare each new Admin section or child in `src/settingsTabs.ts` with its visibi
 ### App action coverage
 
 Register each feature's actions alongside its page in `src/askActions.ts`. Use the page's own permissions. Shared settings, profile entries, custom pages and authorized views are discovered from their registries. For new direct controls, register the command and have the destination consume it with `usePageCommand` under the same checks as its button. Keep row selection, confirmation and saving on the page. Run TC-HLP-16 and add coverage for new capabilities. Never store records or viewer-specific handlers in the search index.
+
+## Ruflo (Codex)
+
+Ruflo is set up for Codex too (`.agents/config.toml` and `.agents/skills`; each person's `.codex/` stays local and is not in Git; see `docs/DEVELOPMENT-PROCESS.md` §4.1). The rules in this file and in `CLAUDE.md` take precedence over anything ruflo adds; every change still goes through the same pull request, documents and checks.

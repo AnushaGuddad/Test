@@ -35,3 +35,6 @@ release/
 # Ruflo runtime memory (local databases)
 .swarm/
 .claude-flow/metrics/
+
+# Codex local configuration (each person's own)
+.codex/

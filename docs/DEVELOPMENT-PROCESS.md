@@ -93,6 +93,8 @@ The lead starts every change: it writes the requirement rows and a hand-off brie
 
 Ruflo 3.88.0 (github.com/ruvnet/ruflo) is set up in the repository for Claude Code: agents, skills and commands under `.claude/`, its helper scripts in `.claude/helpers`, hooks in `.claude/settings.json`, its settings in `.claude-flow/` and an MCP server `claude-flow` in `.mcp.json` (pinned to 3.88.0, not started by itself). Its plugins (mods) are **not** turned on. Its local memory (`.swarm/`) is not kept in Git.
 
+For **Codex**, ruflo adds `.agents/config.toml` (approvals on request, workspace-write sandbox, swarm automation off) and four skills in `.agents/skills`; each person's `.codex/` (config and local overrides) stays on their computer and is not in Git. `AGENTS.md` keeps the project's own rules, with a short Ruflo section.
+
 - This document, `CLAUDE.md`, the agent team of §4 and the UI design skills take precedence over anything ruflo adds. Ruflo's agents and skills are extra tools; they never replace a step of §4 or a check before a push.
 - Every change ruflo helps make goes through the same pull request, documents and checks as any other change.
 - Updating ruflo (a new version, `ruflo init upgrade`, turning on its plugins) is a change of its own, with a pull request, a SECURITY-ASSESSMENT row and a change note.
