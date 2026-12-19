@@ -1219,6 +1219,7 @@ Detail for STR-xx requirements goes here.
   `connectionKey` (`viewDefinitions.ts`) has the connection's stream as its last part, so the copy is not a duplicate of
   the original for `duplicateOf`, the start-up clean-up or the Git sync. The stream is saved first; a failed source copy
   is a failed Background job and leaves the stream (use Add query).
+- **A copy of DP uses its own Epics (STR-25).** `BoardPage` passes the stream it shows (`dpName`: DP, or the copy) to `useDpBoardColumn` and `useStreamEpics`, and provides it as `DpStreamContext` (`useStreamEpics.ts`) to the create hooks: `useDpCreateContext` (Create Feature, Create Features) reads `useBulkEpic(useDpStream())`. `BulkStream` is a string: `bulkStreamNames()` lists DP, IOCC, Content and every copy of DP (`dpCopyNames`); `normalizeBulkEpics` keeps a built-in key in any case and any other name of 2 to 40 characters (not `__proto__`, `constructor`, `prototype`); a copy has no fallback to DP's Epic. `changeCustomStream` keeps the old `copyOf` while the rule is the same (the Edit pop-up does not send it).
 - **Removal of the data sets (STR-24).** `dataSets`, `profileForDataSet`, `dataSetOfProfile`, the two presets and
   `dpReleases.ts` are gone (`fieldOf.ts` is imported directly). No stored key held the data sets: their connections were
   found by name or preset ID, so an old setup loads as is and such a connection is an Other view (`isStreamMapping`).

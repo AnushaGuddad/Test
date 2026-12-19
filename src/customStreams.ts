@@ -172,7 +172,10 @@ export function changeCustomStream(list: CustomStreamEntry[], name: string, entr
   if (at < 0) throw new Error(`“${name}” is not a custom stream.`)
   const old = list[at], renamed = !sameStream(old.name, entry.name)
   const aliases = renamed ? [old.name, ...(entry.aliases ?? [])] : entry.aliases
-  const next = { ...entry, ...(aliases?.length ? { aliases } : {}) }
+  // STR-25: Edit keeps what the stream is a copy of (STR-22) while its rule stays the same — the Edit pop-up does not
+  // carry copyOf, and without it a copy of Digital Platform would fall back to the path rule (STR-03).
+  const copyOf = entry.copyOf ?? (old.copyOf && entry.rule === old.rule ? old.copyOf : undefined)
+  const next = { ...entry, ...(copyOf ? { copyOf } : {}), ...(aliases?.length ? { aliases } : {}) }
   const problem = customStreamProblem(next, list.filter((_, index) => index !== at), taken, [old.name, ...(old.aliases ?? [])])
   if (problem) throw new Error(problem)
   return list.map((item, index) => index === at ? clean(next as unknown as Record<string, unknown>) : item)
