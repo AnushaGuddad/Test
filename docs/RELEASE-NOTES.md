@@ -2,6 +2,40 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v22.3.0 — 2026-12-19
+
+- **App actions** — search available page actions, role-specific editors, releases and custom pages from Ask the app (HLP-16).
+- **Admin shortcuts** — open sections and editors in Ask the app according to your page permissions, even when Git cannot save (HLP-15).
+- **Broadcast actions** — browse permitted Admin settings in Ask the app, list broadcasts or start a draft (HLP-14).
+- **Offline help** in Ask the app suggests spelling corrections, checks the current page for common problems and finds features by name or requirement ID (HLP-11, HLP-12, HLP-13).
+
+PR #286.
+
+**Changed**
+- **Stream mapping as a hierarchy** — Admin → Streams → Stream mapping shows every stream as a row with its sources under it, each with its role: Digital Platform (Stream query: its Release query), Clinical Platform (Release tree, Names), Content / Model Releases (Stream query, Model releases (Windchill)), Tool Validations (Tool List, Validation Documents), Service Platform and IEN (Capabilities) (Windchill export); ▾ / ▸ folds a stream's sources (STR-16).
+- **＋ Add stream… on the Stream mapping** — always shown, also when one stream's mapping is open; disabled with the reason without the right. Added streams are rows of the Stream mapping marked "Added by the Tool Owner", with Edit and Remove; the separate Custom streams panel and the word "custom" are gone. custom-streams.json is unchanged (STR-17, STR-01 retired). An added stream reads one source (STR-20, LIM-735).
+- **Epics picker** — Epics to match Features in, in Add / Edit stream, is a list of the known Epics (fetched Time Writing data and the Epic setup) with search, plus Other Epic IDs; an Epic chosen before that is not known is kept (STR-18).
+- **ECP shown as IEN** — in the menu, export names, Pulse Check, the PI Review Meeting, the Insights and Admin → Streams; "ECP" stays the key and the name its exports are matched by. The Stream column of CSV exports now holds "IEN (Capabilities)" (STR-19).
+
+**Added**
+- **Duplicate stream…** — ⋯ on a stream's row (Tool Owner): a copy with the stream's rule, Feature matching and Epics, its own connection with the same server, project and query, and the Formula columns of its tables. A copy of Digital Platform counts as Digital Platform (its Release query by the milestone dates). The pop-up warns that both streams count the same releases until the copy's sources change. Clinical Platform cannot be duplicated. Update every computer first: an older version reads a copy of Digital Platform as "Like DP" (STR-21…STR-23, LIM-736, LIM-737).
+
+**Removed**
+- **The retired data sets Pedestal and DHFI** — their Stream mapping rows, presets, Get started count, reserved names and `dpReleases.ts`. Digital Platform counts from its Release query as before (QV-22, QV-24…QV-26). A saved connection named after one stays, as an ordinary connection under Other views (STR-24).
+
+DF-1611…DF-1616; SM-815; LIM-735, LIM-736, LIM-737; TC-STR-18…TC-STR-24.
+
+PR #286.
+
+**Changed**
+- **Team overview's tabs on Team Capacity** — Team Capacity is unchanged as its first tab, **Team members**. After it come Team overview's tabs **Workload** (Capacity and workload), **Streams**, **Plan quality**, **Old Calculation** and **Definitions**, each Team overview's own tab with its Year / Quarter / Month and filters inside the tab, then the added tabs (CAP-87, CAP-89).
+- **Rights unchanged**: the tabs show to the Team insights roles, as Team overview; Old Calculation's Standard Hours and groups need *Change defaults for everyone*, as there (CAP-90).
+- **Team overview is moving** (OV-17) — a notice at its top with **Open Team Capacity →**. A later version removes Team overview (release 2, OI-52); its Overview and Utilization tabs stay there for now.
+
+DF-1630, DF-1631, DF-1632, DF-1633; LIM-750, OI-52; TC-CAP-60 (TC-CAP-58, TC-CAP-59 retired with CAP-88).
+
+PR #286.
+
 ## v22.2.0 — 2026-12-19
 
 - **The ChatGPT panel is removed** (DSK-16; DSK-12…DSK-15 retired): the desktop app no longer has the ChatGPT button or panel, and the build no longer has the `ALLOW_CHATGPT_PANEL` switch. The product owner wanted ChatGPT to analyse the app's data, which the isolated panel could not do; that is a separate decision.
