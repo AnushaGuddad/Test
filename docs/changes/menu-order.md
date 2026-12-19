@@ -6,7 +6,7 @@ bump: minor
 - **Order of the pages of the tool** — the Pages table lists each group's pages of the tool (Team Capacity, Pulse Check …) before its added pages, and the Tool Owner moves them with ↑ ↓ (PGB-45).
 
 **Changed**
-- **Tab pages under their page** — a tab page of Tool Validations or of an added page is listed right under its page in the Pages table, without ↑ ↓; a page's ↑ ↓ now skip tab pages and move past hidden pages, so every move changes the menu (PGB-46, KB-351); a move keeps the page's rights (KB-352).
+- **Tab pages under their page** — a tab page of Tool Validations or of an added page is listed right under its page in the Pages table, without ↑ ↓; a page's ↑ ↓ now skip tab pages and move past hidden pages, so every move changes the menu (PGB-46, KB-353); a move keeps the page's rights (KB-352).
 - **Tool Validations sources under Release Details** — a connection or Windchill export used as a Tool Validations source is listed after Tool Validations, no longer under Other views (NAV-63, KB-349).
 
 **Fixed**
