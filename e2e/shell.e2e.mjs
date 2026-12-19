@@ -878,7 +878,7 @@ test('TC-SET-06: Admin lists the shared setup pages, My settings opens from your
   assert.match(await text(page.locator('.scope-line')), /Everyone · Tool Owner only/)
   // KB-24: the connection editor opens from the Stream mapping section itself.
   const mappingPanel = page.locator('.panel', { has: page.locator('h2, h3', { hasText: /^Stream mapping/ }) }).first()
-  await mappingPanel.locator('tbody tr').first().getByRole('button', { name: /^(Set up|Add query|Edit)$/ }).first().click()
+  await mappingPanel.locator('tbody tr.stream-source').first().getByRole('button', { name: /^(Set up|Add query|Edit)$/ }).first().click()
   const editor = page.getByRole('dialog')
   await editor.waitFor()
   assert.equal(await editor.locator('form.connection-editor').count(), 1, 'the connection editor opens on the Streams page')
