@@ -1,7 +1,7 @@
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { loadSample, navigate, reloadWithSample, openPage, startApp, text } from './helpers.mjs'
+import { loadSample, navigate, openSection, reloadWithSample, openPage, startApp, text } from './helpers.mjs'
 import { fakeGitHub } from './fakeGitHub.mjs'
 import { defaultPolicy, serializeAccess } from '../src/access.ts'
 
@@ -258,13 +258,13 @@ test('TC-UI-25: rows in a closed group are left out of Export and of Previous / 
   await member.context.close()
 })
 
-// UI-61 (TC-UI-56): Group by on every table by default — Baselines' Release baselines had no Group by before and has no
+// UI-61 (TC-UI-56): Group by on every table by default — Pages & reports' Menu groups had no Group by before and has no
 // filters of its own: Group by stands in a filter row of its own ("Group the table") that folds, without Filter by column.
-test('TC-UI-56: a table that had no Group by — Baselines\' Release baselines — offers Group by in a filter row of its own, groups by Stream, keeps the grouping after a reload, and folding the row hides Group by', async () => {
+test('TC-UI-56: a table that had no Group by — Pages & reports\' Menu groups — offers Group by in a filter row of its own, groups by Kind, keeps the grouping after a reload, and folding the row hides Group by', async () => {
   const { page, errors } = await openPage(app, { roles: true, width: 1400 })
   await loadSample(page)
-  await navigate(page, 'Baselines')
-  const table = page.locator('.panel', { has: page.locator('h2', { hasText: 'Release baselines' }) }).locator('.data-table').first()
+  await openSection(page, 'Pages & reports', 'Menu groups & pages')
+  const table = page.locator('.panel', { has: page.locator('h2', { hasText: 'Menu groups' }) }).locator('.data-table').first()
   const dataRows = table.locator('tbody tr:not(.data-table-group):not(.data-table-detail)')
   await dataRows.first().waitFor()
   const row = table.getByRole('group', { name: 'Group the table' }).first()
@@ -272,15 +272,15 @@ test('TC-UI-56: a table that had no Group by — Baselines\' Release baselines �
   await groupBy.waitFor()
   assert.equal(await table.getByRole('button', { name: 'Filter by column' }).count(), 0, 'Group by only: no Filter by column')
   const offered = await groupBy.locator('option').allInnerTexts()
-  assert.ok(offered.includes('Stream'), `Stream offered (${offered.join(', ')})`)
-  assert.ok(!offered.some((label) => /^(ID|Key|#)$/.test(label)), 'no ID column offered')
+  assert.ok(offered.includes('Kind'), `Kind offered (${offered.join(', ')})`)
+  assert.ok(!offered.some((label) => /^(ID|Key|#|Group|Order)$/.test(label)), 'no ID, key or figure column offered (Group is one value per row, Order a figure)')
   // The control is as high as the row's fold button (one control height, UI-43).
   const fold = row.locator('.filter-bar-fold')
   assert.equal(Math.round((await groupBy.boundingBox()).height), Math.round((await fold.boundingBox()).height), 'one control height')
   const rows = await dataRows.count()
-  await groupBy.selectOption({ label: 'Stream' })
+  await groupBy.selectOption({ label: 'Kind' })
   await table.locator('tr.data-table-group').first().waitFor()
-  assert.match(await text(table.locator('tr.data-table-group').first()), /^▾ Stream: .+ \d+ rows?$/, 'a group row: column, value and count')
+  assert.match(await text(table.locator('tr.data-table-group').first()), /^▾ Kind: .+ \d+ rows?$/, 'a group row: column, value and count')
   assert.equal(await dataRows.count(), rows, 'every row still shown, in its group')
   assert.equal(await row.getByRole('button', { name: 'Collapse all' }).isEnabled(), true)
   // Folding the filter row hides Group by (and Collapse all); the grouping stays.
@@ -289,10 +289,10 @@ test('TC-UI-56: a table that had no Group by — Baselines\' Release baselines �
   assert.equal(await table.locator('tr.data-table-group').count() > 0, true, 'still grouped while folded')
   await row.getByRole('button', { name: /^▸ Filters/ }).click()
   await groupBy.waitFor()
-  assert.equal(await groupBy.inputValue(), await groupBy.locator('option', { hasText: 'Stream' }).getAttribute('value'))
+  assert.equal(await groupBy.inputValue(), await groupBy.locator('option', { hasText: 'Kind' }).getAttribute('value'))
   // The grouping is part of the person's own view: kept after a reload.
   await reloadWithSample(page)
-  await navigate(page, 'Baselines')
+  await openSection(page, 'Pages & reports', 'Menu groups & pages')
   await table.locator('tr.data-table-group').first().waitFor()
   assert.deepEqual(errors, [])
 })
