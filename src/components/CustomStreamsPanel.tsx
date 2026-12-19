@@ -7,7 +7,7 @@ import { EpicSetupContext } from '../useEpicSetup'
 import { recordJob } from '../backgroundJobs'
 import type { GitStorage } from '../useGitStorage'
 import type { AzureWorkItem } from '../domain'
-import { labelOf, streamLabel, type StreamDef } from '../streams'
+import { labelOf, readsLikeDp, streamLabel, type StreamDef } from '../streams'
 import { MultiSelect } from './MultiSelect'
 import { Modal, Notice, RequiredLegend, RequiredMark } from './ui'
 
@@ -91,13 +91,15 @@ export function useStreamEditor({ git, canManageStreams, isSample, taken = [], i
     try { entry = duplicateEntry(stream, duplicating.name, entries, hooks?.epicsOf(stream) ?? []); next = addCustomStream(entries, entry, taken) } catch (failure) { setError(failure instanceof Error ? failure.message : String(failure)); return }
     const message = `Duplicate stream: ${labelOf(stream)} → ${entry.name}`
     setBusy(true); setError('')
+    try { await store.save(next, message) } catch (failure) { setError(failure instanceof Error ? failure.message : String(failure)); setBusy(false); return }
+    // The stream is saved; its source is copied apart, so a failed copy never leaves the pop-up asking to save again.
+    setDuplicating(null)
     try {
-      await store.save(next, message)
       const copied = hooks ? await hooks.copySource(stream, entry.name) : ''
       recordJob('custom-streams', message, { text: `${message} — saved to ${customStreamsFile} in Git. ${copied} Both streams read the same data until you change the sources of “${entry.name}”.` })
-      setDuplicating(null)
-    } catch (failure) { setError(failure instanceof Error ? failure.message : String(failure)) }
-    finally { setBusy(false) }
+    } catch (failure) {
+      recordJob('custom-streams', message, { failed: true, text: `${message} — the stream is saved to ${customStreamsFile} in Git, but its source was not copied: ${failure instanceof Error ? failure.message : String(failure)} Use Add query on its row.` })
+    } finally { setBusy(false) }
   }
   const duplicateWhy = (stream: StreamDef) => why || duplicateProblem(stream, entries)
   const copyRule = duplicating ? (() => { try { return duplicateEntry(duplicating.stream, duplicating.name || 'x', entries, hooks?.epicsOf(duplicating.stream) ?? []) } catch { return undefined } })() : undefined
@@ -134,13 +136,13 @@ export function useStreamEditor({ git, canManageStreams, isSample, taken = [], i
         <label><span className="field-label">Name of the new stream<RequiredMark /></span><input aria-label="Name of the new stream" required maxLength={40} value={duplicating.name} onChange={(event) => setDuplicating({ ...duplicating, name: event.target.value })} /><small>2 to 40 characters, not the name of another stream.</small></label>
         <p>What is copied:</p>
         <ul className="duplicate-list">
-          <li>Release rule: {copyOption?.label ?? '—'}{duplicating.stream.custom ? '' : ' (it reads the releases as the stream does)'}.</li>
+          <li>Release rule: {copyOption?.label ?? '—'}{readsLikeDp(duplicating.stream) ? ', counted as Digital Platform: the Release query by its milestone dates (DDT Date: Completed; a milestone Done: Supported), with its milestone names and Release page' : duplicating.stream.custom ? '' : ', as an added stream with this rule'}.</li>
           {copyOption?.source === 'azure' && <li>Feature matching: {copyRule?.fuzzy ? 'Fuzzy (percentage)' : 'Exact'}.</li>}
           <li>Epics to match Features in: {copyRule?.epics?.length ? copyRule.epics.map((id) => `#${id}`).join(', ') : 'Whole board'}.</li>
           <li>Source: {hooks?.sourceText(duplicating.stream, duplicating.name.trim() || '…') ?? '—'}</li>
-          <li>Its Release page under Release Details and its line in Pulse Check, as every stream. Tick it in the Monthly pack and PI Review Meeting setup to count it there.</li>
+          <li>Its Release page under Release Details (for a copy of Digital Platform with its milestone columns and the Formula columns of its tables) and its line in Pulse Check, as every stream. It is offered in the Monthly pack and PI Review Meeting setup: tick it there to count it.</li>
         </ul>
-        <p className="muted">Not copied: the earlier names (they stay with {labelOf(duplicating.stream)}), further sources and data sets, and the column choices of its Release page. From now on the two streams are set up apart: a change to the copy never changes {labelOf(duplicating.stream)}.</p>
+        <p className="muted">Not copied: the earlier names (they stay with {labelOf(duplicating.stream)}), further sources, and the columns each person chose to show (kept in their browser). From now on the two streams are set up apart: a change to the copy never changes {labelOf(duplicating.stream)}.</p>
         <Notice tone="warning">Both streams read the same data, so Pulse Check, the Monthly pack and the PI deck count these releases twice until you change the new stream's sources.</Notice>
         {error && <Notice tone="error">{error}</Notice>}
         <div className="modal-actions"><button type="button" className="ghost" disabled={busy} onClick={() => setDuplicating(null)}>Cancel</button><button className="primary" disabled={busy || Boolean(why)}>{busy ? 'Saving to Git…' : 'Duplicate stream'}</button></div>

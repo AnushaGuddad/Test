@@ -1202,7 +1202,7 @@ Each viewer reads a saved query **with their own PAT** when the dashboard opens 
 Detail for STR-xx requirements goes here.
 
 - **Stream mapping hierarchy (STR-16).** `AzureConnections.tsx` builds one list of rows (`mapping`), each with the key
-  of the stream it belongs to (`group`; Pedestal and DHFI belong to DP). The table groups these rows under one parent row
+  of the stream it belongs to (`group`). The table groups these rows under one parent row
   per stream (Time Writing, then `allStreams()`); the role of a source row comes from `streamRoles` (CON-153) or, for a
   row without a connection, from what the row is (data set, model releases, Validation Documents, CP names). Folding is
   kept per visit only.
@@ -1211,6 +1211,19 @@ Detail for STR-xx requirements goes here.
   confirmation. The file, its schema and the code names stay "custom".
 - **Epics (STR-18).** `epicChoices` (`customStreams.ts`) merges the Epics of the fetched data with the Epic setup's and
   keeps every chosen Epic as an option, so the `MultiSelect` never drops one; `typedEpicIds` reads Other Epic IDs.
+- **Duplicate stream (STR-21…STR-23).** `duplicateEntry` (`customStreams.ts`) builds the copy's entry: the original's rule
+  (a built-in stream's as its "Like" rule, `ruleOf`; CP has none and is refused by `duplicateProblem`), Feature matching,
+  Epics (a built-in stream's from `releaseSourceSettings.featureEpics`) and `copyOf`, the original's key. `copyOf` is an
+  optional field of `custom-streams.json`: `clean` keeps it, an older app drops it on save (LIM-737). `readsLikeDp`
+  (`streams.ts`) makes a copy of DP read and count as DP in `releaseOverview` and `BoardPage` (milestone dates, layout).
+  The copy's connection is the original's (`formFrom`) under `copiedViewName`, saved with `cloneOf`, shared with
+  `shareMapping` and fetched; the Formula columns of its two tables are copied with the `TableFormulasContext` save.
+  `connectionKey` (`viewDefinitions.ts`) has the connection's stream as its last part, so the copy is not a duplicate of
+  the original for `duplicateOf`, the start-up clean-up or the Git sync. The stream is saved first; a failed source copy
+  is a failed Background job and leaves the stream (use Add query).
+- **Removal of the data sets (STR-24).** `dataSets`, `profileForDataSet`, `dataSetOfProfile`, the two presets and
+  `dpReleases.ts` are gone (`fieldOf.ts` is imported directly). No stored key held the data sets: their connections were
+  found by name or preset ID, so an old setup loads as is and such a connection is an Other view (`isStreamMapping`).
 - **IEN (Capabilities) (STR-19).** The `label` of the ECP stream in `streams.ts`; `releaseMenuEntries` shows an ECP
   export with `labelForView` and the add entry with `labelOf`. Keys and matching are unchanged.
 

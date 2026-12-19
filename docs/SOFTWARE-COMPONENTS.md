@@ -354,8 +354,7 @@ This document lists every software component of the system: the in-house source 
 | dpMilestones | `src/dpMilestones.ts` | DP milestone fields, DDT month, Completed and unique Supported Releases counts per month. | QV, OVR |
 | ioccMilestones | `src/ioccMilestones.ts` | IOCC document type from the Title (Release Plan, Release Notes, Verification Report), the release a document belongs to, and the unique Completed and Supported Releases signed in a month. | QV |
 | nestedGroups | `src/nestedGroups.ts` | Nested grouping of a list by several levels, with a unique key per group path (IOCC releases). | QV |
-| dpReleases | `src/dpReleases.ts` | DP releases from Pedestal Release items dated by matching DHFI documents (exact version). | QV |
-| fieldOf | `src/fieldOf.ts` | A work item's field by name (any prefix), split from dpReleases.ts (re-exported there) so Feature setup and the on-prem values read fields without the DP release code in the first script (NFR-08). | QV, NFR |
+| fieldOf | `src/fieldOf.ts` | A work item's field by name (any prefix), imported directly by the DP code (dpReleases.ts was removed, STR-24) so Feature setup and the on-prem values read fields without the DP release code in the first script (NFR-08). | QV, NFR |
 | featureSetup | `src/featureSetup.ts` | Per-Epic Feature setup (stories, Time Writing story, task defaults), placeholders, shared/personal layers, parse/serialise; Complete children per Epic (BKL-38). | CON, BKL |
 | homeTiles | `src/homeTiles.ts` | The Home tiles and links: types and the search over them (NAV-43, NAV-44); the tile / classic view choice (NAV-46). | NAV |
 | fetchOrder | `src/fetchOrder.ts` | What Refresh fetches and in which order: the Time Writing connection first, then the read-only ones (FET-22); the Background jobs result of fetching several connections (FET-25). | FET |
@@ -789,7 +788,6 @@ This document lists every software component of the system: the in-house source 
 | cp-reporting.test | `tests/cp-reporting.test.mjs` | CP release reporting: containers, signatures, slots, months, Supported / Completed, shared work, data issues, names and the Create Feature title. | QV |
 | dp-board-match.test | `tests/dp-board-match.test.mjs` | DP row, Windchill release and Release Details release (IOCC, Content, Tool Validations) to QMS-0025 matching thresholds and Create Feature titles. | QV |
 | dp-milestones.test | `tests/dp-milestones.test.mjs` | DP Completed/Supported Release counts, DDT month and milestone names. | QV |
-| dp-releases.test | `tests/dp-releases.test.mjs` | Pedestal fields and titles, DHFI matching and dating, DP releases and fuzzy match. | QV |
 | feature-setup.test | `tests/feature-setup.test.mjs` | Feature setup paths, layer choice, publish, built-ins, copy and shared listing. | CON |
 | feature-months.test | `tests/feature-months.test.mjs` | Start date and Target date months, the Start Date field on web and desktop, the later month Tasks with their hours (TC-BKL-20, TC-BKL-21); the New Feature rows and form (TC-BKL-52…56). | BKL |
 | time-writing-titles.test | `tests/time-writing-titles.test.mjs` | Time Writing titles follow the Feature name: every separator and casing kept, leave kinds left alone, title history for stories without Tasks, >255 and removed skipped (TC-BKL-25); the Fix Time Writing titles scan and renames (TC-CON-105); the check when Time Writing loads (TC-BKL-43). | BKL, CON |

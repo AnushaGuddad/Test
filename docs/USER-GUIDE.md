@@ -1689,7 +1689,7 @@ The reporting lines (the **Team tree**) are in **Admin → PO & Team mapping →
 
 ![Admin → Streams (here read only, with server names replaced by made-up ones)](user-guide/images/streams.png)
 
-**The streams and their sources.** Stream mapping shows each stream as a row, with its sources under it. Each source has a role. Digital Platform: its **Stream query**, the **Release register (Pedestal)** and the **Approved documents (DHFI)**. Clinical Platform: **Release tree** and **Names**. Content / Model Releases: **Stream query** and **Model releases (Windchill)**. Tool Validations: **Tool List** and **Validation Documents**. Service Platform and IEN (Capabilities): their **Windchill export**. Click ▾ to hide the sources of a stream, ▸ to show them again. Pedestal and DHFI are set up for Digital Platform, but its page and counts read only its own query.
+**The streams and their sources.** Stream mapping shows each stream as a row, with its sources under it. Each source has a role. Digital Platform: its **Stream query** (the Release query). Clinical Platform: **Release tree** and **Names**. Content / Model Releases: **Stream query** and **Model releases (Windchill)**. Tool Validations: **Tool List** and **Validation Documents**. Service Platform and IEN (Capabilities): their **Windchill export**. Click ▾ to hide the sources of a stream, ▸ to show them again.
 
 **How to add a stream (Tool Owner).**
 1. Open **Admin → Streams → Stream mapping** and click **＋ Add stream…**.
@@ -1699,6 +1699,14 @@ The reporting lines (the **Team tree**) are in **Admin → PO & Team mapping →
 5. On the new stream's row, click **Add query** (or import its Windchill export) to fill its Release page.
 
 The new stream is marked **Added by the Tool Owner**. It gets a Release page, a Pulse Check line, the Dashboard counts and the Monthly pack, like the other streams. It reads one source; other connections named like it are listed as not used (LIM-735). Use **Edit** or **Remove** on its row to change it. Other people see **＋ Add stream…** turned off, with the reason.
+
+**How to duplicate a stream (Tool Owner).**
+1. Open **Admin → Streams → Stream mapping**.
+2. On the stream's row, click **⋯** → **Duplicate stream…**.
+3. Type the name of the new stream. It starts as "<name> (copy)".
+4. Read what is copied, and the warning. Click **Duplicate stream**.
+
+The copy gets the release rule, the Feature matching and the Epics of the stream. A copy of Digital Platform counts like Digital Platform: its Release query, by the milestone dates. For an Azure DevOps stream the copy also gets its own connection with the same server, project and query, and the Formula columns of its tables. **Both streams read the same data**, so Pulse Check counts these releases twice until you change the copy's query (Edit on its source row). Tick the copy in the Monthly pack or the PI Review Meeting only once its sources are its own. Clinical Platform cannot be duplicated. See LIM-736.
 
 **Stream mapping** shows each stream's **Epics to match**. **Bulk creation** holds the Epic each stream creates its Features under; map each one the team uses and **Save to Git**. **Release counts** holds the release counts.
 

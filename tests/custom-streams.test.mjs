@@ -26,15 +26,15 @@ test('STR-05: the file read from Git — round trip, each stream checked on its 
   assert.deepEqual(parseCustomStreams(serializeCustomStreams(parsed.streams)).streams, parsed.streams, 'serialize → parse keeps every stream')
   assert.match(serializeCustomStreams(parsed.streams), /^\{\n  "schema": 1,\n  "kind": "custom-streams",/)
 
-  const mixed = parseCustomStreams(file([{ name: 'Labeling', rule: 'title' }, { name: 'Tree', rule: 'cp' }, { name: 'Odd', rule: 'formula' }, { name: 'dp', rule: 'title' }, { name: 'Q R E', rule: 'windchill' }, { name: 'Pedestal', rule: 'dp' }, { name: 'labeling', rule: 'tool' }, { name: 'X', rule: 'title' }, 'text', { name: 'Ok', rule: 'tool', aliases: ['Content'] }]))
+  const mixed = parseCustomStreams(file([{ name: 'Labeling', rule: 'title' }, { name: 'Tree', rule: 'cp' }, { name: 'Odd', rule: 'formula' }, { name: 'dp', rule: 'title' }, { name: 'Q R E', rule: 'windchill' }, { name: 'labeling', rule: 'tool' }, { name: 'X', rule: 'title' }, 'text', { name: 'Ok', rule: 'tool', aliases: ['Content'] }]))
   assert.deepEqual(mixed.streams.map((entry) => entry.name), ['Labeling'])
-  assert.deepEqual(mixed.refused.map((entry) => entry.name), ['Tree', 'Odd', 'dp', 'Q R E', 'Pedestal', 'labeling', 'X', '(unnamed)', 'Ok'])
+  assert.deepEqual(mixed.refused.map((entry) => entry.name), ['Tree', 'Odd', 'dp', 'Q R E', 'labeling', 'X', '(unnamed)', 'Ok'])
   const reason = (name) => mixed.refused.find((entry) => entry.name === name).reason
   assert.match(reason('Tree'), /Clinical Platform’s release-folder tree rule cannot be used by a custom stream/)
   assert.match(reason('Odd'), /unknown release rule “formula”\. The rules are dp, iocc, title, tool, windchill, windchill-project\./)
   assert.match(reason('dp'), /is the name of the built-in stream or page “Digital Platform”: choose another name/)
   assert.match(reason('Q R E'), /built-in stream or page “QRE”/, 'an earlier name of a built-in stream too')
-  assert.match(reason('Pedestal'), /built-in data set “Pedestal”/)
+  assert.equal(customStreamProblem({ name: 'Pedestal', rule: 'dp' }), '', 'STR-24: the retired data sets Pedestal and DHFI are no longer reserved names')
   assert.match(reason('labeling'), /clashes with the custom stream “Labeling”/)
   assert.match(reason('X'), /2 to 40 characters/)
   assert.match(reason('Ok'), /earlier name “Content” is the built-in “Content”/)
@@ -247,4 +247,53 @@ test('STR-21, STR-22: Duplicate stream — the copy’s entry has the rule, matc
   assert.deepEqual(parsed.streams, [{ name: 'Digital Platform (copy)', rule: 'dp', fuzzy: true, epics: [11], copyOf: 'DP' }])
   assert.equal(customStreamDefs(parsed.streams)[0].copyOf, 'DP')
   assert.equal(streamNamedBy(['Digital Platform (copy) [Completed Releases]'], 'azure', [...defaultStreams, ...customStreamDefs(parsed.streams)])?.name, 'Digital Platform (copy)', 'the copied connection belongs to the copy, not to DP')
+})
+
+test('STR-22: a duplicate of Digital Platform counts as DP does — its own Release query by the milestone dates; an added stream “Like DP” keeps the path rule (TC-STR-23)', async () => {
+  const { defaultStreamReleases } = await import('../src/releaseOverview.ts')
+  const { readsLikeDp } = await import('../src/streams.ts')
+  const item = (id) => ({ key: `o/p/${id}`, id, title: 'x', workItemType: 'Release', state: 'Active', assignedTo: '', areaPath: 'DHP\\DoseNav', iterationPath: 'DHP\\2.1.0\\S1', tags: '', url: '', organization: 'o', project: 'p', syncedAt: '', fields: { PsName: 'DoseNav', Release: '2.1.0', 'Custom.DDTDate': '2026-10-05T00:00:00Z', 'Custom.DDTStatus': 'Done', DRfHDate: '2026-10-02T00:00:00Z', DRfHStatus: 'Done' } })
+  const source = (connectionId) => ({ connectionId, name: connectionId, role: 'reference', organization: 'o', project: 'p', query: 'q', fetchedAt: '2026-10-20T00:00:00Z', items: [item(1)] })
+  setCustomStreams(customStreamDefs([{ name: 'Digital Platform (copy)', rule: 'dp', fuzzy: true, copyOf: 'DP' }, { name: 'Like DP', rule: 'dp', fuzzy: true }]))
+  try {
+    const [copy, like] = allStreams().slice(-2)
+    assert.deepEqual([readsLikeDp(defaultStreams[0]), readsLikeDp(copy), readsLikeDp(like)], [true, true, false])
+    const profiles = [{ id: 'dp', reason: 'DP', role: 'reference' }, { id: 'dpc', reason: 'Digital Platform (copy) [Completed Releases]', role: 'reference' }, { id: 'like', reason: 'Like DP', role: 'reference' }]
+    const state = { azureSources: [source('dp'), source('dpc'), source('like')] }
+    const streams = defaultStreamReleases(state, profiles, '2026-10', 'UTC')
+    const of = (name) => streams.find((stream) => stream.name === name)
+    assert.deepEqual([of('DP').releases.length, of('DP').supported], [1, 1])
+    assert.deepEqual([of('Digital Platform (copy)').releases.map((entry) => `${entry.name} ${entry.release}`), of('Digital Platform (copy)').supported], [['DoseNav 2.1.0'], 1], 'the copy: the same releases and Supported as DP')
+    assert.equal(of('Like DP').supported, undefined, '“Like DP” counts documents by the path rule')
+  } finally { setCustomStreams([]) }
+})
+
+test('STR-24: a saved setup with the retired Pedestal and DHFI connections still loads — they are ordinary connections (Other views), not part of the stream mapping, and no preset or key brings them back (TC-STR-24)', async () => {
+  const { isStreamMapping, splitSetup } = await import('../src/otherViews.ts')
+  const { connectionPresets, pendingPresets } = await import('../src/connectionPresets.ts')
+  const streams = await import('../src/streams.ts')
+  const pedestal = { id: 'd382a4ad433a4f09b102f2f3e0e5a870', url: 'https://tfs.example/tfs/DHPCollection/DHP', reason: 'DHP', viewName: 'Releases (Pedastal)', role: 'reference', query: 'q' }
+  const dhfi = { id: 'f4de17f3cc0ad4d5d0d23493ab5900e5', url: 'https://tfs.example/tfs/DHPCollection/DHP.Vault', reason: 'DHFI', viewName: 'DHFI [Approved]', role: 'reference', query: 'q' }
+  const dp = { id: 'dp', url: 'https://tfs.example/tfs/DHPCollection/DHP', reason: 'DP_Completed', viewName: 'DP [Completed Releases]', role: 'release-source', query: 'q' }
+  assert.deepEqual([isStreamMapping(pedestal), isStreamMapping(dhfi), isStreamMapping(dp)], [false, false, true])
+  const split = splitSetup([pedestal, dhfi, dp])
+  assert.deepEqual([split.mapping.map((view) => view.id), split.other.map((view) => view.id)], [['dp'], [pedestal.id, dhfi.id]], 'kept as Other views, never deleted')
+  assert.equal(streamOfProfile(dhfi), undefined)
+  assert.equal(profileForStream(defaultStreams[0], [pedestal, dhfi, dp])?.id, 'dp', 'DP reads its own Release query')
+  assert.ok(!connectionPresets.some((preset) => /pedast|pedestal|dhfi/i.test(`${preset.key} ${preset.viewName}`)), 'no preset of the data sets')
+  assert.ok(!pendingPresets([], []).some((preset) => preset.id === pedestal.id || preset.id === dhfi.id))
+  for (const name of ['dataSets', 'profileForDataSet', 'dataSetOfProfile']) assert.equal(streams[name], undefined, `${name} is gone`)
+})
+
+test('STR-23: a duplicated stream’s connection reads the same server, project and query under its own stream — not a duplicate; two such connections of one stream still are (TC-STR-23)', async () => {
+  const { connectionKey, duplicateOf, duplicateConnections } = await import('../src/viewDefinitions.ts')
+  setCustomStreams(customStreamDefs([{ name: 'Digital Platform (copy)', rule: 'dp', fuzzy: true, copyOf: 'DP' }]))
+  const base = { url: 'https://tfs.example/tfs/DHPCollection/DHP', baseUrl: 'https://tfs.example/tfs', role: 'release-source', query: 'SELECT [System.Id] FROM WorkItems' }
+  const dp = { ...base, id: 'dp', reason: 'DP_Completed', viewName: 'DP [Completed Releases]' }
+  const copy = { ...base, id: 'copy', reason: 'Digital Platform (copy) [Completed Releases]', viewName: 'Digital Platform (copy) [Completed Releases]' }
+  const twin = { ...base, id: 'twin', reason: 'DP twin', viewName: 'DP twin' }
+  assert.notEqual(connectionKey(dp), connectionKey(copy))
+  assert.equal(duplicateOf(copy, [dp]), undefined, 'saving the copy’s connection is allowed')
+  assert.equal(duplicateOf(twin, [dp])?.id, 'dp', 'a second DP connection with the same query is still refused')
+  assert.deepEqual(duplicateConnections([dp, copy, twin]).map((profile) => profile.id), ['twin'], 'the start-up clean-up keeps the copy')
 })

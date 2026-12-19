@@ -122,7 +122,7 @@ export function sampleDataset(config: AzureConfig, month: string): { items: Azur
   }
   const scope: AzureBacklogScope = { organization: config.organization, project: config.project, team, itemKeys: items.map((item) => item.key), areaPaths: [areaPath], fetchedAt }
 
-  // Read-only release source (DHFI): approved documents whose Area Path carries the release ("DHFI\<Name>\Release x.y");
+  // Read-only release source (a sample project): approved documents whose Area Path carries the release ("DHFI\<Name>\Release x.y");
   // only the DP, CP, IOCC and Content products release. Author Approval Date decides the month a release counts as completed.
   const productNames: Record<string, string> = { DP: 'Dose Planning', CP: 'Care Pathways', IOCC: 'Operations Console', Content: 'Clinical Library' }
   const releases: Array<[string, Array<[string, number]>]> = [

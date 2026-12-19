@@ -41,6 +41,8 @@ Implemented in the MVP UI:
 - **Stream name**: the Windchill stream ECP is shown as IEN (Capabilities). Its key stays ECP. IDs: STR-19.
 - **Streams and their sources**: Admin → Streams → Stream mapping shows each stream with its sources under it, each with its role. IDs: LIM-735, STR-16, STR-20.
 - **＋ Add stream…** is always on the Stream mapping. The Tool Owner adds a stream there and picks its Epics from a list. An added stream works like the other streams. IDs: STR-17, STR-18.
+- **Duplicate stream…**: ⋯ on a stream's row of the Stream mapping makes a copy of the stream with its rule, matching, Epics and query. Both read the same data until you change the copy's query. IDs: LIM-736, LIM-737, STR-21…STR-23.
+- **Pedestal and DHFI removed**: the retired data sets of Digital Platform are gone. A saved connection named after one is an ordinary connection under Other views. IDs: STR-24.
 - **Tool Validations**: the built-in source is shown as "Tool List [TFS]". IDs: TVL-57.
 - **Tool Validations**: each other source has its own tab. IDs: TVL-58.
 - **Every Release page looks the same**: the source bar, up to three count tiles, then the tabs Releases and Source data. IDs: QV-70, QV-72, QV-73, QV-74, QV-84, TVL-23, UI-33.

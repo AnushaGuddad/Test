@@ -1,6 +1,6 @@
 import { connectionPresets } from './connectionPresets.ts'
 import type { AzureConnectionProfileSummary } from './azureCredentials.ts'
-import { dataSets, defaultStreams, profileForStream, sameStream, streamLabel, streamNamedBy, toolQueries, type ReleaseRule, type StreamDef } from './streams.ts'
+import { defaultStreams, profileForStream, sameStream, streamLabel, streamNamedBy, toolQueries, type ReleaseRule, type StreamDef } from './streams.ts'
 
 // STR-01…06: streams of our own, added by the Tool Owner (streams.manage, CON-93) without a release of the app. They are
 // kept in the shared setup in Git next to the stream mapping (azure-views.json), in a file of their own
@@ -37,7 +37,7 @@ export interface CustomStreamsFile { schema: 1; kind: typeof kind; streams: Cust
 // STR-13: the shown names of DP, CP and IOCC (labels that claim nothing) are reserved for a NEW name only: a custom
 // stream saved with one before they existed (its name or an earlier name) is still read and can be edited and renamed.
 const shownOnly = () => defaultStreams.flatMap((stream) => stream.label && !stream.labelClaims ? [stream.label] : [])
-const reserved = (had: string[] = []) => [...defaultStreams.flatMap((stream) => [stream.name, ...(stream.label && stream.labelClaims ? [stream.label] : []), ...(stream.aliases ?? [])]), ...shownOnly().filter((label) => !had.some((name) => sameStream(name, label))), ...dataSets.map((set) => set.name), 'Time Writing', 'QMS-0025', 'BRITE']
+const reserved = (had: string[] = []) => [...defaultStreams.flatMap((stream) => [stream.name, ...(stream.label && stream.labelClaims ? [stream.label] : []), ...(stream.aliases ?? [])]), ...shownOnly().filter((label) => !had.some((name) => sameStream(name, label))), 'Time Writing', 'QMS-0025', 'BRITE']
 // STR-13: the built-in stream (its key) that is now shown under a custom stream's name, for the note in Admin → Streams.
 export const shownNameOwner = (name: string) => defaultStreams.find((stream) => stream.label && !stream.labelClaims && sameStream(stream.label, name))?.name
 const cleanName = (value: unknown) => typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : ''
@@ -79,7 +79,7 @@ export function customStreamProblem(entry: { name: unknown; rule: unknown; alias
   if (!name) return 'Give the stream a name.'
   if (name.length < 2 || name.length > 40 || !/[a-z0-9]/i.test(name)) return `“${name}”: a stream name has 2 to 40 characters with a letter or digit.`
   const clash = reserved(had).find((known) => sameStream(known, name))
-  if (clash) return `“${name}” is the name of the built-in ${dataSets.some((set) => set.name === clash) ? 'data set' : 'stream or page'} “${streamLabel(clash)}”: choose another name.`
+  if (clash) return `“${name}” is the name of the built-in stream or page “${streamLabel(clash)}”: choose another name.`
   if (prototypeName(name)) return `“${name}” cannot be used as a stream name: choose another name.`
   const rule = typeof entry.rule === 'string' ? entry.rule : ''
   if (!ruleOptions.some((option) => option.key === rule)) return rule === 'cp' ? `“${name}”: Clinical Platform’s release-folder tree rule cannot be used by a custom stream; choose another rule.` : `“${name}”: unknown release rule “${String(entry.rule ?? '')}”. The rules are ${ruleOptions.map((option) => option.key).join(', ')}.`
