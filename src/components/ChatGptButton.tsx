@@ -7,7 +7,7 @@ import { appBuild } from '../buildInfo'
 // desktop app (electron/chatgpt-panel.cjs); nothing of the app is passed to it.
 type ChatGptBridge = { toggle: () => Promise<{ open: boolean }>; onClosed: (listener: () => void) => () => void }
 declare global { interface Window { desktopChatGpt?: ChatGptBridge } }
-export const chatGptPanelAllowed = (build: unknown = appBuild) => !(build && typeof build === 'object' && (build as { allowChatGptPanel?: unknown }).allowChatGptPanel === false)
+const chatGptPanelAllowed = (build: unknown = appBuild) => !(build && typeof build === 'object' && (build as { allowChatGptPanel?: unknown }).allowChatGptPanel === false)
 
 export function ChatGptButton() {
   const bridge = typeof window === 'undefined' ? undefined : window.desktopChatGpt

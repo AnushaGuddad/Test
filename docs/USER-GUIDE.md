@@ -630,7 +630,7 @@ In the **desktop app**, the top bar has a **ChatGPT** button [DSK-12]. It opens 
 
 1. Choose **ChatGPT** in the top bar. The panel opens.
 2. Sign in with your own ChatGPT account. **Email and password** is the safest choice. Google may say "This browser or app may not be secure"; then sign in with email or Microsoft.
-3. To close the panel, choose **ChatGPT** again, or close its window.
+3. To close the panel, close its window (or choose **ChatGPT** again, if the panel does not cover it). You can move and resize the panel like any window.
 
 - The panel is kept apart from the app. It cannot see your tokens, your data or the page you are on. Nothing is sent to ChatGPT unless you type or paste it there — follow your company's rules for AI tools.
 - Links to other sites open in your normal browser. Downloads, camera, microphone and notifications are blocked in the panel.
