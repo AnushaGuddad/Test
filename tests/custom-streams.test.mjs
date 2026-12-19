@@ -297,3 +297,24 @@ test('STR-23: a duplicated stream’s connection reads the same server, project 
   assert.equal(duplicateOf(twin, [dp])?.id, 'dp', 'a second DP connection with the same query is still refused')
   assert.deepEqual(duplicateConnections([dp, copy, twin]).map((profile) => profile.id), ['twin'], 'the start-up clean-up keeps the copy')
 })
+
+test('STR-25: Edit keeps a copy of Digital Platform a copy; a copy of DP has a bulk creation Epic of its own (TC-STR-25)', async () => {
+  const { duplicateEntry } = await import('../src/customStreams.ts')
+  const { normalizeBulkEpics, bulkEpicFor, bulkStreamNames } = await import('../src/bulkEpics.ts')
+  const dp = defaultStreams.find((stream) => stream.name === 'DP')
+  const copy = duplicateEntry(dp, 'Service Platform [Pedestal]', [], [100])
+  const list = addCustomStream([], copy)
+  // The Edit pop-up sends the entry without copyOf: it stays a copy of DP while its rule is the same.
+  const edited = changeCustomStream(list, copy.name, { name: copy.name, rule: 'dp', fuzzy: true, epics: [300] })
+  assert.deepEqual(edited[0], { name: 'Service Platform [Pedestal]', rule: 'dp', fuzzy: true, epics: [300], copyOf: 'DP' })
+  // Another rule: no longer a copy of DP.
+  assert.equal(changeCustomStream(list, copy.name, { name: copy.name, rule: 'title', fuzzy: false })[0].copyOf, undefined)
+  // Bulk creation Epics: the built-in streams by key in any case, a copy by its name; nothing on the prototype.
+  assert.deepEqual(normalizeBulkEpics({ dp: '100', 'Service Platform [Pedestal]': 300, __proto__: 5, constructor: 6, x: 7, Content: 0 }), { DP: 100, 'Service Platform [Pedestal]': 300 })
+  assert.deepEqual(bulkEpicFor('Service Platform [Pedestal]', { DP: 100, 'Service Platform [Pedestal]': 300 }, {}), { epicId: 300, source: 'shared' })
+  assert.deepEqual(bulkEpicFor('Service Platform [Pedestal]', { DP: 100 }, {}), { source: 'none' }, 'a copy never falls back to DP\'s Epic')
+  assert.deepEqual(normalizeBulkEpics(JSON.parse('{"__proto__": 5, "Pedestal copy": 9}')), { 'Pedestal copy': 9 }, 'a key __proto__ from Git is dropped')
+  assert.deepEqual(bulkEpicFor('constructor', {}, {}), { source: 'none' })
+  setCustomStreams(edited)
+  try { assert.deepEqual(bulkStreamNames(), ['DP', 'IOCC', 'Content', 'Service Platform [Pedestal]'], 'Admin → Streams → Bulk creation lists the copy') } finally { setCustomStreams([]) }
+})
