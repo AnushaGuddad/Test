@@ -1470,6 +1470,14 @@ Everyone else sees every tab read only; the buttons say why they are greyed out.
 
 Detail for PIR-xx requirements goes here.
 
+**My PI Review columns and Preview My PI Presentation (PIR-408…PIR-411).**
+
+- One column list. `src/pages/piReviewColumns.tsx` (`reviewColumns`) builds the Features columns for PI Review and My PI Review. Each page passes the review it shows (`latestOf`), its own review columns and its Actions column. PI Review shows the latest review for the PI. My PI Review shows the review of the person whose list it is.
+- Order and defaults. `src/piReviewColumnSet.ts` holds PI Review's order and My PI Review's default columns (Feature ID, Title, State, My review, Date of my review, Move to Next PI, Review mode, Actions; Epic and Assigned to in My Epics). The other columns are `defaultHidden`.
+- Saved views. A view saved in the browser with a hidden list would show every new column (UI-22). `migrateMyPiReviewView` adds the new columns to that hidden list once and sets the mark `demand-planning-mypireview-columns-v2`. A view for everyone in Git is not changed (LIM-740).
+- The preview. `myPresentation` (`src/piMyPresentation.ts`) takes the scoped meeting of PIR-181. It removes `team` and `person-themes` from the setup's hidden kinds, uses an empty arrangement and sets `everyFeature`. With `everyFeature`, `byPersonOrder` keeps Features reviewed offline, the Feature slide and `featureValues` show both Learnings and Struggles, and the person divider lists no Feature as "no Feature slide".
+- The copy. `previewDownload` in `usePiMeeting` builds the .pptx (`buildMeetingPptx`) or the HTML file (`buildMeetingHtml`) of the deck shown, as a background job. It only downloads; it never writes to Git. The file name is `My-PI-Presentation-PI-<PI>-<person>-<yyyy-mm-dd-hhmm>`.
+- Rights (PIR-411). `presentationBlock` allows one's own list. On another person's list it allows the viewer only when the viewer (by their own work email) is the Product Owner of the Epic of every Feature listed. Otherwise the page hides Preview and Export (no `exportName`) and shows the reason with `WriteBlocked`. The hook refuses the preview and the download with the same reason (SM-790).
 #### Moved from the User guide
 
 *User guide: Reports → PI Review*

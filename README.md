@@ -211,6 +211,7 @@ The capacity view on **Pulse Check → Last month** and the Dashboard use the sa
 **The top of My PI Review.** The switch **Features assigned to me / My Epics (as Product Owner)** sits with the page actions. IDs: PIR-213.
 
 **Reading the Discussions on My PI Review.** The page reads your Features' Discussions when it opens. IDs: PIR-63.
+**Columns and Preview My PI Presentation on My PI Review.** My PI Review offers every PI Review column; the columns you saw before stay the default. **Preview My PI Presentation** always shows one slide per reviewed Feature, with your Learnings and Struggles, and gives a copy to download (.pptx or HTML). On someone else's list only their Product Owner sees Preview, the download and Export. IDs: PIR-408…PIR-411.
 
 **The Product Owner of an Epic.** Set each Epic's Product Owner in **Admin → PO & Team mapping → Product Owners**. IDs: EPS-11, PIR-68…PIR-71, SET-38.
 

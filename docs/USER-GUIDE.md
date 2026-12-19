@@ -742,7 +742,7 @@ The file is a **snapshot**: reviews written after you built it are not in it. Bu
 
 #### Present the meeting: Open PI Meeting, slides and the PowerPoint template
 
-**Open PI Meeting** on PI Review (and My PI Review) shows the meeting in the app. **Review** is for everyone and is look only: a Team Member or Product Owner sees only the sections of their own Features. **Conduct** needs the right **PI Review Meeting: conduct**.
+**Open PI Meeting** on PI Review (on My PI Review: **Preview My PI Presentation**) shows the meeting in the app. **Review** is for everyone and is look only: a Team Member or Product Owner sees only the sections of their own Features. **Conduct** needs the right **PI Review Meeting: conduct**.
 
 1. On **PI Review**, choose the PI and press **Open PI Meeting**.
 2. Choose **Conduct**. **Arrange slides** lists the sections and their slides: **↑** and **↓** move one, the **Show** tick box hides or shows it, and **Reset to setup order** goes back to the setup's order.
