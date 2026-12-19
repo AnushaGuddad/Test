@@ -277,9 +277,9 @@ test('STR-24: a saved setup with the retired Pedestal and DHFI connections still
   const { isStreamMapping, splitSetup } = await import('../src/otherViews.ts')
   const { connectionPresets, pendingPresets } = await import('../src/connectionPresets.ts')
   const streams = await import('../src/streams.ts')
-  const pedestal = { id: 'd382a4ad433a4f09b102f2f3e0e5a870', url: 'https://tfs.example/tfs/ExampleCollection/DHP', reason: 'DHP', viewName: 'Releases (Pedastal)', role: 'reference', query: 'q' }
-  const dhfi = { id: 'f4de17f3cc0ad4d5d0d23493ab5900e5', url: 'https://tfs.example/tfs/ExampleCollection/DHP.Vault', reason: 'DHFI', viewName: 'DHFI [Approved]', role: 'reference', query: 'q' }
-  const dp = { id: 'dp', url: 'https://tfs.example/tfs/ExampleCollection/DHP', reason: 'DP_Completed', viewName: 'DP [Completed Releases]', role: 'release-source', query: 'q' }
+  const pedestal = { id: 'd382a4ad433a4f09b102f2f3e0e5a870', url: 'https://tfs.example/tfs/ExampleCollection/Example', reason: 'DHP', viewName: 'Releases (Pedastal)', role: 'reference', query: 'q' }
+  const dhfi = { id: 'f4de17f3cc0ad4d5d0d23493ab5900e5', url: 'https://tfs.example/tfs/ExampleCollection/Example.Vault', reason: 'DHFI', viewName: 'DHFI [Approved]', role: 'reference', query: 'q' }
+  const dp = { id: 'dp', url: 'https://tfs.example/tfs/ExampleCollection/Example', reason: 'DP_Completed', viewName: 'DP [Completed Releases]', role: 'release-source', query: 'q' }
   assert.deepEqual([isStreamMapping(pedestal), isStreamMapping(dhfi), isStreamMapping(dp)], [false, false, true])
   const split = splitSetup([pedestal, dhfi, dp])
   assert.deepEqual([split.mapping.map((view) => view.id), split.other.map((view) => view.id)], [['dp'], [pedestal.id, dhfi.id]], 'kept as Other views, never deleted')
@@ -293,7 +293,7 @@ test('STR-24: a saved setup with the retired Pedestal and DHFI connections still
 test('STR-23: a duplicated stream’s connection reads the same server, project and query under its own stream — not a duplicate; two such connections of one stream still are (TC-STR-23)', async () => {
   const { connectionKey, duplicateOf, duplicateConnections } = await import('../src/viewDefinitions.ts')
   setCustomStreams(customStreamDefs([{ name: 'Digital Platform (copy)', rule: 'dp', fuzzy: true, copyOf: 'DP' }]))
-  const base = { url: 'https://tfs.example/tfs/ExampleCollection/DHP', baseUrl: 'https://tfs.example/tfs', role: 'release-source', query: 'SELECT [System.Id] FROM WorkItems' }
+  const base = { url: 'https://tfs.example/tfs/ExampleCollection/Example', baseUrl: 'https://tfs.example/tfs', role: 'release-source', query: 'SELECT [System.Id] FROM WorkItems' }
   const dp = { ...base, id: 'dp', reason: 'DP_Completed', viewName: 'DP [Completed Releases]' }
   const copy = { ...base, id: 'copy', reason: 'Digital Platform (copy) [Completed Releases]', viewName: 'Digital Platform (copy) [Completed Releases]' }
   const twin = { ...base, id: 'twin', reason: 'DP twin', viewName: 'DP twin' }

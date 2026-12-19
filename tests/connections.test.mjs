@@ -103,8 +103,8 @@ import { collectionUrlFrom, splitCollectionUrl } from '../src/azureCredentials.t
 test('server URL + organization/collection + project, as in other Azure DevOps tools', () => {
   const collection = collectionUrlFrom('https://tfs.example.invalid/tfs', 'ExampleCollection')
   assert.equal(collection, 'https://tfs.example.invalid/tfs/ExampleCollection')
-  assert.equal(composeAzureUrl(collection, 'DHP'), 'https://tfs.example.invalid/tfs/ExampleCollection/DHP')
-  assert.deepEqual(parseAzureProjectUrl(composeAzureUrl(collection, 'DHP'), collection), { organization: 'ExampleCollection', project: 'DHP', team: '', baseUrl: collection })
+  assert.equal(composeAzureUrl(collection, 'Example'), 'https://tfs.example.invalid/tfs/ExampleCollection/Example')
+  assert.deepEqual(parseAzureProjectUrl(composeAzureUrl(collection, 'Example'), collection), { organization: 'ExampleCollection', project: 'Example', team: '', baseUrl: collection })
   assert.equal(collectionUrlFrom('https://tfs.example.invalid/tfs/ExampleCollection/', 'ExampleCollection'), collection, 'collection pasted into the server URL is not doubled')
   assert.equal(collectionUrlFrom('', 'example-org'), 'https://dev.azure.com/example-org', 'empty server URL = Azure DevOps Services')
   assert.equal(collectionUrlFrom('https://dev.azure.com/whatever', 'org'), 'https://dev.azure.com/org')
@@ -139,14 +139,14 @@ test('older Azure DevOps Server: api-version falls back 7.1 → 6.0 and is remem
 
 test('Windows app proxy: version fallback, redirects refused, certificate errors explained', async () => {
   const { requestAzureDevOps } = createRequire(import.meta.url)('../electron/azure-devops.cjs')
-  const input = { organization: 'ExampleCollection', project: 'DHP', team: 'DHP', pat: 'p', operation: 'query', query: 'SELECT [System.Id] FROM WorkItems WHERE [System.Id] < 1', baseUrl: 'https://tfs.example.invalid/tfs/ExampleCollection' }
+  const input = { organization: 'ExampleCollection', project: 'Example', team: 'Example', pat: 'p', operation: 'query', query: 'SELECT [System.Id] FROM WorkItems WHERE [System.Id] < 1', baseUrl: 'https://tfs.example.invalid/tfs/ExampleCollection' }
   const urls = []
   const result = await requestAzureDevOps(input, async (url, options) => {
     urls.push(url); assert.equal(options.redirect, 'manual')
     return url.includes('api-version=7.1') ? new Response('{"message":"VssVersionOutOfRangeException: The requested REST API version 7.1 is out of range"}', { status: 400 }) : new Response('{"workItems":[]}', { status: 200, headers: { 'content-type': 'application/json' } })
   })
   assert.deepEqual(result, { workItems: [] })
-  assert.deepEqual(urls.map((url) => new URL(url).pathname + '?' + new URL(url).searchParams.get('api-version')), ['/tfs/ExampleCollection/DHP/_apis/wit/wiql?7.1', '/tfs/ExampleCollection/DHP/_apis/wit/wiql?6.0'])
+  assert.deepEqual(urls.map((url) => new URL(url).pathname + '?' + new URL(url).searchParams.get('api-version')), ['/tfs/ExampleCollection/Example/_apis/wit/wiql?7.1', '/tfs/ExampleCollection/Example/_apis/wit/wiql?6.0'])
   await assert.rejects(requestAzureDevOps({ ...input, project: 'Other' }, async () => new Response('', { status: 302, headers: { location: 'https://login' } })), /redirected/)
   await assert.rejects(requestAzureDevOps({ ...input, project: 'Other2' }, async () => { const error = new TypeError('fetch failed'); error.cause = { code: 'UNABLE_TO_GET_ISSUER_CERT_LOCALLY' }; throw error }), /certificate/)
 })

@@ -3,8 +3,11 @@
 // poster .png per clip). Only synthetic data is used: the app's synthetic sample (SMP-01) and made-up On-Demand pages,
 // dashboards, people and Windchill rows served by a fake GitHub (e2e/fakeGitHub.mjs); Azure DevOps is refused. Before
 // every capture the visible text, field values and placeholders are checked: a real host, organisation, repository, a token or an
-// email outside example.com stops the run. The few preset server names the app ships with are replaced on screen by
-// made-up ones (scrub) before that check.
+// email outside example.com stops the run. The team's server, organization and project names (CONNECTION_PRESETS_FILE,
+// the connection-presets.json of the private Git storage; the bundled documents may name them) are replaced on screen
+// by made-up ones (scrub) before that check.
+//
+//   CONNECTION_PRESETS_FILE=<path to connection-presets.json> pnpm docs:shots
 //
 //   pnpm build:web && pnpm docs:shots          screenshots (light 1440×900, a few dark and phone ones)
 //   pnpm build:web && pnpm docs:videos         the clips (1280×720 WebM; trimmed and compressed with ffmpeg when found)
@@ -126,10 +129,10 @@ const windchillCsv = ['Search Results', 'Number,Name,State,Last Modified,Locatio
 // The app ships with the team's preset server and repository names; on screen they become made-up ones.
 // The team's server, organization and project names are not in the source code (they are in connection-presets.json in
 // the private Git storage), but the bundled documents may name them: give that file as CONNECTION_PRESETS_FILE and
-// its names become made-up ones on screen and are refused on a capture.
+// its names become made-up ones on screen and are refused on a capture; without it the script does not run.
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 function privateScrubs(file = process.env.CONNECTION_PRESETS_FILE) {
-  if (!file) { console.warn('CONNECTION_PRESETS_FILE is not set: the team\'s server and organization names are not checked on the captures.'); return [] }
+  if (!file) { console.error('Set CONNECTION_PRESETS_FILE to the team\'s connection-presets.json (from the private Git storage, never committed): the captures are checked for its server, organization and project names.'); process.exit(1) }
   const presets = JSON.parse(readFileSync(file, 'utf8')).presets ?? [], found = []
   for (const preset of presets) {
     try { const host = new URL(preset.serverUrl).hostname, parts = host.split('.'); found.push([`https?://${escape(host)}(/tfs)?`, 'https://tfs.example.com/tfs'], [escape(host), 'tfs.example.com'], [escape(parts[0]), 'tfs']); if (parts.length > 2) found.push([escape(parts.at(-2)), 'example']) } catch { /* a cloud preset: no server */ }
