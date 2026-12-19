@@ -2,6 +2,16 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v22.8.0 — 2026-12-19
+
+**Added**
+- **UI lint** (CI-16) — `pnpm test` fails when a source file gains a `window.confirm`, an `h4`, a hex colour, an inline `style` or a font size off the type scale; the hits that exist today are a baseline that may only go down, so every coding agent is held to UI-STANDARDS.md.
+- **Handover document** (CI-17) — `docs/HANDOVER.md` says what moves with the repository, what a new owner sets up again (built-in repository name, Actions variables, Pages, product owner) and how to start Claude Code or Codex so the app stays the same.
+
+TC-CI-13, TC-CI-14.
+
+PR #296.
+
 ## v22.7.1 — 2026-12-19
 
 **Changed**
