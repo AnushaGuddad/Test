@@ -539,8 +539,6 @@ Each role has default rights. The table of roles and their defaults is in TECHNI
 
 ### Ask the app
 
-**ChatGPT panel (desktop app only, POC).** In the desktop app, a **ChatGPT** button in the top bar opens chatgpt.com in a separate panel window on the right, where you sign in with your own account. The panel is kept apart from the app: its own login storage, no access to the app's data or tokens, downloads blocked, and only OpenAI's own and the Microsoft and Google sign-in pages inside it. The web app has no such button; Google may refuse to sign in inside the panel (LIM-770). IDs: DSK-12…DSK-15.
-
 **Ask the app** (HLP-01…HLP-10): a button in the top bar opens a panel that answers "how do I…", "where do I find…" and "what can the app do?" from the app's own documents. It searches in your browser; nothing leaves the computer (LIM-717).
 
 ### Sharing through Git
