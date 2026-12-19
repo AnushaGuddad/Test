@@ -68,10 +68,10 @@ const change: Record<string, Action[]> = {
   'capacity:thresholds': ['capacity.rules'],
   'capacity:locks': ['capacity.periods'],
   'pages:pack': ['pack.setup'],
-  'pages:tables': ['layout.defaults'],
   'pages:records': ['storage.shared', 'risks.manage', 'improvements.manage', 'initiatives.manage'],
 }
-export const changeRights = (tab: AdminTab, section: string): Action[] => change[`${tab}:${section}`] ?? []
+// UI-52: every tab of Design defaults is changed with "Table, chart and page defaults".
+export const changeRights = (tab: AdminTab, section: string): Action[] => change[`${tab}:${section}`] ?? (tab === 'design' ? ['layout.defaults'] : [])
 
 const def = (id: SettingId, label: string, tab: AdminTab, section: string, rights: Action[], fields: string[], extra: Partial<SettingDef> = {}): SettingDef => {
   const entry = adminSections[tab].find((item) => item.key === section)

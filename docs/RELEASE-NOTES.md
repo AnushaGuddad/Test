@@ -2,6 +2,86 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v22.0.0 — 2026-12-19
+
+- **CI: more time for the slow-machine end-to-end tests** (CI-12, KB-354): the job may now run 45 minutes instead of 30, as the whole suite on a 4x slower CPU outgrew the old limit.
+
+PR #282.
+
+**Changed**
+- **Design defaults is an Admin page of its own** — Admin → **Design defaults**, right after Pages & reports, with a tab for every kind of component of the UI standards: Page layout, Panels, Forms, Pop-ups, Drawers, Tables, Buttons, Tabs & filters, Messages, KPI cards, Charts, Colours & type, Dates & numbers and UI defaults. A tab with values to set has its summary with Edit…, its live preview and its fixed rules; the other tabs show their fixed rules, each with a link to its section in Documentation. One Reset to the built-in defaults… for the whole page asks first. Pages & reports no longer has the section; old links open the new page (UI-52, UI-59, SET-26, SET-28).
+- **Pop-up sizes as a share of the window** — each pop-up size is a share of the window with an "at least" and an "at most" in px (built in: the same widths as before on a 1440 px screen; smaller on a laptop, never wider than the limit on a wide monitor). Older saved widths are read as the same width on a 1440 px screen (UI-53, UI-47).
+
+**Added**
+- **Drawers** — the width of every drawer, the same way (UI-54).
+- **KPI cards** — tiles per row (Auto, 4, 5 or 6) and the room inside a tile (UI-55).
+- **Tabs & filters** — whether filter rows start folded, and whether a table's Filter by column row starts shown. Your own fold or open of a row wins (UI-56).
+- **Dates & numbers** — the date format on screen, the decimals for hours and the thousands separator, through the app's shared format helpers (UI-57).
+- **Page layout** — a team default of the page margins and border; each person's own Look & feel choice wins, and Look & feel shows **Team default** until they change it, with **Use the team default** to go back (UI-58, NAV-50).
+
+DF-1589, SM-768 (re-assessed), LIM-719; TC-UI-47…TC-UI-55.
+
+PR #282.
+
+**Changed**
+- **Group by on every table** — Every table now has **Group by** in its filter row. It comes after **Reset filters**. A table without filters gets a small row of its own. Group by folds with the row. It lists the columns whose values repeat, not IDs, keys or figures. Filter by column stays only where it was. Tables that had Group by keep what they had. Views saved before still load. Matrices, tables in pop-ups and tables with their own groups have no Group by (UI-61; UI-25, UI-37 changed).
+- **Group by ignores case** — "Alex Example" and "ALEX EXAMPLE" now form one group. The group shows the spelling most of its rows use and counts every row. The cells keep their spelling. A Filter by column pick list shows each value once (UI-62).
+
+DF-1591, LIM-720; TC-UI-56, TC-UI-57, TC-UI-58.
+
+PR #282.
+
+**Added**
+- **Order of the menu groups** — in Admin → Pages & reports → Menu groups & pages the Tool Owner moves every group with ↑ ↓, built-in groups too; the order is kept in `menu-layout.json` for everyone and the sidebar, Customize menu, the Home buttons and Home's tiles follow it; Admin stays last; **Restore the default order** puts it back (PGB-44).
+- **Order of the pages of the tool** — the Pages table lists each group's pages of the tool (Team Capacity, Pulse Check …) before its added pages, and the Tool Owner moves them with ↑ ↓ (PGB-45).
+
+**Changed**
+- **Tab pages under their page** — a tab page of Tool Validations or of an added page is listed right under its page in the Pages table, without ↑ ↓; a page's ↑ ↓ now skip tab pages and move past hidden pages, so every move changes the menu (PGB-46, KB-353); a move keeps the page's rights (KB-352).
+- **Tool Validations sources under Release Details** — a connection or Windchill export used as a Tool Validations source is listed after Tool Validations, no longer under Other views (NAV-63, KB-349).
+
+**Fixed**
+- **Stale page names** — a page renamed by someone else now shows its new name in the menu and on Menu groups & pages without a reload; changes wait until the menu layout is read from Git (PGB-47, KB-348).
+
+DF-1601, DF-1602, DF-1603; LIM-731; TC-PGB-34…38, TC-NAV-64.
+
+PR #282.
+
+**Changed**
+- **My PI Review: the columns of PI Review** — Columns offers every column of PI Review's Features table, in the same order, with My review and Date of my review in place of Date and Time of Comment; the columns shown before stay shown, also in a column choice saved in this browser (PIR-408).
+- **Preview My PI Presentation** — on My PI Review, Open PI Meeting is now Preview My PI Presentation: a slide for each reviewed Feature with its Learnings and Struggles, and the Learnings and Struggles per person, whatever the meeting setup or the PI's arrangement hides; **Download .pptx** and **Download HTML** save a copy for you, not to Git (PIR-409, PIR-410).
+- **Only your own list, or its Product Owner** — on someone else's list, Preview My PI Presentation, its downloads and Export are there only for the Product Owner of the Epics of all the Features listed; otherwise they are hidden and the page says why (PIR-411).
+
+DF-1620, SM-790, LIM-740; TC-PIR-408, TC-PIR-409, TC-PIR-410.
+
+PR #282.
+
+**Removed**
+- **Baselines page** — at the product owner's request ("Clean up baselines.. Delete the page..") the Baselines page is gone: no menu entry under Data & governance, no Planning & Baselines tile on Home, nothing in the page search and no area or Edit baselines right in Role rights. A pin, page count or old link kept from an earlier version is left out without an error (NAV-65). An older `access.json` that lists the Baselines area or its right is still read; the keys are ignored (CON-159). The release baselines table, the estimation rules editor and the **Task plan check · this month** go with the page (BAS-01…BAS-11 retired). This is a major change because it removes a page and a right that people used.
+
+**Note:** the estimation rules and release scopes stay in the planning data in Git (`setup/baseline-rules.json`, `setup/release-scopes.json`), read and written as before, so older app versions still show them until this version saves `access.json`, which writes it without the Baselines area and right (CON-159); nothing is deleted from Git (GIT-03, LIM-760). The synthetic sample no longer adds release scopes (SMP-04).
+
+DF-1640 (DF-16 retired); SM-800; LIM-760 (OI-07 closed, OI-12 updated); TC-NAV-65, TC-CON-129 (TC-BAS-01…04 retired).
+
+PR #282.
+
+**Changed**
+- **README in Simple English** — the README says in short sentences what each feature does, with its requirement IDs. The detail moved to Technical design, under "Moved from the README" in each requirement area (DEVELOPMENT-PROCESS.md §12).
+- **User guide in Simple English** — shorter sentences and steps; the screenshots, clips and links stay.
+
+PR #282.
+
+**Fixed**
+- **Alternating row colours now show in the light theme** — the tint of every second row was so light (#f3f4f6 on white) that many screens showed it as white. Striped tables and Team Capacity now use a tint of their own, `--row-stripe` (light #eceff3; dark unchanged) (UI-51, KB-351).
+
+TC-UI-46.
+
+PR #282.
+
+**Added**
+- **Tabs on Team Capacity** — the Tool Owner and the co-owners of Team Capacity add their own tabs with ⋯ → ＋ Add tab… (a table, Insights or a dashboard). The tabs show after Team Capacity's own content and are changed with Tabs…. The Tool Owner names the co-owners with ⋯ → Co-owners…. The list is kept in `builtin-page-tabs.json` in Git (PGB-41, PGB-42, PGB-43).
+
+PR #282.
+
 ## v21.40.0 — 2026-12-18
 
 - **Edit selected rows on On-Demand pages** (OND-160…OND-163): tick rows in any On-Demand table and set one value in the fields you choose — for example the Release Manager or QE Name of a few releases in Resource Mapping — in one save to Git, each changed row with a History entry. Owners change any row, contributors the rows they added; rows skipped at the save are named in Background jobs.
