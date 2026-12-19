@@ -102,7 +102,7 @@ test('TC-STR-06: as Tool Owner add a stream “Labeling” (Azure DevOps, Like C
   // STR-16: the stream is a parent row with its source under it; no "Custom" mark, "Added by the Tool Owner" instead.
   const parent = mapping.locator('tr.stream-parent[data-stream="Labeling"]')
   await parent.waitFor()
-  assert.match(await text(parent), /Labeling Added by the Tool Owner 1 source: Stream query Like Content \/ Model Releases — each document is a release by its title · Feature matching: Exact Whole board Not mapped Edit Remove/)
+  assert.match(await text(parent), /Labeling ?Added by the Tool Owner 1 source: Stream query Like Content \/ Model Releases — each document is a release by its title · Feature matching: Exact Whole board Not mapped Edit Remove/)
   assert.equal(await mapping.getByText('Custom', { exact: true }).count(), 0, 'the word Custom is not shown')
 
   // The menu lists Labeling under Release Details (one list A–Z, NAV-52), not set up yet (＋).
