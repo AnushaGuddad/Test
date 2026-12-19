@@ -1,17 +1,8 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
-import { freshLoadUrl, isStaleBuildError } from '../appUpdate'
+import { autoReloadAllowed, freshLoadUrl, isStaleBuildError } from '../appUpdate'
 
 // A render error in one view does not blank the whole app: the page shows what failed and a way back. Data stays
 // where it is (IndexedDB, Git); reloading retries with the same data, so the message names the view to check.
-const autoReloadKey = 'demand-planning-stale-reload-v1'
-export function autoReloadAllowed(storage: Pick<Storage, 'getItem' | 'setItem'> | undefined = globalThis.sessionStorage, now = Date.now()) {
-  try {
-    const last = Number(storage?.getItem(autoReloadKey) ?? 0)
-    if (now - last < 60_000) return false
-    storage?.setItem(autoReloadKey, String(now))
-    return true
-  } catch { return false }
-}
 export class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null; stuck: boolean }> {
   state = { error: null as Error | null, stuck: false }
   static getDerivedStateFromError(error: Error) { return { error } }

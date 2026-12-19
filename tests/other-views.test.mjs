@@ -239,6 +239,6 @@ test('GIT-33…GIT-38: Load everything and Load latest Release Details as backgr
   const app = appShellSource()
   assert.match(app, /onRun=\{\(\) => \{ void startJob\('mapping'\) \}\}/)
   const release2 = app.slice(app.indexOf('async function loadReleaseDetails'), app.indexOf('return { loaded, failed }', app.indexOf('async function loadReleaseDetails')))
-  assert.deepEqual([...release2.matchAll(/await step\('([^']+)'/g)].map((match) => match[1]), ['Custom streams', 'Stream mapping'], 'only the Stream mapping and the custom streams')
+  assert.deepEqual([...release2.matchAll(/await step\('([^']+)'/g)].map((match) => match[1]), ['Custom streams', 'Stream mapping', 'Windchill exports'], 'the Stream mapping, the custom streams and (GIT-61) the newer Windchill exports')
   delete globalThis.localStorage
 })

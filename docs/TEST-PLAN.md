@@ -1667,6 +1667,8 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 
 **TC-GIT-47 A queued save that fails for any reason stays in the queue with Retry** — Req GIT-17, GIT-27 — L1 `git-save-queue.test.mjs` ("GIT-17 / GIT-27: a save that fails twice with HTTP 500 stays in its file's queue and Retry writes it (TC-GIT-47)", "GIT-17: any other failure of a queued save (a refused token, a merge that throws) is kept with Retry too; a failure that is retried again stays (TC-GIT-47)" — also: a save an On-Demand page keeps itself is taken out of the queue, never saved twice); E2E `pivot-table.e2e.mjs` ("TC-GIT-22: a save GitHub answers with HTTP 500 is tried once more by itself and saved; twice a 500: the change is kept with a plain message, and Retry saves it": the chart change stays on the page with the reason and Retry, written once); browser check: on KPI tracker (or Admin → Shared lists) with Git storage connected, block github.com in the browser's developer tools (Network request blocking) and save — after the automatic second try the message says "Your change is kept here — check the connection and press Retry" and "Not saved to Git: 1 change kept in the queue. Retry" shows; Retry while still blocked keeps it there; unblock and Retry — the change is in Git and the line goes (M02-003, KB-273).
 
+**TC-GIT-60 Stream mapping, Windchill exports and added streams load from Git by themselves** — Req GIT-60, GIT-61, GIT-62, GIT-29, GIT-30, GIT-36 — E2E `streams-auto-load.e2e.mjs` ("TC-GIT-60: Windchill exports load from Git at start, and a newer one loads by itself when Admin → Streams is opened"); E2E `own-other-views.e2e.mjs` (TC-GIT-25, TC-GIT-26, TC-GIT-28: the load starts without a click; the pop-up only after a failed load; the job also reads the Windchill exports).
+
 **TC-GIT-22 A save answered with HTTP 500 is saved by its second try; twice a 500 keeps the change, Retry saves it** — Req GIT-27, OND-28 — E2E `pivot-table.e2e.mjs` ("TC-GIT-22: a save GitHub answers with HTTP 500 is tried once more by itself and saved; twice a 500: the change is kept with a plain message, and Retry saves it"); browser check: with the network switched off, adding a chart shows "GitHub could not be reached (network, VPN or proxy) … (Browser: Failed to fetch)" with Discard and Retry; back online, Retry saves it.
 
 **TC-GIT-23 The Tool Owner deletes qe-mapping.json from Git after Download a copy** — Req GIT-28 — **UAT** — L1 `retired-data.test.mjs` ("GIT-28: only the retired files can be deleted this way; the notice, the copy and the commit name them (TC-GIT-23)", "GIT-28: Delete it from Git is blocked without Git, in View as, with the synthetic sample, with a read-only token, for anyone but the Tool Owner and before Download a copy (TC-GIT-23)", "GIT-28: the file is deleted in one commit at the version downloaded; a file changed since is not deleted (TC-GIT-23)"), `git-watch.test.mjs` ("GIT-18: each shared file is shown on the pages that use it; …": qe-mapping.json raises no notice); E2E `remove-qe-mapping.e2e.mjs` ("TC-GIT-23: the Tool Owner downloads a copy of qe-mapping.json, then deletes it from Git in one commit; the notice is gone": a mocked GitHub with qe-mapping.json; Admin → Data & history → Connections in Git shows the notice, Delete it from Git… disabled with "Download a copy first."; Download a copy saves the file as it is; the pop-up (GIT · SHARED SETUP) and Delete from Git make one commit that deletes only that file; the notice is gone, also after a reload); the pop-up names a bulk Epic still on the old QE Mapping columns ("Set the QE page in each bulk Epic's Feature setup first: …"); browser check: in View as, with the synthetic sample, with a read-only token and as an Admin who is not the Tool Owner the delete stays disabled with the reason.
@@ -2031,7 +2033,7 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 
 **TC-UPD-02 Force Update flow** — Req UPD-02…06 — **UAT**
 
-**TC-UPD-03 A view whose code is gone after a newer deploy loads the new version** — Req UPD-07 — L1 `app-update.test.mjs` ("UPD-07: a view whose code is gone after a newer deploy is recognised, and the new version loads from a fresh address, not the cached page (TC-UPD-03)"); E2E `stale-build.e2e.mjs` ("TC-UPD-03: a view whose code is gone after a newer deploy offers Load the new version, which loads from a fresh address"); browser check: keep the app open across a release, open a page not opened before, choose Load the new version and the page opens on the new build.
+**TC-UPD-03 A view whose code is gone after a newer deploy loads the new version** — Req UPD-07, UPD-10 — L1 `app-update.test.mjs` ("UPD-07: a view whose code is gone after a newer deploy is recognised, and the new version loads from a fresh address, not the cached page (TC-UPD-03)"); E2E `stale-build.e2e.mjs` ("TC-UPD-03: a view whose code is gone after a newer deploy loads the new version by itself, from a fresh address"; "TC-UPD-03: when the server still lacks the new code, it reloads once a minute at most and offers Try again"); L1 `app-update.test.mjs` ("UPD-10: …"); earlier: ("…offers Load the new version, which loads from a fresh address"); browser check: keep the app open across a release, open a page not opened before, choose Load the new version and the page opens on the new build.
 - Steps:
   1. Open Force Update while a fetch runs.
   2. Leave a preview unsaved.
@@ -3362,6 +3364,8 @@ Pre: as TC-OND-156. Steps: enter each formula and read the field and the rows. E
 **TC-STR-24 The retired data sets are removed; old setups still load** — Req STR-24 — L1 `custom-streams.test.mjs` ("STR-24: a saved setup with the retired Pedestal and DHFI connections still loads — they are ordinary connections (Other views), not part of the stream mapping, and no preset or key brings them back (TC-STR-24)"), `setup-guide.test.mjs` ("release streams: only the streams count — the retired data sets Pedestal and DHFI are not asked for (STR-24)"), `connections.test.mjs` ("pre-filled connections from the shared setup: Time Writing and the four stream views, until saved or dismissed; no Pedestal or DHFI preset (STR-24)"); E2E `custom-streams.e2e.mjs` ("TC-STR-18: …": no Pedestal or DHFI row).
 
 **TC-STR-25 A copy of Digital Platform matches in its own Epics and creates under its own bulk Epic** — Req STR-25, STR-22, QV-57, QV-59 — **UAT** — L1 `custom-streams.test.mjs` ("STR-25: Edit keeps a copy of Digital Platform a copy; a copy of DP has a bulk creation Epic of its own (TC-STR-25)"); E2E `dp-copy-epics.e2e.mjs` ("TC-STR-25: a copy of Digital Platform matches in its own Epics and creates Features under its own bulk creation Epic"): Digital Platform duplicated as "Service Platform [Pedestal]"; its Edit with Epic #300 keeps `copyOf`; Bulk creation lists the copy and saves its Epic #300 to Git while DP keeps #100; on the copy only the release whose Feature is under #300 is matched and Create Features works under Epic #300.
+
+**TC-STR-26 A copy of a built-in stream looks like it in the Stream mapping** — Req STR-26 — E2E `dp-copy-epics.e2e.mjs` ("TC-STR-25: …"): the copy's row has no badge, no "Duplicate of" or Area/Iteration path line, Choose… for its Epics and Edit… / Remove… / Duplicate stream… in ⋯; `custom-streams.e2e.mjs` (TC-STR-22): a copy of an added stream keeps the badge and "Duplicate of".
 
 
 ### 6.30 Page builder
@@ -6450,6 +6454,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UPD-01 | TC-UPD-01 |
 | UPD-02…06 | TC-UPD-02 |
 | UPD-07 | TC-UPD-03 |
+| UPD-10 | TC-UPD-03 |
 | DSK-01 | TC-DSK-01 |
 | DSK-02, DSK-03 | TC-INS-02 |
 | DSK-04…06 | TC-DSK-02 |
@@ -6893,6 +6898,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | STR-23 | TC-STR-22, TC-STR-23 |
 | STR-24 | TC-STR-24, TC-STR-18 |
 | STR-25 | TC-STR-25 |
+| STR-26 | TC-STR-26 |
 | CON-106 | TC-PGB-06 |
 | CON-107 | TC-DSH-13 |
 | CON-108 | TC-CON-67 |
@@ -7421,6 +7427,9 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | GIT-38 | TC-GIT-29, TC-GIT-31 |
 | GIT-46 | TC-GIT-45, TC-PGB-24 |
 | GIT-47 | TC-GIT-46 |
+| GIT-60 | TC-GIT-60 |
+| GIT-61 | TC-GIT-60 |
+| GIT-62 | TC-GIT-60 |
 | SET-20 | TC-SET-10, TC-CON-79 |
 | SET-21 | TC-SET-11 |
 | SET-22 | TC-SET-11 |
@@ -7788,7 +7797,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | Use case | Test cases |
 |---|---|
 | UC-01 | TC-NAV-01…06, TC-NAV-33, TC-NAV-37, TC-UI-01, TC-UI-02, TC-UI-03, TC-CON-36, TC-CON-38, TC-NAV-38, TC-NAV-39, TC-NAV-40, TC-NAV-41, TC-NAV-42, TC-NAV-45, TC-NAV-46, TC-NAV-47, TC-NAV-48, TC-UI-09, TC-UI-10, TC-UI-11, TC-UI-12, TC-NAV-50, TC-SET-08, TC-NAV-51, TC-NAV-52, TC-NAV-53, TC-NAV-54, TC-NAV-56, TC-NAV-57, TC-UI-37, TC-UI-38, TC-NAV-65 |
-| UC-02 | TC-STR-18, TC-STR-19, TC-STR-21, TC-STR-22, TC-STR-23, TC-STR-24, TC-STR-25, TC-CON-01…07, TC-CON-17…19, TC-CON-44, TC-CON-28, TC-NAV-02, TC-NAV-34, TC-QV-14, TC-QV-16, TC-QV-23, TC-QV-24, TC-CON-46, TC-QV-25, TC-CON-47, TC-QV-38, TC-QV-39, TC-QV-40, TC-FET-11, TC-FET-13, TC-FET-14, TC-STR-02, TC-STR-03, TC-CON-75, TC-CON-76, TC-CON-77, TC-CON-78, TC-CON-79, TC-CON-80, TC-CON-100, TC-CON-101, TC-CON-103, TC-STR-12…14, TC-STR-16, TC-CON-128, TC-CON-124…127 |
+| UC-02 | TC-STR-18, TC-STR-19, TC-STR-21, TC-STR-22, TC-STR-23, TC-STR-24, TC-STR-25, TC-STR-26, TC-CON-01…07, TC-CON-17…19, TC-CON-44, TC-CON-28, TC-NAV-02, TC-NAV-34, TC-QV-14, TC-QV-16, TC-QV-23, TC-QV-24, TC-CON-46, TC-QV-25, TC-CON-47, TC-QV-38, TC-QV-39, TC-QV-40, TC-FET-11, TC-FET-13, TC-FET-14, TC-STR-02, TC-STR-03, TC-CON-75, TC-CON-76, TC-CON-77, TC-CON-78, TC-CON-79, TC-CON-80, TC-CON-100, TC-CON-101, TC-CON-103, TC-STR-12…14, TC-STR-16, TC-CON-128, TC-CON-124…127 |
 | UC-03 | TC-CON-03, TC-FET-01…06, TC-FET-09, TC-FET-12, TC-FET-15 |
 | UC-04 | TC-TWN-01, TC-TWN-02, TC-MON-01…06, TC-MON-09, TC-MON-10, TC-MON-11, TC-ATM-19, TC-BKL-18, TC-ACT-14, TC-ACT-15, TC-ACT-16, TC-ACT-17, TC-ACT-18…22, TC-ACT-23, TC-CAP-35, TC-BKL-29, TC-BKL-30, TC-BKL-31, TC-BKL-33, TC-NAV-51, TC-SPD-07, TC-SPD-08, TC-MON-12, TC-MON-13, TC-BKL-55 |
 | UC-05 | TC-MON-07, TC-FET-11, TC-FET-13, TC-FET-14 |

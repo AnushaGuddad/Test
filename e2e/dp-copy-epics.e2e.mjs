@@ -103,9 +103,19 @@ test('TC-STR-25: a copy of Digital Platform matches in its own Epics and creates
   await dialog.getByLabel('Name of the new stream').fill(copyName)
   await dialog.getByRole('button', { name: 'Duplicate stream', exact: true }).click()
   await dialog.waitFor({ state: 'detached' })
-  // Its Epics to match: Pedestal #300 only (Edit on its row).
-  const row = mapping.locator('tbody tr', { hasText: copyName }).first()
-  await row.getByRole('button', { name: 'Edit' }).click()
+  // STR-26: the copy's row is shown as Digital Platform's — no badge, no rule line, Epics with Choose…, Edit / Remove in ⋯.
+  const row = mapping.locator('tr.stream-parent', { hasText: copyName }).first()
+  const dpRow = mapping.locator('tr.stream-parent', { hasText: /^\S*\s*Digital Platform/ }).first()
+  assert.equal(await row.getByText('Added by the Tool Owner').count(), 0)
+  assert.doesNotMatch(await text(row), /Duplicate of|Area\/Iteration path/)
+  assert.equal(await row.getByRole('button', { name: 'Edit', exact: true }).count(), 0, 'Edit is in ⋯, as on Digital Platform')
+  await row.getByRole('button', { name: `More actions: ${copyName}` }).click()
+  for (const label of ['Edit…', 'Remove…', 'Duplicate stream…']) await page.getByRole('menuitem', { name: label }).waitFor()
+  await page.keyboard.press('Escape')
+  assert.ok(await dpRow.count())
+  if (process.env.E2E_SHOTS) await mapping.screenshot({ path: `${process.env.E2E_SHOTS}/stream-mapping-copy.png` })
+  // Its Epics to match: Pedestal #300 only (Choose… on its row, as on Digital Platform's).
+  await row.getByRole('button', { name: `Epics to match ${copyName} Features in` }).click()
   const edit = page.getByRole('dialog', { name: `Edit stream “${copyName}”` })
   await edit.getByLabel('Other Epic IDs').fill('300')
   await edit.getByRole('button', { name: 'Save to Git' }).click()
