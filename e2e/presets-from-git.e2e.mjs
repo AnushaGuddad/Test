@@ -127,3 +127,22 @@ test('TC-CON-162: a Tool Owner saves the connections of this browser as connecti
   assert.deepEqual(member.errors, [])
   await member.context.close()
 })
+
+// Safety check for the move (CON-160): a team whose streams are all mapped through the shared setup in Git
+// (azure-views.json, as every computer loads it at start, GIT-60) loses nothing without connection-presets.json —
+// every built-in stream with a preset before stays Mapped, no Set up is needed and nothing fails.
+test('TC-CON-160: with every stream in the shared setup and no presets file, each stream stays Mapped and nothing is offered to set up', async () => {
+  const { presetProjectUrl } = await import('../src/connectionPresets.ts')
+  const views = connectionPresetsFixture.map((preset) => ({ id: preset.id, reason: preset.name, viewName: preset.viewName, role: preset.role, showInMenu: preset.showInMenu, url: preset.role === 'time-tracking' ? `${presetProjectUrl(preset)}/_backlogs/backlog/${encodeURIComponent(preset.team || 'Example Team')}/Epics` : presetProjectUrl(preset), ...(preset.query ? { query: preset.query } : {}), ...(preset.serverUrl && !/dev\.azure\.com/.test(preset.serverUrl) ? { baseUrl: preset.serverUrl } : {}) }))
+  const { page, errors, presetReads } = await open({ 'azure-views.json': JSON.stringify({ schema: 1, kind: 'azure-devops-views', views }) })
+  await navigate(page, /Streams$/)
+  await mappingPanel(page).locator('thead').waitFor()
+  await until(() => presetReads.count > 0, 'the presets file looked for')
+  // Each connection of the shared setup is a source row of its stream with Fetch (it is mapped); none offers Set up.
+  for (const preset of connectionPresetsFixture) {
+    const row = mappingPanel(page).locator('tbody tr.stream-source').filter({ has: page.locator('td:first-child', { hasText: preset.viewName }) }).first()
+    await row.getByRole('button', { name: 'Fetch', exact: true }).waitFor()
+  }
+  assert.equal(await mappingPanel(page).getByRole('button', { name: 'Set up', exact: true }).count(), 0, 'nothing to set up')
+  assert.deepEqual(errors.filter((entry) => !/401|Unauthorized|Failed to fetch/.test(entry)), [])
+})
