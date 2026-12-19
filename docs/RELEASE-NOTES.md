@@ -2,6 +2,15 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v22.1.0 — 2026-12-19
+
+**Added**
+- **ChatGPT panel in the desktop app (POC)** — a **ChatGPT** button in the top bar of the desktop app opens https://chatgpt.com/ in a panel window on the right of the app window, where you sign in with your own account; press it again to close it (DSK-12). The panel is kept apart from the app: its own session, no preload or IPC, sandboxed, only the ChatGPT / OpenAI hosts and their sign-in pages, other links in the system browser, downloads and permissions refused (DSK-13, DSK-14). The repository variable `ALLOW_CHATGPT_PANEL` = `false` turns it off for a build; it is on by default (DSK-15). The web app has no ChatGPT button. Google sign-in may refuse the embedded panel: use email and password or Microsoft (LIM-770, LIM-771).
+
+DF-1660, R-80, SM-810; TC-DSK-04, TC-DSK-05, TC-DSK-06.
+
+PR #281.
+
 ## v22.0.0 — 2026-12-19
 
 - **CI: more time for the slow-machine end-to-end tests** (CI-12, KB-354): the job may now run 45 minutes instead of 30, as the whole suite on a 4x slower CPU outgrew the old limit.

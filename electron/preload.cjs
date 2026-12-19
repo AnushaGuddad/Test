@@ -35,3 +35,12 @@ contextBridge.exposeInMainWorld('desktopFiles', {
   choosePublishTarget: (pageId, defaultName) => ipcRenderer.invoke('html-publish:choose', pageId, defaultName),
   publishHtml: (pageId, html) => ipcRenderer.invoke('html-publish:write', pageId, html),
 })
+// DSK-12: opens or closes the ChatGPT panel (a separate window in its own session; nothing of the app is passed to it).
+contextBridge.exposeInMainWorld('desktopChatGpt', {
+  toggle: () => ipcRenderer.invoke('chatgpt-panel:toggle'),
+  onClosed: (listener) => {
+    const handler = () => listener()
+    ipcRenderer.on('chatgpt-panel:closed', handler)
+    return () => ipcRenderer.removeListener('chatgpt-panel:closed', handler)
+  },
+})

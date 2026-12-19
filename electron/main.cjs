@@ -10,6 +10,7 @@ const { windchillUrl, testWindchill, queryWindchill } = require('./windchill.cjs
 const { sharePointFileUrl, readSharePointFile } = require('./sharepoint-file.cjs')
 const { savePdf } = require('./pdf-export.cjs')
 const { publishTargets } = require('./html-publish.cjs')
+const chatGpt = require('./chatgpt-panel.cjs')
 const distDir = path.join(__dirname, '..', 'dist')
 const bundledUrl = pathToFileURL(path.join(distDir, 'index.html')).href
 const trustedSender = (event) => {
@@ -275,6 +276,55 @@ ipcMain.handle('zoom:set', (event, factor) => {
   return event.sender.getZoomFactor()
 })
 const zoomKeys = { '=': 1, '+': 1, '-': -1, '_': -1, '0': 0 }
+
+// DSK-12…DSK-15: the ChatGPT panel (POC) — a separate window docked on the right of the app window, in its own session
+// (persist:chatgpt), with no preload and no IPC; see chatgpt-panel.cjs for the rules. It never uses the app's Azure DevOps
+// proxy, PATs or data: those live in the app window's session and IPC handlers, which only the app's own frame may call.
+let chatGptWindow = null, chatGptSessionReady = false
+function chatGptSession() {
+  const ses = session.fromPartition(chatGpt.partition)
+  if (!chatGptSessionReady) {
+    chatGptSessionReady = true
+    ses.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false))
+    ses.setPermissionCheckHandler(() => false)
+    ses.on('will-download', (event) => event.preventDefault())
+  }
+  return ses
+}
+function chatGptPanelAllowed() {
+  try { return chatGpt.chatGptPanelAllowed(JSON.parse(fs.readFileSync(path.join(distDir, 'build-info.json'), 'utf8'))) } catch { return true }
+}
+ipcMain.handle('chatgpt-panel:toggle', async (event) => {
+  if (!trustedSender(event)) throw new Error('Untrusted request source.')
+  if (!chatGptPanelAllowed()) throw new Error('The ChatGPT panel is turned off in this build.')
+  if (chatGptWindow && !chatGptWindow.isDestroyed()) { chatGptWindow.close(); return { open: false } }
+  const parent = BrowserWindow.fromWebContents(event.sender) ?? undefined
+  chatGptSession()
+  const window = new BrowserWindow({
+    ...(parent ? { parent, ...chatGpt.panelBounds(parent.getBounds()) } : { width: 440, height: 900 }),
+    minWidth: 360,
+    title: 'ChatGPT',
+    autoHideMenuBar: true,
+    webPreferences: chatGpt.chatGptWebPreferences(),
+  })
+  chatGptWindow = window
+  window.on('closed', () => { chatGptWindow = null; if (!event.sender.isDestroyed()) event.sender.send('chatgpt-panel:closed') })
+  const contents = window.webContents
+  contents.on('will-attach-webview', (attach) => attach.preventDefault())
+  contents.setWindowOpenHandler(({ url }) => {
+    const route = chatGpt.routeNavigation(url)
+    if (route === 'allow') contents.loadURL(url).catch(() => { /* a redirect aborts the load; the window stays */ })
+    else if (route === 'external') shell.openExternal(url)
+    return { action: 'deny' }
+  })
+  contents.on('will-navigate', (navigation, target) => {
+    const route = chatGpt.routeNavigation(target)
+    if (route !== 'allow') { navigation.preventDefault(); if (route === 'external') shell.openExternal(target) }
+  })
+  contents.on('will-redirect', (navigation, target) => { if (chatGpt.routeNavigation(target) !== 'allow') navigation.preventDefault() })
+  window.loadURL(chatGpt.startUrl).catch(() => { /* offline: the window shows Chromium's error page */ })
+  return { open: true }
+})
 
 function createWindow() {
   const window = new BrowserWindow({
