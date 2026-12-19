@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { runInBackground } from './backgroundJobs'
 import { fetchAllResult } from './fetchOrder'
-import { connectionPresets, parseConnectionPresets, setConnectionPresets } from './connectionPresets'
+import { connectionPresets, parseConnectionPresets, presetsSource, setConnectionPresets } from './connectionPresets'
 import { gitSyncedIds, markViewsSynced, removeDuplicateConnections } from './viewDefinitions'
 import { listAzureConnectionProfiles } from './azureCredentials'
 import { teamPeopleOnce, type KnownPerson } from './ownerPeople'
@@ -29,7 +29,9 @@ export function useStartupSync(store: PageProps['store'], git: GitStorage, azure
     // The connection presets from Git (connection-presets.json) are read alongside, and the setup counts as in place only
     // when both have ended, so the duplicate check below keeps the preset IDs. A missing file: no presets, silently;
     // any other failure is ignored (trial).
-    const presets = git.readConnectionPresets().then((file) => setConnectionPresets(file.text ? parseConnectionPresets(file.text) : [])).catch(() => undefined)
+    // CON-162: its version is kept, so a save from the app is refused when the file was changed meanwhile.
+    const presets = git.readConnectionPresets().then((file) => { if (presetsSource().status !== 'loaded') setConnectionPresets(file.text ? parseConnectionPresets(file.text) : [], { status: 'loaded', fromGit: Boolean(file.text), sha: file.sha }) })
+      .catch((failure) => { if (presetsSource().status !== 'loaded') setConnectionPresets(connectionPresets, { status: 'failed', error: failure instanceof Error ? failure.message : String(failure) }) })
     const setup = Promise.allSettled([git.syncViews(azure.creatorEmail).catch(() => null), presets])
       .finally(() => { azure.reloadConnectionProfiles(); setSetupSynced(true) })
     const exports = git.pullWindchill().then(() => windchill.reload()).catch(() => { /* shown when loading from Git on the import page */ })

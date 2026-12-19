@@ -295,3 +295,26 @@ test('TC-CON-160: setConnectionPresets replaces the list for every importer and 
   stop(); setConnectionPresets(connectionPresetsFixture)
   assert.equal(told, 2); assert.equal(presetsVersion(), before + 3)
 })
+
+// CON-162: the Tool Owner saves the presets from the app — built from the team's connections in this browser, written
+// field by field: never a PAT, token or password; the file reads back to the same list (TC-CON-162).
+import { presetsFromConnections, serializeConnectionPresets } from '../src/connectionPresets.ts'
+import { composeAzureUrl as composeUrl, collectionUrlFrom as collectionOf } from '../src/azureCredentials.ts'
+const streamOfKey = { 'time-writing-cloud': 'Time Writing', 'dp-completed': 'DP', 'cp-completed': 'CP', 'iocc-completed': 'IOCC', 'content-completed': 'Content' }
+const profileOf = (preset) => { const base = collectionOf(preset.serverUrl, preset.organization); return { profile: { id: preset.id, url: composeUrl(base, preset.project, preset.team), ...(preset.serverUrl ? { baseUrl: base } : {}), reason: preset.name, viewName: preset.viewName, role: preset.role, showInMenu: preset.showInMenu, query: preset.query, token: 'e2e-secret-pat', pat: 'e2e-secret-pat', password: 'e2e-secret-password' }, stream: streamOfKey[preset.key] } }
+test('TC-CON-162: the presets built from the connections in this browser are the team presets, with no PAT; the file reads back to the same list', () => {
+  const built = presetsFromConnections(connectionPresetsFixture.map(profileOf), [])
+  assert.deepEqual(built, connectionPresetsFixture, 'keys from stream and role, IDs, names, server, organization, project, team and query from the connections')
+  const text = serializeConnectionPresets(built)
+  assert.doesNotMatch(text, /e2e-secret/)
+  assert.doesNotMatch(text, /"(pat|token|password)"\s*:/)
+  assert.deepEqual(JSON.parse(text).kind, 'connection-presets')
+  assert.deepEqual(parseConnectionPresets(text), built, 'serialize and parse round-trip')
+  // A PAT, token or password on a preset never reaches the file: it is written field by field.
+  const leaky = serializeConnectionPresets([{ ...built[1], pat: 'e2e-secret-pat', token: 'e2e-secret-token', password: 'e2e-secret-password', creatorEmail: 'someone@example.com' }])
+  assert.doesNotMatch(leaky, /e2e-secret|someone@example/)
+  // A known preset keeps its key; a further connection gets one from its stream and role; each connection once.
+  const [time, dp] = connectionPresetsFixture
+  const more = presetsFromConnections([profileOf(time), profileOf(time), { ...profileOf(dp), part: 'names' }, { ...profileOf(dp), profile: { ...profileOf(dp).profile, id: 'other' }, part: 'names' }], [{ key: 'my-time', id: time.id }])
+  assert.deepEqual(more.map((preset) => preset.key), ['my-time', 'dp-names', 'dp-names-2'])
+})

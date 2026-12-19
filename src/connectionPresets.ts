@@ -1,4 +1,4 @@
-import { azureConnectionRoles, collectionUrlFrom, composeAzureUrl, type AzureConnectionProfileSummary } from './azureCredentials.ts'
+import { azureConnectionRoles, collectionUrlFrom, composeAzureUrl, showsInMenu, splitAzureUrl, splitCollectionUrl, viewNameOf, type AzureConnectionProfileSummary } from './azureCredentials.ts'
 import type { ConnectionInput } from './useAzureWorkspace'
 
 // Connections the team uses, pre-filled from the team's shared connection setup (azure-views.json) so only the PAT has
@@ -11,14 +11,28 @@ import type { ConnectionInput } from './useAzureWorkspace'
 // The presets are company-internal (servers, organizations, projects, queries): they are not in the source code but
 // read at start from the team's private Git storage, connection-presets.json next to the other shared files
 // (useStartupSync). Without the file (or without Git storage) there are no presets. A PAT is never read from the file.
+// CON-162: the Tool Owner saves the file from the app (Admin → Streams → Connection presets → Save connections as
+// presets…): built from the team's connections in this browser (presetsFromConnections), written field by field
+// (serializeConnectionPresets), with the version read at start, so a file changed in Git meanwhile is refused.
 export type Preset = Omit<ConnectionInput, 'pat'> & { key: string }
 export const connectionPresetsFile = 'connection-presets.json'
 // ES live binding: importers read the list set last.
 export let connectionPresets: Preset[] = []
 
+// Where the list came from: 'unread' until the read at start has ended, 'loaded' (fromGit: the file was there; sha: its
+// version, null when there is no file) or 'failed' (error). A save needs 'loaded', so it never writes over a file it
+// has not seen, and a read ending late never replaces a list just saved.
+export interface PresetsSource { status: 'unread' | 'loaded' | 'failed'; fromGit: boolean; sha: string | null; error: string }
+let source: PresetsSource = { status: 'unread', fromGit: false, sha: null, error: '' }
+export const presetsSource = () => source
 let version = 0
 const listeners = new Set<() => void>()
-export function setConnectionPresets(list: Preset[]) { connectionPresets = list; version += 1; for (const listener of listeners) listener() }
+export function setConnectionPresets(list: Preset[], from?: Partial<PresetsSource>) {
+  connectionPresets = list
+  if (from) source = { ...source, error: '', ...from }
+  version += 1
+  for (const listener of listeners) listener()
+}
 export const presetsVersion = () => version
 export function subscribePresets(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener) } }
 
@@ -47,6 +61,43 @@ export function parseConnectionPresets(text: string): Preset[] {
     if (!preset.id) delete preset.id
     if (!preset.name.trim() || !preset.project.trim() || (!preset.serverUrl.trim() && !preset.organization.trim())) continue
     keys.add(key); list.push(preset)
+  }
+  return list
+}
+
+// CON-162: the file text for Git storage, from the presets the app holds: each entry written field by field, so a PAT,
+// token or password can never be in it; the creator email is personal and always empty. parseConnectionPresets reads
+// it back to the same list.
+export function serializeConnectionPresets(list: Preset[]) {
+  const presets = list.map((preset) => {
+    const entry: Record<string, string | boolean> = { key: preset.key }
+    if (preset.id) entry.id = preset.id
+    Object.assign(entry, { name: preset.name, viewName: preset.viewName, showInMenu: preset.showInMenu !== false, role: preset.role, serverUrl: preset.serverUrl, organization: preset.organization, project: preset.project, team: preset.team ?? '', query: preset.query ?? '', creatorEmail: '', apiVersion: preset.apiVersion ?? '' })
+    return entry
+  })
+  return `${JSON.stringify({ schema: 1, kind: 'connection-presets', presets }, null, 2)}\n`
+}
+
+// CON-162: the presets built from the team's connections in this browser — the ones the Stream mapping shows (the
+// Time Writing connection and the mapped connections of the built-in streams). Each preset is written field by field
+// from the saved connection: its ID (so Set up and the duplicate check match the shared setup), names, role, menu
+// choice, server, organization, project, team and query; never its PAT; the creator email is always empty. A preset
+// already known for the same connection keeps its key (a dismissed preset stays dismissed); a new one gets a key from
+// its stream and part, e.g. dp-completed, cp-names; each key once.
+export interface PresetConnection { profile: Pick<AzureConnectionProfileSummary, 'id' | 'url' | 'baseUrl' | 'reason' | 'viewName' | 'role' | 'showInMenu' | 'query' | 'apiVersion'>; stream: string; part?: string }
+const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'preset'
+export function presetsFromConnections(connections: PresetConnection[], known: Pick<Preset, 'key' | 'id'>[] = connectionPresets): Preset[] {
+  const keys = new Set<string>(), list: Preset[] = [], ids = new Set<string>()
+  for (const { profile, stream, part } of connections) {
+    if (ids.has(profile.id)) continue
+    const place = splitAzureUrl(profile.url, profile.baseUrl), collection = splitCollectionUrl(place.baseUrl)
+    if (!place.project || !collection.organization) continue
+    const cloud = !collection.serverUrl
+    let key = known.find((preset) => preset.id && preset.id === profile.id)?.key
+      ?? (profile.role === 'time-tracking' ? `time-writing${cloud ? '-cloud' : ''}` : `${slug(stream)}-${part ? slug(part) : 'completed'}`)
+    for (let at = 2; keys.has(key); at += 1) key = `${key.replace(/-\d+$/, '')}-${at}`
+    keys.add(key); ids.add(profile.id)
+    list.push({ key, id: profile.id, name: profile.reason, viewName: viewNameOf(profile), showInMenu: showsInMenu(profile), role: profile.role, serverUrl: collection.serverUrl, organization: collection.organization, project: place.project, team: place.team, query: profile.query ?? '', creatorEmail: '', apiVersion: profile.apiVersion ?? '' })
   }
   return list
 }

@@ -1717,6 +1717,14 @@ The new stream is marked **Added by the Tool Owner**. It gets a Release page, a 
 
 **Connection presets (Tool Owner).** The pre-filled connections of the team (Set up on a stream's row) are read from `connection-presets.json` in your Git storage, next to `custom-streams.json`. Without that file a stream has no Set up; add its query with **Add query** instead. The file never holds a PAT.
 
+**Save the connection presets from the app (Tool Owner).**
+1. Set up Time Writing and the streams in **Admin → Streams → Stream mapping** on your computer.
+2. In the **Connection presets** panel below it, choose **Save connections as presets…**.
+3. Check the list: one row per connection, with its role and server · project.
+4. Choose **Save to Git**. The app writes `connection-presets.json` to your Git storage, without any PAT. Everyone gets the presets at their next start.
+
+The result is in **Background jobs**. The button is disabled, with the reason under it, for anyone who may not change the stream mapping, with a read-only Git token, with sample data and in View as. **Download presets** saves the presets as a file.
+
 **How to duplicate a stream (Tool Owner).**
 1. Open **Admin → Streams → Stream mapping**.
 2. On the stream's row, click **⋯** → **Duplicate stream…**.

@@ -16,7 +16,8 @@ import { collectionUrlFrom, composeAzureUrl, forgetKnownServer, listKnownServers
 import { defaultReleaseQuery, projectQuery } from '../releaseQuery'
 import type { AzureWorkspace, ConnectionInput } from '../useAzureWorkspace'
 import { isCloudBase } from '../azureDevOps'
-import { connectionPresets, loadDismissedPresets, pendingPresets, presetsVersion, saveDismissedPresets, subscribePresets } from '../connectionPresets'
+import { ConnectionPresetsPanel } from './ConnectionPresetsPanel'
+import { connectionPresets, loadDismissedPresets, type PresetConnection, pendingPresets, presetsVersion, saveDismissedPresets, subscribePresets } from '../connectionPresets'
 import { timeWritingView } from '../backlogViews'
 import { viewSource } from '../viewSources'
 import type { PageProps } from '../pages/types'
@@ -182,6 +183,9 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
     }),
   ]
   const mapped = new Set(mapping.flatMap((row) => row.profile ? [row.profile.id] : []))
+  // CON-162: the connections Save connections as presets… writes — Time Writing and the mapped connections of the
+  // built-in streams, as the Stream mapping shows them (a further connection by its role, e.g. cp-names).
+  const presetConnections: PresetConnection[] = mapping.flatMap((row) => row.profile && !row.windchill && !('custom' in row && row.custom) ? [{ profile: row.profile, stream: row.group, part: 'toolDocuments' in row && row.toolDocuments ? 'documents' : 'extra' in row && row.extra ? ('roleKey' in row && row.roleKey) || 'more' : undefined }] : [])
   // STR-16: the Stream mapping as a hierarchy — Time Writing, then every stream (built-in, then the ones the Tool Owner
   // added) as a parent row, its sources under it, each with its role: DP its Release query,
   // CP its release tree and names, Content / Model Releases its query and the model releases from Windchill, Tool
@@ -464,6 +468,7 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
       <FeatureEpicsPanel store={store} items={azure.items} canManage={canManage} fixed={epicsFor} />
       <div className="modal-actions"><button type="button" className="primary" onClick={() => setEpicsFor(null)}>Done</button></div>
     </Modal>}
+    {show('mapping') && !stream && <ConnectionPresetsPanel git={git} canManageStreams={canManageStreams} viewingAs={viewingAs} isSample={azure.isSample} connections={presetConnections} />}
     {show('mapping') && !stream && <ToolQueriesPanel store={store} profiles={connectionProfiles} canManage={canManageStreams} />}
     {show('mapping') && !stream && git && <RemovedConnections git={git} azure={azure} canShare={canManageStreams} />}
     {show('mapping') && !stream && <NamingPatternsPanel store={store} canManage={canManageStreams} />}
