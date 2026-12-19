@@ -1,3 +1,4 @@
+import { usePageCommand } from '../pageCommands'
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { isRunning, runInBackground, subscribeJobs } from '../backgroundJobs'
 import { HierarchyCreationError, addTask, addUserStory, betweenSuffix, todaysIterationPairs, ensureAbsenceStoryMonthTask, ensureMonthTask, ensureStoryMonthTask, futureIterationPairs, readAzureIterations, updateAzureTimeWritingEffort, type AzureIteration } from '../azureDevOps'
@@ -169,6 +170,7 @@ export function MyActivitiesPage({ azure, store, my, month, scope, assign, featu
   const write = useWriteBlock()
   const saveWhy = (chosenNew.length ? write.why('azure.write') : '') || write.why('work.hours')
   const createWhy = write.why('azure.write'), closeWhy = write.why('work.state')
+  usePageCommand('activity', my.known && !saving && !createWhy, () => setAddOpen(true))
 
   // Progress: a work or training activity counts as updated once it has actual hours; leave counts once it exists.
   const tracked = [...existing, ...toAdd.filter((row) => row.kind === 'work')]

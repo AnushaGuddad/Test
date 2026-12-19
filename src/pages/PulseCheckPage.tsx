@@ -1,3 +1,4 @@
+import { usePageCommand } from '../pageCommands'
 import { windchillReleases } from '../windchillReleases'
 import { DataTable } from '../components/DataTable'
 import { SupportedReleasesTable } from '../components/DpMonthCounts'
@@ -65,6 +66,7 @@ export function PulseCheckPage({ month, azure, store, my, navigate, windchill, o
   const settingsGear = usePageSettingsGear()
   const [tab, setTabState] = useState<Tab>(() => { try { const saved = localStorage.getItem(tabKey) as Tab; return tabKeys.includes(saved) ? saved : 'releases' } catch { return 'releases' } })
   const setTab = (next: Tab) => { setTabState(next); try { localStorage.setItem(tabKey, next) } catch { /* convenience only */ } }
+  usePageCommand('monthlyPack', true, () => setTab('pack'))
   // QV-32: the DP Supported Releases list is folded by default (the Supported summary already names them); "Show list"
   // opens it, remembered per viewer.
   const [dpList, setDpListState] = useState(() => { try { return localStorage.getItem(dpListKey) === 'open' } catch { return false } })

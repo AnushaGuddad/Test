@@ -5940,11 +5940,23 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 
 **TC-HLP-06 What the app can do; no answer** — Req HLP-07, HLP-08 — L1 `ask-the-app.test.mjs` ("HLP-07, HLP-08: what the app can do — the README areas; a question the documents do not answer (TC-HLP-06)"). Expected: "What can the app do?", "what are its capabilities", "What is the app for?" are capability questions, "how do I add a broadcast" is not; the answer is the User guide's "What the app is for" and the README's areas (Broadcasts, On-Demand pages …, not Desktop downloads); "xyzzy plugh frobnicate" and "how do I" have no answer.
 
-**TC-HLP-07 Ask how to add a broadcast and go there; nonsense** — Req HLP-01, HLP-04, HLP-05, HLP-06, HLP-08, HLP-09 — **UAT** (UC-59) — E2E `ask-the-app.e2e.mjs` ("TC-HLP-07: "how do I add a broadcast" answers with a User guide passage as text, and Go to … → opens Settings → Pages & reports → Broadcasts; nonsense says nothing matches"). Pre: the synthetic start, the Tool Owner's rights. Steps: 1. Top bar → **Ask the app**. 2. Type "how do I add a broadcast", press Enter. 3. Choose **Go to Pages & reports → Broadcasts →** under the first passage. 4. Open Ask the app again, ask "xyzzy plugh frobnicate". 5. Press Escape. Expected: the drawer opens with the focus in Your question and an empty state with examples; the answer shows "You asked: how do I add a broadcast", at most three passages, the first from "User guide › Admin › Broadcasts" (not the release history) as plain text naming ＋ Add broadcast, with Open in Documentation →; only that one passage is shown, short — Show all gives the whole passage and More answers (2) the other two; step 3 closes the drawer and opens Settings → Pages & reports on Broadcasts; step 4 says "Nothing in the documents of this build matches your question." with Open the User guide →; Escape closes without a question; no request leaves the app; no page error.
+**TC-HLP-07 Ask how to add a broadcast and go there; nonsense** — Req HLP-01, HLP-04, HLP-05, HLP-06, HLP-08, HLP-09 — **UAT** (UC-59) — E2E `ask-the-app.e2e.mjs` ("TC-HLP-07: "how do I add a broadcast" answers with a User guide passage as text, and Go to … → opens Settings → Pages & reports → Broadcasts; nonsense says nothing matches"). Pre: the synthetic start, the Tool Owner's rights. Steps: 1. Top bar → **Ask the app**. 2. Type "how do I add a broadcast", press Enter. 3. Choose **List broadcasts** under the first passage. 4. Open Ask the app again, ask "xyzzy plugh frobnicate". 5. Press Escape. Expected: the drawer opens with the focus in Your question and an empty state with examples; the answer shows "You asked: how do I add a broadcast", at most three passages, the first from "User guide › Admin › Broadcasts" (not the release history) as plain text naming ＋ Add broadcast, with Open in Documentation →; only that one passage is shown, short — Show all gives the whole passage and More answers (2) the other two; step 3 closes the drawer and opens Settings → Pages & reports on Broadcasts; step 4 says "Nothing in the documents of this build matches your question." with Open the User guide →; Escape closes without a question; no request leaves the app; no page error.
 
 **TC-HLP-08 What the app can do; a picture; Open in Documentation at the section** — Req HLP-06, HLP-07, HLP-10 — E2E `ask-the-app.e2e.mjs` ("TC-HLP-08: "What can the app do?" lists the README areas; Open in Documentation → opens the User guide at the passage's section"). Expected: "What can the app do?" shows the User guide's "What the app is for" and at least ten README areas, Broadcasts among them; "where do I find Backlog Health" shows "User guide › Reports › Backlog Health" first with its screenshot (alt text "Backlog Health", loaded from the app itself, opening full size in a new tab), and its Open in Documentation → opens Documentation on the User guide with the heading Backlog Health in the window.
 
 **TC-HLP-10 Short form and pictures** — Req HLP-06, HLP-10 — L1 `ask-the-app.test.mjs` ("HLP-06, HLP-10: the short form — lead line and numbered steps, at most 320 characters; the User guide screenshot of the passage or its section (TC-HLP-10)"). Expected: the short form is the lead sentence and the first sentence of each step (else the first three bullets), "…" when steps are left out, no Markdown; a passage shows its own screenshot, else its section's first, never one from the README; every picture an answer can show is a `user-guide/images/*.png` of the build, shown only through `mediaUrl`; More answers (n) in the drawer.
+
+**TC-HLP-11 Task search** — Req HLP-11 — L1 `ask-the-app.test.mjs` checks synonyms, spelling, ambiguity and unrelated resets.
+
+**TC-HLP-12 Local status** — Req HLP-12 — L1 `ask-the-app.test.mjs` checks page, access and source state. E2E `ask-the-app.e2e.mjs` checks offline prompts.
+
+**TC-HLP-13 Feature discovery** — Req HLP-13 — L1 `ask-the-app.test.mjs` verifies registry coverage, active IDs and change note lookup.
+
+**TC-HLP-14 Broadcast actions** — Req HLP-14 — **UAT** (UC-59) — E2E `broadcast-notices.e2e.mjs` checks the owner's list, a cancelled draft and a Team Member without management actions. L1 `ask-the-app.test.mjs` checks the request phrases.
+
+**TC-HLP-15 Admin shortcuts** — Req HLP-14, HLP-15 — **UAT** (UC-59) — E2E `ask-the-app.e2e.mjs` opens a capacity editor, a new team list and a broadcast draft without writable Git. The draft cannot be submitted. L1 `ask-the-app.test.mjs` checks all sections, nested permissions and registered editors.
+
+**TC-HLP-16 App actions** — Req HLP-16 — **UAT** (UC-59) — E2E `ask-the-app.e2e.mjs` searches actions, opens Monthly pack and Customize menu. L1 `ask-the-app.test.mjs` checks registration, permissions, disabled pages, custom tables, query pages, dashboards and changes to the viewer's rights.
 
 **TC-HLP-09 No request, loaded on demand, only places one may open** — Req HLP-01, HLP-05, HLP-06, HLP-09 — L1 `ask-the-app.test.mjs` ("HLP-09: in the browser only — the answer code makes no request and holds no key; the drawer loads on demand (TC-HLP-09)"); `bundle-split.test.mjs` (TC-PERF-01). Expected: `src/askTheApp.ts` and `src/components/AskTheApp.tsx` call no fetch, XMLHttpRequest, WebSocket or beacon, name no http(s) address and use no browser storage; the shell imports the drawer only through `lazy()` in `appModules.ts`; the button needs the Documentation page; Go to … → is offered only for allowed pages and Settings sections, Open in Documentation → only with the Documentation page; the drawer never asks to discard. Inspection: the built main script `index-*.js` holds no passage text (TC-PERF-01's size check stays under 300,000 bytes compressed).
 
@@ -7708,6 +7720,12 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | HLP-08 | TC-HLP-06, TC-HLP-07 |
 | HLP-09 | TC-HLP-07, TC-HLP-09 |
 | HLP-10 | TC-HLP-08, TC-HLP-10 |
+| HLP-11 | TC-HLP-11 |
+| HLP-12 | TC-HLP-12 |
+| HLP-13 | TC-HLP-13 |
+| HLP-14 | TC-HLP-14, TC-HLP-15 |
+| HLP-15 | TC-HLP-15 |
+| HLP-16 | TC-HLP-16 |
 
 ### Use-case coverage
 
@@ -7772,7 +7790,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-57 | TC-BRD-01…09, TC-BRD-10, TC-BRD-11, TC-BRD-12, TC-BRD-13, TC-SET-13, TC-BRD-14 |
 | UC-58 | TC-PGR-01, TC-PGR-02, TC-PGR-03, TC-PGR-04 |
 | UC-60 | TC-MOV-01, TC-MOV-02, TC-MOV-03 |
-| UC-59 | TC-HLP-01…09, TC-HLP-10 |
+| UC-59 | TC-HLP-01…09, TC-HLP-10…16 |
 
 ## 8. Result record
 

@@ -1,3 +1,4 @@
+import { usePageCommand } from '../pageCommands'
 import { FilterBar } from '../components/FilterBar'
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import type { WindchillWorkspace } from '../useWindchill'
@@ -173,6 +174,7 @@ export function MyDashboardPage({ month, azure, store, my, navigate, views, canS
   const loadLabel: Record<LoadAction, string> = { azure: 'Fetch from Azure DevOps', kpi: 'Load the KPI tracker', history: 'Load the historical hours', windchill: 'Open Windchill exports' }
   const addReason = readOnly ? 'View as is read only.' : current.blocks.length >= maxMyBlocks ? `${onOverview ? 'My dashboard' : 'A tab'} holds at most ${maxMyBlocks} blocks of your own: remove one first.` : !sources ? 'No data sources here.' : ''
   const addBlock = () => { const first = firstSource ?? datasets[0]; if (first) setBlockEdit({ block: myBlankBlock(first, dashId('b'), 'bar'), isNew: true }) }
+  usePageCommand('dashboardBlock', !addReason, addBlock)
 
   if (!my.known) return <Page><EmptyState title="Who are you in Azure DevOps?" detail="Set your work email in Admin → Streams → Your work email, or choose your name on My Tasks [Board]. My dashboard then shows your own hours and work." /></Page>
   const capacity = capacityContext(store.state)
