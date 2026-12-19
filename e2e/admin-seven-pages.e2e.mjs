@@ -92,6 +92,8 @@ test('TC-SET-13: Admin has ten pages in order, opening on the Overview; old keys
   assert.deepEqual(await tabs(page), ['Menu groups & pages', 'Monthly pack', 'Broadcasts', 'App address', 'Risks, improvements, AI initiatives'])
   // UI-52: Design defaults is a page of its own, a tab per kind of component.
   await openAdmin(page, 'Design defaults')
+  // The page loads with its first use: wait for its tab row, not for a time.
+  await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab', { name: 'Page layout' }).waitFor()
   assert.deepEqual(await tabs(page), ['Page layout', 'Panels', 'Forms', 'Pop-ups', 'Drawers', 'Tables', 'Buttons', 'Tabs & filters', 'Messages', 'KPI cards', 'Charts', 'Colours & type', 'Dates & numbers', 'UI defaults'])
   await openAdmin(page, 'Data & history')
   assert.deepEqual(await tabs(page), ['Other views', 'Connections in Git', 'Historical hours', 'Changes', 'Demo data'])
