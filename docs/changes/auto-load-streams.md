@@ -6,3 +6,4 @@ bump: minor
 - **Opening a stream page checks Git** (GIT-62) — opening a Release page, a Windchill export or Admin → Streams checks Git at once (at most once a minute).
 - **The new version loads without a click** (UPD-10) — after a newer deploy the page shows "Loading the new version…" and loads it.
 - **A copy of a built-in stream looks like it** (STR-26) — in the Stream mapping a copy of Digital Platform has no badge, Choose… for its Epics, Edit… and Remove… in ⋯, and Digital Platform's rule text.
+- **A copy of Digital Platform counts like it** (STR-27) — its Release page shows Releases, Completed, Supported and What was counted (KB-357).

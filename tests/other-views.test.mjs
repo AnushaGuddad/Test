@@ -170,7 +170,8 @@ test('GIT-30, GIT-31: never in View as, with the sample, without Git, without th
   assert.match(panel, /<GitConnectionForm git=\{git\}/, 'the Git storage panel uses the same form')
   // GIT-35: hidden while the load job runs (KB: it hid and came back on a slow computer), back in its failed state after.
   const app = appShellSource()
-  assert.match(app, /!streamsSkipped && !loadRunning && \(streamsDue \|\| streamsRun\.failed\) && <StreamsUpdatePrompt/)
+  // GIT-60: the load starts by itself; the pop-up shows only after it failed.
+  assert.match(app, /!streamsSkipped && !loadRunning && streamsRun\.failed && <StreamsUpdatePrompt/)
   const ui = readFileSync(new URL('../src/components/ui.tsx', import.meta.url), 'utf8')
   assert.match(ui, /\{!blocking && <button type="button" className="icon-button"/)
   assert.match(ui, /close\.current = blocking \? \(\) => undefined : attempt/)

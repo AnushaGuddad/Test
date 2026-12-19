@@ -135,6 +135,9 @@ test('TC-STR-25: a copy of Digital Platform matches in its own Epics and creates
   const copy = await releasesOf(page, copyName)
   assert.match(copy.lab, /Feature 301 100%/, 'copy: Lab matched under #300')
   assert.doesNotMatch(copy.viewer, /Feature 201/, 'copy: Viewer\'s Feature is under #100, not one of the copy\'s Epics')
+  // STR-27: the copy's Release page has Digital Platform's counts — Releases, Completed, Supported, What was counted.
+  const counts = await text(page.locator('.release-counts').first())
+  for (const part of ['Releases in', 'Completed', 'Supported', 'What was counted']) assert.ok(counts.includes(part), `the copy shows ${part}`)
   // Create Features on the copy works under Epic #300.
   await copy.table.locator('tbody tr', { hasText: 'Viewer' }).first().getByRole('checkbox').check()
   await page.getByRole('button', { name: /^Create Features \(1\)/ }).click()
