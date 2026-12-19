@@ -226,3 +226,25 @@ test('STR-18: the Epics offered in Add / Edit stream — fetched Epics and the E
   assert.equal(typedEpicIds('12a').bad, '12a')
   assert.equal(typedEpicIds('0').bad, '0')
 })
+
+test('STR-21, STR-22: Duplicate stream — the copy’s entry has the rule, matching and Epics of the stream, and copyOf; a copied connection is named for the copy; CP cannot be duplicated; an older app version keeps the copy as a stream like it (TC-STR-23)', async () => {
+  const { duplicateEntry, duplicateProblem, copiedViewName } = await import('../src/customStreams.ts')
+  const dp = defaultStreams.find((stream) => stream.name === 'DP'), cp = defaultStreams.find((stream) => stream.name === 'CP')
+  const tool = defaultStreams.find((stream) => stream.name === 'Tool Validations'), ecp = defaultStreams.find((stream) => stream.name === 'ECP')
+  assert.deepEqual(duplicateEntry(dp, ' Digital  Platform (copy) ', [], [11, 12]), { name: 'Digital Platform (copy)', rule: 'dp', fuzzy: true, epics: [11, 12], copyOf: 'DP' }, 'DP: the rule Like DP, fuzzy, its Epics')
+  assert.deepEqual(duplicateEntry(tool, 'Tools 2', [], [5]), { name: 'Tools 2', rule: 'tool', fuzzy: false, copyOf: 'Tool Validations' }, 'Tool Validations: no Epics (its rule searches the whole board)')
+  assert.equal(duplicateEntry(ecp, 'IEN 2').rule, 'windchill-project')
+  assert.match(duplicateProblem(cp), /Clinical Platform reads its releases with a rule of its own/)
+  assert.throws(() => duplicateEntry(cp, 'CP 2'), /rule of its own/)
+  assert.equal(duplicateProblem(dp), '')
+  const entries = [{ name: 'Labeling', rule: 'iocc', fuzzy: true, aliases: ['Labelling'], epics: [7] }]
+  const labeling = customStreamDefs(entries)[0]
+  assert.deepEqual(duplicateEntry(labeling, 'Labeling 2', entries), { name: 'Labeling 2', rule: 'iocc', fuzzy: true, epics: [7], copyOf: 'Labeling' }, 'an added stream: its own settings, not its earlier names')
+  assert.deepEqual([copiedViewName('DP [Completed Releases]', dp, 'Digital Platform (copy)'), copiedViewName('Labeling', labeling, 'Labeling (copy)'), copiedViewName('Release register', dp, 'X')], ['Digital Platform (copy) [Completed Releases]', 'Labeling (copy)', 'X Release register'])
+  // The file keeps copyOf; read back the copy is a stream like its rule (an older app reads it the same and drops copyOf).
+  const list = addCustomStream([], duplicateEntry(dp, 'Digital Platform (copy)', [], [11]))
+  const parsed = parseCustomStreams(serializeCustomStreams(list))
+  assert.deepEqual(parsed.streams, [{ name: 'Digital Platform (copy)', rule: 'dp', fuzzy: true, epics: [11], copyOf: 'DP' }])
+  assert.equal(customStreamDefs(parsed.streams)[0].copyOf, 'DP')
+  assert.equal(streamNamedBy(['Digital Platform (copy) [Completed Releases]'], 'azure', [...defaultStreams, ...customStreamDefs(parsed.streams)])?.name, 'Digital Platform (copy)', 'the copied connection belongs to the copy, not to DP')
+})

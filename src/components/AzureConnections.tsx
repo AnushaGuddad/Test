@@ -6,8 +6,10 @@ import { allStreams, defaultStreams, labelOf, sameStream, type StreamDef, dataSe
 import { ToolQueriesPanel } from './ToolQueriesPanel'
 import { roleQuestion, rolesChanged, streamRoleDiff, streamRoleLabel, streamRoles, streamRoleUse, type RoleQuestion, type StreamRoleKey } from '../streamRoles'
 import { cpReportFor } from '../releaseOverview'
-import { customStreamsFile, ruleOf, takenConnections, type CustomStreamEntry } from '../customStreams'
+import { copiedViewName, customStreamsFile, ruleOf, takenConnections, type CustomStreamEntry } from '../customStreams'
 import { useStreamEditor } from './CustomStreamsPanel'
+import { useTableFormulasEnv } from '../useTableFormulas'
+import { tableKey } from '../tableFormulas'
 import { epicMatchStreams, modelFilterSummary, normalizeReleaseSourceSettings, withToolValidationsSettings } from '../releaseSource'
 import { ModelReleaseSettingsDialog } from './ModelReleases'
 import { collectionUrlFrom, composeAzureUrl, forgetKnownServer, listKnownServers, loadServerPat, saveKnownServer, saveServerPat, serverKey, defaultShowInMenu, listAzureConnectionProfiles, loadAzureConnectionProfile, showsInMenu, splitAzureUrl, viewNameOf, splitCollectionUrl, tokenOnServer, type AzureConnectionProfileSummary, type AzureConnectionRole } from '../azureCredentials'
@@ -76,7 +78,32 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
   // STR-16: the streams whose sources are folded in the Stream mapping (per visit; every stream starts open).
   const [folded, setFolded] = useState<string[]>([])
   // STR-17: ＋ Add stream…, Edit and Remove of the streams the Tool Owner adds, on the Stream mapping itself.
-  const streamEditor = useStreamEditor({ git, canManageStreams, isSample: azure.isSample, taken: takenConnections(connectionProfiles), items: azure.items })
+  // STR-21…STR-23: Duplicate stream… — the copy gets the stream's Epics and a copy of the connection it reads.
+  const formulas = useTableFormulasEnv()
+  const duplicateHooks = {
+    epicsOf: (source: StreamDef) => normalizeReleaseSourceSettings(store.state.releaseSourceSettings).featureEpics?.[source.name] ?? [],
+    sourceText: (source: StreamDef, name: string) => {
+      if (source.source === 'windchill') return `import its Windchill export under the name “${name}” (Release Details → ＋ ${name}); an export cannot be copied.`
+      const profile = profileForStream(source, connectionProfiles)
+      return profile ? `a new connection “${copiedViewName(viewNameOf(profile), source, name)}” with the same server, project and query as “${viewNameOf(profile)}”, shared with everyone and fetched at once.` : `${labelOf(source)} has no connection yet: use Add query on the new stream's row.`
+    },
+    copySource: async (source: StreamDef, name: string) => {
+      const profile = source.source === 'azure' ? profileForStream(source, connectionProfiles) : undefined
+      if (!profile) return source.source === 'windchill' ? `Import its Windchill export under the name “${name}”.` : 'No connection to copy: use Add query on its row.'
+      const viewName = copiedViewName(viewNameOf(profile), source, name)
+      const id = azure.saveConnection({ ...formFrom(profile), id: undefined, cloneOf: profile.id, name: viewName, viewName, showInMenu: true })
+      void azure.fetchConnection(id)
+      await shareMapping(viewName, id)
+      // The Formula columns of its Source data and Releases tables (shared, by connection) are copied to the new one.
+      let copied = 0
+      for (const table of ['source', 'releases'] as const) {
+        const columns = formulas.setupsOf(tableKey(profile.id, table))
+        if (columns.length && formulas.canChange) { await formulas.save(tableKey(id, table), columns, `${viewName} ${table === 'source' ? 'Source data' : 'Releases'} (copied from ${viewNameOf(profile)})`); copied += columns.length }
+      }
+      return `The connection “${viewName}” copies “${viewNameOf(profile)}” (same server, project and query)${copied ? `, with its ${copied} Formula column${copied === 1 ? '' : 's'}` : ''}.`
+    },
+  }
+  const streamEditor = useStreamEditor({ git, canManageStreams, isSample: azure.isSample, taken: takenConnections(connectionProfiles), items: azure.items, hooks: duplicateHooks })
   const featureEpics = normalizeReleaseSourceSettings(store.state.releaseSourceSettings).featureEpics ?? {}
   const epicsText = (ids: number[]) => ids.length ? `${ids.length} Epic${ids.length === 1 ? '' : 's'}` : 'Whole board'
   const epicsCell = (name: string, customEpics?: number[]) => customEpics ? <small className="plain" title="Set in the stream’s Edit">{epicsText(customEpics)}</small>
@@ -163,14 +190,15 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
   type Row = typeof mapping[number]
   const groups = [{ key: 'Time Writing', label: 'Time Writing', added: undefined as CustomStreamEntry | undefined, stream: undefined as StreamDef | undefined }, ...allStreams().map((entry) => ({ key: entry.name, label: labelOf(entry), added: entry.custom ? streamEditor.entries.find((item) => sameStream(item.name, entry.name)) : undefined, stream: entry as StreamDef | undefined }))]
     .map((group) => ({ ...group, rows: [...mapping.filter((row) => row.group === group.key && !('dataSet' in row && row.dataSet)), ...mapping.filter((row) => row.group === group.key && 'dataSet' in row && row.dataSet)] }))
-  const dataSetRole: Record<string, string> = { Pedestal: 'Release register (Pedestal)', DHFI: 'Approved documents (DHFI)' }
+  // NAV-25 is retired: DP counts from its own Release query (QV-22, QV-24…QV-26); Pedestal and DHFI stay listed, not used.
+  const dataSetRole: Record<string, string> = { Pedestal: 'Pedestal — not used (retired, NAV-25)', DHFI: 'DHFI — not used (retired, NAV-25)' }
   const roleText = (row: Row) => row.timeWriting ? 'Team backlog' : 'dataSet' in row && row.dataSet ? dataSetRole[row.name] ?? 'Data set' : 'modelReleases' in row && row.modelReleases ? 'Model releases (Windchill)'
     : 'cpNames' in row && row.cpNames ? streamRoleLabel.names : row.windchill ? 'Windchill export' : 'roleKey' in row && row.roleKey ? streamRoleLabel[row.roleKey]
       : 'toolDocuments' in row && row.toolDocuments ? streamRoleLabel.documents : allStreams().find((entry) => entry.name === row.group)?.rule === 'cp' ? streamRoleLabel.tree : row.group === toolStream?.name ? streamRoleLabel.tools : streamRoleLabel.query
   // The name a source not mapped yet is found by (the preset's view name, the name Add query gives it).
   const addAsOf = (row: Row) => 'addAs' in row && typeof row.addAs === 'string' ? row.addAs : undefined
   const expectedName = (row: Row) => row.preset ? row.preset.viewName || row.preset.name : addAsOf(row) ?? ('toolDocuments' in row && row.toolDocuments ? 'Tool Validations Signed documents' : row.windchill ? `Windchill export “${row.name}”` : row.name)
-  const groupStatus = (rows: Row[]): [Tone, string] => { const counted = rows.filter((row) => !row.windchill && !('modelReleases' in row && row.modelReleases)); const done = counted.filter((row) => row.profile).length; return !counted.length ? ['neutral', 'Windchill export'] : done === counted.length ? ['open', 'Mapped'] : done ? ['warning', `${done} of ${counted.length} mapped`] : ['warning', 'Not mapped'] }
+  const groupStatus = (rows: Row[]): [Tone, string] => { const counted = rows.filter((row) => !row.windchill && !('modelReleases' in row && row.modelReleases) && !('dataSet' in row && row.dataSet)); const done = counted.filter((row) => row.profile).length; return !counted.length ? ['neutral', 'Windchill export'] : done === counted.length ? ['open', 'Mapped'] : done ? ['warning', `${done} of ${counted.length} mapped`] : ['warning', 'Not mapped'] }
   // My views (SET-17) are listed in My settings only.
   const others = connectionProfiles.filter((profile) => !mapped.has(profile.id) && !profile.mine)
   const otherPresets = presets.filter((preset) => preset.role !== 'time-tracking' && !streamOfProfile({ viewName: preset.viewName, reason: preset.name, role: preset.role }) && !dataSets.some((set) => set.presetKey === preset.key))
@@ -384,11 +412,12 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
         {groups.filter((group) => !stream || group.key === stream).flatMap((group) => {
           const open = !folded.includes(group.key), [groupTone, groupLabel] = groupStatus(group.rows), added = group.added
           const parent = <tr key={`stream:${group.key}`} className="stream-parent" data-stream={group.key}>
-            <td><button type="button" className="text-button stream-toggle" aria-expanded={open} aria-label={`${open ? 'Fold' : 'Show'} the sources of ${group.label}`} onClick={() => setFolded(open ? [...folded, group.key] : folded.filter((key) => key !== group.key))}>{open ? '▾' : '▸'}</button><strong>{group.label}</strong>{group.stream?.custom && <Pill tone="info">Added by the Tool Owner</Pill>}</td>
+            <td><button type="button" className="text-button stream-toggle" aria-expanded={open} aria-label={`${open ? 'Fold' : 'Show'} the sources of ${group.label}`} onClick={() => setFolded(open ? [...folded, group.key] : folded.filter((key) => key !== group.key))}>{open ? '▾' : '▸'}</button><strong>{group.label}</strong>{group.stream?.custom && <Pill tone="info">Added by the Tool Owner</Pill>}{group.stream?.copyOf && <small className="muted">Duplicate of {streamLabel(group.stream.copyOf)}</small>}</td>
             <td colSpan={5}><small className="plain">{group.rows.length} source{group.rows.length === 1 ? '' : 's'}: {group.rows.map(roleText).join(' · ')}</small>{added && group.stream && <small className="muted">{ruleOf(group.stream)?.label ?? group.stream.rule} · Feature matching: {group.stream.source === 'azure' ? added.fuzzy ? 'Fuzzy (percentage)' : 'Exact' : 'Release name and number'}{added.aliases?.length ? ` · Earlier names: ${added.aliases.join(', ')}` : ''}</small>}</td>
             <td>{group.stream ? epicsCell(group.key, group.stream.custom ? group.stream.epics ?? [] : undefined) : <span className="muted">—</span>}</td>
             <td><Pill tone={groupTone}>{groupLabel}</Pill></td>
-            <td>{added ? <div className="button-row nowrap"><button type="button" className="ghost" disabled={Boolean(streamEditor.why)} title={streamEditor.why || `Change or rename ${added.name}`} onClick={() => streamEditor.edit(added)}>Edit</button><button type="button" className="text-button danger-text" disabled={Boolean(streamEditor.why)} title={streamEditor.why || `Remove ${added.name}`} onClick={() => streamEditor.remove(added)}>Remove</button></div> : null}</td>
+            <td><div className="button-row nowrap">{added && <><button type="button" className="ghost" disabled={Boolean(streamEditor.why)} title={streamEditor.why || `Change or rename ${added.name}`} onClick={() => streamEditor.edit(added)}>Edit</button><button type="button" className="text-button danger-text" disabled={Boolean(streamEditor.why)} title={streamEditor.why || `Remove ${added.name}`} onClick={() => streamEditor.remove(added)}>Remove</button></>}
+              {group.stream && (() => { const source = group.stream, blocked = streamEditor.duplicateWhy(source); return <ViewActions label={group.label} items={[{ key: 'duplicate', label: 'Duplicate stream…', disabled: Boolean(blocked), title: blocked || `A new stream with the rules and settings of ${group.label}`, onClick: () => streamEditor.duplicate(source) }]} /> })()}</div></td>
           </tr>
           return [parent, ...(open ? group.rows.map((row) => { const [tone, label] = row.profile ? statusTone(row.profile) : ['warning' as Tone, row.windchill ? 'Windchill export' : 'Not mapped']; const status = row.profile ? connectionStatus[row.profile.id] : undefined
           // CMR-03: the folder filter row — a summary and Edit… for the Tool Owner (streams.manage), read only for everyone else.

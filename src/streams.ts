@@ -24,7 +24,8 @@ export type ReleaseRule = 'path' | 'dp' | 'iocc' | 'tool' | 'cp' | 'title'
 // name its Windchill export is matched by).
 // models (CMR-03…CMR-07): the stream also counts the model releases of the S&S IT Windchill export (Content / Model
 // Releases), by the folder filter of the shared settings.
-export interface StreamDef { name: string; source: 'azure' | 'windchill'; rule: ReleaseRule; fuzzy: boolean; project?: boolean; aliases?: string[]; custom?: boolean; epics?: number[]; label?: string; labelClaims?: boolean; models?: boolean }
+// copyOf (STR-21): an added stream duplicated from this stream (its key); shown only.
+export interface StreamDef { name: string; source: 'azure' | 'windchill'; rule: ReleaseRule; fuzzy: boolean; project?: boolean; aliases?: string[]; custom?: boolean; epics?: number[]; label?: string; labelClaims?: boolean; models?: boolean; copyOf?: string }
 export const defaultStreams: StreamDef[] = [
   { name: 'DP', label: 'Digital Platform', source: 'azure', rule: 'dp', fuzzy: true },
   { name: 'CP', label: 'Clinical Platform', source: 'azure', rule: 'cp', fuzzy: true },

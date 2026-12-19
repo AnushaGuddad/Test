@@ -29,7 +29,8 @@ export const ruleOf = (stream: Pick<StreamDef, 'source' | 'rule' | 'project'>): 
 
 // One custom stream as kept in the file: name, source, rule (by key), fuzzy Feature matching, aliases (earlier names: a
 // connection or export named after one still belongs to it — a rename keeps the old name as one), Epics.
-export interface CustomStreamEntry { name: string; rule: CustomRule; fuzzy: boolean; aliases?: string[]; epics?: number[] }
+// copyOf (STR-21): the stream (its key) this one was duplicated from — shown only; an older app version drops it on save.
+export interface CustomStreamEntry { name: string; rule: CustomRule; fuzzy: boolean; aliases?: string[]; epics?: number[]; copyOf?: string }
 export interface CustomStreamsFile { schema: 1; kind: typeof kind; streams: CustomStreamEntry[] }
 
 // CMR-10: a built-in stream's shown name (Content / Model Releases) is reserved too, with its stored name (Content).
@@ -106,7 +107,8 @@ function clean(raw: Record<string, unknown>): CustomStreamEntry {
   const name = cleanName(raw.name), rule = raw.rule as CustomRule, option = ruleOptions.find((entry) => entry.key === rule)!
   const aliases = (Array.isArray(raw.aliases) ? raw.aliases : []).map(cleanName).filter((alias, index, all) => alias.length >= 2 && alias.length <= 40 && !sameStream(alias, name) && all.findIndex((other) => sameStream(other, alias)) === index).slice(0, maxAliases)
   const epics = option.epics ? [...new Set((Array.isArray(raw.epics) ? raw.epics : []).map(Number).filter((id) => Number.isSafeInteger(id) && id > 0))].slice(0, maxEpics) : []
-  return { name, rule, fuzzy: option.source === 'azure' ? raw.fuzzy === true : false, ...(aliases.length ? { aliases } : {}), ...(epics.length ? { epics } : {}) }
+  const copyOf = cleanName(raw.copyOf).slice(0, 40)
+  return { name, rule, fuzzy: option.source === 'azure' ? raw.fuzzy === true : false, ...(aliases.length ? { aliases } : {}), ...(epics.length ? { epics } : {}), ...(copyOf && !sameStream(copyOf, name) ? { copyOf } : {}) }
 }
 
 // STR-01: the last good file read from Git, kept in this browser (useCustomStreams), so the custom streams are there at
@@ -152,7 +154,7 @@ export function customStreamDefs(entries: CustomStreamEntry[]): StreamDef[] {
   return entries.flatMap((entry) => {
     const option = ruleOptions.find((rule) => rule.key === entry.rule)
     if (!option) return []
-    return [{ name: entry.name, source: option.source, rule: option.rule, fuzzy: entry.fuzzy, custom: true, ...(option.project ? { project: true } : {}), ...(entry.aliases?.length ? { aliases: entry.aliases } : {}), ...(entry.epics?.length ? { epics: entry.epics } : {}) }]
+    return [{ name: entry.name, source: option.source, rule: option.rule, fuzzy: entry.fuzzy, custom: true, ...(option.project ? { project: true } : {}), ...(entry.aliases?.length ? { aliases: entry.aliases } : {}), ...(entry.epics?.length ? { epics: entry.epics } : {}), ...(entry.copyOf ? { copyOf: entry.copyOf } : {}) }]
   })
 }
 
@@ -194,4 +196,30 @@ export function typedEpicIds(text: string): { ids: number[]; bad?: string } {
   const parts = text.split(/[,;\s]+/).map((part) => part.trim()).filter(Boolean)
   const bad = parts.find((part) => !/^#?\d+$/.test(part) || Number(part.replace(/^#/, '')) <= 0)
   return bad ? { ids: [], bad } : { ids: [...new Set(parts.map((part) => Number(part.replace(/^#/, ''))))] }
+}
+
+// STR-21…STR-23: Duplicate stream… — the entry of a copy of any stream: its release rule (an added stream's own, a
+// built-in stream's as the rule "Like <stream>" that reads the same way), its Feature matching, its Epics (a built-in
+// stream's from the shared settings, passed in) and the stream it was copied from. Earlier names are not copied: they
+// belong to the original. Clinical Platform's release-folder tree rule cannot be used by an added stream (STR-03).
+export function duplicateProblem(stream: Pick<StreamDef, 'name' | 'source' | 'rule' | 'project' | 'custom'>, entries: CustomStreamEntry[] = []): string {
+  if (stream.custom) return entries.some((entry) => sameStream(entry.name, stream.name)) ? '' : `“${stream.name}” is not in ${customStreamsFile}.`
+  return ruleOf(stream) ? '' : `${streamLabel(stream.name)} reads its releases with a rule of its own (the release-folder tree) that an added stream cannot use.`
+}
+export function duplicateEntry(stream: StreamDef, name: string, entries: CustomStreamEntry[] = [], epics: number[] = []): CustomStreamEntry {
+  const own = stream.custom ? entries.find((entry) => sameStream(entry.name, stream.name)) : undefined
+  const rule = own?.rule ?? ruleOf(stream)?.key
+  if (!rule) throw new Error(duplicateProblem(stream, entries))
+  const chosen = own ? own.epics ?? [] : epics
+  return { name: name.replace(/\s+/g, ' ').trim(), rule, fuzzy: own ? own.fuzzy : stream.source === 'azure' && stream.fuzzy, ...(ruleOptions.find((option) => option.key === rule)?.epics && chosen.length ? { epics: [...chosen] } : {}), copyOf: stream.name }
+}
+// The view name of the copied connection: the original's with the stream's name (its key, else its shown name) at the
+// start replaced by the new name ("DP [Completed Releases]" → "Labeling [Completed Releases]"), else the new name
+// before it, so the connection belongs to the copy (a name starts with its stream's name).
+export function copiedViewName(viewName: string, stream: Pick<StreamDef, 'name' | 'label'>, name: string): string {
+  const trimmed = viewName.trim()
+  for (const known of [stream.name, stream.label].filter((entry): entry is string => Boolean(entry))) {
+    if (trimmed.toLowerCase().startsWith(known.toLowerCase())) return `${name}${trimmed.slice(known.length)}`
+  }
+  return trimmed ? `${name} ${trimmed}` : name
 }
