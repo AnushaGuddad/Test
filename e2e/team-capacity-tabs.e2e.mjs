@@ -80,10 +80,10 @@ test('TC-PGB-33: a co-owner of Team Capacity adds a tab — it shows after Team 
   if (shots) await page.screenshot({ path: `${shots}/team-capacity-add-tab.png` })
   await dialog.getByRole('button', { name: 'Add tab' }).click()
   await dialog.waitFor({ state: 'detached' })
-  // The tab row: Team Capacity's own content first, then the new tab, which opens.
-  const tabs = page.getByRole('tablist', { name: 'Tabs of Team Capacity' })
+  // The tab row: Team Capacity's own content (Team members) and Team overview's tabs first (CAP-87), then the new tab, which opens.
+  const tabs = page.getByRole('tablist', { name: 'Team Capacity tabs' })
   await tabs.getByRole('tab', { name: 'Leave plans', selected: true }).waitFor()
-  assert.deepEqual(await tabs.getByRole('tab').allInnerTexts(), ['Team Capacity', 'Leave plans'])
+  assert.deepEqual(await tabs.getByRole('tab').allInnerTexts(), ['Team members', 'Workload', 'Streams', 'Plan quality', 'Old Calculation', 'Definitions', 'Leave plans'])
   const host = await waitWrite(writes, (write) => write.path === 'builtin-page-tabs.json' && write.data.pages.teamcapacity?.tabs.length)
   const tabId = host.data.pages.teamcapacity.tabs[0].id
   assert.deepEqual(host.data.pages.teamcapacity, { owners: ['ada@example.com'], tabs: [{ id: tabId, name: 'Leave plans' }] })
@@ -95,8 +95,8 @@ test('TC-PGB-33: a co-owner of Team Capacity adds a tab — it shows after Team 
   // The tab shows its page embedded: an empty table the co-owner sets up; not in the menu.
   await page.getByText('No columns yet.').waitFor()
   assert.equal(await page.locator('.sidebar nav button', { hasText: 'Leave plans' }).count(), 0)
-  // Back on Team Capacity: its own content.
-  await tabs.getByRole('tab', { name: 'Team Capacity' }).click()
+  // Back on Team Capacity's own content: Team members.
+  await tabs.getByRole('tab', { name: 'Team members' }).click()
   await page.getByRole('heading', { name: 'Team workload' }).waitFor()
   if (shots) { await tabs.getByRole('tab', { name: 'Leave plans' }).click(); await page.getByText('No columns yet.').waitFor(); await page.screenshot({ path: `${shots}/team-capacity-tab.png` }) }
   assert.deepEqual(errors, [])
@@ -110,7 +110,7 @@ test('TC-PGB-33: someone who is not a co-owner sees Team Capacity’s tab, read 
     'menu-layout.json': JSON.stringify({ schema: 1, kind: 'menu-layout', groups: {}, pages: { 'team-capacity-leave-plans': { type: 'table', group: 'data-insights', order: 1, icon: '▦', owners: ['ada@example.com'], hidden: true } } }),
   }
   const { page, context, errors, writes } = await open(files, { role: 'People Manager', email: 'sam@example.com' })
-  const tabs = page.getByRole('tablist', { name: 'Tabs of Team Capacity' })
+  const tabs = page.getByRole('tablist', { name: 'Team Capacity tabs' })
   await tabs.getByRole('tab', { name: 'Leave plans' }).click()
   await page.getByText('Ada away in August').waitFor()
   const menu = await menuOf(page, 'page Team Capacity')

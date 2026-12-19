@@ -114,6 +114,8 @@ Detail for NAV-xx requirements goes here.
 
 Detail for OV-xx requirements goes here.
 
+- **OV-17**: `src/pages/DashboardPage.tsx` shows a `Notice` (class `team-overview-moving`) at the top of Team overview. Its button **Open Team Capacity →** calls `navigate('teamcapacity')`. The notice is not shown when a tab of the page is drawn inside Team Capacity (`only`, CAP-87).
+
 ### Azure DevOps connections and views (CON)
 
 Detail for CON-xx requirements goes here.
@@ -439,6 +441,11 @@ Detail for OVR-xx requirements goes here.
 ### Capacity model (CAP)
 
 Detail for CAP-xx requirements goes here.
+
+- **CAP-87**: `src/pages/TeamCapacityPage.tsx` puts its page as it was into the first tab, **Team members** (key `@main`), then the tabs `capacity` (label Workload), `streams`, `quality`, `old`, `definitions`, then the added tabs of `useBuiltinPageTabs` (`sections`, `chosen`, `choose` of `useTabsUi`). The tab row is one `SectionTabs` (label "Team Capacity tabs"); the chosen built-in tab is kept in this browser (`demand-planning-team-capacity-tab-v1`). `AppPages.tsx` passes `overviewTab`, which draws `DashboardPage` with `only={tab}` (lazy, NFR-08).
+- **CAP-88**: retired; no detail.
+- **CAP-89**: `DashboardPage` with `only` returns `<Page embedded>` with the same `FilterBar` ("Dashboard filters": Year, Quarter, Month, Region, Role, Team member, Stream, Product Owner, Reset filters, the Admin Profile picker), the scope line and `tabBody(only)`. The period, filters and tab state are Team overview's own (`demand-planning-dashboard-v3`, the personal views key `dashboard`). No tiles, tab row, notice or publish parts. The moved panels' item ⚙s are in `itemSettings.teamcapacity` (`src/pageSettings.ts`).
+- **CAP-90**: both pages are the access area `insights` (`areaOf` in `src/App.tsx`). `AppPages.tsx` passes Team overview's `canSetDefault` (`layout.defaults`) and `canLock` (`capacity.periods`) to the embedded page, as on Team overview.
 
 #### Moved from the User guide
 
@@ -1191,6 +1198,32 @@ Each viewer reads a saved query **with their own PAT** when the dashboard opens 
 ### Custom streams (STR)
 
 Detail for STR-xx requirements goes here.
+
+- **Stream mapping hierarchy (STR-16).** `AzureConnections.tsx` builds one list of rows (`mapping`), each with the key
+  of the stream it belongs to (`group`). The table groups these rows under one parent row
+  per stream (Time Writing, then `allStreams()`); the role of a source row comes from `streamRoles` (CON-153) or, for a
+  row without a connection, from what the row is (data set, model releases, Validation Documents, CP names). Folding is
+  kept per visit only.
+- **Adding a stream (STR-17).** `useStreamEditor` (`CustomStreamsPanel.tsx`) gives the Stream mapping the reason the
+  viewer cannot add or change a stream, the notices about `custom-streams.json`, the Add / Edit pop-up and the Remove
+  confirmation. The file, its schema and the code names stay "custom".
+- **Epics (STR-18).** `epicChoices` (`customStreams.ts`) merges the Epics of the fetched data with the Epic setup's and
+  keeps every chosen Epic as an option, so the `MultiSelect` never drops one; `typedEpicIds` reads Other Epic IDs.
+- **Duplicate stream (STR-21…STR-23).** `duplicateEntry` (`customStreams.ts`) builds the copy's entry: the original's rule
+  (a built-in stream's as its "Like" rule, `ruleOf`; CP has none and is refused by `duplicateProblem`), Feature matching,
+  Epics (a built-in stream's from `releaseSourceSettings.featureEpics`) and `copyOf`, the original's key. `copyOf` is an
+  optional field of `custom-streams.json`: `clean` keeps it, an older app drops it on save (LIM-737). `readsLikeDp`
+  (`streams.ts`) makes a copy of DP read and count as DP in `releaseOverview` and `BoardPage` (milestone dates, layout).
+  The copy's connection is the original's (`formFrom`) under `copiedViewName`, saved with `cloneOf`, shared with
+  `shareMapping` and fetched; the Formula columns of its two tables are copied with the `TableFormulasContext` save.
+  `connectionKey` (`viewDefinitions.ts`) has the connection's stream as its last part, so the copy is not a duplicate of
+  the original for `duplicateOf`, the start-up clean-up or the Git sync. The stream is saved first; a failed source copy
+  is a failed Background job and leaves the stream (use Add query).
+- **Removal of the data sets (STR-24).** `dataSets`, `profileForDataSet`, `dataSetOfProfile`, the two presets and
+  `dpReleases.ts` are gone (`fieldOf.ts` is imported directly). No stored key held the data sets: their connections were
+  found by name or preset ID, so an old setup loads as is and such a connection is an Other view (`isStreamMapping`).
+- **IEN (Capabilities) (STR-19).** The `label` of the ECP stream in `streams.ts`; `releaseMenuEntries` shows an ECP
+  export with `labelForView` and the add entry with `labelOf`. Keys and matching are unchanged.
 
 #### Moved from the User guide
 
@@ -2118,6 +2151,12 @@ Detail for PGR-xx requirements goes here.
 **Who changes a page — set on the page** (PGR-01…PGR-05). The person who adds an On-Demand page is its owner; with the co-owners they name they set up its columns, insights and tabs and change every row. ＋ Add page… also asks **who contributes**: everyone who sees the page (the default), only the people named, or only the owners. A contributor adds rows and changes, hides and shows **only the rows they added**; everyone else views. The owners change this later in the page's ⋯ → **Page rights…** — no Admin needed. Changing many rows at once (Upload Excel…, Replace…) is the owners'.
 
 ### Ask the app (HLP)
+
+HLP-16 uses a separate in-memory action list for the active viewer. The drawer resolves page tasks, command handlers, page settings, records, profile entries, authorized release pins and custom pages on render. The shell supplies labels and capability results. A shortcut opens the existing UI. Page commands cross the leave guard and are consumed once by the named page. Row actions retain the owning page's selection and validation. The static search cache never receives runtime handlers or records.
+
+HLP-14 and HLP-15 derive controls at render and activation from the current user's Admin tabs, section and child permissions, and individual setting capabilities. Each section declares view-only, catalogue or named actions in settingsTabs. The catalogue feeds both the page gears and Ask. Named actions use the section's native controls or an explicit launcher. Only a click leaves help. BroadcastsPanel consumes the draft request once. Storage state and a successful read gate submission. Git state never changes the help menu.
+
+HLP-11…13 use the lazy drawer. The first query builds an in-memory index from bundled documents, page and settings registries and feature names from pending and published change notes. Each label points to a matching guide heading or the current requirement. Questions and local checks stay outside that cache. The drawer checks access before showing and following a destination. No model or network service is involved.
 
 The search runs in the browser over the documents bundled in the build (`src/askTheApp.ts`): the User guide ranks first, then the README, then the requirements; passages under "What's new" weigh 0.3. Answers are plain text, never HTML from the documents. The drawer, README and search index load only when the drawer is first opened. Pictures come only from the build's own image files (`mediaUrl`). No network call, no key, no AI.
 

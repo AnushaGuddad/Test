@@ -3,6 +3,7 @@ import type { Page, pageMeta } from './pages/registry'
 import { allStreams, profileForStream, windchillStreamExports } from './streams'
 import { normalizeReleaseSourceSettings } from './releaseSettings'
 import { writeBlockedReason, type Action, type Area } from './access'
+import { settingsDestination } from './settingsTabs'
 import { PageSettingsButton, SettingGear } from './components/PageSettings'
 import { canChangeSetting, changeSettingLabel, itemSettingFor, settingOf, settingsFor, settingsPageOf, type SettingId } from './pageSettings'
 import { capacityContext } from './capacity'
@@ -51,9 +52,11 @@ export function pageSettingsOf({ page, view, windchillView, windchillViews, azur
   // PUB-19: a failed scheduled publish of this report page, under the page's toolbar.
   const publishNotice = reportArea ? <Suspense fallback={null}><ReportScheduleNotice pageKey={releaseStream ? `${page}:${releaseStream}` : page} name={releaseStream ?? pageName} /></Suspense> : null
   // The pop-up of this page, while the person may still change what it shows (a role change closes it).
-  const settingsOpen = settingsAt?.key === pageSettingsKey && settingsPage && (settingsAt.list ? pageSettings.length > 0 : Boolean(settingsAt.setting)) ? settingsAt : null
-  const settingsStream = settingsOpen?.stream ?? releaseStream
-  const settingShown = settingsOpen?.setting && canChangeSetting(settingsOpen.setting, canChange, settingsPage ?? undefined, settingsStream) ? settingOf(settingsOpen.setting) : null
+  const adminSetting = settingsAt?.key === 'ask-admin' && !settingsAt.list && settingsAt.setting ? settingOf(settingsAt.setting) : null
+  const fromAdmin = adminSetting && settingsDestination(adminSetting.tab, adminSetting.sub ?? adminSetting.section, access.can)
+  const settingsOpen = fromAdmin ? settingsAt : settingsAt?.key === pageSettingsKey && settingsPage && (settingsAt.list ? pageSettings.length > 0 : Boolean(settingsAt.setting)) ? settingsAt : null
+  const settingsStream = fromAdmin ? settingsOpen?.stream : settingsOpen?.stream ?? releaseStream
+  const settingShown = settingsOpen?.setting && canChangeSetting(settingsOpen.setting, canChange, fromAdmin ? undefined : settingsPage ?? undefined, settingsStream) ? settingOf(settingsOpen.setting) : null
   const settingsMonth = settingsOpen?.month ?? month
   const settingsValueContext = { settings: capacityContext(store.state), month: settingsMonth, stream: settingsStream, counts: normalizeReleaseSourceSettings(store.state.releaseSourceSettings).countOverrides, records: recordsSetup.setup }
   return { releaseStream, settingsPage, pageSettings, settingsGears, publishButton, publishNotice, settingsOpen, settingsStream, settingShown, settingsMonth, settingsValueContext }

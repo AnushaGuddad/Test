@@ -235,7 +235,7 @@ export function useAzureWorkspace(store: PageProps['store'], onFetched?: { curre
   // Connection sets: base URL + project (+ team), PAT, optional query and what the data is used for.
   function saveConnection(input: ConnectionInput) {
     const name = input.name.trim()
-    if (!name) throw new Error('Give the connection a name, e.g. "Time Writing" or "DHFI releases".')
+    if (!name) throw new Error('Give the connection a name, e.g. "Time Writing" or "CP [Completed Releases]".')
     const base = collectionUrlFrom(input.serverUrl, input.organization), apiVersion = input.apiVersion.trim()
     const url = composeAzureUrl(base, input.project, input.team)
     if (apiVersion && !/^\d{1,2}\.\d(-preview(\.\d)?)?$/.test(apiVersion)) throw new Error('API version looks like 7.1, 6.0 or 5.0.')
@@ -258,7 +258,7 @@ export function useAzureWorkspace(store: PageProps['store'], onFetched?: { curre
     if (input.creatorEmail.trim() && !creatorEmail) setCreatorEmail(input.creatorEmail)
     const id = input.id || crypto.randomUUID().replaceAll('-', '')
     // The same server, project, role and query as a saved connection: nothing is fetched, listed or matched twice.
-    const twin = duplicateOf({ id, url, role: input.role, ...(query ? { query } : {}), ...(isCloudBase(base) ? {} : { baseUrl: base }) }, listAzureConnectionProfiles())
+    const twin = duplicateOf({ id, url, role: input.role, viewName: input.viewName?.trim() || name, reason: name, ...(query ? { query } : {}), ...(isCloudBase(base) ? {} : { baseUrl: base }) }, listAzureConnectionProfiles())
     if (twin) throw new Error(`“${twin.viewName || twin.reason}” already reads this project with this query. Edit it or choose another query, so nothing is fetched twice.`)
     saveAzureConnectionProfile({ id, url, reason: name, role: input.role, ...(input.viewName.trim() ? { viewName: input.viewName.trim() } : {}), showInMenu: input.showInMenu, token, ...(email ? { creatorEmail: email } : {}), ...(query ? { query } : {}), ...(isCloudBase(base) ? {} : { baseUrl: base }), ...(apiVersion ? { apiVersion } : {}) })
     const profiles = listAzureConnectionProfiles()

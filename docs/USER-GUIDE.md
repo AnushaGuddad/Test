@@ -203,7 +203,7 @@ The menu on the left groups the pages: **Data Insights**, **My Work** (ending wi
 
 ![The menu](user-guide/images/menu.png)
 
-- **Release Details** is one list: **BRITE**, then every stream — Azure DevOps and Windchill exports alike — from A to Z, then **＋ ECP export** and **Import Windchill export**.
+- **Release Details** is one list: **BRITE**, then every stream — Azure DevOps and Windchill exports alike — from A to Z, then **＋ IEN (Capabilities) export** and **Import Windchill export**.
 - Click a group heading to fold or unfold it; **Expand all** / **Collapse all** do every group at once. The app remembers your choice.
 - **«** in the menu header folds the menu to icons; **»** shows the names again.
 - **Customize menu** (profile menu) pins or hides pages in your own menu. The entries of **Release Details** (Digital Platform, Clinical Platform and the other streams, the Windchill exports) have the **Pinned** box only: tick it to see the entry under **Pinned**. A stream that is not set up yet is listed as "not set up" and shows nowhere until it is.
@@ -228,6 +228,30 @@ On a phone the menu is behind **☰** at the top left; it closes when you choose
 - Your **profile** (your initial): My settings, Look & feel, Classic / Tile view, View as… (Admins), Search settings (**Ctrl K**, **⌘ K** on a Mac), Customize menu, **Take the tour** and **User guide**.
 
 ### Ask the app
+
+**Offline help** [HLP-11, HLP-12, HLP-13]
+
+Choose **What can I do here?** for the current page. If you cannot save or see your data, choose the matching question. The panel uses the page and local status indicators. It cannot read your records or calculate totals. Never enter passwords or tokens.
+
+Try “log time”, “my capacity” or a feature name such as “Edit selected rows”. Select a suggested spelling to retry. Enter a requirement ID such as OND-160 for its exact wording. Links appear only for destinations you can open.
+
+**App actions** [HLP-16]
+
+Choose **Ask the app → App actions** and type a page or action in the filter. Expand a page to see its shortcuts, tasks and permitted settings. **What can I do here?** shows the current page. Try “Monthly pack”, “Add block”, “Record a risk” or “Add a row to Resource mapping” if that table is available.
+
+Buttons open the existing page or form. Actions that need a selection appear as text. Open the page and choose the record there. On a custom table, owners and contributors may have different rights. Query pages do not offer row creation. Saving and publishing still use the normal page checks.
+
+**Admin shortcuts** [HLP-15]
+
+Choose **Admin settings** in Ask the app. Expand an area and choose a section or editor. You can also type “Edit funded hours per day”, “New team list”, “Manage role rights” or “Edit fields of risks”. A shared editor opens directly. Other actions take you to the relevant controls on the Admin page. You may see a section without permission to change it.
+
+Your page permissions decide which actions appear. Connection problems and read-only storage can prevent a save. Check the reason beside Save before leaving the editor.
+
+**Broadcast actions** [HLP-14]
+
+In **Ask the app**, choose **Admin settings** and expand **Pages & reports**, or type “broadcast”. If you manage broadcasts, **List broadcasts** opens the Admin table. **＋ Add broadcast…** opens a draft even if Git cannot save. Saving requires a successful list read and writable storage. Check the message, dates and audience before submitting. **Cancel** discards the draft. Help runs offline. Opening the table or form uses Admin’s normal Git connection.
+
+**Search the documents**
 
 **Ask the app** (top bar) answers questions such as "How do I add a broadcast?", "Where do I find Backlog Health?" or "What can the app do?" with the steps of this User guide, the README and the requirements of the version you use [HLP-01…HLP-10].
 
@@ -472,7 +496,7 @@ A Feature switched off on its own stays off when its Epic is switched on. Closed
 
 ### My dashboard
 
-**Data Insights → My dashboard** is your own month: your hours against your capacity, your open work, and your streams and releases.
+**My work → My dashboard** is your own month: your hours against your capacity, your open work, and your streams and releases.
 
 ![My dashboard](user-guide/images/my-dashboard.png)
 
@@ -540,6 +564,8 @@ A block's **⋯** also has Move up, Move down, Edit… and Remove…; drag its b
 ### Team overview
 
 **Data Insights → Team overview** shows the team at a glance for a period and a group of people.
+
+Team overview is moving to **Team Capacity**: its tabs Capacity and workload, Streams, Plan quality, Old Calculation and Definitions are tabs of Team Capacity now, and a notice at the top has **Open Team Capacity →**. A later version removes Team overview. The **Overview** and **Utilization** tabs stay here for now.
 
 ![Team overview](user-guide/images/team-overview.png)
 
@@ -794,6 +820,8 @@ PI Review reads your headings and still the built-in ones and the earlier format
 
 **Data Insights → Team Capacity** shows each member's capacity, planned work and actual work for one month.
 
+The page has tabs. **Team members** is the first: the table described in the steps below. After it come Team overview's tabs: **Workload** (Team overview's Capacity and workload), **Streams**, **Plan quality**, **Old Calculation** and **Definitions**. Each of these works as on Team overview, with its own **Year**, **Quarter** and **Month** and filters at the top of the tab.
+
 1. Choose the month in the top bar.
 2. Narrow the team with **Region**, **Role** or **Team member**, the work with **Stream** (the capacity stays each member's own), and the rows with **Status**. **Reset filters** clears them.
 3. Read **Team workload**. It opens grouped by **Role**, then by **Region**, each group with its subtotals. Change the grouping with **Group by** on the filters' line, after Reset filters; your choice (also no grouping) is kept, and **Reset layout** goes back to Role and Region.
@@ -867,7 +895,7 @@ The **KPI tracker** (from the Team Insights tile on Home) shows the team's KPI w
 
 ### Release pages per stream
 
-**Release Details** has one page per stream: **Digital Platform**, **Clinical Platform**, **Interoperability**, **Content / Model Releases** and **Tool Validations** from Azure DevOps Server (Content / Model Releases adds the model releases of the Service Platform Windchill export, below), and **Service Platform** and **ECP** from Windchill exports. The menu lists them in one list from A to Z. A stream that is not set up yet shows **＋** in the menu and leads to its setup.
+**Release Details** has one page per stream: **Digital Platform**, **Clinical Platform**, **Interoperability**, **Content / Model Releases** and **Tool Validations** from Azure DevOps Server (Content / Model Releases adds the model releases of the Service Platform Windchill export, below), and **Service Platform** and **IEN (Capabilities)** (key ECP) from Windchill exports. The menu lists them in one list from A to Z. A stream that is not set up yet shows **＋** in the menu and leads to its setup.
 
 **Interoperability is counted by document titles** (QV-104, QV-36). Each document's Title gives its release. A release is **Completed** in the month its Release Notes or Verification Report is signed, and **Supported** in the month its Release Plan, Release Notes or Verification Report is signed (LIM-711).
 
@@ -946,7 +974,7 @@ Point at the column's heading to see whether automatic updates are On or Off. Th
 
 Both are of this computer only: other people's runs are not shown, and nothing is saved to Git or a backup.
 
-To switch it on or off, see [Streams and custom streams](#streams-and-custom-streams).
+To switch it on or off, see [Streams and added streams](#streams-and-added-streams).
 
 *DMS-01…DMS-23*
 
@@ -977,7 +1005,7 @@ The column can be **sorted**, searched and **exported**. It is not a field in In
 
 A Windchill search exported to CSV becomes a Release page.
 
-1. Choose **Import Windchill export** (or **＋ Service Platform** / **＋ ECP** for a stream without its export yet; ＋ Service Platform names the export "S&S IT", its key).
+1. Choose **Import Windchill export** (or **＋ Service Platform** / **＋ IEN (Capabilities)** for a stream without its export yet; they name the export by its key, "S&S IT" or "ECP").
 2. Choose the CSV file. The page lists the unique releases read from the **Location** folders (or else the document names), each with its documents.
 3. Use **All months** (next to ↻) to see every release, not only those of the header month.
 4. To update the page with a newer export, choose **⋯ → Upload latest export…** (or ↻) and pick the new CSV: the same page keeps its name and setup.
@@ -1564,7 +1592,7 @@ The pages with settings also have a **⚙** at the top right, named *Settings fo
 | My Tasks [Board] | Team Holidays and Training Epic, Setup per Epic, User Story templates |
 | My dashboard | Standard deductions, Funded hours per day, Utilization bands, Calculation profiles, Hour classification, Holidays and common activities, Team Holidays and Training Epic |
 | Team overview | Utilization bands, Standard deductions, Funded hours per day, Calculation profiles, Capacity roles, Hour classification, Holidays and common activities, the thresholds of each of the eight insights, Release counts |
-| Team Capacity | Standard deductions, Funded hours per day, Holidays and common activities, Hour classification, Capacity roles, Team Holidays and Training Epic, Utilization bands |
+| Team Capacity | Standard deductions, Funded hours per day, Holidays and common activities, Hour classification, Capacity roles, Team Holidays and Training Epic, Utilization bands, Calculation profiles, the thresholds of each of Team overview’s insights, Release counts |
 | Pulse Check | Release counts, Monthly pack setup, Calculation profiles, NPRA maximum |
 | A Release Details page (Digital Platform, Clinical Platform, Interoperability, Content / Model Releases, …) | That stream's row of Stream mapping, its Release counts (Clinical Platform, Digital Platform, Interoperability) and its Release Classification — Setup per Epic of the stream's bulk creation Epic (Digital Platform, Interoperability, Content), where the Release Classification field and its rules are under Fields & title |
 
@@ -1670,13 +1698,32 @@ The reporting lines (the **Team tree**) are in **Admin → PO & Team mapping →
 - The **ⓘ** says what the log proves: the changes saved by this app; *who* is the work email set on the saver's computer (not checked); anyone who can write to the data repository can edit the files outside the app (its Git history shows that); and anyone who can read the repository can read them.
 - **Fill the log from Git history…** (Tool Owner): fills the log once with the changes made before, read from the Git history of `access.json` and the people files. A pop-up says how many commits it reads and about how many GitHub requests on your token; **Fill the log** runs it in **Background jobs** (with **Stop**). A long history is read 1,500 versions per run — run it again later for the rest. Running it again adds nothing twice.
 
-### Streams and custom streams
+### Streams and added streams
 
-**Admin → Streams** (Tool Owner) maps each stream to its server, project and query: **Time Writing** (QMS-0025) and the release streams Digital Platform, Clinical Platform, Interoperability, Content / Model Releases (with its Windchill folder filter), Tool Validations, Service Platform (key S&S IT) and ECP. **Set up** adds a stream from the team's defaults. The mapping is shared through Git and applied for everyone at their next start; your PAT is never part of it.
+**Admin → Streams** (Tool Owner) maps each stream to its server, project and query: **Time Writing** (QMS-0025) and the release streams Digital Platform, Clinical Platform, Interoperability, Content / Model Releases (with its Windchill folder filter), Tool Validations, Service Platform (key S&S IT) and IEN (Capabilities) (key ECP). **Set up** adds a stream from the team's defaults. The mapping is shared through Git and applied for everyone at their next start; your PAT is never part of it.
 
 ![Admin → Streams (here read only, with server names replaced by made-up ones)](user-guide/images/streams.png)
 
-**＋ Add stream…** adds a **custom stream** with its own Release page. **Stream mapping** shows each stream's **Epics to match**. **Bulk creation** holds the Epic each stream creates its Features under; map each one the team uses and **Save to Git**. **Release counts** holds the release counts.
+**The streams and their sources.** Stream mapping shows each stream as a row, with its sources under it. Each source has a role. Digital Platform: its **Stream query** (the Release query). Clinical Platform: **Release tree** and **Names**. Content / Model Releases: **Stream query** and **Model releases (Windchill)**. Tool Validations: **Tool List** and **Validation Documents**. Service Platform and IEN (Capabilities): their **Windchill export**. Click ▾ to hide the sources of a stream, ▸ to show them again.
+
+**How to add a stream (Tool Owner).**
+1. Open **Admin → Streams → Stream mapping** and click **＋ Add stream…**.
+2. Type the **Name**. Choose the **Source** (an Azure DevOps query, or a Windchill export) and the **Release rule**.
+3. Under **Epics to match Features in**, tick the Epics. The list shows the Epics of the fetched Time Writing data and of the Epic setup. For an Epic that is not in the list, type its ID under **Other Epic IDs**. Tick none to search the whole board.
+4. Click **Add stream**. The stream is saved to Git at once.
+5. On the new stream's row, click **Add query** (or import its Windchill export) to fill its Release page.
+
+The new stream is marked **Added by the Tool Owner**. It gets a Release page, a Pulse Check line, the Dashboard counts and the Monthly pack, like the other streams. It reads one source; other connections named like it are listed as not used (LIM-735). Use **Edit** or **Remove** on its row to change it. Other people see **＋ Add stream…** turned off, with the reason.
+
+**How to duplicate a stream (Tool Owner).**
+1. Open **Admin → Streams → Stream mapping**.
+2. On the stream's row, click **⋯** → **Duplicate stream…**.
+3. Type the name of the new stream. It starts as "<name> (copy)".
+4. Read what is copied, and the warning. Click **Duplicate stream**.
+
+The copy gets the release rule, the Feature matching and the Epics of the stream. A copy of Digital Platform counts like Digital Platform: its Release query, by the milestone dates. For an Azure DevOps stream the copy also gets its own connection with the same server, project and query, and the Formula columns of its tables. **Both streams read the same data**, so Pulse Check counts these releases twice until you change the copy's query (Edit on its source row). Tick the copy in the Monthly pack or the PI Review Meeting only once its sources are its own. Clinical Platform cannot be duplicated. See LIM-736.
+
+**Stream mapping** shows each stream's **Epics to match**. **Bulk creation** holds the Epic each stream creates its Features under; map each one the team uses and **Save to Git**. **Release counts** holds the release counts.
 
 Your own read-only views are in **My settings → My views**: they appear under **Other views** in your menu only, and never change a stream.
 

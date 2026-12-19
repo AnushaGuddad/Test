@@ -180,11 +180,11 @@ test('TC-NAV-52: Release Details is one list — BRITE, every stream A–Z, then
   await section.locator('.nav-items button', { hasText: 'Tool Validations' }).waitFor()
   assert.equal(await section.locator('.nav-subgroup, .nav-subsection').count(), 0, 'no Azure DevOps Server / Windchill exports sub-headings')
   const labels = (await section.locator('.nav-items button').allInnerTexts()).map((entry) => entry.replace(/^\s*\S+\s*/u, '').replace(/\s+/g, ' ').trim())
-  assert.deepEqual(labels, ['BRITE', 'Clinical Platform', 'Content / Model Releases', 'Digital Platform', 'ECP', 'Interoperability', 'Service Platform', 'Tool Validations', 'Import Windchill export'])
+  assert.deepEqual(labels, ['BRITE', 'Clinical Platform', 'Content / Model Releases', 'Digital Platform', 'IEN (Capabilities)', 'Interoperability', 'Service Platform', 'Tool Validations', 'Import Windchill export'])
   assert.ok(await page.getByRole('button', { name: 'Expand all', exact: true }).isDisabled(), 'nothing is collapsed: the old keys do not count')
   // A stream not set up yet still leads to its setup: ＋ ECP opens the import named after it (CON-85).
-  await section.locator('button.nav-missing', { hasText: 'ECP' }).click()
-  await page.getByText('Import the ECP export').first().waitFor()
+  await section.locator('button.nav-missing', { hasText: 'IEN (Capabilities)' }).click()
+  await page.getByText('Import the IEN (Capabilities) export').first().waitFor()
   assert.deepEqual(errors, [])
   await context.close()
 })
@@ -867,7 +867,7 @@ test('TC-SET-06: Admin lists the shared setup pages, My settings opens from your
   assert.match(await text(page.locator('.scope-line')), /Everyone · Tool Owner only/)
   // KB-24: the connection editor opens from the Stream mapping section itself.
   const mappingPanel = page.locator('.panel', { has: page.locator('h2, h3', { hasText: /^Stream mapping/ }) }).first()
-  await mappingPanel.locator('tbody tr').first().getByRole('button', { name: /^(Set up|Add query|Edit)$/ }).first().click()
+  await mappingPanel.locator('tbody tr.stream-source').first().getByRole('button', { name: /^(Set up|Add query|Edit)$/ }).first().click()
   const editor = page.getByRole('dialog')
   await editor.waitFor()
   assert.equal(await editor.locator('form.connection-editor').count(), 1, 'the connection editor opens on the Streams page')

@@ -178,7 +178,7 @@ test('SET-42: PI Review setup — a page of its own with a tab each (Dates and r
 })
 
 test('TC-SET-42: the tab Review start is named Dates and reminders — its key stays start, Search settings finds it by the new and the old words; its four panels in order', () => {
-  assert.deepEqual(adminSections.pireview[0], { key: 'start', label: 'Dates and reminders', scope: 'everyone', needs: ['pireview.setup'] })
+  assert.deepEqual(adminSections.pireview[0], { key: 'start', label: 'Dates and reminders', scope: 'everyone', actions: [{ label: 'Edit dates and reminders', needs: ['pireview.setup'] }], needs: ['pireview.setup'] })
   assert.deepEqual(resolveSettings('pireview', 'start'), { tab: 'pireview', section: 'start' }, 'the key of before opens it')
   const first = (words) => { const entry = searchSettings(words)[0]; return entry && `${entry.tab}:${entry.section}:${entry.label}` }
   for (const words of ['dates and reminders', 'review start', 'pi review starts from', 'start date', 'locked', 'team reminder', 'completion reminder', 'meeting date'])

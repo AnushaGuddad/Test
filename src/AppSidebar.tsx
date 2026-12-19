@@ -1,7 +1,7 @@
 import { BrandMark } from './components/BrandMark'
 import { navKeyOf, pages, pageGroups, pageMeta, type Page } from './pages/registry'
 import { settingsPagesFor, type SettingsTab } from './settingsTabs'
-import { releaseMenuEntries } from './streams'
+import { labelOf, releaseMenuEntries } from './streams'
 import { isReleasePinId, releaseEntryTarget, releasePins } from './releasePins'
 import { addPageReason, builtInGroupOf, builtInPagesOf, isHidden, menuGroups, placementOf, type Viewer } from './menuLayout'
 import type { StartView } from './homeTiles'
@@ -97,9 +97,9 @@ export function AppSidebar({ page, meta, startView, setPage, allowed, menuMini, 
         }
         function streamButton(entry: ReturnType<typeof releaseMenuEntries>[number]): React.ReactNode {
             if (entry.kind === 'azure') { const found = releaseEntryTarget(entry, azure.connectionProfiles, views); return found ? navButton(`view:${found.viewId}`, pageMeta('board').icon, entry.label, page === 'board' && view.id === found.viewId, () => openView(found.viewId)) : <button key={`stream:${entry.stream.name}`} className="nav-missing" title={`Not set up: add a connection named “${entry.stream.name}”`} onClick={openConnection}><span className="nav-icon">＋</span>{entry.label}</button> }
-            if (entry.kind === 'windchill') { const shown = releaseEntryTarget(entry, azure.connectionProfiles, views); return shown ? navButton(shown.viewId, windchillMeta.icon, entry.label, page === 'windchill' && windchillView?.id === shown.viewId, () => openWindchill(shown.viewId)) : <button key={`stream:${entry.stream.name}`} className="nav-missing" title={`Not imported yet: import the ${entry.stream.name} export`} onClick={() => openWindchill('', entry.stream.name)}><span className="nav-icon">＋</span>{entry.label}</button> }
+            if (entry.kind === 'windchill') { const shown = releaseEntryTarget(entry, azure.connectionProfiles, views); return shown ? navButton(shown.viewId, windchillMeta.icon, entry.label, page === 'windchill' && windchillView?.id === shown.viewId, () => openWindchill(shown.viewId)) : <button key={`stream:${entry.stream.name}`} className="nav-missing" title={`Not imported yet: import the ${labelOf(entry.stream)} export`} onClick={() => openWindchill('', entry.stream.name)}><span className="nav-icon">＋</span>{entry.label}</button> }
             // Several ECP exports (CON-87): "＋ ECP export" adds another with its own name and setup.
-            return <button key={`stream:${entry.stream.name}:add`} className="nav-missing" title={`Import another ${entry.stream.name} export (its own name and project folder)`} onClick={() => openWindchill('', entry.stream.name)}><span className="nav-icon">＋</span>{entry.label}</button>
+            return <button key={`stream:${entry.stream.name}:add`} className="nav-missing" title={`Import another ${labelOf(entry.stream)} export (its own name and project folder)`} onClick={() => openWindchill('', entry.stream.name)}><span className="nav-icon">＋</span>{entry.label}</button>
         }
         // PGB-04: the pages added to a built-in group follow its own entries (On-Demand and the custom groups hold only those).
         const groupId = groupIdOf(group)

@@ -66,7 +66,7 @@ import { predecessorRef, successorRef, type AzureConfig } from '../azureDevOps'
 import type { PageProps } from './types'
 import type { GitStorage } from '../useGitStorage'
 import { columnName, queryLayout, type QueryColumn, type QueryOrder } from '../queryView'
-import { dataSetOfProfile, defaultMatchThreshold, streamArea, streamOfProfile } from '../streams'
+import { defaultMatchThreshold, readsLikeDp, streamArea, streamOfProfile } from '../streams'
 import { myStreamPatterns, normalizeReleaseSourceSettings, streamPatterns } from '../releaseSettings'
 import { myPatternsFor } from '../myNamingPatterns'
 import { usePageSettingsGear } from '../usePageSettingsGear'
@@ -178,7 +178,7 @@ function ReadOnlyView({ id, name, role, azure, store, month, gitNote, otherView,
   const columns: QueryColumn[] | undefined = stale && current ? current.columns.map((ref) => ({ ref, name: columnName(ref) })) : source?.columns
   // CON-81: a view of its own (not a stream or a stream's data set) shows the Successor and Predecessor IDs read from
   // the work items' Dependency links, as two more columns, when any item has them.
-  const ownView = Boolean(profile && !stream && !dataSetOfProfile({ id: profile.id, viewName: profile.viewName, reason: profile.reason, role }))
+  const ownView = Boolean(profile && !stream)
   const linkColumns = ownView && columns ? ([[successorRef, 'Successor ID'], [predecessorRef, 'Predecessor ID']] as const).filter(([ref]) => source?.items.some((item) => item.fields?.[ref])).map(([ref, name]) => ({ ref, name })) : []
   const viewColumns = linkColumns.length && columns ? [...columns.filter((column) => !linkColumns.some((link) => link.ref === column.ref)), ...linkColumns] : columns
   // TVL-31: Tool List (Azure) shows every column the Tools query selects, in its SELECT order.
@@ -188,7 +188,7 @@ function ReadOnlyView({ id, name, role, azure, store, month, gitNote, otherView,
   // Month filter (header month picker): items approved in the month, else changed in it; "All months" turns it off.
   // DP: the month is the DDT Date's (dpMilestones); other views: Author Approval Date, else Changed Date.
   // STR-03: a custom stream "Like DP" lists its releases by DP's path rule (ReleaseView); DP's milestones are DP's own.
-  const isDp = stream?.rule === 'dp' && !stream.custom
+  const isDp = readsLikeDp(stream)
   const area = streamArea(stream)
   // QV-55: the stream's naming patterns (saved in the shared settings, else built in), once per settings change.
   const savedSettings = store.state.releaseSourceSettings, streamName = stream?.name ?? name

@@ -28,7 +28,7 @@ Implemented in the MVP UI:
 - Person boxes (Time Writing, My Tasks [Board], Sprint check, Team / Individual) that list everyone on click and narrow as you type
 - **Sharing through a private Git repository**: planning data, the shared connection setup, on-premises view data and Windchill exports. Use **Load from Git** to read them.
 - **Windchill exports**: import a Windchill search exported to CSV. It becomes a page under Release Details that lists the releases and their documents.
-- **ECP**: a Windchill stream. Import the ECP export; each release is a project with its documents.
+- **IEN (Capabilities)**: a Windchill stream (key ECP). Import its export under a name that starts with "ECP"; each release is a project with its documents. IDs: STR-19.
 - **Tables** follow one design default: resize and move columns, sort, filter, group, export, and choose the columns you see. IDs: LIM-14, LIM-103, OND-132, UI-24, UI-25…UI-28.
 - **Charts** name their axes and can show **Data labels** (the values on the bars, points and slices).
 - **Design defaults** (Admin → Design defaults): the team's shared design, with a tab for each kind of component, from Page layout to UI defaults. Each tab shows its values and fixed rules; **Edit…** changes them with a preview. IDs: UI-45…UI-47, UI-50, UI-51, UI-52…UI-59, LIM-719.
@@ -38,6 +38,11 @@ Implemented in the MVP UI:
 - **Content releases by Title**: Content names each release by its document title everywhere.
 - **Stream names**: the streams DP, CP and IOCC are shown as Digital Platform, Clinical Platform and Interoperability. IDs: LIM-600, LIM-601, STR-11…STR-14.
 - **Stream name**: the Windchill stream S&S IT is shown as Service Platform. IDs: LIM-683, STR-15.
+- **Stream name**: the Windchill stream ECP is shown as IEN (Capabilities). Its key stays ECP. IDs: STR-19.
+- **Streams and their sources**: Admin → Streams → Stream mapping shows each stream with its sources under it, each with its role. IDs: LIM-735, STR-16, STR-20.
+- **＋ Add stream…** is always on the Stream mapping. The Tool Owner adds a stream there and picks its Epics from a list. An added stream works like the other streams. IDs: STR-17, STR-18.
+- **Duplicate stream…**: ⋯ on a stream's row of the Stream mapping makes a copy of the stream with its rule, matching, Epics and query. Both read the same data until you change the copy's query. IDs: LIM-736, LIM-737, STR-21…STR-23.
+- **Pedestal and DHFI removed**: the retired data sets of Digital Platform are gone. A saved connection named after one is an ordinary connection under Other views. IDs: STR-24.
 - **Tool Validations**: the built-in source is shown as "Tool List [TFS]". IDs: TVL-57.
 - **Tool Validations**: each other source has its own tab. IDs: TVL-58.
 - **Every Release page looks the same**: the source bar, up to three count tiles, then the tabs Releases and Source data. IDs: QV-70, QV-72, QV-73, QV-74, QV-84, TVL-23, UI-33.
@@ -170,7 +175,11 @@ NPRA Hours are a separate Feature category and do not change utilization. Only w
 
 **Team Capacity** (Data Insights): how much time each member has in the month, and how their planned and actual hours compare. IDs: CAP-65…CAP-72, CAP-74, CAP-75, CAP-77, CAP-78, CAP-79…CAP-83, CAP-84, CAP-85, CAP-86, SET-46, UI-37.
 
+**Team Capacity tabs** (CAP-87…CAP-90): the first tab, **Team members**, is Team Capacity as before. Then come Team overview's tabs: **Workload**, **Streams**, **Plan quality**, **Old Calculation** and **Definitions**. Each has its own Year / Quarter / Month and filters, so the numbers match Team overview. Added tabs (＋ Add tab) come last. Rights do not change.
+
 **Charts on Team Capacity** (PGB-39): KPI tiles and charts over the Team workload table.
+
+**Tabs on Team Capacity** (PGB-41…PGB-43): the Tool Owner and the co-owners of Team Capacity add their own tabs with **⋯ → ＋ Add tab…** — a table, Insights or a dashboard, as on an added page (PGB-34). The tabs come after Team Capacity's own content. **Tabs…** renames, reorders and removes them. The Tool Owner names the co-owners with **⋯ → Co-owners…**. Everyone else sees the tabs read only. The list is kept in `builtin-page-tabs.json` in Git.
 
 **Tabs on Team Capacity** (PGB-41…PGB-43): the Tool Owner and the co-owners of Team Capacity add their own tabs with **⋯ → ＋ Add tab…** — a table, Insights or a dashboard, as on an added page (PGB-34). The tabs come after Team Capacity's own content. **Tabs…** renames, reorders and removes them. The Tool Owner names the co-owners with **⋯ → Co-owners…**. Everyone else sees the tabs read only. The list is kept in `builtin-page-tabs.json` in Git.
 
@@ -439,6 +448,8 @@ Each Azure DevOps connection has a **role**: *Time tracking (Read & Write)* or *
 
 **Team overview.** Opens on **Overview**: six tiles with links to the details.
 
+*Team overview is moving to Team Capacity (OV-17).* Its tabs other than Overview and Utilization are now on Team Capacity. The page shows a notice with **Open Team Capacity →**. A later version removes it (OI-52).
+
 **Insights (Dashboard).** A health score and short insights from the same Time Writing rows.
 
 **Screen sizes.** Wide screens show the full sidebar; tablets a rail of icons; phones a ☰ menu.
@@ -539,6 +550,11 @@ Each role has default rights. The table of roles and their defaults is in TECHNI
 
 ### Ask the app
 
+**App actions** shows shortcuts and tasks for the pages available to the current viewer, including added tables, dashboards and release views. Type a page name or choose **What can I do here?** (HLP-16).
+
+Choose **Admin settings** in Ask the app to open permitted sections and editors. Page capabilities determine available actions. Git restrictions apply when saving (HLP-14, HLP-15).
+
+Choose a page-specific question or search by task, feature name or requirement ID. Spelling suggestions and checks for missing data or disabled saves run locally (HLP-11…13).
 **Ask the app** (HLP-01…HLP-10): a button in the top bar opens a panel that answers "how do I…", "where do I find…" and "what can the app do?" from the app's own documents. It searches in your browser; nothing leaves the computer (LIM-717).
 
 ### Sharing through Git
@@ -773,7 +789,7 @@ The **report pages** can also be published as an offline HTML file: Team Capacit
 - **Where you see it.** Release Details → DP has the column **Milestone User Stories**. IDs: LIM-436.
 - **Limits.** Not yet tried against a live Azure DevOps organisation (LIM-431). See also LIM-432…LIM-436 in `docs/KNOWN-ISSUES.md`.
 
-**Custom streams.** The Tool Owner adds a Release page for a new stream: Admin → Streams → Stream mapping → **Custom streams** → **＋ Add stream…**. IDs: CON-143, STR-01…07, STR-08.
+**Added streams.** The Tool Owner adds a Release page for a new stream: Admin → Streams → Stream mapping → **＋ Add stream…**. IDs: CON-143, STR-01…08, STR-17.
 
 **Zoom in the desktop app.** The sidebar has a zoom control; Ctrl −, Ctrl + and Ctrl 0 work too.
 

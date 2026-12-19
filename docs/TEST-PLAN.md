@@ -301,9 +301,9 @@ Cases marked **UAT** are also run in acceptance testing.
 
 **TC-NAV-24 Servers, PATs and stream mapping** — Req NAV-24 — L1 `connections.test.mjs` (one PAT per server: another project on the same collection uses it, changing it changes it for all, other servers untouched, fallback to the connection's own PAT), `view-definitions.test.mjs`; browser check with Azure DevOps mocked: Settings lists the two servers; saving a PAT for the on-prem server marks it saved; Set up of IOCC and CP saves and fetches them without asking for a PAT, and no PAT is stored on the connections; Pedestal is under Other views. **UAT**
 
-**TC-NAV-25 DP releases from Pedestal and DHFI** — Req NAV-25 — L1 `dp-releases.test.mjs` (Pedestal fields read by name; a Pedestal Release Title names the release and its version; a DHFI document is dated by its approval date, else its Closed Date; every Pedestal Release is listed, dated by its DHFI documents, with "No DHFI yet" for the rest). **UAT**
+**TC-NAV-25 DP releases from Pedestal and DHFI** — *(Retired — see TC-STR-24: the data sets and `dp-releases.test.mjs` are removed, STR-24; its fieldOf and fuzzy match tests moved to `release-source.test.mjs`.)* Req NAV-25 — L1 (removed) `dp-releases.test.mjs` (Pedestal fields read by name; a Pedestal Release Title names the release and its version; a DHFI document is dated by its approval date, else its Closed Date; every Pedestal Release is listed, dated by its DHFI documents, with "No DHFI yet" for the rest). **UAT**
 
-**TC-NAV-26 Fuzzy Feature match** — Req NAV-26 — L1 `dp-releases.test.mjs` ("the fuzzy match ignores spacing inside words and never takes another version as the same release"; "dpReleases returns the same result for the same inputs and indexes the DHFI list by version").
+**TC-NAV-26 Fuzzy Feature match** — Req NAV-26 — L1 `release-source.test.mjs` ("the fuzzy match ignores spacing inside words and never takes another version as the same release"; "a field is read by name whatever the reference prefix (fieldOf)"), `streams.test.mjs` (the matchScore checks).
 
 **TC-NAV-27 Writes go to dev.azure.com only** — Req NAV-27 — L1 `azure-devops.test.mjs` ("writes go to dev.azure.com only: on-premises servers are read-only in the web app and in the desktop proxy"; "desktop bridge constrains credentials to Azure DevOps and rejects writes and oversized batches").
 
@@ -319,7 +319,7 @@ Cases marked **UAT** are also run in acceptance testing.
 
 **TC-NAV-37 Expand all / Collapse all in the menu** — Req NAV-37, NAV-17 — E2E `shell.e2e.mjs` ("TC-NAV-37: Expand all and Collapse all open and close every menu heading, and are remembered"); browser check: with a page pinned, Collapse all closes every heading while the pinned page stays; Expand all opens them; at 900px the buttons are hidden; on a phone (off-canvas menu) they work.
 
-**TC-NAV-33 Get started pop-up** — Req NAV-33 — L1 `setup-guide.test.mjs` ("release streams: DP's Pedestal and DHFI data sets count, and the missing ones are named"; "a first-time user: Git first, the rest waits for the step it depends on"; "partly set up: Git and the connection done, the PAT is next, then Fetch"; "fully set up: nothing required left; region and streams follow the facts and who may change them"); browser check: a new browser without data opens the pop-up by itself with "Connect the shared Git storage" as the next step and the PAT and fetch steps "After the step above"; "Open Storage settings" closes it and shows Settings → Storage; the top bar shows "Setup · 0/4" and reopens it; a reload opens it again; after "Don't show again automatically" a reload does not, the Setup button still does; at 390 × 844 nothing overflows. **UAT**
+**TC-NAV-33 Get started pop-up** — Req NAV-33 — L1 `setup-guide.test.mjs` ("release streams: only the streams count — the retired data sets Pedestal and DHFI are not asked for (STR-24)"; "a first-time user: Git first, the rest waits for the step it depends on"; "partly set up: Git and the connection done, the PAT is next, then Fetch"; "fully set up: nothing required left; region and streams follow the facts and who may change them"); browser check: a new browser without data opens the pop-up by itself with "Connect the shared Git storage" as the next step and the PAT and fetch steps "After the step above"; "Open Storage settings" closes it and shows Settings → Storage; the top bar shows "Setup · 0/4" and reopens it; a reload opens it again; after "Don't show again automatically" a reload does not, the Setup button still does; at 390 × 844 nothing overflows. **UAT**
 
 **TC-NAV-38 Enter the setup values in the Get started pop-up** — Req NAV-38, NAV-33 — E2E `shell.e2e.mjs` ("TC-NAV-33: a new browser gets the Get started pop-up; dismissing it keeps it closed after a reload": the GitHub token and Azure DevOps PAT fields (hidden input) and Your work email, marked autocomplete "email"; saving the email stores it in this browser and the field goes away) — **UAT**; browser check: in a new browser, paste the GitHub token in step 1 and press Connect & load — the shared setup loads and the step shows Done; click the work email field — the browser offers your saved email; choose it, then enter the Azure DevOps PAT in step 3 — both turn Done without opening Settings; a wrong token shows the refusal in the step.
 
@@ -1109,7 +1109,7 @@ Cases marked **UAT** are also run in acceptance testing.
 **TC-CON-66 Hours and moving disabled inside the forms** — Req CON-105, CON-102 — browser check with a role that may create and edit work items but not enter hours or move (Role rights: Allow azure.write and work.edit, Not set work.hours and work.move): Edit on a Task shows Original Estimate and Completed Work disabled with the line "Your role does not allow “Enter planned and actual hours”…"; changing a Feature's PI shows "Also move its open User Stories" disabled with the reason; ＋ Time Writing Task shows the hours fields disabled and the line "… The month Tasks are created without hours.", and Add still creates the Tasks; with the rights all are enabled. *Changed 12 Dec 2026 (CON-105, M01-005):* without work.move the Feature's PI select itself is disabled with the reason (so Also move its open User Stories is not reached); without work.state the State select is disabled; see TC-CON-113.
 
 
-**TC-CON-44 DP and DHFI defaults** — Req CON-76 — L1 `connections.test.mjs` ("pre-filled connections from the shared setup …": DP reads the Release work items of DHP with DDTDate, SourceProgram, PsName and Release; DHFI [Approved] reads the DHP.Vault documents, hidden from the menu); browser check in a fresh browser with only the on-prem PAT: Settings → Azure DevOps → Stream mapping → Set up DP, Pedestal and DHFI from their defaults; Release Details → DP lists Release items for the DDT month; Get started shows the release streams step done.
+**TC-CON-44 DP default** — Req CON-76 — L1 `connections.test.mjs` ("pre-filled connections from the shared setup: Time Writing and the four stream views, until saved or dismissed; no Pedestal or DHFI preset (STR-24)": DP reads the Release work items of DHP with DDTDate, SourceProgram, PsName and Release; no Pedestal or DHFI preset); browser check in a fresh browser with only the on-prem PAT: Settings → Azure DevOps → Stream mapping → Set up DP from its default; Release Details → DP lists Release items for the DDT month; Get started shows the release streams step done.
 
 **TC-CON-43 Title fields in the Feature setup** — Req CON-75 — L1 `feature-setup.test.mjs` ("title fields per Epic: up to five, unique names, saved with the setup …"); browser check with GitHub mocked: Settings → Feature setup → an Epic → ＋ Add title field three times (Platform / Custom.Platform, Release Name, Number), the preview of a story titled "{Platform} review" with the sample "CP 2 | Atlas | 4.1" shows "CP 2 review"; Save to Git writes titleFields; a sixth field cannot be added.
 
@@ -1535,6 +1535,25 @@ TC-OVR-01 to TC-OVR-03 tested the earlier Overview and are **retired** with OVR-
   - Step 2: the ad-hoc figures follow the Stream filter with the work hours; the groups add up to the Total / team row.
   - Step 3: the file has the four columns with the same values as the page, the Total / team row included; a formula-like cell is neutralised as in every column.
   - Step 4: every ad-hoc figure shows "—"; the imported hours still count in Planned work and Actual work.
+
+**TC-CAP-58 Team Capacity's period starts on the top-bar month** — *(Retired — see TC-CAP-60)* Req CAP-88
+- Expected: Team Capacity's period of Year, Quarter and Month started on the top-bar month (the page period was not kept: CAP-87).
+
+**TC-CAP-59 Team Capacity's tiles give Team overview's figures** — *(Retired — see TC-CAP-60)* Req CAP-89
+- Expected: Team Capacity's headline tiles had Team overview's figures (the tiles were not kept: CAP-87).
+
+**TC-CAP-60 Team overview's tabs on Team Capacity, and the Team overview notice** — Req CAP-87, CAP-89, CAP-90, OV-17, CAP-35, CAP-65, CAP-66, MYD-11 — **UAT** — E2E `team-capacity-redesign.e2e.mjs` ("TC-CAP-60: Team Capacity keeps Team members as it was and shows Team overview’s tabs after it, each with its own period; Team overview points to Team Capacity"; "TC-CAP-60: Team Capacity keeps Team overview’s rights — a Scrum Master reads Old Calculation, a Team Member has no Team Capacity")
+- Pre: synthetic sample; a Tool Owner (steps 1–3), a Scrum Master and a Team Member (step 4).
+- Steps:
+  1. Open Team Capacity.
+  2. Open each tab: Workload, Streams, Plan quality, Old Calculation, Definitions; then Team members again.
+  3. Open Team overview; press Open Team Capacity → in the notice.
+  4. As a Scrum Master open Team Capacity → Old Calculation; as a Team Member look at the menu.
+- Expected:
+  - Step 1: the tabs Team members, Workload, Streams, Plan quality, Old Calculation, Definitions, in this order, Team members chosen. Team members is the page as before: the top-bar month, the Team workload table and its filters; no headline tiles.
+  - Step 2: each tab is Team overview's tab with Team overview's filter row (Year, Quarter, Month …) inside it, on the quarter of the top-bar month; Old Calculation has Edit Standard Hours for a Tool Owner.
+  - Step 3: the notice "Team overview is moving to Team Capacity …"; the link opens Team Capacity.
+  - Step 4: the Scrum Master sees the tab but no Edit Standard Hours ("changed by roles that manage shared settings") and the shared-time tick boxes are disabled; the Team Member has neither Team Capacity nor Team overview in the menu.
 
 **TC-CAP-52 Status on the Utilization bands** — Req CAP-81, CAP-66, CAP-72 — L1 `team-capacity.test.mjs` ("CAP-81: Overloaded, Balanced and Capacity follow the Utilization bands of the settings, as the colour of the plan utilization (TC-CAP-52)"): with synthetic members and the bands 100 / 80, 5 / 2, 120 / 1 and 1 / 0, every member with available hours and planned work has the Status of the band of their plan utilization (bandOf), the default unchanged and a lower *Overloaded above* making a member Overloaded sooner; E2E `team-capacity.e2e.mjs` ("TC-CAP-50: …": Overloaded in the danger pill beside the ↑ red utilization with the default bands); browser check: set *Overloaded above* to 90 % in Admin → Capacity & time — a member planned at 95 % shows ↑ red and Overloaded.
 
@@ -3277,9 +3296,9 @@ Pre: as TC-OND-156. Steps: enter each formula and read the field and the rows. E
 
 **TC-STR-05 Custom Windchill streams** — Req STR-03, STR-02 — L1 `custom-streams.test.mjs` ("STR-03: a custom Windchill stream — “Like S&S IT” has its export, “Like ECP” its exports read by project; ECP keeps its own (TC-STR-05)"); browser check: a custom stream "Field Actions" (Like ECP): ＋ Field Actions under Windchill exports opens the import with the ECP logic; two exports "Field Actions - EU" and "Field Actions - US" are listed on their own and in Pulse Check, read by project; ECP's own exports stay under ECP
 
-**TC-STR-06 Tool Owner adds “Labeling” and gets its Release page** — Req STR-01, STR-02, STR-03 — **UAT** — E2E `custom-streams.e2e.mjs` ("TC-STR-06: as Tool Owner add a stream “Labeling” (Azure DevOps, Like Content), map a connection named “Labeling” — the menu lists it under Release Details and its Release page has the §10 parts"); UAT with Git storage: add the stream, map its query in the Stream mapping (Add query), open Release Details → Labeling — source bar, Releases in the month with "What was counted", Releases | Source data tabs, the common columns with Time Writing Feature, Planned (h), Booked (h), QMS-0025 match (Create Feature) and Select / Create Features; another computer gets the stream at its next start
+**TC-STR-06 Tool Owner adds “Labeling” and gets its Release page** — Req STR-01, STR-17, STR-02, STR-03 — **UAT** — E2E `custom-streams.e2e.mjs` ("TC-STR-06: as Tool Owner add a stream “Labeling” (Azure DevOps, Like Content), map a connection named “Labeling” — the menu lists it under Release Details and its Release page has the §10 parts"); UAT with Git storage: add the stream, map its query in the Stream mapping (Add query), open Release Details → Labeling — source bar, Releases in the month with "What was counted", Releases | Source data tabs, the common columns with Time Writing Feature, Planned (h), Booked (h), QMS-0025 match (Create Feature) and Select / Create Features; another computer gets the stream at its next start
 
-**TC-STR-07 Read only without the right** — Req STR-07 — E2E `custom-streams.e2e.mjs` ("TC-STR-07: a viewer without “Change the stream mapping” sees the custom streams read only — ＋ Add stream…, Edit and Remove disabled with the reason; the stream is still in the menu"); browser check: as Team Member ＋ Add stream…, Edit and Remove are disabled with the reason; without Git storage the line says to connect it; with the synthetic sample loaded nothing is saved
+**TC-STR-07 Read only without the right** — Req STR-07, STR-17 — E2E `custom-streams.e2e.mjs` ("TC-STR-07: a viewer without “Change the stream mapping” sees the added streams read only — ＋ Add stream…, Edit and Remove disabled with the reason; the stream is still in the menu"); browser check: as Team Member ＋ Add stream…, Edit and Remove are disabled with the reason; without Git storage the line says to connect it; with the synthetic sample loaded nothing is saved
 
 **TC-STR-08 A custom stream never takes a built-in stream's connection** — Req STR-08, STR-05 — L1 `custom-streams.test.mjs` ("STR-08: a custom stream (or earlier name) that would take a built-in stream’s connection is refused; “DP Labels” still keeps its own (TC-STR-08)"); browser check as Tool Owner: ＋ Add stream… "DP Completed" (Like DP) is refused naming "DP [Completed Releases]" and DP; "DP Labels" is added and DP stays set up on Pulse Check. Changed by CMR-10: the refusal names the built-in stream as "Content / Model Releases", and that name itself is refused (TC-CMR-10).
 
@@ -3321,6 +3340,26 @@ Pre: as TC-OND-156. Steps: enter each formula and read the field and the rows. E
 - Pre: the stream definitions of the build; the synthetic Windchill export imported under the name "S&S IT" (Release Details → ＋ Service Platform fills in that name); a custom stream file with a stream "Service Platform" saved before.
 - Steps: (1) read the shown name of the key "S&S IT"; (2) the titles of exports named "S&S IT", "S&S IT export", "ECP - Type 1" and "Service Platform"; (3) the Release Details menu with and without the export, and the export page's title, ⋯ and Background jobs entry after the import; (4) Pulse Check: the Supported summary, Windchill exports table, Counted releases and the Year chart; tick Service Platform under Streams not counted and read ⓘ; (5) the rule of a custom Windchill stream, the folder filter summary of Content / Model Releases and the PI Review Meeting's reason without an export; (6) the keys: the stream's name, the stream of "S&S IT export", the Monthly pack line Serviceability, the pin id, the Streams not counted entry saved, the export's stored name; (7) the stream of "Service Platform" and "Service Platform export"; add a custom stream "Service Platform"; read the saved one.
 - Expected: (1) Service Platform; (2) "Service Platform", "Service Platform export", "ECP - Type 1" and "Service Platform" (an export of that name stays as named); (3) Service Platform between Interoperability and Tool Validations, imported or with ＋; the title "Service Platform", "More actions: Service Platform", "Import Windchill export · Service Platform"; (4) "Service Platform [4]", its row, cells, legend and column read Service Platform; "Not counted (Streams filter): Service Platform."; (5) "Like Service Platform — Windchill path", "Service Platform export · 2nd folder of the Location: …", "No Windchill export imported for Service Platform (Release Details → Service Platform)."; (6) S&S IT, S&S IT, `streams: ["S&S IT"]`, `release:s-s-it`, the filter keeps "S&S IT", the export keeps its name "S&S IT" in the Windchill data and in Git; (7) no stream; refused with "“Service Platform” is the name of the built-in stream or page “Service Platform”: choose another name."; the saved one read, named in the note with the built-in S&S IT.
+
+**TC-STR-18 The Stream mapping as a hierarchy; ＋ Add stream… with the Epic picker; IEN (Capabilities)** — Req STR-16, STR-17, STR-18, STR-19, STR-20 — **UAT** — E2E `custom-streams.e2e.mjs` ("TC-STR-18: the Stream mapping lists every stream with its sources and roles; ＋ Add stream… with the Epic picker; IEN (Capabilities) in the menu"), `custom-streams.e2e.mjs` ("TC-STR-06: …": the added stream's parent row "Added by the Tool Owner" and its Stream query row).
+- Pre: Git storage with an Epic setup holding two Epics; the Tool Owner role; no stream added yet.
+- Steps: (1) Release Details in the menu; (2) Admin → Streams → Stream mapping: the parent rows and the roles of the source rows of Digital Platform, Clinical Platform, Content / Model Releases, Tool Validations and IEN (Capabilities); (3) ▾ on Digital Platform, then ▸; (4) ＋ Add stream…, name "Labeling", open Epics to match Features in, tick one Epic, type another ID under Other Epic IDs, Add stream; (5) Edit on the Labeling row, untick the known Epic, Save to Git.
+- Expected: (1) IEN (Capabilities) with ＋, no entry named ECP; (2) Time Writing, Digital Platform, Clinical Platform, Interoperability, Content / Model Releases, Tool Validations, Service Platform, IEN (Capabilities); DP: Stream query, Release register (Pedestal), Approved documents (DHFI); CP: Release tree, Names; Content: Stream query, Model releases (Windchill); Tool Validations: Tool List, Validation Documents; IEN (Capabilities): Windchill export; (3) the DP sources fold and show again; (4) the Epics A–Z by title; custom-streams.json holds both Epic IDs; the row says Added by the Tool Owner, no "Custom"; (5) the typed Epic is shown as "(not on the board now)" and kept; only it is saved.
+
+**TC-STR-19 ＋ Add stream… on the Stream mapping, for everyone to see** — Req STR-17, STR-07 — E2E `custom-streams.e2e.mjs` ("TC-STR-06: …": ＋ Add stream… in the Stream mapping's actions; "TC-STR-07: …": disabled with the line "＋ Add stream…, Edit and Remove of an added stream: …" and Edit / Remove of the added stream's row disabled); browser check: Admin → Streams with one stream shown (a Release page's ⚙ → Stream mapping) still has ＋ Add stream….
+
+**TC-STR-20 ECP is shown as IEN (Capabilities); the key ECP stays** — Req STR-19 — L1 `stream-names.test.mjs` ("STR-19: ECP is shown as IEN (Capabilities) — menu, export names, rule name; the key ECP stays what is stored and matched; the label claims nothing (TC-STR-20)"), `custom-streams.test.mjs` ("NAV-52: …"), `release-pins.test.mjs` ("MYD-36: Windchill exports and Other views"), `pi-meeting-sources.test.mjs` ("PIR-208: a Windchill stream without an imported export says why …"); E2E `shell.e2e.mjs` ("TC-NAV-52: …"), `documents-and-data.e2e.mjs` ("TC-CON-53 / TC-QV-43: …", "TC-CON-55 / TC-QV-28: …"), `pulse-streams.e2e.mjs` ("TC-QV-48: …": Streams not counted keeps the key ECP).
+
+**TC-STR-21 The Epics offered in Add / Edit stream** — Req STR-18, STR-20 — L1 `custom-streams.test.mjs` ("STR-18: the Epics offered in Add / Edit stream — fetched Epics and the Epic setup, each once, A–Z; a chosen Epic not known stays offered; typed IDs checked (TC-STR-21)"); E2E in TC-STR-18.
+
+**TC-STR-22 Duplicate stream: the pop-up, the warning, the copy and its Release page** — Req STR-21, STR-22, STR-23 — **UAT** — E2E `custom-streams.e2e.mjs` ("TC-STR-06: …": ⋯ → Duplicate stream… on Labeling — the name "Labeling (copy)", what is copied, the warning; custom-streams.json holds the copy with copyOf; the connection "Labeling (copy)" is shared in azure-views.json; the copy's row says Duplicate of Labeling and its Release page counts the same releases), `custom-streams.e2e.mjs` ("TC-STR-22: Duplicate stream… on Digital Platform shows what is copied and the double-count warning; Clinical Platform says why it cannot be duplicated").
+- Pre: Git storage; the Tool Owner role; a stream "Labeling" with its connection fetched.
+- Steps: (1) Admin → Streams → Stream mapping → ⋯ on Clinical Platform; (2) ⋯ on Digital Platform → Duplicate stream…, read the pop-up, Cancel; (3) ⋯ on Labeling → Duplicate stream…, keep the name, Duplicate stream; (4) open the copy under Release Details.
+- Expected: (1) Duplicate stream… disabled with the reason (its own tree rule); (2) "Digital Platform (copy)", the rule counted as Digital Platform by its milestone dates, Fuzzy, the Epics, the source, the warning; nothing saved; (3) the copy in custom-streams.json with the rule, matching, Epics and copyOf; a connection "Labeling (copy)" with the same server, project and query, shared and fetched; the row "Duplicate of Labeling"; (4) its Release page with the same releases; Labeling unchanged.
+
+**TC-STR-23 The copy's entry, DP's counting and the duplicate key** — Req STR-21, STR-22, STR-23 — L1 `custom-streams.test.mjs` ("STR-21, STR-22: Duplicate stream — the copy’s entry has the rule, matching and Epics of the stream, and copyOf; a copied connection is named for the copy; CP cannot be duplicated; an older app version keeps the copy as a stream like it (TC-STR-23)"; "STR-22: a duplicate of Digital Platform counts as DP does — its own Release query by the milestone dates; an added stream “Like DP” keeps the path rule (TC-STR-23)"; "STR-23: a duplicated stream’s connection reads the same server, project and query under its own stream — not a duplicate; two such connections of one stream still are (TC-STR-23)").
+
+**TC-STR-24 The retired data sets are removed; old setups still load** — Req STR-24 — L1 `custom-streams.test.mjs` ("STR-24: a saved setup with the retired Pedestal and DHFI connections still loads — they are ordinary connections (Other views), not part of the stream mapping, and no preset or key brings them back (TC-STR-24)"), `setup-guide.test.mjs` ("release streams: only the streams count — the retired data sets Pedestal and DHFI are not asked for (STR-24)"), `connections.test.mjs` ("pre-filled connections from the shared setup: Time Writing and the four stream views, until saved or dismissed; no Pedestal or DHFI preset (STR-24)"); E2E `custom-streams.e2e.mjs` ("TC-STR-18: …": no Pedestal or DHFI row).
 
 ### 6.30 Page builder
 
@@ -5940,11 +5979,23 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 
 **TC-HLP-06 What the app can do; no answer** — Req HLP-07, HLP-08 — L1 `ask-the-app.test.mjs` ("HLP-07, HLP-08: what the app can do — the README areas; a question the documents do not answer (TC-HLP-06)"). Expected: "What can the app do?", "what are its capabilities", "What is the app for?" are capability questions, "how do I add a broadcast" is not; the answer is the User guide's "What the app is for" and the README's areas (Broadcasts, On-Demand pages …, not Desktop downloads); "xyzzy plugh frobnicate" and "how do I" have no answer.
 
-**TC-HLP-07 Ask how to add a broadcast and go there; nonsense** — Req HLP-01, HLP-04, HLP-05, HLP-06, HLP-08, HLP-09 — **UAT** (UC-59) — E2E `ask-the-app.e2e.mjs` ("TC-HLP-07: "how do I add a broadcast" answers with a User guide passage as text, and Go to … → opens Settings → Pages & reports → Broadcasts; nonsense says nothing matches"). Pre: the synthetic start, the Tool Owner's rights. Steps: 1. Top bar → **Ask the app**. 2. Type "how do I add a broadcast", press Enter. 3. Choose **Go to Pages & reports → Broadcasts →** under the first passage. 4. Open Ask the app again, ask "xyzzy plugh frobnicate". 5. Press Escape. Expected: the drawer opens with the focus in Your question and an empty state with examples; the answer shows "You asked: how do I add a broadcast", at most three passages, the first from "User guide › Admin › Broadcasts" (not the release history) as plain text naming ＋ Add broadcast, with Open in Documentation →; only that one passage is shown, short — Show all gives the whole passage and More answers (2) the other two; step 3 closes the drawer and opens Settings → Pages & reports on Broadcasts; step 4 says "Nothing in the documents of this build matches your question." with Open the User guide →; Escape closes without a question; no request leaves the app; no page error.
+**TC-HLP-07 Ask how to add a broadcast and go there; nonsense** — Req HLP-01, HLP-04, HLP-05, HLP-06, HLP-08, HLP-09 — **UAT** (UC-59) — E2E `ask-the-app.e2e.mjs` ("TC-HLP-07: "how do I add a broadcast" answers with a User guide passage as text, and Go to … → opens Settings → Pages & reports → Broadcasts; nonsense says nothing matches"). Pre: the synthetic start, the Tool Owner's rights. Steps: 1. Top bar → **Ask the app**. 2. Type "how do I add a broadcast", press Enter. 3. Choose **List broadcasts** under the first passage. 4. Open Ask the app again, ask "xyzzy plugh frobnicate". 5. Press Escape. Expected: the drawer opens with the focus in Your question and an empty state with examples; the answer shows "You asked: how do I add a broadcast", at most three passages, the first from "User guide › Admin › Broadcasts" (not the release history) as plain text naming ＋ Add broadcast, with Open in Documentation →; only that one passage is shown, short — Show all gives the whole passage and More answers (2) the other two; step 3 closes the drawer and opens Settings → Pages & reports on Broadcasts; step 4 says "Nothing in the documents of this build matches your question." with Open the User guide →; Escape closes without a question; no request leaves the app; no page error.
 
 **TC-HLP-08 What the app can do; a picture; Open in Documentation at the section** — Req HLP-06, HLP-07, HLP-10 — E2E `ask-the-app.e2e.mjs` ("TC-HLP-08: "What can the app do?" lists the README areas; Open in Documentation → opens the User guide at the passage's section"). Expected: "What can the app do?" shows the User guide's "What the app is for" and at least ten README areas, Broadcasts among them; "where do I find Backlog Health" shows "User guide › Reports › Backlog Health" first with its screenshot (alt text "Backlog Health", loaded from the app itself, opening full size in a new tab), and its Open in Documentation → opens Documentation on the User guide with the heading Backlog Health in the window.
 
 **TC-HLP-10 Short form and pictures** — Req HLP-06, HLP-10 — L1 `ask-the-app.test.mjs` ("HLP-06, HLP-10: the short form — lead line and numbered steps, at most 320 characters; the User guide screenshot of the passage or its section (TC-HLP-10)"). Expected: the short form is the lead sentence and the first sentence of each step (else the first three bullets), "…" when steps are left out, no Markdown; a passage shows its own screenshot, else its section's first, never one from the README; every picture an answer can show is a `user-guide/images/*.png` of the build, shown only through `mediaUrl`; More answers (n) in the drawer.
+
+**TC-HLP-11 Task search** — Req HLP-11 — L1 `ask-the-app.test.mjs` checks synonyms, spelling, ambiguity and unrelated resets.
+
+**TC-HLP-12 Local status** — Req HLP-12 — L1 `ask-the-app.test.mjs` checks page, access and source state. E2E `ask-the-app.e2e.mjs` checks offline prompts.
+
+**TC-HLP-13 Feature discovery** — Req HLP-13 — L1 `ask-the-app.test.mjs` verifies registry coverage, active IDs and change note lookup.
+
+**TC-HLP-14 Broadcast actions** — Req HLP-14 — **UAT** (UC-59) — E2E `broadcast-notices.e2e.mjs` checks the owner's list, a cancelled draft and a Team Member without management actions. L1 `ask-the-app.test.mjs` checks the request phrases.
+
+**TC-HLP-15 Admin shortcuts** — Req HLP-14, HLP-15 — **UAT** (UC-59) — E2E `ask-the-app.e2e.mjs` opens a capacity editor, a new team list and a broadcast draft without writable Git. The draft cannot be submitted. L1 `ask-the-app.test.mjs` checks all sections, nested permissions and registered editors.
+
+**TC-HLP-16 App actions** — Req HLP-16 — **UAT** (UC-59) — E2E `ask-the-app.e2e.mjs` searches actions, opens Monthly pack and Customize menu. L1 `ask-the-app.test.mjs` checks registration, permissions, disabled pages, custom tables, query pages, dashboards and changes to the viewer's rights.
 
 **TC-HLP-09 No request, loaded on demand, only places one may open** — Req HLP-01, HLP-05, HLP-06, HLP-09 — L1 `ask-the-app.test.mjs` ("HLP-09: in the browser only — the answer code makes no request and holds no key; the drawer loads on demand (TC-HLP-09)"); `bundle-split.test.mjs` (TC-PERF-01). Expected: `src/askTheApp.ts` and `src/components/AskTheApp.tsx` call no fetch, XMLHttpRequest, WebSocket or beacon, name no http(s) address and use no browser storage; the shell imports the drawer only through `lazy()` in `appModules.ts`; the button needs the Documentation page; Go to … → is offered only for allowed pages and Settings sections, Open in Documentation → only with the Documentation page; the drawer never asks to discard. Inspection: the built main script `index-*.js` holds no passage text (TC-PERF-01's size check stays under 300,000 bytes compressed).
 
@@ -6279,6 +6330,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | OV-14 | TC-OV-14 |
 | OV-15 | TC-OV-15 |
 | OV-16 | TC-OV-15 |
+| OV-17 | TC-CAP-60 |
 | OVR-09, CAP-01…09 | TC-CAP-01 |
 | CAP-04, CAP-05, CAP-10…12 | TC-CAP-02 |
 | CAP-13 | TC-CAP-03 |
@@ -6290,7 +6342,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | CAP-31 | TC-CAP-07 |
 | CAP-32 | TC-CAP-08, TC-HIS-11 |
 | CAP-33, CAP-34 | TC-CAP-09, TC-PAL-04 |
-| CAP-35 | TC-CAP-10 |
+| CAP-35 | TC-CAP-10, TC-CAP-60 |
 | CAP-36 | TC-CAP-11 |
 | CAP-37 | TC-CAP-12 |
 | CAP-38 | TC-CAP-13 |
@@ -6320,8 +6372,8 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | CAP-62 | TC-CAP-34, TC-SET-26 |
 | CAP-63 | TC-CAP-35, TC-CAP-36 |
 | CAP-64 | TC-CAP-35, TC-ACT-23 |
-| CAP-65 | TC-CAP-36, TC-CAP-37 |
-| CAP-66 | TC-CAP-37, TC-CAP-50 |
+| CAP-65 | TC-CAP-36, TC-CAP-37, TC-CAP-60 |
+| CAP-66 | TC-CAP-37, TC-CAP-50, TC-CAP-60 |
 | CAP-67 | TC-CAP-36, TC-CAP-37 |
 | CAP-68 | TC-CAP-37, TC-CAP-38, TC-CAP-40, TC-CAP-41 |
 | CAP-69 | TC-CAP-37, TC-CAP-39 |
@@ -6342,6 +6394,9 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | CAP-84 | TC-CAP-54, TC-CAP-55, TC-CAP-56 |
 | CAP-85 | TC-CAP-56 |
 | CAP-86 | TC-CAP-57 |
+| CAP-87 | TC-CAP-60 |
+| CAP-89 | TC-CAP-60 |
+| CAP-90 | TC-CAP-60 |
 | BAS-01…04 | TC-BAS-01 |
 | BAS-05…07 | TC-BAS-02 |
 | BAS-08…10 | TC-BAS-03 |
@@ -6521,7 +6576,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | MYD-08 | TC-MYD-04, TC-UI-17 |
 | MYD-09 | TC-MYD-03 |
 | MYD-10 | TC-MYD-05 |
-| MYD-11 | TC-MYD-05 |
+| MYD-11 | TC-MYD-05, TC-CAP-60 |
 | MYD-12 | TC-MYD-05 |
 | MYD-13 | TC-MYD-06 |
 | MYD-14 | TC-MYD-07, TC-MYD-09 |
@@ -6825,6 +6880,15 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | STR-13 | TC-STR-13, TC-STR-14 |
 | STR-14 | TC-STR-15, TC-STR-16 |
 | STR-15 | TC-STR-17, TC-STR-16 |
+| STR-16 | TC-STR-18 |
+| STR-17 | TC-STR-06, TC-STR-07, TC-STR-18, TC-STR-19 |
+| STR-18 | TC-STR-18, TC-STR-21 |
+| STR-19 | TC-STR-20, TC-STR-18 |
+| STR-20 | TC-STR-18, TC-STR-21 |
+| STR-21 | TC-STR-22, TC-STR-23 |
+| STR-22 | TC-STR-22, TC-STR-23 |
+| STR-23 | TC-STR-22, TC-STR-23 |
+| STR-24 | TC-STR-24, TC-STR-18 |
 | CON-106 | TC-PGB-06 |
 | CON-107 | TC-DSH-13 |
 | CON-108 | TC-CON-67 |
@@ -7708,13 +7772,19 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | HLP-08 | TC-HLP-06, TC-HLP-07 |
 | HLP-09 | TC-HLP-07, TC-HLP-09 |
 | HLP-10 | TC-HLP-08, TC-HLP-10 |
+| HLP-11 | TC-HLP-11 |
+| HLP-12 | TC-HLP-12 |
+| HLP-13 | TC-HLP-13 |
+| HLP-14 | TC-HLP-14, TC-HLP-15 |
+| HLP-15 | TC-HLP-15 |
+| HLP-16 | TC-HLP-16 |
 
 ### Use-case coverage
 
 | Use case | Test cases |
 |---|---|
 | UC-01 | TC-NAV-01…06, TC-NAV-33, TC-NAV-37, TC-UI-01, TC-UI-02, TC-UI-03, TC-CON-36, TC-CON-38, TC-NAV-38, TC-NAV-39, TC-NAV-40, TC-NAV-41, TC-NAV-42, TC-NAV-45, TC-NAV-46, TC-NAV-47, TC-NAV-48, TC-UI-09, TC-UI-10, TC-UI-11, TC-UI-12, TC-NAV-50, TC-SET-08, TC-NAV-51, TC-NAV-52, TC-NAV-53, TC-NAV-54, TC-NAV-56, TC-NAV-57, TC-UI-37, TC-UI-38, TC-NAV-65 |
-| UC-02 | TC-CON-01…07, TC-CON-17…19, TC-CON-44, TC-CON-28, TC-NAV-02, TC-NAV-34, TC-QV-14, TC-QV-16, TC-QV-23, TC-QV-24, TC-CON-46, TC-QV-25, TC-CON-47, TC-QV-38, TC-QV-39, TC-QV-40, TC-FET-11, TC-FET-13, TC-FET-14, TC-STR-02, TC-STR-03, TC-CON-75, TC-CON-76, TC-CON-77, TC-CON-78, TC-CON-79, TC-CON-80, TC-CON-100, TC-CON-101, TC-CON-103, TC-STR-12…14, TC-STR-16, TC-CON-128, TC-CON-124…127 |
+| UC-02 | TC-STR-18, TC-STR-19, TC-STR-21, TC-STR-22, TC-STR-23, TC-STR-24, TC-CON-01…07, TC-CON-17…19, TC-CON-44, TC-CON-28, TC-NAV-02, TC-NAV-34, TC-QV-14, TC-QV-16, TC-QV-23, TC-QV-24, TC-CON-46, TC-QV-25, TC-CON-47, TC-QV-38, TC-QV-39, TC-QV-40, TC-FET-11, TC-FET-13, TC-FET-14, TC-STR-02, TC-STR-03, TC-CON-75, TC-CON-76, TC-CON-77, TC-CON-78, TC-CON-79, TC-CON-80, TC-CON-100, TC-CON-101, TC-CON-103, TC-STR-12…14, TC-STR-16, TC-CON-128, TC-CON-124…127 |
 | UC-03 | TC-CON-03, TC-FET-01…06, TC-FET-09, TC-FET-12, TC-FET-15 |
 | UC-04 | TC-TWN-01, TC-TWN-02, TC-MON-01…06, TC-MON-09, TC-MON-10, TC-MON-11, TC-ATM-19, TC-BKL-18, TC-ACT-14, TC-ACT-15, TC-ACT-16, TC-ACT-17, TC-ACT-18…22, TC-ACT-23, TC-CAP-35, TC-BKL-29, TC-BKL-30, TC-BKL-31, TC-BKL-33, TC-NAV-51, TC-SPD-07, TC-SPD-08, TC-MON-12, TC-MON-13, TC-BKL-55 |
 | UC-05 | TC-MON-07, TC-FET-11, TC-FET-13, TC-FET-14 |
@@ -7762,7 +7832,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-47 | TC-IMP-01…06, TC-AII-01…07 |
 | UC-48 | TC-DSC-01…15 |
 | UC-49 | TC-REC-01…17, TC-RIN-01, TC-RIN-02, TC-RIN-03, TC-RIN-04, TC-REC-19 |
-| UC-50 | TC-CMR-01…21, TC-QV-16, TC-QV-26, TC-QV-33, TC-QV-45, TC-CNB-01, TC-STR-08, TC-PCK-01, TC-STR-11, TC-STR-16, TC-STR-17 |
+| UC-50 | TC-STR-20, TC-CMR-01…21, TC-QV-16, TC-QV-26, TC-QV-33, TC-QV-45, TC-CNB-01, TC-STR-08, TC-PCK-01, TC-STR-11, TC-STR-16, TC-STR-17 |
 | UC-51 | TC-RCF-01…19, TC-REC-01 |
 | UC-52 | TC-RFE-01…07 |
 | UC-53 | retired: see UC-40, TC-PIR-359…369, TC-PIR-375 |
@@ -7772,7 +7842,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-57 | TC-BRD-01…09, TC-BRD-10, TC-BRD-11, TC-BRD-12, TC-BRD-13, TC-SET-13, TC-BRD-14 |
 | UC-58 | TC-PGR-01, TC-PGR-02, TC-PGR-03, TC-PGR-04 |
 | UC-60 | TC-MOV-01, TC-MOV-02, TC-MOV-03 |
-| UC-59 | TC-HLP-01…09, TC-HLP-10 |
+| UC-59 | TC-HLP-01…09, TC-HLP-10…16 |
 
 ## 8. Result record
 
