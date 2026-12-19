@@ -606,7 +606,7 @@ export function MyActivitiesPage({ azure, store, my, month, scope, assign, featu
             "Leave and holidays" and every leave and public holiday row of the month in the same table (so their hours sit
             under Planned (h) and Actual (h)), drawn as one block in its own colour; the Leave rows to add stay folded until
             opened. Sorting orders the rows within each part. */}
-        <DataTable id="time-writing-activities" className="act-table" columns={activityColumns} rows={[...activityRows, ...trainingRows, ...leaveRows]} rowKey={(row) => row.key} exportName={`Time Writing ${label}`} exportOrder={(rows) => absenceLast(rows, (row) => absenceKeys.has(row.key))}
+        <DataTable id="time-writing-activities" groupFilter={false} className="act-table" columns={activityColumns} rows={[...activityRows, ...trainingRows, ...leaveRows]} rowKey={(row) => row.key} exportName={`Time Writing ${label}`} exportOrder={(rows) => absenceLast(rows, (row) => absenceKeys.has(row.key))}
           rowClassName={(row) => [rowClass(row), rowMarked(row) ? 'act-changed' : ''].filter(Boolean).join(' ') || undefined}
           group={(drawn, line, span) => [
             ...drawn.filter((row) => !absenceKeys.has(row.key)).flatMap(line),

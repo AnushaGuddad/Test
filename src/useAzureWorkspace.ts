@@ -98,7 +98,7 @@ export function useAzureWorkspace(store: PageProps['store'], onFetched?: { curre
     if (!config) { setError('Enter a valid Azure DevOps project URL first.'); return }
     let loaded: typeof import('./sampleData')
     try { loaded = await import('./sampleData') } catch (failure) { setError(`The sample dataset could not be loaded: ${failure instanceof Error ? failure.message : String(failure)}`); return }
-    const { sampleDataset, sampleProfiles, sampleReleaseScopes } = loaded
+    const { sampleDataset, sampleProfiles } = loaded
     const sampleMonth = utcMonthKey()!
     const sample = sampleDataset(config, sampleMonth)
     setPreview(null); setLastRefreshed('')
@@ -107,8 +107,6 @@ export function useAzureWorkspace(store: PageProps['store'], onFetched?: { curre
       draft.releasePlans = [...(draft.releasePlans ?? []).filter((plan) => !plan.sample), ...sample.releasePlans]
       // Sample team structure fills only people who have no profile yet, so real mappings are never overwritten.
       draft.resourceProfiles = { ...sampleProfiles, ...(draft.resourceProfiles ?? {}) }
-      // Sample release scopes are added only for releases that have none yet.
-      draft.releaseScopes = [...(draft.releaseScopes ?? []), ...sampleReleaseScopes(sampleMonth).filter((scope) => !(draft.releaseScopes ?? []).some((existing) => existing.release === scope.release))]
       draft.audits.unshift({ id: crypto.randomUUID(), timestamp: sample.scope.fetchedAt, actor: 'u-owner', action: 'Load sample', entity: 'AzureDevOps', entityId: 'sample', detail: `${sample.items.length} synthetic work items and ${sample.releaseSource.items.length} sample release documents loaded. Nothing was read from or written to Azure DevOps.` })
       return draft
     })

@@ -29,7 +29,6 @@ import { groupOf } from '../history'
 import { fetchTeamMembers } from '../azureDevOps'
 import { HistoryPanel } from '../components/HistoryPanel'
 import type { HistoryStore } from '../useHistory'
-import { DesignDefaultsPanel } from '../components/DesignDefaultsPanel'
 import { PageLayoutPanel, StartViewPanel, ThemePanel } from '../components/LookAndFeel'
 import type { StartView } from '../homeTiles'
 import { EmptyState, Info, Modal, Notice, Page, Panel, Pill, SettingsSummary } from '../components/ui'
@@ -74,6 +73,8 @@ import { RecordsSetupPanel } from '../components/RecordsSetupPanel'
 const RecordFieldsPanel = lazy(() => import('../components/RecordFieldsPanel').then((module) => ({ default: module.RecordFieldsPanel })))
 // RFE-02: the Epic for created Features of improvements and AI initiatives, loaded on demand.
 // BRD-02: the broadcasts setup, loaded when its section is opened (NFR-08).
+// UI-52: Admin → Design defaults, loaded when opened.
+const DesignDefaultsPage = lazy(() => import('../components/DesignDefaultsPage').then((module) => ({ default: module.DesignDefaultsPage })))
 const AppLocationPanel = lazy(() => import('../components/AppLocationPanel').then((module) => ({ default: module.AppLocationPanel })))
 const BroadcastsPanel = lazy(() => import('../components/BroadcastsPanel').then((module) => ({ default: module.BroadcastsPanel })))
 const RecordFeatureEpicPanel = lazy(() => import('../components/RecordFeatureEpicPanel').then((module) => ({ default: module.RecordFeatureEpicPanel })))
@@ -417,8 +418,6 @@ export function AdminPage({ store, month, azure, git, access, featureSetup, epic
       // PGB-12: the menu groups, the added pages and the row locks.
       menu: pagesMenu,
       pack: <MonthlyPackSetupPanel pack={monthlyPack} git={git} items={azure.items} />,
-      // UI-12: Design defaults.
-      tables: <DesignDefaultsPanel store={store} git={git} canEdit={can('layout.defaults')} by={nameOf(azure.items, azure.creatorEmail)} />,
       broadcasts: <Suspense fallback={<p className="muted" role="status">Loading the broadcasts…</p>}><BroadcastsPanel git={git} by={nameOf(azure.items, azure.creatorEmail)} people={peopleEntries.map((entry) => entry.name)} linkPages={linkPages} /></Suspense>,
       // MOV-02: where the app lives — the Tool Owner ("Manage pages and menu groups") only.
       location: <Suspense fallback={<p className="muted" role="status">Loading the app address…</p>}><AppLocationPanel git={git} by={nameOf(azure.items, azure.creatorEmail)} canEdit={!git.connected ? 'Connect Git storage first: the app address is shared through Git.' : git.readOnly ? 'View only: your Git token can read but not save.' : git.isSample ? 'Synthetic sample data is loaded: nothing is saved to Git.' : access.viewingAs ? 'Read only while viewing as someone else.' : canManagePages(access.policy, access.rights) ? '' : 'Only the Tool Owner (“Manage pages and menu groups”) sets where the app lives.'} /></Suspense>,
@@ -563,6 +562,7 @@ export function AdminPage({ store, month, azure, git, access, featureSetup, epic
       ...(look ? [{ key: 'start', label: 'Start view and menu', scope: 'you' as const, node: <StartViewPanel startView={look.startView} onStartView={look.onStartView} onCustomizeMenu={look.onCustomizeMenu} /> }] : []),
     ]} />}
     {tab === 'pages' && <SectionTabs page="pages" sections={sections('pages', nodes.pages)} />}
+    {tab === 'design' && <Suspense fallback={<p className="muted" role="status">Loading the design defaults…</p>}><DesignDefaultsPage store={store} git={git} canEdit={can('layout.defaults')} by={nameOf(azure.items, azure.creatorEmail)} can={sees} /></Suspense>}
     {tab === 'resources' && !can('people.edit') && <Notice tone="info">People are edited by roles allowed “Edit people” (Role rights).</Notice>}
     {tab === 'capacity' && <SectionTabs page="capacity" sections={sections('capacity', nodes.capacity)} />}
     {tab === 'resources' && <SectionTabs page="resources" sections={sections('resources', nodes.resources)} />}

@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useTableDefaults } from './tableDesign'
 
 // UI-49 (UI-STANDARDS §7): the one filter row of a page or table. The filters stand on one line; those that do not fit
 // are hidden behind "▾ More filters (n)" (shown only when something does not fit; "Fewer filters" puts them away again);
@@ -35,7 +36,9 @@ export function filterItems(box: Element): HTMLElement[] {
   return found
 }
 export function FilterBar({ id, children, active, label = 'Filters', className = '' }: { id: string; children: ReactNode; active?: number; label?: string; className?: string }) {
-  const [folded, setFolded] = useState(() => readShown(id) === 'folded')
+  // UI-56: a row the person has not folded or opened starts as Admin → Design defaults → Tabs & filters says.
+  const { filterBarFolded } = useTableDefaults()
+  const [folded, setFolded] = useState(() => { const own = readShown(id); return own ? own === 'folded' : filterBarFolded })
   const [more, setMore] = useState(() => readShown(id) === 'all')
   const [hiddenCount, setHiddenCount] = useState(0)
   const [count, setCount] = useState(0)

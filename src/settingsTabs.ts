@@ -1,13 +1,14 @@
 import type { Action } from './access.ts'
 import type { Scope } from './components/ScopeChip'
+import { designTabs } from './designTabs.ts'
 // Settings is a menu group of its own: one page per area, each split into
 // sections shown one at a time (SET-14). The last page and the last section of each page are remembered here.
 // SET-15: the group is headed Admin and holds the shared setup; My settings (what each person sets for themselves)
 // opens from the person's name in the sidebar.
-// SET-26, SET-37, SET-42: Admin has nine pages — Overview, Streams, Feature setup, PO & Team mapping, PI Review setup,
-// People & access, Capacity & time, Pages & reports, Data & history. Every older page key ('options', 'pack', 'audit',
+// SET-26, SET-37, SET-42, UI-52: Admin has ten pages — Overview, Streams, Feature setup, PO & Team mapping, PI Review setup,
+// People & access, Capacity & time, Pages & reports, Design defaults, Data & history. Every older page key ('options', 'pack', 'audit',
 // 'access', 'masters', 'features', 'tables', 'history') and every moved section is still accepted (SET-28: `moved` below).
-export type AdminTab = 'home' | 'connections' | 'epics' | 'mappings' | 'pireview' | 'resources' | 'capacity' | 'pages' | 'storage'
+export type AdminTab = 'home' | 'connections' | 'epics' | 'mappings' | 'pireview' | 'resources' | 'capacity' | 'pages' | 'design' | 'storage'
 export type LegacyTab = 'options' | 'pack' | 'audit' | 'access' | 'masters' | 'features' | 'tables' | 'history'
 export type SettingsTab = AdminTab | 'my' | 'look' | LegacyTab
 export const settingsTabKey = 'demand-planning-settings-tab-v1'
@@ -73,8 +74,6 @@ export const adminSections: Record<AdminTab, AdminSection[]> = {
     // PGB-12: shown to everyone; who may change what is shown there, disabled with the reason.
     { key: 'menu', label: 'Menu groups & pages', scope: 'everyone' },
     { key: 'pack', label: 'Monthly pack', scope: 'everyone', needs: ['pack.setup'] },
-    // UI-12
-    { key: 'tables', label: 'Design defaults', scope: 'everyone', needs: ['layout.defaults'] },
     // BRD-02: the team's broadcasts — only for the holders of broadcast.manage (Tool Owner and Admin by default).
     { key: 'broadcasts', label: 'Broadcasts', scope: 'everyone', needs: ['broadcast.manage'] },
     // MOV-02: where the app lives (it has moved) — the Tool Owner.
@@ -87,6 +86,9 @@ export const adminSections: Record<AdminTab, AdminSection[]> = {
       { key: 'initiatives', label: 'AI initiatives', scope: 'everyone', needs: ['storage.shared', 'initiatives.manage'] },
     ] },
   ],
+  // UI-52: Design defaults — a page of its own with a tab per kind of component of UI-STANDARDS (designTabs.ts), each
+  // with what an Admin may set (sizes, formats, counts) and the fixed rules; all with "Table, chart and page defaults".
+  design: designTabs.map((tab) => ({ key: tab.key, label: tab.label, scope: 'everyone' as const, needs: ['layout.defaults'] as Action[] })),
   storage: [
     // SET-55: Git storage (repository and Git token, this computer) is in My settings → Servers and PATs.
     { key: 'views', label: 'Other views', scope: 'both' },
@@ -97,12 +99,12 @@ export const adminSections: Record<AdminTab, AdminSection[]> = {
     { key: 'sample', label: 'Demo data', scope: 'computer' },
   ],
 }
-const labels: Record<AdminTab, string> = { home: 'Overview', connections: 'Streams', epics: 'Feature setup', mappings: 'PO & Team mapping', pireview: 'PI Review setup', resources: 'People & access', capacity: 'Capacity & time', pages: 'Pages & reports', storage: 'Data & history' }
+const labels: Record<AdminTab, string> = { home: 'Overview', connections: 'Streams', epics: 'Feature setup', mappings: 'PO & Team mapping', pireview: 'PI Review setup', resources: 'People & access', capacity: 'Capacity & time', pages: 'Pages & reports', design: 'Design defaults', storage: 'Data & history' }
 // needs: the union of its sections' permissions; a page with a section for everyone (or no sections) is for everyone.
 const unionOf = (sections: AdminSection[]): Action[] | undefined => !sections.length || sections.some((section) => !section.needs) ? undefined : [...new Set(sections.flatMap((section) => section.needs ?? []))]
 
 // The Admin pages in menu order; needs: shown only to people allowed at least one of these permissions (CON-94, SET-27).
-export const settingsPages: { key: AdminTab; label: string; needs?: Action[] }[] = (['home', 'connections', 'epics', 'mappings', 'pireview', 'resources', 'capacity', 'pages', 'storage'] as const)
+export const settingsPages: { key: AdminTab; label: string; needs?: Action[] }[] = (['home', 'connections', 'epics', 'mappings', 'pireview', 'resources', 'capacity', 'pages', 'design', 'storage'] as const)
   .map((key) => { const needs = unionOf(adminSections[key]); return { key, label: labels[key], ...(needs ? { needs } : {}) } })
 export const mySettingsLabel = 'My settings'
 // SET-18: Look & feel — the settings of how the app looks, one page with a tab each (opened from the profile menu).
@@ -163,9 +165,12 @@ const moved: Record<string, { tab: SettingsTab; section?: string; follow?: true 
   'capacity:rules': { tab: 'capacity', section: 'classification' }, 'capacity:time': { tab: 'capacity', section: 'classification' },
   'capacity:insights': { tab: 'capacity', section: 'thresholds' }, 'capacity:period': { tab: 'capacity', section: 'locks' },
   'capacity:history': { tab: 'storage', section: 'history' }, history: { tab: 'storage', section: 'history' },
-  // Reports and Table and chart defaults (Look & feel) are part of Pages & reports.
+  // Reports are part of Pages & reports.
   pack: { tab: 'pages', section: 'pack' }, 'pack:pack': { tab: 'pages', section: 'pack' },
-  tables: { tab: 'pages', section: 'tables' }, 'pack:tables': { tab: 'pages', section: 'tables' }, 'look:tables': { tab: 'pages', section: 'tables' },
+  // UI-52: Design defaults (Table and chart defaults of Look & feel, then a section of Pages & reports) is a page of its
+  // own; a Pages & reports remembered on it opens the new page (follow).
+  tables: { tab: 'design', section: 'tables' }, 'pack:tables': { tab: 'design', section: 'tables' }, 'look:tables': { tab: 'design', section: 'tables' },
+  'pages:tables': { tab: 'design', section: 'tables', follow: true },
   // Data & sharing → Read-only sources is gone (its By type is in the Other views row); Synthetic sample is Demo data.
   'storage:sources': { tab: 'storage', section: 'views' },
   // History is the section Changes of Data & history; its Reset is in Demo data.
