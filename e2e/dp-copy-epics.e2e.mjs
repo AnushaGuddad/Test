@@ -130,6 +130,12 @@ test('TC-STR-25: a copy of Digital Platform matches in its own Epics and creates
   await copyRow.getByRole('button', { name: 'Save to Git' }).click()
   await until(async () => /#300 Pedestal releases/.test(await copyRow.innerText()), 'the copy\'s bulk Epic in use')
   assert.match(await text(bulk.locator('tbody tr', { hasText: /^Digital Platform/ }).first()), /#100 DP releases/, 'DP keeps its own bulk Epic')
+  // STR-28: the copy has its own bulk creation dates and its own milestone Sprints — Off until a Tool Owner turns it on.
+  await page.locator('.panel', { has: page.locator('h2', { hasText: `${copyName} bulk creation dates` }) }).first().waitFor()
+  const sprints = page.locator('.panel', { has: page.locator('h2', { hasText: `${copyName} milestone Sprints` }) }).first()
+  await sprints.waitFor()
+  assert.match(await text(sprints), /Automatic updates\s*Off — preview only, nothing is written/i)
+  await page.locator('.panel', { has: page.locator('h2', { hasText: /^Digital Platform milestone Sprints/ }) }).first().waitFor()
 
   // The copy: only the release whose Feature is under #300 is matched.
   const copy = await releasesOf(page, copyName)
