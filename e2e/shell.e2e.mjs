@@ -1667,7 +1667,10 @@ test('TC-QV-38: Stream mapping → Epics to match Features in — per stream, ch
   assert.match(await text(panel), /Whole board \(no Epic chosen\)/)
   await panel.locator('.feature-epics-list input[type=checkbox]').first().check()
   assert.match(await text(panel), /1 Epic chosen/)
-  await dialog.getByRole('button', { name: 'Done' }).click()
+  // STR-27: the built-in path is unchanged — every tick applies at once, so its one action is Close (it read Done
+  // until 19 Dec 2026, which UI-STANDARDS §3 forbids); there is no Save and no unsaved question here.
+  assert.deepEqual(await dialog.locator('.modal-actions button').allInnerTexts(), ['Close'], 'one Close, no Save Epics to Git')
+  await dialog.locator('.modal-actions').getByRole('button', { name: 'Close' }).click()
   await dialog.waitFor({ state: 'detached' })
   assert.match(await text(dpRow), /1 Epic\b/, 'the row shows the Epics chosen')
   await dpRow.getByRole('button', { name: 'Epics to match Digital Platform Features in' }).click()

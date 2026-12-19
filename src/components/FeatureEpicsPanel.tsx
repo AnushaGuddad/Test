@@ -9,18 +9,26 @@ import { Panel } from './ui'
 // Features (and User Stories) its releases are matched to — the Board column, Create Feature's existing-match check
 // and the 100% rule; none chosen: the whole board. Applied to the shared settings and saved to Git with the planning data.
 // SET-29: opened from the stream's row of the Stream mapping (fixed: that stream, in a pop-up, without the panel frame).
-export function FeatureEpicsPanel({ store, items, canManage, fixed }: { store: PageProps['store']; items: AzureWorkItem[]; canManage: boolean; fixed?: string }) {
+// STR-26, STR-27: an added stream keeps its Epics in custom-streams.json, not in the shared settings. Its row passes
+// `chosen` and `onApply` together: the panel then shows those Epics and hands every tick to `onApply`, and `limit`
+// (maxEpics) disables the Epics not ticked once that many are ticked. What a tick means is the caller's — the Stream
+// mapping holds them as a draft and writes them to Git on Save; this panel never writes to Git and knows no draft.
+// Without the two props it reads and writes releaseSourceSettings.featureEpics itself, as the built-in streams need.
+export function FeatureEpicsPanel({ store, items, canManage, fixed, chosen: given, onApply, limit }: { store: PageProps['store']; items: AzureWorkItem[]; canManage: boolean; fixed?: string; chosen?: number[]; onApply?: (next: number[]) => void; limit?: number }) {
   const saved = normalizeReleaseSourceSettings(store.state.releaseSourceSettings).featureEpics ?? {}
   const streams: string[] = [...epicMatchStreams]
   const [chosenStream, setStream] = useState(streams[0] ?? '')
   const stream = fixed ?? chosenStream
-  const chosen = saved[stream] ?? []
+  const chosen = given ?? saved[stream] ?? []
   const epics = items.filter((item) => item.workItemType === 'Epic' && (item.state.trim().toLowerCase() !== 'removed' || chosen.includes(item.id)))
   const known = new Set(epics.map((epic) => epic.id))
   const shown = [...epics].sort((a, b) => Number(chosen.includes(b.id)) - Number(chosen.includes(a.id)) || a.title.localeCompare(b.title))
   const [filter, setFilter] = useState('')
   const visible = shown.filter((epic) => !filter.trim() || `#${epic.id} ${epic.title}`.toLowerCase().includes(filter.trim().toLowerCase()))
-  const apply = (next: number[]) => store.update((state) => {
+  // At most `limit` Epics per stream (STR-27): the Epics not ticked are disabled with the reason, so nothing is dropped.
+  const full = Boolean(limit && chosen.length >= limit)
+  const fullReason = `At most ${limit} Epics for this stream: untick one to choose another.`
+  const apply = (next: number[]) => onApply ? onApply(next) : store.update((state) => {
     const settings = normalizeReleaseSourceSettings(state.releaseSourceSettings)
     const map = { ...(settings.featureEpics ?? {}) }
     if (next.length) map[stream] = next; else delete map[stream]
@@ -36,7 +44,8 @@ export function FeatureEpicsPanel({ store, items, canManage, fixed }: { store: P
     </div>
     {!items.some((item) => item.workItemType === 'Epic') ? <p className="muted">Fetch the Time Writing connection (QMS-0025) to choose its Epics.</p> : <>
       <input aria-label="Search Epics" placeholder="Search Epics by ID or title" value={filter} onChange={(event) => setFilter(event.target.value)} />
-      <ul className="pick-list feature-epics-list">{visible.map((epic) => <li key={epic.id}><label className="check"><input type="checkbox" disabled={!canManage} checked={chosen.includes(epic.id)} onChange={(event) => apply(event.target.checked ? [...chosen, epic.id] : chosen.filter((id) => id !== epic.id))} />#{epic.id} {epic.title}<small className="muted"> · {epic.state}</small></label></li>)}</ul>
+      {full && <p className="muted">{fullReason}</p>}
+      <ul className="pick-list feature-epics-list">{visible.map((epic) => <li key={epic.id}><label className="check"><input type="checkbox" disabled={!canManage || (full && !chosen.includes(epic.id))} title={canManage && full && !chosen.includes(epic.id) ? fullReason : undefined} checked={chosen.includes(epic.id)} onChange={(event) => apply(event.target.checked ? [...chosen, epic.id] : chosen.filter((id) => id !== epic.id))} />#{epic.id} {epic.title}<small className="muted"> · {epic.state}</small></label></li>)}</ul>
       {chosen.some((id) => !known.has(id)) && <p className="muted">Chosen but not on the board now: {chosen.filter((id) => !known.has(id)).map((id) => `#${id}`).join(', ')}.</p>}
     </>}
   </>

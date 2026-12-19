@@ -7,7 +7,7 @@ import { EpicSetupContext } from '../useEpicSetup'
 import { recordJob } from '../backgroundJobs'
 import type { GitStorage } from '../useGitStorage'
 import type { AzureWorkItem } from '../domain'
-import { labelOf, readsLikeDp, streamLabel, type StreamDef } from '../streams'
+import { labelOf, readsLikeDp, sameStream, streamLabel, type StreamDef } from '../streams'
 import { MultiSelect } from './MultiSelect'
 import { Modal, Notice, RequiredLegend, RequiredMark } from './ui'
 
@@ -15,20 +15,26 @@ import { Modal, Notice, RequiredLegend, RequiredMark } from './ui'
 // release rules, fuzzy Feature matching, earlier names, Epics — kept in the shared setup in Git (custom-streams.json,
 // the file and code names stay "custom" so stored data is not broken). They are listed in Admin → Streams → Stream
 // mapping like the built-in ones (STR-16), where ＋ Add stream… is always shown (STR-17); this hook gives the mapping
-// the reason the viewer cannot change them, the notices, the Add / Edit pop-up and the Remove confirmation.
-// Everyone else sees ＋ Add stream…, Edit and Remove disabled with the reason (CON-101, CON-102).
+// the reason the viewer cannot change them, the notices, the Add / Edit pop-up, the Remove confirmation and the save of
+// the Epics chosen on the stream's row (STR-26, STR-27).
+// Everyone else sees ＋ Add stream…, Edit… and Remove… (the row's ⋯ menu) disabled with the reason (CON-101, CON-102).
 type Draft = { name: string; source: 'azure' | 'windchill'; rule: CustomRule; fuzzy: boolean; aliases: string; epics: number[]; otherEpics: string }
 const blank: Draft = { name: '', source: 'azure', rule: 'title', fuzzy: false, aliases: '', epics: [], otherEpics: '' }
 const draftOf = (entry: CustomStreamEntry): Draft => { const option = ruleOptions.find((rule) => rule.key === entry.rule)!; return { name: entry.name, source: option.source, rule: entry.rule, fuzzy: entry.fuzzy, aliases: (entry.aliases ?? []).join(', '), epics: entry.epics ?? [], otherEpics: '' } }
 const list = (text: string) => text.split(/[,;\n]/).map((part) => part.trim()).filter(Boolean)
 
-export interface StreamEditor { why: string; entries: CustomStreamEntry[]; add: () => void; edit: (entry: CustomStreamEntry) => void; remove: (entry: CustomStreamEntry) => void; duplicate: (stream: StreamDef) => void; duplicateWhy: (stream: StreamDef) => string; notices: ReactNode; dialogs: ReactNode }
+export interface StreamEditor { why: string; entries: CustomStreamEntry[]; add: () => void; edit: (entry: CustomStreamEntry) => void; remove: (entry: CustomStreamEntry) => void; duplicate: (stream: StreamDef) => void; duplicateWhy: (stream: StreamDef) => string; epicsOf: (name: string) => number[]; saveEpics: (name: string, epics: number[]) => Promise<void>; notices: ReactNode; dialogs: ReactNode }
 // STR-21…STR-23: what Duplicate stream… needs from the Stream mapping — the Epics a built-in stream matches in (shared
 // settings), the sentence that names the source the copy gets, and the copy of that source (a connection with the same
 // server, project and query, shared like every stream connection); copySource returns what was done.
 export interface DuplicateHooks { epicsOf: (stream: StreamDef) => number[]; sourceText: (stream: StreamDef, name: string) => string; copySource: (stream: StreamDef, name: string) => Promise<string> }
+// The same Epics in either order: only a real change is saved and recorded, and the Stream mapping's Save Epics to Git
+// is off while the draft is the list the file holds (STR-27).
+export const sameEpics = (a: number[], b: number[]) => a.length === b.length && [...a].sort((one, two) => one - two).join(',') === [...b].sort((one, two) => one - two).join(',')
+// The Epics a list of entries holds for a stream — the file's own list, after clean (deduplicated, at most maxEpics).
+const savedEpicsOf = (list: CustomStreamEntry[], name: string) => list.find((item) => sameStream(item.name, name))?.epics ?? []
 
-export function useStreamEditor({ git, canManageStreams, isSample, taken = [], items = [], hooks }: { git?: GitStorage; canManageStreams: boolean; isSample: boolean; taken?: TakenName[]; items?: AzureWorkItem[]; hooks?: DuplicateHooks }): StreamEditor {
+export function useStreamEditor({ git, canManageStreams, isSample, taken = [], items = [], hooks, audit }: { git?: GitStorage; canManageStreams: boolean; isSample: boolean; taken?: TakenName[]; items?: AzureWorkItem[]; hooks?: DuplicateHooks; audit?: (name: string, epics: number[]) => void }): StreamEditor {
   const store = useCustomStreamsStore()
   const readOnly = useContext(ReadOnlyContext)
   const epicSetup = useContext(EpicSetupContext)
@@ -64,12 +70,34 @@ export function useStreamEditor({ git, canManageStreams, isSample, taken = [], i
     const renamed = editing.name && editing.name !== entry.name ? `Rename stream: ${editing.name} → ${entry.name}` : ''
     const message = renamed || `${editing.name ? 'Change' : 'Add'} stream: ${entry.name} (${chosen?.label.split(' — ')[0] ?? entry.rule})`
     setBusy(true); setError('')
+    // STR-27: the Epics changed here are recorded in the audit as the stream's row (Choose…) records them, with the list
+    // the file now holds (clean has deduplicated and capped it), never with the list as it was asked for.
+    const had = editing.name ? savedEpicsOf(entries, editing.name) : []
+    const kept = savedEpicsOf(next, entry.name)
     try {
       await store.save(next, message)
       recordJob('custom-streams', message, { text: `${message} — saved to ${customStreamsFile} in Git; everyone gets it at their next start.${editing.name ? '' : ` Map a ${chosen?.source === 'windchill' ? 'Windchill export' : 'connection'} named “${entry.name}” to fill its Release page.`}` })
+      if (editing.name && !sameEpics(had, kept)) audit?.(entry.name, kept)
       setEditing(null)
     } catch (failure) { setError(failure instanceof Error ? failure.message : String(failure)) }
     finally { setBusy(false) }
+  }
+  // STR-26, STR-27: the Epics of an added stream, read and saved from its row of the Stream mapping (Choose… → Save
+  // Epics to Git) — the same `epics` of custom-streams.json the Edit pop-up holds. The pop-up ticks a draft and calls
+  // this once: one commit, one Background job entry and one audit entry, each naming the Epics the file now holds. It
+  // throws the reason it cannot be saved, so the pop-up can show it and keep the draft.
+  const epicsOf = (name: string) => savedEpicsOf(entries, name)
+  async function saveEpics(name: string, epics: number[]) {
+    if (why || !store) throw new Error(why || 'Adding streams is not available here.')
+    const entry = entries.find((item) => sameStream(item.name, name))
+    if (!entry) throw new Error(`“${name}” is not an added stream.`)
+    if (sameEpics(entry.epics ?? [], epics)) return
+    const next = changeCustomStream(entries, name, { ...entry, epics }, taken)
+    const kept = savedEpicsOf(next, entry.name)
+    const message = `Change stream: ${entry.name} (Epics to match Features in)`
+    await store.save(next, message)
+    recordJob('custom-streams', message, { text: `${message} — ${kept.length ? `${kept.length} Epic${kept.length === 1 ? '' : 's'}` : 'the whole board'}, saved to ${customStreamsFile} in Git; everyone gets it at their next start.` })
+    audit?.(entry.name, kept)
   }
   async function remove() {
     if (!removing || !store || why) return
@@ -109,7 +137,7 @@ export function useStreamEditor({ git, canManageStreams, isSample, taken = [], i
     {store?.error && <Notice tone="warning">{customStreamsFile} could not be read from Git: {store.error} The added streams last read here are used.</Notice>}
     {(store?.refused.length ?? 0) > 0 && <Notice tone="warning">Not used — {customStreamsFile} in Git: {store!.refused.map((entry) => `${entry.name}: ${entry.reason}`).join(' · ')}</Notice>}
     {/* STR-13: an added stream saved under what is now the shown name of a built-in stream keeps working; two streams then read alike. */}
-    {entries.filter((entry) => shownNameOwner(entry.name)).map((entry) => <Notice key={entry.name} tone="warning">The added stream “{entry.name}” has the name the built-in stream {shownNameOwner(entry.name)} is now shown under ({streamLabel(shownNameOwner(entry.name)!)}). Both keep working; rename the added stream (Edit) so the two can be told apart — its connection and data stay with it.</Notice>)}
+    {entries.filter((entry) => shownNameOwner(entry.name)).map((entry) => <Notice key={entry.name} tone="warning">The added stream “{entry.name}” has the name the built-in stream {shownNameOwner(entry.name)} is now shown under ({streamLabel(shownNameOwner(entry.name)!)}). Both keep working; rename the added stream (⋯ → Edit… on its row) so the two can be told apart — its connection and data stay with it.</Notice>)}
   </>
 
   const dialogs = <>
@@ -158,5 +186,5 @@ export function useStreamEditor({ git, canManageStreams, isSample, taken = [], i
     </Modal>}
   </>
 
-  return { why, entries, add: () => open(), edit: (entry) => open(entry), remove: (entry) => { setError(''); setRemoving(entry) }, duplicate: (stream) => { setError(''); setDuplicating({ stream, name: `${labelOf(stream)} (copy)`.slice(0, 40) }) }, duplicateWhy, notices, dialogs }
+  return { why, entries, add: () => open(), edit: (entry) => open(entry), remove: (entry) => { setError(''); setRemoving(entry) }, duplicate: (stream) => { setError(''); setDuplicating({ stream, name: `${labelOf(stream)} (copy)`.slice(0, 40) }) }, duplicateWhy, epicsOf, saveEpics, notices, dialogs }
 }

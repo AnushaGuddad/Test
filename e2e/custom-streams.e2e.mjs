@@ -1,7 +1,7 @@
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
-import { navigate, openPage, rolesFile, startApp, text } from './helpers.mjs'
+import { menuOf, navigate, openPage, openSection, rolesFile, startApp, text } from './helpers.mjs'
 
 const until = async (check, what) => { for (const end = Date.now() + 60000; Date.now() < end;) { if (await check()) return; await new Promise((resolve) => setTimeout(resolve, 50)) } assert.fail(`timed out waiting for ${what}`) }
 
@@ -69,6 +69,20 @@ async function mock(context, files, role = 'Tool Owner') {
 }
 const releaseDetails = (page) => page.locator('.sidebar nav .nav-section', { hasText: 'RELEASE DETAILS' })
 
+// The QMS-0025 team backlog with three Epics, for the scenarios that choose an added stream's Epics to match (STR-27);
+// read only, like every fetch of the suite.
+const boardEpics = [{ id: 101, title: 'Labeling' }, { id: 102, title: 'Packaging' }, { id: 103, title: 'Artwork' }]
+const boardItems = boardEpics.map(({ id, title }) => ({ id, rev: 1, fields: { 'System.TeamProject': 'Quality', 'System.WorkItemType': 'Epic', 'System.Title': title, 'System.State': 'Active', 'System.AreaPath': 'Quality\\Labels', 'System.IterationPath': 'Quality\\PI 1' } }))
+function fakeBoard(route) {
+  const request = route.request(), path = decodeURIComponent(new URL(request.url()).pathname)
+  const json = (body) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) })
+  if (path.endsWith('/_apis/work/teamsettings/teamfieldvalues')) return json({ field: { referenceName: 'System.AreaPath' }, values: [{ value: 'Quality\\Labels', includeChildren: true }] })
+  if (path.endsWith('/_apis/work/backlogs/Microsoft.EpicCategory/workItems')) return json({ workItems: boardEpics.map(({ id }) => ({ target: { id } })) })
+  if (path.endsWith('/_apis/wit/workitemsbatch')) { const ids = JSON.parse(request.postData() ?? '{}').ids ?? []; return json({ value: boardItems.filter((item) => ids.includes(item.id)) }) }
+  if (path.endsWith('/_apis/wit/wiql')) return json({ workItems: [] })
+  return json({ value: [] })
+}
+
 test('TC-STR-06: as Tool Owner add a stream “Labeling” (Azure DevOps, Like Content), map a connection named “Labeling” — the menu lists it under Release Details and its Release page has the §10 parts', async () => {
   const files = {}
   const { page, context, errors } = await openPage(app, { init: setup, scale: shots ? 2 : undefined })
@@ -99,11 +113,17 @@ test('TC-STR-06: as Tool Owner add a stream “Labeling” (Azure DevOps, Like C
   const saved = savedOf()
   assert.deepEqual(saved.data, { schema: 1, kind: 'custom-streams', streams: [{ name: 'Labeling', rule: 'title', fuzzy: false }] }, 'saved to the shared setup in Git')
   assert.match(saved.message, /^Add stream: Labeling \(Like Content \/ Model Releases\)( \[by [^\]]+\])?$/)
-  // STR-16: the stream is a parent row with its source under it; no "Custom" mark, "Added by the Tool Owner" instead.
+  // STR-16, STR-17, STR-26 (TC-STR-26): the stream is a parent row with its source under it, and the row reads like a
+  // built-in stream's — the same cells, nothing that says who added it and no second line with its settings.
   const parent = mapping.locator('tr.stream-parent[data-stream="Labeling"]')
   await parent.waitFor()
-  assert.match(await text(parent), /Labeling ?Added by the Tool Owner 1 source: Stream query Like Content \/ Model Releases — each document is a release by its title · Feature matching: Exact Whole board Not mapped Edit Remove/)
+  assert.equal(await parent.locator('td').count(), await mapping.locator('tr.stream-parent[data-stream="DP"] td').count(), 'the same cells as Digital Platform\'s row')
+  const rowText = await text(parent)
+  assert.match(rowText, /Labeling 1 source: Stream query Whole board Choose… Not mapped/, 'name, sources, Epics to match, status')
+  for (const gone of ['Added by the Tool Owner', 'Custom', 'Duplicate of', 'Feature matching', 'Earlier names', 'Like Content / Model Releases']) assert.ok(!rowText.includes(gone), `the row no longer shows “${gone}”`)
   assert.equal(await mapping.getByText('Custom', { exact: true }).count(), 0, 'the word Custom is not shown')
+  for (const label of ['Edit', 'Remove']) assert.equal(await parent.getByRole('button', { name: label, exact: true }).count(), 0, `no ${label} button stands in the row`)
+  assert.equal(await parent.getByRole('button', { name: 'More actions: Labeling', exact: true }).count(), 1, 'one ⋯ in the Actions column')
 
   // The menu lists Labeling under Release Details (one list A–Z, NAV-52), not set up yet (＋).
   const missing = releaseDetails(page).locator('button.nav-missing', { hasText: 'Labeling' })
@@ -168,7 +188,11 @@ test('TC-STR-06: as Tool Owner add a stream “Labeling” (Azure DevOps, Like C
   assert.deepEqual(savedOf().data.streams[1], { name: 'Labeling (copy)', rule: 'title', fuzzy: false, copyOf: 'Labeling' })
   assert.match(savedOf().message, /^Duplicate stream: Labeling → Labeling \(copy\)/)
   await until(() => writes.some((entry) => entry.path === 'azure-views.json' && entry.data.views.some((view) => view.viewName === 'Labeling (copy)')), 'the copied connection shared')
-  assert.match(await text(mapping.locator('tr.stream-parent[data-stream="Labeling (copy)"]')), /Labeling \(copy\) ?Added by the Tool Owner ?Duplicate of Labeling/)
+  // STR-26 (TC-STR-26): the copy's row reads like a built-in stream's too — no mark of the stream it copies, while
+  // `copyOf` stays in custom-streams.json (asserted above).
+  const copyRow = await text(mapping.locator('tr.stream-parent[data-stream="Labeling (copy)"]'))
+  assert.match(copyRow, /Labeling \(copy\) 1 source: Stream query/)
+  for (const gone of ['Added by the Tool Owner', 'Duplicate of']) assert.ok(!copyRow.includes(gone), `the copy's row no longer shows “${gone}”`)
   const copyEntry = releaseDetails(page).locator('button:not(.nav-missing)', { hasText: 'Labeling (copy)' })
   await copyEntry.waitFor()
   await copyEntry.click()
@@ -180,7 +204,7 @@ test('TC-STR-06: as Tool Owner add a stream “Labeling” (Azure DevOps, Like C
   await context.close()
 })
 
-test('TC-STR-07: a viewer without “Change the stream mapping” sees the added streams read only — ＋ Add stream…, Edit and Remove disabled with the reason; the stream is still in the menu', async () => {
+test('TC-STR-07: a viewer without “Change the stream mapping” sees the added streams read only — ＋ Add stream… and the ⋯ items Edit… / Duplicate stream… / Remove… disabled with the reason; the stream is still in the menu', async () => {
   const files = { 'custom-streams.json': JSON.stringify({ schema: 1, kind: 'custom-streams', streams: [{ name: 'Labeling', rule: 'title', fuzzy: false }, { name: 'Tree', rule: 'cp', fuzzy: false }] }) }
   const { page, context, errors } = await openPage(app, { init: setup })
   const writes = await mock(context, files, 'Team Member')
@@ -194,10 +218,20 @@ test('TC-STR-07: a viewer without “Change the stream mapping” sees the added
   await parent.waitFor()
   assert.equal(await add.isDisabled(), true)
   const reason = 'Your role does not allow “Change the stream mapping and its query logic: servers, projects and queries of the streams, their data sets, release naming (Tool Owner)”. An Admin can change this in Admin → People & access → Role rights.'
-  assert.equal(await text(panel.locator('.write-blocked', { hasText: 'Add stream' })), `＋ Add stream…, Edit and Remove of an added stream: ${reason}`, 'the reason, visible under the button')
+  assert.equal(await text(panel.locator('.write-blocked', { hasText: 'Add stream' })), `＋ Add stream…, and Edit… / Duplicate stream… / Remove… (⋯ of a stream’s row): ${reason}`, 'the reason, visible under the button')
   assert.equal(await add.getAttribute('title'), reason)
-  assert.equal(await parent.getByRole('button', { name: 'Edit' }).isDisabled(), true)
-  assert.equal(await parent.getByRole('button', { name: 'Remove' }).isDisabled(), true)
+  // STR-26 (TC-STR-26): the three items of the row's ⋯ are shown and disabled, none hidden, each with its reason.
+  const menu = await menuOf(page, 'Labeling')
+  const items = menu.getByRole('menuitem')
+  assert.deepEqual((await items.allInnerTexts()).map((label) => label.trim()), ['Edit…', 'Duplicate stream…', 'Remove…'])
+  for (const label of ['Edit…', 'Duplicate stream…', 'Remove…']) {
+    const item = menu.getByRole('menuitem', { name: label, exact: true })
+    assert.equal(await item.isDisabled(), true, `${label} is disabled, not hidden`)
+    assert.equal(await item.getAttribute('title'), reason, `${label} keeps the reason as its tooltip`)
+  }
+  await page.keyboard.press('Escape')
+  assert.equal(await parent.getByRole('button', { name: 'Edit', exact: true }).count(), 0, 'no Edit button in the row')
+  assert.equal(await parent.getByRole('button', { name: 'Remove', exact: true }).count(), 0, 'no Remove button in the row')
   assert.match(await text(panel), /Not used — custom-streams\.json in Git: Tree: “Tree”: Clinical Platform’s release-folder tree rule cannot be used by a custom stream; choose another rule\./, 'a refused stream is named with why')
   await shot(page, 'viewer-disabled')
   assert.equal(writes.length, 0, 'nothing written')
@@ -263,9 +297,11 @@ test('TC-STR-18: the Stream mapping lists every stream with its sources and role
   await until(() => Boolean(savedOf()), 'the stream saved to Git')
   assert.deepEqual(savedOf().data.streams, [{ name: 'Labeling', rule: 'title', fuzzy: false, epics: [4101, 5555] }])
 
-  // Edit: the typed Epic is offered as not on the board now; unticking the known one keeps it.
+  // Edit (⋯ → Edit… on the row, STR-17): the typed Epic is offered as not on the board now; unticking the known one keeps it.
   const parent = mapping.locator('tr.stream-parent[data-stream="Labeling"]')
-  await parent.getByRole('button', { name: 'Edit' }).click()
+  await parent.waitFor()
+  await parent.getByRole('button', { name: 'More actions: Labeling', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Edit…', exact: true }).click()
   const edit = page.getByRole('dialog', { name: 'Edit stream “Labeling”' })
   await edit.getByRole('button', { name: 'Epics to match Features in: 2 selected' }).click()
   await edit.getByRole('listbox', { name: 'Epics to match Features in' }).getByText('#4101 Labeling releases').click()
@@ -305,6 +341,190 @@ test('TC-STR-22: Duplicate stream… on Digital Platform shows what is copied an
   await dialog.getByRole('button', { name: 'Cancel' }).click()
   await dialog.waitFor({ state: 'detached' })
   assert.equal(writes.filter((entry) => entry.path === 'custom-streams.json').length, 0, 'nothing saved')
+  assert.deepEqual(errors, [])
+  await context.close()
+})
+
+// STR-17, STR-21, STR-26 (TC-STR-26): an added stream and a duplicated one have the parent row of a built-in stream —
+// the same cells, no mark of who added it and none of the stream it copies — and Edit…, Duplicate stream… and Remove…
+// are the three items of the row's ⋯ menu, in that order, with Remove… last and in the danger colour.
+test('TC-STR-26: an added stream\'s row reads like a built-in stream\'s and its Edit…, Duplicate stream… and Remove… are in the row\'s ⋯ menu', async () => {
+  const files = { 'custom-streams.json': JSON.stringify({ schema: 1, kind: 'custom-streams', streams: [
+    { name: 'Labeling', rule: 'title', fuzzy: true, aliases: ['Labels'], epics: [101, 102] },
+    { name: 'Labeling (copy)', rule: 'title', fuzzy: true, copyOf: 'Labeling' },
+  ] }) }
+  const { page, context, errors } = await openPage(app, { init: setup, scale: shots ? 2 : undefined })
+  const writes = await mock(context, files)
+  await page.reload()
+  await page.locator('.sidebar nav').waitFor()
+  await navigate(page, /Streams$/)
+  const mapping = page.locator('.connection-panel', { hasText: 'STEP 2' })
+  await until(async () => !(await mapping.getByRole('button', { name: '＋ Add stream…' }).isDisabled()), 'the streams file read')
+  const parentOf = (key) => mapping.locator(`tr.stream-parent[data-stream="${key}"]`)
+  await parentOf('Labeling').waitFor()
+
+  // (1) UI-STANDARDS §5: the column with the ⋯ has a name.
+  assert.deepEqual((await mapping.locator('thead th').allTextContents()).map((label) => label.trim()), ['Stream', 'Role', 'In use', 'Server · project', 'Query', 'Rule', 'Epics to match', 'Status', 'Actions'])
+  // (2) the same cells in the same order for a built-in stream, an added one and a copy.
+  const cells = async (key) => parentOf(key).locator('td').count()
+  const builtIn = await cells('DP')
+  for (const key of ['Labeling', 'Labeling (copy)']) assert.equal(await cells(key), builtIn, `${key}: the cells of a built-in stream's row`)
+  const added = await text(parentOf('Labeling')), copy = await text(parentOf('Labeling (copy)'))
+  assert.match(added, /Labeling 1 source: Stream query 2 Epics Choose… Not mapped/, 'the name, the sources, its own Epics with Choose…, the status')
+  assert.match(copy, /Labeling \(copy\) 1 source: Stream query Whole board Choose… Not mapped/)
+  for (const gone of ['Added by the Tool Owner', 'Custom', 'Duplicate of', 'Feature matching', 'Earlier names', 'Labels', 'Like Content / Model Releases']) {
+    assert.ok(!added.includes(gone), `the added stream's row no longer shows “${gone}”`)
+    assert.ok(!copy.includes(gone), `the copy's row no longer shows “${gone}”`)
+  }
+  for (const key of ['Labeling', 'Labeling (copy)']) for (const label of ['Edit', 'Remove'])
+    assert.equal(await parentOf(key).getByRole('button', { name: label, exact: true }).count(), 0, `${key}: no ${label} button in the row`)
+
+  // (3) the ⋯ of the added stream: exactly three items, in order, Remove… last and in the danger colour.
+  const menu = await menuOf(page, 'Labeling')
+  assert.deepEqual((await menu.getByRole('menuitem').allInnerTexts()).map((label) => label.trim()), ['Edit…', 'Duplicate stream…', 'Remove…'])
+  assert.match(await menu.getByRole('menuitem', { name: 'Remove…', exact: true }).getAttribute('class'), /danger-text/, 'Remove… is in the danger colour')
+  for (const label of ['Edit…', 'Duplicate stream…', 'Remove…']) assert.equal(await menu.getByRole('menuitem', { name: label, exact: true }).isDisabled(), false, `${label} can be chosen`)
+  await shot(page, 'stream-row-menu')
+  await page.keyboard.press('Escape')
+  await menu.waitFor({ state: 'detached' })
+  // (4) a built-in stream keeps Duplicate stream… alone, as before.
+  const dpMenu = await menuOf(page, 'Digital Platform')
+  assert.deepEqual((await dpMenu.getByRole('menuitem').allInnerTexts()).map((label) => label.trim()), ['Duplicate stream…'])
+  await page.keyboard.press('Escape')
+  await dpMenu.waitFor({ state: 'detached' })
+
+  // (5) Edit… opens the Edit pop-up and Remove… its confirmation; both cancels write nothing.
+  await (await menuOf(page, 'Labeling')).getByRole('menuitem', { name: 'Edit…', exact: true }).click()
+  const edit = page.getByRole('dialog', { name: 'Edit stream “Labeling”' })
+  await edit.waitFor()
+  await edit.getByRole('button', { name: 'Cancel' }).click()
+  await edit.waitFor({ state: 'detached' })
+  await (await menuOf(page, 'Labeling')).getByRole('menuitem', { name: 'Remove…', exact: true }).click()
+  const remove = page.getByRole('dialog', { name: 'Remove the stream' })
+  await remove.waitFor()
+  assert.match(await text(remove), /Remove the stream Labeling for everyone\?/)
+  await remove.getByRole('button', { name: 'Cancel' }).click()
+  await remove.waitFor({ state: 'detached' })
+  assert.equal(writes.length, 0, 'nothing written')
+  assert.deepEqual(errors, [])
+  await context.close()
+})
+
+// STR-26, STR-27 (TC-STR-28, UAT): the Epics an added stream matches its Features in, chosen on its Stream mapping row.
+// Ticking holds a draft and writes nothing; Save Epics to Git writes it once (one commit, one Background job entry, one
+// Changes entry) and the stream's Edit shows the same Epics; Cancel and "Discard changes" write nothing.
+test('TC-STR-28: the Tool Owner chooses an added stream\'s Epics from its Stream mapping row — Save Epics to Git writes them once, Cancel and Discard changes write nothing, and the stream\'s Edit shows the same Epics', async () => {
+  const files = { 'custom-streams.json': JSON.stringify({ schema: 1, kind: 'custom-streams', streams: [{ name: 'Labeling', rule: 'title', fuzzy: true, aliases: ['Labels'], epics: [101] }] }) }
+  const { page, context, errors } = await openPage(app, { init: () => {
+    localStorage.setItem('demand-planning-git-storage-v1', JSON.stringify({ owner: 'example', repo: 'storage', branch: 'main', path: 'planning-data.json' }))
+    localStorage.setItem('demand-planning-git-token-v1', 'test-token')
+    localStorage.setItem('demand-planning-work-email-v1', 'lead@example.com')
+    localStorage.setItem('demand-planning-azure-connection-profiles-v1', JSON.stringify([{ id: 'tw', url: 'https://dev.azure.com/example/Quality/_backlogs/backlog/Team%20A/Epics', token: 'x'.repeat(52), reason: 'QMS-0025', viewName: 'QMS-0025', role: 'time-tracking', showInMenu: true, creatorEmail: 'lead@example.com' }]))
+  }, scale: shots ? 2 : undefined })
+  const writes = await mock(context, files)
+  // The QMS-0025 board, answered before the Labeling mock (the last route added answers first).
+  await context.route('https://dev.azure.com/**', fakeBoard)
+  await page.reload()
+  await page.locator('.sidebar nav').waitFor()
+  await navigate(page, /Streams$/)
+  const mapping = page.locator('.connection-panel', { hasText: 'STEP 2' })
+  await until(async () => !(await mapping.getByRole('button', { name: '＋ Add stream…' }).isDisabled()), 'the streams file read')
+  // Fetch the board read-only, so the pop-up can offer the Epics #101, #102 and #103.
+  const board = mapping.locator('tr.stream-source[data-stream="Time Writing"]')
+  await board.getByRole('button', { name: 'Fetch', exact: true }).click()
+  await board.getByText('Fetched').or(board.getByText('Data saved')).first().waitFor()
+
+  const row = mapping.locator('tr.stream-parent[data-stream="Labeling"]')
+  const choose = row.getByRole('button', { name: 'Epics to match Labeling Features in', exact: true })
+  const savedOf = () => writes.filter((entry) => entry.path === 'custom-streams.json')
+  const epicsOf = () => savedOf().pop()?.data.streams.find((entry) => entry.name === 'Labeling')?.epics
+  const dialog = page.getByRole('dialog', { name: 'Epics to match Labeling Features in' })
+  const panel = dialog.locator('.feature-epics')
+  const box = (title) => panel.getByRole('checkbox', { name: new RegExp(`#\\d+ ${title}`) })
+
+  // (1) the pop-up opens on the saved Epic, with Cancel and Save Epics to Git; Save is off while nothing changed.
+  assert.match(await text(row), /1 Epic Choose…/)
+  await choose.click()
+  await panel.waitFor()
+  await box('Labeling').waitFor()
+  assert.match(await text(panel), /1 Epic chosen/)
+  assert.equal(await box('Labeling').isChecked(), true)
+  assert.deepEqual((await dialog.locator('.modal-actions button').allInnerTexts()).map((label) => label.trim()), ['Cancel', 'Save Epics to Git'])
+  const save = dialog.locator('.modal-actions').getByRole('button', { name: 'Save Epics to Git' })
+  assert.equal(await save.isDisabled(), true, 'nothing to save yet')
+  assert.equal(await text(dialog.locator('.write-blocked')), 'Nothing to save: these are the Epics saved in custom-streams.json. Tick or untick one to make a change.')
+
+  // (2) ticking holds a draft: nothing is written and the row behind the pop-up does not change.
+  await box('Packaging').check()
+  assert.match(await text(panel), /2 Epics chosen/)
+  await box('Labeling').uncheck()
+  assert.match(await text(panel), /1 Epic chosen/)
+  assert.equal(await save.isDisabled(), false)
+  assert.equal(savedOf().length, 0, 'a tick writes nothing')
+  assert.match(await text(row), /1 Epic Choose…/)
+  // A click beside the pop-up leaves it open (UI-STANDARDS §4: it holds input).
+  await page.mouse.click(5, 5)
+  await dialog.waitFor({ state: 'visible' })
+  assert.match(await text(panel), /1 Epic chosen/, 'the draft is still there')
+
+  // (3) Save Epics to Git: one commit, one Background job entry, one Changes entry — each naming the saved list.
+  await save.click()
+  await dialog.waitFor({ state: 'detached' })
+  await until(() => epicsOf()?.join() === '102', 'the Epics saved to custom-streams.json')
+  assert.equal(savedOf().length, 1, 'one commit')
+  assert.match(savedOf()[0].message, /^Change stream: Labeling \(Epics to match Features in\)( \[by [^\]]+\])?$/)
+  assert.deepEqual(savedOf()[0].data.streams, [{ name: 'Labeling', rule: 'title', fuzzy: true, aliases: ['Labels'], epics: [102] }], 'the rest of the entry is unchanged')
+  assert.match(await text(row), /1 Epic Choose…/)
+  const jobs = page.locator('.jobs-button')
+  await jobs.click()
+  const list = page.getByRole('dialog', { name: 'Background jobs' })
+  await list.waitFor()
+  const entryLabels = (await list.locator('li.job > div > strong').allTextContents()).filter((label) => label.startsWith('Change stream: Labeling'))
+  assert.deepEqual(entryLabels, ['Change stream: Labeling (Epics to match Features in)'], 'one Background job entry')
+  assert.match(await text(list.locator('li.job', { hasText: 'Change stream: Labeling' })), /1 Epic, saved to custom-streams\.json in Git/)
+  await list.getByRole('button', { name: 'Close', exact: true }).click()
+  await list.waitFor({ state: 'detached' })
+
+  // (4) the stream's Edit shows the same Epic and nothing else.
+  await (await menuOf(page, 'Labeling')).getByRole('menuitem', { name: 'Edit…', exact: true }).click()
+  const edit = page.getByRole('dialog', { name: 'Edit stream “Labeling”' })
+  assert.equal(await edit.getByRole('button', { name: /^Epics to match Features in: / }).getAttribute('aria-label'), 'Epics to match Features in: #102 Packaging')
+  await edit.getByRole('button', { name: 'Cancel' }).click()
+  await edit.waitFor({ state: 'detached' })
+
+  // (5) Cancel drops the draft and writes nothing.
+  await choose.click()
+  await box('Artwork').waitFor()
+  await box('Artwork').check()
+  await dialog.locator('.modal-actions').getByRole('button', { name: 'Cancel' }).click()
+  await dialog.waitFor({ state: 'detached' })
+  assert.equal(savedOf().length, 1, 'Cancel writes nothing')
+  assert.match(await text(row), /1 Epic Choose…/)
+
+  // (6) × with a changed draft asks the pop-up's own question: Keep editing, then Discard changes.
+  await choose.click()
+  await box('Artwork').waitFor()
+  await box('Artwork').check()
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click()
+  const question = page.getByRole('dialog', { name: 'Discard your changes?' })
+  await question.waitFor()
+  assert.deepEqual((await question.locator('.modal-actions button').allInnerTexts()).map((label) => label.trim()), ['Keep editing', 'Discard changes'])
+  await question.getByRole('button', { name: 'Keep editing' }).click()
+  await question.waitFor({ state: 'detached' })
+  assert.equal(await box('Artwork').isChecked(), true, 'Keep editing returns to the draft')
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click()
+  await page.getByRole('dialog', { name: 'Discard your changes?' }).getByRole('button', { name: 'Discard changes' }).click()
+  await dialog.waitFor({ state: 'detached' })
+  assert.equal(savedOf().length, 1, 'Discard changes writes nothing')
+  assert.deepEqual(epicsOf(), [102])
+
+  // (7) Admin → Data & history → Changes: one entry for the save, naming the Epics the file holds.
+  await openSection(page, 'Data & history', 'Changes')
+  const rows = page.locator('.audit-row')
+  await rows.first().waitFor()
+  const entries = (await rows.allInnerTexts()).map((line) => line.replace(/\s+/g, ' ').trim()).filter((line) => line.includes('CustomStream'))
+  assert.equal(entries.length, 1, 'one Changes entry')
+  assert.match(entries[0], /^Update CustomStream\s*Labeling Features matched in Epics #102/, 'Update · CustomStream, with the Epics the file holds')
   assert.deepEqual(errors, [])
   await context.close()
 })

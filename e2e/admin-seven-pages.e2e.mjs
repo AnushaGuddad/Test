@@ -67,7 +67,7 @@ test('TC-SET-13: Admin has ten pages in order, opening on the Overview; old keys
   const epics = page.getByRole('dialog', { name: 'Epics to match Digital Platform Features in' })
   await epics.waitFor()
   assert.equal(await epics.getByLabel('Stream for Feature matching').count(), 0, 'the pop-up is for DP only')
-  await epics.getByRole('button', { name: 'Done' }).click()
+  await epics.locator('.modal-actions').getByRole('button', { name: 'Close' }).click()
   await epics.waitFor({ state: 'detached' })
   await shot(page, 'admin-7-pages-streams')
   await page.getByRole('tab', { name: 'Bulk creation' }).click()
