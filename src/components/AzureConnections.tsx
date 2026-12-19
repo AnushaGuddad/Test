@@ -1,5 +1,5 @@
 import { utcMonthKey } from '../businessTime'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useSyncExternalStore } from 'react'
 import { EmptyState, Modal, Notice, Panel, Pill, type Tone, Info, RequiredLegend, RequiredMark, SettingsSummary, WriteBlocked } from './ui'
 import { formatDateTime } from '../format'
 import { allStreams, readsLikeDp, labelOf, sameStream, type StreamDef, defaultMatchThreshold, namesStream, profileForStream, sitStream, streamLabel, streamOfProfile, toolCategoryGuess, toolDocumentsSettingFor, toolQueries, toolRoleLabel, type ToolQueryRole } from '../streams'
@@ -16,7 +16,8 @@ import { collectionUrlFrom, composeAzureUrl, forgetKnownServer, listKnownServers
 import { defaultReleaseQuery, projectQuery } from '../releaseQuery'
 import type { AzureWorkspace, ConnectionInput } from '../useAzureWorkspace'
 import { isCloudBase } from '../azureDevOps'
-import { connectionPresets, loadDismissedPresets, pendingPresets, saveDismissedPresets } from '../connectionPresets'
+import { ConnectionPresetsPanel } from './ConnectionPresetsPanel'
+import { connectionPresets, loadDismissedPresets, type PresetConnection, pendingPresets, presetsVersion, saveDismissedPresets, subscribePresets } from '../connectionPresets'
 import { timeWritingView } from '../backlogViews'
 import { viewSource } from '../viewSources'
 import type { PageProps } from '../pages/types'
@@ -130,6 +131,8 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
     ? ruleOf(stream)?.epics ? epicsPick(stream, streamEditor.epicsOf(stream.name), !streamEditor.why, true) : <span className="muted">—</span>
     : (epicMatchStreams as readonly string[]).includes(stream.name) ? epicsPick(stream, featureEpics[stream.name] ?? [], canManage) : <span className="muted">—</span>
   const removeBlocked = removalBlocked({ allowed: canRemoveForEveryone, viewingAs, git, isSample: azure.isSample })
+  // The connection presets are read from Git at start (connection-presets.json): shown again once they are in.
+  useSyncExternalStore(subscribePresets, presetsVersion)
   const [dismissed, setDismissed] = useState(loadDismissedPresets)
   const presets = pendingPresets(connectionProfiles, dismissed)
   // Only the data of connections that exist here (data of a removed or duplicate connection is not listed).
@@ -199,6 +202,9 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
     }),
   ]
   const mapped = new Set(mapping.flatMap((row) => row.profile ? [row.profile.id] : []))
+  // CON-162: the connections Save connections as presets… writes — Time Writing and the mapped connections of the
+  // built-in streams, as the Stream mapping shows them (a further connection by its role, e.g. cp-names).
+  const presetConnections: PresetConnection[] = mapping.flatMap((row) => row.profile && !row.windchill && !('custom' in row && row.custom) ? [{ profile: row.profile, stream: row.group, part: 'toolDocuments' in row && row.toolDocuments ? 'documents' : 'extra' in row && row.extra ? ('roleKey' in row && row.roleKey) || 'more' : undefined }] : [])
   // STR-16: the Stream mapping as a hierarchy — Time Writing, then every stream (built-in, then the ones the Tool Owner
   // added) as a parent row, its sources under it, each with its role: DP its Release query,
   // CP its release tree and names, Content / Model Releases its query and the model releases from Windchill, Tool
@@ -380,7 +386,7 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
   return <section id="settings-connections" className="settings-section">
     <div className="settings-section-heading"><div><p className="eyebrow">SETTINGS</p><h2>Azure DevOps <Info>Each connection is one set: base URL (Azure DevOps Services or an on-prem Azure DevOps Server collection), project, PAT and an optional query, plus what its data is used for. Add as many as you need; Fetch all reads every connection read-only, one after another. PATs stay in this browser and are excluded from backups and Git.</Info></h2></div><button className="primary" onClick={onOpenBoard}>Open {timeWritingView(connectionProfiles, activeConnectionProfileId).name} →</button></div>
     {show('email') && <WorkEmailPanel email={azure.creatorEmail} onSave={azure.setCreatorEmail} />}
-    {show('servers') && <Panel className="connection-panel" eyebrow="STEP 1" title="Servers and PATs" action={<button type="button" className="ghost" onClick={() => setNewServer({ serverUrl: '', organization: '', pat: '' })}>＋ Add server</button>} info={<ul><li>One PAT per server: an on-prem collection (e.g. tfsapac04 · DHPCollection, for DHP.Vault and DHP) or a cloud organization (dev.azure.com/ALMP-ORG-MSTP01). Every connection on the server uses it, so it is entered once.</li><li>PATs stay in this browser or desktop app only; they are never saved to Git or backups, and each user enters their own.</li></ul>}>
+    {show('servers') && <Panel className="connection-panel" eyebrow="STEP 1" title="Servers and PATs" action={<button type="button" className="ghost" onClick={() => setNewServer({ serverUrl: '', organization: '', pat: '' })}>＋ Add server</button>} info={<ul><li>One PAT per server: an on-prem collection (e.g. tfs.example.com · DefaultCollection) or a cloud organization (dev.azure.com/your-organization). Every connection on the server uses it, so it is entered once.</li><li>PATs stay in this browser or desktop app only; they are never saved to Git or backups, and each user enters their own.</li></ul>}>
       <div className="azure-table"><table><thead><tr><th>Server</th><th>Projects</th><th>Used by</th><th>PAT</th><th /></tr></thead><tbody>
         {servers.map((server) => <tr key={server.key}>
           <td><strong>{server.label}</strong>{server.onPrem && <Pill tone="info">On-prem</Pill>}</td>
@@ -408,7 +414,7 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
         <RequiredLegend />
         <div className="connection-form">
           <label>Server URL (on-prem only)<input type="url" value={newServer.serverUrl} onChange={(event) => setNewServer({ ...newServer, serverUrl: event.target.value })} placeholder="Empty for dev.azure.com · e.g. https://tfs.company.com/tfs" /><small>Leave empty for Azure DevOps Services (cloud).</small></label>
-          <label><span className="field-label">Organization / collection<RequiredMark /></span><input required value={newServer.organization} onChange={(event) => setNewServer({ ...newServer, organization: event.target.value })} placeholder={newServer.serverUrl.trim() ? 'e.g. DHPCollection' : 'Azure DevOps organization'} /></label>
+          <label><span className="field-label">Organization / collection<RequiredMark /></span><input required value={newServer.organization} onChange={(event) => setNewServer({ ...newServer, organization: event.target.value })} placeholder={newServer.serverUrl.trim() ? 'e.g. DefaultCollection' : 'Azure DevOps organization'} /></label>
           <label><span className="field-label">PAT<RequiredMark /></span><input type="password" autoComplete="off" required value={newServer.pat} onChange={(event) => setNewServer({ ...newServer, pat: event.target.value })} placeholder="Work Items (Read), or Read & Write for Time Writing" /><small>Stays in this browser or desktop app; used by every connection on this server.</small></label>
         </div>
         {newServer.error && <Notice tone="error">{newServer.error}</Notice>}
@@ -518,6 +524,7 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
           : <div className="modal-actions"><button type="button" className="primary" onClick={close}>Close</button></div>}
       </Modal>
     })()}
+    {show('mapping') && !stream && <ConnectionPresetsPanel git={git} canManageStreams={canManageStreams} viewingAs={viewingAs} isSample={azure.isSample} connections={presetConnections} />}
     {show('mapping') && !stream && <ToolQueriesPanel store={store} profiles={connectionProfiles} canManage={canManageStreams} />}
     {show('mapping') && !stream && git && <RemovedConnections git={git} azure={azure} canShare={canManageStreams} />}
     {show('mapping') && !stream && <NamingPatternsPanel store={store} canManage={canManageStreams} />}

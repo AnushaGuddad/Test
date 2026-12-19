@@ -49,8 +49,8 @@ UI/UX, design defaults) reviews the code without editing it; its method is in `d
 ## Working next to another agent
 
 - **One agent per branch and pull request.** Do not change a branch another agent is working on.
-- Each pull request has its own change note, so the version, the release notes and the generated documents no longer
-  conflict. If a conflict appears in a generated file anyway, take `main`'s version of it.
+- Each pull request has its own change note, so pull requests do not conflict on the version, the release notes or
+  the generated documents. If a conflict appears in a generated file anyway, take `main`'s version of it.
 - Requirement, test-case and risk IDs must stay unique: check the highest ID on `main` before adding one.
 
 

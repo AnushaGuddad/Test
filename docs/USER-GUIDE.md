@@ -1715,6 +1715,16 @@ The reporting lines (the **Team tree**) are in **Admin → PO & Team mapping →
 
 The new stream's row looks like a built-in stream's row. It gets a Release page, a Pulse Check line, the Dashboard counts and the Monthly pack, like the other streams. It reads one source; other connections named like it are listed as not used (LIM-735). To change it, click **⋯** on its row and choose **Edit…** or **Remove…**. Its **Epics to match** cell has **Choose…**: tick the stream's Epics there and click **Save Epics to Git**, without opening **Edit…**. Other people see **＋ Add stream…** and the two menu items turned off, with the reason.
 
+**Connection presets (Tool Owner).** The pre-filled connections of the team (Set up on a stream's row) are read from `connection-presets.json` in your Git storage, next to `custom-streams.json`. Without that file a stream has no Set up; add its query with **Add query** instead. The file never holds a PAT.
+
+**Save the connection presets from the app (Tool Owner).**
+1. Set up Time Writing and the streams in **Admin → Streams → Stream mapping** on your computer.
+2. In the **Connection presets** panel below it, choose **Save connections as presets…**.
+3. Check the list: one row per connection, with its role and server · project.
+4. Choose **Save to Git**. The app writes `connection-presets.json` to your Git storage, without any PAT. Everyone gets the presets at their next start.
+
+The result is in **Background jobs**. The button is disabled, with the reason under it, for anyone who may not change the stream mapping, with a read-only Git token, with sample data and in View as. **Download presets** saves the presets as a file.
+
 **How to duplicate a stream (Tool Owner).**
 1. Open **Admin → Streams → Stream mapping**.
 2. On the stream's row, click **⋯** → **Duplicate stream…**.
