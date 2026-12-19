@@ -71,7 +71,7 @@ const releaseDetails = (page) => page.locator('.sidebar nav .nav-section', { has
 
 test('TC-STR-06: as Tool Owner add a stream “Labeling” (Azure DevOps, Like Content), map a connection named “Labeling” — the menu lists it under Release Details and its Release page has the §10 parts', async () => {
   const files = {}
-  const { page, context, errors } = await openPage(app, { init: setup })
+  const { page, context, errors } = await openPage(app, { init: setup, scale: shots ? 2 : undefined })
   const writes = await mock(context, files)
   await page.reload()
   await page.locator('.sidebar nav').waitFor()
@@ -299,7 +299,7 @@ test('TC-STR-22: Duplicate stream… on Digital Platform shows what is copied an
   await page.getByRole('menuitem', { name: 'Duplicate stream…' }).click()
   const dialog = page.getByRole('dialog', { name: 'Duplicate stream Digital Platform' })
   assert.equal(await dialog.getByLabel('Name of the new stream').inputValue(), 'Digital Platform (copy)')
-  assert.match(await text(dialog), /Release rule: Like Digital Platform — release from Area\/Iteration path, counted as Digital Platform: the Release query by its milestone dates \(DDT Date: Completed; a milestone Done: Supported\), with its milestone names and Release page\. Feature matching: Fuzzy \(percentage\)\. Epics to match Features in: Whole board\. Source: Digital Platform has no connection yet: use Add query on the new stream's row\./)
+  assert.match(await text(dialog), /Release rule: as Digital Platform — the Release query counted by its milestone dates \(DDT Date: Completed; a milestone Done: Supported\), with its milestone names and Release page layout\. Feature matching: Fuzzy \(percentage\)\. Epics to match Features in: Whole board\. Source: Digital Platform has no connection yet: use Add query on the new stream's row\./)
   await dialog.locator('.notice', { hasText: 'count these releases twice' }).waitFor()
   await shot(page, 'duplicate-stream-dialog')
   await dialog.getByRole('button', { name: 'Cancel' }).click()

@@ -136,7 +136,7 @@ export function useStreamEditor({ git, canManageStreams, isSample, taken = [], i
         <label><span className="field-label">Name of the new stream<RequiredMark /></span><input aria-label="Name of the new stream" required maxLength={40} value={duplicating.name} onChange={(event) => setDuplicating({ ...duplicating, name: event.target.value })} /><small>2 to 40 characters, not the name of another stream.</small></label>
         <p>What is copied:</p>
         <ul className="duplicate-list">
-          <li>Release rule: {copyOption?.label ?? '—'}{readsLikeDp(duplicating.stream) ? ', counted as Digital Platform: the Release query by its milestone dates (DDT Date: Completed; a milestone Done: Supported), with its milestone names and Release page' : duplicating.stream.custom ? '' : ', as an added stream with this rule'}.</li>
+          <li>Release rule: {readsLikeDp(duplicating.stream) ? 'as Digital Platform — the Release query counted by its milestone dates (DDT Date: Completed; a milestone Done: Supported), with its milestone names and Release page layout' : `${copyOption?.label ?? '—'}${duplicating.stream.custom ? '' : ', as an added stream with this rule'}`}.</li>
           {copyOption?.source === 'azure' && <li>Feature matching: {copyRule?.fuzzy ? 'Fuzzy (percentage)' : 'Exact'}.</li>}
           <li>Epics to match Features in: {copyRule?.epics?.length ? copyRule.epics.map((id) => `#${id}`).join(', ') : 'Whole board'}.</li>
           <li>Source: {hooks?.sourceText(duplicating.stream, duplicating.name.trim() || '…') ?? '—'}</li>
