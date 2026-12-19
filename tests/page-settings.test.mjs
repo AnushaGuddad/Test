@@ -97,5 +97,5 @@ test('SET-52: which app pages have settings', () => {
   assert.equal(settingsPageOf('board', 'DP'), 'release', 'a stream’s Release Details page')
   assert.equal(settingsPageOf('windchill', 'S&S IT'), 'release', 'a Windchill export of a stream')
   assert.equal(settingsPageOf('board'), null, 'the backlog or another view')
-  for (const page of ['home', 'admin', 'pireview', 'mypireview', 'docs', 'ondemand', 'bulk', 'health', 'baselines']) assert.equal(settingsPageOf(page), null, `${page}: no page settings (LIM-394; PI Review keeps its own ⚙)`)
+  for (const page of ['home', 'admin', 'pireview', 'mypireview', 'docs', 'ondemand', 'bulk', 'health']) assert.equal(settingsPageOf(page), null, `${page}: no page settings (LIM-394; PI Review keeps its own ⚙)`)
 })

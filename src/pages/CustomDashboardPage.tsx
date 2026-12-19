@@ -402,7 +402,7 @@ function ArrangeDialog({ blocks, sizeOf, onSize, tabs, sourceOf, onClose, onEdit
   return <>
     <Modal eyebrow="DASHBOARD · BLOCKS" title="Arrange the blocks" wide form={false} onClose={onClose}>
       <p className="muted">KPI tiles are shown in this order above the tabs, charts and tables in this order on their tab, each at its width and height (everyone’s; a viewer may still resize a chart for themselves). Each change is saved to Git at once.</p>
-      <DataTable id="dashboard-blocks" columns={columns} rows={blocks} rowKey={(entry) => entry.id} status={`${blocks.length} of ${maxBlocks} blocks`} empty={<EmptyState title="No blocks yet." detail="Add one with ＋ Add block…" />} />
+      <DataTable id="dashboard-blocks" groupFilter={false} columns={columns} rows={blocks} rowKey={(entry) => entry.id} status={`${blocks.length} of ${maxBlocks} blocks`} empty={<EmptyState title="No blocks yet." detail="Add one with ＋ Add block…" />} />
       <div className="modal-actions"><button type="button" className="ghost" onClick={onClose}>Close</button></div>
     </Modal>
     {removing && <Modal eyebrow="DASHBOARD · BLOCKS" title="Remove the block" onClose={() => { if (!busy) setRemoving(null) }}>

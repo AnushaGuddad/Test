@@ -170,14 +170,16 @@ test('TC-CAP-37: Team Capacity stripes follow displayed rows in both themes and 
       const swatch = document.createElement('span')
       container.appendChild(swatch)
       const token = name => { swatch.style.backgroundColor = `var(--${name})`; return getComputedStyle(swatch).backgroundColor }
-      const colors = [token('surface'), token('surface-2')]
+      // UI-51, KB-351: even rows take the stripe token; the total row keeps the summary surface.
+      const colors = [token('surface'), token('row-stripe')]
+      const summary = token('surface-2')
       swatch.remove()
       const rows = [...container.querySelectorAll('tbody > tr')].map(row => ({
         name: row.cells[0].textContent,
         backgrounds: [...new Set([...row.cells].map(cell => getComputedStyle(cell).backgroundColor))],
         total: row.classList.contains('matrix-total'),
       }))
-      return { colors, rows }
+      return { colors, summary, rows }
     })
     const rows = result.rows.filter(row => !row.total)
     assert.deepEqual(rows.map(row => row.name), expectedNames)
@@ -185,7 +187,7 @@ test('TC-CAP-37: Team Capacity stripes follow displayed rows in both themes and 
     rows.forEach((row, index) => assert.deepEqual(row.backgrounds, [result.colors[index % 2]], row.name))
     const totals = result.rows.filter(row => row.total)
     assert.equal(totals.length, withTotal ? 1 : 0)
-    if (withTotal) assert.deepEqual(totals[0].backgrounds, [result.colors[1]], 'totals keep the summary surface')
+    if (withTotal) assert.deepEqual(totals[0].backgrounds, [result.summary], 'totals keep the summary surface')
     return result.colors
   }
   const sort = workload.getByRole('button', { name: /^Team member(?: [▴▾])?$/ })
