@@ -1234,7 +1234,6 @@ tbody tr.tvl-hl-red td{background:var(--hl-red-bg)}tbody tr.tvl-hl-red td:first-
 .pir-filters .inline-select select{min-width:9rem}.pir-filters .check{margin-top:0;font-size:12px}
 /* PIR-213: My PI Review's Show switch on the page's own row (Page bar): its options on one line; the row wraps the page
    actions onto a further line when intro, switch and actions do not fit. */
-.team-capacity-page>.page-toolbar-bar{flex-wrap:wrap;row-gap:8px}.team-capacity-page>.page-toolbar-bar>.page-intro,.team-capacity-page>.page-toolbar-bar>p{flex:1 1 100%}.team-capacity-page>.page-toolbar-bar>.page-bar{flex:1 1 auto}
 .my-pir-page>.page-toolbar-bar{flex-wrap:wrap;row-gap:8px;justify-content:flex-start}.my-pir-page>.page-toolbar-bar>.page-bar{flex:0 1 auto}.my-pir-page .page-bar .segmented button{white-space:nowrap}
 .pir-filters .person-picker input{min-width:200px}.pir-filters .person-picker input:disabled{cursor:not-allowed;opacity:.7}.pir-filters .write-blocked{flex-basis:100%;padding:0}
 .pir-title{margin:0;font-size:14px;color:var(--heading);overflow-wrap:anywhere}

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { defaultPolicy, serializeAccess } from '../src/access.ts'
 import { seedState } from '../src/seed.ts'
 import { connectionPresets } from '../src/connectionPresets.ts'
-import { navigate, openPage, openPerson, openSection, peopleRepo, startApp, text, toggleFilter, choosePeriodMonth } from './helpers.mjs'
+import { navigate, openPage, openPerson, openSection, peopleRepo, startApp, text, toggleFilter } from './helpers.mjs'
 
 let app
 before(async () => { app = await startApp() })
@@ -52,8 +52,7 @@ const tile = (page, label) => page.locator('.metric-grid article').filter({ has:
 // CAP-83: a half of the Not completed (people) tile with its count.
 const notUpdated = (page, half, count) => page.getByRole('group', { name: new RegExp(`^Not completed \\(people\\): ${half}, ${count === '—' ? '—' : count} `) }).waitFor()
 const checkTile = (page, label, expected) => tile(page, label).getByText(String(expected), { exact: true }).waitFor()
-// CAP-88: the month of Team Capacity's period bar (the page has no month in the top bar since the redesign).
-const chooseMonth = (page, key) => choosePeriodMonth(page, key)
+const chooseMonth = (page, key) => page.locator('header.topbar input[aria-label="Month"]').fill(key)
 // KB-241: a utilization cell in the default bands (overloaded above 100 %, spare below 80 %): ↑ / ↓ and one decimal, the unit in the header.
 const utilText = (value) => `${value > 100 ? '↑ ' : value < 80 ? '↓ ' : ''}${value.toFixed(1)}`
 

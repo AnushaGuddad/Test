@@ -1531,30 +1531,24 @@ TC-OVR-01 to TC-OVR-03 tested the earlier Overview and are **retired** with OVR-
   - Step 3: the file has the four columns with the same values as the page, the Total / team row included; a formula-like cell is neutralised as in every column.
   - Step 4: every ad-hoc figure shows "—"; the imported hours still count in Planned work and Actual work.
 
-**TC-CAP-58 Team Capacity's period starts on the top-bar month** — Req CAP-88, OV-15, OV-16 — L1 `team-overview.test.mjs` ("TC-CAP-58: Team Capacity’s period starts on the top-bar month — one month — and Team overview’s on its year and quarter") ; browser check in TC-CAP-60
-- Expected: the period of the top-bar month November 2026 is Year 2026, Quarter Q4, Month Nov — one month; Team overview's stays Q4 2026 (three months). Another quarter drops the month. Team members shows the top-bar month while it is in the period, else the last month of the period, or the month chosen in Month shown.
+**TC-CAP-58 Team Capacity's period starts on the top-bar month** — *(Retired — see TC-CAP-60)* Req CAP-88
+- Expected: Team Capacity's period of Year, Quarter and Month started on the top-bar month (the page period was not kept: CAP-87).
 
-**TC-CAP-59 Team Capacity's tiles give Team overview's figures** — Req CAP-89, MYD-10 — L1 `team-overview.test.mjs` ("TC-CAP-59: the six headline tiles give the same figures as Team overview’s calculation for the same data and filters") ; browser check in TC-CAP-60
-- Expected: for the same person-months and filters (none, Region India) the tile figures equal Team overview's calculation — totals, planned overload, month-end forecast (only when the current month is in the period), plan accuracy, health score, releases and the streams counted (a stream not set up is not counted).
+**TC-CAP-59 Team Capacity's tiles give Team overview's figures** — *(Retired — see TC-CAP-60)* Req CAP-89
+- Expected: Team Capacity's headline tiles had Team overview's figures (the tiles were not kept: CAP-87).
 
-**TC-CAP-60 Team Capacity redesign: tiles, tabs, period and the Team overview notice** — Req CAP-87, CAP-88, CAP-89, CAP-90, OV-17, CAP-65, CAP-66, CAP-35, MYD-10, MYD-11 — **UAT** — E2E `team-capacity-redesign.e2e.mjs` ("TC-CAP-60: Team Capacity shows the six tiles and the built-in tabs, each tab and tile works, the period starts on the top-bar month, and Team overview points to it"; "TC-CAP-60: Team Capacity keeps Team overview’s rights — a Scrum Master reads Old Calculation, a Team Member has no Team Capacity")
-- Pre: synthetic sample; a Tool Owner (steps 1–6), a Scrum Master and a Team Member (step 7); the top-bar month as set on another page (Pulse Check).
+**TC-CAP-60 Team overview's tabs on Team Capacity, and the Team overview notice** — Req CAP-87, CAP-89, CAP-90, OV-17, CAP-35, CAP-65, CAP-66, MYD-11 — **UAT** — E2E `team-capacity-redesign.e2e.mjs` ("TC-CAP-60: Team Capacity keeps Team members as it was and shows Team overview’s tabs after it, each with its own period; Team overview points to Team Capacity"; "TC-CAP-60: Team Capacity keeps Team overview’s rights — a Scrum Master reads Old Calculation, a Team Member has no Team Capacity")
+- Pre: synthetic sample; a Tool Owner (steps 1–3), a Scrum Master and a Team Member (step 4).
 - Steps:
   1. Open Team Capacity.
-  2. Open each tab: Workload, Streams, Plan quality, Old Calculation, Definitions.
-  3. On the tiles press Plan accuracy → Plan quality, then Utilization → Workload.
-  4. In the period bar set Month to All (the whole quarter); open Team members; then on Workload press Reset filters.
-  5. Open Team overview; set its Month to the top-bar month.
-  6. Press Open Team Capacity → in the notice; press Pulse Check → on the Delivery tile.
-  7. As a Scrum Master open Team Capacity → Old Calculation; as a Team Member look at the menu.
+  2. Open each tab: Workload, Streams, Plan quality, Old Calculation, Definitions; then Team members again.
+  3. Open Team overview; press Open Team Capacity → in the notice.
+  4. As a Scrum Master open Team Capacity → Old Calculation; as a Team Member look at the menu.
 - Expected:
-  - Step 1: six tiles (Utilization, Overload and headroom, Plan accuracy, Plan health, Delivery, Forecast); the tabs Team members, Workload, Streams, Plan quality, Old Calculation, Definitions in this order, Team members chosen, with the Team workload table and its filters as before; no month in the top bar; the period bar shows the year, quarter and month of the top-bar month.
-  - Step 2: each tab shows Team overview's panels (Demand against available capacity; Who works on each stream; How well do plans predict the hours?; the Old Calculation table with Edit Standard Hours for a Tool Owner; Definitions, assumptions & source); Region, Role, Team member and Stream join the period bar.
-  - Step 3: the tile's tab opens.
-  - Step 4: the scope line names the quarter; Team members has Month shown with the three months, on the top-bar month; Reset filters brings back the top-bar month and Month shown goes.
-  - Step 5: Team overview shows the notice "Team overview is moving to Team Capacity …"; its six tile figures are those of Team Capacity for that month.
-  - Step 6: Team Capacity opens; then Pulse Check opens.
-  - Step 7: the Scrum Master sees the tab but no Edit Standard Hours ("changed by roles that manage shared settings") and the shared-time tick boxes are disabled; the Team Member has neither Team Capacity nor Team overview in the menu.
+  - Step 1: the tabs Team members, Workload, Streams, Plan quality, Old Calculation, Definitions, in this order, Team members chosen. Team members is the page as before: the top-bar month, the Team workload table and its filters; no headline tiles.
+  - Step 2: each tab is Team overview's tab with Team overview's filter row (Year, Quarter, Month …) inside it, on the quarter of the top-bar month; Old Calculation has Edit Standard Hours for a Tool Owner.
+  - Step 3: the notice "Team overview is moving to Team Capacity …"; the link opens Team Capacity.
+  - Step 4: the Scrum Master sees the tab but no Edit Standard Hours ("changed by roles that manage shared settings") and the shared-time tick boxes are disabled; the Team Member has neither Team Capacity nor Team overview in the menu.
 
 **TC-CAP-52 Status on the Utilization bands** — Req CAP-81, CAP-66, CAP-72 — L1 `team-capacity.test.mjs` ("CAP-81: Overloaded, Balanced and Capacity follow the Utilization bands of the settings, as the colour of the plan utilization (TC-CAP-52)"): with synthetic members and the bands 100 / 80, 5 / 2, 120 / 1 and 1 / 0, every member with available hours and planned work has the Status of the band of their plan utilization (bandOf), the default unchanged and a lower *Overloaded above* making a member Overloaded sooner; E2E `team-capacity.e2e.mjs` ("TC-CAP-50: …": Overloaded in the danger pill beside the ↑ red utilization with the default bands); browser check: set *Overloaded above* to 90 % in Admin → Capacity & time — a member planned at 95 % shows ↑ red and Overloaded.
 
@@ -6203,7 +6197,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | OV-13 | TC-OV-13 |
 | OV-14 | TC-OV-14 |
 | OV-15 | TC-OV-15 |
-| OV-16 | TC-OV-15, TC-CAP-58 |
+| OV-16 | TC-OV-15 |
 | OV-17 | TC-CAP-60 |
 | OVR-09, CAP-01…09 | TC-CAP-01 |
 | CAP-04, CAP-05, CAP-10…12 | TC-CAP-02 |
@@ -6269,8 +6263,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | CAP-85 | TC-CAP-56 |
 | CAP-86 | TC-CAP-57 |
 | CAP-87 | TC-CAP-60 |
-| CAP-88 | TC-CAP-58, TC-CAP-60 |
-| CAP-89 | TC-CAP-59, TC-CAP-60 |
+| CAP-89 | TC-CAP-60 |
 | CAP-90 | TC-CAP-60 |
 | BAS-01…04 | TC-BAS-01 |
 | BAS-05…07 | TC-BAS-02 |
@@ -6435,7 +6428,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | MYD-07 | TC-MYD-04, TC-MYD-18 |
 | MYD-08 | TC-MYD-04, TC-UI-17 |
 | MYD-09 | TC-MYD-03 |
-| MYD-10 | TC-MYD-05, TC-CAP-59, TC-CAP-60 |
+| MYD-10 | TC-MYD-05 |
 | MYD-11 | TC-MYD-05, TC-CAP-60 |
 | MYD-12 | TC-MYD-05 |
 | MYD-13 | TC-MYD-06 |
@@ -7627,7 +7620,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-06 | TC-ATM-01…11, TC-ATM-21, TC-ATM-22, TC-ATM-23, TC-ATM-24, TC-ATM-25, TC-ATM-26, TC-ATM-27, TC-BKL-50, TC-TWN-03, TC-CON-20, TC-CON-33, TC-CON-34, TC-CON-43, TC-BKL-30, TC-BKL-31, TC-BKL-32, TC-SPD-07, TC-SPD-08, TC-NAV-59 |
 | UC-07 | TC-BKL-01…09, TC-BKL-34, TC-BKL-35, TC-BKL-36, TC-BKL-37, TC-BKL-38, TC-BKL-39, TC-BKL-40, TC-BKL-41, TC-BKL-42, TC-BKL-15, TC-BKL-16, TC-BKL-17, TC-BKL-18, TC-BKL-19, TC-BKL-20, TC-BKL-21, TC-BKL-22, TC-BKL-23, TC-BKL-24, TC-BKL-25, TC-BKL-26, TC-BKL-27, TC-BKL-28, TC-DPF-06, TC-NAV-36, TC-CON-23, TC-CON-25…27, TC-CON-29…32, TC-CON-35, TC-BKL-43, TC-BKL-47, TC-BKL-48, TC-BKL-49, TC-BKL-50, TC-BKL-51, TC-UI-35, TC-SET-37, TC-MON-12, TC-BKL-52, TC-BKL-53, TC-BKL-54, TC-BKL-55, TC-BKL-56, TC-NAV-59 |
 | UC-08 | TC-QV-01…05, TC-FET-07, TC-CON-08, TC-CON-11…16, TC-QV-08, TC-QV-09, TC-QV-10, TC-QV-11, TC-QV-12, TC-QV-13, TC-QV-14, TC-QV-15, TC-QV-16, TC-CON-37, TC-CON-38, TC-CON-39, TC-CON-40, TC-CON-41, TC-QV-18, TC-QV-19, TC-QV-20, TC-QV-21, TC-QV-22, TC-CON-42, TC-QV-41, TC-QV-42, TC-CON-61, TC-NAV-51, TC-QV-43, TC-QV-44, TC-QV-45, TC-QV-46, TC-STR-01…10, TC-QV-53, TC-QV-54, TC-CON-104, TC-UI-13…16, TC-TVL-14…18, TC-CON-68, TC-CON-69, TC-UI-18, TC-UI-19, TC-UI-20…25, TC-CON-72, TC-CON-74, TC-QV-55, TC-QV-56, TC-STR-11…16, TC-QV-75, TC-QV-76, TC-QV-77, TC-QV-78, TC-QV-79, TC-QV-80, TC-QV-83, TC-QV-84, TC-QV-85, TC-QV-93, TC-QV-86…90, TC-QV-94, TC-CON-124, TC-CON-126, TC-TVL-64, TC-TVL-66 |
-| UC-09 | TC-OV-11…15, TC-CAP-35, TC-CAP-01, TC-CAP-02, TC-CAP-03, TC-CAP-08, TC-CAP-10, TC-CAP-11, TC-CAP-12, TC-CAP-13, TC-CAP-14, TC-CAP-15, TC-CAP-16, TC-CAP-17, TC-CAP-18, TC-CAP-19, TC-CAP-20, TC-CAP-21, TC-CAP-22, TC-CAP-23, TC-CAP-24, TC-CAP-25, TC-CAP-26, TC-CAP-27, TC-QV-17, TC-CON-21, TC-QV-10, TC-QV-11, TC-QV-21, TC-CHT-17, TC-CHT-19, TC-CAP-36, TC-CAP-37, TC-CAP-38, TC-CAP-39, TC-CAP-42, TC-CAP-43, TC-CAP-44, TC-CAP-45, TC-CAP-46, TC-CAP-47, TC-CAP-48, TC-CAP-49, TC-CAP-50, TC-CAP-51, TC-UI-31, TC-CAP-52, TC-CAP-53, TC-UI-32, TC-UI-33, TC-CAP-54, TC-CAP-55, TC-UI-34, TC-CAP-56, TC-CAP-57, TC-CAP-58, TC-CAP-59, TC-CAP-60 |
+| UC-09 | TC-OV-11…15, TC-CAP-35, TC-CAP-01, TC-CAP-02, TC-CAP-03, TC-CAP-08, TC-CAP-10, TC-CAP-11, TC-CAP-12, TC-CAP-13, TC-CAP-14, TC-CAP-15, TC-CAP-16, TC-CAP-17, TC-CAP-18, TC-CAP-19, TC-CAP-20, TC-CAP-21, TC-CAP-22, TC-CAP-23, TC-CAP-24, TC-CAP-25, TC-CAP-26, TC-CAP-27, TC-QV-17, TC-CON-21, TC-QV-10, TC-QV-11, TC-QV-21, TC-CHT-17, TC-CHT-19, TC-CAP-36, TC-CAP-37, TC-CAP-38, TC-CAP-39, TC-CAP-42, TC-CAP-43, TC-CAP-44, TC-CAP-45, TC-CAP-46, TC-CAP-47, TC-CAP-48, TC-CAP-49, TC-CAP-50, TC-CAP-51, TC-UI-31, TC-CAP-52, TC-CAP-53, TC-UI-32, TC-UI-33, TC-CAP-54, TC-CAP-55, TC-UI-34, TC-CAP-56, TC-CAP-57, TC-CAP-60 |
 | UC-10 | TC-OV-11 (Months, Streams), TC-OV-13 |
 | UC-11 | TC-BAS-01…04 |
 | UC-12 | TC-GIT-01…04, TC-GIT-05, TC-GIT-06, TC-GIT-07, TC-GIT-08, TC-ACC-03…05, TC-GIT-09, TC-GIT-10, TC-GIT-11, TC-GIT-12, TC-GIT-13, TC-GIT-14, TC-GIT-15, TC-GIT-16, TC-GIT-17, TC-GIT-18, TC-GIT-19, TC-GIT-20, TC-GIT-21, TC-GIT-22, TC-CON-62, TC-GIT-23, TC-GIT-24, TC-GIT-25, TC-GIT-26, TC-GIT-27, TC-GIT-28, TC-GIT-29, TC-GIT-30, TC-GIT-35, TC-GIT-36, TC-GIT-37, TC-GIT-31, TC-GIT-38, TC-GIT-39, TC-GIT-40, TC-GIT-41, TC-GIT-42, TC-GIT-43, TC-GIT-44, TC-GIT-45, TC-GIT-47 |

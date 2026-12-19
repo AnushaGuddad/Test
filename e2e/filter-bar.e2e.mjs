@@ -12,8 +12,7 @@ test('TC-UI-44: Team Capacity\'s filters on one line — More filters shows the 
   const { page, context, errors } = await openPage(app, { roles: true, width: 1300, allFilters: false })
   await loadSample(page)
   await navigate(page, 'Team Capacity')
-  // CAP-88: Team workload's row (the page's period bar is a filter row of its own above it).
-  const bar = page.locator('.table-panel .filter-bar').first()
+  const bar = page.locator('.filter-bar').first()
   const more = bar.getByRole('button', { name: /^▾ More filters \(\d+\)$/ })
   await more.waitFor()
   const reset = bar.getByRole('button', { name: 'Reset filters' })
@@ -48,7 +47,7 @@ test('TC-UI-44: Team Capacity\'s filters on one line — More filters shows the 
   // Remembered on this computer.
   await page.reload()
   await navigate(page, 'Team Capacity')
-  const again = page.locator('.table-panel .filter-bar').first()
+  const again = page.locator('.filter-bar').first()
   await again.locator('.filter-bar-fold', { hasText: '▸ Filters' }).waitFor()
   await again.locator('.filter-bar-fold').click()
   await again.getByRole('button', { name: 'Reset filters' }).waitFor()

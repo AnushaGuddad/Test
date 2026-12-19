@@ -924,7 +924,7 @@ A block's **⋯** also has Move up, Move down, Edit… and Remove…; drag its b
 
 **Data Insights → Team overview** shows the team at a glance for a period and a group of people.
 
-Team overview is moving to **Team Capacity**: its tiles and tabs are there now, and a notice at the top has **Open Team Capacity →**. A later version removes Team overview. The **Utilization** tab stays here for now.
+Team overview is moving to **Team Capacity**: its tabs Capacity and workload, Streams, Plan quality, Old Calculation and Definitions are tabs of Team Capacity now, and a notice at the top has **Open Team Capacity →**. A later version removes Team overview. The **Overview** and **Utilization** tabs stay here for now.
 
 ![Team overview](user-guide/images/team-overview.png)
 
@@ -1177,17 +1177,11 @@ PI Review reads your headings and still the built-in ones and the earlier format
 
 ### Team Capacity
 
-**Data Insights → Team Capacity** shows the team at a glance and each member's capacity, planned work and actual work.
+**Data Insights → Team Capacity** shows each member's capacity, planned work and actual work for one month.
 
-At the top are six tiles — Utilization, Overload and headroom, Plan accuracy, Plan health, Delivery and Forecast. Click a tile's link to open its tab; Delivery opens Pulse Check. Below them are the tabs:
+The page has tabs. **Team members** is the first: the table described in the steps below. After it come Team overview's tabs: **Workload** (Team overview's Capacity and workload), **Streams**, **Plan quality**, **Old Calculation** and **Definitions**. Each of these works as on Team overview, with its own **Year**, **Quarter** and **Month** and filters at the top of the tab.
 
-- **Team members** — the table of each member, described in the steps below.
-- **Workload** — demand against capacity, rebalancing, the workload monitor, the month-end forecast, unusual months, utilization by month and the workload by person, role or region.
-- **Streams**, **Plan quality**, **Old Calculation** and **Definitions** — as on Team overview, with the same figures.
-
-Choose the period with **Year**, **Quarter** and **Month** in the bar at the top. It starts on the top-bar month each time you open the page. On Workload and the other tabs, the bar also has **Region**, **Role**, **Team member**, **Stream** and **Reset filters** (back to the top-bar month).
-
-1. On **Team members**, a period of several months shows one month: choose it in **Month shown**.
+1. Choose the month in the top bar.
 2. Narrow the team with **Region**, **Role** or **Team member**, the work with **Stream** (the capacity stays each member's own), and the rows with **Status**. **Reset filters** clears them.
 3. Read **Team workload**. It opens grouped by **Role**, then by **Region**, each group with its subtotals. Change the grouping with **Group by** on the filters' line, after Reset filters; your choice (also no grouping) is kept, and **Reset layout** goes back to Role and Region.
 4. Choose one member to see their Time Writing Tasks of the month.
