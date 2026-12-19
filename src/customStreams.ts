@@ -29,7 +29,8 @@ export const ruleOf = (stream: Pick<StreamDef, 'source' | 'rule' | 'project'>): 
 
 // One custom stream as kept in the file: name, source, rule (by key), fuzzy Feature matching, aliases (earlier names: a
 // connection or export named after one still belongs to it — a rename keeps the old name as one), Epics.
-// copyOf (STR-21): the stream (its key) this one was duplicated from — shown only; an older app version drops it on save.
+// copyOf (STR-21): the stream (its key) this one was duplicated from — not shown anywhere; it is read by readsLikeDp
+// (STR-22), so a copy of Digital Platform reads as Digital Platform. An older app version drops it on save.
 export interface CustomStreamEntry { name: string; rule: CustomRule; fuzzy: boolean; aliases?: string[]; epics?: number[]; copyOf?: string }
 export interface CustomStreamsFile { schema: 1; kind: typeof kind; streams: CustomStreamEntry[] }
 
@@ -53,7 +54,7 @@ const presetNames = (): TakenName[] => [
   { names: ['Tool Validations Signed documents'], stream: 'Tool Validations' },
 ]
 // STR-08: the connections the built-in Azure DevOps streams read now (Tool Validations: both its queries), for the
-// Stream mapping's ＋ Add stream… and Edit.
+// Stream mapping's ＋ Add stream… and Edit… pop-ups.
 export function takenConnections(profiles: AzureConnectionProfileSummary[]): TakenName[] {
   return defaultStreams.filter((stream) => stream.source === 'azure').flatMap((stream) => {
     const used = stream.rule === 'tool' ? (({ tools, documents }) => [tools, documents])(toolQueries(stream, profiles)) : [profileForStream(stream, profiles)]

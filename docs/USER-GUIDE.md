@@ -1713,7 +1713,7 @@ The reporting lines (the **Team tree**) are in **Admin → PO & Team mapping →
 4. Click **Add stream**. The stream is saved to Git at once.
 5. On the new stream's row, click **Add query** (or import its Windchill export) to fill its Release page.
 
-The new stream is marked **Added by the Tool Owner**. It gets a Release page, a Pulse Check line, the Dashboard counts and the Monthly pack, like the other streams. It reads one source; other connections named like it are listed as not used (LIM-735). Use **Edit** or **Remove** on its row to change it. Other people see **＋ Add stream…** turned off, with the reason.
+The new stream's row looks like a built-in stream's row. It gets a Release page, a Pulse Check line, the Dashboard counts and the Monthly pack, like the other streams. It reads one source; other connections named like it are listed as not used (LIM-735). To change it, click **⋯** on its row and choose **Edit…** or **Remove…**. Its **Epics to match** cell has **Choose…**: tick the stream's Epics there and click **Save Epics to Git**, without opening **Edit…**. Other people see **＋ Add stream…** and the two menu items turned off, with the reason.
 
 **Connection presets (Tool Owner).** The pre-filled connections of the team (Set up on a stream's row) are read from `connection-presets.json` in your Git storage, next to `custom-streams.json`. Without that file a stream has no Set up; add its query with **Add query** instead. The file never holds a PAT.
 
@@ -1730,7 +1730,7 @@ The result is in **Background jobs**. The button is disabled, with the reason un
 2. On the stream's row, click **⋯** → **Duplicate stream…**.
 3. Type the name of the new stream. It starts as "<name> (copy)".
 4. Read what is copied, and the warning. Click **Duplicate stream**.
-5. On the copy's row, click **Choose…** under **Epics to match**. Choose the copy's own Epics. The copy's row looks like Digital Platform's: **Edit…** and **Remove…** are in its **⋯**. Its QMS-0025 match column searches only these Epics.
+5. On the copy's row, click **Choose…** under **Epics to match** (or **⋯** → **Edit…**). Tick the copy's own Epics and click **Save Epics to Git**. The copy's row looks like Digital Platform's: **Edit…** and **Remove…** are in its **⋯**. Its QMS-0025 match column searches only these Epics.
 6. Open **Bulk creation** (the next tab). Type the copy's own Epic ID on its row and click **Save to Git**. **Create Features** and **Create Feature** on the copy use this Epic, never Digital Platform's.
 7. On the same tab the copy has its own **bulk creation dates** and its own **milestone Sprints**. Its milestone Sprints start **Off** (a preview only); a Tool Owner turns them on with **Edit automatic updates…**. Digital Platform's own settings do not change.
 

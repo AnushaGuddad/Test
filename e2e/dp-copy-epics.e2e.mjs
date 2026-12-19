@@ -68,15 +68,19 @@ async function releasesOf(page, menuName) {
   return { table, viewer: await cell('Viewer'), lab: await cell('Lab') }
 }
 
-test('TC-STR-25: a copy of Digital Platform matches in its own Epics and creates Features under its own bulk creation Epic', async () => {
+// The browser of these scenarios: the Tool Owner, Git storage on the fake repository, the QMS-0025 and DP connections
+// with their PATs, and DP's bulk creation Epic #100. The "Get started" and failed-fetch pop-ups are answered whenever
+// they are in the way.
+async function open(bulk = { DP: 100 }) {
   const gh = fakeGitHub({ files: { 'access.json': cachedRoles('Tool Owner') } })
-  const { page, context, errors } = await openPage(app, { width: 1440, height: 900, roles: true, init: ({ list }) => {
+  const opened = await openPage(app, { width: 1440, height: 900, roles: true, init: ({ list, epics }) => {
     localStorage.setItem('demand-planning-git-storage-v1', JSON.stringify({ owner: 'example', repo: 'storage', branch: 'main', path: 'planning-data.json' }))
     localStorage.setItem('demand-planning-git-token-v1', 'test-token')
     localStorage.setItem('demand-planning-work-email-v1', 'lead@example.com')
     localStorage.setItem('demand-planning-azure-connection-profiles-v1', JSON.stringify(list))
-    localStorage.setItem('demand-planning-bulk-epics-v1', JSON.stringify({ DP: 100 }))
-  }, initArg: { list: profiles } })
+    localStorage.setItem('demand-planning-bulk-epics-v1', JSON.stringify(epics))
+  }, initArg: { list: profiles, epics: bulk } })
+  const { page, context } = opened
   await context.route('https://api.github.com/**', gh.route)
   await context.route('https://dev.azure.com/**', fakeAzure)
   await context.route('https://azure.example.com/**', fakeDp)
@@ -87,6 +91,11 @@ test('TC-STR-25: a copy of Digital Platform matches in its own Epics and creates
   await page.reload()
   await page.locator('.sidebar nav').waitFor()
   await page.getByRole('button', { name: /^(Fetch|Refresh)/ }).first().waitFor()
+  return { ...opened, gh }
+}
+
+test('TC-STR-25: a copy of Digital Platform matches in its own Epics and creates Features under its own bulk creation Epic', async () => {
+  const { page, context, errors, gh } = await open()
 
   // Digital Platform: the whole board — both releases matched.
   const dp = await releasesOf(page, /(^|[^A-Za-z])Digital Platform$/)
@@ -104,18 +113,31 @@ test('TC-STR-25: a copy of Digital Platform matches in its own Epics and creates
   await dialog.getByRole('button', { name: 'Duplicate stream', exact: true }).click()
   await dialog.waitFor({ state: 'detached' })
   // STR-26: the copy's row is shown as Digital Platform's — no badge, no rule line, Epics with Choose…, Edit / Remove in ⋯.
-  const row = mapping.locator('tr.stream-parent', { hasText: copyName }).first()
-  const dpRow = mapping.locator('tr.stream-parent', { hasText: /^\S*\s*Digital Platform/ }).first()
+  const row = mapping.locator(`tr.stream-parent[data-stream="${copyName}"]`)
+  await row.waitFor()
+  const dpRow = mapping.locator('tr.stream-parent[data-stream="DP"]')
   assert.equal(await row.getByText('Added by the Tool Owner').count(), 0)
   assert.doesNotMatch(await text(row), /Duplicate of|Area\/Iteration path/)
+  // STR-26: its source row still carries Digital Platform's rule text (readsLikeDp), not "Like Digital Platform".
+  assert.match(await text(mapping.locator(`tr.stream-source[data-stream="${copyName}"]`).first()), /Digital Platform: its Release query, counted by its milestone dates/)
   assert.equal(await row.getByRole('button', { name: 'Edit', exact: true }).count(), 0, 'Edit is in ⋯, as on Digital Platform')
-  await row.getByRole('button', { name: `More actions: ${copyName}` }).click()
-  for (const label of ['Edit…', 'Remove…', 'Duplicate stream…']) await page.getByRole('menuitem', { name: label }).waitFor()
+  await row.getByRole('button', { name: `More actions: ${copyName}`, exact: true }).click()
+  for (const label of ['Edit…', 'Duplicate stream…', 'Remove…']) await page.getByRole('menuitem', { name: label, exact: true }).waitFor()
   await page.keyboard.press('Escape')
   assert.ok(await dpRow.count())
   if (process.env.E2E_SHOTS) await mapping.screenshot({ path: `${process.env.E2E_SHOTS}/stream-mapping-copy.png` })
-  // Its Epics to match: Pedestal #300 only (Choose… on its row, as on Digital Platform's).
-  await row.getByRole('button', { name: `Epics to match ${copyName} Features in` }).click()
+  // STR-29, STR-30: Choose… on the copy's row opens the Epics pop-up itself — its own draft, with Cancel and Save Epics
+  // to Git — and not the Edit dialog; Cancel drops the draft and writes nothing.
+  await row.getByRole('button', { name: `Epics to match ${copyName} Features in`, exact: true }).click()
+  const epics = page.getByRole('dialog', { name: `Epics to match ${copyName} Features in` })
+  await epics.waitFor()
+  assert.deepEqual((await epics.locator('.modal-actions button').allTextContents()).map((label) => label.trim()), ['Cancel', 'Save Epics to Git'])
+  assert.equal(await page.getByRole('dialog', { name: `Edit stream “${copyName}”` }).count(), 0, 'Choose… opens the Epics pop-up, not the stream\'s Edit')
+  await epics.locator('.modal-actions').getByRole('button', { name: 'Cancel' }).click()
+  await epics.waitFor({ state: 'detached' })
+  // Its Epics to match: Pedestal #300 only (⋯ → Edit… on its row, STR-17: the row carries one ⋯ and no Edit button).
+  await row.getByRole('button', { name: `More actions: ${copyName}`, exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Edit…', exact: true }).click()
   const edit = page.getByRole('dialog', { name: `Edit stream “${copyName}”` })
   await edit.getByLabel('Other Epic IDs').fill('300')
   await edit.getByRole('button', { name: 'Save to Git' }).click()
@@ -150,6 +172,84 @@ test('TC-STR-25: a copy of Digital Platform matches in its own Epics and creates
   const create = page.getByRole('dialog').filter({ hasText: 'Under Epic #300' })
   await create.waitFor()
   assert.match(await text(create), /Pedestal releases/)
+  assert.deepEqual(errors, [])
+  await context.close()
+})
+
+// STR-25, STR-29, STR-30 (TC-STR-31): the Epics of a copy of Digital Platform chosen on its Stream mapping row —
+// Choose… → tick → Save Epics to Git writes custom-streams.json once and keeps `copyOf`, so the copy still reads and
+// counts as Digital Platform; Digital Platform's own Epics (the shared settings) are not touched, and its own pop-up
+// keeps the built-in path: one Close, no Save and no limit.
+test('TC-STR-31: the Epics of a copy of Digital Platform chosen from its Stream mapping row — the copy still counts as Digital Platform and Digital Platform\'s own Epics are unchanged', async () => {
+  const name = 'DP copy'
+  const { page, context, errors, gh } = await open()
+  const streamsOf = () => JSON.parse(gh.files()['custom-streams.json'] ?? '{"streams":[]}').streams
+  const entryOf = () => streamsOf().find((entry) => entry.name === name)
+
+  // Duplicate Digital Platform (⋯ → Duplicate stream…).
+  await navigate(page, /Streams$/)
+  const mapping = page.locator('.connection-panel', { hasText: 'STEP 2' })
+  await until(async () => !(await mapping.getByRole('button', { name: '＋ Add stream…' }).isDisabled()), 'the streams file read')
+  await mapping.getByRole('button', { name: 'More actions: Digital Platform', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Duplicate stream…', exact: true }).click()
+  const duplicate = page.getByRole('dialog', { name: 'Duplicate stream Digital Platform' })
+  await duplicate.getByLabel('Name of the new stream').fill(name)
+  await duplicate.getByRole('button', { name: 'Duplicate stream', exact: true }).click()
+  await duplicate.waitFor({ state: 'detached' })
+  await until(() => entryOf()?.copyOf === 'DP', 'the copy saved to Git with copyOf')
+  assert.equal('epics' in entryOf(), false, 'the copy starts on the whole board (Digital Platform chose no Epic)')
+
+  // Its Epics to match cell, as a built-in stream's: Whole board with Choose….
+  const row = mapping.locator(`tr.stream-parent[data-stream="${name}"]`)
+  await row.waitFor()
+  const cell = row.getByRole('button', { name: `Epics to match ${name} Features in`, exact: true })
+  assert.match(await text(row), /Whole board/)
+  await cell.click()
+  const dialog = page.getByRole('dialog', { name: `Epics to match ${name} Features in` })
+  const panel = dialog.locator('.feature-epics')
+  await panel.waitFor()
+  const box = panel.getByRole('checkbox', { name: /#300 Pedestal releases/ })
+  await box.waitFor()
+  assert.match(await text(panel), /Whole board \(no Epic chosen\)/)
+  // Ticking holds a draft: nothing is written, and the row behind the pop-up still reads Whole board.
+  const streamCommits = () => gh.writes.filter((entry) => entry.paths.includes('custom-streams.json'))
+  const before = streamCommits().length
+  await box.check()
+  assert.match(await text(panel), /1 Epic chosen/)
+  assert.equal(streamCommits().length, before, 'a tick writes nothing')
+  assert.equal('epics' in entryOf(), false)
+  // Save Epics to Git: one commit, naming the stream and what changed.
+  await dialog.locator('.modal-actions').getByRole('button', { name: 'Save Epics to Git' }).click()
+  await dialog.waitFor({ state: 'detached' })
+  await until(() => entryOf()?.epics?.join() === '300', 'the Epics saved to custom-streams.json')
+  assert.equal(entryOf().copyOf, 'DP', 'the copy stays a copy of Digital Platform (STR-25)')
+  const commits = streamCommits().slice(before)
+  assert.equal(commits.length, 1, 'one commit for the save')
+  assert.deepEqual(commits[0].paths, ['custom-streams.json'], 'and it writes that file alone')
+  assert.equal(commits[0].message.replace(/ \[by [^\]]+\]$/, ''), `Change stream: ${name} (Epics to match Features in)`)
+  assert.match(await text(row), /1 Epic\b/, 'the row reads the Epics back')
+
+  // Digital Platform is untouched: its own cell still reads Whole board, its pop-up keeps the built-in path (one
+  // Close, no Save Epics to Git, no limit line), and no part of the planning data was written to Git.
+  const dpRow = mapping.locator('tr.stream-parent[data-stream="DP"]')
+  assert.match(await text(dpRow), /Whole board/)
+  await dpRow.getByRole('button', { name: 'Epics to match Digital Platform Features in', exact: true }).click()
+  const dpDialog = page.getByRole('dialog', { name: 'Epics to match Digital Platform Features in' })
+  await dpDialog.locator('.feature-epics').waitFor()
+  assert.deepEqual(await dpDialog.locator('.modal-actions button').allInnerTexts(), ['Close'], 'the built-in footer: one Close')
+  assert.equal(await dpDialog.getByText('At most 100 Epics for this stream').count(), 0, 'no limit on the built-in path')
+  await dpDialog.locator('.modal-actions').getByRole('button', { name: 'Close' }).click()
+  await dpDialog.waitFor({ state: 'detached' })
+  assert.deepEqual(gh.writes.filter((entry) => entry.paths.some((path) => path.startsWith('setup/'))), [], 'releaseSourceSettings.featureEpics is never written by an added stream\'s save')
+
+  // The copy still reads its releases as Digital Platform does, and matches them in its own Epic #300 only.
+  const copy = await releasesOf(page, name)
+  assert.match(copy.lab, /Feature 301 100%/, 'the copy: Lab matched under its Epic #300')
+  assert.doesNotMatch(copy.viewer, /Feature 201/, 'the copy: Viewer\'s Feature is under #100')
+  // Digital Platform keeps the whole board: both releases matched.
+  const dp = await releasesOf(page, /(^|[^A-Za-z])Digital Platform$/)
+  assert.match(dp.viewer, /Feature 201 100%/)
+  assert.match(dp.lab, /Feature 301 100%/)
   assert.deepEqual(errors, [])
   await context.close()
 })

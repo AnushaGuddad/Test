@@ -2,12 +2,12 @@ import { utcMonthKey } from '../businessTime'
 import { useMemo, useState, useSyncExternalStore } from 'react'
 import { EmptyState, Modal, Notice, Panel, Pill, type Tone, Info, RequiredLegend, RequiredMark, SettingsSummary, WriteBlocked } from './ui'
 import { formatDateTime } from '../format'
-import { allStreams, defaultStreams, readsLikeDp, labelOf, sameStream, type StreamDef, defaultMatchThreshold, namesStream, profileForStream, sitStream, streamLabel, streamOfProfile, toolCategoryGuess, toolDocumentsSettingFor, toolQueries, toolRoleLabel, type ToolQueryRole } from '../streams'
+import { allStreams, readsLikeDp, labelOf, sameStream, type StreamDef, defaultMatchThreshold, namesStream, profileForStream, sitStream, streamLabel, streamOfProfile, toolCategoryGuess, toolDocumentsSettingFor, toolQueries, toolRoleLabel, type ToolQueryRole } from '../streams'
 import { ToolQueriesPanel } from './ToolQueriesPanel'
 import { roleQuestion, rolesChanged, streamRoleDiff, streamRoleLabel, streamRoles, streamRoleUse, type RoleQuestion, type StreamRoleKey } from '../streamRoles'
 import { cpReportFor } from '../releaseOverview'
-import { copiedViewName, customStreamsFile, ruleOf, takenConnections, type CustomStreamEntry } from '../customStreams'
-import { useStreamEditor } from './CustomStreamsPanel'
+import { copiedViewName, customStreamsFile, maxEpics, ruleOf, takenConnections, type CustomStreamEntry } from '../customStreams'
+import { sameEpics, useStreamEditor } from './CustomStreamsPanel'
 import { useTableFormulasEnv } from '../useTableFormulas'
 import { tableKey } from '../tableFormulas'
 import { epicMatchStreams, modelFilterSummary, normalizeReleaseSourceSettings, withToolValidationsSettings } from '../releaseSource'
@@ -73,13 +73,19 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
   // CON-124: Remove one of my own Other views (here, from my file in Git, and by a removal marker on my other computers).
   const [removingOwn, setRemovingOwn] = useState<AzureConnectionProfileSummary | null>(null)
   // SET-29: the Epics to match Features in, one cell per stream row: DP, CP, IOCC and Content from the shared settings
-  // (Choose… opens them; View for everyone else), a custom stream's own Epics (set in its Edit), else the whole board.
+  // (Choose… opens them; View for everyone else), an added stream's own Epics from custom-streams.json (STR-29, STR-30:
+  // the same Choose… and View, by the right to change the stream mapping), else the whole board.
   const [epicsFor, setEpicsFor] = useState<string | null>(null)
+  // STR-30: an added stream's ticks are a draft of this page (filled when the pop-up opens, dropped when it closes):
+  // nothing is written while ticking, Save Epics to Git writes it once, Cancel drops it. epicsSave: what the pop-up
+  // shows while it writes and when the write failed (as the Add / Edit stream pop-up does).
+  const [epicsDraft, setEpicsDraft] = useState<number[] | null>(null)
+  const [epicsSave, setEpicsSave] = useState<{ busy: boolean; error: string }>({ busy: false, error: '' })
   // CMR-03: the Model releases from Windchill editor (Tool Owner).
   const [modelEdit, setModelEdit] = useState(false)
   // STR-16: the streams whose sources are folded in the Stream mapping (per visit; every stream starts open).
   const [folded, setFolded] = useState<string[]>([])
-  // STR-17: ＋ Add stream…, Edit and Remove of the streams the Tool Owner adds, on the Stream mapping itself.
+  // STR-17: ＋ Add stream… of the Stream mapping, and Edit… / Remove… of an added stream in the ⋯ menu of its row.
   // STR-21…STR-23: Duplicate stream… — the copy gets the stream's Epics and a copy of the connection it reads.
   const formulas = useTableFormulasEnv()
   const duplicateHooks = {
@@ -105,12 +111,25 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
       return `The connection “${viewName}” copies “${viewNameOf(profile)}” (same server, project and query)${copied ? `, with its ${copied} Formula column${copied === 1 ? '' : 's'}` : ''}.`
     },
   }
-  const streamEditor = useStreamEditor({ git, canManageStreams, isSample: azure.isSample, taken: takenConnections(connectionProfiles), items: azure.items, hooks: duplicateHooks })
+  // STR-30: the Epics an added stream matches its Features in are saved with the stream itself (custom-streams.json in
+  // Git), and the save is recorded in the audit as the built-in streams' Epics are — the planning store is the page's,
+  // so the Stream mapping writes the entry and useStreamEditor calls it with the Epics the file now holds.
+  const auditEpics = (name: string, epics: number[]) => store.update((state) => {
+    state.audits.unshift({ id: crypto.randomUUID(), timestamp: new Date().toISOString(), actor: 'u-owner', action: 'Update', entity: 'CustomStream', entityId: `epics:${name}`, detail: epics.length ? `${name} Features matched in Epics ${epics.map((id) => `#${id}`).join(', ')}` : `${name} Features matched across the whole board` })
+    return state
+  })
+  const streamEditor = useStreamEditor({ git, canManageStreams, isSample: azure.isSample, taken: takenConnections(connectionProfiles), items: azure.items, hooks: duplicateHooks, audit: auditEpics })
   const featureEpics = normalizeReleaseSourceSettings(store.state.releaseSourceSettings).featureEpics ?? {}
   const epicsText = (ids: number[]) => ids.length ? `${ids.length} Epic${ids.length === 1 ? '' : 's'}` : 'Whole board'
-  const epicsCell = (name: string, customEpics?: number[]) => customEpics ? <small className="plain" title="Set in the stream’s Edit">{epicsText(customEpics)}</small>
-    : (epicMatchStreams as readonly string[]).includes(name) ? <><small className="plain">{epicsText(featureEpics[name] ?? [])}</small> <button type="button" className="ghost" aria-label={`Epics to match ${streamLabel(name)} Features in`} onClick={() => setEpicsFor(name)}>{canManage ? 'Choose…' : 'View'}</button></>
-    : <span className="muted">—</span>
+  // SET-29, STR-29: the Epics to match cell of a stream's parent row, the same for a built-in and an added stream — the
+  // number of Epics (or Whole board) and Choose…, View for a viewer who may not change it (an added stream: its own
+  // right, streamEditor.why). A rule that never matches in Epics (Tool Validations, the two Windchill rules) keeps —.
+  // An added stream opens with its saved Epics as the draft (added); a built-in stream has none: its ticks go straight
+  // to the planning data, as they always have.
+  const epicsPick = (stream: StreamDef, ids: number[], may: boolean, added = false) => <><small className="plain">{epicsText(ids)}</small> <button type="button" className="ghost" aria-label={`Epics to match ${labelOf(stream)} Features in`} onClick={() => { setEpicsSave({ busy: false, error: '' }); setEpicsDraft(added ? ids : null); setEpicsFor(stream.name) }}>{may ? 'Choose…' : 'View'}</button></>
+  const epicsCell = (stream: StreamDef) => stream.custom
+    ? ruleOf(stream)?.epics ? epicsPick(stream, streamEditor.epicsOf(stream.name), !streamEditor.why, true) : <span className="muted">—</span>
+    : (epicMatchStreams as readonly string[]).includes(stream.name) ? epicsPick(stream, featureEpics[stream.name] ?? [], canManage) : <span className="muted">—</span>
   const removeBlocked = removalBlocked({ allowed: canRemoveForEveryone, viewingAs, git, isSample: azure.isSample })
   // The connection presets are read from Git at start (connection-presets.json): shown again once they are in.
   useSyncExternalStore(subscribePresets, presetsVersion)
@@ -169,11 +188,11 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
     // STR-02: the built-in streams, then the custom ones (their rule by the built-in stream it is like).
     // CON-154: every connection of an Azure DevOps stream has its row, with its role (streamRoles: the role the app reads
     // it in) — the connection the stream reads first, then the others; a stream without a connection keeps its one row.
-    ...allStreams().flatMap((stream) => { const profile = profileForStream(stream, connectionProfiles), preset = stream.source === 'azure' && !stream.custom ? presetFor(stream.name) : undefined; const own = roles.filter((entry) => entry.stream.name === stream.name); const row = { name: stream.name, group: stream.name, custom: Boolean(stream.custom), customEpics: stream.custom ? stream.epics ?? [] : undefined, timeWriting: false, windchill: stream.source === 'windchill', profile, preset, rule: stream.custom && !readsLikeDp(stream) ? ruleOf(stream)?.label ?? stream.rule : stream.source === 'windchill' ? 'Windchill export' : ruleLabel[stream.rule], where: profile ? whereOf(profile) : preset ? whereOf(placeOf(preset)) : '', query: profile?.query ?? preset?.query ?? '', streamRow: stream.source === 'azure', roleKey: own.find((entry) => entry.profile === profile)?.role as StreamRoleKey | undefined, extra: false }
+    ...allStreams().flatMap((stream) => { const profile = profileForStream(stream, connectionProfiles), preset = stream.source === 'azure' && !stream.custom ? presetFor(stream.name) : undefined; const own = roles.filter((entry) => entry.stream.name === stream.name); const row = { name: stream.name, group: stream.name, custom: Boolean(stream.custom), timeWriting: false, windchill: stream.source === 'windchill', profile, preset, rule: stream.custom && !readsLikeDp(stream) ? ruleOf(stream)?.label ?? stream.rule : stream.source === 'windchill' ? 'Windchill export' : ruleLabel[stream.rule], where: profile ? whereOf(profile) : preset ? whereOf(placeOf(preset)) : '', query: profile?.query ?? preset?.query ?? '', streamRow: stream.source === 'azure', roleKey: own.find((entry) => entry.profile === profile)?.role as StreamRoleKey | undefined, extra: false }
       const tool = stream.rule === 'tool' && !stream.custom
       const further = own.filter((entry) => entry.profile !== profile && !(tool && entry.role === 'documents')).map((entry) => ({ ...row, extra: true, profile: entry.profile, preset: undefined, roleKey: entry.role, rule: streamRoleUse[entry.role] ?? row.rule, where: whereOf(entry.profile), query: entry.profile.query ?? '' }))
       // CMR-03: Content / Model Releases' second source, the S&S IT Windchill export by its folder filter (its own row).
-      if (stream.models && !stream.custom) return [row, ...further, { ...row, name: `${stream.name} · Model releases from Windchill`, modelReleases: true, customEpics: undefined, windchill: false, profile: undefined, preset: undefined, rule: modelFilterSummary(store.state.releaseSourceSettings), where: '', query: '', streamRow: false, roleKey: undefined }]
+      if (stream.models && !stream.custom) return [row, ...further, { ...row, name: `${stream.name} · Model releases from Windchill`, modelReleases: true, windchill: false, profile: undefined, preset: undefined, rule: modelFilterSummary(store.state.releaseSourceSettings), where: '', query: '', streamRow: false, roleKey: undefined }]
       // TVL-19: Tool Validations' second query, the Signed documents (its own row; Add query names it so it is found).
       // STR-16: CP reads its release names from a second connection (QV-44): a row for it while there is none.
       if (stream.rule === 'cp' && !stream.custom && !further.length) return [row, { ...row, name: `${stream.name} · ${streamRoleLabel.names}`, cpNames: true, addAs: 'CP Releases', profile: undefined, preset: undefined, roleKey: undefined, rule: streamRoleUse.names!, where: '', query: '', streamRow: false }]
@@ -405,23 +424,28 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
     {show('mapping') && <Panel className="connection-panel" eyebrow="STEP 2" title="Stream mapping" info={<ul><li>Which server, project and query feed each stream. Time Writing (QMS-0025) is the team's backlog; Digital Platform, Clinical Platform, Interoperability, Content and Tool Validations are queries on the on-prem DHP.Vault project; Service Platform and IEN (Capabilities) come from the Windchill exports named like their keys “S&amp;S IT” and “ECP”.</li><li>Release rules: Digital Platform — name from the Area Path, number from the Iteration Path. Interoperability — Type of Release from the Area Path segment after “IOCC”, name from the Title. Others — a “Release x.y.z” path segment. Digital Platform and Interoperability are matched to QMS-0025 Features fuzzily; the best Feature counts at the threshold.</li><li>Each stream is a row with its sources under it, each with its role (▾ / ▸ folds them). Digital Platform reads its Release query and counts by its milestone dates (Completed: the DDT Date; Supported: a milestone Done).</li><li><strong>＋ Add stream…</strong> (Tool Owner, “Change the stream mapping”) adds a stream without a new version of the app: a name, its source (an Azure DevOps query connection or a Windchill export named like the stream) and one of the app's release rules. It gets its Release page, its Pulse Check line, the Dashboard counts and the Monthly pack like every stream, and is kept in the shared setup in Git ({customStreamsFile}).</li><li>The mapping is shared with everyone through Git (azure-views.json); roles with “Manage shared settings” change it. Everyone else only enters their PAT per server.</li></ul>}
       action={<div className="button-row"><button type="button" className="ghost" disabled={Boolean(streamEditor.why)} title={streamEditor.why || 'Add a stream'} onClick={streamEditor.add}>＋ Add stream…</button>{canManageStreams && candidates.length > 0 && <button type="button" className="ghost" disabled={Boolean(removeBlocked)} title={removeBlocked || undefined} onClick={() => setCleaning(true)}>Clean up duplicates… ({candidates.length})</button>}{canManageStreams && git?.connected && !git.readOnly && !azure.isSample && <button type="button" className="ghost" title="Write this browser's stream mapping to the shared setup in Git now; every other user gets it at their next start" onClick={() => void shareMapping('stream mapping')}>Save stream mapping to Git</button>}{mapping.some((row) => !row.profile && row.preset && !row.timeWriting && presetHasPat(row.preset)) && <button type="button" className="primary" onClick={() => { for (const row of mapping) if (!row.profile && row.preset && !row.timeWriting && presetHasPat(row.preset)) setUpStream(row.preset) }}>Set up all with saved PATs</button>}<label className="inline-select">Fuzzy match threshold<input type="number" min={1} max={100} step={1} value={threshold} disabled={!canManage} aria-label="Fuzzy match threshold (%)" onChange={(event) => { const value = Math.round(Number(event.target.value)); if (value >= 1 && value <= 100) store.update((draft) => { draft.releaseSourceSettings = { ...normalizeReleaseSourceSettings(draft.releaseSourceSettings), matchThreshold: value }; return draft }) }} />%</label></div>}>
       {canManageStreams && git?.connected && git.dirty && <GitSyncBar git={git} />}
-      <WriteBlocked reason={streamEditor.why ? `＋ Add stream…, Edit and Remove of an added stream: ${streamEditor.why}` : ''} />
+      {/* STR-07, UI-STANDARDS §3: one reason line above the table for every control it disables — ＋ Add stream… and the
+          items of a stream row's ⋯, named as the menu names them (the sibling line of Remove / Delete for everyone). */}
+      <WriteBlocked reason={streamEditor.why ? `＋ Add stream…, and Edit… / Duplicate stream… / Remove… (⋯ of a stream’s row): ${streamEditor.why}` : ''} />
       {streamEditor.notices}
       {!canManageStreams && <Notice tone="info">The stream mapping (servers, projects and queries of Digital Platform, Clinical Platform, Interoperability, Content / Model Releases, Tool Validations and Digital Platform's data sets, and the Windchill folder filter of Content / Model Releases) is set by the Tool Owner (CON-93) and comes from Git: changes made here are replaced by the shared mapping at the next start. Enter your PAT per server above.</Notice>}
       {canManageStreams && <Notice tone="info">Changes you make to the stream mapping are saved to the shared setup in Git right away and replace every other user's mapping at their next start.</Notice>}
-      <div className="azure-table"><table><thead><tr><th>Stream</th><th>Role</th><th>In use</th><th>Server · project</th><th>Query</th><th>Rule</th><th>Epics to match</th><th>Status</th><th /></tr></thead><tbody>
+      <div className="azure-table"><table><thead><tr><th>Stream</th><th>Role</th><th>In use</th><th>Server · project</th><th>Query</th><th>Rule</th><th>Epics to match</th><th>Status</th><th>Actions</th></tr></thead><tbody>
         {groups.filter((group) => !stream || group.key === stream).flatMap((group) => {
           const open = !folded.includes(group.key), [groupTone, groupLabel] = groupStatus(group.rows), added = group.added
-          // STR-26: a copy of a built-in stream (Duplicate stream…) is shown as the built-in stream is: no badge, no rule
-          // line, Epics with Choose… (its Edit), and Edit / Remove in its ⋯.
-          const copy = Boolean(added && group.stream?.copyOf && defaultStreams.some((entry) => entry.name === group.stream?.copyOf))
           const parent = <tr key={`stream:${group.key}`} className="stream-parent" data-stream={group.key}>
-            <td><button type="button" className="text-button stream-toggle" aria-expanded={open} aria-label={`${open ? 'Fold' : 'Show'} the sources of ${group.label}`} onClick={() => setFolded(open ? [...folded, group.key] : folded.filter((key) => key !== group.key))}>{open ? '▾' : '▸'}</button><strong>{group.label}</strong>{group.stream?.custom && !copy && <Pill tone="info">Added by the Tool Owner</Pill>}{group.stream?.copyOf && !copy && <small className="muted">Duplicate of {streamLabel(group.stream.copyOf)}</small>}</td>
-            <td colSpan={5}><small className="plain">{group.rows.length} source{group.rows.length === 1 ? '' : 's'}: {group.rows.map(roleText).join(' · ')}</small>{added && !copy && group.stream && <small className="muted">{ruleOf(group.stream)?.label ?? group.stream.rule} · Feature matching: {group.stream.source === 'azure' ? added.fuzzy ? 'Fuzzy (percentage)' : 'Exact' : 'Release name and number'}{added.aliases?.length ? ` · Earlier names: ${added.aliases.join(', ')}` : ''}</small>}</td>
-            <td>{copy && added && group.stream ? <><small className="plain">{epicsText(group.stream.epics ?? [])}</small> <button type="button" className="ghost" aria-label={`Epics to match ${group.label} Features in`} disabled={Boolean(streamEditor.why)} title={streamEditor.why || undefined} onClick={() => streamEditor.edit(added)}>{canManageStreams ? 'Choose…' : 'View'}</button></> : group.stream ? epicsCell(group.key, group.stream.custom ? group.stream.epics ?? [] : undefined) : <span className="muted">—</span>}</td>
+            <td><button type="button" className="text-button stream-toggle" aria-expanded={open} aria-label={`${open ? 'Fold' : 'Show'} the sources of ${group.label}`} onClick={() => setFolded(open ? [...folded, group.key] : folded.filter((key) => key !== group.key))}>{open ? '▾' : '▸'}</button><strong>{group.label}</strong></td>
+            <td colSpan={5}><small className="plain">{group.rows.length} source{group.rows.length === 1 ? '' : 's'}: {group.rows.map(roleText).join(' · ')}</small></td>
+            <td>{group.stream ? epicsCell(group.stream) : <span className="muted">—</span>}</td>
             <td><Pill tone={groupTone}>{groupLabel}</Pill></td>
-            <td><div className="button-row nowrap">{added && !copy && <><button type="button" className="ghost" disabled={Boolean(streamEditor.why)} title={streamEditor.why || `Change or rename ${added.name}`} onClick={() => streamEditor.edit(added)}>Edit</button><button type="button" className="text-button danger-text" disabled={Boolean(streamEditor.why)} title={streamEditor.why || `Remove ${added.name}`} onClick={() => streamEditor.remove(added)}>Remove</button></>}
-              {group.stream && (() => { const source = group.stream, blocked = streamEditor.duplicateWhy(source); return <ViewActions label={group.label} items={[...(copy && added ? [{ key: 'edit', label: 'Edit…', disabled: Boolean(streamEditor.why), title: streamEditor.why || `Change or rename ${added.name}`, onClick: () => streamEditor.edit(added) }, { key: 'remove', label: 'Remove…', danger: true, disabled: Boolean(streamEditor.why), title: streamEditor.why || `Remove ${added.name}`, onClick: () => streamEditor.remove(added) }] : []), { key: 'duplicate', label: 'Duplicate stream…', disabled: Boolean(blocked), title: blocked || `A new stream with the rules and settings of ${group.label}`, onClick: () => streamEditor.duplicate(source) }]} /> })()}</div></td>
+            {/* STR-17, STR-21: one ⋯ menu for every stream row — Edit… and Remove… of an added stream next to Duplicate
+                stream…, each disabled with its reason as the tooltip (never hidden), Remove… last. */}
+            <td><div className="button-row nowrap">
+              {group.stream && (() => { const source = group.stream, blocked = streamEditor.duplicateWhy(source); return <ViewActions label={group.label} items={[
+                ...(added ? [{ key: 'edit', label: 'Edit…', disabled: Boolean(streamEditor.why), title: streamEditor.why || `Change or rename ${added.name}`, onClick: () => streamEditor.edit(added) }] : []),
+                { key: 'duplicate', label: 'Duplicate stream…', disabled: Boolean(blocked), title: blocked || `A new stream with the rules and settings of ${group.label}`, onClick: () => streamEditor.duplicate(source) },
+                ...(added ? [{ key: 'remove', label: 'Remove…', danger: true, disabled: Boolean(streamEditor.why), title: streamEditor.why || `Remove ${added.name}`, onClick: () => streamEditor.remove(added) }] : []),
+              ]} /> })()}</div></td>
           </tr>
           return [parent, ...(open ? group.rows.map((row) => { const [tone, label] = row.profile ? statusTone(row.profile) : ['warning' as Tone, row.windchill ? 'Windchill export' : 'Not mapped']; const status = row.profile ? connectionStatus[row.profile.id] : undefined
           // CMR-03: the folder filter row — a summary and Edit… for the Tool Owner (streams.manage), read only for everyone else.
@@ -464,10 +488,42 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
     {show('mapping') && streamEditor.dialogs}
     {/* SET-29, AR-051: the Epics to match Features in of one stream, from its row. */}
     {modelEdit && <ModelReleaseSettingsDialog store={store} onClose={() => setModelEdit(false)} />}
-    {epicsFor && <Modal title={`Epics to match ${streamLabel(epicsFor)} Features in`} eyebrow="STREAMS · STREAM MAPPING" form={false} onClose={() => setEpicsFor(null)}>
-      <FeatureEpicsPanel store={store} items={azure.items} canManage={canManage} fixed={epicsFor} />
-      <div className="modal-actions"><button type="button" className="primary" onClick={() => setEpicsFor(null)}>Done</button></div>
-    </Modal>}
+    {/* STR-29, STR-30: an added stream's own Epics (custom-streams.json in Git, at most maxEpics) are ticked as a draft
+        of this page and written once by Save Epics to Git; Cancel drops the draft and writes nothing, and × or Escape
+        ask the unsaved-changes question (dirty). A built-in stream's Epics come from the shared settings: every tick
+        applies to the planning data at once and is shared later by Save to Git, so that path keeps its one Close. */}
+    {epicsFor && (() => {
+      const entry = streamEditor.entries.find((item) => sameStream(item.name, epicsFor))
+      const may = entry ? !streamEditor.why : canManage
+      const draft = entry ? epicsDraft ?? streamEditor.epicsOf(entry.name) : null
+      const changed = Boolean(entry && draft && !sameEpics(draft, streamEditor.epicsOf(entry.name)))
+      const nothingToSave = `Nothing to save: these are the Epics saved in ${customStreamsFile}. Tick or untick one to make a change.`
+      const close = () => { setEpicsFor(null); setEpicsDraft(null); setEpicsSave({ busy: false, error: '' }) }
+      const save = async () => {
+        if (!entry || !draft) return
+        setEpicsSave({ busy: true, error: '' })
+        // A failed write keeps the draft and shows why, so it can be tried again.
+        try { await streamEditor.saveEpics(entry.name, draft); close() }
+        catch (failure) { setEpicsSave({ busy: false, error: failure instanceof Error ? failure.message : String(failure) }) }
+      }
+      // form (UI-STANDARDS §4): the draft of an added stream is input, so a click beside the pop-up leaves it open and
+      // only ×, Escape and the two buttons close it (× and Escape ask while the draft differs). A built-in stream's
+      // ticks apply at once, so that path keeps form={false} and closes on a click beside it as before.
+      return <Modal title={`Epics to match ${streamLabel(epicsFor)} Features in`} eyebrow="STREAMS · STREAM MAPPING" form={Boolean(entry)} {...(entry ? { dirty: changed } : {})} onClose={() => { if (!epicsSave.busy) close() }}>
+        {entry && <WriteBlocked reason={streamEditor.why ? `Epics of the added stream “${entry.name}”: ${streamEditor.why}` : ''} />}
+        <FeatureEpicsPanel store={store} items={azure.items} canManage={may && !epicsSave.busy} fixed={epicsFor}
+          {...(entry && draft ? { chosen: draft, limit: maxEpics, onApply: setEpicsDraft } : {})} />
+        {epicsSave.error && <Notice tone="error">{epicsSave.error}</Notice>}
+        {/* Two footers, never both (UI-STANDARDS §3, §6): a draft is a form — Cancel (ghost) then the main action
+            Save Epics to Git (primary); the built-in path applies every tick at once, so it is any other editor and is
+            followed by Close (§3 forbids Done). The disabled Save says why in a visible line above the buttons, not
+            only in its tooltip; a viewer without the right is told by the line above the list, so one line shows. */}
+        {entry && <WriteBlocked reason={may && !changed && !epicsSave.busy ? nothingToSave : ''} />}
+        {entry
+          ? <div className="modal-actions"><button type="button" className="ghost" disabled={epicsSave.busy} onClick={close}>Cancel</button><button type="button" className="primary" disabled={epicsSave.busy || !changed} title={changed ? undefined : nothingToSave} onClick={() => void save()}>{epicsSave.busy ? 'Saving to Git…' : 'Save Epics to Git'}</button></div>
+          : <div className="modal-actions"><button type="button" className="primary" onClick={close}>Close</button></div>}
+      </Modal>
+    })()}
     {show('mapping') && !stream && <ConnectionPresetsPanel git={git} canManageStreams={canManageStreams} viewingAs={viewingAs} isSample={azure.isSample} connections={presetConnections} />}
     {show('mapping') && !stream && <ToolQueriesPanel store={store} profiles={connectionProfiles} canManage={canManageStreams} />}
     {show('mapping') && !stream && git && <RemovedConnections git={git} azure={azure} canShare={canManageStreams} />}
