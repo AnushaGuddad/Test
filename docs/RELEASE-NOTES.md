@@ -2,6 +2,17 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v22.5.0 — 2026-12-19
+
+- **Stream mapping loads by itself** (GIT-60) — a newer Streams file in Git loads at start and while the app is open as the background job Load latest Release Details, without a pop-up or a click; the pop-up shows only when the load failed.
+- **Windchill exports load by themselves** (GIT-61) — the Windchill exports and the added streams newer in Git load after start and after every check while the app is open; a failure is listed in Background jobs (KB-356).
+- **Opening a stream page checks Git** (GIT-62) — opening a Release page, a Windchill export or Admin → Streams checks Git at once (at most once a minute).
+- **The new version loads without a click** (UPD-10) — after a newer deploy the page shows "Loading the new version…" and loads it.
+- **A copy of a built-in stream looks like it** (STR-26) — in the Stream mapping a copy of Digital Platform has no badge, Choose… for its Epics, Edit… and Remove… in ⋯, and Digital Platform's rule text.
+- **A copy of Digital Platform counts like it** (STR-27) — its Release page shows Releases, Completed, Supported and What was counted (KB-357).
+
+PR #288.
+
 ## v22.4.1 — 2026-12-19
 
 - **Ruflo agent tooling** — ruflo 3.88.0 is set up for Claude Code in the repository (agents, skills, commands, hooks and an MCP server); its plugins stay off and the project rules take precedence (DEVELOPMENT-PROCESS §4.1, SM-818, LIM-739). Nothing in the app changes.
