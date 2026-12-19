@@ -406,6 +406,8 @@ Cases marked **UAT** are also run in acceptance testing.
 
 **TC-NAV-61 Home's head buttons add a row; a Dashboard or query page opens** — Req NAV-62, NAV-60 — L1 `home-page-button.test.mjs` ("KB-347 (NAV-62): a page’s Home button has a background of its own — the accent with white text, in light and dark (TC-NAV-61)", "NAV-62: Home’s head buttons — a table page’s button adds a row in its own row form on Home (with the page’s rights and save), a Dashboard or query page opens; no Quick links tile (TC-NAV-61)"). Expected: no Quick links tile; the head buttons are built from the pages with Show a button on Home; a table page's button opens HomeAddRow (the page's RowDrawer, new row, its rights via pageRights and the ondemand.edit reason, its own rowSave), a Dashboard or Table (Query) page's button opens the page; the buttons sit after the Record buttons and before ＋ Add page…; HomeAddRow is loaded on demand.
 
+**TC-NAV-64 Tool Validations sources under Release Details, not Other views** — Req NAV-63, NAV-32 — L1 `menu-order.test.mjs` ("NAV-63: the connections and Windchill exports that are Tool Validations sources are listed under Release Details, not Other views (TC-NAV-64)"); browser check: a connection added as a Tool Validations source (Another Azure DevOps query) is in the menu under Release Details after Tool Validations and no longer under Other views.
+
 **TC-NAV-50 Pages fill the width inside a border, with set margins** — Req NAV-50 — L1 `page-layout.test.mjs` ("NAV-50: the page margins default to 10 / 20 / 10 / 20 px with a border"; "NAV-50: each side is kept between 0 and 64 px; anything else falls back to its default"; "NAV-50: a saved layout is read back; a broken saved value gives the defaults"; "NAV-50: applying sets one CSS variable per side and turns the border off only when asked"); E2E `shell.e2e.mjs` ("TC-NAV-50: every page fills the width beside the menu inside a border, with the margins of Look & feel, also when the menu is folded"); browser check in the desktop app: fold the menu — the page widens; set Left to 40 — the gap grows at once.
 
 **TC-NAV-45 My page usage** — Req NAV-45 — L1 `usage-counts.test.mjs` ("NAV-45: page usage is off until turned on; nothing is counted or stored while off (TC-NAV-45)"; "NAV-45: on, each opening of a page counts; off deletes the counts; most used first (TC-NAV-45)"; "NAV-45: a tampered or broken entry is read safely (TC-NAV-45)"); E2E `shell.e2e.mjs` ("TC-NAV-45: My page usage is off by default; turned on, it counts the pages opened in this browser; off deletes the counts"); inspection: an exported JSON backup and a Git snapshot contain no usage counts.
@@ -3357,6 +3359,15 @@ Pre: as TC-OND-156. Steps: enter each formula and read the field and the rows. E
 
 **TC-PGB-31 Show a button on Home: stored with the page's place, label default, menu order, only pages the viewer sees** — Req PGB-40, NAV-60 — L1 `home-page-button.test.mjs` ("PGB-40: the Home button is a field of the page’s place — written only when set, kept by edits and moves, read back, merged (TC-PGB-31)", "NAV-60: Home’s Quick links — the flagged pages in the menu’s order, the label chosen or the page’s name, the page’s icon (TC-PGB-31)", "NAV-60: only the pages the viewer sees — hidden, removed and pages the viewer may not open have no button (TC-PGB-31)", "PGB-40: the button label — empty or the page’s name keeps none (the page’s name, following a rename), another is kept (TC-PGB-31)"); browser check: Add page shows Show a button on Home not ticked when opened from the menu; ticking it shows Button label with the page name as placeholder.
 
+**TC-PGB-34 Order of the menu groups: built-in groups move too, the sidebar follows, the order is kept and merged** — Req PGB-44, PGB-45, PGB-04 — **UAT** — L1 `menu-order.test.mjs` ("PGB-44: every group moves, built-in ones too; the order is kept in menu-layout.json, read back, and a layout without it keeps the default order (TC-PGB-34)"); E2E `menu-order.e2e.mjs` ("TC-PGB-34: the Tool Owner moves the built-in group My Work up and Pulse Check up in Data Insights — the sidebar follows at once, menu-layout.json keeps the order"); browser check: Admin → Pages & reports → Menu groups & pages shows ↑ ↓ on every group, the first ↑ and last ↓ disabled; after ↑ on My Work the sidebar shows My work above Data insights and Admin last; Restore the default order puts them back.
+
+**TC-PGB-35 Two saves that move groups are merged; an older app version keeps the default order; Home buttons follow** — Req PGB-44, NAV-62 — L1 `menu-order.test.mjs` ("PGB-44, GIT-17: two saves that move groups are merged field by field; a save of an older app version keeps the default order; Home buttons follow the order (TC-PGB-35)").
+
+**TC-PGB-36 The pages of the tool in a built-in group move among themselves** — Req PGB-45 — L1 `menu-order.test.mjs` ("PGB-45: the pages of the tool in a built-in group move among themselves (Team Capacity, Pulse Check …); the order is kept per group, unknown ids dropped (TC-PGB-36)"); E2E `menu-order.e2e.mjs` ("TC-PGB-34: …", Pulse Check up); browser check: Team Capacity and Pulse Check are rows of Data Insights in the Pages table with ↑ ↓.
+
+**TC-PGB-37 Tab pages listed under their host, without ↑ ↓; ↑ ↓ skip tabs and hidden pages** — Req PGB-46 — L1 `menu-order.test.mjs` ("PGB-46: ↑ ↓ of an added page skip the tab pages and move a shown page past hidden ones, so every move changes the menu (TC-PGB-37)"); E2E `menu-order.e2e.mjs` ("TC-PGB-37: the tab pages of Tool Validations and of an added page are listed under their host, without ↑ ↓, and stay out of the menu").
+
+**TC-PGB-38 A page renamed by someone else is shown with its new name without a reload** — Req PGB-47, GIT-18, GIT-21 — L1 `menu-order.test.mjs` ("PGB-47: a page renamed elsewhere (its file moved) is read again when the folder is listed, unless it is the page in use with unsaved edits (TC-PGB-38)"); E2E `menu-order.e2e.mjs` ("TC-PGB-38: a page renamed by someone else shows its new name in the menu and on Menu groups & pages, without a reload"); also with `E2E_CPU_SLOWDOWN=4`.
 **TC-PGB-32 Team Capacity's tabs: the file, the merge, the rights, a lost list found again** — Req PGB-41, PGB-42, PGB-43 — L1 `builtin-page-tabs.test.mjs` ("PGB-42: the file keeps the tabs and co-owners of Team Capacity only, validated; an empty list is written as before (TC-PGB-32)", "PGB-42: two saves merge — a tab each person added stays, a removal and a rename are kept, co-owners merge as sets (TC-PGB-32)", "PGB-41, PGB-43: who changes Team Capacity’s tabs — the Tool Owner and its co-owners; only the Tool Owner names the co-owners (TC-PGB-32)", "PGB-41, PGB-38: a tab page names Team Capacity, so a lost list is found again and put back (TC-PGB-32)"): `builtin-page-tabs.json` holds `pages.teamcapacity` with `owners` (work emails, lower case) and `tabs` (`id`, `name`, the rules of PGB-37); another page id is dropped; a file that is not this file is refused; two saves merge the tabs by id and the co-owners as sets; Team Capacity's tab pages go to its own menu group (Data insights); no added page takes the id `teamcapacity`; a newer file opens Team Capacity afresh (GIT-18). Rights: the Tool Owner and a co-owner — not a role right alone; nothing without the roles file, in View as, without Git, with a read-only token or the sample; only the Tool Owner names the co-owners. Browser check: as the Tool Owner, ⋯ → Co-owners… on Team Capacity, add a person, Save to Git — `builtin-page-tabs.json` lists their work email.
 
 **TC-PGB-33 A co-owner adds a tab to Team Capacity; someone else cannot** — Req PGB-41, PGB-42, PGB-43 — **UAT** — E2E `team-capacity-tabs.e2e.mjs` ("TC-PGB-33: a co-owner of Team Capacity adds a tab — it shows after Team Capacity’s own content, saved in builtin-page-tabs.json; its page is hidden and names Team Capacity", "TC-PGB-33: someone who is not a co-owner sees Team Capacity’s tab, read only, and cannot add a tab"); UAT: as a co-owner of Team Capacity (not the Tool Owner) open Team Capacity, ⋯ → ＋ Add tab…, name it "Leave plans", keep Table (Build your own), Add tab — the tab row shows Team Capacity first and Leave plans second, open; Co-owners… is disabled; the new tab is not in the menu; as someone who is not a co-owner open Team Capacity — Leave plans shows its rows read only; ＋ Add tab… and Tabs… are disabled with "Only the Tool Owner and the co-owners of Team Capacity add and change its tabs".
@@ -5922,7 +5933,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | NAV-29 | TC-NAV-29 |
 | NAV-30 | TC-NAV-30 |
 | NAV-31 | TC-NAV-31 |
-| NAV-32 | TC-NAV-17, TC-NAV-32 |
+| NAV-32 | TC-NAV-17, TC-NAV-32, TC-NAV-64 |
 | NAV-33 | TC-NAV-33 |
 | NAV-34 | TC-NAV-34 |
 | NAV-36 | TC-NAV-36, TC-BKL-52 |
@@ -5952,6 +5963,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | NAV-60 | TC-NAV-60, TC-PGB-31, TC-NAV-61 |
 | NAV-61 | TC-NAV-60 |
 | NAV-62 | TC-NAV-60, TC-NAV-61 |
+| NAV-63 | TC-NAV-64 |
 | CON-01…03 | TC-CON-01 |
 | CON-04…08, CON-19 | TC-CON-02 |
 | CON-09 | TC-CON-03 |
@@ -6786,7 +6798,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | PGB-01 | TC-PGB-01, TC-PGB-07, TC-PGB-17 |
 | PGB-02 | TC-PGB-01, TC-PGB-03, TC-PGB-04 |
 | PGB-03 | TC-PGB-01, TC-PGB-02, TC-PGB-08 |
-| PGB-04 | TC-PGB-01, TC-PGB-03, TC-PGB-11 |
+| PGB-04 | TC-PGB-01, TC-PGB-03, TC-PGB-11, TC-PGB-34 |
 | PGB-05 | TC-PGB-01, TC-PGB-09, TC-PGB-17 |
 | PGB-06 | TC-PGB-01, TC-PGB-04, TC-PGB-11 |
 | PGB-07 | TC-PGB-11, TC-PGB-19 |
@@ -6822,6 +6834,10 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | PGB-38 | TC-PGB-29 |
 | PGB-39 | TC-PGB-30 |
 | PGB-40 | TC-PGB-31, TC-NAV-60 |
+| PGB-44 | TC-PGB-34, TC-PGB-35 |
+| PGB-45 | TC-PGB-34, TC-PGB-36 |
+| PGB-46 | TC-PGB-37 |
+| PGB-47 | TC-PGB-38 |
 | PGB-41 | TC-PGB-32, TC-PGB-33 |
 | PGB-42 | TC-PGB-32, TC-PGB-33 |
 | PGB-43 | TC-PGB-32, TC-PGB-33 |
@@ -7660,7 +7676,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-05 | TC-MON-07, TC-FET-11, TC-FET-13, TC-FET-14 |
 | UC-06 | TC-ATM-01…11, TC-ATM-21, TC-ATM-22, TC-ATM-23, TC-ATM-24, TC-ATM-25, TC-ATM-26, TC-ATM-27, TC-BKL-50, TC-TWN-03, TC-CON-20, TC-CON-33, TC-CON-34, TC-CON-43, TC-BKL-30, TC-BKL-31, TC-BKL-32, TC-SPD-07, TC-SPD-08, TC-NAV-59 |
 | UC-07 | TC-BKL-01…09, TC-BKL-34, TC-BKL-35, TC-BKL-36, TC-BKL-37, TC-BKL-38, TC-BKL-39, TC-BKL-40, TC-BKL-41, TC-BKL-42, TC-BKL-15, TC-BKL-16, TC-BKL-17, TC-BKL-18, TC-BKL-19, TC-BKL-20, TC-BKL-21, TC-BKL-22, TC-BKL-23, TC-BKL-24, TC-BKL-25, TC-BKL-26, TC-BKL-27, TC-BKL-28, TC-DPF-06, TC-NAV-36, TC-CON-23, TC-CON-25…27, TC-CON-29…32, TC-CON-35, TC-BKL-43, TC-BKL-47, TC-BKL-48, TC-BKL-49, TC-BKL-50, TC-BKL-51, TC-UI-35, TC-SET-37, TC-MON-12, TC-BKL-52, TC-BKL-53, TC-BKL-54, TC-BKL-55, TC-BKL-56, TC-NAV-59 |
-| UC-08 | TC-QV-01…05, TC-FET-07, TC-CON-08, TC-CON-11…16, TC-QV-08, TC-QV-09, TC-QV-10, TC-QV-11, TC-QV-12, TC-QV-13, TC-QV-14, TC-QV-15, TC-QV-16, TC-CON-37, TC-CON-38, TC-CON-39, TC-CON-40, TC-CON-41, TC-QV-18, TC-QV-19, TC-QV-20, TC-QV-21, TC-QV-22, TC-CON-42, TC-QV-41, TC-QV-42, TC-CON-61, TC-NAV-51, TC-QV-43, TC-QV-44, TC-QV-45, TC-QV-46, TC-STR-01…10, TC-QV-53, TC-QV-54, TC-CON-104, TC-UI-13…16, TC-TVL-14…18, TC-CON-68, TC-CON-69, TC-UI-18, TC-UI-19, TC-UI-20…25, TC-CON-72, TC-CON-74, TC-QV-55, TC-QV-56, TC-STR-11…16, TC-QV-75, TC-QV-76, TC-QV-77, TC-QV-78, TC-QV-79, TC-QV-80, TC-QV-83, TC-QV-84, TC-QV-85, TC-QV-93, TC-QV-86…90, TC-QV-94, TC-CON-124, TC-CON-126, TC-TVL-64, TC-TVL-66, TC-UI-56, TC-UI-58 |
+| UC-08 | TC-QV-01…05, TC-FET-07, TC-CON-08, TC-CON-11…16, TC-QV-08, TC-QV-09, TC-QV-10, TC-QV-11, TC-QV-12, TC-QV-13, TC-QV-14, TC-QV-15, TC-QV-16, TC-CON-37, TC-CON-38, TC-CON-39, TC-CON-40, TC-CON-41, TC-QV-18, TC-QV-19, TC-QV-20, TC-QV-21, TC-QV-22, TC-CON-42, TC-QV-41, TC-QV-42, TC-CON-61, TC-NAV-51, TC-QV-43, TC-QV-44, TC-QV-45, TC-QV-46, TC-STR-01…10, TC-QV-53, TC-QV-54, TC-CON-104, TC-UI-13…16, TC-TVL-14…18, TC-CON-68, TC-CON-69, TC-UI-18, TC-UI-19, TC-UI-20…25, TC-CON-72, TC-CON-74, TC-QV-55, TC-QV-56, TC-STR-11…16, TC-QV-75, TC-QV-76, TC-QV-77, TC-QV-78, TC-QV-79, TC-QV-80, TC-QV-83, TC-QV-84, TC-QV-85, TC-QV-93, TC-QV-86…90, TC-QV-94, TC-CON-124, TC-CON-126, TC-TVL-64, TC-TVL-66, TC-NAV-64, TC-UI-56, TC-UI-58 |
 | UC-09 | TC-OV-11…15, TC-CAP-35, TC-CAP-01, TC-CAP-02, TC-CAP-03, TC-CAP-08, TC-CAP-10, TC-CAP-11, TC-CAP-12, TC-CAP-13, TC-CAP-14, TC-CAP-15, TC-CAP-16, TC-CAP-17, TC-CAP-18, TC-CAP-19, TC-CAP-20, TC-CAP-21, TC-CAP-22, TC-CAP-23, TC-CAP-24, TC-CAP-25, TC-CAP-26, TC-CAP-27, TC-QV-17, TC-CON-21, TC-QV-10, TC-QV-11, TC-QV-21, TC-CHT-17, TC-CHT-19, TC-CAP-36, TC-CAP-37, TC-CAP-38, TC-CAP-39, TC-CAP-42, TC-CAP-43, TC-CAP-44, TC-CAP-45, TC-CAP-46, TC-CAP-47, TC-CAP-48, TC-CAP-49, TC-CAP-50, TC-CAP-51, TC-UI-31, TC-CAP-52, TC-CAP-53, TC-UI-32, TC-UI-33, TC-CAP-54, TC-CAP-55, TC-UI-34, TC-CAP-56, TC-CAP-57 |
 | UC-10 | TC-OV-11 (Months, Streams), TC-OV-13 |
 | UC-11 | TC-BAS-01…04 |
@@ -7690,7 +7706,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-35 | TC-ADM-01, TC-ADM-02, TC-ADM-03 |
 | UC-36 | TC-STT-01, TC-STT-02, TC-STT-03, TC-STT-04, TC-STT-05, TC-STT-06 |
 | UC-37 | TC-OND-01…34, TC-OND-40…65, TC-OND-90…103, TC-OND-120…126, TC-OND-128, TC-OND-129, TC-OND-131…158, TC-CHT-01…42, TC-CHT-50…79, TC-UI-20, TC-UI-25 |
-| UC-38 | TC-CHT-02, TC-CHT-11, TC-CHT-13…27, TC-CHT-29…37, TC-CHT-39, TC-CHT-40, TC-CHT-42, TC-CHT-50…57, TC-CHT-59, TC-CHT-60…69, TC-CHT-71, TC-CHT-72, TC-CHT-73…79, TC-DSH-01…23, TC-OND-129, TC-OND-131, TC-OND-133, TC-OND-135…137, TC-PGB-01…33, TC-TVL-12, TC-TVL-23, TC-TVL-47 |
+| UC-38 | TC-CHT-02, TC-CHT-11, TC-CHT-13…27, TC-CHT-29…37, TC-CHT-39, TC-CHT-40, TC-CHT-42, TC-CHT-50…57, TC-CHT-59, TC-CHT-60…69, TC-CHT-71, TC-CHT-72, TC-CHT-73…79, TC-DSH-01…23, TC-OND-129, TC-OND-131, TC-OND-133, TC-OND-135…137, TC-PGB-01…31, TC-TVL-12, TC-TVL-23, TC-TVL-47, TC-PGB-34, TC-PGB-35, TC-PGB-36, TC-PGB-37, TC-PGB-38, TC-PGB-01…33 |
 | UC-39 | TC-TVL-01…51, TC-TVL-01…33, TC-TVL-01…40, TC-TVL-54, TC-TVL-68, TC-TVL-64…67, TC-CON-125, TC-TVL-69, TC-TVL-70, TC-TVL-71…74 |
 | UC-40 | TC-CON-110, TC-CON-111, TC-EPS-10, TC-PIR-01…61, TC-PIR-64…68, TC-PIR-75…79, TC-PIR-81…119, TC-PIR-140…145, TC-PIR-150…175, TC-PIR-180…195, TC-PIR-210…214, TC-PIR-220…226, TC-PIR-230…238, TC-PIR-240…257, TC-PIR-260…315, TC-PIR-319…343, TC-PIR-319…346, TC-PIR-347, TC-PIR-348, TC-PIR-355…357, TC-PIR-359…369, TC-PIR-370…374, TC-PIR-375, TC-PIR-376…393, TC-PIR-395…404, TC-REC-16, TC-SET-21, TC-SET-24, TC-SET-25, TC-SET-27, TC-SET-42, TC-UI-27, TC-UI-29, TC-PIR-376…382, TC-PIR-406, TC-PIR-407 |
 | UC-41 | TC-LST-01…11, TC-OND-98, TC-OND-99, TC-OND-160…163 |
