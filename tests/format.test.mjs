@@ -60,7 +60,8 @@ test('NAV-58: the sidebar headings in sentence case with the area square, plain 
   // QMS-0025: the backlog's Views right under Home, outside every group.
   assert.match(sidebar, /nav-section nav-home[^\n]*access\.sees\('board'\)[^\n]*views\.filter\(\(entry\) => !entry\.readOnly\)/)
   // Home: My dashboard in the My Work tile, a QMS-0025 tile of its own, the buttons without "Record" but with their full name.
-  assert.match(tiles, /tileOf\(\{ key: 'mywork'[^\n]*links: \[\.\.\.pageLink\('mydash'\), \.\.\.pageLink\('activities'\)/)
+  // PGB-45: the My Work tile lists its group's pages in the menu's order (My dashboard first unless moved).
+  assert.match(tiles, /tileOf\(\{ key: 'mywork'[^\n]*links: \[\.\.\.groupLinks\('my-work'\)/)
   assert.ok(!/tileOf\(\{ key: 'mydash'/.test(tiles))
   assert.match(tiles, /tileOf\(\{ key: 'qms', title: timeWriting\.name/)
   assert.match(home, /aria-label=\{record\.label\} onClick=\{record\.onClick\}>\{record\.label\.replace\(\/\^Record \/, ''\)\}/)
