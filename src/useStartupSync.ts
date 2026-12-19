@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { runInBackground } from './backgroundJobs'
 import { fetchAllResult } from './fetchOrder'
-import { connectionPresets } from './connectionPresets'
+import { connectionPresets, parseConnectionPresets, setConnectionPresets } from './connectionPresets'
 import { gitSyncedIds, markViewsSynced, removeDuplicateConnections } from './viewDefinitions'
 import { listAzureConnectionProfiles } from './azureCredentials'
 import { teamPeopleOnce, type KnownPerson } from './ownerPeople'
@@ -26,7 +26,11 @@ export function useStartupSync(store: PageProps['store'], git: GitStorage, azure
     pulled.current = true
     // The start-up fetch waits only for the connection setup (KB-38); the on-prem views' data is read from Git after
     // the start-up fetch (GIT-55, below).
-    const setup = git.syncViews(azure.creatorEmail).catch(() => null)
+    // The connection presets from Git (connection-presets.json) are read alongside, and the setup counts as in place only
+    // when both have ended, so the duplicate check below keeps the preset IDs. A missing file: no presets, silently;
+    // any other failure is ignored (trial).
+    const presets = git.readConnectionPresets().then((file) => setConnectionPresets(file.text ? parseConnectionPresets(file.text) : [])).catch(() => undefined)
+    const setup = Promise.allSettled([git.syncViews(azure.creatorEmail).catch(() => null), presets])
       .finally(() => { azure.reloadConnectionProfiles(); setSetupSynced(true) })
     const exports = git.pullWindchill().then(() => windchill.reload()).catch(() => { /* shown when loading from Git on the import page */ })
     // SPD-33: the read of Git storage at start ends when both chains have ended — loaded or failed.

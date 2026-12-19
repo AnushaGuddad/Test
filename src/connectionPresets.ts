@@ -1,20 +1,55 @@
-import { collectionUrlFrom, composeAzureUrl, type AzureConnectionProfileSummary } from './azureCredentials.ts'
+import { azureConnectionRoles, collectionUrlFrom, composeAzureUrl, type AzureConnectionProfileSummary } from './azureCredentials.ts'
 import type { ConnectionInput } from './useAzureWorkspace'
 
 // Connections the team uses, pre-filled from the team's shared connection setup (azure-views.json) so only the PAT has
-// to be entered: the Time Writing backlog (QMS-0025), the completed-release views of the default streams — DP from the
-// DHP Release work items (DDT Date, SourceProgram, PsName, Release, which the DP page and Create Feature read), CP, IOCC
-// and Content from DHP.Vault on the on-prem server. STR-24: the presets of the retired data sets Pedestal and DHFI are
-// gone; a connection saved from one stays an ordinary connection (an Other view). The Feature creator email is personal and left empty. Each keeps the ID it has in the shared setup, so setting it up here and
-// loading the setup from Git give the same connection, never a second copy. A preset disappears once a saved connection has the same collection,
-// project and query (or the same name), or when it is dismissed in this browser.
-export const connectionPresets: Array<Omit<ConnectionInput, 'pat'> & { key: string }> = [
-  { key: 'time-writing-cloud', id: 'd131ca47855f4dcc85df4198cb0b48ae', name: 'Time Writing', viewName: 'QMS-0025', showInMenu: true, role: 'time-tracking', serverUrl: '', organization: 'ALMP-ORG-MSTP01', project: 'Patient Safety and Quality', team: 'InD Quality', query: '', creatorEmail: '', apiVersion: '' },
-  { key: 'dp-completed', id: '93b332d0c3f8465488790b222f294b29', name: "DP_Completed", viewName: "DP [Completed Releases]", showInMenu: true, role: 'release-source', serverUrl: "https://tfsapac04.ta.philips.com/tfs", organization: "DHPCollection", project: "DHP", team: "", query: "SELECT\n    [System.Id],\n    [SourceProgram],\n    [PsName],\n    [Release],\n    [System.Title],\n    [System.State],\n    [ReleaseIntent],\n    [DDTDate],\n    [DDTStatus],\n    [DRfHDate],\n    [DRfHStatus],\n    [DRPCDate],\n    [DRPCStatus],\n    [DRPEDate],\n    [DRPEStatus]\nFROM WorkItems\nWHERE\n    [System.WorkItemType] = 'Release'\n    AND [System.State] <> 'Removed'\n    AND [System.AreaPath] <> 'DHP.Release\\Recycle Bin'\nORDER BY [DDTDate] DESC", creatorEmail: '', apiVersion: '' },
-  { key: 'cp-completed', id: '58472b40e87c42e88ff18af9acc0987e', name: "Clinical_Completed", viewName: "CP [Completed Releases]", showInMenu: true, role: 'release-source', serverUrl: "https://tfsapac04.ta.philips.com/tfs", organization: "DHPCollection", project: "DHP.Vault", team: "", query: "SELECT\n    [ID],\n    [Title],\n    [Work Item Type],\n    [Assigned To],\n    [Type],\n    [State],\n    [Attached File Count],\n    [Author Function],\n    [Area Path],\n    [Iteration Path],\n    [Target Date],\n    [Author Approval Date]\nFROM WorkItems\nWHERE\n    (\n        [Work Item Type] = 'Document'\n        OR [Work Item Type] = 'DHFIndex'\n        OR [Work Item Type] = 'Artifact'\n    )\n    AND\n    (\n        [Type] = 'DHFI'\n        OR [Type] = 'Design History File Index'\n    )\n    AND [State] = 'Approved'\n    AND\n    (\n        [Area Path] UNDER 'DHP.Vault\\Dev\\clinical platforms'\n        OR [Area Path] UNDER 'DHP.Vault\\Dev\\ClinicalPlatform'\n        OR [Area Path] UNDER 'DHP.Vault\\DevX\\ClinicalPlatform'\n        OR [Area Path] UNDER 'DHP.Vault\\xDev\\ClinicalPlatform'\n    )\nORDER BY [ID] DSC", creatorEmail: '', apiVersion: '' },
-  { key: 'iocc-completed', id: '7894debde6ba4b7f9f7b73d249082b9c', name: "IOCC_Completed", viewName: "IOCC [Completed Releases]", showInMenu: true, role: 'release-source', serverUrl: "https://tfsapac04.ta.philips.com/tfs", organization: "DHPCollection", project: "DHP.Vault", team: "", query: "SELECT\n    [ID],\n    [Title],\n    [Work Item Type],\n    [Assigned To],\n    [Type],\n    [State],\n    [Attached File Count],\n    [Author Function],\n    [Area Path],\n    [Iteration Path],\n    [Target Date],\n    [Author Approval Date]\nFROM WorkItems\nWHERE\n    (\n        [Work Item Type] = 'Document'\n        OR [Work Item Type] = 'Artifact'\n    )\n    AND [State] = 'Approved'\n    AND [Area Path] UNDER 'DHP.Vault\\xDev\\IOCC'\n    AND\n    (\n        [Type] = 'Verification Specification and Report'\n        OR [Type] = 'Release Notes'\n    )", creatorEmail: '', apiVersion: '' },
-  { key: 'content-completed', id: '4b2217a9e3c6497e83991d6defb321f2', name: "Content_Completed", viewName: "Content [Completed Releases]", showInMenu: true, role: 'release-source', serverUrl: "https://tfsapac04.ta.philips.com/tfs", organization: "DHPCollection", project: "DHP.Vault", team: "", query: "SELECT\n    [ID],\n    [Title],\n    [Work Item Type],\n    [Assigned To],\n    [Type],\n    [State],\n    [Attached File Count],\n    [Author Function],\n    [Area Path],\n    [Iteration Path],\n    [Target Date],\n    [Author Approval Date]\nFROM WorkItems\nWHERE\n    (\n        [Work Item Type] = 'Document'\n        OR [Work Item Type] = 'DHFIndex'\n        OR [Work Item Type] = 'Artifact'\n    )\n    AND\n    (\n        [Type] = 'DHFI'\n        OR [Type] = 'Design History File Index'\n    )\n    AND [State] = 'Approved'\n    AND\n    (\n        [Area Path] UNDER 'DHP.Vault\\Dev\\asp data etl view'\n        OR [Area Path] UNDER 'DHP.Vault\\Dev\\aspdataetlview'\n    )\n\nORDER BY [ID] DSC", creatorEmail: '', apiVersion: '' },
-]
+// to be entered: the Time Writing backlog (QMS-0025) and the completed-release views of the default streams (DP, CP,
+// IOCC, Content). STR-24: the presets of the retired data sets Pedestal and DHFI are gone; a connection saved from one
+// stays an ordinary connection (an Other view). The Feature creator email is personal and left empty. Each keeps the ID
+// it has in the shared setup, so setting it up here and loading the setup from Git give the same connection, never a
+// second copy. A preset disappears once a saved connection has the same collection, project and query (or the same
+// name), or when it is dismissed in this browser.
+// The presets are company-internal (servers, organizations, projects, queries): they are not in the source code but
+// read at start from the team's private Git storage, connection-presets.json next to the other shared files
+// (useStartupSync). Without the file (or without Git storage) there are no presets. A PAT is never read from the file.
+export type Preset = Omit<ConnectionInput, 'pat'> & { key: string }
+export const connectionPresetsFile = 'connection-presets.json'
+// ES live binding: importers read the list set last.
+export let connectionPresets: Preset[] = []
+
+let version = 0
+const listeners = new Set<() => void>()
+export function setConnectionPresets(list: Preset[]) { connectionPresets = list; version += 1; for (const listener of listeners) listener() }
+export const presetsVersion = () => version
+export function subscribePresets(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener) } }
+
+const textFields = ['id', 'name', 'viewName', 'serverUrl', 'organization', 'project', 'team', 'query', 'apiVersion'] as const
+// The file read from Git: { schema: 1, kind: 'connection-presets', presets: [...] }. Only entries with the expected
+// fields and types are kept, built field by field, so a PAT, token or password in the file is never read or kept;
+// an entry with an unknown role or a key used before is dropped; the creator email is personal and always empty.
+// A file that is not JSON or not a presets file gives no presets.
+export function parseConnectionPresets(text: string): Preset[] {
+  let raw: unknown
+  try { raw = JSON.parse(text) } catch { return [] }
+  if (!raw || typeof raw !== 'object') return []
+  const file = raw as { schema?: unknown; kind?: unknown; presets?: unknown }
+  if (file.schema !== 1 || file.kind !== 'connection-presets' || !Array.isArray(file.presets)) return []
+  const keys = new Set<string>(), list: Preset[] = []
+  for (const entry of file.presets as unknown[]) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue
+    const item = entry as Record<string, unknown>
+    const key = typeof item.key === 'string' ? item.key.trim() : ''
+    if (!key || keys.has(key) || key in Object.prototype) continue
+    if (typeof item.role !== 'string' || !(azureConnectionRoles as string[]).includes(item.role)) continue
+    if (textFields.some((field) => item[field] !== undefined && typeof item[field] !== 'string')) continue
+    if (item.showInMenu !== undefined && typeof item.showInMenu !== 'boolean') continue
+    const field = (name: typeof textFields[number]) => typeof item[name] === 'string' ? item[name] as string : ''
+    const preset: Preset = { key, id: field('id'), name: field('name'), viewName: field('viewName'), showInMenu: item.showInMenu !== false, role: item.role as Preset['role'], serverUrl: field('serverUrl'), organization: field('organization'), project: field('project'), team: field('team'), query: field('query'), creatorEmail: '', apiVersion: field('apiVersion') }
+    if (!preset.id) delete preset.id
+    if (!preset.name.trim() || !preset.project.trim() || (!preset.serverUrl.trim() && !preset.organization.trim())) continue
+    keys.add(key); list.push(preset)
+  }
+  return list
+}
 
 const projectKey = (url: string) => { try { const parsed = new URL(url); return `${parsed.origin}${parsed.pathname.split('/_backlogs/')[0]}`.replace(/\/+$/, '').toLowerCase() } catch { return url.toLowerCase() } }
 export function presetProjectUrl(preset: Pick<ConnectionInput, 'serverUrl' | 'organization' | 'project'>) { return composeAzureUrl(collectionUrlFrom(preset.serverUrl, preset.organization), preset.project) }
