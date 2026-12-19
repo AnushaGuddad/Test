@@ -621,6 +621,10 @@ export default function App() {
     if (id === 'admin') return part === 'my' || part === 'look' || settingsPages.some((entry) => entry.key === part) ? settingsLabel(part as SettingsTab) : null
     return part ? null : pages.find((entry) => entry.id === id)?.label ?? null
   }
+  // GIT-62: opening a stream's page (a Release page, a Windchill export) or Admin → Streams checks Git at once (at most
+  // once a minute); what is newer there is loaded by itself (GIT-60, GIT-61).
+  const streamPage = page === 'board' || page === 'windchill' || (page === 'admin' && settingsTab === 'connections') ? `${page}:${page === 'board' ? view.id : page === 'windchill' ? windchillId : settingsTab}` : ''
+  useEffect(() => { if (streamPage) git.checkSoon() }, [streamPage])
   const pageName = page === 'board' ? labelForView(view.name) : page === 'windchill' && windchillView ? labelForView(windchillView.name, 'windchill') : page === 'admin' ? settingsLabel(settingsTab) : page === 'ondemand' && onDemandPage ? onDemandPage.name : meta.label
   // SET-32…SET-35, SET-46, SET-48…SET-53, PUB-01, PUB-02, PUB-19: the page's ⚙ settings, its Publish button and the ⚙ pop-up shown (appPageSettings.tsx).
   const { settingsPage, pageSettings, settingsGears, publishButton, publishNotice, settingsOpen, settingsStream, settingShown, settingsMonth, settingsValueContext } = pageSettingsOf({ page, view, windchillView, windchillViews, azure, access, store, recordsSetup, meta, pageKey, pageName, month, publisherName, settingsAt, setSettingsAt })
