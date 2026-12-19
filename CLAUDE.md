@@ -44,8 +44,11 @@ Eight Claude Code agents in `.claude/agents/` share the work of a change (see `d
 (the app's Settings area), `export` (CSV, backups, Git / SharePoint snapshots, Monthly pack .pptx), `test-protocol`
 (TEST-PLAN, UAT-PLAN, VERIFICATION-PLAN), `automation-testing` (unit and E2E tests, running the checks), `dfmea`
 (DFMEA.md), `security` (review and SECURITY-ASSESSMENT.md) and `ui-uniformity` (brings pages in line with
-`docs/UI-STANDARDS.md`, one area at a time). Start every change with `requirement-gathering`; run the
-specialists its brief names (agents do not start other agents); finish with the lead's checklist. Open questions go to
+`docs/UI-STANDARDS.md`, one area at a time). Start with `requirement-gathering` when a change adds or changes requirement rows, a
+write path, a trust boundary or an import / export format; run the specialists its brief names (agents do not start
+other agents); finish with the lead's checklist. A smaller change (a fix inside one function, a document correction)
+may skip the team: do each role's part yourself, as `AGENTS.md` describes, and still run `security` when it touches a
+write, credentials, Git or SharePoint storage, a format or a trust boundary. Open questions go to
 the user before any specialist starts.
 
 A separate **independent review team** of seven read-only agents (`review-lead`, `review-developer`, `review-tester`,
