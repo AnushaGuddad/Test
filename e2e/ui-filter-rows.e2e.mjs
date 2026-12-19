@@ -240,7 +240,7 @@ test('TC-UI-39: the Tool Validations Expiry list, Master list, Tool List, a manu
   await page.reload()
   await page.locator('.sidebar nav').waitFor()
   await navigate(page, /Streams$/)
-  const row = page.locator('.connection-panel', { hasText: 'STEP 2' }).locator('tbody tr').filter({ has: page.locator('td:first-child strong', { hasText: /^Tool Validations$/ }) })
+  const row = page.locator('.connection-panel', { hasText: 'STEP 2' }).locator('tbody tr.stream-source[data-source="Tool Validations"]')
   await row.getByRole('button', { name: 'Add query' }).click()
   const form = page.getByRole('dialog', { name: 'New connection' })
   await form.locator('label', { hasText: /^Server/ }).locator('select').selectOption('https://dev.azure.com/example')

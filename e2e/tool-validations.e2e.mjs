@@ -141,7 +141,7 @@ test('TC-TVL-07: the Tool Owner maps the Tool Validations query — its tools la
   await navigate(page, /Streams$/)
   const mapping = page.locator('.connection-panel', { hasText: 'STEP 2' })
   // The stream's own row (TVL-19 adds a "Tool Validations · Validation Documents" row below it, TVL-33).
-  const row = mapping.locator('tbody tr').filter({ has: page.locator('td:first-child strong', { hasText: /^Tool Validations$/ }) })
+  const row = mapping.locator('tbody tr.stream-source[data-source="Tool Validations"]')
   await row.getByRole('button', { name: 'Add query' }).click()
   const form = page.getByRole('dialog', { name: 'New connection' })
   assert.equal(await form.getByLabel('Name', { exact: true }).inputValue(), 'Tool Validations')
