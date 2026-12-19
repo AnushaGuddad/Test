@@ -2145,6 +2145,12 @@ Detail for PGR-xx requirements goes here.
 
 ### Ask the app (HLP)
 
+HLP-16 uses a separate in-memory action list for the active viewer. The drawer resolves page tasks, command handlers, page settings, records, profile entries, authorized release pins and custom pages on render. The shell supplies labels and capability results. A shortcut opens the existing UI. Page commands cross the leave guard and are consumed once by the named page. Row actions retain the owning page's selection and validation. The static search cache never receives runtime handlers or records.
+
+HLP-14 and HLP-15 derive controls at render and activation from the current user's Admin tabs, section and child permissions, and individual setting capabilities. Each section declares view-only, catalogue or named actions in settingsTabs. The catalogue feeds both the page gears and Ask. Named actions use the section's native controls or an explicit launcher. Only a click leaves help. BroadcastsPanel consumes the draft request once. Storage state and a successful read gate submission. Git state never changes the help menu.
+
+HLP-11…13 use the lazy drawer. The first query builds an in-memory index from bundled documents, page and settings registries and feature names from pending and published change notes. Each label points to a matching guide heading or the current requirement. Questions and local checks stay outside that cache. The drawer checks access before showing and following a destination. No model or network service is involved.
+
 The search runs in the browser over the documents bundled in the build (`src/askTheApp.ts`): the User guide ranks first, then the README, then the requirements; passages under "What's new" weigh 0.3. Answers are plain text, never HTML from the documents. The drawer, README and search index load only when the drawer is first opened. Pictures come only from the build's own image files (`mediaUrl`). No network call, no key, no AI.
 
 #### Moved from the README (added on main)

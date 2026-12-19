@@ -544,6 +544,11 @@ Each role has default rights. The table of roles and their defaults is in TECHNI
 
 ### Ask the app
 
+**App actions** shows shortcuts and tasks for the pages available to the current viewer, including added tables, dashboards and release views. Type a page name or choose **What can I do here?** (HLP-16).
+
+Choose **Admin settings** in Ask the app to open permitted sections and editors. Page capabilities determine available actions. Git restrictions apply when saving (HLP-14, HLP-15).
+
+Choose a page-specific question or search by task, feature name or requirement ID. Spelling suggestions and checks for missing data or disabled saves run locally (HLP-11…13).
 **Ask the app** (HLP-01…HLP-10): a button in the top bar opens a panel that answers "how do I…", "where do I find…" and "what can the app do?" from the app's own documents. It searches in your browser; nothing leaves the computer (LIM-717).
 
 ### Sharing through Git

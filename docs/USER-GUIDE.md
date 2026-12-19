@@ -229,6 +229,30 @@ On a phone the menu is behind **☰** at the top left; it closes when you choose
 
 ### Ask the app
 
+**Offline help** [HLP-11, HLP-12, HLP-13]
+
+Choose **What can I do here?** for the current page. If you cannot save or see your data, choose the matching question. The panel uses the page and local status indicators. It cannot read your records or calculate totals. Never enter passwords or tokens.
+
+Try “log time”, “my capacity” or a feature name such as “Edit selected rows”. Select a suggested spelling to retry. Enter a requirement ID such as OND-160 for its exact wording. Links appear only for destinations you can open.
+
+**App actions** [HLP-16]
+
+Choose **Ask the app → App actions** and type a page or action in the filter. Expand a page to see its shortcuts, tasks and permitted settings. **What can I do here?** shows the current page. Try “Monthly pack”, “Add block”, “Record a risk” or “Add a row to Resource mapping” if that table is available.
+
+Buttons open the existing page or form. Actions that need a selection appear as text. Open the page and choose the record there. On a custom table, owners and contributors may have different rights. Query pages do not offer row creation. Saving and publishing still use the normal page checks.
+
+**Admin shortcuts** [HLP-15]
+
+Choose **Admin settings** in Ask the app. Expand an area and choose a section or editor. You can also type “Edit funded hours per day”, “New team list”, “Manage role rights” or “Edit fields of risks”. A shared editor opens directly. Other actions take you to the relevant controls on the Admin page. You may see a section without permission to change it.
+
+Your page permissions decide which actions appear. Connection problems and read-only storage can prevent a save. Check the reason beside Save before leaving the editor.
+
+**Broadcast actions** [HLP-14]
+
+In **Ask the app**, choose **Admin settings** and expand **Pages & reports**, or type “broadcast”. If you manage broadcasts, **List broadcasts** opens the Admin table. **＋ Add broadcast…** opens a draft even if Git cannot save. Saving requires a successful list read and writable storage. Check the message, dates and audience before submitting. **Cancel** discards the draft. Help runs offline. Opening the table or form uses Admin’s normal Git connection.
+
+**Search the documents**
+
 **Ask the app** (top bar) answers questions such as "How do I add a broadcast?", "Where do I find Backlog Health?" or "What can the app do?" with the steps of this User guide, the README and the requirements of the version you use [HLP-01…HLP-10].
 
 1. Choose **Ask the app** in the top bar. A panel opens on the right.
@@ -472,7 +496,7 @@ A Feature switched off on its own stays off when its Epic is switched on. Closed
 
 ### My dashboard
 
-**Data Insights → My dashboard** is your own month: your hours against your capacity, your open work, and your streams and releases.
+**My work → My dashboard** is your own month: your hours against your capacity, your open work, and your streams and releases.
 
 ![My dashboard](user-guide/images/my-dashboard.png)
 
