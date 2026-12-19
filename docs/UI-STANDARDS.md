@@ -182,8 +182,9 @@ Approved by the product owner on 2026-11-23.
   whose filters are its `toolbar` (§7) has **Group by**, **then by** and **Expand all / Collapse all** on the line of
   the filters, right after **Reset filters** — not on a row of their own; they wrap onto the next line where they do not
   fit, and the fields there are at least 110 px wide (as the Insights filter row) so that the filters and Group by share
-  the line at 1280 px. It comes with `DataTable` — no page places Group by itself. A table with Filter by column, or
-  without a filter bar, keeps the Group by row under the toolbar.
+  the line at 1280 px. It comes with `DataTable` — no page places Group by itself. A table with Filter by column keeps
+  the Group by row under the toolbar; a table with Group by only and without a filter bar has Group by in a filter row
+  of its own (UI-61, below).
 - **A table's controls on one line** (2026-12-08, UI-40): a table whose filters are its `toolbar` and that has Filter by
   column may set `oneLine` (first the records pages Risks, Improvements, AI Initiatives): filters → Search → Reset
   filters → Filter by column → Group by (then by, Expand all / Collapse all) → the table's own actions (`actions`, e.g. ↻
@@ -196,6 +197,18 @@ Approved by the product owner on 2026-11-23.
 - **Default grouping** (2026-12-03, UI-37): no grouping unless the product owner names one for a table (`defaultGroupBy`,
   e.g. Team Capacity: Role, then Region); it shows in the Group by pick lists, and any grouping the person or a view for
   everyone chose — **No grouping** included — wins over it.
+- **Group by on every table** (2026-12-18, UI-61): every `DataTable` offers **Group by** by default — Group by only, no
+  Filter by column — in the table's filter row (§7, `FilterBar`), so it folds with the filters: after Reset filters
+  where the table has filters (as UI-37), else in a filter row of its own (`Group the table`) at the start of the
+  table's controls line, with its ▾ fold. Offered are the columns whose values repeat in the rows given — never a
+  figure (right-aligned), an ID, a key or a column without values; `groupable: true` offers a column anyway,
+  `groupable: false` never. No column to offer: no Group by control. A table **opts out** with `groupFilter={false}`:
+  a matrix or a table that draws its own group, tree or total rows, a key-value or one-row table, and every table in a
+  pop-up (§4, no filter rows there). `groupFilter` (true) keeps Group by and Filter by column exactly as before.
+- **Group by ignores case** (2026-12-18, UI-62): values that differ only in case or surrounding spaces are one group,
+  shown in the spelling most of its rows use (the first on a tie); counts and subtotals take every row; the cells keep
+  their spelling; a pick list (Filter by column) offers each value once. It comes with `DataTable` — never normalise
+  the rows yourself.
 - **Row-part highlight** (2026-12-03, CAP-83, UI-36): to mark **some cells of a row** (e.g. a member's actual hours by
   their status) a column gives the cell a class (`cellClassName` of `DataColumn`) — never a style, never cells picked
   by position. The class is one of the band tints (`band-tint band-tint-warning | over | balanced`, §9); it is drawn
@@ -281,6 +294,8 @@ both ⟳ and ↻, both ✕ and ×, both ＋ and +.
   on **one line**; what does not fit is hidden whole behind **▾ More filters (n)** (**Fewer filters** puts it away);
   **Reset filters** always stays in view; **▾** (*Fold the filters*) first folds the row to **▸ Filters · n in use**, remembered per
   row. In a table the row has its own line above the table's controls. Never clip a row or give it a scroll bar.
+  **Group by** is part of every table's filter row (UI-61, §5): after Reset filters, or — a table without filters —
+  as a row of its own that shares the line with the table's controls; it folds with the row.
   An **Epic** filter is the Epic picker of §3: `MultiSelect`, options "#id title".
 - **One control height in every row of controls** (approved 14 Dec 2026, UI-43): in every filter bar, controls row and toolbar —
   a table's toolbar and its Group by line, the filter rows of People, PI Review, My PI Review, Tool Validations, Insights and
@@ -518,6 +533,8 @@ wrong for a real case as an Improvement to the standard.
 | 2026-12-18 | §4a Drawers: **the Record forms of Home in a drawer** — Record Risk, Record Improvement and Record AI Initiative open their form (one or more new records) in a `Drawer`, as a page's ＋ button on Home does, instead of a full-size pop-up; their own "Discard the … you typed?" question stays. ("All the home button should be a drawer like the new Buttons.." — REC-18.) | Product owner, 2026-12-18 |
 | 2026-12-18 | §12 UI defaults: **which default wins** — own choice → for everyone → Admin Design default → built-in, and **Admin tunes, rules stay** (sizes, formats and counts are settings; the safety rules are not); §4 Pop-ups: **widths** of the default, wide and large pop-ups from Admin → Design defaults → Pop-ups (built-in 620 / 680 / 1180 px); §3 applied to the Design defaults page itself (summaries with Edit…, Reset asks first). ("Lets talk more about defaults, like design defaults"; "Yes, agree with all three.. start the top 10" — UI-45…UI-47.) | Product owner, 2026-12-18 |
 | 2026-12-18 | §4 Pop-ups and §4a Drawers: **the unsaved-changes question for every pop-up and drawer**, built into `Modal` and `Drawer` — a changed field makes ×, Escape and (a drawer) a click beside it ask "Discard your changes?" (Keep editing / Discard changes); Cancel and the main action close at once; searches and a table's filters are not changes (UI-48; top-10 design default D4). | Product owner, 2026-12-18 |
+| 2026-12-18 | §5 Tables: **Group by ignores case** — "Alex Example" and "ALEX EXAMPLE" are one group, shown in the spelling most rows use; counts and subtotals take every row; the cells unchanged; pick lists once per value. ("Yes, ignore case in Group by." — UI-62.) | Product owner, 2026-12-18 |
+| 2026-12-18 | §5 Tables and §7 Tabs and filters: **Group by on every table** — every `DataTable` offers Group by (no Filter by column) in its foldable filter row, by the columns whose values repeat; a table without filters gets a filter row of Group by alone; opt out with `groupFilter={false}` (matrices, own group or total rows, key-value tables, tables in pop-ups); tables with `groupFilter` unchanged. ("I need Group by also as a default Feature like the filter today" — UI-61.) | Product owner, 2026-12-18 |
 | 2026-12-18 | §7 Tabs and filters: **one filter row you can fold** — the shared `FilterBar` for every table's filters and the dashboard and insights filter rows: one line, ▾ More filters (n) for what does not fit, Reset filters always in view, ▾ (Fold the filters) folds the row to ▸ Filters · n in use, remembered per row; the fold and More buttons are `--control-height` like the rest of the row. ("I need to be able to Minimize, Filters row.. By default set it in 1 row.. Ensure all icons, buttons are of the same height" — UI-49.) | Product owner, 2026-12-18 |
 | 2026-12-17 | §7 Tabs and filters: **Tool Validations' sources are top tabs** — the tab Tool List [Other Source] and its row of source sub tabs give way to one top tab per other source, named after it, each still with the nested row Table and Source; no other change to the nested row rule. ("I want to remove the other sources.. the Windchill, Alm, Npss are sources on its own" — TVL-58.) |
 | 2026-12-16 | §3 Forms (shared settings: a summary plus an Edit… pop-up, "nothing shared is saved on a single tick") — **an exception**: in the PI Review Meeting's Conduct PI Meeting confirmation (PIR-280) the tick **"Show the counts on team dividers"** (named "… on group dividers" until PIR-292) is shown inline, with its help line and the note "Saved for everyone when you continue". It is a pending choice (the saved value until touched), **saved by Continue** with the editor's own saver before the build; Cancel discards it; a failed save stays in the pop-up as a "Not saved: …" error Notice. | Product owner, 2026-12-16 |

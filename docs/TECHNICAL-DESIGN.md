@@ -128,6 +128,38 @@ Detail for DOC-xx requirements goes here. The first entries:
 
 Detail for UI-xx requirements goes here.
 
+#### UI-61 Group by on every table
+
+- `DataTable` reads `groupFilter` in three ways (`groupMode` in `src/tableGroups.ts`):
+  - Left out (the default): Group by only. Filter by column is not added.
+  - `true`: Group by and Filter by column, as before (with `filterByColumn` and `defaultGroupBy`).
+  - `false`: the table opts out. It has no Group by.
+- Group by stands in the table's filter row (`FilterBar`, UI-49). It folds with the row.
+  - A table with filters (`toolbar`): Group by comes after Reset filters (as UI-37).
+  - A table without filters: Group by gets a filter row of its own, named "Group the table". It has the ▾ fold and shares the line with Columns and Export (`.filter-bar-group-only`).
+  - Every control is `--control-height` high (UI-43).
+- The columns offered (`offeredByDefault`):
+  - A column is offered when two rows share a value, in any case.
+  - A right-aligned column (a figure) is not offered.
+  - `groupable: true` always offers a column. `groupable: false` never does.
+  - A column of the grouping in use stays offered.
+  - No column to offer: no Group by control.
+- The grouping is part of the person's own view and of the view for everyone (UI-28). Save view for everyone opens its pop-up, which names the grouping.
+- A view saved before, without `groupBy`, loads without grouping, or with the table's built-in grouping.
+- Tables that opt out (`groupFilter={false}`):
+  - Tables in pop-ups: `drill:*`, `sprint-check:time-writing-move`, `dp-milestone-sprints-plan`, `health:time-writing-titles`, `pir-move-after-meeting`, `start-from-file:columns`, `pireview:summary-closed`, `pireview:search`, `dashboard-blocks`.
+  - Tables with their own groups or tree: `releases:*` (a Release page's Releases table, which has its own Group by), `time-writing-activities`, `my-work`.
+  - Matrices: `dashboard-block:*`, `pulse:cumulative`, `my-hours`, `published-report:*`.
+  - A key-value table: `pireview:deck-placeholders`.
+
+#### UI-62 Group by ignores case
+
+- `groupTree` groups by `groupValueKey` (trim and lower case, as `normalValue` in `src/replaceValues.ts`).
+- The group label is the spelling most of its rows use. On a tie, it is the first spelling met (as `distinctValues`).
+- A row is in a group once, even when one cell holds the value twice in different cases.
+- The group key is built from the normalised values. So a group's open or closed state does not depend on its spelling.
+- The cells keep their own spelling.
+- A pick-list filter (Filter by column) matches in any case. A pick list offers each value once, with the first spelling given (`uniqueOptions`).
 #### UI-52 Design defaults page
 
 - Product owner, 18 Dec 2026: "Make design defaults as a separate page in Admin and move sections as tabs", "Also bring in the page layout into this", "Do a clean up".
