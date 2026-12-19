@@ -23,6 +23,8 @@ import { teamCapacityDataset } from '../builtinInsights'
 import { adhocFigures, adhocHoursText, adhocShareHint, adhocShareText, type AdhocFigures } from '../adhocFigures'
 // PGB-39: the page's Insights (charts the team adds over the table's rows), in the page's own chunk (NFR-08).
 import { BuiltinInsights } from '../components/BuiltinInsights'
+import { ViewActions } from '../components/ViewActions'
+import { useBuiltinPageTabs } from '../useBuiltinPageTabs'
 
 // CAP-65…CAP-67: Team Capacity — the month of the top bar (UI-STANDARDS §7: one period control), the people's capacity
 // after PTO, regional holidays and the shared monthly deductions, beside their planned and actual work.
@@ -44,6 +46,10 @@ const datesText = (entry: { joinedOn?: string; leftOn?: string }) => [entry.join
 export function TeamCapacityPage({ azure, store, month, git, team, historyCutoff }: Props) {
   // SET-50, SET-52: the page ⚙ and the item ⚙s of the tiles a shared setting drives (null without the right, SET-53).
   const settingsGear = usePageSettingsGear(), gear = useSettingGear()
+  // PGB-41: tabs of the page's own after its content (＋ Add tab…, Tabs…, Co-owners… in the page's ⋯).
+  const tabsUi = useBuiltinPageTabs('teamcapacity')
+  // UI-STANDARDS §6: the page ⚙ stays last in the page actions.
+  const actions = <>{tabsUi.items.length > 0 && <ViewActions label="page Team Capacity" items={tabsUi.items} />}{settingsGear}</>
   const [filter, setFilter] = useState<TeamCapacityFilter>({})
   const [linking, setLinking] = useState<string | null>(null)
   // CAP-70: linking changes the People profiles, as the People drawer does (Edit people); PAL-04: saved to Git at once,
@@ -93,7 +99,7 @@ export function TeamCapacityPage({ azure, store, month, git, team, historyCutoff
     { id: 'plan', label: 'Original estimate (h)', value: task => task.originalEstimate ?? '', align: 'right', groupable: false },
     { id: 'actual', label: 'Completed work (h)', value: task => task.completedWork ?? '', align: 'right', groupable: false },
   ]
-  if (!azure.items.length) return <Page><EmptyState title="No work items yet." detail="Fetch the Time Writing data from Azure DevOps to see the team's capacity." /></Page>
+  if (!azure.items.length) return <Page actions={actions}>{tabsUi.notice}{tabsUi.wrap(<EmptyState title="No work items yet." detail="Fetch the Time Writing data from Azure DevOps to see the team's capacity." />)}{tabsUi.dialogs}</Page>
   const options = (values: readonly string[]): [string, string][] => values.map(value => [value, value])
   const selected = filter.people?.length === 1 ? model.rows.find(row => row.name === filter.people?.[0]) : undefined
   const { totals } = model
@@ -120,7 +126,9 @@ export function TeamCapacityPage({ azure, store, month, git, team, historyCutoff
   }
   // PUB-11: the filters as set, for a published file (Team member: names — PUB-09).
   const publishFilters = [{ label: 'Region', values: [...(filter.regions ?? [])] }, { label: 'Role', values: [...(filter.roles ?? [])] }, { label: 'Team member', values: [...(filter.people ?? [])], person: true }, { label: 'Stream', values: [...(filter.streams ?? [])] }, { label: 'Status', values: [...statusValue] }]
-  return <Page publishFilters={publishFilters} intro={`Capacity in ${monthName(month)} after PTO, regional holidays and standard deductions, beside the planned and actual work${historicalUntil ? ` — from Historical hours, as every month before ${historicalUntil}` : ''}.`} actions={settingsGear ?? undefined}>
+  return <Page publishFilters={publishFilters} intro={`Capacity in ${monthName(month)} after PTO, regional holidays and standard deductions, beside the planned and actual work${historicalUntil ? ` — from Historical hours, as every month before ${historicalUntil}` : ''}.`} actions={actions}>
+    {tabsUi.notice}
+    {tabsUi.wrap(<>
     <Metrics people={model.rows.length}>
       <Metric label="Full capacity (h)" setting={gear('fullCapacity')} value={hours(totals.grossHours)} />
       <Metric label="PTO (h)" setting={gear('pto')} value={hours(totals.ptoHours)} hint="Actual when recorded, otherwise planned" />
@@ -173,6 +181,8 @@ export function TeamCapacityPage({ azure, store, month, git, team, historyCutoff
       <DataTable className="team-capacity-striped" id="team-capacity-person" columns={taskColumns} rows={selected.tasks} rowKey={task => task.key} exportName="Team member Time Writing" publishPeople={{ kind: 'one' }}
         groupFilter filterByColumn={false} groupTotals={tasks => { const sums = taskSums(tasks); return { plan: sums.originalEstimate ?? '', actual: sums.completedWork ?? '' } }} empty={`No Tasks in ${monthName(month)}.`} />
     </TablePanel>}
+    </>)}
+    {tabsUi.dialogs}
     {linking && source && <SamePersonDialog eyebrow="TEAM CAPACITY · SAME PERSON" from={linking} profile={source} blocked={blocked}
       targets={model.linkTargets.filter(name => name !== linking).map(name => ({ name, profile: profileOf(name, settings) }))}
       onClose={() => setLinking(null)} onLink={to => { void link(linking, to) }} />}

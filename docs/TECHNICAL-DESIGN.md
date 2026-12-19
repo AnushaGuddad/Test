@@ -198,7 +198,14 @@ Detail for STR-xx requirements goes here.
 
 ### Page builder (PGB)
 
-Detail for PGB-xx requirements goes here.
+**Tabs on a built-in page (PGB-41…PGB-43).**
+
+- **Storage.** `builtin-page-tabs.json`, next to the planning data: `{ schema: 1, kind: 'builtin-page-tabs', pages: { teamcapacity: { owners: [...], tabs: [{ id, name }] } } }`. It is not kept in `menu-layout.json`, because older app versions rebuild each placement field by field and would drop the list on their next menu save. Older versions never read or write this file.
+- **Reading.** Only pages in `builtinTabHosts` (`src/builtinPageTabs.ts`; Team Capacity only) are kept. Co-owners are work emails, lower case. Tabs follow the PGB-37 rules: a valid page id, a name of up to 40 characters, no repeat, at most 8.
+- **Saving.** Queued and merged (GIT-17): tabs by id with `mergePageTabs` (the same function as the page files), co-owners as sets with `mergeOwners`. The merge function is loaded only when a save needs it.
+- **Tab pages.** Each tab is an added page created hidden (PGB-19) in the host's menu group (`data-insights`), with the host's co-owners and `tabOf: "teamcapacity"`. A lost list is found again from `tabOf` (PGB-38). Added pages may not take the id `teamcapacity`.
+- **Rights.** Tabs: the Tool Owner and the page's co-owners. Co-owners: the Tool Owner only. Both fail closed without the roles file, in View as, without Git, with a read-only token or with the sample.
+- **Code.** `TabsHost` (`src/pageTabs.ts`) is the host of a tab list. `pageHost()` adapts an added page; `useBuiltinPageTabs()` adapts a built-in page. `useTabsUi()` gives both the same ⋯ items, tab row and pop-ups. On Team Capacity the ⋯ comes before the page ⚙, which stays last (UI-STANDARDS §6).
 
 ### On-Demand Dashboard pages (DSH)
 
