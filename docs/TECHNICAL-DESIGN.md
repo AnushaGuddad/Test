@@ -1255,6 +1255,8 @@ Detail for STR-xx requirements goes here.
 
 **A copy of a built-in stream looks like it (STR-26).** In `AzureConnections.tsx` a group is a `copy` when its stream is added and its `copyOf` names a built-in stream: no badge, no "Duplicate of", no rule line; the Epics cell is Choose… opening `streamEditor.edit`; Edit… and Remove… are items of its `ViewActions`. A copy of DP gets the built-in DP rule text on its source row (`readsLikeDp`). **STR-27:** `BoardPage`'s `countStream` includes a stream that `readsLikeDp`, with DP's count rules (`countRules.DP`).
 
+**A copy's own bulk dates and milestone Sprints (STR-28).** `releaseSourceSettings.dpBulkDatesByStream` and `dpMilestoneSprintsByStream` hold a copy's settings by its name (`byStream`, `dpBulkDatesSaved`, `dpMilestoneSprintsSaved`; 'DP' reads the old fields). `DpBulkDatesPanel` and `DpMilestoneSprintsPanel` take `stream`; `AzureConnections` renders one of each for DP and every `dpCopyNames()`. `useDpBulkDates` reads `DpStreamContext`. `useDpMilestones(…, stream)` takes the copy's own connection and Epics; App runs a hidden `DpCopyMilestones` per copy and provides `DpMilestoneContext` as a map by stream (`useDpMilestoneView(shown, stream)`). The match cache, job day and last run keys and the job key (`milestoneJobKeyOf`) are DP's constants for 'DP' and suffixed `:{copy}` otherwise.
+
 
 ### Page builder (PGB)
 

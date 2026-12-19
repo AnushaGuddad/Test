@@ -282,7 +282,7 @@ function ReadOnlyView({ id, name, role, azure, store, month, gitNote, otherView,
   // DP bulk Epic's Release Classification field) as the first columns; '—' without a bulk Epic or a value found.
   const epicFile = useEpicSetupFile()
   const dpClasses = useMemo(() => classificationOf(epicFile, dpBulkEpic), [epicFile, dpBulkEpic])
-  const milestoneView = useDpMilestoneView(isDp)
+  const milestoneView = useDpMilestoneView(isDp, dpName)
   const dpLead: DataColumn<AzureWorkItem>[] = isDp ? [
     { id: '@dp-name', label: 'Release name', value: (item) => dpRowName(item) },
     { id: '@dp-version', label: 'Version', value: (item) => dpRowVersion(item), render: (item) => dpRowVersion(item) || '—' },
@@ -296,7 +296,7 @@ function ReadOnlyView({ id, name, role, azure, store, month, gitNote, otherView,
     { id: '@dp-milestones', label: 'Milestones', value: (item) => dpMilestoneText(item), title: () => '✓ = Done with a date: counts as Supported in that month (DDT ✓ also as Completed)', sortable: false },
     ...(dpJoined ? [{ ...countedColumn<AzureWorkItem>((item) => dpJoined.byRow.get(String(item.id)), () => `no milestone Done in ${periodName}`), id: '@dp-counted' }] : []),
     // DMS-18: per milestone the User Story, its State and Sprint, and what is due or why nothing is.
-    { id: '@dp-milestone-stories', label: 'Milestone User Stories', sortable: false, value: (item) => milestoneView.ready ? planText(milestoneView.byRow.get(item.id)) : '', render: (item) => milestoneView.ready ? planText(milestoneView.byRow.get(item.id)) || '—' : milestoneView.sprintsError ? 'Sprints not read' : '—', title: () => milestoneView.sprintsError ? `The Sprints of the Time Writing connection could not be read: ${milestoneView.sprintsError}` : `Automatic updates are ${milestoneView.on ? 'On' : 'Off'} (Admin → Streams → Bulk creation → Digital Platform milestone Sprints). PRD, SFV and DT stories are moved to the Sprint of the done date and closed; IQOQ is only moved — a person verifies and closes it.` },
+    { id: '@dp-milestone-stories', label: 'Milestone User Stories', sortable: false, value: (item) => milestoneView.ready ? planText(milestoneView.byRow.get(item.id)) : '', render: (item) => milestoneView.ready ? planText(milestoneView.byRow.get(item.id)) || '—' : milestoneView.sprintsError ? 'Sprints not read' : '—', title: () => milestoneView.sprintsError ? `The Sprints of the Time Writing connection could not be read: ${milestoneView.sprintsError}` : `Automatic updates are ${milestoneView.on ? 'On' : 'Off'} (Admin → Streams → Bulk creation → ${dpName === 'DP' ? 'Digital Platform' : streamLabel(dpName)} milestone Sprints). PRD, SFV and DT stories are moved to the Sprint of the done date and closed; IQOQ is only moved — a person verifies and closes it.` },
     ...matchedFeatureColumns<AzureWorkItem>(featureMatch, hoursOf).map((column) => ({ ...column, id: `@dp-${column.id}` })),
   ] : []
   // Items without an approval date fall back to their Changed Date for the month filter; say how many.
