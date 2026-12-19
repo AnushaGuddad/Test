@@ -264,7 +264,8 @@ function ReadOnlyView({ id, name, role, azure, store, month, gitNote, otherView,
   const dpMatches = useDpMatches(isDp ? source?.items : undefined, dpCandidates, threshold)
   const featureMatch = useMemo(() => (row: AzureWorkItem) => dpCandidates ? (dpMatches?.get(row.id) ?? dpBoardMatch(row, dpCandidates, threshold)).feature : undefined, [dpCandidates, dpMatches, threshold])
   // PIR-69: the DP releases the Product Owner filter keeps, by the QMS-0025 Feature matched.
-  const countStream = stream && ((countStreams as readonly string[]).includes(stream.name) || (stream.custom && stream.rule === 'iocc')) ? stream.name : undefined
+  // STR-27: a copy of Digital Platform (readsLikeDp) has DP's counts — Releases, Completed, Supported, What was counted.
+  const countStream = stream && ((countStreams as readonly string[]).includes(stream.name) || readsLikeDp(stream) || (stream.custom && stream.rule === 'iocc')) ? stream.name : undefined
   // QV-84, QV-85: with a PI or Date range, the stream counted slice by slice as Pulse Check counts the period.
   const counted = !countStream ? undefined : span ? periodStream(period.shown.slices.map((slice) => defaultStreamReleases(store.state, azure.connectionProfiles, slice.month, undefined, slice.days)), countStream) : defaultStreamReleases(store.state, azure.connectionProfiles, month).find((entry) => entry.name === countStream)
   // The Releases table's "Counted as" column and the Completed / Supported tiles as its filter: the releases behind the
@@ -387,7 +388,7 @@ function ReadOnlyView({ id, name, role, azure, store, month, gitNote, otherView,
       </ul>} />
   }
   if (countStream && counted) {
-    const rules = countRules[countStream] ?? countRules.IOCC
+    const rules = countRules[isDp ? 'DP' : countStream] ?? countRules.IOCC
     const value = (count: number | undefined, hint: ReactNode): CountValue => counted.noData && (span || !counted.entered) ? { value: '—', hint: `No data (${counted.noData}) — placeholder` } : counted.noData ? { value: count ?? '—', hint: `Entered by an Admin · no data (${counted.noData})` } : { value: count ?? '—', hint }
     const listed = isDp ? monthItems.length : isCp && cp ? (span && cpShown ? cpShown : cp).report.rows.length : ioccMonth
     counts = <ReleaseCounts inline={toolPage} month={month} {...periodProps} pick={counting}
