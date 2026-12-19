@@ -67,6 +67,12 @@ Admin has nine pages: **Overview**, **Streams**, **Feature setup**, **PO & Team 
 
 ### New on Home and in the menu
 
+**The Baselines page is gone**
+
+The **Baselines** page is no longer in **Data & governance**, on Home or in the page search. Its release baselines, estimation rules and *Task plan check* went with it. If you pinned it, the pin is left out. The rules and release scopes stay in Git as they are. An older app version still shows them until this version saves the roles (Role rights), which then leave out the Baselines area.
+
+*NAV-65, CON-159*
+
 **QMS-0025 and Backlog Health moved** [v10.38.0]
 
 The QMS-0025 backlog is the last entry of **My Work**. **Backlog Health** is in **Data & governance**, before Documentation. The **I&D Board** heading is gone.
@@ -548,7 +554,7 @@ What the team shares lives in a private GitHub repository: the planning data, th
 
 ![My settings → Servers and PATs (Git storage)](user-guide/images/git-storage.png)
 
-- Use a **fine-grained GitHub token** for that one repository: **Contents: Read-only** if you only read, **Read and write** if you save (for example rows, charts, baselines or people).
+- Use a **fine-grained GitHub token** for that one repository: **Contents: Read-only** if you only read, **Read and write** if you save (for example rows, charts or people).
 - With a read-only token the app shows the shared data, but saving buttons are greyed out with the reason.
 - **The planning data is one file per part.** People, capacity settings, baseline rules, release scopes, setup links, Table defaults and the release-source settings each have their own file in the folder `setup/` next to the data file. The first **Save to Git** after the update moves them there in one commit (Background jobs: *Planning data moved to one file per part*) and leaves `planning-data.json` as it was, so older apps still open; update every computer, because an older app shows the data as it was at the move. After that, a save writes only the files you changed — a People change saves only `setup/people.json` (at once, with its change log entry). If a file is missing in Git, the Git storage notice names it and the next save writes it again.
 - The token stays in your browser, like the PAT.
@@ -662,8 +668,8 @@ Your app roles are set in **Admin → People & access**. Someone with several ro
 |---|---|---|
 | Tool Owner | everything | everything, including the stream mapping, the menu groups (Pages & reports) and building On-Demand Dashboards |
 | Admin | everything | everything except the stream mapping, the menu groups and building dashboards |
-| Product Owner | My dashboard, the QMS-0025 backlog, Backlog Health, Release Details, Baselines, Documentation, On-Demand | work items (also bulk create and for others), baselines, export, Monthly pack text, publish report pages as interactive HTML |
-| People Manager | My dashboard, team insights, My Work, the QMS-0025 backlog, Release Details, Baselines, Snapshots, Documentation, On-Demand | the same as Product Owner except publishing report pages, plus posting PI reviews and conducting the PI Review meeting |
+| Product Owner | My dashboard, the QMS-0025 backlog, Backlog Health, Release Details, Documentation, On-Demand | work items (also bulk create and for others), export, Monthly pack text, publish report pages as interactive HTML |
+| People Manager | My dashboard, team insights, My Work, the QMS-0025 backlog, Release Details, Snapshots, Documentation, On-Demand | the same as Product Owner except publishing report pages, plus posting PI reviews and conducting the PI Review meeting |
 | Scrum Master | My dashboard, team insights, My Work, the QMS-0025 backlog, Backlog Health, Release Details, Documentation, On-Demand | work items (also for others), export, the shared Feature setup, the PI Review setup, conducting the PI Review meeting, publish report pages as interactive HTML |
 | Team Member | My dashboard, My Work, the QMS-0025 backlog, Release Details, Documentation, On-Demand | their own work items, export |
 

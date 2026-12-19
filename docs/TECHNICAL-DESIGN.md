@@ -81,9 +81,9 @@ Detail for OVR-xx requirements goes here.
 
 Detail for CAP-xx requirements goes here.
 
-### Baselines (BAS)
+### Baselines (BAS) *(retired)*
 
-Detail for BAS-xx requirements goes here.
+The Baselines page was removed (NAV-65). Its rules and release scopes stay in the planning data: `src/baseline.ts` keeps only their types and normalisers, used by `gitStorage.ts` and `planningSplit.ts` (GIT-03).
 
 ### Git storage (GIT)
 
