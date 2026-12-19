@@ -1536,6 +1536,25 @@ TC-OVR-01 to TC-OVR-03 tested the earlier Overview and are **retired** with OVR-
   - Step 3: the file has the four columns with the same values as the page, the Total / team row included; a formula-like cell is neutralised as in every column.
   - Step 4: every ad-hoc figure shows "—"; the imported hours still count in Planned work and Actual work.
 
+**TC-CAP-58 Team Capacity's period starts on the top-bar month** — *(Retired — see TC-CAP-60)* Req CAP-88
+- Expected: Team Capacity's period of Year, Quarter and Month started on the top-bar month (the page period was not kept: CAP-87).
+
+**TC-CAP-59 Team Capacity's tiles give Team overview's figures** — *(Retired — see TC-CAP-60)* Req CAP-89
+- Expected: Team Capacity's headline tiles had Team overview's figures (the tiles were not kept: CAP-87).
+
+**TC-CAP-60 Team overview's tabs on Team Capacity, and the Team overview notice** — Req CAP-87, CAP-89, CAP-90, OV-17, CAP-35, CAP-65, CAP-66, MYD-11 — **UAT** — E2E `team-capacity-redesign.e2e.mjs` ("TC-CAP-60: Team Capacity keeps Team members as it was and shows Team overview’s tabs after it, each with its own period; Team overview points to Team Capacity"; "TC-CAP-60: Team Capacity keeps Team overview’s rights — a Scrum Master reads Old Calculation, a Team Member has no Team Capacity")
+- Pre: synthetic sample; a Tool Owner (steps 1–3), a Scrum Master and a Team Member (step 4).
+- Steps:
+  1. Open Team Capacity.
+  2. Open each tab: Workload, Streams, Plan quality, Old Calculation, Definitions; then Team members again.
+  3. Open Team overview; press Open Team Capacity → in the notice.
+  4. As a Scrum Master open Team Capacity → Old Calculation; as a Team Member look at the menu.
+- Expected:
+  - Step 1: the tabs Team members, Workload, Streams, Plan quality, Old Calculation, Definitions, in this order, Team members chosen. Team members is the page as before: the top-bar month, the Team workload table and its filters; no headline tiles.
+  - Step 2: each tab is Team overview's tab with Team overview's filter row (Year, Quarter, Month …) inside it, on the quarter of the top-bar month; Old Calculation has Edit Standard Hours for a Tool Owner.
+  - Step 3: the notice "Team overview is moving to Team Capacity …"; the link opens Team Capacity.
+  - Step 4: the Scrum Master sees the tab but no Edit Standard Hours ("changed by roles that manage shared settings") and the shared-time tick boxes are disabled; the Team Member has neither Team Capacity nor Team overview in the menu.
+
 **TC-CAP-52 Status on the Utilization bands** — Req CAP-81, CAP-66, CAP-72 — L1 `team-capacity.test.mjs` ("CAP-81: Overloaded, Balanced and Capacity follow the Utilization bands of the settings, as the colour of the plan utilization (TC-CAP-52)"): with synthetic members and the bands 100 / 80, 5 / 2, 120 / 1 and 1 / 0, every member with available hours and planned work has the Status of the band of their plan utilization (bandOf), the default unchanged and a lower *Overloaded above* making a member Overloaded sooner; E2E `team-capacity.e2e.mjs` ("TC-CAP-50: …": Overloaded in the danger pill beside the ↑ red utilization with the default bands); browser check: set *Overloaded above* to 90 % in Admin → Capacity & time — a member planned at 95 % shows ↑ red and Overloaded.
 
 **TC-CAP-46 Change a holiday's hours on Time Writing** — Req CAP-76, CAP-73, CAP-60, MON-06, MON-07 — **UAT** — L1 `regional-holidays.test.mjs` ("CAP-76: a holiday’s hours can be changed for your own region; everyone’s or another region’s need the right to edit the holidays; not after the actuals lock (TC-CAP-46)", "CAP-76: the new holiday hours follow Time Writing’s lock rules and are checked (TC-CAP-46)", "CAP-76: each listed holiday keeps its own Original Estimate and Completed Work (TC-CAP-46)"); E2E `holiday-hours.e2e.mjs` ("TC-CAP-46: Time Writing — a Team Member changes the hours of their own region’s holiday; everyone’s holiday needs the right to edit the holidays"): against a mocked dev.azure.com, a Team Member in the Netherlands changes Kings Day from 8 h to 4 h (a negative value is refused, Save hours disabled); one PATCH to dev.azure.com for that Task only, with Original Estimate and Completed Work before the planning lock, Completed Work only after it; the list shows 4 h; everyone's Year-end shutdown is disabled with the reason.
@@ -6311,6 +6330,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | OV-14 | TC-OV-14 |
 | OV-15 | TC-OV-15 |
 | OV-16 | TC-OV-15 |
+| OV-17 | TC-CAP-60 |
 | OVR-09, CAP-01…09 | TC-CAP-01 |
 | CAP-04, CAP-05, CAP-10…12 | TC-CAP-02 |
 | CAP-13 | TC-CAP-03 |
@@ -6322,7 +6342,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | CAP-31 | TC-CAP-07 |
 | CAP-32 | TC-CAP-08, TC-HIS-11 |
 | CAP-33, CAP-34 | TC-CAP-09, TC-PAL-04 |
-| CAP-35 | TC-CAP-10 |
+| CAP-35 | TC-CAP-10, TC-CAP-60 |
 | CAP-36 | TC-CAP-11 |
 | CAP-37 | TC-CAP-12 |
 | CAP-38 | TC-CAP-13 |
@@ -6352,8 +6372,8 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | CAP-62 | TC-CAP-34, TC-SET-26 |
 | CAP-63 | TC-CAP-35, TC-CAP-36 |
 | CAP-64 | TC-CAP-35, TC-ACT-23 |
-| CAP-65 | TC-CAP-36, TC-CAP-37 |
-| CAP-66 | TC-CAP-37, TC-CAP-50 |
+| CAP-65 | TC-CAP-36, TC-CAP-37, TC-CAP-60 |
+| CAP-66 | TC-CAP-37, TC-CAP-50, TC-CAP-60 |
 | CAP-67 | TC-CAP-36, TC-CAP-37 |
 | CAP-68 | TC-CAP-37, TC-CAP-38, TC-CAP-40, TC-CAP-41 |
 | CAP-69 | TC-CAP-37, TC-CAP-39 |
@@ -6374,6 +6394,9 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | CAP-84 | TC-CAP-54, TC-CAP-55, TC-CAP-56 |
 | CAP-85 | TC-CAP-56 |
 | CAP-86 | TC-CAP-57 |
+| CAP-87 | TC-CAP-60 |
+| CAP-89 | TC-CAP-60 |
+| CAP-90 | TC-CAP-60 |
 | BAS-01…04 | TC-BAS-01 |
 | BAS-05…07 | TC-BAS-02 |
 | BAS-08…10 | TC-BAS-03 |
@@ -6553,7 +6576,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | MYD-08 | TC-MYD-04, TC-UI-17 |
 | MYD-09 | TC-MYD-03 |
 | MYD-10 | TC-MYD-05 |
-| MYD-11 | TC-MYD-05 |
+| MYD-11 | TC-MYD-05, TC-CAP-60 |
 | MYD-12 | TC-MYD-05 |
 | MYD-13 | TC-MYD-06 |
 | MYD-14 | TC-MYD-07, TC-MYD-09 |

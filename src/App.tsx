@@ -24,7 +24,7 @@ import { loadStartView, saveStartView, startPageOf, type HomeLink, type StartVie
 import { settingsDestination, type AdminDraft, type SubSectionsKey, lookLabel, mySettingsLabel, readSettingsTab, sectionAllowed, settingsPages, resolveSettings, saveSettingsSection, saveSettingsTab, settingsLabel, settingsPagesFor, shownSettingsTab, type SettingsTab } from './settingsTabs'
 import { modelFolderFilter, normalizeReleaseSourceSettings } from './releaseSettings'
 import { ToolValidationsContext } from './useToolValidations'
-import { allStreams, labelOf, defaultStreams, profileForStream, labelForView, setModelReleaseFilter, setWindchillSetupViews, setToolDocumentsQuery } from './streams'
+import { allStreams, windchillStreamExports, labelOf, defaultStreams, profileForStream, labelForView, setModelReleaseFilter, setWindchillSetupViews, setToolDocumentsQuery } from './streams'
 import { CustomStreamsContext, useCustomStreams, useStreamsVersion } from './useCustomStreams'
 import { useAzureWorkspace, type FetchListener, type GitDataSource } from './useAzureWorkspace'
 import { sharedThroughGit } from './gitSnapshots'

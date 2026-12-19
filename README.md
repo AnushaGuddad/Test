@@ -175,7 +175,11 @@ NPRA Hours are a separate Feature category and do not change utilization. Only w
 
 **Team Capacity** (Data Insights): how much time each member has in the month, and how their planned and actual hours compare. IDs: CAP-65…CAP-72, CAP-74, CAP-75, CAP-77, CAP-78, CAP-79…CAP-83, CAP-84, CAP-85, CAP-86, SET-46, UI-37.
 
+**Team Capacity tabs** (CAP-87…CAP-90): the first tab, **Team members**, is Team Capacity as before. Then come Team overview's tabs: **Workload**, **Streams**, **Plan quality**, **Old Calculation** and **Definitions**. Each has its own Year / Quarter / Month and filters, so the numbers match Team overview. Added tabs (＋ Add tab) come last. Rights do not change.
+
 **Charts on Team Capacity** (PGB-39): KPI tiles and charts over the Team workload table.
+
+**Tabs on Team Capacity** (PGB-41…PGB-43): the Tool Owner and the co-owners of Team Capacity add their own tabs with **⋯ → ＋ Add tab…** — a table, Insights or a dashboard, as on an added page (PGB-34). The tabs come after Team Capacity's own content. **Tabs…** renames, reorders and removes them. The Tool Owner names the co-owners with **⋯ → Co-owners…**. Everyone else sees the tabs read only. The list is kept in `builtin-page-tabs.json` in Git.
 
 **Tabs on Team Capacity** (PGB-41…PGB-43): the Tool Owner and the co-owners of Team Capacity add their own tabs with **⋯ → ＋ Add tab…** — a table, Insights or a dashboard, as on an added page (PGB-34). The tabs come after Team Capacity's own content. **Tabs…** renames, reorders and removes them. The Tool Owner names the co-owners with **⋯ → Co-owners…**. Everyone else sees the tabs read only. The list is kept in `builtin-page-tabs.json` in Git.
 
@@ -443,6 +447,8 @@ Each Azure DevOps connection has a **role**: *Time tracking (Read & Write)* or *
 **Buttons.** Each button's colour shows what it does: main, secondary, save or delete.
 
 **Team overview.** Opens on **Overview**: six tiles with links to the details.
+
+*Team overview is moving to Team Capacity (OV-17).* Its tabs other than Overview and Utilization are now on Team Capacity. The page shows a notice with **Open Team Capacity →**. A later version removes it (OI-52).
 
 **Insights (Dashboard).** A health score and short insights from the same Time Writing rows.
 

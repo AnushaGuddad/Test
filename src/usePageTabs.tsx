@@ -23,7 +23,9 @@ function saveChosen(id: string, key: string) { try { localStorage.setItem(chosen
 const message = (failure: unknown) => failure instanceof Error ? failure.message : String(failure)
 
 type Dialog = 'add-tab' | 'tabs' | 'insights' | null
-export interface PageTabsUi { items: ViewAction[]; wrap: (main: ReactNode) => ReactNode; notice: ReactNode; dialogs: ReactNode }
+// CAP-87: a page with tabs of its own (Team Capacity) puts the added tabs after its built-in tabs in one row: `sections`
+// are the added tabs, `chosen` the added tab shown ('@main' when none) and `choose` opens one ('@main': back to the page's own).
+export interface PageTabsUi { items: ViewAction[]; wrap: (main: ReactNode) => ReactNode; notice: ReactNode; dialogs: ReactNode; sections?: { key: string; label: string; node: ReactNode }[]; chosen?: string; choose?: (key: string) => void }
 const none: PageTabsUi = { items: [], wrap: (main) => main, notice: null, dialogs: null }
 
 // PGB-41: the tabs of any host (an added page, or a built-in page such as Team Capacity): ＋ Add tab…, Tabs…, the tab row
@@ -69,7 +71,8 @@ export function useTabsUi(host: TabsHost | null, extra?: Extra): PageTabsUi {
     {dialog === 'tabs' && <TabsDialog env={env} host={host} onClose={() => setDialog(null)} />}
     {more?.dialogs}
   </>
-  return { items, wrap, notice, dialogs }
+  const sections = tabs.map((tab) => ({ key: tab.id, label: tab.name, node: <TabView key={`${tab.id}:${rev}`} env={env} tools={tool?.datasets ?? []} host={host} tab={tab} /> }))
+  return { items, wrap, notice, dialogs, sections, chosen: shown, choose }
 }
 
 // onInsightsAdded: the page's own dashboard got a block from ＋ Add insights (it reads its file again).

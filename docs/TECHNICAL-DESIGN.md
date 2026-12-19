@@ -114,6 +114,8 @@ Detail for NAV-xx requirements goes here.
 
 Detail for OV-xx requirements goes here.
 
+- **OV-17**: `src/pages/DashboardPage.tsx` shows a `Notice` (class `team-overview-moving`) at the top of Team overview. Its button **Open Team Capacity →** calls `navigate('teamcapacity')`. The notice is not shown when a tab of the page is drawn inside Team Capacity (`only`, CAP-87).
+
 ### Azure DevOps connections and views (CON)
 
 Detail for CON-xx requirements goes here.
@@ -439,6 +441,11 @@ Detail for OVR-xx requirements goes here.
 ### Capacity model (CAP)
 
 Detail for CAP-xx requirements goes here.
+
+- **CAP-87**: `src/pages/TeamCapacityPage.tsx` puts its page as it was into the first tab, **Team members** (key `@main`), then the tabs `capacity` (label Workload), `streams`, `quality`, `old`, `definitions`, then the added tabs of `useBuiltinPageTabs` (`sections`, `chosen`, `choose` of `useTabsUi`). The tab row is one `SectionTabs` (label "Team Capacity tabs"); the chosen built-in tab is kept in this browser (`demand-planning-team-capacity-tab-v1`). `AppPages.tsx` passes `overviewTab`, which draws `DashboardPage` with `only={tab}` (lazy, NFR-08).
+- **CAP-88**: retired; no detail.
+- **CAP-89**: `DashboardPage` with `only` returns `<Page embedded>` with the same `FilterBar` ("Dashboard filters": Year, Quarter, Month, Region, Role, Team member, Stream, Product Owner, Reset filters, the Admin Profile picker), the scope line and `tabBody(only)`. The period, filters and tab state are Team overview's own (`demand-planning-dashboard-v3`, the personal views key `dashboard`). No tiles, tab row, notice or publish parts. The moved panels' item ⚙s are in `itemSettings.teamcapacity` (`src/pageSettings.ts`).
+- **CAP-90**: both pages are the access area `insights` (`areaOf` in `src/App.tsx`). `AppPages.tsx` passes Team overview's `canSetDefault` (`layout.defaults`) and `canLock` (`capacity.periods`) to the embedded page, as on Team overview.
 
 #### Moved from the User guide
 

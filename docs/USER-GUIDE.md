@@ -565,6 +565,8 @@ A block's **⋯** also has Move up, Move down, Edit… and Remove…; drag its b
 
 **Data Insights → Team overview** shows the team at a glance for a period and a group of people.
 
+Team overview is moving to **Team Capacity**: its tabs Capacity and workload, Streams, Plan quality, Old Calculation and Definitions are tabs of Team Capacity now, and a notice at the top has **Open Team Capacity →**. A later version removes Team overview. The **Overview** and **Utilization** tabs stay here for now.
+
 ![Team overview](user-guide/images/team-overview.png)
 
 1. Choose the period with **Year**, **Quarter** and **Month** (nothing ticked: the current year and all its quarters and months).
@@ -817,6 +819,8 @@ PI Review reads your headings and still the built-in ones and the earlier format
 ### Team Capacity
 
 **Data Insights → Team Capacity** shows each member's capacity, planned work and actual work for one month.
+
+The page has tabs. **Team members** is the first: the table described in the steps below. After it come Team overview's tabs: **Workload** (Team overview's Capacity and workload), **Streams**, **Plan quality**, **Old Calculation** and **Definitions**. Each of these works as on Team overview, with its own **Year**, **Quarter** and **Month** and filters at the top of the tab.
 
 1. Choose the month in the top bar.
 2. Narrow the team with **Region**, **Role** or **Team member**, the work with **Stream** (the capacity stays each member's own), and the rows with **Status**. **Reset filters** clears them.
@@ -1588,7 +1592,7 @@ The pages with settings also have a **⚙** at the top right, named *Settings fo
 | My Tasks [Board] | Team Holidays and Training Epic, Setup per Epic, User Story templates |
 | My dashboard | Standard deductions, Funded hours per day, Utilization bands, Calculation profiles, Hour classification, Holidays and common activities, Team Holidays and Training Epic |
 | Team overview | Utilization bands, Standard deductions, Funded hours per day, Calculation profiles, Capacity roles, Hour classification, Holidays and common activities, the thresholds of each of the eight insights, Release counts |
-| Team Capacity | Standard deductions, Funded hours per day, Holidays and common activities, Hour classification, Capacity roles, Team Holidays and Training Epic, Utilization bands |
+| Team Capacity | Standard deductions, Funded hours per day, Holidays and common activities, Hour classification, Capacity roles, Team Holidays and Training Epic, Utilization bands, Calculation profiles, the thresholds of each of Team overview’s insights, Release counts |
 | Pulse Check | Release counts, Monthly pack setup, Calculation profiles, NPRA maximum |
 | A Release Details page (Digital Platform, Clinical Platform, Interoperability, Content / Model Releases, …) | That stream's row of Stream mapping, its Release counts (Clinical Platform, Digital Platform, Interoperability) and its Release Classification — Setup per Epic of the stream's bulk creation Epic (Digital Platform, Interoperability, Content), where the Release Classification field and its rules are under Fields & title |
 

@@ -1,4 +1,5 @@
-import { useContext, useMemo, useState } from 'react'
+import { Suspense, useContext, useMemo, useState, type ReactNode } from 'react'
+import { SectionTabs } from '../components/SectionTabs'
 import { azureEmailsVersion, capacityContext, normalizeProfiles, profileKeyOf, profileOf, type Region, type ResourceRole } from '../capacity'
 import { DataTable, type DataColumn } from '../components/DataTable'
 import { MultiSelect } from '../components/MultiSelect'
@@ -31,7 +32,14 @@ import { useBuiltinPageTabs } from '../useBuiltinPageTabs'
 // CAP-71: team — the members of the Time Writing connection's team, read once per session by the app (none with the sample).
 // CAP-79: azure — the report pages' items (the Historical hours merged in before historyCutoff by HIS-05, once in App);
 // historyCutoff — the first month from Azure DevOps when a history file exists.
-type Props = { azure: AzureWorkspace; store: PageProps['store']; month: string; git?: GitStorage; team?: readonly { name: string }[]; historyCutoff?: string }
+// CAP-87: overviewTab — one tab of Team overview (its own period and filters inside the tab), drawn by the app.
+type OverviewTab = 'capacity' | 'streams' | 'quality' | 'old' | 'definitions'
+type Props = { azure: AzureWorkspace; store: PageProps['store']; month: string; git?: GitStorage; team?: readonly { name: string }[]; historyCutoff?: string; overviewTab?: (tab: OverviewTab) => ReactNode }
+// CAP-87: Team overview's tabs after Team members (this page as it was), then the page's added tabs (PGB-41).
+const overviewTabs: [OverviewTab, string][] = [['capacity', 'Workload'], ['streams', 'Streams'], ['quality', 'Plan quality'], ['old', 'Old Calculation'], ['definitions', 'Definitions']]
+const membersKey = '@main'
+const tabKey = 'demand-planning-team-capacity-tab-v1'
+const readTab = () => { try { return localStorage.getItem(tabKey) ?? membersKey } catch { return membersKey } }
 const hours = (value: number | undefined) => value == null ? '—' : formatHours(value)
 const kindLabel: Record<TeamCapacityTask['kind'], string> = { work: 'Work', pto: 'PTO', holiday: 'Holiday', shared: 'Common activity', other: 'Other (NPRA, training)' }
 type Row = TeamCapacityRow
@@ -43,11 +51,23 @@ const statusFilterOf = (values: string[]) => ({
   actualStatuses: values.filter(value => value.startsWith('actual:')).map(value => value.slice(7) as TeamCapacityActualStatus),
 })
 const datesText = (entry: { joinedOn?: string; leftOn?: string }) => [entry.joinedOn && `from ${formatDate(entry.joinedOn)}`, entry.leftOn && `left on ${formatDate(entry.leftOn)}`].filter(Boolean).join(', ')
-export function TeamCapacityPage({ azure, store, month, git, team, historyCutoff }: Props) {
+export function TeamCapacityPage({ azure, store, month, git, team, historyCutoff, overviewTab }: Props) {
   // SET-50, SET-52: the page ⚙ and the item ⚙s of the tiles a shared setting drives (null without the right, SET-53).
   const settingsGear = usePageSettingsGear(), gear = useSettingGear()
   // PGB-41: tabs of the page's own after its content (＋ Add tab…, Tabs…, Co-owners… in the page's ⋯).
   const tabsUi = useBuiltinPageTabs('teamcapacity')
+  // CAP-87: the tab shown — Team members, one of Team overview's tabs (remembered in this browser) or an added tab.
+  const [ownTab, setOwnTab] = useState(readTab)
+  const builtIn = overviewTab ? overviewTabs : []
+  const added = tabsUi.sections ?? []
+  const shownTab = tabsUi.chosen && added.some(entry => entry.key === tabsUi.chosen) ? tabsUi.chosen : builtIn.some(([key]) => key === ownTab) ? ownTab : membersKey
+  const chooseTab = (key: string) => {
+    if (key !== membersKey && !builtIn.some(([entry]) => entry === key)) { tabsUi.choose?.(key); return }
+    setOwnTab(key); try { localStorage.setItem(tabKey, key) } catch { /* this visit only */ }
+    tabsUi.choose?.(membersKey)
+  }
+  const withTabs = (members: ReactNode) => builtIn.length || added.length ? <SectionTabs page="pages:team-capacity" remember={false} label="Team Capacity tabs" chosen={shownTab} onChoose={chooseTab}
+    sections={[{ key: membersKey, label: 'Team members', node: members }, ...builtIn.map(([key, label]) => ({ key, label, node: <Suspense fallback={<p className="muted" role="status">Loading the tab…</p>}>{overviewTab?.(key)}</Suspense> })), ...added]} /> : members
   // UI-STANDARDS §6: the page ⚙ stays last in the page actions.
   const actions = <>{tabsUi.items.length > 0 && <ViewActions label="page Team Capacity" items={tabsUi.items} />}{settingsGear}</>
   const [filter, setFilter] = useState<TeamCapacityFilter>({})
@@ -99,7 +119,7 @@ export function TeamCapacityPage({ azure, store, month, git, team, historyCutoff
     { id: 'plan', label: 'Original estimate (h)', value: task => task.originalEstimate ?? '', align: 'right', groupable: false },
     { id: 'actual', label: 'Completed work (h)', value: task => task.completedWork ?? '', align: 'right', groupable: false },
   ]
-  if (!azure.items.length) return <Page actions={actions}>{tabsUi.notice}{tabsUi.wrap(<EmptyState title="No work items yet." detail="Fetch the Time Writing data from Azure DevOps to see the team's capacity." />)}{tabsUi.dialogs}</Page>
+  if (!azure.items.length) return <Page actions={actions}>{tabsUi.notice}{withTabs(<EmptyState title="No work items yet." detail="Fetch the Time Writing data from Azure DevOps to see the team's capacity." />)}{tabsUi.dialogs}</Page>
   const options = (values: readonly string[]): [string, string][] => values.map(value => [value, value])
   const selected = filter.people?.length === 1 ? model.rows.find(row => row.name === filter.people?.[0]) : undefined
   const { totals } = model
@@ -128,7 +148,7 @@ export function TeamCapacityPage({ azure, store, month, git, team, historyCutoff
   const publishFilters = [{ label: 'Region', values: [...(filter.regions ?? [])] }, { label: 'Role', values: [...(filter.roles ?? [])] }, { label: 'Team member', values: [...(filter.people ?? [])], person: true }, { label: 'Stream', values: [...(filter.streams ?? [])] }, { label: 'Status', values: [...statusValue] }]
   return <Page publishFilters={publishFilters} intro={`Capacity in ${monthName(month)} after PTO, regional holidays and standard deductions, beside the planned and actual work${historicalUntil ? ` — from Historical hours, as every month before ${historicalUntil}` : ''}.`} actions={actions}>
     {tabsUi.notice}
-    {tabsUi.wrap(<>
+    {withTabs(<>
     <Metrics people={model.rows.length}>
       <Metric label="Full capacity (h)" setting={gear('fullCapacity')} value={hours(totals.grossHours)} />
       <Metric label="PTO (h)" setting={gear('pto')} value={hours(totals.ptoHours)} hint="Actual when recorded, otherwise planned" />
