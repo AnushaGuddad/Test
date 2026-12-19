@@ -1715,6 +1715,8 @@ The reporting lines (the **Team tree**) are in **Admin → PO & Team mapping →
 
 The new stream is marked **Added by the Tool Owner**. It gets a Release page, a Pulse Check line, the Dashboard counts and the Monthly pack, like the other streams. It reads one source; other connections named like it are listed as not used (LIM-735). Use **Edit** or **Remove** on its row to change it. Other people see **＋ Add stream…** turned off, with the reason.
 
+**Connection presets (Tool Owner).** The pre-filled connections of the team (Set up on a stream's row) are read from `connection-presets.json` in your Git storage, next to `custom-streams.json`. Without that file a stream has no Set up; add its query with **Add query** instead. The file never holds a PAT.
+
 **How to duplicate a stream (Tool Owner).**
 1. Open **Admin → Streams → Stream mapping**.
 2. On the stream's row, click **⋯** → **Duplicate stream…**.

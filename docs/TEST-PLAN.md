@@ -4631,6 +4631,8 @@ Pre: as TC-OND-156. Steps: enter each formula and read the field and the rows. E
 
 **TC-CON-73 An older access.json with the QE Mapping area is read, not refused** — Req CON-117 — L1 `access.test.mjs` ("CON-117: an older access.json that lists the removed QE Mapping area and its action is read, not refused — the keys are dropped (TC-CON-73)": an area, an action and a denial of `qemapping` are dropped, every other right kept, the file saved again without them, a file whose only split key was `qemapping.edit` still read as split); E2E `shell.e2e.mjs` ("TC-CON-58", "TC-NAV-53": policies that still list `qemapping` open without an error).
 
+**TC-CON-160 Connection presets come from Git storage; none in the code** — Req CON-160, CON-161 — L1 `connections.test.mjs` ("TC-CON-160: connection-presets.json from Git storage gives the …", "TC-CON-160: setConnectionPresets replaces the list for every im…"; a `pat`, `token` or `password` field is dropped, the email is never taken from the file, unknown roles, repeated keys and wrong types are dropped, invalid JSON gives none); E2E `presets-from-git.e2e.mjs` ("TC-CON-160: the connection presets come from connection-presets.json in Git storage — Admin → Streams → Stream mapping offers Set up for a preset", "TC-CON-160: without the file the app has no presets and still works"); inspection: no internal server or organization in `src`, `tests`, `e2e`, `scripts` or `docs`.
+
 ### 6.35 Built-in lists
 
 **TC-LST-01 The shared lists file: read, written, merged** — Req LST-01, LST-02, LST-03, LST-04, LST-09 — L1 `shared-lists.test.mjs` ("LST-02, LST-04: the shared lists file — round trip, items cleaned, broken files refused as a whole (TC-LST-01)": a list created with its id, items sorted, created and refreshed by, one log entry; written and read back byte for byte; the identity id only when it is a GUID (lower case), once, no email kept, two people with one name kept apart; a file that is not JSON, of another kind, a list with a bad id, an http or credentialled source, a list twice refused with the reason; the on-prem collection as the base URL; no token in the file; a name twice refused; "LST-02: two saves meanwhile are merged by list, the log of both kept (GIT-17) (TC-LST-01)"; "LST-02, OND-34: row files and page merges keep a value with its keys (TC-LST-01)"); browser check with Git: create a list, then with a second browser refresh it while the first edits its name — both changes in Git, both log entries.
@@ -7415,6 +7417,8 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | CON-157 | TC-CON-128 |
 | CON-158 | TC-CON-128 |
 | CON-159 | TC-CON-129, TC-NAV-65 |
+| CON-160 | TC-CON-160 |
+| CON-161 | TC-CON-160 |
 | GIT-29 | TC-GIT-24 |
 | GIT-30 | TC-GIT-25, TC-CON-79 |
 | GIT-31 | TC-GIT-26 |
@@ -7803,7 +7807,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | Use case | Test cases |
 |---|---|
 | UC-01 | TC-NAV-01…06, TC-NAV-33, TC-NAV-37, TC-UI-01, TC-UI-02, TC-UI-03, TC-CON-36, TC-CON-38, TC-NAV-38, TC-NAV-39, TC-NAV-40, TC-NAV-41, TC-NAV-42, TC-NAV-45, TC-NAV-46, TC-NAV-47, TC-NAV-48, TC-UI-09, TC-UI-10, TC-UI-11, TC-UI-12, TC-NAV-50, TC-SET-08, TC-NAV-51, TC-NAV-52, TC-NAV-53, TC-NAV-54, TC-NAV-56, TC-NAV-57, TC-UI-37, TC-UI-38, TC-NAV-65 |
-| UC-02 | TC-STR-18, TC-STR-19, TC-STR-21, TC-STR-22, TC-STR-23, TC-STR-24, TC-STR-25, TC-STR-26, TC-STR-27, TC-STR-28, TC-CON-01…07, TC-CON-17…19, TC-CON-44, TC-CON-28, TC-NAV-02, TC-NAV-34, TC-QV-14, TC-QV-16, TC-QV-23, TC-QV-24, TC-CON-46, TC-QV-25, TC-CON-47, TC-QV-38, TC-QV-39, TC-QV-40, TC-FET-11, TC-FET-13, TC-FET-14, TC-STR-02, TC-STR-03, TC-CON-75, TC-CON-76, TC-CON-77, TC-CON-78, TC-CON-79, TC-CON-80, TC-CON-100, TC-CON-101, TC-CON-103, TC-STR-12…14, TC-STR-16, TC-CON-128, TC-CON-124…127 |
+| UC-02 | TC-STR-18, TC-STR-19, TC-STR-21, TC-STR-22, TC-STR-23, TC-STR-24, TC-STR-25, TC-STR-26, TC-STR-27, TC-STR-28, TC-CON-01…07, TC-CON-160, TC-CON-17…19, TC-CON-44, TC-CON-28, TC-NAV-02, TC-NAV-34, TC-QV-14, TC-QV-16, TC-QV-23, TC-QV-24, TC-CON-46, TC-QV-25, TC-CON-47, TC-QV-38, TC-QV-39, TC-QV-40, TC-FET-11, TC-FET-13, TC-FET-14, TC-STR-02, TC-STR-03, TC-CON-75, TC-CON-76, TC-CON-77, TC-CON-78, TC-CON-79, TC-CON-80, TC-CON-100, TC-CON-101, TC-CON-103, TC-STR-12…14, TC-STR-16, TC-CON-128, TC-CON-124…127 |
 | UC-03 | TC-CON-03, TC-FET-01…06, TC-FET-09, TC-FET-12, TC-FET-15 |
 | UC-04 | TC-TWN-01, TC-TWN-02, TC-MON-01…06, TC-MON-09, TC-MON-10, TC-MON-11, TC-ATM-19, TC-BKL-18, TC-ACT-14, TC-ACT-15, TC-ACT-16, TC-ACT-17, TC-ACT-18…22, TC-ACT-23, TC-CAP-35, TC-BKL-29, TC-BKL-30, TC-BKL-31, TC-BKL-33, TC-NAV-51, TC-SPD-07, TC-SPD-08, TC-MON-12, TC-MON-13, TC-BKL-55 |
 | UC-05 | TC-MON-07, TC-FET-11, TC-FET-13, TC-FET-14 |
