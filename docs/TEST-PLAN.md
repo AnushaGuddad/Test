@@ -2438,6 +2438,10 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 
 **TC-CI-12 The desktop check always ends** — Req CI-15 — L1 `release-notes.test.mjs` ("CI-15: the desktop check never waits without end — it stops after its limit naming the step, bounds closing the app and always exits (TC-CI-12)": a program that never starts the app is given up after the limit with exit code 1 and the step named; on Linux and macOS runners); locally under `xvfb-run`, `node scripts/desktop-check.mjs` prints each step and passes.
 
+**TC-CI-13 UI lint holds every change to the standard** — Req CI-16 — L1 `ui-lint.test.mjs` ("CI-16: no source file has more UI lint hits than its baseline, and a new file has none (TC-CI-13)", "CI-16: the baseline is lowered when hits are removed, so it can only shrink (TC-CI-13)", "CI-16: the checker finds each kind of hit and leaves the allowed forms alone (TC-CI-13)"); inspection: a `window.confirm` added to a component fails `pnpm test` with the rule's reason, and removing one fails it until the baseline is lowered with `node scripts/ui-lint.mjs --baseline`.
+
+**TC-CI-14 Handover document stays true to the code** — Req CI-17 — L1 `handover.test.mjs` ("CI-17: every file the handover names exists (TC-CI-14)", "CI-17: the handover names each file with the built-in repository name and each Actions variable (TC-CI-14)", "CI-17: the handover holds no secret and not the current repository name (TC-CI-14)"); inspection: `docs/HANDOVER.md` shows on the Documentation page under 7 Release and transfer.
+
 ### 6.21 QE Mapping
 
 *Retired with the QE Mapping page (NAV-54): its removal is tested by TC-NAV-54, TC-CON-73, TC-MYD-15 and TC-GIT-23; the QE page that replaces it by TC-DPF-02 and TC-EPS-07.*
@@ -6553,6 +6557,8 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | CI-13 | TC-CI-09 |
 | CI-14 | TC-CI-10 |
 | CI-15 | TC-CI-11, TC-CI-12 |
+| CI-16 | TC-CI-13 |
+| CI-17 | TC-CI-14 |
 | QEM-01 | TC-QEM-03, TC-QEM-04 |
 | QEM-02 | TC-QEM-01, TC-QEM-04 |
 | QEM-03…QEM-06 | TC-QEM-02, TC-QEM-04 |

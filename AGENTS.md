@@ -29,6 +29,8 @@ points to it and repeats what must never be missed. Where the two differ, `CLAUD
 - Read `.claude/skills/ui-design-system/SKILL.md`, then the `.claude/skills/ui-*/SKILL.md` of every component type you
   touch, and follow them literally (building blocks, pattern, checklist). They apply to every agent, not only Claude
   Code, so the app looks the same whoever builds it. `docs/UI-STANDARDS.md` wins where they differ.
+  `pnpm test` runs the UI lint (CI-16): a file may not gain a `window.confirm`, `h4`, hex colour, inline `style` or
+  off-scale font size. A new owner starts with `docs/HANDOVER.md`.
 
 ## Constraints (never break these)
 
