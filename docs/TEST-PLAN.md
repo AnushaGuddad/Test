@@ -1890,6 +1890,8 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 **TC-SET-42 The tab Dates and reminders and its four panels** — Req SET-42, PIR-217, PIR-218, PIR-251, PIR-252, SET-28, ADM-03 — **UAT** — L1 `admin-pages.test.mjs` ("TC-SET-42: the tab Review start is named Dates and reminders — its key stays start, Search settings finds it by the new and the old words; its four panels in order"); E2E `admin-seven-pages.e2e.mjs` ("TC-SET-27: …" — the four panels in order, and in "TC-SET-13: Admin has nine pages in order, …" Search settings "review start" opens PI Review setup → Dates and reminders), `pi-review-reminder.e2e.mjs` ("TC-PIR-298: …"), `pi-review-meeting.e2e.mjs` ("TC-PIR-306: …"), `shell.e2e.mjs` ("TC-SET-06: …" — the tab names of PI Review setup) ; browser check (1440 px, light and dark): the tab and its panels follow UI-STANDARDS §2 (panels) and §3 (pop-ups).
 
 **TC-SET-43 The Groups panel: Include General / Misc and its summary** — Req SET-56, SET-39, PIR-277 — **UAT** — L1 `pi-meeting-general-optional.test.mjs` ("PIR-275, PIR-277: General / Misc is not included by default; include is read tolerantly and written only when true") ; E2E `admin-seven-pages.e2e.mjs` ("TC-SET-27: …" — the Groups panel's summary reads "1. Quality Tools (QTL) (1 Epic) · 2. General / Misc (not included in the meeting)"), `pi-meeting-executive.e2e.mjs` ("TC-PIR-108: …" — the box of Edit General / Misc), `pi-meeting-confirm.e2e.mjs` ("TC-PIR-380: …") ; browser check (1440 px, light and dark): the tick box follows UI-STANDARDS §3 (pop-ups) and sits on the General / Misc row's editor with its note. Pre: PI Review setup → Groups with one group; a user with the right `pireview.setup` and one without. Steps: read the summary; Edit General / Misc; tick the box; Update group; Save to Git; read the summary. Expected: the summary says "General / Misc (not included in the meeting)" and the Groups table row "Not included in the meeting (its Features are left out of the deck)"; after ticking, the summary names the Epics and "every Epic in no group"; the note under the box says the Summary, Review and My PI Review still count the Features; the user without the right sees the panel read-only (TC-SET-39). UAT (Settings day): the Scrum Master ticks the box, saves and the summary changes as above. *Changed 17 Dec 2026 (PIR-292):* the shown texts say Team / Teams — the Groups panel and tab are "Teams"; "PI Review setup → Groups" is "PI Review setup → Teams"; "in no group" is "in no team"; the stored keys (`teams`, `groupDividerCounts`, `groupStreams`, `group:<name>`), {GroupName} / {GroupShort} and General / Misc keep their names; test names keep the earlier wording (TC-PIR-400).*
+
+**TC-SET-44 The page ⚙ is solid orange** — Req SET-57, SET-54 — L1 `small-fixes-batch.test.mjs` ("SET-57: the page ⚙ is solid orange from the settings-icon tokens, no colour of its own (TC-SET-44)"); E2E `targeted-settings.e2e.mjs` (TC-SET-40: the page ⚙ of Time Writing filled with --settings-icon, its glyph in --surface, hover / focus --settings-icon-hover, at least 3:1, light and dark) ; browser check: on a page with a page ⚙ (Time Writing, Pulse Check) the ⚙ is a filled orange square with a white glyph in light and a dark glyph in dark, darker on hover and keyboard focus; the item ⚙ after a tile label stays an orange glyph.
 - Pre: L1 none (the section list, Search settings index and the sources); E2E and UAT: synthetic data, a Tool Owner, a mocked GitHub with `pi-review-form.json` (E2E) / the team's Git storage (UAT).
 - Steps:
   1. `pnpm test`: the first section of PI Review setup, `resolveSettings('pireview', 'start')`, Search settings for "dates and reminders", "review start", "pi review starts from", "start date", "locked", "team reminder", "completion reminder" and "meeting date"; the panels rendered by `PiReviewSetupPage.tsx` for the part `start` and the titles in `PiFormSetupPanel.tsx`.
@@ -2029,7 +2031,7 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
   - Step 5: the Standard deductions, the default last days, the month's dates and the Open / Locked pills are those noted in Pre; Changes has no new entry (no "Standard deductions …", no "… locked now", no "Default planning lock day = …").
   - Step 6: only the Holidays (h) tile has a ⚙; "Settings for Team Capacity" lists Holidays and common activities only (not Hour classification, not Standard deductions).
 
-**TC-SET-40 The settings icons in orange** — Req SET-54 — L1 `targeted-settings.test.mjs` ("SET-54: every ⚙ that opens settings shares one class, drawn with the settings-icon tokens only", "SET-54: the orange of a ⚙ keeps a contrast of at least 3:1 on a tile or panel, on the page background and on hover, in the light theme and both dark-theme blocks") ; E2E `targeted-settings.e2e.mjs` ("TC-SET-40: every settings ⚙ is drawn in orange in the light and the dark theme; a disabled one stays muted") ; inspection and browser check below.
+**TC-SET-40 The settings icons in orange** — Req SET-54, SET-57 — L1 `targeted-settings.test.mjs` ("SET-54: every ⚙ that opens settings shares one class, drawn with the settings-icon tokens only", "SET-54: the orange of a ⚙ keeps a contrast of at least 3:1 on a tile or panel, on the page background and on hover, in the light theme and both dark-theme blocks") ; E2E `targeted-settings.e2e.mjs` ("TC-SET-40: every settings ⚙ is drawn in orange in the light and the dark theme — the page ⚙ solid orange (SET-57); a disabled one stays muted") ; inspection and browser check below.
 
 **TC-SET-41 Git storage in My settings → Servers and PATs** — Req SET-55, SET-28 — L1 `admin-pages.test.mjs` ("SET-55: Git storage is in My settings → Servers and PATs — every old place, the Get started step and Search settings open it there (TC-SET-41)": Data & history → Git storage and the former Load from Git open My settings → Servers and PATs; Data & history has no Git storage section; the Get started step opens it there; Search settings finds Servers and PATs for "git storage token repository"), L1 `admin-pages.test.mjs` ("SET-26, SET-42, UI-52: ten Admin pages in order, each with its sections (TC-SET-13)": Data & history without Git storage) ; E2E `own-other-views.e2e.mjs` ("TC-GIT-28: …": Data & history has no Git storage tab; Load everything from Git is run from My settings → Servers and PATs), E2E `admin-seven-pages.e2e.mjs` ("TC-SET-13: …"); browser check: My settings → Servers and PATs shows the Azure DevOps servers and PATs, then Git storage (repository, Git token) and Load everything from Git.
 - Pre: synthetic sample, a Tool Owner; a page with an item ⚙ and a page ⚙ (Time Writing), My PI Review with the ⚙ PI Review Setup; the theme button of the top bar.
@@ -2152,6 +2154,8 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 **TC-SMP-01 Load sample** — Req SMP-01…04, FET-14 — L1 `sample-data.test.mjs`.
 
 **TC-SMP-02 Sample mode writes nothing; the reset asks first** — Req SMP-05, SMP-06 — L1 `sample-guard.test.mjs` ("OI-10: with the synthetic sample loaded, every write to Azure DevOps is refused before anything is sent (TC-SMP-02)"); E2E `shell.e2e.mjs` ("TC-SMP-02: Reset synthetic MVP data asks first and is recorded in History"); browser check: with the sample loaded, New Feature and Time Writing saves report that nothing is written.
+
+**TC-SMP-03 The sample user is a Tool Owner; ＋ Add page stays in this browser** — Req SMP-07, SMP-05 — L1 `small-fixes-batch.test.mjs` ("SMP-07: the sample user is a Tool Owner with every menu area and action; Azure DevOps and Git stay guarded (TC-SMP-03)"); E2E `sample-tool-owner.e2e.mjs` ("TC-SMP-03: the sample user is a Tool Owner — every page and ＋ Add page… work, the added page stays in this browser", "TC-SMP-03: with Git storage and a roles file, a Team Member who loads the sample keeps their own rights and nothing is written to Git"); L1 also "SMP-07: while the sample is loaded every Git write is refused before anything is sent (TC-SMP-03, SM-833)" ; browser check: with no roles file and no Git storage, Load synthetic sample shows Admin and every page; ＋ Add page… adds a page that opens and is in the menu, Background jobs says it is kept in this browser only; a reload without the sample no longer has it.
 - Steps:
   1. From an empty state, press "Load synthetic sample".
   2. Repeat from Settings with real data saved, and cancel.
@@ -3517,6 +3521,8 @@ Pre: as TC-OND-156. Steps: enter each formula and read the field and the rows. E
 **TC-PGB-37 Tab pages listed under their host, without ↑ ↓; ↑ ↓ skip tabs and hidden pages** — Req PGB-46 — L1 `menu-order.test.mjs` ("PGB-46: ↑ ↓ of an added page skip the tab pages and move a shown page past hidden ones, so every move changes the menu (TC-PGB-37)"); E2E `menu-order.e2e.mjs` ("TC-PGB-37: the tab pages of Tool Validations and of an added page are listed under their host, without ↑ ↓, and stay out of the menu").
 
 **TC-PGB-38 A page renamed by someone else is shown with its new name without a reload** — Req PGB-47, GIT-18, GIT-21 — L1 `menu-order.test.mjs` ("PGB-47: a page renamed elsewhere (its file moved) is read again when the folder is listed, unless it is the page in use with unsaved edits (TC-PGB-38)"); E2E `menu-order.e2e.mjs` ("TC-PGB-38: a page renamed by someone else shows its new name in the menu and on Menu groups & pages, without a reload"); also with `E2E_CPU_SLOWDOWN=4`.
+
+**TC-PGB-39 The order tables open in menu order; Sort by Order** — Req PGB-48, PGB-44, PGB-45 — L1 `small-fixes-batch.test.mjs` ("PGB-48: sorted by Order ascending is the menu order; another sort is named and rows are sorted here (TC-PGB-39, KB-363)"); E2E `menu-order.e2e.mjs` ("TC-PGB-39: Menu groups & pages open in menu order even with a remembered sort; sorted by another column, Sort by Order brings ↑ ↓ back (KB-363)") ; browser check: sort Menu groups by Group — ↑ ↓ disabled and "Sorted by another column … Sort by Order" shown; Sort by Order brings ↑ ↓ back; a reload opens in menu order.
 **TC-PGB-32 Team Capacity's tabs: the file, the merge, the rights, a lost list found again** — Req PGB-41, PGB-42, PGB-43 — L1 `builtin-page-tabs.test.mjs` ("PGB-42: the file keeps the tabs and co-owners of Team Capacity only, validated; an empty list is written as before (TC-PGB-32)", "PGB-42: two saves merge — a tab each person added stays, a removal and a rename are kept, co-owners merge as sets (TC-PGB-32)", "PGB-41, PGB-43: who changes Team Capacity’s tabs — the Tool Owner and its co-owners; only the Tool Owner names the co-owners (TC-PGB-32)", "PGB-41, PGB-38: a tab page names Team Capacity, so a lost list is found again and put back (TC-PGB-32)"): `builtin-page-tabs.json` holds `pages.teamcapacity` with `owners` (work emails, lower case) and `tabs` (`id`, `name`, the rules of PGB-37); another page id is dropped; a file that is not this file is refused; two saves merge the tabs by id and the co-owners as sets; Team Capacity's tab pages go to its own menu group (Data insights); no added page takes the id `teamcapacity`; a newer file opens Team Capacity afresh (GIT-18). Rights: the Tool Owner and a co-owner — not a role right alone; nothing without the roles file, in View as, without Git, with a read-only token or the sample; only the Tool Owner names the co-owners. Browser check: as the Tool Owner, ⋯ → Co-owners… on Team Capacity, add a person, Save to Git — `builtin-page-tabs.json` lists their work email.
 
 **TC-PGB-33 A co-owner adds a tab to Team Capacity; someone else cannot** — Req PGB-41, PGB-42, PGB-43 — **UAT** — E2E `team-capacity-tabs.e2e.mjs` ("TC-PGB-33: a co-owner of Team Capacity adds a tab — it shows after Team Capacity’s own content, saved in builtin-page-tabs.json; its page is hidden and names Team Capacity", "TC-PGB-33: someone who is not a co-owner sees Team Capacity’s tab, read only, and cannot add a tab"); UAT: as a co-owner of Team Capacity (not the Tool Owner) open Team Capacity, ⋯ → ＋ Add tab…, name it "Leave plans", keep Table (Build your own), Add tab — the tab row shows Team Capacity first and Leave plans second, open; Co-owners… is disabled; the new tab is not in the menu; as someone who is not a co-owner open Team Capacity — Leave plans shows its rows read only; ＋ Add tab… and Tabs… are disabled with "Only the Tool Owner and the co-owners of Team Capacity add and change its tabs".
@@ -3906,6 +3912,8 @@ Pre: as TC-OND-156. Steps: enter each formula and read the field and the rows. E
 - Expected: before confirming the Notice reads "… now read from “Tool Validations”; the master list was last merged from the connection with the id retired-connection (not set up here). Nothing was merged …", the Master list reads "0 of 0 tools" and nothing is written to Git; the preview "Use “Tool Validations” as the Tool List?" reads "3 new, 0 updated, 0 no longer in the source"; after Use as the Tool List the Notice is gone, the Master list reads "3 of 3 tools" and Git has exactly one write of tool-validations.json holding the three tools and `ref` "tvtools". Browser check: a Team Member sees the Notice with the button disabled and the reason of TVL-11.
 
 **TC-TVL-66 The automatic merge is tied to the Tool List connection** — Req TVL-55, TVL-04, TVL-39, TVL-02 — L1 `stream-roles.test.mjs` ("TVL-55: the Tool List connection changed — nothing marked, nothing removed, nothing shown as merged, nothing saved", "TVL-55: the same connection merges as before — also after the name is given back; a confirmed connection is remembered in the same save", "TVL-55: a connection set up on one computer only never flips the remembered connection", "TVL-55: the hook shows and saves the append only through the guard"); E2E `stream-safety.e2e.mjs` ("TC-TVL-64: …", "TC-TVL-65: …").
+
+**TC-TVL-76 Table · Source is a segmented switch** — Req TVL-76, TVL-53, TVL-58 — L1 `small-fixes-batch.test.mjs` ("TVL-76: Table · Source of a source tab is a Segmented switch, not a nested tab row (TC-TVL-76)"); E2E `tool-validations.e2e.mjs` (the Table or source radio group of TC-TVL-07, TC-TVL-35 and the source tabs) ; browser check: on Tool List [TFS] the switch Table · Source is above the table, Table first, ← → move between the two; each source tab keeps its own choice.
 - Expected:
   - Remembered "tools", data read from the documents connection: guard skip ("other"), the list from Git shown unchanged (every tool in source, notes kept), nothing saved, the preview counting 3 tools; also skipped when the other connection's data would only add tools; the remembered connection not set up here: "the connection with the id tools (not set up here)"; no connection or no id: skip ("unknown"); skipped already before any data is fetched.
   - The same id (also under another name, or after the name is given back): the full merge of TVL-04 / TVL-39 — tools in no source removed — and every save keeps `ref` "tools"; a confirmed connection is written as `ref` in the same save as the merge (with mergedBy) and round-trips.
@@ -4708,6 +4716,8 @@ Pre: as TC-OND-156. Steps: enter each formula and read the field and the rows. E
 **TC-CON-160 Connection presets come from Git storage; none in the code** — Req CON-160, CON-161 — L1 `connections.test.mjs` ("TC-CON-160: connection-presets.json from Git storage gives the …", "TC-CON-160: setConnectionPresets replaces the list for every im…"; a `pat`, `token` or `password` field is dropped, the email is never taken from the file, unknown roles, repeated keys and wrong types are dropped, invalid JSON gives none); E2E `presets-from-git.e2e.mjs` ("TC-CON-160: the connection presets come from connection-presets.json in Git storage — Admin → Streams → Stream mapping offers Set up for a preset", "TC-CON-160: without the file the app has no presets and still works", "TC-CON-160: with every stream in the shared setup and no presets file, each stream stays Mapped and nothing is offered to set up"); inspection: no internal server or organization in `src`, `tests`, `e2e`, `scripts` or `docs`.
 
 **TC-CON-162 Save the connection presets from the app** — Req CON-162 — L1 `connections.test.mjs` ("TC-CON-162: the presets built from the connections in this browser are the team presets, with no PAT; the file reads back to the same list"; keys from stream and role, a known key kept, each connection once, a `pat`, `token` or `password` never written); E2E `presets-from-git.e2e.mjs` ("TC-CON-162: a Tool Owner saves the connections of this browser as connection-presets.json in Git — the file is written without any PAT, a fresh browser is offered Set up; a Team Member sees the button disabled with the reason"); browser check: Admin → Streams → Connection presets, Save connections as presets… → Save to Git, then a Background jobs entry.
+
+**TC-CON-163 The divider of Setup per Epic** — Req CON-163, CON-97 — L1 `small-fixes-batch.test.mjs` ("CON-163: the Epic list width is clamped, moved by the keys and kept in local storage with try/catch (TC-CON-163)"); E2E `sample-tool-owner.e2e.mjs` ("TC-CON-163: the divider of Setup per Epic changes the Epic list width with the keys and keeps it after a reload") ; browser check: drag the divider between the Epic list and the setup — the list follows the pointer between 200 and 600 px; Tab to it, ← → change it, double-click puts the built-in width back; below 860 px there is no divider.
 
 ### 6.35 Built-in lists
 
@@ -6564,6 +6574,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | SMP-01…04 | TC-SMP-01 |
 | SMP-05 | TC-SMP-02 |
 | SMP-06 | TC-SMP-02 |
+| SMP-07 | TC-SMP-03 |
 | DOC-01…03, DOC-05 | TC-DOC-01 |
 | DOC-04, DOC-06…08 | TC-DOC-02 |
 | DOC-09…11 | TC-DOC-03 |
@@ -7060,6 +7071,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | PGB-45 | TC-PGB-34, TC-PGB-36 |
 | PGB-46 | TC-PGB-37 |
 | PGB-47 | TC-PGB-38 |
+| PGB-48 | TC-PGB-39 |
 | PGB-41 | TC-PGB-32, TC-PGB-33 |
 | PGB-42 | TC-PGB-32, TC-PGB-33 |
 | PGB-43 | TC-PGB-32, TC-PGB-33 |
@@ -7232,6 +7244,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | TVL-63 | TC-TVL-73, TC-TVL-44 |
 | TVL-64 | TC-TVL-74, TC-TVL-19 |
 | TVL-65 | TC-TVL-75 |
+| TVL-76 | TC-TVL-76 |
 | PIR-01 | TC-PIR-06, TC-PIR-16, TC-DSC-05 |
 | PIR-02 | TC-PIR-01, TC-PIR-06, TC-PIR-26, TC-PIR-34 |
 | PIR-03 | TC-PIR-02, TC-PIR-06, TC-PIR-355, TC-PIR-357 |
@@ -7522,6 +7535,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | CON-160 | TC-CON-160 |
 | CON-161 | TC-CON-160 |
 | CON-162 | TC-CON-162 |
+| CON-163 | TC-CON-163 |
 | GIT-29 | TC-GIT-24 |
 | GIT-30 | TC-GIT-25, TC-CON-79 |
 | GIT-31 | TC-GIT-26 |
@@ -7579,6 +7593,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | SET-54 | TC-SET-40 |
 | SET-55 | TC-SET-41 |
 | SET-56 | TC-SET-43 |
+| SET-57 | TC-SET-44 |
 | LST-01 | TC-LST-01, TC-LST-03 |
 | LST-02 | TC-LST-01, TC-LST-08 |
 | LST-03 | TC-LST-01, TC-LST-09 |
@@ -7930,7 +7945,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-15 | TC-STO-01…04, TC-SNP-04 |
 | UC-16 | TC-UPD-01, TC-UPD-02, TC-UPD-03 |
 | UC-17 | TC-DSK-01…06, TC-INS-02 |
-| UC-18 | TC-SMP-01, TC-ATM-06, TC-GIT-04, TC-SMP-02 |
+| UC-18 | TC-SMP-01, TC-ATM-06, TC-GIT-04, TC-SMP-02, TC-SMP-03 |
 | UC-19 | TC-INS-04, TC-CI-01, TC-CI-02, TC-CI-03, TC-CI-07, TC-CI-08, TC-DOC-03 |
 | UC-20 | TC-DOC-01, TC-DOC-02, TC-DOC-03, TC-DOC-04, TC-DOC-05, TC-DOC-06, TC-DOC-07 |
 | UC-21 | TC-SCR-01, TC-NAV-53, TC-NAV-54, TC-NAV-55, TC-NAV-60, TC-CON-105, TC-CON-112, TC-NAV-61, TC-NAV-65 |
