@@ -8,6 +8,7 @@ import { MonthCountedReleases, PeriodCountedReleases } from '../components/Count
 import { supportedLinesOf } from '../pulseReleaseRows'
 import { MultiSelect } from '../components/MultiSelect'
 import { CumulativeReleasesPanel } from '../components/CumulativeReleasesChart'
+import { yoyCumulative, yoyMonthly } from '../pulseYoy'
 import { cumulativeViewKey, cumulativeYear, defaultSwitches, monthCounts, readSwitches, windchillLinesOf, type CumulativeSwitches, type CumulativeYear } from '../cumulativeReleases'
 import { PageViewForEveryone } from '../components/ViewForEveryone'
 import { chosenOf, isCounted, notCountedNote, pulseStreamsKey, readPulseStreams, streamNames, withChosen, type PulseStreamsChoice } from '../pulseStreams'
@@ -21,7 +22,7 @@ import { formatDate, formatDateTime, formatHours, formatShortDate, monthName } f
 import { utcToday, type DayRange } from '../businessTime'
 import type { WindchillWorkspace } from '../useWindchill'
 import { ongoingWork, previousMonth, releaseComparison, workFlow } from '../pulseCheck'
-import { periodComparison, periodContaining, periodStreams, periodWorkFlow, previousPeriod, pulsePeriodKinds, recentPeriods, type PeriodChange } from '../pulsePeriods'
+import { periodComparison, periodContaining, periodEntries, periodStreams, periodWorkFlow, previousPeriod, pulsePeriodKinds, recentPeriods, type PeriodChange } from '../pulsePeriods'
 import { compareViewKey, daysElapsed, defaultCompare, maxRangeDays, monthRange, previousRange, rangeDays, rangeFileLabel, rangeSlices, readCompare, readPulsePeriod, type CompareWith, type PulsePeriodChoice, type RangeSlice } from '../pulseRange'
 import type { CompareTarget } from '../pulseCompare'
 import { piMonths, spanDays, type PiSpan } from '../piSpan'
@@ -51,6 +52,9 @@ import { downloadXlsx } from '../download'
 
 // QV-101: the period-over-period chart, loaded on demand (its own chunk).
 const PeriodComparePanel = lazy(() => import('../components/PeriodCompareChart'))
+// QV-110, QV-111: the Year view's two charts of this year against last year (their own chunk).
+const YoyMonthlyPanel = lazy(() => import('../components/PulseYoyCharts').then((module) => ({ default: module.YoyMonthlyPanel })))
+const YoyCumulativePanel = lazy(() => import('../components/PulseYoyCharts').then((module) => ({ default: module.YoyCumulativePanel })))
 
 type Tab = 'releases' | 'last' | 'ongoing' | 'current' | 'pack'
 const tabKeys: Tab[] = ['releases', 'last', 'ongoing', 'current', 'pack']
@@ -179,8 +183,8 @@ export function PulseCheckPage({ month, azure, store, my, navigate, windchill, o
       recordJob('pulse:xlsx', job, { text: `${file} saved: the Summary, ${data.current.length + data.previous.length} release row${data.current.length + data.previous.length === 1 ? '' : 's'} and ${data.flow.items.length} work item row${data.flow.items.length === 1 ? '' : 's'}.` })
     }).catch((error: unknown) => { recordJob('pulse:xlsx', job, { text: `Not saved: ${error instanceof Error ? error.message : String(error)}`, failed: true }) })
   }
-  const periodView = (view: { label: string; previous: string; slices: RangeSlice[]; before: RangeSlice[]; exportLabel: string; about: ReactNode; running?: string; previousWhy?: string; cumulative?: CumulativeYear; target: CompareTarget }) => { const rows = periodComparison(of(view.slices), of(view.before)); return (
-    <Page actions={excel ? <><button type="button" className="ghost" onClick={() => download(view)}>Download (Excel)</button>{settingsGear}</> : settingsGear ?? undefined} bar={periodBar}>{viewLine}{rangeWhy && <div id="pulse-range-why"><Notice tone="error">{rangeWhy} Still showing the last valid range.</Notice></div>}<PeriodPulse label={view.label} previous={view.previous} previousWhy={view.previousWhy} months={view.slices.map((slice) => slice.month)} days={view.slices.map((slice) => slice.days)} about={view.about} running={view.running} rows={rows} comparison={compare(view.target, rows)} azure={azure} absenceEpicId={absenceEpicId} counted={counted} note={note} cumulative={view.cumulative && { data: view.cumulative, switches, onSwitches: setSwitches }} countedReleases={<PeriodCountedReleases key={kind} months={view.slices.map((slice) => slice.month)} days={view.slices.map((slice) => slice.days)} label={view.label} exportLabel={view.exportLabel} perMonth={streamsOf(view.slices)} windchill={windchill} profiles={azure.connectionProfiles} counted={counted} note={note} />} /></Page>) }
+  const periodView = (view: { label: string; previous: string; slices: RangeSlice[]; before: RangeSlice[]; exportLabel: string; about: ReactNode; running?: string; previousWhy?: string; cumulative?: CumulativeYear; yoy?: { monthly: ReactNode; cumulative: ReactNode }; target: CompareTarget }) => { const rows = periodComparison(of(view.slices), of(view.before)); return (
+    <Page actions={excel ? <><button type="button" className="ghost" onClick={() => download(view)}>Download (Excel)</button>{settingsGear}</> : settingsGear ?? undefined} bar={periodBar}>{viewLine}{rangeWhy && <div id="pulse-range-why"><Notice tone="error">{rangeWhy} Still showing the last valid range.</Notice></div>}<PeriodPulse label={view.label} previous={view.previous} previousWhy={view.previousWhy} months={view.slices.map((slice) => slice.month)} days={view.slices.map((slice) => slice.days)} about={view.about} running={view.running} rows={rows} comparison={compare(view.target, rows)} azure={azure} absenceEpicId={absenceEpicId} counted={counted} note={note} cumulative={view.cumulative && { data: view.cumulative, switches, onSwitches: setSwitches }} yoy={view.yoy} countedReleases={<PeriodCountedReleases key={kind} months={view.slices.map((slice) => slice.month)} days={view.slices.map((slice) => slice.days)} label={view.label} exportLabel={view.exportLabel} perMonth={streamsOf(view.slices)} windchill={windchill} profiles={azure.connectionProfiles} counted={counted} note={note} />} /></Page>) }
   if (chosen) {
     const before = previousPeriod(chosen)
     // QV-68: the Year view's cumulative Completed releases — each month counted as its Month tab counts it, the months
@@ -188,7 +192,15 @@ export function PulseCheckPage({ month, azure, store, my, navigate, windchill, o
     const current = utcToday().slice(0, 7)
     const cumulative = kind === 'year' ? cumulativeYear(chosen.months, chosen.months.map((at) => at > current ? [] : monthCounts(defaultStreamReleases(store.state, azure.connectionProfiles, at), windchillLinesOf(windchill, at))), utcToday(), excluded) : undefined
     const elapsed = chosen.months.filter((entry) => entry <= current).length
-    return periodView({ label: chosen.label, previous: before.label, slices: whole(chosen.months), before: whole(before.months), exportLabel: chosen.label, cumulative, target: { kind: 'calendar', period: chosen }, running: elapsed < chosen.months.length ? `${chosen.label} is still running: ${elapsed} of its ${chosen.months.length} months so far.` : undefined,
+    // QV-110, QV-111: this year against last year, by default — per month each release of the period table once (its
+    // entries), and the cumulative Month tab counts of last year beside this year's (QV-68's functions).
+    const loading = <p className="muted" role="status">Loading the year-over-year chart…</p>
+    const entriesOf = (months: string[]) => periodEntries(streamsOf(whole(months)), linesOf(whole(months)))
+    const yoy = kind === 'year' && cumulative ? {
+      monthly: <Suspense fallback={loading}><YoyMonthlyPanel data={yoyMonthly(chosen.months, entriesOf(chosen.months), entriesOf(before.months), counted, elapsed)} year={chosen.label} last={before.label} note={note} /></Suspense>,
+      cumulative: <Suspense fallback={loading}><YoyCumulativePanel data={yoyCumulative(cumulative, cumulativeYear(before.months, before.months.map((at) => at > current ? [] : monthCounts(defaultStreamReleases(store.state, azure.connectionProfiles, at), windchillLinesOf(windchill, at))), utcToday(), excluded))} year={chosen.label} last={before.label} note={note} /></Suspense>,
+    } : undefined
+    return periodView({ label: chosen.label, previous: before.label, slices: whole(chosen.months), before: whole(before.months), exportLabel: chosen.label, cumulative, yoy, target: { kind: 'calendar', period: chosen }, running: elapsed < chosen.months.length ? `${chosen.label} is still running: ${elapsed} of its ${chosen.months.length} months so far.` : undefined,
       about: <li>Per stream, the releases of every month of {chosen.label} ({chosen.months.length} months), each release once however many months it appears in; documents add up. Digital Platform counts its Completed Releases, and its Supported Releases once each.</li> })
   }
   if (kind === 'range' && period.from && period.to) {
@@ -302,7 +314,7 @@ function LastMonth({ month, last, azure, store, my, navigate, current, canPickPr
 // A quarter, half-year or year (QV-50), a Date range or a PI (QV-81, QV-82): each stream's releases in the period (each
 // release once) against the period before, and the Features and User Stories opened and closed in it. days[i]: the days
 // of months[i] in a Date range (undefined: the whole month). previousWhy: why there is no period before to compare with.
-function PeriodPulse({ label, previous, previousWhy, months, days, about, running, rows, azure, absenceEpicId, counted, note, cumulative, countedReleases, comparison }: { countedReleases: ReactNode; comparison: ReactNode; label: string; previous: string; previousWhy?: string; months: string[]; days: (DayRange | undefined)[]; about: ReactNode; running?: string; rows: ReturnType<typeof periodComparison>; azure: AzureWorkspace; absenceEpicId: number; counted: (name: string) => boolean; note: string; cumulative?: { data: CumulativeYear; switches: CumulativeSwitches; onSwitches: (next: CumulativeSwitches) => void } }) {
+function PeriodPulse({ label, previous, previousWhy, months, days, about, running, rows, azure, absenceEpicId, counted, note, cumulative, yoy, countedReleases, comparison }: { yoy?: { monthly: ReactNode; cumulative: ReactNode }; countedReleases: ReactNode; comparison: ReactNode; label: string; previous: string; previousWhy?: string; months: string[]; days: (DayRange | undefined)[]; about: ReactNode; running?: string; rows: ReturnType<typeof periodComparison>; azure: AzureWorkspace; absenceEpicId: number; counted: (name: string) => boolean; note: string; cumulative?: { data: CumulativeYear; switches: CumulativeSwitches; onSwitches: (next: CumulativeSwitches) => void } }) {
   const monthsKey = months.join(','), daysKey = days.map((entry) => entry ? `${entry.from}/${entry.to}` : '').join(',')
   // QV-81: the days are part of the key, so a Date range never shows a month's work, nor the reverse.
   const flow = useMemo(() => periodWorkFlow(azure.items, monthsKey.split(','), absenceEpicId, undefined, daysKey.split(',').map((entry) => entry ? { from: entry.slice(0, 10), to: entry.slice(11) } : undefined)), [azure.items, monthsKey, daysKey, absenceEpicId])
@@ -327,9 +339,11 @@ function PeriodPulse({ label, previous, previousWhy, months, days, about, runnin
         <tr className="matrix-total"><td>Total</td><td>{total}</td><td>{beforeCell(totalBefore)}</td><td>{compare(total, totalBefore)}</td><td /></tr>
       </tbody></table>}
     </TablePanel>
+    {yoy?.monthly}
     {comparison}
     {countedReleases}
     {cumulative && <CumulativeReleasesPanel year={label} data={cumulative.data} switches={cumulative.switches} onSwitches={cumulative.onSwitches} note={note} />}
+    {yoy?.cumulative}
     <TablePanel title={`Work closed and opened · ${label}`} info={`Features and User Stories created (Created Date) and closed (Closed Date) ${byDay ? 'on the days of the range (the UTC day of each date)' : 'in the months of the period'}, per stream — the Epic above them. Removed items and work under the absence Epic are left out. ${workNote}`}
       count={`Features +${flow.totals.Feature.created} / ✓${flow.totals.Feature.closed} · Stories +${flow.totals['User Story'].created} / ✓${flow.totals['User Story'].closed}`} empty={flow.streams.length ? undefined : `No Features or User Stories created or closed in ${label}.`}>
       {flow.streams.length > 0 && <table><thead><tr><th>Stream (Epic)</th><th>Features opened</th><th>Features closed</th><th>Stories opened</th><th>Stories closed</th></tr></thead><tbody>

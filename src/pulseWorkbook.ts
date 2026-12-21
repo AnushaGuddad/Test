@@ -1,4 +1,5 @@
 import { asDate } from './tableDefaults.ts'
+import { countedMonth } from './pulseYoy.ts'
 import { columnLetter, excelSerial, sheetName, sheetRef, type XlsxCell, type XlsxChart, type XlsxSheet } from './xlsx.ts'
 import type { DayRange } from './businessTime.ts'
 import type { AzureWorkItem } from './domain'
@@ -106,7 +107,8 @@ export function pulseWorkbookSheets(input: PulseWorkbookInput, data = pulseWorkb
   const f = (formula: string, cached: number | string): XlsxCell => ({ formula, cached })
   const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
   const countRows = (rows: CountedReleaseRow[], test: (row: CountedReleaseRow) => boolean) => rows.filter(test).length
-  const monthOf = (row: CountedReleaseRow) => [...row.months].sort().at(-1) ?? ''
+  // The same month as the Year view's line chart (QV-110): the latest month the release is counted in.
+  const monthOf = (row: CountedReleaseRow) => countedMonth(row.months)
   const monthCell = (month: string): XlsxCell => month ? day(`${month}-01`) : ''
   // The layout: the period block, the tiles, the per-stream table, Work closed and opened, the per-month table.
   const head: XlsxCell[][] = [
