@@ -2,6 +2,21 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v22.13.0 — 2026-12-21
+
+**Changed**
+- **Solid orange page ⚙** (SET-57) — the ⚙ "Settings for <page>" is filled with the orange of the settings icons on every page, the glyph in the surface colour; tokens only, light and dark.
+- **The sample user is a Tool Owner** (SMP-07) — with the synthetic sample loaded and no roles file in force (the demo) every page, Admin included, and ＋ Add page… can be tried; what is added stays in the open app only, nothing is written to Azure DevOps or Git (LIM-787).
+- **Tool Validations: Table · Source switch** (TVL-76) — the two views of a source's tab are a segmented switch above the content instead of a second tab row.
+- **Resizable Epic list in Setup per Epic** (CON-163) — drag the divider (or ← → on it) to change the list's width; kept per person in this browser.
+
+**Fixed**
+- **Menu order could not be changed** (PGB-48, KB-363) — Menu groups & pages kept a sort from an earlier visit and disabled every ↑ ↓; both tables now always open in menu order, Order ascending keeps ↑ ↓ working and another sort shows **Sort by Order**.
+
+DF-1679, DF-1680, SM-833; TC-SET-44, TC-SMP-03, TC-TVL-76, TC-CON-163, TC-PGB-39.
+
+PR #309.
+
 ## v22.12.0 — 2026-12-21
 
 **Changed**
