@@ -42,15 +42,14 @@ export function PagesMenuPage({ git, store, menu, viewer, onOpen, onAddPage, dup
   const gitReason = git.isSample ? '' : gitReasonOf(git) || (git.connected && !menu.loaded ? 'The menu layout is still being read from Git.' : '')
   const groupsReason = gitReason || groupReason(viewer)
   // PGB-48 (KB fix): both tables always open in menu order and their sort is not remembered (controlled here, this
-  // visit only): a remembered sort, or a sort by Order itself, used to disable every ↑ ↓. Sorted by Order ascending
+  // visit only): a remembered sort, or a sort by Order itself, used to disable every ↑ ↓; Group by stays (UI-61). Sorted by Order ascending
   // is the menu order, so ↑ ↓ work; sorted by another column (or grouped), the panel shows a visible "Sort by Order"
   // button with the reason (UI-STANDARDS §5, §6: a disabled button says why in visible text).
   const [groupSort, setGroupSort] = useState<TableSort | null>(null)
   const [pageSort, setPageSort] = useState<TableSort | null>(null)
-  const [groupsGrouped, setGroupsGrouped] = useState(false)
-  const [pagesGrouped, setPagesGrouped] = useState(false)
-  const groupsSorted = groupsGrouped || inOtherOrder(groupSort, 'pg-order')
-  const pagesSorted = pagesGrouped || inOtherOrder(pageSort, 'pp-order')
+  // Group by (UI-61) is kept as chosen: ↑ ↓ move by the menu order whatever the grouping, so only a sort by another column stops them.
+  const groupsSorted = inOtherOrder(groupSort, 'pg-order')
+  const pagesSorted = inOtherOrder(pageSort, 'pp-order')
   const sortedReason = 'The table is sorted by another column: choose Sort by Order to move rows.'
   const addable = groupsForAdding(viewer, layout)
   // OND-32: converting a table page to row files — Tool Owner only. OND-36: the row lock timeout — the Admin role and
@@ -196,13 +195,13 @@ export function PagesMenuPage({ git, store, menu, viewer, onOpen, onAddPage, dup
       info="Order: the group's place in the menu, on Home and in search, for everyone. Until a group is moved, groups of your own follow On-Demand. Accepts added pages: whether pages can be added to (or moved into) the group. Co-owners: people who manage the group’s pages. A group of your own can be removed only when it holds no page."
       action={<button type="button" className="ghost" disabled={Boolean(groupsReason) || !hasGroupOrder(layout)} title={groupsReason || (!hasGroupOrder(layout) ? 'The groups are in the default order.' : undefined)} onClick={() => run(() => saveLayout(resetGroupOrder(layout), 'Default group order', 'Pages & menu: put the groups back in the default order'))}>Restore the default order</button>}>
       <WriteBlocked reason={groupsReason && !gitReason ? groupsReason : ''} />
-      <DataTable id="pages-menu:groups" columns={inMenuOrder(groupColumns)} rows={sortRows(groups, groupColumns, groupSort)} rowKey={(group) => group.id} exportName="Menu groups" status={`${groups.length} of ${groups.length} groups`} sort={groupSort} onSort={setGroupSort} onShown={(_, view) => setGroupsGrouped(view.grouped)}
+      <DataTable id="pages-menu:groups" columns={groupColumns} rows={sortRows(groups, groupColumns, groupSort)} rowKey={(group) => group.id} exportName="Menu groups" status={`${groups.length} of ${groups.length} groups`} sort={groupSort} onSort={setGroupSort}
         toolbar={groupsSorted && <SortByOrder onClick={() => setGroupSort(null)} />} />
     </TablePanel>
     <TablePanel className="pgb-pages" eyebrow="PAGES & MENU" title="Pages" detail="Each group's pages in menu order: the pages of the tool first, then the added pages; a tab is listed under its page."
       info="↑ ↓ move a page within its group: the pages of the tool among themselves (Tool Owner), the added pages among themselves (Tool Owner and the group's co-owners). A tab page is not in the menu: it is shown on its page (Tool Validations, or the added page), whose tabs set its order.">
       <WriteBlocked reason={pageRowsReason && !gitReason ? pageRowsReason : ''} />
-      <DataTable id="pages-menu:pages" columns={inMenuOrder(pageColumns)} rows={sortRows(rows, pageColumns, pageSort)} rowKey={(row) => row.key} exportName="Pages" status={`${addedRows.length} of ${addedRows.length} added page${addedRows.length === 1 ? '' : 's'}; ${rows.length - addedRows.length} of the tool`} sort={pageSort} onSort={setPageSort} onShown={(_, view) => setPagesGrouped(view.grouped)}
+      <DataTable id="pages-menu:pages" columns={pageColumns} rows={sortRows(rows, pageColumns, pageSort)} rowKey={(row) => row.key} exportName="Pages" status={`${addedRows.length} of ${addedRows.length} added page${addedRows.length === 1 ? '' : 's'}; ${rows.length - addedRows.length} of the tool`} sort={pageSort} onSort={setPageSort}
         toolbar={pagesSorted && <SortByOrder onClick={() => setPageSort(null)} />} />
     </TablePanel>
     <Panel className="pgb-row-locks" eyebrow="PAGES & MENU" title="Row locks" action={<button type="button" className="ghost" disabled={Boolean(timeoutReason)} title={timeoutReason || undefined} onClick={() => setTimeoutOpen(true)}>Change…</button>}
@@ -301,8 +300,6 @@ function TimeoutDialog({ minutes, onCancel, onSave }: { minutes: number; onCance
   </Modal>
 }
 
-// PGB-48: no Group by on these two tables (a remembered grouping would show another order than the menu's, KB-363).
-const inMenuOrder = <T,>(columns: DataColumn<T>[]): DataColumn<T>[] => columns.map((column) => ({ ...column, groupable: false }))
 // PGB-48: the visible way back to the menu order when a table of this page is sorted by another column.
 function SortByOrder({ onClick }: { onClick: () => void }) {
   return <span className="pgb-sort-note"><span className="muted">Sorted by another column: ↑ ↓ move rows in menu order only.</span> <button type="button" className="text-button" onClick={onClick}>Sort by Order</button></span>

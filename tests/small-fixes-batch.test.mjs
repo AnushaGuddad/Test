@@ -92,5 +92,5 @@ test('SMP-07: while the sample is loaded every Git write is refused before anyth
     assert.equal(calls.length, 0, 'nothing sent')
   } finally { setSampleGitGuard(false) }
   assert.match(read('src/useGitStorage.ts'), /setSampleGitGuard\(isSample\)/)
-  assert.match(read('src/pages/PagesMenuPage.tsx'), /groupable: false/, 'PGB-48: no Group by on the order tables')
+  assert.doesNotMatch(read('src/pages/PagesMenuPage.tsx'), /groupsGrouped|groupable: false/, 'PGB-48: Group by (UI-61) stays and does not stop ↑ ↓')
 })
