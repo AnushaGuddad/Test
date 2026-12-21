@@ -383,6 +383,7 @@ So the plan and the actual hours of everyone sit in one place in Azure DevOps, a
 - **Streams not counted:** the streams you tick stay on the page, greyed, and are left out of the counts.
 - **YoY charts:** with Period set to Year, two line charts set this year beside last year, per month and cumulative.
 - **Download (Excel):** one sheet of releases per period and a Summary built with Excel formulas over those rows, with In the app and Matches.
+- **IEN from Epics:** IEN (Capabilities) can count the Features of chosen Epics instead of, or with, its Windchill exports; each Feature is one Completed release in its Closed Date month.
 
 So every number can be traced to the releases behind it, on the page and in Excel.
 
@@ -397,12 +398,13 @@ Release Details has one Release page per stream, filled from the stream's source
 - **Auto-load from Git:** the Stream mapping, the Windchill exports and the added streams load from Git by themselves at start, every 5 minutes and when you open a stream page.
 - **Removed exports:** Remove this export… takes an export off your app for good, and Delete this export… removes it from Git for everyone.
 - **Release page:** the source bar with Show: Selected month / PI / Date range / All months, the counts Releases, Completed and Supported, and the tabs Releases and Source data.
+- **IEN Pulse Check source:** in Admin → Streams → Stream mapping, the Tool Owner sets IEN's Pulse Check source to Windchill exports (the default), Epics, or Epics and Windchill; a Feature under a chosen Epic counts as one Completed release in its Closed Date month.
 
 So each stream is set up once for the team, and every page counts its releases the same way as **Pulse Check**.
 
 ### Team Capacity concept
 
-**Team Capacity** shows each member's capacity, planned work and actual work for a month.
+**Team Capacity** shows each member's capacity, planned work and actual work for a month, a PI or a date range.
 
 - **Capacity:** working days × hours per day, less leave, the public holidays of the region and the standard deductions (Admin → Capacity & time → Capacity).
 - **Planned and actual:** planned work is the Original Estimate of the month Tasks, actual work their Completed Work.
@@ -411,6 +413,7 @@ So each stream is set up once for the team, and every page counts its releases t
 - **Ad-hoc:** Ad-hoc plan (h) and Ad-hoc actual (h) are the hours of Tasks added after the month's planning lock.
 - **Who is listed:** everyone in the team for the month, without people marked Not part of the team, roles not counted and people not employed in the month.
 - **Tabs:** Team members first, then Team overview's Workload, Streams, Plan quality, Old Calculation and Definitions.
+- **Period:** Show: Selected month / PI / Date range; over a PI or a date range every figure is the sum of its months, and a month only partly in the range counts its working days in it.
 
 So the team sees at once who has room and who is overloaded, from the same hours everyone writes in **Time Writing**.
 
@@ -742,6 +745,8 @@ The tabs: **Overview** (the first: the headline tiles and the demand against cap
 - a grey **column per month** with that month's sum (**Month sum**).
 
 Tick or untick the three switches above the chart. Point at a month to read each stream's total so far. **Data labels** writes the totals on the chart. The table under the chart lists each month's Completed releases per stream; **Export** saves it.
+
+**IEN Pulse Check source.** Pulse Check can count IEN (Capabilities) from its Windchill exports (the default), from the **Features of chosen Epics** on the QMS-0025 board, or from **both**. The Tool Owner sets it (see *Streams and added streams*). With Epics, each Feature under a chosen Epic is one release, **Completed** in the month of its **Closed Date**; it is never a Supported release (Supported: —). The same Features count in every part of Pulse Check: the Month tabs (IEN's quadrant lists them), the period table, **Counted releases** (one Completed row per Feature with its ID, link, Closed Date and Epic), the charts and **Download (Excel)**. With Epics and Windchill, a Feature whose title starts with the project number of a Windchill release ("PJ-1234 …") is that release and counts once, as the Windchill release. ⓘ of the period table and of Counted releases says which source is used. IEN's Release page, My dashboard, the Monthly pack and PI Review keep the Windchill exports.
 
 **Year against last year.** With **Period** set to **Year**, two line charts show this year beside last year at once — nothing to switch on. This year is the blue line, last year the second colour:
 
@@ -1870,6 +1875,12 @@ The reporting lines (the **Team tree**) are in **Admin → PO & Team mapping →
 ![Admin → Streams (here read only, with server names replaced by made-up ones)](user-guide/images/streams.png)
 
 **The streams and their sources.** Stream mapping shows each stream as a row, with its sources under it. Each source has a role. Digital Platform: its **Stream query** (the Release query). Clinical Platform: **Release tree** and **Names**. Content / Model Releases: **Stream query** and **Model releases (Windchill)**. Tool Validations: **Tool List** and **Validation Documents**. Service Platform and IEN (Capabilities): their **Windchill export**. Click ▾ to hide the sources of a stream, ▸ to show them again.
+
+**How to count IEN (Capabilities) from Epics on Pulse Check (Tool Owner).**
+1. Open **Admin → Streams → Stream mapping**. Under **IEN (Capabilities)**, find the row **Pulse Check source**.
+2. Click **Edit…**. Under **Count from**, choose **Epics** (or **Epics and Windchill**).
+3. Open **Epics**, type to filter, and tick one or more Epics ("#id title"). **Save** stays off until an Epic is ticked.
+4. Click **Save**. The row shows the source and the Epics; it is saved for everyone with the shared setup in Git. Choose **Windchill exports** to go back.
 
 **How to add a stream (Tool Owner).**
 1. Open **Admin → Streams → Stream mapping** and click **＋ Add stream…**.

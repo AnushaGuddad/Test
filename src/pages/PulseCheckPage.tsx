@@ -48,6 +48,8 @@ import { useCan } from '../useCan'
 import { useTableDefaults } from '../components/tableDesign'
 import { recordJob } from '../backgroundJobs'
 import { writeXlsx } from '../xlsx'
+import { ienPulseSetting } from '../releaseSettings'
+import { ienSourceNote, ienStreamDef, pulseWindchill, withIenStream, type IenInput } from '../ienEpics'
 import { downloadXlsx } from '../download'
 
 // QV-101: the period-over-period chart, loaded on demand (its own chunk).
@@ -101,8 +103,17 @@ export function PulseCheckPage({ month, azure, store, my, navigate, windchill, o
   // later ECP) from their Windchill exports.
   // Each ECP export on its own line (CON-87).
   const exports = windchillStreamExports(windchill.views)
-  const streams = defaultStreamReleases(store.state, azure.connectionProfiles, month)
-  const lastStreams = defaultStreamReleases(store.state, azure.connectionProfiles, last)
+  // STR-32…STR-36: IEN (Capabilities) from the source the Tool Owner set — its Windchill exports (default), the Features
+  // under the chosen Epics, or both. Every count below takes the month's streams from streamsAt (IEN's Epic stream added)
+  // and the Windchill data from `counting` (IEN's exports left out with Epics only), so it is one count everywhere.
+  const ien = ienPulseSetting(store.state.releaseSourceSettings), epicsKey = ien.epics.join(','), boardFetched = store.state.azureBacklogScope?.fetchedAt
+  const ienInput = useMemo<IenInput>(() => ({ source: ien.source, epics: epicsKey ? epicsKey.split(',').map(Number) : [], items: azure.items, windchill: { views: windchill.views, sources: windchill.sources }, fetchedAt: boardFetched }), [ien.source, epicsKey, azure.items, windchill.views, windchill.sources, boardFetched])
+  const counting = useMemo(() => pulseWindchill({ views: windchill.views, sources: windchill.sources }, ien.source), [windchill.views, windchill.sources, ien.source])
+  const ienNote = ienSourceNote({ ...ienInput, items: azure.items })
+  const streamsAt = (at: string, days?: DayRange) => withIenStream(defaultStreamReleases(store.state, azure.connectionProfiles, at, undefined, days), ienInput, at, days)
+  const ienSkipped = (stream: unknown) => ien.source === 'epics' && stream === ienStreamDef()
+  const streams = streamsAt(month)
+  const lastStreams = streamsAt(last)
   // QV-66, QV-67: the Streams filter — the release streams not counted on this page (every view: the Month tabs and
   // Quarter / Half-year / Year). The person's own choice (personal views), else the team default saved by the Tool
   // Owner (shared views defaults), else every stream counts. Without personal views: this browser only.
@@ -125,17 +136,17 @@ export function PulseCheckPage({ month, azure, store, my, navigate, windchill, o
   // streams' releases with a document dated in the month — every line for the tab's month (the month filter follows the
   // page: Releases shows last month, Current month releases the header month), in the default stream order.
   // QV-75: the lines are built in pulseReleaseRows, where the Counted releases table takes its Supported rows from too.
-  const supportedLines = (shown: ReleaseStream[], at: string): SupportedLine[] => supportedLinesOf(shown, windchill, at, azure.connectionProfiles)
+  const supportedLines = (shown: ReleaseStream[], at: string): SupportedLine[] => supportedLinesOf(shown, counting, at, azure.connectionProfiles)
   const releases = (shown: ReleaseStream[], at: string) => <>
     {shown.length ? <ReleaseQuadrants streams={shown} month={at} supported={supportedLines(shown, at)} counted={counted} note={note} /> : <><EmptyState title="No Azure DevOps Server views under Release Details." detail="Add an on-prem connection shown in the menu (Admin → Streams); fetch it in the desktop app or load its data from Git." />{supportedLines(shown, at).some((line) => line.releases.length) && <SupportedSummary lines={supportedLines(shown, at)} month={at} counted={counted} note={note} />}</>}
     {shown.filter((stream) => stream.supportedReleases).map((stream) => <TablePanel key={`supported:${stream.id}`} title={`Supported Releases · ${streamLabel(stream.name)} · ${monthName(at)}`} info={<p>Each release once that passed at least one milestone in {monthName(at)} — DT (Design Transfer), SFV (Start of Verification / Hardening), PRD (PRD Milestone) or RPE (Release Planning Event) — with that milestone's Status Done and its Date in the month (UTC). A release passing several milestones in the month counts once; two rows with the same PsName and Release are one release. Completed Releases are those whose DT is among them.</p>} count={`${stream.supportedReleases!.length} release${stream.supportedReleases!.length === 1 ? '' : 's'} · ${stream.milestones ?? 0} milestone${stream.milestones === 1 ? '' : 's'}${counted(stream.name) ? '' : ' · Not counted'}`} action={<button type="button" className="text-button" aria-expanded={dpList} onClick={() => setDpList(!dpList)}>{dpList ? 'Hide list' : 'Show list'}</button>} empty={!dpList ? undefined : stream.supportedReleases!.length ? undefined : stream.fetchedAt ? `No release passed a milestone in ${monthName(at)}.` : 'The Digital Platform view has not been fetched yet (Release Details → Digital Platform).'}>
       {dpList && stream.supportedReleases!.length > 0 && <SupportedReleasesTable releases={stream.supportedReleases!} />}
     </TablePanel>)}
-    <MonthCountedReleases streams={shown} windchill={windchill} month={at} profiles={azure.connectionProfiles} counted={counted} note={note} />
-    {exports.length > 0 && <TablePanel title="Windchill exports" info={<><p>The Windchill streams (Service Platform, IEN (Capabilities)): the export named like the stream, rows as last imported, and the unique releases read from the document names (release name, release number, then the document name). Open one for the release list, its columns, search and filters.</p>{note && <p>{note}</p>}</>} count={`${exports.length} stream${exports.length === 1 ? '' : 's'}${exports.some((entry) => !counted(entry.name)) ? ` · ${exports.filter((entry) => !counted(entry.name)).length} not counted` : ''}`}>
-      <DataTable id="pulse:windchill-exports" rows={exports} rowKey={(entry) => entry.view?.id ?? entry.name} exportName="Windchill exports" rowClassName={(entry) => counted(entry.name) ? undefined : 'not-counted'} columns={[
+    <MonthCountedReleases streams={shown} windchill={counting} month={at} profiles={azure.connectionProfiles} counted={counted} note={note} ien={ienNote} />
+    {exports.length > 0 && <TablePanel title="Windchill exports" info={<><p>The Windchill streams (Service Platform, IEN (Capabilities)): the export named like the stream, rows as last imported, and the unique releases read from the document names (release name, release number, then the document name). Open one for the release list, its columns, search and filters.</p>{note && <p>{note}</p>}<p>{ienNote}</p></>} count={`${exports.length} stream${exports.length === 1 ? '' : 's'}${exports.some((entry) => !counted(entry.name) || ienSkipped(entry.stream)) ? ` · ${exports.filter((entry) => !counted(entry.name) || ienSkipped(entry.stream)).length} not counted` : ''}`}>
+      <DataTable id="pulse:windchill-exports" rows={exports} rowKey={(entry) => entry.view?.id ?? entry.name} exportName="Windchill exports" rowClassName={(entry) => counted(entry.name) && !ienSkipped(entry.stream) ? undefined : 'not-counted'} columns={[
         { id: 'stream', label: 'Stream', value: ({ name }) => streamLabel(name), render: ({ name, view }) => <><strong>{streamLabel(name)}</strong>{view?.exportFile && <small>{view.exportFile}</small>}</> },
-        { id: 'counted', label: 'Counted', value: ({ name }) => counted(name) ? 'Counted' : 'Not counted', render: ({ name }) => counted(name) ? <span className="muted">Counted</span> : <NotCounted /> },
+        { id: 'counted', label: 'Counted', value: ({ name, stream }) => ienSkipped(stream) ? 'Not counted: counted from Epics' : counted(name) ? 'Counted' : 'Not counted', render: ({ name, stream }) => ienSkipped(stream) ? <><NotCounted /><small>Counted from Epics</small></> : counted(name) ? <span className="muted">Counted</span> : <NotCounted /> },
         { id: 'rows', label: 'Rows', align: 'right', value: ({ view }) => { const source = view ? windchill.sources.find((entry) => entry.viewId === view.id) : undefined; return source ? source.rows.length : '' } },
         { id: 'releases', label: 'Releases', align: 'right', value: ({ view }) => { const source = view ? windchill.sources.find((entry) => entry.viewId === view.id) : undefined; return source && view ? windchillReleases(source.rows, source.columns.length ? source.columns : view.columns, windchillOptionsForView(view)).releases.length : '' } },
         { id: 'imported', label: 'Imported', value: ({ view }) => { const source = view ? windchill.sources.find((entry) => entry.viewId === view.id) : undefined; return source?.fetchedAt ?? '' }, render: ({ view }) => { const source = view ? windchill.sources.find((entry) => entry.viewId === view.id) : undefined; return view ? source ? formatDateTime(source.fetchedAt) : 'Not imported yet' : 'No export named like the stream yet' } },
@@ -162,8 +173,8 @@ export function PulseCheckPage({ month, azure, store, my, navigate, windchill, o
   const viewLine = <PageViewForEveryone entryKey={pulseStreamsKey} what="Pulse Check streams not counted" value={{ excluded }} onUse={() => { /* the page reads the choice from the views */ }} />
   // QV-50, QV-81, QV-82: a period counted month by month — each slice a month, with the days of it in a Date range.
   const absenceEpicId = capacityContext(store.state).absenceEpicId
-  const streamsOf = (slices: RangeSlice[]) => slices.map((slice) => defaultStreamReleases(store.state, azure.connectionProfiles, slice.month, undefined, slice.days))
-  const linesOf = (slices: RangeSlice[]) => slices.map((slice) => windchillLinesOf(windchill, slice.month, slice.days))
+  const streamsOf = (slices: RangeSlice[]) => slices.map((slice) => streamsAt(slice.month, slice.days))
+  const linesOf = (slices: RangeSlice[]) => slices.map((slice) => windchillLinesOf(counting, slice.month, slice.days))
   const of = (slices: RangeSlice[]) => periodStreams(streamsOf(slices), linesOf(slices))
   const whole = (months: string[]): RangeSlice[] => months.map((month) => ({ month }))
   // QV-101: Completed and Supported against the Previous period or the Same period last year, counted by `of` (the
@@ -177,20 +188,20 @@ export function PulseCheckPage({ month, azure, store, my, navigate, windchill, o
     const job = `Download (Excel) · Pulse Check ${view.label}`
     void import('../pulseWorkbook').then(({ pulseWorkbookData, pulseWorkbookName, pulseWorkbookSheets }) => {
       const period = (label: string, slices: RangeSlice[]) => ({ label, months: slices.map((slice) => slice.month), days: slices.map((slice) => slice.days), perMonth: streamsOf(slices) })
-      const input = { current: period(view.label, view.slices), previous: period(view.previous, view.before), previousWhy: view.previousWhy, running: view.running, windchill, profiles: azure.connectionProfiles, items: azure.items, absenceEpicId, counted, notCounted: chosenStreams.map(streamLabel), made: new Date() }
+      const input = { current: period(view.label, view.slices), previous: period(view.previous, view.before), previousWhy: view.previousWhy, running: view.running, windchill: counting, profiles: azure.connectionProfiles, items: azure.items, absenceEpicId, counted, notCounted: chosenStreams.map(streamLabel), made: new Date() }
       const data = pulseWorkbookData(input), file = pulseWorkbookName(view.exportLabel)
       downloadXlsx(writeXlsx(pulseWorkbookSheets(input, data), tableDefaults.excelDateFormat), file)
       recordJob('pulse:xlsx', job, { text: `${file} saved: the Summary, ${data.current.length + data.previous.length} release row${data.current.length + data.previous.length === 1 ? '' : 's'} and ${data.flow.items.length} work item row${data.flow.items.length === 1 ? '' : 's'}.` })
     }).catch((error: unknown) => { recordJob('pulse:xlsx', job, { text: `Not saved: ${error instanceof Error ? error.message : String(error)}`, failed: true }) })
   }
   const periodView = (view: { label: string; previous: string; slices: RangeSlice[]; before: RangeSlice[]; exportLabel: string; about: ReactNode; running?: string; previousWhy?: string; cumulative?: CumulativeYear; yoy?: { monthly: ReactNode; cumulative: ReactNode }; target: CompareTarget }) => { const rows = periodComparison(of(view.slices), of(view.before)); return (
-    <Page actions={excel ? <><button type="button" className="ghost" onClick={() => download(view)}>Download (Excel)</button>{settingsGear}</> : settingsGear ?? undefined} bar={periodBar}>{viewLine}{rangeWhy && <div id="pulse-range-why"><Notice tone="error">{rangeWhy} Still showing the last valid range.</Notice></div>}<PeriodPulse label={view.label} previous={view.previous} previousWhy={view.previousWhy} months={view.slices.map((slice) => slice.month)} days={view.slices.map((slice) => slice.days)} about={view.about} running={view.running} rows={rows} comparison={compare(view.target, rows)} azure={azure} absenceEpicId={absenceEpicId} counted={counted} note={note} cumulative={view.cumulative && { data: view.cumulative, switches, onSwitches: setSwitches }} yoy={view.yoy} countedReleases={<PeriodCountedReleases key={kind} months={view.slices.map((slice) => slice.month)} days={view.slices.map((slice) => slice.days)} label={view.label} exportLabel={view.exportLabel} perMonth={streamsOf(view.slices)} windchill={windchill} profiles={azure.connectionProfiles} counted={counted} note={note} />} /></Page>) }
+    <Page actions={excel ? <><button type="button" className="ghost" onClick={() => download(view)}>Download (Excel)</button>{settingsGear}</> : settingsGear ?? undefined} bar={periodBar}>{viewLine}{rangeWhy && <div id="pulse-range-why"><Notice tone="error">{rangeWhy} Still showing the last valid range.</Notice></div>}<PeriodPulse label={view.label} previous={view.previous} previousWhy={view.previousWhy} months={view.slices.map((slice) => slice.month)} days={view.slices.map((slice) => slice.days)} about={view.about} running={view.running} rows={rows} comparison={compare(view.target, rows)} azure={azure} absenceEpicId={absenceEpicId} counted={counted} note={note} cumulative={view.cumulative && { data: view.cumulative, switches, onSwitches: setSwitches }} yoy={view.yoy} countedReleases={<PeriodCountedReleases key={kind} months={view.slices.map((slice) => slice.month)} days={view.slices.map((slice) => slice.days)} label={view.label} exportLabel={view.exportLabel} perMonth={streamsOf(view.slices)} windchill={counting} profiles={azure.connectionProfiles} counted={counted} note={note} ien={ienNote} />} ienNote={ienNote} /></Page>) }
   if (chosen) {
     const before = previousPeriod(chosen)
     // QV-68: the Year view's cumulative Completed releases — each month counted as its Month tab counts it, the months
     // after the current one left empty (not read).
     const current = utcToday().slice(0, 7)
-    const cumulative = kind === 'year' ? cumulativeYear(chosen.months, chosen.months.map((at) => at > current ? [] : monthCounts(defaultStreamReleases(store.state, azure.connectionProfiles, at), windchillLinesOf(windchill, at))), utcToday(), excluded) : undefined
+    const cumulative = kind === 'year' ? cumulativeYear(chosen.months, chosen.months.map((at) => at > current ? [] : monthCounts(streamsAt(at), windchillLinesOf(counting, at))), utcToday(), excluded) : undefined
     const elapsed = chosen.months.filter((entry) => entry <= current).length
     // QV-110, QV-111: this year against last year, by default — per month each release of the period table once (its
     // entries), and the cumulative Month tab counts of last year beside this year's (QV-68's functions).
@@ -198,7 +209,7 @@ export function PulseCheckPage({ month, azure, store, my, navigate, windchill, o
     const entriesOf = (months: string[]) => periodEntries(streamsOf(whole(months)), linesOf(whole(months)))
     const yoy = kind === 'year' && cumulative ? {
       monthly: <Suspense fallback={loading}><YoyMonthlyPanel data={yoyMonthly(chosen.months, entriesOf(chosen.months), entriesOf(before.months), counted, elapsed)} year={chosen.label} last={before.label} note={note} /></Suspense>,
-      cumulative: <Suspense fallback={loading}><YoyCumulativePanel data={yoyCumulative(cumulative, cumulativeYear(before.months, before.months.map((at) => at > current ? [] : monthCounts(defaultStreamReleases(store.state, azure.connectionProfiles, at), windchillLinesOf(windchill, at))), utcToday(), excluded))} year={chosen.label} last={before.label} note={note} /></Suspense>,
+      cumulative: <Suspense fallback={loading}><YoyCumulativePanel data={yoyCumulative(cumulative, cumulativeYear(before.months, before.months.map((at) => at > current ? [] : monthCounts(streamsAt(at), windchillLinesOf(counting, at))), utcToday(), excluded))} year={chosen.label} last={before.label} note={note} /></Suspense>,
     } : undefined
     return periodView({ label: chosen.label, previous: before.label, slices: whole(chosen.months), before: whole(before.months), exportLabel: chosen.label, cumulative, yoy, target: { kind: 'calendar', period: chosen }, running: elapsed < chosen.months.length ? `${chosen.label} is still running: ${elapsed} of its ${chosen.months.length} months so far.` : undefined,
       about: <li>Per stream, the releases of every month of {chosen.label} ({chosen.months.length} months), each release once however many months it appears in; documents add up. Digital Platform counts its Completed Releases, and its Supported Releases once each.</li> })
@@ -231,7 +242,7 @@ export function PulseCheckPage({ month, azure, store, my, navigate, windchill, o
     <div className="overview-tabs" role="tablist" aria-label="Pulse Check sections">{tabLabels.map(([key, label]) => <button key={key} type="button" role="tab" aria-selected={tab === key} className={`backlog-tab ${tab === key ? 'backlog-tab-active' : ''}`} onClick={() => setTab(key)}>{label}</button>)}</div>
     {tab === 'releases' && releases(lastStreams, last)}
     {tab === 'releases' && compare({ kind: 'calendar', period: periodContaining('month', last) })}
-    {tab === 'last' && <LastMonth month={month} last={last} azure={azure} store={store} my={my} navigate={navigate} current={streams} canPickProfile={canPickProfile} counted={counted} note={note} />}
+    {tab === 'last' && <LastMonth month={month} last={last} azure={azure} store={store} my={my} navigate={navigate} current={streams} previous={lastStreams} canPickProfile={canPickProfile} counted={counted} note={note} />}
     {tab === 'ongoing' && <Ongoing azure={azure} month={month} absenceEpicId={capacityContext(store.state).absenceEpicId} />}
     {tab === 'current' && releases(streams, month)}
     {tab === 'pack' && excluded.length > 0 && <p className="muted">The Monthly pack counts every stream: the Streams filter applies to Pulse Check's own release counts only.</p>}
@@ -269,7 +280,7 @@ function Ongoing({ azure, month, absenceEpicId }: { azure: AzureWorkspace; month
   </>
 }
 
-function LastMonth({ month, last, azure, store, my, navigate, current, canPickProfile, counted, note }: { month: string; last: string; azure: AzureWorkspace; store: PageProps['store']; my: MyWork; navigate: (page: PageId) => void; current: ReleaseStream[]; canPickProfile: boolean; counted: (name: string) => boolean; note: string }) {
+function LastMonth({ month, last, azure, store, my, navigate, current, previous, canPickProfile, counted, note }: { month: string; last: string; azure: AzureWorkspace; store: PageProps['store']; my: MyWork; navigate: (page: PageId) => void; current: ReleaseStream[]; previous: ReleaseStream[]; canPickProfile: boolean; counted: (name: string) => boolean; note: string }) {
   const shared = capacityContext(store.state)
   // CAP-44: an Admin can view Last month with another calculation profile (this page, this person only; not saved).
   const [viewProfile, setViewProfile] = useState('')
@@ -281,7 +292,7 @@ function LastMonth({ month, last, azure, store, my, navigate, current, canPickPr
   const teamLabel = teamFiltered(teamFilter) ? [teamFilter.region, teamFilter.roles.join(', ')].filter(Boolean).join(' · ') : 'Team'
   const items = scope ? itemsForPerson(azure.items, scope, settings) : individual ? [] : itemsForTeam(azure.items, teamFilter, settings)
   const model = capacityModel(items, last, settings)
-  const releases = releaseComparison(current, defaultStreamReleases(store.state, azure.connectionProfiles, last))
+  const releases = releaseComparison(current, previous)
   const flow = workFlow(azure.items, last, settings.absenceEpicId, undefined, (item) => scope ? isMine(item, scope) : !individual && inTeam(item.assignedTo, teamFilter, settings))
   const allGaps = timeWritingGaps(items, last)
   const gaps = scope ? { ...allGaps, storiesWithoutTask: allGaps.storiesWithoutTask.filter((story) => isMine(story, scope) || items.some((item) => item.parentId === story.id && item.workItemType === 'Task')) } : allGaps
@@ -314,7 +325,7 @@ function LastMonth({ month, last, azure, store, my, navigate, current, canPickPr
 // A quarter, half-year or year (QV-50), a Date range or a PI (QV-81, QV-82): each stream's releases in the period (each
 // release once) against the period before, and the Features and User Stories opened and closed in it. days[i]: the days
 // of months[i] in a Date range (undefined: the whole month). previousWhy: why there is no period before to compare with.
-function PeriodPulse({ label, previous, previousWhy, months, days, about, running, rows, azure, absenceEpicId, counted, note, cumulative, yoy, countedReleases, comparison }: { yoy?: { monthly: ReactNode; cumulative: ReactNode }; countedReleases: ReactNode; comparison: ReactNode; label: string; previous: string; previousWhy?: string; months: string[]; days: (DayRange | undefined)[]; about: ReactNode; running?: string; rows: ReturnType<typeof periodComparison>; azure: AzureWorkspace; absenceEpicId: number; counted: (name: string) => boolean; note: string; cumulative?: { data: CumulativeYear; switches: CumulativeSwitches; onSwitches: (next: CumulativeSwitches) => void } }) {
+function PeriodPulse({ label, previous, previousWhy, months, days, about, running, rows, azure, absenceEpicId, counted, note, cumulative, yoy, countedReleases, comparison, ienNote }: { ienNote: string; yoy?: { monthly: ReactNode; cumulative: ReactNode }; countedReleases: ReactNode; comparison: ReactNode; label: string; previous: string; previousWhy?: string; months: string[]; days: (DayRange | undefined)[]; about: ReactNode; running?: string; rows: ReturnType<typeof periodComparison>; azure: AzureWorkspace; absenceEpicId: number; counted: (name: string) => boolean; note: string; cumulative?: { data: CumulativeYear; switches: CumulativeSwitches; onSwitches: (next: CumulativeSwitches) => void } }) {
   const monthsKey = months.join(','), daysKey = days.map((entry) => entry ? `${entry.from}/${entry.to}` : '').join(',')
   // QV-81: the days are part of the key, so a Date range never shows a month's work, nor the reverse.
   const flow = useMemo(() => periodWorkFlow(azure.items, monthsKey.split(','), absenceEpicId, undefined, daysKey.split(',').map((entry) => entry ? { from: entry.slice(0, 10), to: entry.slice(11) } : undefined)), [azure.items, monthsKey, daysKey, absenceEpicId])
@@ -332,7 +343,7 @@ function PeriodPulse({ label, previous, previousWhy, months, days, about, runnin
       <Metric label="User Stories closed" value={flow.totals['User Story'].closed} hint={`${flow.totals['User Story'].created} opened`} />
     </Metrics>
     {running && <p className="muted">{running}</p>}
-    <TablePanel title={`Releases · ${label} vs ${previous}`} info={<ul>{about}<li>The Windchill streams count the releases with a {byDay ? 'document dated on a day of the range' : 'date in each month'}.</li><li>{previousWhy ?? `${previous} is the period of the same length just before.`}</li>{note && <li>{note} The tiles, the total and the Change leave them out in both periods.</li>}</ul>}
+    <TablePanel title={`Releases · ${label} vs ${previous}`} info={<ul>{about}<li>The Windchill streams count the releases with a {byDay ? 'document dated on a day of the range' : 'date in each month'}.</li><li>{previousWhy ?? `${previous} is the period of the same length just before.`}</li><li>{ienNote}</li>{note && <li>{note} The tiles, the total and the Change leave them out in both periods.</li>}</ul>}
       empty={rows.length ? undefined : 'No release views under Release Details.'}>
       {rows.length > 0 && <table><thead><tr><th>Stream</th><th>Releases {label}</th><th>Releases {previous}</th><th>Change</th><th>Documents / supported {label}</th></tr></thead><tbody>
         {rows.map((row) => <tr key={row.name} className={counted(row.name) ? undefined : 'not-counted'}><td><strong>{streamLabel(row.name)}</strong>{!counted(row.name) && <NotCounted />}{row.list.length > 0 && <details><summary><small>{row.list.length} release{row.list.length === 1 ? '' : 's'}</small></summary><small className="plain">{row.list.join(' · ')}</small></details>}</td><td>{row.releases}</td><td>{beforeCell(row.previousReleases)}</td><td>{compare(row.releases, row.previousReleases)}</td><td>{row.supported != null ? <>{row.supported}<small>supported</small></> : row.documents}</td></tr>)}
