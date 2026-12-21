@@ -12,6 +12,8 @@ Windows desktop MVP for demand planning, effort tracking, capacity, release mile
 
 The app is written in TypeScript against the React API and rendered with Preact. An Electron shell makes the desktop app. It starts with synthetic sample data until you connect Azure DevOps and Git. IDs: NFR-10.
 
+With the synthetic sample loaded you are its sample user, a **Tool Owner with every right**: every page, Admin included, and **＋ Add page…** can be tried. What you add stays in the open app only — nothing is written to Azure DevOps or Git, and a reload forgets it. IDs: SMP-07, LIM-787.
+
 Implemented in the MVP UI:
 
 - **Menu**: Home, QMS-0025, Data insights, My work, Release Details, Insights, Data & governance and Admin. Each heading can be collapsed; the app remembers it in this browser. IDs: NAV-58.
@@ -48,6 +50,7 @@ Implemented in the MVP UI:
 - **Pedestal and DHFI removed**: the retired data sets of Digital Platform are gone. A saved connection named after one is an ordinary connection under Other views. IDs: STR-24.
 - **Tool Validations**: the built-in source is shown as "Tool List [TFS]". IDs: TVL-57.
 - **Tool Validations**: each other source has its own tab. IDs: TVL-58.
+- **Tool Validations**: on a source's tab a switch **Table · Source** chooses the view (Table first); each tab keeps its own choice. IDs: TVL-76.
 - **Every Release page looks the same**: the source bar, up to three count tiles, then the tabs Releases and Source data. IDs: QV-70, QV-72, QV-73, QV-74, QV-84, TVL-23, UI-33.
 - **Interoperability** is counted by its document titles, whatever its query returns. IDs: LIM-711, QV-36, QV-90…QV-103, QV-104.
 - **Formula columns**: add a column that is worked out from other columns to the Source data and Releases tables. IDs: LIM-587, LIM-588, OND-145…OND-152, QFC-01…QFC-18.
@@ -487,7 +490,7 @@ Settings are split in two (v7.28.0):
 - **My settings** — click your name at the bottom of the sidebar. It holds what only you use, kept on this computer. IDs: SET-55, SPD-08, SPD-36.
 - **Admin** — the shared setup, in nine pages. IDs: SET-26, SET-27, SET-37, SET-42, SET-55.
 - **Where the former pages went**: each old settings page and where it is now. IDs: SET-28, SET-42.
-- **Settings right where they count**: a small **⚙** next to a tile or panel opens only the setting it uses. IDs: SET-46…SET-54.
+- **Settings right where they count**: a small **⚙** next to a tile or panel opens only the setting it uses. The page ⚙ "Settings for <page>" is solid orange on every page. IDs: SET-46…SET-54, SET-57.
 
 **Admin → Overview** lists what is left to set up, each with a link to the setting.
 
@@ -513,6 +516,7 @@ Every section shows a **scope chip** that says whom a change affects.
 - Four sections, in the order a Feature is built: Fields & title, Definition of Done, User Stories, Estimate.
 - **Use my own version (only me)** edits your personal copy of the Epic's setup.
 - **One Save to Git** (bottom bar) saves fields, DoD, stories and Task together; *Discard* drops every change.
+- **The divider** between the Epic list and the setup can be dragged (or moved with ← → after Tab) to make the list wider or narrower; double-click puts it back. The width is kept for you in this browser. IDs: CON-163.
 
 All Epics holds the defaults. An Epic without its own setup uses them.
 
@@ -626,6 +630,7 @@ As a **Tool Owner** you add your own pages and use them at once. **Admin → Pag
 - **The Add page pop-up is never stuck**: you can close it while the page is saved. IDs: GIT-46, PGB-32.
 - **Menu groups** (PGB-44): every group moves with **↑ ↓**, the built-in groups too, for everyone. Admin is always last. **Restore the default order** goes back. You can add groups of your own.
 - **The order of the pages** (PGB-45…PGB-47): the Tool Owner moves each group's pages with **↑ ↓**: the tool's own pages first, then the added pages.
+- **The two tables always open in menu order** (PGB-48): sorted by another column, ↑ ↓ wait and the panel offers **Sort by Order**.
 - **Tool Validations sources** (NAV-63): a source of Tool Validations is in the menu under Release Details, right after Tool Validations.
 - **Pages**: edit, order, hide, show and remove added pages.
 - **Who may do what**: the Tool Owner, group co-owners and page co-owners.

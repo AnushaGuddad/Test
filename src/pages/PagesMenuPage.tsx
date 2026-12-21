@@ -4,6 +4,7 @@ import { DataTable, type DataColumn } from '../components/DataTable'
 import { EditPageDialog, GroupDialog, type GroupEdit, type PageEdit } from '../components/PageDialogs'
 import { Modal, Notice, Page, Pill, RequiredLegend, RequiredMark, SaveQueueStatus, SettingsSummary, Panel, TablePanel, WriteBlocked } from '../components/ui'
 import { outcomeText } from '../gitSaveQueue'
+import { inOtherOrder, sortRows, type TableSort } from '../menuTableSort'
 import { addGroup, addPageReason, builtInPagesOf, deleteReason, hasGroupOrder, moveBuiltInPage, resetGroupOrder, findGroup, hideReason, isHidden, setHidden, gitReasonOf, groupReason, groupsForAdding, isDashboard, isGroupOwner, isPageOwner, kindLabel, kindOf, menuGroups, moveGroup, movePage, pageMenuReason, pagesOfGroup, placePage, placementOf, removeGroup, removeGroupReason, removePlacement, renameGroup, setGroupSettings, type MenuGroup, type MenuLayout, type Viewer } from '../menuLayout'
 import { hasTable, renamePage, type OnDemandPage } from '../onDemand'
 import { maxTimeoutMinutes, minTimeoutMinutes, timeoutError } from '../rowLocks'
@@ -37,12 +38,20 @@ export function PagesMenuPage({ git, store, menu, viewer, onOpen, onAddPage, dup
   const [error, setError] = useState('')
   // KB-348: nothing is changed while the menu layout is still being read from Git — a change built on the copy kept in
   // this browser would write that older copy back.
-  const gitReason = gitReasonOf(git) || (git.connected && !menu.loaded ? 'The menu layout is still being read from Git.' : '')
+  // SMP-07: with the synthetic sample the pages and the menu are changed in this browser only (useOnDemand, useMenuLayout).
+  const gitReason = git.isSample ? '' : gitReasonOf(git) || (git.connected && !menu.loaded ? 'The menu layout is still being read from Git.' : '')
   const groupsReason = gitReason || groupReason(viewer)
-  // A sorted table shows another order than the menu's: ↑ ↓ then say so (UI-STANDARDS §5, onShown).
-  const [groupsSorted, setGroupsSorted] = useState(false)
-  const [pagesSorted, setPagesSorted] = useState(false)
-  const sortedReason = 'The table is sorted by a column: sort it by Order to move rows.'
+  // PGB-48 (KB fix): both tables always open in menu order and their sort is not remembered (controlled here, this
+  // visit only): a remembered sort, or a sort by Order itself, used to disable every ↑ ↓. Sorted by Order ascending
+  // is the menu order, so ↑ ↓ work; sorted by another column (or grouped), the panel shows a visible "Sort by Order"
+  // button with the reason (UI-STANDARDS §5, §6: a disabled button says why in visible text).
+  const [groupSort, setGroupSort] = useState<TableSort | null>(null)
+  const [pageSort, setPageSort] = useState<TableSort | null>(null)
+  const [groupsGrouped, setGroupsGrouped] = useState(false)
+  const [pagesGrouped, setPagesGrouped] = useState(false)
+  const groupsSorted = groupsGrouped || inOtherOrder(groupSort, 'pg-order')
+  const pagesSorted = pagesGrouped || inOtherOrder(pageSort, 'pp-order')
+  const sortedReason = 'The table is sorted by another column: choose Sort by Order to move rows.'
   const addable = groupsForAdding(viewer, layout)
   // OND-32: converting a table page to row files — Tool Owner only. OND-36: the row lock timeout — the Admin role and
   // the Tool Owner (“Shared setup in Git …” or “Manage pages and menu groups”); nobody without the roles file (CON-101).
@@ -187,12 +196,14 @@ export function PagesMenuPage({ git, store, menu, viewer, onOpen, onAddPage, dup
       info="Order: the group's place in the menu, on Home and in search, for everyone. Until a group is moved, groups of your own follow On-Demand. Accepts added pages: whether pages can be added to (or moved into) the group. Co-owners: people who manage the group’s pages. A group of your own can be removed only when it holds no page."
       action={<button type="button" className="ghost" disabled={Boolean(groupsReason) || !hasGroupOrder(layout)} title={groupsReason || (!hasGroupOrder(layout) ? 'The groups are in the default order.' : undefined)} onClick={() => run(() => saveLayout(resetGroupOrder(layout), 'Default group order', 'Pages & menu: put the groups back in the default order'))}>Restore the default order</button>}>
       <WriteBlocked reason={groupsReason && !gitReason ? groupsReason : ''} />
-      <DataTable id="pages-menu:groups" columns={groupColumns} rows={groups} rowKey={(group) => group.id} exportName="Menu groups" status={`${groups.length} of ${groups.length} groups`} onShown={(_, view) => setGroupsSorted(view.sorted || view.grouped)} />
+      <DataTable id="pages-menu:groups" columns={groupColumns} rows={sortRows(groups, groupColumns, groupSort)} rowKey={(group) => group.id} exportName="Menu groups" status={`${groups.length} of ${groups.length} groups`} sort={groupSort} onSort={setGroupSort} onShown={(_, view) => setGroupsGrouped(view.grouped)}
+        toolbar={groupsSorted && <SortByOrder onClick={() => setGroupSort(null)} />} />
     </TablePanel>
     <TablePanel className="pgb-pages" eyebrow="PAGES & MENU" title="Pages" detail="Each group's pages in menu order: the pages of the tool first, then the added pages; a tab is listed under its page."
       info="↑ ↓ move a page within its group: the pages of the tool among themselves (Tool Owner), the added pages among themselves (Tool Owner and the group's co-owners). A tab page is not in the menu: it is shown on its page (Tool Validations, or the added page), whose tabs set its order.">
       <WriteBlocked reason={pageRowsReason && !gitReason ? pageRowsReason : ''} />
-      <DataTable id="pages-menu:pages" columns={pageColumns} rows={rows} rowKey={(row) => row.key} exportName="Pages" status={`${addedRows.length} of ${addedRows.length} added page${addedRows.length === 1 ? '' : 's'}; ${rows.length - addedRows.length} of the tool`} onShown={(_, view) => setPagesSorted(view.sorted || view.grouped)} />
+      <DataTable id="pages-menu:pages" columns={pageColumns} rows={sortRows(rows, pageColumns, pageSort)} rowKey={(row) => row.key} exportName="Pages" status={`${addedRows.length} of ${addedRows.length} added page${addedRows.length === 1 ? '' : 's'}; ${rows.length - addedRows.length} of the tool`} sort={pageSort} onSort={setPageSort} onShown={(_, view) => setPagesGrouped(view.grouped)}
+        toolbar={pagesSorted && <SortByOrder onClick={() => setPageSort(null)} />} />
     </TablePanel>
     <Panel className="pgb-row-locks" eyebrow="PAGES & MENU" title="Row locks" action={<button type="button" className="ghost" disabled={Boolean(timeoutReason)} title={timeoutReason || undefined} onClick={() => setTimeoutOpen(true)}>Change…</button>}
       info={<>On a table page converted to row files, Edit takes the row’s lock: others see who is editing and cannot edit that row; viewing, other rows, adding rows, Insights and dashboards never wait. After this many minutes without activity the edit is closed (a warning comes 2 minutes before), its unsaved values are kept as a draft in that browser for one day, and the lock is released. A Tool Owner or the page’s co-owners can release a stuck lock in the row’s drawer. Saved in Git as row-locks.json for everyone.{git.rowLocksHistory && <> <a href={git.rowLocksHistory} target="_blank" rel="noreferrer">History in GitHub</a></>}</>}>
@@ -288,4 +299,9 @@ function TimeoutDialog({ minutes, onCancel, onSave }: { minutes: number; onCance
       <div className="modal-actions"><button type="button" className="ghost" disabled={busy} onClick={onCancel}>Cancel</button><button className="primary" disabled={busy}>{busy ? 'Saving to Git…' : 'Save to Git'}</button></div>
     </form>
   </Modal>
+}
+
+// PGB-48: the visible way back to the menu order when a table of this page is sorted by another column.
+function SortByOrder({ onClick }: { onClick: () => void }) {
+  return <span className="pgb-sort-note"><span className="muted">Sorted by another column: ↑ ↓ move rows in menu order only.</span> <button type="button" className="text-button" onClick={onClick}>Sort by Order</button></span>
 }
