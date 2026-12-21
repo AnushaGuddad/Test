@@ -19,7 +19,7 @@ import type { RawColumn } from '../tableFormulas'
 // choice is remembered per view in this browser, and the columns can be rearranged (drag a heading onto another, or
 // ← → in the chooser; the order is remembered per view too). extra: one more column after the query's (DP: the board match),
 // searched and exported with its text. actions: the table's own actions, on the right with Columns / Export — never on the search's
-// filter line (UI-76; DP: the bulk selection "n selected · Select all shown · Clear · Create Features (n)", UI-STANDARDS §10).
+// filter line (UI-83; DP: the bulk selection "n selected · Select all shown · Clear · Create Features (n)", UI-STANDARDS §10).
 export interface ExtraColumn { name: string; text: (item: AzureWorkItem) => string; cell: (item: AzureWorkItem) => ReactNode; className?: string; cellClassName?: (item: AzureWorkItem) => string | undefined; hint?: string }
 const noMore: DataColumn<AzureWorkItem>[] = []
 export function QueryView({ name, items, columns, orderBy = [], unresolved = [], queryOnly = false, extra, lead = noMore, more = noMore, summary: withSummary = true, actions, formulaView }: { formulaView?: string; actions?: ReactNode; name: string; items: AzureWorkItem[]; columns?: QueryColumn[]; orderBy?: QueryOrder[]; unresolved?: string[]; queryOnly?: boolean; choose?: boolean; extra?: ExtraColumn; lead?: DataColumn<AzureWorkItem>[]; more?: DataColumn<AzureWorkItem>[]; summary?: boolean }) {

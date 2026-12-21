@@ -1,4 +1,4 @@
-// UI-76 (TC-UI-60): a table's own actions (＋ Add row, ＋ New template, imports, bulk edits) sit with its actions on the
+// UI-83 (TC-UI-67): a table's own actions (＋ Add row, ＋ New template, imports, bulk edits) sit with its actions on the
 // right (DataTable `actions`), never on its filter line (`toolbar`, the FilterBar that folds with ▸ Filters). This guard
 // reads every <DataTable …> in src, takes its `toolbar={…}` (with balanced braces), follows a name it is given
 // (`toolbar={toolbar}`, `{actions}` inside it) to its `const` in the same file, and fails on a button whose label
@@ -77,7 +77,7 @@ export const addButtons = (jsx) => [...jsx.matchAll(/<button\b/g)].map((button) 
   return /^(?:[＋+]|Add\b)[^<{]*/.exec(label)?.[0].trim()
 }).filter(Boolean)
 
-test('UI-76: no DataTable has a ＋ / Add button among its filters (toolbar) — it goes in actions (TC-UI-60)', () => {
+test('UI-83: no DataTable has a ＋ / Add button among its filters (toolbar) — it goes in actions (TC-UI-67)', () => {
   const found = []
   for (const name of readdirSync(join(root, 'src'), { recursive: true })) {
     const file = `src/${String(name).split('\\').join('/')}`
@@ -85,10 +85,10 @@ test('UI-76: no DataTable has a ＋ / Add button among its filters (toolbar) —
     const source = read(file)
     for (const bar of toolbars(source)) for (const label of addButtons(bar)) found.push(`${file}: “${label}” in toolbar`)
   }
-  assert.deepEqual(found, [], `A button that acts on the whole table goes in DataTable's actions, on the right with Columns / Export — never among the filters (UI-STANDARDS §5, UI-76).\n${found.join('\n')}`)
+  assert.deepEqual(found, [], `A button that acts on the whole table goes in DataTable's actions, on the right with Columns / Export — never among the filters (UI-STANDARDS §5, UI-83).\n${found.join('\n')}`)
 })
 
-test('UI-76: the guard finds a ＋ Add row put in the toolbar, also through a name (TC-UI-60)', () => {
+test('UI-83: the guard finds a ＋ Add row put in the toolbar, also through a name (TC-UI-67)', () => {
   const inline = `<DataTable id="x" columns={c} rows={r} rowKey={(row) => row.id}
     toolbar={<><input className="search" value={search} onChange={(event) => setSearch(event.target.value)} />
       <button type="button" className="ghost" disabled={Boolean(why)} title={why || undefined} onClick={() => { open({ id: 1 }) }}>＋ Add row</button></>} />`

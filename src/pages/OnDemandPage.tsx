@@ -167,7 +167,7 @@ export function OnDemandPage({ git, store, pageId, me, onOpen, kind = 'table-ins
   const lockReason = (row: OnDemandRow) => { const lock = holderOf(row); return lock ? lockedText(lock, rowId(page, row) || row.key || 'this row', timeoutMinutes) : '' }
   const meReason = rowFiles && !me ? 'Set your work email in My settings to edit rows of this page: the row lock names who is editing.' : ''
   const editRowsReason = rowsReason || meReason
-  // UI-76: the reason of a disabled ＋ Add row that no Notice or WriteBlocked line above the table says already.
+  // UI-83: the reason of a disabled ＋ Add row that no Notice or WriteBlocked line above the table says already.
   const addRowWhy = gitReason || sampleBlock || (!rights.rows && viewer.readOnly) ? '' : editRowsReason
   // PGR-04: a contributor changes, hides and shows the rows they added; the owners change anyone's.
   const rowReason = (row: OnDemandRow) => editRowsReason || (rights.anyRow || ownRow(row, me) ? '' : `You can change the rows you added; this row was added by ${row.addedBy || 'someone else'}. The owners of ${page.name} change anyone's rows.`)
@@ -369,7 +369,7 @@ export function OnDemandPage({ git, store, pageId, me, onOpen, kind = 'table-ins
       {page.columns.length ? <DataTable id={`on-demand:${page.id}`} columns={columns} rows={rows} rowKey={(row) => row.id} exportName={page.name} groupFilter shownRef={shownRef}
         selection={selectable ? { selected: chosen, onChange: (keys) => setSelected(keys.slice(0, maxBulkRows)), label: (row) => rowId(page, row) || row.key || rowLabel(page, row), blocked: tickBlock } : undefined}
         onRowOpen={(row, shown) => open(row, shown)} rowLabel={(row) => `Open row ${rowId(page, row) || row.key || rowLabel(page, row)}`}
-        // UI-76: the filters (search, Show hidden rows) are the table's filter line; ＋ Add row and the bulk edit of the ticked
+        // UI-83: the filters (search, Show hidden rows) are the table's filter line; ＋ Add row and the bulk edit of the ticked
         // rows act on the table, so they are its actions on the right — never among the filters. A reason shown nowhere
         // else (only the owners add rows, no work email) is said in visible text next to the disabled ＋ Add row.
         toolbar={<><input className="search" type="search" aria-label={`Search ${page.name}`} placeholder="Search all columns" value={search} onChange={(event) => setSearch(event.target.value)} />

@@ -163,7 +163,7 @@ Approved by the product owner on 2026-11-23.
 - **Empty**: the `TablePanel` empty message, a sentence ending with a full stop: "No releases in November 2026."
 - **Row actions**: the last column, headed **Actions**: **Edit** (ghost), **Open →** (text button), **Remove**
   (text button, danger colour).
-- **The table's own actions are not filters** (2026-12-21, UI-76): a button that acts on the whole table — **＋ Add row**,
+- **The table's own actions are not filters** (2026-12-21, UI-83): a button that acts on the whole table — **＋ Add row**,
   **＋ New template**, an import or upload, the bulk edit of the ticked rows (**Edit selected rows (n)…**, **Clear
   selection**, **Create Features (n)**), **↻ read again** — goes in `DataTable`'s `actions`: on the right, first before
   Columns, Wrap text, density and Export, and always shown. The filter line (`toolbar`, which folds with ▸ Filters)

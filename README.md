@@ -36,7 +36,7 @@ Implemented in the MVP UI:
 - **Design defaults** (Admin → Design defaults): the team's shared design, with a tab for each kind of component, from Page layout to UI defaults. Each tab shows its values and fixed rules; **Edit…** changes them with a preview. IDs: UI-45…UI-47, UI-50, UI-51, UI-52…UI-59, LIM-719.
 - **Group by on every table** (UI-61, UI-62): every table has **Group by** in its filter row. It lists the columns whose values repeat. Values that differ only in case form one group (LIM-720).
 - **Filter rows on one line** (UI-49): the filters of a table or dashboard stand on one line. **▾ More filters (n)** shows the rest, and **▾** folds the row.
-- **A table's actions on the right** (UI-76): **＋ Add row**, **＋ New template**, the bulk edit of the ticked rows and **Create Features (n)** stand on the right of the table, before **Columns** and **Export** — not among the filters, and still shown when the filters are folded.
+- **A table's actions on the right** (UI-83): **＋ Add row**, **＋ New template**, the bulk edit of the ticked rows and **Create Features (n)** stand on the right of the table, before **Columns** and **Export** — not among the filters, and still shown when the filters are folded.
 - **Content / Model Releases**: the Content stream also lists the model releases from the Service Platform Windchill export. IDs: CMR-01…CMR-21.
 - **Content releases by Title**: Content names each release by its document title everywhere.
 - **Stream names**: the streams DP, CP and IOCC are shown as Digital Platform, Clinical Platform and Interoperability. IDs: LIM-600, LIM-601, STR-11…STR-14.
