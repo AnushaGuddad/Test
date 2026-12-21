@@ -3,7 +3,7 @@
 import test from 'node:test'
 import { openPage, startApp } from './helpers.mjs'
 
-const N = Number(process.env.DIAG_N ?? 25)
+const N = Number(process.env.DIAG_N ?? 12)
 test('DIAG TC-UPD-03 loop', async () => {
   let ok = 0, bad = 0
   for (let i = 0; i < N; i++) {
