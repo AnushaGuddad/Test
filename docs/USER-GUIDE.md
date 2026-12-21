@@ -596,6 +596,13 @@ The tabs: **Overview** (the first: the headline tiles and the demand against cap
 
 Tick or untick the three switches above the chart. Point at a month to read each stream's total so far. **Data labels** writes the totals on the chart. The table under the chart lists each month's Completed releases per stream; **Export** saves it.
 
+**Year against last year.** With **Period** set to **Year**, two line charts show this year beside last year at once — nothing to switch on. This year is the blue line, last year the second colour:
+
+- **Completed releases per month · {year} vs {last year}** (right after the period table) — each month's Completed releases of both years. Each release counts once, in the latest month it is counted in (as the Month column of Download (Excel)), so the months add up to the **Total** of the table above. **Table** lists Month, both years and the **Change**, with a **Total** row.
+- **Completed releases · {year} and {last year}, cumulative** (after the cumulative panel) — the **All streams** running total of both years, month by month. A month counts as its Month tab does, so the end of a line can be higher than the table's Total (ⓘ says why). **Table** lists each month's number and running total of both years.
+
+Point at a month to read both years. **Data labels** writes the numbers on the lines. Streams you left out with **Streams not counted** are in neither chart.
+
 **This period against another.** The panel **Completed and Supported · {period} vs {period compared with}** sets each stream's **Completed** and **Supported** releases beside those of another period, as columns, with an **All streams** group — on **Releases** for its month, and after the period table for a Quarter, Half-year, Year, PI or Date range:
 
 - **Compare with** → **Previous period** (the default) compares with the same period the table above uses: the month, quarter, half-year or year before, the PI before, or the same number of days just before a range.
