@@ -6,8 +6,9 @@ import { seedState } from '../src/seed.ts'
 // Pulse Check → Year, this year against last year by default (QV-110, QV-111; TC-QV-102 UAT): with Period = Year the
 // line chart "Completed releases per month · 2026 vs 2025" is shown at once — its Table view's Total equals the period
 // table's Total of both years and its months are the releases counted once — and the line chart "Completed releases ·
-// 2026 and 2025, cumulative" after the cumulative panel, last year's line ending at its year's total; neither is in the
-// Quarter view. Synthetic data only (DP and Tool Validations views as fetched); nothing leaves the machine. Every step
+// 2026 and 2025, cumulative" right after it, last year's line ending at its year's total; neither is in the Quarter
+// view. TC-QV-103 (QV-112): the Year view shows only these two charts — no "Completed and Supported" period-over-period
+// chart and no per-stream cumulative chart — and every other period the period-over-period chart. Synthetic data only (DP and Tool Validations views as fetched); nothing leaves the machine. Every step
 // waits for what it needs, never for a time. SCREENSHOT=<file> saves the Year view with both charts.
 let app
 before(async () => { app = await startApp() })
@@ -78,13 +79,12 @@ test('TC-QV-102: Pulse Check → Year — completed releases per month and cumul
   await monthly.getByRole('button', { name: 'Chart', exact: true }).click()
   await monthly.locator('svg.viz-fixed').waitFor()
 
-  // The cumulative two years after the cumulative panel: last year's line ends at its total (3), this year's at 5.
-  await panelOf(page, /^Completed releases · 2026, cumulative/).waitFor()
+  // The cumulative two years: last year's line ends at its total (3), this year's at 5.
   const cumulative = panelOf(page, /^Completed releases · 2026 and 2025, cumulative/)
   await cumulative.locator('svg.viz-fixed').waitFor()
   for (const name of ['2026 (cumulative)', '2025 (cumulative)']) await cumulative.locator('.viz-legend').getByText(name, { exact: true }).waitFor()
   assert.equal(await cumulative.locator('svg.viz-fixed path[stroke]').count(), 2)
-  assert.match(await infoText(page, cumulative), /All streams line of the chart/)
+  assert.match(await infoText(page, cumulative), /counts the Completed releases of its Month tab/)
   if (process.env.SCREENSHOT) {
     await page.evaluate(() => window.scrollTo(0, 0))
     await page.screenshot({ path: process.env.SCREENSHOT })
@@ -95,6 +95,40 @@ test('TC-QV-102: Pulse Check → Year — completed releases per month and cumul
   assert.equal(running.rows.December[4], '3', '2025 ends at its total')
   const shown = Object.values(running.rows).map((cells) => cells[2]).filter((cell) => cell !== '—')
   assert.equal(shown[shown.length - 1], '5', '2026 ends at its total so far')
+  assert.deepEqual(errors, [])
+  await context.close()
+})
+
+test('TC-QV-103: Pulse Check — the Year view shows only the two year-over-year charts; Quarter and Half-year the period-over-period chart', async () => {
+  const { page, context, errors } = await openPage(app, { roles: true, width: 1300, height: 1000, initArg: { state, profiles }, init: (data) => {
+    if (sessionStorage.getItem('pulse-yoy')) return
+    localStorage.setItem('demand-planning-mvp-v1', JSON.stringify(data.state))
+    localStorage.setItem('demand-planning-azure-connection-profiles-v1', JSON.stringify(data.profiles))
+    sessionStorage.setItem('pulse-yoy', 'seeded')
+  } })
+  await navigate(page, 'Pulse Check')
+  await page.locator('header.topbar input[type=month]').fill('2026-11')
+  const select = page.locator('.pulse-period select').first()
+  await select.selectOption('quarter')
+  await panelOf(page, /^Completed and Supported · Q4 2026 vs Q3 2026/).locator('svg').first().waitFor()
+
+  // Year: the two year-over-year charts, in this order right after the period table, and no other chart.
+  await select.selectOption('year')
+  await panelOf(page, /^Completed releases per month · 2026 vs 2025/).locator('svg.viz-fixed').waitFor()
+  await panelOf(page, /^Completed releases · 2026 and 2025, cumulative/).locator('svg.viz-fixed').waitFor()
+  await panelOf(page, /^Counted releases · 2026/).waitFor()
+  const titles = (await page.locator('.panel h2, .panel h3').allInnerTexts()).map((title) => title.trim())
+  assert.equal(titles.filter((title) => /^Completed and Supported/.test(title)).length, 0, 'no period-over-period chart in the Year view')
+  assert.equal(titles.filter((title) => /^Completed releases · 2026, cumulative/.test(title)).length, 0, 'no per-stream cumulative chart')
+  assert.equal(await page.locator('.pulse-compare, .pulse-cumulative').count(), 0)
+  assert.equal(await page.getByText('Loading the comparison chart…').count(), 0)
+  const at = (pattern) => titles.findIndex((title) => pattern.test(title))
+  assert.ok(at(/^Releases · 2026 vs 2025/) < at(/^Completed releases per month/) && at(/^Completed releases per month/) < at(/^Completed releases · 2026 and 2025, cumulative/), 'the period table, then both year-over-year charts')
+
+  // Half-year: the period-over-period chart again, no year-over-year chart.
+  await select.selectOption('half')
+  await panelOf(page, /^Completed and Supported · H2 2026/).locator('svg').first().waitFor()
+  assert.equal(await page.locator('.pulse-yoy, .pulse-yoy-cumulative').count(), 0)
   assert.deepEqual(errors, [])
   await context.close()
 })
