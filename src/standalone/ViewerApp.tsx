@@ -8,7 +8,7 @@ import { ChartCountInfo, InsightView, KpiCard } from '../components/InsightChart
 import { ResultTabs } from '../components/ResultTabs'
 import { EmptyState, Metric, MetricPair, Metrics, Notice, Panel } from '../components/ui'
 import { missingDataset, narrowRows, pageDataset, type DashboardBlock, type Dataset } from '../dashboardPages'
-import { formatDateTime } from '../format'
+import { formatDateTime, formatNumber, machineNumbers } from '../format'
 import { chartCurrency, emptyChoice, resolveFilterSetup, type ViewerChoice } from '../insightFilters'
 import { cellSortValue, cellText, displayText, rowId, type Insight, type OnDemandColumn } from '../onDemand'
 import { filterText, insightRules, insightSubject, insightTypeLabel } from '../onDemandInsights'
@@ -149,7 +149,7 @@ function RowsTable({ source, rows, total }: { source: PublishedSource; rows: Pub
   const cell = (column: OnDemandColumn): DataColumn<PublishedRow> => ({
     id: column.id, label: column.name, hint: column.description, align: column.type === 'number' || column.type === 'currency' ? 'right' : undefined,
     value: (row) => cellSortValue(column, row.cells[column.id]),
-    exportValue: (row) => column.type === 'currency' ? displayText(column, row.cells[column.id]) : cellSortValue(column, row.cells[column.id]),
+    exportValue: (row) => column.type === 'currency' ? displayText(column, row.cells[column.id], machineNumbers) : cellSortValue(column, row.cells[column.id]),
     title: (row) => { const text = cellText(row.cells[column.id]); return text.length > 40 ? text : undefined },
     render: (row) => column.type === 'longtext' ? <span className="od-long">{cellText(row.cells[column.id])}</span> : displayText(column, row.cells[column.id]),
   })
@@ -180,7 +180,7 @@ function ReportView({ report }: { report: PublishedReport }) {
   </>
 }
 interface ReportRow { key: string; cells: ReportCell[] }
-const cellShown = (cell: ReportCell) => cell === null || cell === '' ? '' : typeof cell === 'number' ? cell.toLocaleString(undefined, { maximumFractionDigits: 2 }) : /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(cell) ? formatDateTime(cell) : cell
+const cellShown = (cell: ReportCell) => cell === null || cell === '' ? '' : typeof cell === 'number' ? formatNumber(cell, { maxDecimals: 2 }) : /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(cell) ? formatDateTime(cell) : cell
 function ReportTable({ table, index }: { table: PublishedTable; index: number }) {
   const [search, setSearch] = useState('')
   const rows: ReportRow[] = useMemo(() => table.rows.map((cells, row) => ({ key: String(row), cells })), [table])
