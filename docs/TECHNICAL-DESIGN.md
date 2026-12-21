@@ -563,7 +563,7 @@ A backup of the view (never a PAT) is saved to Git first. At their next start ev
 
 *README section: Sharing through Git*
 
-A **separate private GitHub repository** (My settings → Servers and PATs (Git storage): owner, repository, branch, data file, token — the form starts with the team's repository `philips-internal/InD_DemandPlanningStorage`, branch `main`, so a new user adds only the token; a connection still saved to the old repository `ponkritz/DemandPlanningStorage` shows a notice with **Switch to philips-internal/InD_DemandPlanningStorage**, GIT-24) holds:
+A **separate private GitHub repository** (My settings → Servers and PATs (Git storage): owner, repository, branch, data file, token — the form starts with the team's repository `example-org/InD_DemandPlanningStorage`, branch `main`, so a new user adds only the token; a connection still saved to the old repository `ponkritz/DemandPlanningStorage` shows a notice with **Switch to example-org/InD_DemandPlanningStorage**, GIT-24) holds:
 
 | File | Content | Written by | Read by |
 |---|---|---|---|
@@ -622,7 +622,7 @@ Detail for SNP-xx requirements goes here.
 
 *README section: Snapshots in Git*
 
-LTE and PI Review snapshots (Snapshots page) are separate JSON files saved to the private Git data repository of Git storage (`philips-internal/InD_DemandPlanningStorage`), in the folder `lte-snapshots/` beside the planning data — one commit per snapshot, named `{month}-{type}-{id}.json` (SNP-04…08). A snapshot is saved only as a **new file** (an existing one is never replaced) and is reported saved only after it is read back and matches. Saving needs Git storage with a token that can write; it is off with the synthetic sample, and nothing is kept in the browser. The history lists the snapshot files in Git, newest month first, each linked to GitHub. Files are capped at 50 MB.
+LTE and PI Review snapshots (Snapshots page) are separate JSON files saved to the private Git data repository of Git storage (`example-org/InD_DemandPlanningStorage`), in the folder `lte-snapshots/` beside the planning data — one commit per snapshot, named `{month}-{type}-{id}.json` (SNP-04…08). A snapshot is saved only as a **new file** (an existing one is never replaced) and is reported saved only after it is read back and matches. Saving needs Git storage with a token that can write; it is off with the synthetic sample, and nothing is kept in the browser. The history lists the snapshot files in Git, newest month first, each linked to GitHub. Files are capped at 50 MB.
 
 Each snapshot freezes **all the app data present at the moment** — the work items with their hours, the release data (release source, release views, Windchill exports, plans), capacity, people, baselines and settings (SNP-05) — with the selected month/type, author (your work email), UTC creation time and build identity. It includes saved Azure work items, not an unsaved Azure fetch preview; refresh/save source data first. Earlier snapshot payloads and credentials are excluded. Snapshot JSON is not a rendered PPT/PDF report or a normal restore-backup file. *(Snapshots used to go to a SharePoint library; SharePoint is in the backlog — see PROJECT-PLAN.md.)*
 
@@ -2250,7 +2250,7 @@ All Epics holds the defaults (DoD, User Stories, estimate). An Epic without a se
 
 *README section: Maintenance-risk controls*
 
-The solution is intentionally documented, typed, version-controlled and adapter-based to reduce the in-house single-maintainer risk. Before production, Philips should nominate a secondary maintainer, use pull-request review, keep deployment/runbook documentation, and conduct a recorded handover with restore testing.
+The solution is intentionally documented, typed, version-controlled and adapter-based to reduce the in-house single-maintainer risk. Before production, the company should nominate a secondary maintainer, use pull-request review, keep deployment/runbook documentation, and conduct a recorded handover with restore testing.
 
 
 **Reading a large Windchill export (NFR-11).** `parseExportDate` in `src/windchillReleases.ts` uses seven patterns compiled once at module load (ISO, year first, day-month word, month word-day, Java date text, dotted, slashed), not on every call, and keeps each date text it read in a map of at most 20,000 entries (cleared when full). The patterns and their order are unchanged, so every date reads as before. A 40,000-row export is read in about 0.5 s (before: about 1.7 s, most of it compiling patterns).
