@@ -4,12 +4,12 @@ import { readFileSync } from 'node:fs'
 import { infoText, navigate, openPage, startApp } from './helpers.mjs'
 import { seedState } from '../src/seed.ts'
 
-// Pulse Check → Year, this year against last year by default (QV-110, QV-113, QV-115, QV-116; TC-QV-102 UAT): with
+// Pulse Check → Year, this year against last year by default (QV-110, QV-128, QV-130, QV-131; TC-QV-102 UAT): with
 // Period = Year the line chart "Completed releases per month · 2026 vs 2025" is shown at once — its Table view's Total
 // equals the period table's Total of both years and its months are the releases counted once — and the line chart
 // "Completed releases · 2026 and 2025, cumulative" right after it, its running total: each line ends at the monthly
 // chart's total shown in the panel header. Years 3 adds 2024; Export saves the chart as a PNG and its table as CSV.
-// TC-QV-103 (QV-112, QV-114): every period view shows these two charts and no "Completed and Supported" chart — the
+// TC-QV-103 (QV-112, QV-129): every period view shows these two charts and no "Completed and Supported" chart — the
 // Quarter and Half-year views with Compare with — while the Month view keeps it. Synthetic data only (DP and Tool Validations views as fetched); nothing leaves the machine. Every step
 // waits for what it needs, never for a time. SCREENSHOT=<file> saves the Year view with both charts.
 let app
@@ -87,7 +87,7 @@ test('TC-QV-102: Pulse Check → Year — completed releases per month and cumul
   for (const name of ['2026 (cumulative)', '2025 (cumulative)']) await cumulative.locator('.viz-legend').getByText(name, { exact: true }).waitFor()
   assert.equal(await cumulative.locator('svg.viz-fixed path[stroke]').count(), 2)
   assert.match(await infoText(page, cumulative), /the running total of the chart “Completed releases per month” above/)
-  // QV-113: the cumulative header ends where the monthly header does — the same totals, exactly.
+  // QV-128: the cumulative header ends where the monthly header does — the same totals, exactly.
   const headerOf = async (panel) => (await panel.locator('.record-count').first().innerText()).trim()
   assert.equal(await headerOf(monthly), '2026: 5 · 2025: 3')
   assert.equal(await headerOf(cumulative), await headerOf(monthly), 'the cumulative chart ends at the monthly chart’s totals')
@@ -109,7 +109,7 @@ test('TC-QV-102: Pulse Check → Year — completed releases per month and cumul
   }
   assert.equal(String(sum2026), months.rows.Total[1], '2026: the monthly Total')
 
-  // QV-116: Export — the Table view as CSV, the chart as a PNG.
+  // QV-131: Export — the Table view as CSV, the chart as a PNG.
   const exportFrom = async (panel, item) => {
     await panel.getByRole('button', { name: 'Export ▾' }).click()
     const download = page.waitForEvent('download')
@@ -131,7 +131,7 @@ test('TC-QV-102: Pulse Check → Year — completed releases per month and cumul
   const tableCsv = await exportFrom(periodTable, 'CSV (.csv)')
   assert.match(tableCsv.bytes.toString('utf8'), /\r\nTotal,5,3,/)
 
-  // QV-115: Years 3 — 2024 as a third line, in the header, the legend and the Table view; remembered, back to 2.
+  // QV-130: Years 3 — 2024 as a third line, in the header, the legend and the Table view; remembered, back to 2.
   await monthly.getByRole('group', { name: 'Years' }).getByRole('radio', { name: '3' }).click()
   await panelOf(page, /^Completed releases per month · 2026 vs 2025 vs 2024/).locator('.viz-legend').getByText('2024', { exact: true }).waitFor()
   const three = panelOf(page, /^Completed releases per month · 2026 vs 2025 vs 2024/)

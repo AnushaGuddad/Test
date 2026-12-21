@@ -6,7 +6,7 @@ import { useCan } from '../useCan'
 import { writeXlsx } from '../xlsx'
 import { useTableDefaults } from './tableDesign'
 
-// QV-116 Export of a table that is not a DataTable (a chart's Table view, Pulse Check's period tables): the same menu,
+// QV-131 Export of a table that is not a DataTable (a chart's Table view, Pulse Check's period tables): the same menu,
 // formats and permission as DataTable's Export (UI-10: the team's export formats; CON-94: "Export tables") — Excel and
 // CSV through tableCsv / tableSheet (every text cell neutralised against formulas, csvSafe) — plus, for a chart, its
 // image (extra). The result goes to Background jobs. No permission or no format: no button.

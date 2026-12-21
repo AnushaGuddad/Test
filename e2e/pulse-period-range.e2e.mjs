@@ -73,7 +73,7 @@ async function countedRows(panel) {
 const perStream = (rows) => { const counts = {}; for (const row of rows) { counts[row.stream] ??= { Completed: 0, Supported: 0 }; counts[row.stream][row.kind]++ } return counts }
 const shape = (table) => Object.fromEntries(Object.entries(table).filter(([, value]) => value.Completed + value.Supported > 0).map(([name, value]) => [name, { Completed: value.Completed, Supported: value.Supported }]))
 
-// QV-114: the line charts of a period view — the monthly chart's header totals are the period table's Total row
+// QV-129: the line charts of a period view — the monthly chart's header totals are the period table's Total row
 // (this period, the period compared with), and the cumulative chart ends at the same totals.
 async function linesMatchTable(page, table, label) {
   const monthly = page.locator('.panel.pulse-yoy').filter({ has: page.locator('h2', { hasText: `Completed releases per month · ${label}` }) })

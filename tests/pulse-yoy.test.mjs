@@ -10,7 +10,7 @@ import { periodContaining } from '../src/pulsePeriods.ts'
 import { tableCsv } from '../src/tableDefaults.ts'
 import { periodReleaseRows } from '../src/pulseReleaseRows.ts'
 
-// QV-110, QV-113, QV-114, QV-115, QV-116: Pulse Check's line charts — the monthly lines are the period table's releases
+// QV-110, QV-128, QV-129, QV-130, QV-131: Pulse Check's line charts — the monthly lines are the period table's releases
 // (each once, in its latest month), the cumulative lines their running total. Synthetic data.
 const doc = (id, areaPath, title, approvalDate, fields) => ({ key: `o/p/${id}`, id, title, workItemType: 'Document', state: 'Approved', assignedTo: '', areaPath, iterationPath: 'DHP', tags: '', url: '', organization: 'o', project: 'p', syncedAt: '', approvalDate, ...(fields ? { fields } : {}) })
 const dp = (id, name, release, ddt) => doc(id, `DHP\\${name}`, `${name} ${release}`, undefined, { PsName: name, Release: release, 'Custom.DDTDate': `${ddt}T00:00:00Z`, 'Custom.DDTStatus': 'Done' })
@@ -80,7 +80,7 @@ test('QV-110: this year’s line stops at the current month; later months are em
   assert.equal(data.lines[1].values.every((value) => value != null), true, 'last year has every month')
 })
 
-test('QV-113: each cumulative line is the running total of its monthly line and ends at the period table’s Total — exactly (TC-QV-104)', () => {
+test('QV-128: each cumulative line is the running total of its monthly line and ends at the period table’s Total — exactly (TC-QV-104)', () => {
   for (const excluded of [[], ['DP'], ['S&S IT', 'Tool Validations']]) {
     const counted = (name) => isCounted(excluded, name)
     const table = tableOf(excluded)
@@ -104,7 +104,7 @@ test('QV-113: each cumulative line is the running total of its monthly line and 
   assert.equal(mid.lines[1].values[11], mid.lines[1].total)
 })
 
-test('QV-114: a Quarter against the Previous period and the Same period last year — by position, each line the table’s Total of its quarter (TC-QV-105)', () => {
+test('QV-129: a Quarter against the Previous period and the Same period last year — by position, each line the table’s Total of its quarter (TC-QV-105)', () => {
   const target = { kind: 'calendar', period: periodContaining('quarter', '2026-07') }
   const shown = shownPeriod(target)
   for (const mode of ['previous', 'year']) {
@@ -127,7 +127,7 @@ test('QV-114: a Quarter against the Previous period and the Same period last yea
   assert.deepEqual(linesTable(alone).headers, ['Month', 'PI 1', 'the PI before'], 'no Change without a period to compare with')
 })
 
-test('QV-115, QV-116: Years 3 adds the year before last; the Table view and its CSV hold every line, the Total and Change, formulas neutralised (TC-QV-106, TC-QV-107)', () => {
+test('QV-130, QV-131: Years 3 adds the year before last; the Table view and its CSV hold every line, the Total and Change, formulas neutralised (TC-QV-106, TC-QV-107)', () => {
   const years = [now, before, yearMonthsOf(2024)]
   const data = yearsOf(() => true, 12, years)
   assert.equal(data.lines.length, 3)

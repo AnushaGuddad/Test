@@ -55,7 +55,7 @@ export function comparedPeriod(mode: CompareWith, target: CompareTarget): Compar
   return comparedPeriods(mode, target, 1)[0]
 }
 
-// QV-115: the periods compared with, one step at a time — count 1: the period compared with; count 2: also the one
+// QV-130: the periods compared with, one step at a time — count 1: the period compared with; count 2: also the one
 // before that (Previous period: two periods back; Same period last year: two years back). A step with none to compare
 // with is empty and says why, and so is every step after it.
 export function comparedPeriods(mode: CompareWith, target: CompareTarget, count: number): ComparedPeriod[] {

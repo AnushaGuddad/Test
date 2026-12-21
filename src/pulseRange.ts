@@ -75,7 +75,7 @@ export function readCompare(value: unknown): CompareWith | undefined {
   return chosen === 'previous' || chosen === 'year' ? chosen : undefined
 }
 
-// QV-115: how many periods Pulse Check's line charts show — 2 (the period and the one it is compared with, the default)
+// QV-130: how many periods Pulse Check's line charts show — 2 (the period and the one it is compared with, the default)
 // or 3 (and the one before that) — remembered per person: the personal views entry `pulse-periods` ({ "count": 2 | 3 }),
 // in this browser without personal views. Anything else reads as the default, 2.
 export type PeriodsCount = 2 | 3

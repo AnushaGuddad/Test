@@ -1,4 +1,4 @@
-// QV-116 A chart as a PNG image: the chart's SVG with every colour, line and font of the app's light theme written into
+// QV-131 A chart as a PNG image: the chart's SVG with every colour, line and font of the app's light theme written into
 // it (the CSS tokens and classes do not travel with a file), the panel's title and the legend drawn above it, on a white
 // background, at twice the size shown. Runs in the browser only (canvas); nothing leaves the machine.
 

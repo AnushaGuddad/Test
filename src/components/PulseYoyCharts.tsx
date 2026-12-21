@@ -10,7 +10,7 @@ import { ExportMenu } from './ExportMenu'
 import { EmptyState, Panel } from './ui'
 import { ChartFrame, LegendLine, Tooltip, TooltipRow } from './WorkloadCharts'
 
-// QV-110, QV-113, QV-114, QV-115, QV-116 Pulse Check's line charts, one implementation for every period but a Month: the
+// QV-110, QV-128, QV-129, QV-130, QV-131 Pulse Check's line charts, one implementation for every period but a Month: the
 // Year view (this year against last year, Years 2 · 3) and the Quarter, Half-year, PI and Date range views (the period
 // against the period compared with, Periods 2 · 3). Two panels, each a line chart in the app's chart frame
 // (UI-STANDARDS §9: legend, Data labels, Table / Chart, axis names Month and Completed releases, and Export: the chart
@@ -90,7 +90,7 @@ const totals = (data: PeriodLines, by = '') => data.lines.map((line, at) => `${l
 // month), said in the panel.
 export interface LinesPanelProps { data: PeriodLines; table: string; labelsKey: string; note: string; periods?: string[]; controls?: ReactNode; why?: string }
 
-// QV-110, QV-114 Completed releases per month: the releases of each period, each in the latest month it is counted in.
+// QV-110, QV-129 Completed releases per month: the releases of each period, each in the latest month it is counted in.
 export function PeriodMonthlyPanel({ data, table: tableTitle, labelsKey, note, periods = [], controls, why }: LinesPanelProps) {
   const [shown, compared] = data.lines
   const title = `Completed releases per month · ${data.lines.map((line) => line.label).join(' vs ')}`
@@ -111,7 +111,7 @@ export function PeriodMonthlyPanel({ data, table: tableTitle, labelsKey, note, p
   </Panel>
 }
 
-// QV-113 Cumulative: the running total of the chart above, month by month, for each period.
+// QV-128 Cumulative: the running total of the chart above, month by month, for each period.
 export function PeriodCumulativePanel({ data: monthly, cumulative, labelsKey, note }: { data: PeriodLines; cumulative: PeriodLines; labelsKey: string; note: string }) {
   const [shown] = monthly.lines
   const title = `Completed releases · ${names(monthly.lines.map((line) => line.label))}, cumulative`

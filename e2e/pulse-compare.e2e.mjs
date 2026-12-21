@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { infoText, navigate, openPage, startApp, text } from './helpers.mjs'
 import { seedState } from '../src/seed.ts'
 
-// Pulse Check → the period-over-period comparison (QV-101, QV-102, QV-114; TC-QV-92 UAT): the Month view keeps the panel
+// Pulse Check → the period-over-period comparison (QV-101, QV-102, QV-129; TC-QV-92 UAT): the Month view keeps the panel
 // "Completed and Supported · Oct 2026 vs Sep 2026"; in the Quarter view the line chart "Completed releases per month ·
 // Q4 2026 vs Q3 2026" compares with the Previous period by default — each line's Total equals the period table's Total —
 // then Compare with → Same period last year compares with Q4 2025 and the Table view's numbers change; the choice is
@@ -56,7 +56,7 @@ test('TC-QV-92: Pulse Check → Month keeps Completed and Supported; Quarter —
   assert.match(await infoText(page, monthPanel), /The month counts as the Quarter, Half-year and Year views count it/)
 
   await page.locator('.pulse-period select').first().selectOption('quarter')
-  // QV-114: the Quarter view compares in the two line charts — Completed releases per month and their running total.
+  // QV-129: the Quarter view compares in the two line charts — Completed releases per month and their running total.
   const panel = panelOf(page, /^Completed releases per month · Q4 2026 vs Q3 2026/)
   await panel.locator('svg.viz-fixed').waitFor()
   assert.equal(await page.locator('.pulse-compare').count(), 0, 'no Completed and Supported chart in the Quarter view')

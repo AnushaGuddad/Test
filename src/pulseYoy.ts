@@ -1,7 +1,7 @@
 import type { PeriodEntries } from './pulsePeriods.ts'
 import { countChange, deltaText, percentText } from './pulseCompare.ts'
 
-// QV-110, QV-113, QV-114, QV-115 Pulse Check's line charts of a period against the periods it is compared with (the Year
+// QV-110, QV-128, QV-129, QV-130 Pulse Check's line charts of a period against the periods it is compared with (the Year
 // view: this year against last year and, with Years 3, the year before; every other period but a Month: the period
 // against the Previous period or the Same period last year and, with Periods 3, the one before that). Pure
 // (tests/pulse-yoy.test.mjs); the counts are never worked out here a second time — each line takes its period's own
@@ -39,7 +39,7 @@ export interface PeriodLines { positions: number; running: boolean; lines: Perio
 
 const sum = (values: (number | null)[]) => values.reduce<number>((total, value) => total + (value ?? 0), 0)
 
-// QV-110, QV-114: the monthly lines — each period's releases once, in their latest month, by position. elapsed: the
+// QV-110, QV-129: the monthly lines — each period's releases once, in their latest month, by position. elapsed: the
 // months of the period shown so far (the others are complete).
 export function periodLines(periods: PeriodInput[], counted: (name: string) => boolean, elapsed = Number.POSITIVE_INFINITY): PeriodLines {
   const positions = Math.max(1, ...periods.map((period) => period.months.length))
@@ -51,7 +51,7 @@ export function periodLines(periods: PeriodInput[], counted: (name: string) => b
   return { positions, running: periods.length > 0 && elapsed < (periods[0]?.months.length ?? 0), lines }
 }
 
-// QV-113: the cumulative lines are the running total of the monthly lines — month by month the sum so far, so each line
+// QV-128: the cumulative lines are the running total of the monthly lines — month by month the sum so far, so each line
 // ends at its monthly line's total (the period table's Total); a month without a count (to come) stays empty.
 export function cumulativeLines(data: PeriodLines): PeriodLines {
   return { ...data, lines: data.lines.map((line) => { let total = 0; return { ...line, values: line.values.map((value) => value == null ? null : (total += value)) } }) }
@@ -66,7 +66,7 @@ export const positionName = (data: PeriodLines, index: number) => [...new Set(da
 export const namesDiffer = (data: PeriodLines) => Array.from({ length: data.positions }, (_, index) => index).some((index) => positionName(data, index).includes(' / '))
 export const changeText = (now: number, before: number) => { const found = countChange(now, before); return `${deltaText(found)} (${percentText(found)})` }
 
-// QV-110, QV-113, QV-116 The Table view of a chart, and what its Export writes: one row per position (null: an empty
+// QV-110, QV-128, QV-131 The Table view of a chart, and what its Export writes: one row per position (null: an empty
 // month), the monthly chart with Change (the period shown against the first period compared with) and a Total row, the
 // cumulative chart with each period's month and its running total.
 export interface LinesTable { headers: string[]; rows: (string | number | null)[][]; total?: (string | number | null)[] }

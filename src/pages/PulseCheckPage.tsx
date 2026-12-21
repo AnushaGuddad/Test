@@ -125,7 +125,7 @@ export function PulseCheckPage({ month, azure, store, my, navigate, windchill, o
   const [localCompare, setLocalCompare] = useState<CompareWith>(() => { try { return readCompare(JSON.parse(localStorage.getItem(compareKey) ?? 'null')) ?? defaultCompare } catch { return defaultCompare } })
   const compareWith = (views ? views.filter(compareViewKey, readCompare) : localCompare) ?? defaultCompare
   const setCompareWith = (next: CompareWith) => { if (views) views.setFilter(compareViewKey, { with: next }); else { setLocalCompare(next); try { localStorage.setItem(compareKey, JSON.stringify({ with: next })) } catch { /* convenience only */ } } }
-  // QV-115: Years / Periods 2 · 3 of the line charts — the person's own (personal views), else this browser's.
+  // QV-130: Years / Periods 2 · 3 of the line charts — the person's own (personal views), else this browser's.
   const [localPeriods, setLocalPeriods] = useState<PeriodsCount>(() => { try { return readPeriodsCount(JSON.parse(localStorage.getItem(periodsKey) ?? 'null')) ?? defaultPeriodsCount } catch { return defaultPeriodsCount } })
   const periodsCount = (views ? views.filter(periodsViewKey, readPeriodsCount) : localPeriods) ?? defaultPeriodsCount
   const setPeriodsCount = (next: PeriodsCount) => { if (views) views.setFilter(periodsViewKey, { count: next }); else { setLocalPeriods(next); try { localStorage.setItem(periodsKey, JSON.stringify({ count: next })) } catch { /* convenience only */ } } }
@@ -193,7 +193,7 @@ export function PulseCheckPage({ month, azure, store, my, navigate, windchill, o
       recordJob('pulse:xlsx', job, { text: `${file} saved: the Summary, ${data.current.length + data.previous.length} release row${data.current.length + data.previous.length === 1 ? '' : 's'} and ${data.flow.items.length} work item row${data.flow.items.length === 1 ? '' : 's'}.` })
     }).catch((error: unknown) => { recordJob('pulse:xlsx', job, { text: `Not saved: ${error instanceof Error ? error.message : String(error)}`, failed: true }) })
   }
-  // QV-110, QV-113, QV-114, QV-115: the two line charts of every period but a Month — per month each release of the
+  // QV-110, QV-128, QV-129, QV-130: the two line charts of every period but a Month — per month each release of the
   // period once (its own entries, as the period table counts it) and the running total of that, against the period
   // compared with (the Year view: last year; else Compare with, QV-102) and, with 3, the one before that. A Date range
   // under 28 days has no month-by-month chart.
@@ -361,8 +361,8 @@ function PeriodPulse({ label, previous, previousWhy, months, days, about, runnin
         <tr className="matrix-total"><td>Total</td><td>{total}</td><td>{beforeCell(totalBefore)}</td><td>{compare(total, totalBefore)}</td><td /></tr>
       </tbody></table>}
     </TablePanel>
-    {/* QV-112, QV-114: every period view (Year, Quarter, Half-year, PI, Date range) shows the two line charts —
-        Completed releases per month and their running total (QV-110, QV-113); the Month view keeps the
+    {/* QV-112, QV-129: every period view (Year, Quarter, Half-year, PI, Date range) shows the two line charts —
+        Completed releases per month and their running total (QV-110, QV-128); the Month view keeps the
         period-over-period chart (QV-101) in its Releases tab. */}
     {yoy?.monthly}
     {yoy?.cumulative}
