@@ -4,7 +4,8 @@ import test from 'node:test'
 import { appendFileSync } from 'node:fs'
 import { openPage, startApp } from './helpers.mjs'
 
-const N = Number(process.env.DIAG_N ?? 12)
+const N = Number(process.env.DIAG_N ?? 20)
+const kept = (process.argv[1] ?? '').includes('-kept')
 const out = `${process.env.RUNNER_TEMP ?? '/tmp'}/upd03-diag.log`
 const tag = `${process.argv[1]?.replace(/^.*\//, '')} x${process.env.E2E_CPU_SLOWDOWN ?? 1}`
 const write = (line) => appendFileSync(out, `${new Date().toISOString()} [${tag}] ${line}\n`)
@@ -32,7 +33,11 @@ test('DIAG TC-UPD-03 loop', async () => {
       await page.locator('.sidebar nav').waitFor()
       log('nav visible')
       const gone = /\/assets\/SnapshotsPage-[^/]+\.js(\?.*)?$/
-      await page.route(gone, async (route) => { log('ROUTE 404 start'); await route.fulfill({ status: 404, contentType: 'text/html', body: 'Not found' }); log('ROUTE 404 done') }, { times: 1 })
+      if (kept) {
+        // The fix: the mock stays for the whole scenario (request interception never turns off during the reload).
+        let served = false
+        await page.route(gone, async (route) => { if (served) return route.continue(); served = true; log('ROUTE 404 start'); await route.fulfill({ status: 404, contentType: 'text/html', body: 'Not found' }); log('ROUTE 404 done') })
+      } else await page.route(gone, async (route) => { log('ROUTE 404 start'); await route.fulfill({ status: 404, contentType: 'text/html', body: 'Not found' }); log('ROUTE 404 done') }, { times: 1 })
       log('route set')
       const before = new URL(page.url()).searchParams.get('_dp_refresh')
       const waited = page.waitForURL((url) => url.searchParams.has('_dp_refresh') && url.searchParams.get('_dp_refresh') !== before, { timeout: 15000 }).then(() => true, (e) => { log('WAITFORURL', e.message.split('\n')[0]); return false })
@@ -51,6 +56,6 @@ test('DIAG TC-UPD-03 loop', async () => {
       write(`it${i} stopped: ${await bounded(app.stop(), 10000, 'app.stop')}`)
     }
   }
-  write(`DIAG-SUMMARY ok=${ok} bad=${bad}`)
-  console.log(`DIAG-SUMMARY ok=${ok} bad=${bad} slowdown=${process.env.E2E_CPU_SLOWDOWN ?? 1}`)
+  write(`DIAG-SUMMARY ${kept ? 'kept' : 'once'} ok=${ok} bad=${bad}`)
+  console.log(`DIAG-SUMMARY ${kept ? 'kept' : 'once'} ok=${ok} bad=${bad} slowdown=${process.env.E2E_CPU_SLOWDOWN ?? 1}`)
 })
