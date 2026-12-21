@@ -3411,7 +3411,7 @@ Pre: as TC-OND-156. Steps: enter each formula and read the field and the rows. E
 
 **TC-STR-32 IEN Pulse Check source — read strictly, Windchill exports by default, saved to Git** — Req STR-32 — L1 `ien-epics.test.mjs` ("STR-32: the IEN Pulse Check source is read strictly from the shared settings; Windchill exports by default; saved to Git with the release source settings (TC-STR-32)").
 
-**TC-STR-33 IEN from Epics — each Feature one Completed release by its Closed Date** — Req STR-33 — L1 `ien-epics.test.mjs` ("STR-33: each Feature under a chosen Epic (its nearest Epic) is one release, Completed in the month of its Closed Date; no Removed Feature, no User Story (TC-STR-33)").
+**TC-STR-33 IEN from Epics — each Feature one Completed release by its Closed Date** — Req STR-33 — L1 `ien-epics.test.mjs` ("STR-33: each Feature under a chosen Epic is one release, Completed in the month of its Closed Date; no Removed Feature, no User Story (TC-STR-33)"; "STR-33: all Features under a chosen Epic count, at any depth through child Epics; a chain without a chosen Epic and a loop count nothing (TC-STR-33)"): a Feature under a child or grandchild Epic of a chosen Epic counts, its row naming the nearest chosen Epic; a Feature with no chosen Epic above it does not; a loop in the parents ends the walk.
 
 **TC-STR-34 IEN from Windchill exports — Pulse Check unchanged** — Req STR-34, STR-32 — L1 `ien-epics.test.mjs` ("STR-34: Windchill exports (default) — Pulse Check counts exactly as before, no Epic stream (TC-STR-34)").
 

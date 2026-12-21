@@ -30,7 +30,7 @@ const items = [
   item(108, 'Feature', '123456 Patient Monitor Upgrade', { parentId: 10, closedDate: '2026-12-02T10:00:00Z' }),
   // A finished Feature without a Closed Date counts by its last change (closedOn, as Work closed and opened).
   item(109, 'Feature', 'Done without date', { parentId: 12, changedDate: '2026-10-30T10:00:00Z' }),
-  // A Feature under a Feature under Epic 12: its nearest Epic is 12.
+  // A Feature under a Feature under Epic 12: it counts under Epic 12.
   item(110, 'Feature', 'Nested feature', { parentId: 103, closedDate: '2026-12-05T10:00:00Z' }),
 ]
 const columns = ['Name', 'Location', 'Last Modified']
@@ -91,7 +91,7 @@ test('STR-32: the IEN Pulse Check source is read strictly from the shared settin
   assert.equal(ienSourceSummary({ ienPulse: { source: 'both', epics: [10, 99] } }, items), 'Epics and Windchill · 2 Epics: #10 IEN Alpha programme, #99')
 })
 
-test('STR-33: each Feature under a chosen Epic (its nearest Epic) is one release, Completed in the month of its Closed Date; no Removed Feature, no User Story (TC-STR-33)', () => {
+test('STR-33: each Feature under a chosen Epic is one release, Completed in the month of its Closed Date; no Removed Feature, no User Story (TC-STR-33)', () => {
   assert.deepEqual(ienFeatures(items, [10, 12]).map((entry) => [entry.feature.id, entry.epic.id]), [[101, 10], [102, 10], [103, 12], [104, 10], [108, 10], [109, 12], [110, 12]])
   assert.equal(ienFeatures(items, [10, 12]), ienFeatures(items, [10, 12]), 'the same list for the same items and Epics')
   const ien = input('epics')
@@ -104,6 +104,28 @@ test('STR-33: each Feature under a chosen Epic (its nearest Epic) is one release
   assert.equal(stream.supported, undefined, 'no Supported releases (—)')
   assert.deepEqual(releaseDetailOf(stream.releases[0]), { id: 102, url: 'https://example.invalid/102', state: 'Closed', date: '2026-11-03T10:00:00Z', noDocuments: true, details: [{ text: 'Epic #10 IEN Alpha programme' }], source: 'QMS-0025 board · Features under the chosen Epics', fetchedAt: '2026-12-01T08:00:00Z' })
   assert.match(stream.about, /^Counted from Epics: 2 Features closed in the month\. Supported: —$/)
+})
+
+test('STR-33: all Features under a chosen Epic count, at any depth through child Epics; a chain without a chosen Epic and a loop count nothing (TC-STR-33)', () => {
+  // Product owner, 21 Dec 2026: "All features under the mapped epics should be counted".
+  const deep = [
+    item(20, 'Epic', 'IEN Programme', { state: 'Active' }), item(21, 'Epic', 'IEN child Epic', { parentId: 20, state: 'Active' }), item(22, 'Epic', 'IEN grandchild Epic', { parentId: 21, state: 'Active' }),
+    item(23, 'Epic', 'Unrelated', { state: 'Active' }),
+    item(201, 'Feature', 'Under the chosen Epic', { parentId: 20, closedDate: '2026-11-02T10:00:00Z' }),
+    item(202, 'Feature', 'Under a child Epic', { parentId: 21, closedDate: '2026-11-03T10:00:00Z' }),
+    item(203, 'Feature', 'Under a grandchild Epic', { parentId: 22, closedDate: '2026-11-04T10:00:00Z' }),
+    item(204, 'Feature', 'Elsewhere', { parentId: 23, closedDate: '2026-11-05T10:00:00Z' }),
+    // A loop in the parents (bad data): the walk ends, nothing counts.
+    item(30, 'Epic', 'Loop A', { parentId: 31, state: 'Active' }), item(31, 'Epic', 'Loop B', { parentId: 30, state: 'Active' }),
+    item(205, 'Feature', 'In a loop', { parentId: 30, closedDate: '2026-11-06T10:00:00Z' }),
+  ]
+  assert.deepEqual(ienFeatures(deep, [20]).map((entry) => [entry.feature.id, entry.epic.id]), [[201, 20], [202, 20], [203, 20]], 'every depth, under the chosen Epic')
+  // The nearest chosen Epic is named on the row.
+  assert.deepEqual(ienFeatures(deep, [20, 22]).map((entry) => [entry.feature.id, entry.epic.id]), [[201, 20], [202, 20], [203, 22]])
+  assert.deepEqual(ienFeatures(deep, [23]).map((entry) => entry.feature.id), [204])
+  assert.deepEqual(ienFeatures(deep, [99]), [], 'no chosen Epic above: nothing')
+  assert.deepEqual(ienFeatures(deep, [31]).map((entry) => entry.feature.id), [205], 'a loop ends the walk')
+  assert.deepEqual(ienMonth({ source: 'epics', epics: [20], items: deep }, '2026-11').counted.map((entry) => entry.feature.id), [201, 202, 203])
 })
 
 test('STR-34: Windchill exports (default) — Pulse Check counts exactly as before, no Epic stream (TC-STR-34)', () => {

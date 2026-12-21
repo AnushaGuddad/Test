@@ -39,8 +39,9 @@ export function projectNumber(text: string | undefined): string | undefined {
   return /\d/.test(first) ? first.toUpperCase() : undefined
 }
 
-// STR-33: the Features under the chosen Epics — the nearest Epic above the Feature (as the Work closed and opened table
-// names its stream) is one of them; Removed Features are left out. By ID.
+// STR-33: the Features under the chosen Epics — product owner, 21 Dec 2026: "All features under the mapped epics should be
+// counted": a Feature counts when any Epic above it, at any depth (through child Epics), is a chosen Epic; `epic` is the
+// nearest chosen one (shown on its row). Removed Features are left out; a loop in the parents ends the walk. By ID.
 export interface IenFeature { feature: AzureWorkItem; epic: AzureWorkItem; number?: string }
 const featureCache = new WeakMap<readonly AzureWorkItem[], Map<string, IenFeature[]>>()
 export function ienFeatures(items: readonly AzureWorkItem[], epics: readonly number[]): IenFeature[] {
@@ -50,12 +51,12 @@ export function ienFeatures(items: readonly AzureWorkItem[], epics: readonly num
   const known = byKey.get(key)
   if (known) return known
   const chosen = new Set(epics), byId = new Map(items.map((item) => [item.id, item]))
-  const epicOf = (item: AzureWorkItem) => { const seen = new Set([item.id]); let current = item.parentId == null ? undefined : byId.get(item.parentId); while (current && !seen.has(current.id)) { if (current.workItemType === 'Epic') return current; seen.add(current.id); current = current.parentId == null ? undefined : byId.get(current.parentId) } return undefined }
+  const epicOf = (item: AzureWorkItem) => { const seen = new Set([item.id]); let current = item.parentId == null ? undefined : byId.get(item.parentId); while (current && !seen.has(current.id)) { if (current.workItemType === 'Epic' && chosen.has(current.id)) return current; seen.add(current.id); current = current.parentId == null ? undefined : byId.get(current.parentId) } return undefined }
   const found: IenFeature[] = []
   for (const item of items) {
     if (item.workItemType !== 'Feature' || item.state.trim().toLowerCase() === 'removed') continue
     const epic = epicOf(item)
-    if (epic && chosen.has(epic.id)) found.push({ feature: item, epic, number: projectNumber(item.title) })
+    if (epic) found.push({ feature: item, epic, number: projectNumber(item.title) })
   }
   found.sort((a, b) => a.feature.id - b.feature.id)
   byKey.set(key, found)

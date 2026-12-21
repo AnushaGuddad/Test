@@ -35,7 +35,7 @@ export function IenPulseSourceDialog({ store, items, onClose }: { store: PagePro
       <small>{ienSourceHelp[source]}</small>
       {needsEpics && <>
         <MultiSelect label="Epics" required search selectAll={false} emptyLabel="None" options={choices.map((choice) => [String(choice.id), choice.label])} value={epics.map(String)} onChange={(value) => setEpics(value.map(Number).filter((id) => Number.isSafeInteger(id) && id > 0))} />
-        <small>{choices.some((choice) => choice.known) ? `The QMS-0025 Epics whose Features are ${label}'s releases: a Feature counts under the nearest Epic above it.` : 'No Epic is known yet: fetch the Time Writing connection (QMS-0025).'}</small>
+        <small>{choices.some((choice) => choice.known) ? `The QMS-0025 Epics whose Features are ${label}'s releases: every Feature under them counts, also under their child Epics.` : 'No Epic is known yet: fetch the Time Writing connection (QMS-0025).'}</small>
       </>}
       <small className="plain">{ienSourceNote({ source, epics, items })}</small>
       {error && <Notice tone="error">{error}</Notice>}
