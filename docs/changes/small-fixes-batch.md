@@ -10,4 +10,4 @@ bump: minor
 **Fixed**
 - **Menu order could not be changed** (PGB-48, KB-363) — Menu groups & pages kept a sort from an earlier visit and disabled every ↑ ↓; both tables now always open in menu order, Order ascending keeps ↑ ↓ working and another sort shows **Sort by Order**.
 
-DF-1677, DF-1678, SM-833; TC-SET-44, TC-SMP-03, TC-TVL-76, TC-CON-163, TC-PGB-39.
+DF-1679, DF-1680, SM-833; TC-SET-44, TC-SMP-03, TC-TVL-76, TC-CON-163, TC-PGB-39.
