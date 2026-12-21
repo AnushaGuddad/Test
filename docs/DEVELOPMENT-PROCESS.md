@@ -7,13 +7,19 @@
 | Standards | ISO 13485:2016 §4.1.6 and §7.3; the V-model for the arrangement of the documents; IEC 62304 terms where they help (no compliance claim, no safety class); FDA guidance *Computer Software Assurance for Production and Quality System Software* (CSA); ISO 14971 for the risk management vocabulary |
 | Status | Process description, for approval by the process owner and QA |
 
-This document describes how the software is developed, verified, released and maintained, and maps each activity to the clause that asks for it. It is a description of the as-practised process with the evidence each step leaves; whether the process is **compliant** is decided by the organisation's quality assurance in an audit, not by this document. Where a step is not yet fully in place, it says so (§11).
+This document describes how the software is developed, verified, released and maintained, and maps each activity to the clause that asks for it. It is a description of the as-practised process with the evidence each step leaves; whether the process is **compliant** is decided by the organisation's quality assurance in an audit, not by this document.
+
+Where a step is not yet fully in place, it says so (§11).
 
 ## 1. Intended use and classification
 
 **Intended use.** The tool supports Quality Engineering planning: it reads work items from Azure DevOps and release documents from Windchill exports, lets team members record planned and actual hours on Azure DevOps Tasks, and shows capacity, utilization, releases and baselines. It does not control, release or record anything in a product's design history file itself; the systems of record stay Azure DevOps, Windchill and the governed Git repository.
 
-**Regulatory status (to be confirmed by QA).** The tool is not part of a medical device and does not implement a function of one. It is **software used in the quality management system** in the sense of ISO 13485 §4.1.6 (and 21 CFR 820.70(i) / the QMSR), which requires its validation for the intended use, proportionate to the risk. The documents are arranged by the **V-model** and the design-control elements of ISO 13485 (planning, inputs, outputs, review, verification, validation, transfer, changes), with a separate risk and security track ([VALIDATION-PACKAGE.md](VALIDATION-PACKAGE.md) §1.1; product owner's decision, 18 Dec 2026). IEC 62304 applies to medical device software, so this tool does not claim compliance with it and has no software safety class. Its terms are used where they help, for example SOUP for the third-party components; the IEC 62304 columns below show where a step matches that standard. The worst effect of a failure is a wrong planning figure or an unintended work-item change, both recoverable in the system of record. The FDA CSA guidance's **risk-based** approach decides how much assurance each feature needs (§6).
+**Regulatory status (to be confirmed by QA).** The tool is not part of a medical device and does not implement a function of one. It is **software used in the quality management system** in the sense of ISO 13485 §4.1.6 (and 21 CFR 820.70(i) / the QMSR), which requires its validation for the intended use, proportionate to the risk.
+
+The documents are arranged by the **V-model** and the design-control elements of ISO 13485 (planning, inputs, outputs, review, verification, validation, transfer, changes), with a separate risk and security track ([VALIDATION-PACKAGE.md](VALIDATION-PACKAGE.md) §1.1; product owner's decision, 18 Dec 2026). IEC 62304 applies to medical device software, so this tool does not claim compliance with it and has no software safety class. Its terms are used where they help, for example SOUP for the third-party components; the IEC 62304 columns below show where a step matches that standard.
+
+The worst effect of a failure is a wrong planning figure or an unintended work-item change, both recoverable in the system of record. The FDA CSA guidance's **risk-based** approach decides how much assurance each feature needs (§6).
 
 | Decision | Value | Rationale |
 |---|---|---|
@@ -45,7 +51,7 @@ The process is **incremental**: every change goes through the whole life cycle i
 | Integration and integration testing | 5.6 | 7.3.6 | The web build (`vite build`) and the desktop package (electron-builder) in CI; the end-to-end suite (`pnpm test:e2e`) drives the built app in Chromium | CI log; E2E results |
 | System testing | 5.7 | 7.3.6 (verification) | [TEST-PLAN.md](TEST-PLAN.md) §6: L1 automated, L2 static, L3 manual system cases with steps and expected results; coverage matrix §7 | Result record TEST-PLAN.md §8; CI log |
 | Validation | — | 7.3.7, 4.1.6 | [UAT-PLAN.md](UAT-PLAN.md): the UAT cases performed by non-developer users against the intended use, with sign-off; the E2E suite automates the repeatable UAT scenarios | Signed UAT record; feedback log |
-| Release | 5.8 | 7.3.7, 7.3.8 (transfer) | CI deploys the web app and, where its Actions variable is `true` (`BUILD_WINDOWS_INSTALLER`, `BUILD_MACOS_INSTALLER`, CI-14), publishes each installer with SHA-256 sums and `latest.json`; the build number and revision are in the app; [VERIFICATION-PLAN.md](VERIFICATION-PLAN.md) lists the evidence to keep | `desktop-latest` release; Pages deployment; VERIFICATION-PLAN.md evidence list |
+| Release | 5.8 | 7.3.7, 7.3.8 (transfer) | CI deploys the web app and, where its Actions variable is `true` (`BUILD_WINDOWS_INSTALLER`, `BUILD_MACOS_INSTALLER`, CI-14), publishes each installer with SHA-256 sums and `latest.json`. The build number and revision are in the app; [VERIFICATION-PLAN.md](VERIFICATION-PLAN.md) lists the evidence to keep | `desktop-latest` release; Pages deployment; VERIFICATION-PLAN.md evidence list |
 | Maintenance | 6 | 7.3.9 (changes) | Every change is a pull request with its documents; the daily dependency check; [KNOWN-ISSUES.md](KNOWN-ISSUES.md) as the problem log | Pull request history; KNOWN-ISSUES.md |
 | Risk management | 7 | 7.3.3 (inputs), 7.1 | [DFMEA.md](DFMEA.md) (design failures) and [SECURITY-ASSESSMENT.md](SECURITY-ASSESSMENT.md) (threats, risks, mitigations), each control traced to requirements and tests | The two documents, reviewed per pull request |
 | Configuration management | 8 | 4.2.4, 7.3.10 (file) | Git (`main` protected by CI), semantic version in `package.json`, frozen lockfile, build number and revision in every build, tagged releases | Repository; `build-info.json` |
@@ -132,7 +138,11 @@ The full plan is [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md); the
 
 ## 9. Problem resolution
 
-Problems are recorded in KNOWN-ISSUES.md: **KB** known bugs (behaviour against a requirement in force), **OI** open issues (as-built behaviour needing a decision), **LIM** accepted limitations. Each entry has severity (TEST-PLAN.md §5 scale), status and the affected requirements; the register has two parts, **§1 Open** (open and accepted entries) and **§2 Fixed** (fixed, closed, retired or resolved entries), each with one table per kind and a count line at the top. A new entry is added to §1 with the next free ID; a fix is a pull request that references the entry and moves the row, with its ID and its Status naming the closing pull request, to the same kind's table in §2. An accepted entry stays in §1. No row is deleted. A LIM row is added only for a limitation a user can hit; a note on what a function does not do goes in the requirement text or in TECHNICAL-DESIGN.md. Security findings from assessments (PT-NN) are entered as KB rows when they are bugs and as risks (R-NN) when they are hardening actions. UAT defects follow the UAT feedback record and are entered here when confirmed.
+Problems are recorded in KNOWN-ISSUES.md: **KB** known bugs (behaviour against a requirement in force), **OI** open issues (as-built behaviour needing a decision), **LIM** accepted limitations. Each entry has severity (TEST-PLAN.md §5 scale), status and the affected requirements; the register has two parts, **§1 Open** (open and accepted entries) and **§2 Fixed** (fixed, closed, retired or resolved entries), each with one table per kind and a count line at the top. A new entry is added to §1 with the next free ID; a fix is a pull request that references the entry and moves the row, with its ID and its Status naming the closing pull request, to the same kind's table in §2.
+
+An accepted entry stays in §1. No row is deleted. A LIM row is added only for a limitation a user can hit; a note on what a function does not do goes in the requirement text or in TECHNICAL-DESIGN.md. Security findings from assessments (PT-NN) are entered as KB rows when they are bugs and as risks (R-NN) when they are hardening actions.
+
+UAT defects follow the UAT feedback record and are entered here when confirmed.
 
 ## 10. Training and competence
 
@@ -151,7 +161,7 @@ The developer and reviewers know this process, the CLAUDE.md working rules, Type
 
 ## 12. How we write documents
 
-Product owner's decision, 18 Dec 2026: "Write documents in Simple English. Precise. Keep all the detailing only to Technical Design." This section is the rule. It applies to every new or changed text in `docs/` and in README.md. Older text is rewritten area by area.
+Product owner's decision, 18 Dec 2026: "Write documents in Simple English. Precise. Keep all the detailing only to Technical Design." This section is the rule. It applies to every new or changed text in `docs/` and in README.md. Use the requirement and design review report to track remaining older text.
 
 ### 12.1 Simple English
 
@@ -178,15 +188,31 @@ The documents follow the V-model and the design-control elements of ISO 13485. [
 
 ### 12.3 Requirement rows
 
+Use the published engineering guidance below as the writing and review baseline. The project retains its existing quality-system validation process and approval responsibilities.
+
+| Reference | Application in this project |
+|---|---|
+| [INCOSE Guide to Writing Requirements, v4 (2023)](https://portal.incose.org/ItemDetail?Category=EBOOKS&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516&iProductCode=GUIDEWRITESUMM) | State one outcome, name the subject and conditions, use consistent terms and include measurable limits. Review the entire set for consistency and coverage. |
+| [ISO/IEC/IEEE 29148:2018](https://www.iso.org/standard/72089.html) | Maintain stakeholder needs, system and software requirements, attributes and verification traceability. |
+| [ISO/IEC/IEEE 42010:2022](https://www.iso.org/standard/74393.html) | Record architecture views, their audience and concerns, interfaces, constraints and rationale. |
+| [ISO/IEC/IEEE 12207:2026](https://www.iso.org/standard/90219.html) | Link development, verification, operation, configuration and maintenance activities through the life cycle. |
+
+These are editorial and engineering references. The process owner and QA assess conformity and approve the resulting records.
+
+
 The rows follow the INCOSE *Guide for Writing Requirements*. In our own words:
 
-- **One short "shall" sentence.** Add the key numbers: limits, times, counts.
+- **One short "shall" sentence.** Add key limits, times and counts. Aim for 20 words. Keep each active statement within 50 words, not counting the design link and code formatting.
 - **Singular.** One requirement per row. A row that lists several behaviours is split.
 - **Active voice, clear subject.** "The app shall …", "The desktop app shall …".
 - **Measurable and verifiable.** A tester can show that the row is met by test, demonstration, inspection or analysis.
 - **No vague words.** Not "fast", "easy", "user-friendly", "etc.", "and/or", "as appropriate", "if possible".
 - **No design detail.** Labels, exact message texts, layout, file formats, algorithms and code names go to TECHNICAL-DESIGN.md under the same ID.
 - **No history.** Who asked for it, and when, goes to the change note.
+
+Review each statement against its source need, current behavior and verification plan. Split independent outcomes into separate IDs. Preserve the original acceptance conditions and implementation details in Technical design. Link new IDs to their parent system requirement and verification cases. Record implementation differences as known issues. Verification cases added during a document review remain planned until executed against the applicable build.
+
+The reviewers check the wording of new and changed user, system and detailed requirements (one "shall", the word limit, no vague words such as "etc." or "as needed"). The process owner and reviewers also assess semantic completeness, correctness, necessity, feasibility and consistency using the INCOSE criteria. The word limit and wording checks are project rules.
 
 ### 12.4 Example
 

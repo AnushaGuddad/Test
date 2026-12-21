@@ -7,9 +7,7 @@
 | Applies to | Every page and component in `src/pages` and `src/components`, and every new UI change |
 | Checked by | The independent UI/UX reviewer (`review-uiux`, [reviews/README.md](reviews/README.md)) and the change team before each pull request |
 
-One way for each kind of component, so every page looks and behaves the same. Each section says **what to use**
-(the shared building block in `src/components`), **how it looks** and **what not to do**. Where today's app differs, the
-section ends with **Today** — the main differences found in the inventory of 2026-11-23, to be fixed area by area.
+Use the same shared component for the same task on every page. Each section names the component in `src/components` and defines its appearance and behavior. The **Today** notes record differences found on 2026-11-23. Fix them in the affected area.
 
 ## 1. Page layout
 
@@ -146,11 +144,15 @@ Approved by the product owner on 2026-11-23.
 
 ## 4b. Slide viewer
 
-**§4b Slide viewer** (approved 2026-11-30). A deck of slides shown in the app (the PI Review Meeting's Open PI Meeting) is a `full` pop-up (§4) showing **one slide at a time** at its own 16:9 size, scaled. Under the slide: **Previous** / **Next** (`ghost`), the counter "n / N", and a segmented control (`Segmented`, §7) **Fit to window** (the default: the whole slide in the pop-up) / **Actual size** (the slide at its own size in a scrolling area, so browser zoom enlarges its text). With the focus on the slides **← → Home End** (and Page Up / Page Down) move between slides; the keys are named in a help line. A change of slide announces **"Slide n of N: {title}"** in a polite live region. Closing returns the focus to the button that opened the viewer (`Modal` `restoreFocus` when that button was disabled while the deck was prepared). A viewer that also edits (arranging slides) follows the unsaved-changes rule of §4.
+**§4b Slide viewer** (approved 2026-11-30). A deck of slides shown in the app (the PI Review Meeting's Open PI Meeting) is a `full` pop-up (§4) showing **one slide at a time** at its own 16:9 size, scaled. Under the slide: **Previous** / **Next** (`ghost`), the counter "n / N", and a segmented control (`Segmented`, §7) **Fit to window** (the default: the whole slide in the pop-up) / **Actual size** (the slide at its own size in a scrolling area, so browser zoom enlarges its text). With the focus on the slides **← → Home End** (and Page Up / Page Down) move between slides; the keys are named in a help line. A change of slide announces **"Slide n of N: {title}"** in a polite live region.
+
+Closing returns the focus to the button that opened the viewer (`Modal` `restoreFocus` when that button was disabled while the deck was prepared). A viewer that also edits (arranging slides) follows the unsaved-changes rule of §4.
 
 ## 4c. Guided tour
 
-**§4c Guided tour** (approved 2026-12-06). A tour of the app on its real pages (TOUR-01…TOUR-09) uses `GuidedTour` (`components/GuidedTour.tsx`) — never a `Modal` and never hand-built. Each step opens its page the way a click in the menu does, **highlights** one element (the rest of the screen dimmed with `--overlay`, the element outlined with `--accent`) and shows a small **pop-up next to it** — below it, else above it, kept inside the window, at most 360 px wide and the screen width less 16 px on a phone; when the element is not shown, the pop-up is **centred** over the dimmed screen. The pop-up: eyebrow **"Step n of m"**, the step's title (sentence case), one or two sentences that name the highlighted element, then **Skip tour** (`text-button`) on the left and **Back** (`ghost`, not on step 1) and **Next** — **Finish** on the last step — (`primary`) on the right. A layer under the pop-up takes every click, so the page behind cannot be used during a tour. **Finish, Skip tour and Escape end the tour at once — nothing asks first** (a tour changes nothing, so there is nothing to lose). Keyboard and screen reader as §4: `role="dialog"`, `aria-modal`, the name "Guided tour, step n of m: {title}" and the text as its description; focus on Next / Finish on every step, Tab stays inside, and the focus returns to what had it before. The highlight's and the pop-up's **position** are the one inline `style` allowed (they follow the element, §11); no movement when the system asks for reduced motion. A tour writes nothing; it stores only that it has been shown. **A step points at the exact button or field it names** (TOUR-10, product owner 2026-12-06) — never a whole page or the whole top bar — found by `findTourTarget` (its selector, plus the start of the element's name where several match), and its text says what clicking it does; the tour itself clicks nothing.
+**§4c Guided tour** (approved 2026-12-06). A tour of the app on its real pages (TOUR-01…TOUR-09) uses `GuidedTour` (`components/GuidedTour.tsx`) — never a `Modal` and never hand-built. Each step opens its page the way a click in the menu does, **highlights** one element (the rest of the screen dimmed with `--overlay`, the element outlined with `--accent`) and shows a small **pop-up next to it** — below it, else above it, kept inside the window, at most 360 px wide and the screen width less 16 px on a phone; when the element is not shown, the pop-up is **centred** over the dimmed screen.
+
+The pop-up: eyebrow **"Step n of m"**, the step's title (sentence case), one or two sentences that name the highlighted element, then **Skip tour** (`text-button`) on the left and **Back** (`ghost`, not on step 1) and **Next** — **Finish** on the last step — (`primary`) on the right. A layer under the pop-up takes every click, so the page behind cannot be used during a tour. **Finish, Skip tour and Escape end the tour at once — nothing asks first** (a tour changes nothing, so there is nothing to lose). Keyboard and screen reader as §4: `role="dialog"`, `aria-modal`, the name "Guided tour, step n of m: {title}" and the text as its description; focus on Next / Finish on every step, Tab stays inside, and the focus returns to what had it before. The highlight's and the pop-up's **position** are the one inline `style` allowed (they follow the element, §11); no movement when the system asks for reduced motion. A tour writes nothing; it stores only that it has been shown. **A step points at the exact button or field it names** (TOUR-10, product owner 2026-12-06) — never a whole page or the whole top bar — found by `findTourTarget` (its selector, plus the start of the element's name where several match), and its text says what clicking it does; the tour itself clicks nothing.
 
 ## 5. Tables
 
@@ -195,7 +197,7 @@ Approved by the product owner on 2026-11-23.
   names and the keyboard follows the line. It comes with `DataTable` — no page lays the line out itself. Tables without
   `oneLine` keep the Group by row (UI-25) or the filters' line (UI-37) as before.
 - **Default grouping** (2026-12-03, UI-37): no grouping unless the product owner names one for a table (`defaultGroupBy`,
-  e.g. Team Capacity: Role, then Region); it shows in the Group by pick lists, and any grouping the person or a view for
+  e.g. Team Capacity: Role, then Region). It shows in the Group by pick lists, and any grouping the person or a view for
   everyone chose — **No grouping** included — wins over it.
 - **Group by on every table** (2026-12-18, UI-61): every `DataTable` offers **Group by** by default — Group by only, no
   Filter by column — in the table's filter row (§7, `FilterBar`), so it folds with the filters: after Reset filters
@@ -211,7 +213,7 @@ Approved by the product owner on 2026-11-23.
   the rows yourself.
 - **Row-part highlight** (2026-12-03, CAP-83, UI-36): to mark **some cells of a row** (e.g. a member's actual hours by
   their status) a column gives the cell a class (`cellClassName` of `DataColumn`) — never a style, never cells picked
-  by position. The class is one of the band tints (`band-tint band-tint-warning | over | balanced`, §9); it is drawn
+  by position. The class is one of the band tints (`band-tint band-tint-warning | over | balanced`, §9). It is drawn
   over the row stripes, only on body rows (not on group or Total rows), follows the column when it is moved or hidden
   and is never exported. A whole-row highlight stays the row's own class (e.g. the warning row of Planning not completed).
 - **Cells, headings and row actions on one line** (approved 14 Dec 2026, UI-43): in every `DataTable` the cells of a row are
@@ -220,7 +222,7 @@ Approved by the product owner on 2026-11-23.
   Actions column (Edit, Hide …) are all **`--row-action-height` (28 px)**, centred on the row and side by side on one line
   (never wrapped); one rule in `src/fresh.css`, no page sets a height on a cell or a row button.
 - Inside a `TablePanel` the table's toolbar (filters, search, Columns, Export), its first column and the read-only
-  reason line up with the panel's title; the table's lines run the full width (one shared rule, KB-93).
+  reason line up with the panel's title. The table's lines run the full width (one shared rule, KB-93).
 
 **Today:** ~82 hand-built tables in 39 files against 16 `DataTable`s; class `num` has no CSS rule, so numbers are
 left-aligned; six wordings for the row count and seven schemes for cut lists.
@@ -316,7 +318,7 @@ both ⟳ and ↻, both ✕ and ×, both ＋ and +.
   search and date field, select, `MultiSelect` button, segmented control and button (ghost, text, primary) is
   **`--control-height` (36 px)** tall, `box-sizing: border-box`, and on one line the **bottoms** line up: a label above a field
   (PI, Person …) and a label beside it ("Expiring in the next [10] days", "Group by [ ]") both give the same row, a checkbox
-  such as Wrap text stands on it at the same height. A button's label **never wraps** (`white-space: nowrap`); the row wraps
+  such as Wrap text stands on it at the same height. A button's label **never wraps** (`white-space: nowrap`). The row wraps
   onto a further line only when it must. It is **one shared rule** in `src/fresh.css` (the list of rows beside the rule; a new row
   joins that list, never a height of its own); the pages do not set a height. Not in pop-ups, drawers and table cells (one-column
   forms, §3).
@@ -351,7 +353,7 @@ next to the running and finished jobs — not into the page. Warnings about the 
 | No data | `EmptyState` | Title ends with a full stop; the detail says what to do next |
 | Loading | `<p className="muted" role="status">` | "Loading {what}…" |
 
-- An error that blocks a form (§3) stays in the form, above its buttons, until it is fixed; it is also kept as a
+- An error that blocks a form (§3) stays in the form, above its buttons, until it is fixed. It is also kept as a
   Background jobs entry once the form is closed.
 - No hand-built `div.notice`; no stacks of old messages on a page.
 
@@ -394,7 +396,7 @@ preview, Discard; FET-25); the other pages still show their results in the page.
   toggle, axis names (UI-17).
 - **Colours** of measures are the same everywhere: planned, actual and capacity use the `--viz-series-*` tokens.
 - **Size** (approved 2026-11-23): a chart or table panel takes **Width ⅓ / ½ / ⅔ / Full** of the 6-column chart grid
-  and **Height Small / Medium / Large**; the owner's size is set in the chart's pop-up (Display), **Size…** or an
+  and **Height Small / Medium / Large**. The owner's size is set in the chart's pop-up (Display), **Size…** or an
   **Arrange** mode; every viewer may resize a chart for themselves with the resize handle; **"Size: yours · Reset to
   default"** shows on a chart with an own size; below 720 px charts are full width and there is no handle.
 - **Resize handle** (approved 2026-11-23): the only drag control — a 20 px button on the panel's bottom-right corner;
@@ -515,7 +517,7 @@ What a person gets without choosing (the UI/UX reviewer lists every one in its *
 - **Sort**: newest first for dated lists, by number for work items (Feature number), by name otherwise; the default
   sort shows in the header.
 - **Grouping** of a table: none, unless the product owner names one for that table (Team Capacity's Team workload: Role,
-  then Region, CAP-80); it shows in the Group by pick lists and a chosen grouping or No grouping wins (§5). A grouping
+  then Region, CAP-80). It shows in the Group by pick lists and a chosen grouping or No grouping wins (§5). A grouping
   only changes how the person's own view is laid out, so it is no "pre-ticked" choice that writes for others.
 - **Period**: the top-bar month.
 - A default that matters is **visible** on the page (not only in a tooltip), and the same on every page that shows the
@@ -575,7 +577,7 @@ wrong for a real case as an Improvement to the standard.
 | 2026-11-30 | §12 Pre-ticked — **an exception**: in the PI Review Meeting's Conduct footer **"Also save a copy to Git"** (CON-151) is **ticked by default**, although the copy is shared with everyone who reads the data repository; unticked and disabled with the reason where the copy cannot be saved. | Product owner, 2026-11-30 (decision D5) |
 | 2026-11-30 | §3 Forms (and §7 Filters): **one Epic picker** — several Epics: the shared `MultiSelect` showing "#id title"; one Epic: a searchable select showing "#id title"; the pickers that differ today are listed in KNOWN-ISSUES OI-22, to be brought in line by the stream-setup changes (review findings `SE-51`, `SE-57`). | Product owner, 2026-11-30 |
 | 2026-11-25 | §4 Pop-ups: **full-size pop-up** — `Modal` `full` for long lists and bulk actions: the window less a 20 px margin with the page dimmed behind, rounded corners, header and actions fixed and only the list scrolling, the whole screen on a phone; first used by the DP and IOCC bulk Create Features ("make the Bulk create Pop Up screen as full screen size… but still like a Pop Up", UI-30). | Product owner, 2026-11-25 |
-| 2026-11-25 | §5 Tables: **Group by and Filter by column** — built once into `DataTable` and switched on per table (the On-Demand Table pages first): one row under the toolbar with Filter by column, Group by / then by (up to four levels), Expand all / Collapse all; the filter row under the headings (text, or a pick list for a column with a list); group rows ▸ / ▾ with column, value, "(blank)" last and the count; part of the table's view with **Start collapsed** in the Save view for everyone pop-up ("Add Group by, Filter by Column options to the Table page defaults … Along with Group by we will need collapse and Expand as well", UI-25…UI-28, OND-132). | Product owner, 2026-11-25 |
+| 2026-11-25 | §5 Tables: **Group by and Filter by column** — built once into `DataTable` and switched on per table (the On-Demand Table pages first): one row under the toolbar with Filter by column, Group by / then by (up to four levels), Expand all / Collapse all. The filter row under the headings (text, or a pick list for a column with a list); group rows ▸ / ▾ with column, value, "(blank)" last and the count; part of the table's view with **Start collapsed** in the Save view for everyone pop-up ("Add Group by, Filter by Column options to the Table page defaults … Along with Group by we will need collapse and Expand as well", UI-25…UI-28, OND-132). | Product owner, 2026-11-25 |
 | 2026-11-25 | §5 Tables: **sticky horizontal scroll bar** — a table wider than its box keeps its horizontal scroll bar at the bottom of the screen right above the sticky footer while its own bottom is out of view, and it goes when the bottom shows; built once into `DataTable` for every table ("The horizontal scrolling should be sticky to above the footer", UI-24). | Product owner, 2026-11-25 |
 | 2026-11-26 | §6 Buttons: **Settings of a page** — ⚙ "Settings for <page>" opening the page's Admin sections in a pop-up as tabs, each with Open in Admin →, shown only to those who may change one of them; first used by Time Writing, My Tasks [Board], the Release Details pages, Team overview, My dashboard and Pulse Check ("Add Settings in the respective views. Make it visible for appropriate people.", SET-32…SET-35). | Product owner, 2026-11-26 |
 | 2026-11-25 | §6 Buttons: **⚙** added to the symbols as "open the setup of this page" — an icon-only `ghost` button in the page actions, `aria-label` and title the setup page's name, shown exactly when that Admin page is in the viewer's menu; first used by My PI Review and PI Review for Admin → Feature & PI setup → PI Review form (PIR-29, PIR-30). | Product owner, 2026-11-25 |
@@ -586,4 +588,5 @@ wrong for a real case as an Improvement to the standard.
 | 2026-11-24 | §10 (1) Source bar: the name · source · fetched text and ⓘ Info removed from the bar ("It's duplicating info"), on every Release page; Show, ↻ and ⋯ stay, right-aligned; source · fetched is the first line of ⋯ and the details are behind ⋯ → About this source… (QV-62, QV-70). | Product owner, 2026-11-24 |
 | 2026-11-23 | §4a Drawers added: one record of a table viewed and edited in a drawer from the right (the On-Demand row drawer, OND-27…OND-29). | Product owner, 2026-11-23 |
 | 2026-11-23 | v10.1 chart resizing: §9 chart **Size** and the **Resize handle** control; §2 the **chart header**; §3 the per-object ⋯ menu exception to CON-102 (CHT-15…CHT-25, OND-61, DSH-13). | Product owner, 2026-11-23 |
-| 2026-11-23 | §2 chart header **without the type eyebrow** ("I don't want the chart type at the top"): title, ⓘ (the type is its first line) and "Filtered" only, for the Insights and On-Demand Dashboard chart panels, KPI cards and the pop-up preview; the app's own panels keep their eyebrows (CHT-39). | Product owner, 2026-11-23 |
+| 2026-11-23 | §2 chart header **without the type eyebrow** ("I don't want the chart type at the top"): title, ⓘ (the type is its first line) and "Filtered" only, for the Insights and On-Demand Dashboard chart panels, KPI cards and the pop-up preview. The app's own panels keep their eyebrows (CHT-39). | Product owner, 2026-11-23 |
+

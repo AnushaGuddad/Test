@@ -1,6 +1,6 @@
 # I&D Quality Demand Planning — Quick start
 
-Your first ten minutes with the app: connect it, find your way around and do the daily work. Each step links to the chapter of the [User guide](USER-GUIDE.md) that tells more.
+Connect the app, find your pages and complete your first tasks. Use the linked [User guide](USER-GUIDE.md) chapters for more help.
 
 Every picture and the clip below were made from **synthetic data**: the app's built-in sample and made-up people (all `@example.com`). Your own screen shows your team's data.
 
@@ -16,7 +16,7 @@ The first time you open the app, **Get started** lists what to set up, in order.
 
 ![The Get started pop-up](user-guide/images/get-started.png)
 
-1. **Connect Git storage.** Paste your GitHub token and press **Connect**. The team's connections, roles and setup are loaded.
+1. **Connect Git storage.** Paste your GitHub token and press **Connect**. The app loads the team's connections, roles and setup.
 2. **Enter your Azure DevOps token (PAT)** and press **Save PAT**. You enter one PAT per server.
 3. **Set your work email.** **Detect from my token** reads it from Azure DevOps; confirm it with **Save email**. The app uses it to find your work.
 4. **Fetch data** with **Fetch now**.
@@ -65,9 +65,9 @@ More: [Finding your way around](USER-GUIDE.md#finding-your-way-around) and [Role
 ![Time Writing with ＋ Add a new activity and Save outlined](user-guide/images/qs-time-writing.png)
 
 1. **Check the month** in the top bar (the heading reads *Your activities for <month>*).
-2. **Type your hours** in the **Planned (h)** and **Actual (h)** columns of each row. After the plan's last day the Planned box is greyed out and only Actual can be changed.
+2. **Type your hours** in the **Planned (h)** and **Actual (h)** columns of each row. After the plan deadline, the app disables Planned. You can still edit Actual until the actual-hours deadline.
 3. **Add a row:** click **＋ Add a new activity** (next to the heading), choose the Epic and the activity. A suggested Feature has its own **Add** button in the table.
-4. **Click Save n activities** (top right; it reads **Nothing to save** until you change something). The result shows in **⟳ Background jobs** in the top bar.
+4. **Click Save n activities** (top right. It reads **Nothing to save** until you change something). Check the result in **⟳ Background jobs** in the top bar.
 
 The **Actuals: last day** tile says until when the month can be changed: plan by the 5th of the month; enter the actuals by the 4th of the next month. After that the month is locked.
 
@@ -98,3 +98,4 @@ More: [Daily work](USER-GUIDE.md#daily-work).
 
 - The full [User guide](USER-GUIDE.md): reports, Release Details, On-Demand pages, charts, sharing and Admin.
 - Something not working? See [Troubleshooting and FAQ](USER-GUIDE.md#troubleshooting-and-faq).
+

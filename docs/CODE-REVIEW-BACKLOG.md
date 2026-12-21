@@ -1,8 +1,8 @@
-# Code Review Backlog
+# I&D Quality Demand Planning — Code Review Backlog
 
 > Imported from the `ponkritz/DemandPlanning` repository (`docs/CODE-REVIEW-BACKLOG.md`, commit d09cc9d) on request. The findings were written against that repository's v3.21.0 and have not yet been re-checked against this repository's code; each one is to be confirmed here before it is fixed or closed.
 
-Source: code re-review of DemandPlanning v3.21.0 on 23 November 2026. All entries are open. P1 denotes delivery priority. **Potential Bug** flags a conflict between behavior and a requirement, permission, metric definition, or release rule. Findings carry evidence from code review unless a runtime observation is noted.
+Source: code review of DemandPlanning v3.21.0 on 23 November 2026. Check each finding against the current code before acting. P1 identifies the delivery priority. **Potential Bug** identifies a possible conflict with a requirement, permission, metric or release rule. The entries retain recorded fixes and items that no longer apply.
 
 ## P1 backlog
 
@@ -36,3 +36,4 @@ Source: code re-review of DemandPlanning v3.21.0 on 23 November 2026. All entrie
 | CR-PB-13 | P2 | MON-14 is active, yet its linked behavioral test is retired. The replacement navigation check does not verify permitted writes or Azure read-back. | Link MON-14 to an active behavioral test and require an active case for every active requirement. |
 
 Related project decisions and follow-up remain in the [Project Plan](PROJECT-PLAN.md).
+

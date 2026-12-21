@@ -1,4 +1,4 @@
-# Verification Plan
+# I&D Quality Demand Planning — Verification Plan
 
 Verification is defined in [TEST-PLAN.md](TEST-PLAN.md) (TP-DPH-001), against the requirements in [REQUIREMENTS-SPECIFICATION.md](REQUIREMENTS-SPECIFICATION.md) (SRS-DPH-001). This page summarises the automated part and the evidence to keep.
 
@@ -18,7 +18,11 @@ Run the L3 system test cases in TEST-PLAN.md §6 on the environments in §3. Rec
 
 ## Documents with every change
 
-Every pull request that changes behaviour updates, in the same pull request: the requirement rows (REQUIREMENTS-SPECIFICATION.md), the test cases and the coverage matrix (TEST-PLAN.md §6 and §7), the regenerated traceability matrix (`pnpm trace`), the UAT plan when a UAT case is added or retired, the README, the user guide (`docs/USER-GUIDE.md`; a change to a page it pictures is followed by `pnpm build:web && pnpm docs:shots` — and `pnpm docs:videos` when a clip shows it — with the new pictures in the same pull request, DOC-14), and the package documents the change touches (components, known issues, DFMEA, security assessment). The Documentation page bundles these files at build time, so the app always shows the documents of its own build.
+Update the requirements, technical design, test cases and coverage matrix in the same pull request as their related code. Update the UAT plan when a user acceptance case changes. Keep the README and User guide current.
+
+Update the affected component inventory, known issues, DFMEA and security assessment. For a screen change, regenerate its synthetic guide images and clips with the existing screenshot scripts.
+
+CI generates the traceability matrix and software bill of materials after the merge. The Documentation page includes the package of the running build.
 
 ## Evidence
 
@@ -30,3 +34,4 @@ Keep the following for each verified build:
 - the Validation Package of the build (VALIDATION-PACKAGE.md with its signatures);
 - screenshots for failed or UAT cases;
 - the UAT sign-off.
+

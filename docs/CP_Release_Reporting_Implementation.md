@@ -1,10 +1,12 @@
 # Clinical Platform Release Reporting — Implementation Brief
 
-## Task for Codex / Claude
+## Purpose and implementation history
 
-Add monthly Clinical Platform release reporting to the existing application using the business rules below. Inspect the application's repository instructions, architecture, import flows, models, tests and UI before implementing. Follow its existing conventions and reuse existing functionality. Integrate the feature into the main application rather than creating a separate demo.
+Add monthly Clinical Platform release reporting to the existing application using the business rules below. Inspect the application's repository instructions, architecture, import flows, models, tests and UI before implementing.
 
-This document specifies behavior; it does not prescribe a framework or database. Resolve routine implementation choices using the existing app. Do not invent source data, custom Azure DevOps field reference names, approval history or undocumented business decisions. Report unresolved data issues explicitly.
+Follow its existing conventions and reuse existing functionality. Integrate the feature into the main application rather than creating a separate demo.
+
+This document specifies behavior. It does not prescribe a framework or database. Resolve routine implementation choices using the existing app. Do not invent source data, custom Azure DevOps field reference names, approval history or undocumented business decisions. Report unresolved data issues explicitly.
 
 ## Goal and scope
 
@@ -147,7 +149,9 @@ Do not close the main release using an asset-level Release Notes document, a rev
 
 For month M, a main Release Notes qualifying signature in M is completion evidence. For a single snapshot without prior history, report completion according to the available signature evidence and disclose that historical uniqueness cannot be proven.
 
-For recurring reporting, persist a completion record keyed by release identity. Once a release is completed, a later Release Notes reapproval must be identified as reapproval rather than counted as a new release completion. Keep the original evidenced completion month unless an explicit correction is made with an audit trail. Do not claim to know an earlier signature absent from the imported evidence.
+For recurring reporting, persist a completion record keyed by release identity. Once a release is completed, a later Release Notes reapproval must be identified as reapproval rather than counted as a new release completion.
+
+Keep the original evidenced completion month unless an explicit correction is made with an audit trail. Do not claim to know an earlier signature absent from the imported evidence.
 
 If multiple QA/QE approvers or main notes documents imply different completion months and no established historical record resolves the conflict, flag the completion month as requiring review. Do not silently select the earliest or latest date as a new business rule. Support activity remains reportable from the known signatures.
 
@@ -163,14 +167,16 @@ Completed releases normally also appear in supported releases for that month bec
 
 Maintain an explicit release-container exclusion list for shared work, with an explanation. Preserve excluded signatures and report them separately rather than deleting them.
 
-For the supplied snapshot, container `614437`, `Clinical Platform Global`, is reported separately. Its source work item type is Release; excluding it from release totals is a stated reporting scope choice based on its shared/global purpose, not a source field proving it is not a Release. Make this setting visible and configurable. Do not auto-exclude unrelated containers merely because their titles contain a keyword.
+For the supplied snapshot, container `614437`, `Clinical Platform Global`, is reported separately. Its source work item type is Release; excluding it from release totals is a stated reporting scope choice based on its shared/global purpose, not a source field proving it is not a Release.
+
+Make this setting visible and configurable. Do not auto-exclude unrelated containers merely because their titles contain a keyword.
 
 ## Release name enrichment
 
 1. Extract the release version from the release container title using an explicit parser.
 2. Prioritize a leading version after optional `Release`, such as `Release 26.2 ClinicalPlatform`. Other title patterns must be supported by explicit rules; do not mistake dependent-product versions in parentheses for the release version.
 3. Match that version to the structured `Release` field in the CP release export.
-4. Support an explicit configuration that treats omitted trailing segments as zero: `26.2 == 26.2.0.0` and `25.6.1 == 25.6.1.0`. Make this convention visible; it is not evidence of a calendar month. Never merge `26.2.0.1` into `26.2.0.0`.
+4. Support an explicit configuration that treats omitted trailing segments as zero: `26.2 == 26.2.0.0` and `25.6.1 == 25.6.1.0`. Make this convention visible. It is not evidence of a calendar month. Never merge `26.2.0.1` into `26.2.0.0`.
 5. Collect distinct nonblank `Content` values from all matching CP release records, trimming whitespace and comparing case-insensitively. Preserve an original source spelling for display.
 
 | Distinct names | Result |
@@ -257,9 +263,13 @@ One nonblank name plus several blanks still resolves to that name; record the bl
 
 #### Reviewed overrides and title candidates
 
-An explicit reviewed mapping keyed by source environment and ReleaseContainerID may override incomplete or conflicting automatic enrichment. Store the mapped name, optional mapped version, rationale, reviewer and decision date. Keep automatic candidates visible alongside the override so it does not erase conflicting evidence. Do not treat an override as a value from the CSV.
+An explicit reviewed mapping keyed by source environment and ReleaseContainerID may override incomplete or conflicting automatic enrichment. Store the mapped name, optional mapped version, rationale, reviewer and decision date.
 
-Titles may contain a recognizable name, such as `Release 22.8.5.4 Carpo MLD Clinical Platform`. Preserve the original title regardless of enrichment. When no Content consensus exists, only extract a title candidate using explicit patterns or a reviewed codename vocabulary. Do not assume that every remaining word after removing version numbers is a codename. Do not label a candidate as resolved until reviewed.
+Keep automatic candidates visible alongside the override so it does not erase conflicting evidence. Do not treat an override as a value from the CSV.
+
+Titles may contain a recognizable name, such as `Release 22.8.5.4 Carpo MLD Clinical Platform`. Preserve the original title regardless of enrichment. When no Content consensus exists, only extract a title candidate using explicit patterns or a reviewed codename vocabulary.
+
+Do not assume that every remaining word after removing version numbers is a codename. Do not label a candidate as resolved until reviewed.
 
 If the folder title explicitly suggests a different codename from Content, flag the discrepancy. Keep the original title and both pieces of evidence; do not hide the mismatch by overwriting the title.
 
@@ -393,7 +403,11 @@ WHERE
 MODE (Recursive)
 ```
 
-This is the query filter/tree fragment, not a complete SELECT statement. Select the input fields listed above using the source environment's real field reference names. The CSV headers identify display names only. Do not invent a `Custom.` prefix. Resolve custom field mappings through existing app configuration or the server's fields metadata. Use an API version supported by that server.
+This is the query filter/tree fragment, not a complete SELECT statement. Select the input fields listed above using the source environment's real field reference names.
+
+The CSV headers identify display names only. Do not invent a `Custom.` prefix.
+
+Resolve custom field mappings through existing app configuration or the server's fields metadata. Use an API version supported by that server.
 
 For a direct API integration, preserve returned parent/child relationships, retrieve all required field values for the returned IDs, and handle the source's limits and batching. A WIQL result alone is not a populated CSV export. Do not add approval-date or current-state filters that remove intermediate hierarchy items or signed InReview documents.
 
@@ -430,9 +444,9 @@ produce summaries, evidence and exceptions
 12. Zero-padding, when enabled, equates 26.2 with 26.2.0.0 but never with 26.2.0.1.
 13. Two different release container IDs are not merged merely because they have the same name or version.
 14. Reimporting the same source does not duplicate evidence or totals.
-15. Later reapproval of already completed Release Notes is retained as reapproval, not a second new release completion. Missing historical coverage is disclosed.
+15. Later reapproval of already completed Release Notes is kept as reapproval, not a second new release completion. Missing historical coverage is disclosed.
 16. Invalid hierarchy or incomplete signature information is reported explicitly, with traceable affected IDs.
-17. Global/shared activity is retained separately under the configured exclusion rules.
+17. Global/shared activity is kept separately under the configured exclusion rules.
 
 ## Reference snapshot for regression verification
 
@@ -462,4 +476,7 @@ Separate shared activity: Clinical Platform Global, container 614437; Verificati
 
 ## Implementation handoff
 
-Implement the feature, run focused tests for the rules and boundary cases, and verify the app's normal build/checks. Report the changed files, how the feature is used, validation performed and any remaining data limitations. Do not claim validation against these CSV snapshots unless they are available and actually processed in the target environment.
+Implement the feature, run focused tests for the rules and boundary cases, and verify the app's normal build/checks. Report the changed files, how the feature is used, validation performed and any remaining data limitations.
+
+Do not claim validation against these CSV snapshots unless they are available and actually processed in the target environment.
+

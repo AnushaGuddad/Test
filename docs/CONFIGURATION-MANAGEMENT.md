@@ -1,4 +1,4 @@
-# Configuration management plan
+# I&D Quality Demand Planning — Configuration management plan
 
 Document ID: CM-DPH-001 · Applies to: I&D Quality Demand Planning (web app and desktop app) · Related: [DEVELOPMENT-PROCESS.md](DEVELOPMENT-PROCESS.md) §8, [RELEASE-NOTES.md](RELEASE-NOTES.md), [SWBOM.md](SWBOM.md), [VERIFICATION-PLAN.md](VERIFICATION-PLAN.md).
 
@@ -31,7 +31,7 @@ Not configuration items: local `node_modules`, `dist/` and `release/` build fold
 
 ## 3. Baselines
 
-A **baseline** is a tagged version: the source, documents, lockfile and workflow at the tag, the build outputs of its CI run, and its Validation Package (the documents bundled into that build). The released baseline is the newest tag whose CI run passed; [RELEASE-NOTES.md](RELEASE-NOTES.md) lists every baseline with what changed.
+A **baseline** is a tagged version. It includes the source, documents, lockfile, workflow, build outputs and Validation Package of that version. The released baseline is the newest tag with a passing CI run. [RELEASE-NOTES.md](RELEASE-NOTES.md) lists the changes in each baseline.
 
 ## 4. Change control
 
@@ -43,11 +43,13 @@ Every change is a pull request to `main`:
 4. CI runs on the pull request (Windows packaging, unit tests, E2E); the pull request is merged (squash) only when CI is green, with the expected head revision.
 5. After the merge: the job *Write release commit* turns the change notes into the version, its release-notes entry and the regenerated SWBOM and traceability matrix, and pushes them as one release commit; CI builds and publishes that commit, tags it `vX.Y.Z` and publishes its release (§5). Nobody tags or bumps by hand.
 
-Emergency fixes follow the same steps; there is no path to `main` that skips CI.
+Emergency fixes use the same steps and CI checks.
 
 ## 5. Build and release
 
-- **Desktop installers only where asked for (CI-14):** each installer is built and published only in a repository whose Actions variable for it is `true` (Settings → Secrets and variables → Actions → Variables): `BUILD_WINDOWS_INSTALLER` (Windows installer) and `BUILD_MACOS_INSTALLER` (macOS disk image). Without the Windows one a repository still validates on Windows and checks the desktop app without an installer (CI-15: packaged as a folder, then started); without the macOS one the macOS job is skipped. Each version's release carries the installers that were built, the web app is deployed either way, and `desktop-latest` keeps the last build of an installer that is switched off; clearing a variable is how that installer is stopped. The variables replace the one `BUILD_INSTALLERS` (11 Dec 2026). A copy of the repository that sets them builds its own installers; its desktop app must then be pointed at that copy's `desktop-latest` release (`electron/desktop-update.cjs`, a fixed address — DSK-07, SM-13).
+- **Desktop installers only where asked for (CI-14):** each installer is built and published only in a repository whose Actions variable for it is `true` (Settings → Secrets and variables → Actions → Variables): `BUILD_WINDOWS_INSTALLER` (Windows installer) and `BUILD_MACOS_INSTALLER` (macOS disk image). Without the Windows one a repository still validates on Windows and checks the desktop app without an installer (CI-15: packaged as a folder, then started); without the macOS one the macOS job is skipped.
+  - Each version's release carries the installers that were built, the web app is deployed either way, and `desktop-latest` keeps the last build of an installer that is switched off; clearing a variable is how that installer is stopped.
+  - The variables replace the one `BUILD_INSTALLERS` (11 Dec 2026). A copy of the repository that sets them builds its own installers; its desktop app must then be pointed at that copy's `desktop-latest` release (`electron/desktop-update.cjs`, a fixed address — DSK-07, SM-13).
 - **The desktop updater may follow a moved repository only where allowed (MOV-06):** the Actions variable `ALLOW_UPDATE_SOURCE_CHANGE` (Settings → Secrets and variables → Actions → Variables), `true` to allow, is baked into each build; without it (the default) the desktop app always updates from the built-in repository's `desktop-latest` release, whatever Admin → App address says. Turn it on only for a move, in the repository the installed apps update from.
 - **Every merge to `main`** builds and tests the app, deploys the web app to GitHub Pages, and — where the installers are built — publishes the installers with `SHA256SUMS` and `latest.json` to the `desktop-latest` release; the desktop updater downloads only from there and verifies the SHA-256 (DSK-07…09).
 - **The tagged release:** when the validation, macOS (where built) and end-to-end jobs of that merge pass, the job *Tag and publish versioned release* tags the release commit `vX.Y.Z` (the version in `package.json`) and publishes the GitHub release of the version with the version's entry from RELEASE-NOTES.md (`scripts/release-entry.mjs`) and, where built, both installers and their SHA256SUMS files (CI-10). It runs no dependency code (CI-07). When that release already exists (no change note was merged) it changes nothing. Runs on `main` are not cancelled by a later merge, so every version is tagged; a merge while a run builds waits, and its notes go into the next release commit (CI-11). A tag pushed by hand runs the same job.
@@ -87,3 +89,4 @@ The shared setup files in the data repository are configuration of the running a
 - The admin's **stream mapping** is enforced on every user at their next start (CON-79); a user's own connections outside it stay local.
 - PATs are never written to the data repository or backups; one PAT per server stays in each user's browser or desktop app.
 - Writes to Azure DevOps go to dev.azure.com only; on-premises servers are read-only.
+

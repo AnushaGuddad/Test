@@ -1,5 +1,7 @@
 # Instructions for coding agents (Codex and others)
 
+For every user-visible task, read and follow [DESIGN.md](DESIGN.md) before editing. It is the shared product design workflow for every coding agent. Identify a reference, reuse the implementation, remove clutter and verify the result against the reference. It applies to new feature types and generated output too.
+
 This repository is worked on by more than one coding agent (Claude Code and Codex). **`CLAUDE.md` holds the working
 rules and is the source of truth**: read it before any change and follow it as if it were written here. This file only
 points to it and repeats what must never be missed. Where the two differ, `CLAUDE.md` wins.

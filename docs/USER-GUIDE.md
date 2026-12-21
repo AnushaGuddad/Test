@@ -1,8 +1,8 @@
 # I&D Quality Demand Planning — User guide
 
-This guide shows how to use the app day to day: how to get started, find your way around, write your time, keep the backlog tidy, read the reports, build On-Demand pages and charts, and look after the shared setup. Each chapter is a set of short tasks with the steps to follow.
+Use this guide to connect to the app, record time, manage work and read reports. It also explains how to build On-Demand pages, charts and shared setup. Each chapter contains tasks and steps.
 
-Every screenshot and clip in this guide was made from **synthetic data** — the app's built-in sample dataset and made-up pages, people and numbers (Ana Costa, Ben Okafor, Chen Wei and so on, all `@example.com`). None of it is real team data. The pictures are regenerated from the app itself, so they match the build you are reading this in; your own screen will show your team's data and may differ in details.
+The screenshots and clips use synthetic data from the built app. The people, pages and figures are made up. Your own screen shows your team's data.
 
 The clips have no sound. Every clip repeats steps that are written out in full next to it, so you never need to watch one to follow a task.
 
@@ -28,7 +28,9 @@ The clips have no sound. Every clip repeats steps that are written out in full n
 
 ### What the app is for
 
-I&D Quality Demand Planning brings the team's demand, capacity and releases into one place. It reads the Time Writing backlog (QMS-0025) and the release streams from Azure DevOps, adds the team's own tables (On-Demand pages such as CoNQ), and keeps what the team shares — the setup, roles, pages and charts — in a private Git repository. It runs in a browser and as a desktop app for Windows and macOS.
+I&D Quality Demand Planning brings the team's demand, capacity and releases into one place. It reads the Time Writing backlog (QMS-0025) and the release streams from Azure DevOps, adds the team's own tables (On-Demand pages such as CoNQ), and keeps what the team shares — the setup, roles, pages and charts — in a private Git repository.
+
+It runs in a browser and as a desktop app for Windows and macOS.
 
 ### Three things to know
 
@@ -118,7 +120,7 @@ Your Azure DevOps personal access token (PAT) is entered once per **server** and
 - A connection that was never measured is listed too. In place of the numbers it shows why: **Last fetch failed** with the date and time (and the error, until you reload the app), **No PAT on this computer**, or **Not fetched on this computer yet**. Its class is "Not measured".
 - A fetch that fails is not measured. Only its time is kept, until the next fetch that succeeds.
 - A source is Heavy when the median of its last three measurements is over 5 seconds, the latest one brought more than 2,000 items, or it stopped the page for more than 0.5 seconds (the thresholds, unless an admin changed them). It returns to Normal after three in a row under all three.
-- Azure DevOps and the Git copy are measured apart. Each keeps its own last five measurements and its own class; the row shows the one measured last.
+- Azure DevOps and the Git copy are measured apart. Each keeps its own last five measurements and its own class. The row shows the one measured last.
 - For now the class and the override are shown only. They do not change how a connection is fetched or loaded.
 
 **Git storage** shows the read of the shared files when the app starts with Git storage connected: the planning data, the connection setup and the Windchill exports. The on-prem view data (web app) is read after the fetch at start, file by file, and each file is measured in the Connection speed table instead.
@@ -295,7 +297,7 @@ When someone else saves data that the page you are on uses, a notice appears on 
 
 ![The Newer data in Git notice on CoNQ](user-guide/images/newer-data.png)
 
-- Press **Load the newer data** to read it. The page updates in place; the app is not reloaded.
+- Press **Load the newer data** to read it. The page updates in place. The app is not reloaded.
 - Your own saves never raise the notice.
 - The app checks every few minutes, so the notice can take a moment to appear.
 
@@ -526,7 +528,9 @@ If a row could not be saved, the result names it with the reason. The row keeps 
 
 With unsaved changes the app asks before you lose them. Opening another page, changing the month or changing the person asks **Discard the unsaved Time Writing changes?** — **Keep editing** stays where you are, **Discard changes** drops what you typed and goes on. Starting **View as** and **Take the tour** ask the same.
 
-In a browser, closing or reloading the tab asks too, with the browser's own question. The desktop app asks with its own box, **Leave Demand Planning Hub?** — **Stay** keeps the window and what you typed, **Leave** closes, reloads or updates it and drops what is not saved. The same box appears when you close the desktop app while a save or a background job is still running.
+In a browser, closing or reloading the tab asks too, with the browser's own question. The desktop app asks with its own box, **Leave Demand Planning Hub?** — **Stay** keeps the window and what you typed, **Leave** closes, reloads or updates it and drops what is not saved.
+
+The same box appears when you close the desktop app while a save or a background job is still running.
 
 Nothing you type goes with you to another month or person: after a change of month or person the page starts anew, without typed hours and ticks. Choosing your own name instead of **Me** counts as a change of person.
 
@@ -621,7 +625,7 @@ Normally a Feature's month Time Writing Tasks sit under one Time Writing story. 
 2. In **Hours per User Story · Epics**, choose **Switch on** on an Epic to cover all its open Features, also new ones; they show **On (Epic)**. Or, in **Hours per User Story**, choose **Switch on** on one Feature.
 3. Confirm with **Save to Git**.
 
-A Feature switched off on its own stays off when its Epic is switched on. Closed, done and removed Features and Epics are not listed. On a Feature that tracks per story, **＋ Time Writing Task** on a User Story row adds your month Task under that story; it is reused, never added twice. Everyone else sees the tables read only, with the reason.
+A Feature switched off on its own stays off when its Epic is switched on. Closed, done and removed Features and Epics are not listed. On a Feature that tracks per story, **＋ Time Writing Task** on a User Story row adds your month Task under that story. It is reused, never added twice. Everyone else sees the tables read only, with the reason.
 
 ### Edit and close work
 
@@ -799,7 +803,9 @@ What feeds each line and KPI row is set in **Admin → Pages & reports → Month
 
 ### PI Review
 
-**Data Insights → PI Review** shows the Features of a PI and what was discussed on them in Azure DevOps — the starting point for the PI Review meeting. It writes to Azure DevOps only a review you post with **Review…** (below), as a new comment. It writes to Git only the meeting copies and slide arrangements saved when you conduct the meeting (see [Conduct the PI Review meeting](#conduct-the-pi-review-meeting-pi-review-leads-scrum-master-tool-owner)).
+**Data Insights → PI Review** shows the Features of a PI and what was discussed on them in Azure DevOps — the starting point for the PI Review meeting. It writes to Azure DevOps only a review you post with **Review…** (below), as a new comment.
+
+It writes to Git only the meeting copies and slide arrangements saved when you conduct the meeting (see [Conduct the PI Review meeting](#conduct-the-pi-review-meeting-pi-review-leads-scrum-master-tool-owner)).
 
 1. **Choose the PI.** The **PI** list holds the PIs of your Time Writing connection, newest first. The **current PI** is chosen for you and marked **Current PI**. If two PIs are current, pick one. The app remembers your choice in this browser.
 2. **Look at the Features.** The table lists the started Features of the PI (not New, not Removed), by ID. Tick **Also Features with User Stories in this PI** to add more. Filter by **Epic**, **State** and **Assigned to**, search, **Reset filters**, and **Export**.
@@ -864,7 +870,7 @@ The Discussions are read with your own PAT (Work Items, Read) and kept only unti
 
 #### Write the PI review in the app (from PI 26.4)
 
-Instead of typing the headings yourself, fill in the review form; the app writes the comment in the standard format for you.
+Instead of typing the headings yourself, fill in the review form. The app writes the comment in the standard format for you.
 
 1. **Open the form.** Click **Review…** in the Feature's drawer or in its row, or open **My Work → My PI Review**. That page lists only your Features of the PI, with **My review** (Reviewed / Not reviewed). **Reviewed** means your review starts with **"Feature Review for"** the PI chosen in the filter. A review without that heading does not count. A lead with the right "PI Review: post the review of a Feature" can choose another person in **Person**.
 2. **Who can post.** The Feature's **assignee** (your work email on the Time Writing connection is the Feature's Assigned To) and the **leads** (Tool Owner, Admin, People Manager — the right "PI Review: post the review of a Feature"). For anyone else the button is greyed out and says why; it is also greyed out with sample data, in View as, without the PAT, or on an on-premises connection (reviews go to dev.azure.com only).
@@ -1012,7 +1018,9 @@ Example: 20 weekdays at 8 h is 160 h. Less 8 h regional holiday and 16 h standar
 
 **Months before the Historical hours cut-off.** A month before the cut-off shows the imported hours (Admin → Data & history → Historical hours) instead of Azure DevOps. Nothing is counted twice. From the cut-off month on, only Azure DevOps counts.
 
-**Charts on Team Capacity.** Under the table, **Insights** shows charts over the table's rows, with its filters. The Tool Owner (or a role allowed to build dashboards) adds one with **＋ Add chart…** — e.g. a bar chart of *Planned work (h)* by *Team member* — and **Arrange on the page** moves (drag ⠿) and sizes (the corner) them for everyone; **Done arranging** ends it. Each chart's **⋯** edits, moves or removes it.
+**Charts on Team Capacity.** Under the table, **Insights** shows charts over the table's rows, with its filters. The Tool Owner (or a role allowed to build dashboards) adds one with **＋ Add chart…** — e.g. a bar chart of *Planned work (h)* by *Team member* — and **Arrange on the page** moves (drag ⠿) and sizes (the corner) them for everyone; **Done arranging** ends it.
+
+Each chart's **⋯** edits, moves or removes it.
 
 **Tabs on Team Capacity.** The Tool Owner and the co-owners of Team Capacity can add tabs: **⋯ → ＋ Add tab…**, give a name and choose the type (a table, Insights or a dashboard). The tab shows after Team Capacity's own content. **⋯ → Tabs…** renames, reorders or removes tabs. Only the Tool Owner names the co-owners, with **⋯ → Co-owners…**. Others see the tabs but cannot change them.
 
@@ -1123,7 +1131,9 @@ Each Digital Platform release has milestone User Stories under its Feature on th
 - "IQOQ #126 Active · Sprint 24.4 — verify and close" — yours to close.
 - "DT #125 New · Sprint 24.2 — DT: Planned" or "no SFV User Story under Feature #300" — why nothing is done.
 
-Point at the column's heading to see whether automatic updates are On or Off. The column is searched and exported with the table. The numbers are text, not links. It shows "—" on a computer without the Time Writing PAT, with the Time Writing connection on an on-premises server and with the synthetic sample, because the Sprints are read from Azure DevOps.
+Point at the column's heading to see whether automatic updates are On or Off. The column is searched and exported with the table.
+
+The numbers are text, not links. It shows "—" on a computer without the Time Writing PAT, with the Time Writing connection on an on-premises server and with the synthetic sample, because the Sprints are read from Azure DevOps.
 
 **Once a day.** Each person's app checks the milestones once a day: the first time the data is loaded that day it matches each Digital Platform release to its Feature (this can take a few seconds on a large board) and keeps the result in the browser, and the job runs then — not again that day. A milestone set to Done during the day is handled the next day.
 
@@ -1294,7 +1304,7 @@ The row under the search box groups and filters the table.
 - Dates and amounts are grouped as shown, so "1,200.00 EUR" and "1,200.00 USD" are two groups. The ID and Key are not offered in Group by (one group per row) but can be filtered.
 - While a filter is set, a line says how many rows match and on which columns, also a column you have hidden. **Clear column filters** removes them; **Hide filters** too.
 - **Export** writes the rows you see, in the order of the groups: rows in a **closed group are left out**, and Export says so ("Exports the 4 rows shown (3 rows in closed groups left out)"). Open the group to include them. A grouped-by column is in the file even when it is hidden.
-- The drawer's **‹ ›** (Previous / Next) — also after **Edit** — and **Select every row shown** work on the rows you see as well; the row count above the table still counts every matching row.
+- The drawer's **‹ ›** (Previous / Next) — also after **Edit** — and **Select every row shown** work on the rows you see as well. The row count above the table still counts every matching row.
 - Your grouping and filters are part of **your own view** and kept in your browser. Which groups are open is for this visit only.
 - The Tool Owner can save the grouping and filters **for everyone** (see [Save view for everyone](#save-view-for-everyone)), with **Start collapsed** if the page should open with only the outermost groups.
 
@@ -1470,7 +1480,9 @@ Update every app first: versions before 10.0 cannot open a converted page.
 
 ### Page files in Git
 
-A page you add is kept in the data repository under its name: `on-demand/Supplier issues--supplier-issues.json` (a page of row files: the folder `on-demand/Supplier issues--supplier-issues/`). The part after the two hyphens is the page's id and never changes. When you rename such a page, its file moves with it in one commit. The name is visible in the repository, its history and GitHub links, also after a rename or delete: keep confidential words out of page names.
+A page you add is kept in the data repository under its name: `on-demand/Supplier issues--supplier-issues.json` (a page of row files: the folder `on-demand/Supplier issues--supplier-issues/`). The part after the two hyphens is the page's id and never changes. When you rename such a page, its file moves with it in one commit.
+
+The name is visible in the repository, its history and GitHub links, also after a rename or delete: keep confidential words out of page names.
 
 CoNQ and the pages that existed before keep their file (`on-demand/conq.json`) for good: renaming them changes only the title inside. Older app versions do not list the pages added under a name: make sure everyone (web and desktop) updates. A Dashboard page you add keeps its blocks in `dashboards/<name>--<id>.json` and moves them with the page when you rename it; existing dashboards keep `dashboards/<id>.json`.
 
@@ -1573,7 +1585,9 @@ The first 10 outer rows are shown, with **Show all**. A very large table draws a
 3. Optionally choose **Sort by** and **Order** (rows without a value stay last) and a **Row limit** (empty: every row; up to 10,000).
 4. The table lists the rows themselves — nothing is added up. Use its **search box**, **Filter by column**, a click on a heading to sort it for you, **Columns** and **Export**. The count says how many rows match ("3 of 3 rows") and when the row limit cuts the list.
 
-A column that was removed from the data source is left out of the table. Over the Time Writing hours a Simple table cannot be saved: they are shown as totals only. As a slide of the PI Review Meeting it shows its first 50 rows. An older app version does not know the type: it leaves the table out and removes it when it saves the page or dashboard — add Simple tables once everyone has updated.
+A column that was removed from the data source is left out of the table. Over the Time Writing hours a Simple table cannot be saved: they are shown as totals only.
+
+As a slide of the PI Review Meeting it shows its first 50 rows. An older app version does not know the type: it leaves the table out and removes it when it saves the page or dashboard — add Simple tables once everyone has updated.
 
 **Name the value**: by default the chart calls its value after the measure ("Count of rows"). Type a **Value name** on Data (for example "Services") — or give the value axis a title on Elements — and the legend, the Table view, tooltips, data labels, table headings, Rows behind and Export all use it.
 
