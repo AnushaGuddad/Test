@@ -6,4 +6,4 @@ bump: minor
 - **Your saved columns are kept** (UI-76) — no migration: each table keeps its choice where and as it kept it (a table's own view and the view for everyone; the board's column list in this browser and its team default), so the columns you chose before open unchanged.
 - **Save view for everyone** (UI-20) — now in Column options; it saves the columns as the pop-up shows them, with the table's widths, Wrap text, density and sort.
 
-DF-1681; TC-UI-60.
+DF-1701; TC-UI-60.
