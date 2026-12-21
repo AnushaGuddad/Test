@@ -204,6 +204,7 @@ The menu on the left groups the pages: **Data Insights**, **My Work** (ending wi
 ![The menu](user-guide/images/menu.png)
 
 - **Release Details** is one list: **BRITE**, then every stream — Azure DevOps and Windchill exports alike — from A to Z, then **＋ IEN (Capabilities) export** and **Import Windchill export**.
+- **Remove this export…** (⋯ on a Windchill export's page) removes it from your app for good: the read from Git does not add it back. Import it again to bring it back. **Delete this export…** removes it from Git for everyone.
 - Click a group heading to fold or unfold it; **Expand all** / **Collapse all** do every group at once. The app remembers your choice.
 - **«** in the menu header folds the menu to icons; **»** shows the names again.
 - **Customize menu** (profile menu) pins or hides pages in your own menu. The entries of **Release Details** (Digital Platform, Clinical Platform and the other streams, the Windchill exports) have the **Pinned** box only: tick it to see the entry under **Pinned**. A stream that is not set up yet is listed as "not set up" and shows nowhere until it is.
@@ -608,6 +609,14 @@ Tick or untick the three switches above the chart. Point at a month to read each
 - Streams you left out with **Streams not counted** stay in the table, greyed, with **Counted** = Not counted; the panel's count leaves them out.
 - **Export** saves the table (Excel or CSV) with the columns you show; **Columns** adds or removes columns.
 - In a period view the Windchill streams' releases are listed as Completed, as the period table counts them under Releases; on the Month tabs they are Supported, as the Supported summary counts them.
+
+**Download the figures in Excel.** With **Period** set to **Quarter**, **Half-year**, **Year**, **PI** or **Date range**, press **Download (Excel)** at the top right (next to ⚙). You get one file, for example `Pulse-Check-Q4-2026.xlsx`, that you can edit:
+
+- **Summary** — the period with its first and last day, the period compared with, the streams not counted and when the file was made; the four tiles; the table **Releases · {period} vs {period compared with}** as on the page, with its Total; and **Work closed and opened** per Epic.
+- **Releases data** — every release behind the counts of both periods, one row per release and kind (Completed or Supported), with **Counted on** (the date that put it in the period), the months, **Data from** (when its data was fetched or imported), the ID, link, documents and details. Filter **Period**, **Stream** and **Counted as** to get a number of the Summary.
+- **Work items data** — every Feature and User Story behind the tiles, one row per change (**Opened** or **Closed**), with its Created, Closed Date, Changed and **Counted on** dates.
+
+Numbers are numbers and dates are Excel dates; text is written as text cells, never as formulas, so values open in Excel exactly as shown. **Download (Excel)** needs the right to export tables and Excel among the team's export formats (as a table's **Export**); it is not offered in **Month** (use **Export** of a table there).
 
 **Counting by PI or by dates.** **Period** offers **PI** and **Date range** besides Month, Quarter, Half-year and Year:
 
@@ -1018,7 +1027,7 @@ The import is saved to Git so the team sees it; **Load from Git** reads the team
 
 The **Tool Validations** page has these tabs:
 
-- **Expiry list** — opens first: the table of the tools that are overdue, due soon or without a due date, with **Expiring in the next … days**, the Status filter — **Overdue (n)**, **Due soon (n)**, **No due date (n)**, the counts — and the search on its line of controls; what each count means, the window's last day and the highlight colours are in its **ⓘ Info** (TVL-64).
+- **Expiry list** — opens first: the table of the tools that are overdue, due soon or without a due date, with **Expiring in the next … days**, the Status filter — **Overdue (n)**, **Due soon (n)**, **No due date (n)**, the counts — and the search on its line of controls; what each count means, the window's last day and the highlight colours are in its **ⓘ Info** (TVL-64). The Status filter starts on **Overdue**; choose **All** to see every tool, and **Reset filters** comes back to Overdue (TVL-65).
 - **Master list** — every tool, with the team's **columns**, filters, **Filter by column**, **Group by**, **Columns** and **Export** (TVL-64). Tools come from the sources only. Next to Tool and Version: **ID**, **Used by**, **Validated**, **Type** and **Current Month Status** (**Completed**, **Supported**, both, or empty).
 - **Tool List [TFS]** — two sub tabs: **Table** (opens first) shows the Tool Validations query's rows, with every column the query selects, in its order — before a fetch it says to fetch the query with **↻** —, and **Source** shows what the query reads and its mapping and merge state.
 - **Validation Documents [TFS]** — only when Tool Validations reads two queries (see *Tool Validations from two queries* below): every signed document, with the same two sub tabs **Table** and **Source** (the Signed documents query it reads, its rows and when fetched).

@@ -105,7 +105,8 @@ export function ToolExpiryTab({ status }: { status?: MonthStatus }) {
 }
 type StatusFilter = 'all' | 'overdue' | 'due' | 'none'
 function ToolExpiry({ env, status: monthStatus }: { env: ToolValidationsEnv; status?: MonthStatus }) {
-  const [status, setStatus] = useState<StatusFilter>('all')
+  // TVL-65: the list opens on the overdue tools; Reset filters comes back to them.
+  const [status, setStatus] = useState<StatusFilter>('overdue')
   const [search, setSearch] = useState('')
   const [draft, setDraft] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -133,7 +134,7 @@ function ToolExpiry({ env, status: monthStatus }: { env: ToolValidationsEnv; sta
     { id: 'sources', label: 'Sources', value: (row) => sourceNames(file, row.entry) || 'Added by hand', defaultHidden: true },
     { id: 'notes', label: 'Notes', value: (row) => row.entry.notes ?? '', defaultHidden: true },
   ]
-  const reset = () => { setStatus('all'); setSearch('') }
+  const reset = () => { setStatus('overdue'); setSearch('') }
   // TVL-09: the owners make the window shown the team default here, saved as Setup → Team settings saves it.
   const setDefault = async () => {
     const base = env.store.file
@@ -164,9 +165,9 @@ function ToolExpiry({ env, status: monthStatus }: { env: ToolValidationsEnv; sta
         oneLine toolbar={<>{windowField}
           <div className="segmented" role="group" aria-label="Status">{([['all', 'All'], ['overdue', `Overdue (${count('overdue')})`], ['due', `Due soon (${count('due')})`], ['none', `No due date (${count('none')})`]] as [StatusFilter, string][]).map(([key, label]) => <button key={key} type="button" aria-pressed={status === key} onClick={() => setStatus(key)}>{label}</button>)}</div>
           <input className="search" type="search" aria-label="Search tools" placeholder="Search tool, version or notes" value={search} onChange={(event) => setSearch(event.target.value)} />
-          <button type="button" className="ghost" disabled={status === 'all' && !search} onClick={reset}>Reset filters</button>
+          <button type="button" className="ghost" disabled={status === 'overdue' && !search} onClick={reset}>Reset filters</button>
         </>}
-        empty={<EmptyState title={all.length ? 'No tools match the filters.' : file.tools.length ? `No tool is overdue, due within ${days} days or without a due date.` : 'The master list has no tools yet.'} detail={all.length ? 'Reset filters to see every tool listed here.' : file.tools.length ? 'Widen the window, or see every tool on the Master list tab.' : 'Fetch the Tool Validations query (↻), or add a tool on the Master list tab.'} />} />
+        empty={<EmptyState title={all.length ? (status === 'overdue' && !search ? 'No tool is overdue.' : 'No tools match the filters.') : file.tools.length ? `No tool is overdue, due within ${days} days or without a due date.` : 'The master list has no tools yet.'} detail={all.length ? (status === 'overdue' && !search ? 'Choose All, Due soon or No due date to see the others.' : 'Reset filters to see the overdue tools; choose All to see every tool listed here.') : file.tools.length ? 'Widen the window, or see every tool on the Master list tab.' : 'Fetch the Tool Validations query (↻), or add a tool on the Master list tab.'} />} />
     </TablePanel>
   </>
 }
