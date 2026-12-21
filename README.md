@@ -53,6 +53,7 @@ Implemented in the MVP UI:
 - **Tool Validations**: the built-in source is shown as "Tool List [TFS]". IDs: TVL-57.
 - **Tool Validations**: each other source has its own tab. IDs: TVL-58.
 - **Tool Validations**: on a source's tab a switch **Table · Source** chooses the view (Table first); each tab keeps its own choice. IDs: TVL-76.
+- **Tool Validations**: on each other Tool List source the switch reads **Preview before merge · Source** — the rows as mapped, Merged / Not merged yet and **Merge into master list…** — and a manual list's table page is its own tab **Working Page** right after the source ("Working Page · {source}" with more than one). IDs: TVL-87, TVL-88.
 - **Every Release page looks the same**: the source bar, up to three count tiles, then the tabs Releases and Source data. IDs: QV-70, QV-72, QV-73, QV-74, QV-84, TVL-23, UI-33.
 - **Interoperability** is counted by its document titles, whatever its query returns. IDs: LIM-711, QV-36, QV-90…QV-103, QV-104.
 - **Formula columns**: add a column that is worked out from other columns to the Source data and Releases tables. IDs: LIM-587, LIM-588, OND-145…OND-152, QFC-01…QFC-18.
