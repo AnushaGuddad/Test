@@ -314,6 +314,8 @@ The capacity view on **Pulse Check → Last month** and the Dashboard use the sa
 
 **Order, columns and Insights on the records pages.** Each records page has the tabs **Data** and **Insights**. IDs: LIM-493, REC-10…REC-17, UI-40.
 
+**Co-owners and History on the records pages.** The Tool Owner names the co-owners of Risks, Improvements or AI Initiatives (⋯ → Co-owners…); they manage everyone's entries there. A row opens the entry in a drawer with its History: who changed what, and when. IDs: LIM-791, LIM-792, REC-29…REC-35.
+
 **Who adds Insights on the records pages.** Each page has its own right to add and change Insights. IDs: LIM-713, RIN-01…RIN-03.
 
 **Create Feature from an improvement or an AI initiative.** The managers create an Azure DevOps Feature from an entry, under a set Epic. IDs: RFE-01…RFE-08.
