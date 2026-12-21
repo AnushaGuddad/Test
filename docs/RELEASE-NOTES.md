@@ -2,6 +2,55 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v22.11.0 — 2026-12-21
+
+- **Concept answers** (HLP-17) — Ask the app answers "concept of Time Writing", "what is Pulse Check", "how does Tool Validations work" or "explain streams" with that area's concept: a heading, one sentence, short bullets with a bold term each and why, with links to the pages it names and Open in the User guide →. The User guide has a new chapter, **Concepts**, with ten of them (Time Writing, Pulse Check, Streams and Release details, Team Capacity, PI Review, Tool Validations, Backlog Health, Feature setup and bulk creation, Git storage and shared setup, Access and roles). Written texts of the build, offline: nothing is generated, sent or stored (LIM-782).
+
+DF-1672, SM-831, LIM-782; TC-HLP-17.
+
+PR #307.
+
+**Added**
+- **Team Capacity by PI and Date range** (CAP-91) — Team members has the Release pages' control Show: Selected month / PI / Date range; Selected month (the top-bar month) stays the default and counts as before; remembered per person.
+- **One count over a period** (CAP-92) — for a PI or a Date range every figure is the sum of the months of the period — whole months only: a month only partly in a Date range is left out, not pro-rated, and a range without a whole month counts nothing (LIM-781); utilization and the statuses are worked out from the sums.
+- **The period said** (CAP-93) — the intro names the period, ⓘ of Team workload says how it is counted, and with a partial month the period bar names the months counted and the days left out.
+
+**Fixed**
+- **Use this connection as the Tool List… stays open until it is saved** (TVL-55) — the pop-up closed as soon as the confirmed list was shown, before the write to Git had finished, so Saving to Git… and a failed save's error were never shown in it; it now closes once the save is done (KB-362, TC-TVL-65).
+
+DF-1671; LIM-781; TC-CAP-61, TC-CAP-62.
+
+PR #307.
+
+**Added**
+- **IEN Pulse Check source** (STR-32) — Admin → Streams → Stream mapping → IEN (Capabilities) · Pulse Check source → Edit… (Tool Owner): count IEN on Pulse Check from its Windchill exports (default, unchanged), from Epics, or from Epics and Windchill; the Epics are chosen with the Epic picker and saved to Git with the shared setup.
+- **IEN from Epics: each Feature is one release** (STR-33) — each Feature under a chosen Epic, also under its child Epics at any depth, counts as one Completed release in the month of its Closed Date; Supported: —.
+- **IEN counts the same everywhere on Pulse Check** (STR-34) — the Month tabs, the period table and tiles, Counted releases (one row per Feature with its ID, link, Closed Date and Epic), the charts and Download (Excel) count the same Features; IEN's Release page keeps its Windchill exports.
+- **Epics and Windchill: the same release counts once** (STR-35) — a Feature whose title starts with the project number of a Windchill release counts once, as that release.
+- **Pulse Check says where IEN counts from** (STR-36) — ⓘ of the period table, Counted releases and Windchill exports, and IEN's quadrant.
+- **IEN the same on My dashboard, in the Monthly pack and in PI Review** (STR-37) — IEN's source setting also drives My dashboard's release sources, the Monthly pack (a line on ECP) and PI Review (the Meeting's Releases slides, PI Review → Summary's release sources), with the same number as Pulse Check.
+
+DF-1673, DF-1674, SM-832, LIM-783, LIM-784; TC-STR-32…TC-STR-39.
+
+PR #307.
+
+**Changed**
+- Documents: the company's organisation name is replaced with a placeholder (example-org) in every document, past release notes and review reports included; the end-to-end test of the Git storage move reads the team's default repository from the app instead of naming it.
+
+PR #307.
+
+**Fixed**
+- **Faster Digital Platform pages** — a copy of Digital Platform no longer re-renders without end (the freeze that kept the menu from switching pages), and Digital Platform and every stream read like it keep their board match (NFR-12): coming back to the page or switching to another page and back no longer searches the board again. Saving other data no longer copies the board, the fetched views and the Windchill exports. The first opening after new data still takes a few seconds with a large board (KB-361, LIM-785).
+
+TC-PERF-04.
+
+PR #307.
+
+**Changed**
+- UI standard: **at most three navigation layers** (UI-63) — menu group → page → tab, three as the most (one-view pages have no tabs; 7 tabs at most as a row, above 7 a left section index with a filter box, its sections open up to 20 items and collapsed above 20 except the current one; every tab findable in search, Ask the app and Home); a page's setup is its last tab; views of the same content (Data · Insights, Table · Source, Table · Chart) are a switch on the panel, not a tab row under a tab. `pnpm test` fails on a new nested tab row; Tool Validations' two are converted with the menu redesign.
+
+PR #307.
+
 ## v22.10.0 — 2026-12-21
 
 **Changed**
