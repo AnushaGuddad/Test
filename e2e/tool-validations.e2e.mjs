@@ -400,7 +400,7 @@ test('TC-TVL-06: a Team Member reads the master list and the expiry view — eve
   const expiry = panelTitled(page, 'Validation expiry')
   await expiry.locator('tbody tr', { hasText: 'SAS' }).waitFor()
   await expiry.getByRole('group', { name: 'Status' }).getByRole('button', { name: 'All', exact: true }).click()
-  await expiry.locator('tbody tr', { hasText: 'R 4.3' }).waitFor()
+  await expiry.locator('tbody tr').filter({ has: page.getByRole('cell', { name: 'R', exact: true }) }).waitFor()
   assert.equal(await panelTitled(page, 'Master list').count(), 0, 'the master list is on its own tab')
   assert.deepEqual(await statusCounts(expiry), ['All', 'Overdue (2)', 'Due soon (2)', 'No due date (0)'], 'SAS and R have a due date (default)')
   assert.match(await infoText(page, expiry), /Due in the next 45 days: 2/, 'the team default from Git: 45 days')
@@ -926,6 +926,8 @@ test('TC-TVL-25: the Tool Owner sets the due date highlights on Setup — saved 
   assert.deepEqual(await legendOf(master), ['Overdue or due today', 'Due within 30 days', 'Due within 450 days'])
   await tabs.getByRole('tab', { name: 'Expiry list' }).click()
   const expiry = panelTitled(page, 'Validation expiry')
+  // TVL-65: the list opens on Overdue; All shows the tools due later too.
+  await expiry.getByRole('group', { name: 'Status' }).getByRole('button', { name: 'All', exact: true }).click()
   await rowOf(expiry, 'Minitab').waitFor()
   assert.deepEqual([await tintOf(rowOf(expiry, 'LabVIEW')), await pillOf(rowOf(expiry, 'LabVIEW')), await tintOf(rowOf(expiry, 'Minitab')), await pillOf(rowOf(expiry, 'Minitab')), await tintOf(rowOf(expiry, 'Python'))], ['red', 'Overdue / today', 'blue', '≤ 30 days', ''])
   assert.deepEqual(await legendOf(expiry), ['Overdue or due today', 'Due within 30 days', 'Due within 450 days'])
