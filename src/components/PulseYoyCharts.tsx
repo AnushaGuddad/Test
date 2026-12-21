@@ -11,7 +11,7 @@ import { ChartFrame, LegendLine, Tooltip, TooltipRow } from './WorkloadCharts'
 // QV-110, QV-111 Pulse Check → Year, shown by default: this year against last year, month by month. Two panels, each a
 // line chart in the app's chart frame (UI-STANDARDS §9: legend, Data labels, Table / Chart, axis names Month and
 // Completed releases), this year in --viz-series-1, last year in --viz-series-2. The numbers come from src/pulseYoy.ts,
-// which takes the period table's entries and the cumulative years of QV-68 as they are. Loaded on demand (its own chunk).
+// which takes the period table's entries and the cumulative years (cumulativeYear over the Month tabs' counts) as they are. Loaded on demand (its own chunk).
 const nowColor = 'var(--viz-series-1)', beforeColor = 'var(--viz-series-2)'
 const monthName = (month: string) => new Intl.DateTimeFormat('en', { month: 'long' }).format(new Date(`${month}-01T00:00:00`))
 const change = (now: number, before: number) => { const found = countChange(now, before); return `${deltaText(found)} (${percentText(found)})` }
@@ -83,7 +83,7 @@ export function YoyMonthlyPanel({ data, year, last, note }: { data: YoyMonthly; 
   </Panel>
 }
 
-// QV-111 Cumulative, two years: the All streams running total of the Month tabs' counts (QV-68), this year beside last year.
+// QV-111 Cumulative, two years: the All streams running total of the Month tabs' counts (cumulativeYear, monthCounts), this year beside last year.
 export function YoyCumulativePanel({ data, year, last, note }: { data: YoyCumulative; year: string; last: string; note: string }) {
   const title = `Completed releases · ${year} and ${last}, cumulative`
   const current = data.elapsed > 0 && data.elapsed < data.months.length ? ` by ${longMonth(data.months[data.elapsed - 1])}` : ''
@@ -91,8 +91,8 @@ export function YoyCumulativePanel({ data, year, last, note }: { data: YoyCumula
     {data.months.map((month, index) => <tr key={month}><td>{monthName(month)}</td><td className="num">{cell(data.nowMonthly[index])}</td><td className="num">{cell(data.now[index])}</td><td className="num">{cell(data.beforeMonthly[index])}</td><td className="num">{cell(data.before[index])}</td></tr>)}
   </tbody></table>
   return <Panel className="pulse-yoy-cumulative" title={title} info={<ul>
-    <li>Line chart. Month by month from January, the Completed releases of all streams counted, added up (a running total): {year} beside {last}. Each line is the All streams line of the chart “Completed releases · {year}, cumulative” above, for its year.</li>
-    <li>Unlike “Completed releases per month”, which counts each release once in its latest month, a month here counts as its Month tab does (the same functions as that chart), so a release counted in two months counts in both and the counts an Admin entered for a month without data are included: the end of a line can be higher than the table's Total.</li>
+    <li>Line chart. Month by month from January, the Completed releases of all streams counted, added up (a running total): {year} beside {last}. Each month counts the Completed releases of its Month tab over the streams counted.</li>
+    <li>Unlike “Completed releases per month”, which counts each release once in its latest month, a month here counts as its Month tab does (the same functions), so a release counted in two months counts in both and the counts an Admin entered for a month without data are included: the end of a line can be higher than the table's Total.</li>
     <li>{data.elapsed < data.months.length ? `${year}'s line stops at the current month; ${last}'s line has every month.` : 'Every month of both years.'}</li>
     {note && <li>{note} They are not in either line.</li>}
   </ul>} action={<span className="record-count">{year}: {data.nowTotal}{current} · {last}: {data.beforeTotal}</span>}>

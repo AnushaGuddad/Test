@@ -4,7 +4,7 @@ import type { PeriodEntries } from './pulsePeriods.ts'
 // QV-110, QV-111 Pulse Check → Year: this year against last year, shown by default. Pure (tests/pulse-yoy.test.mjs); the
 // counts are never worked out here a second time — the monthly lines take the period table's own entries (periodEntries,
 // which periodStreams and so the table "Releases · {year} vs {last year}" are made of) and the cumulative lines take the
-// cumulative years of QV-68 (cumulativeYear over the Month tabs' counts, monthCounts), one for each year.
+// cumulative years (cumulativeYear over the Month tabs' counts, monthCounts), one for each year.
 
 // QV-110, QV-105 The month a release of a period counts in, per month: the LATEST month of the period it was counted in —
 // one rule for the page's line chart and the Pulse Check workbook's Month column (a Counted releases row's months,
@@ -32,7 +32,7 @@ export function yoyMonthly(months: string[], now: PeriodEntries[], before: Perio
 }
 
 // QV-111 Cumulative, two years: month by month (January to December) the All streams running total of this year and of
-// last year — each the total line of its cumulative year (QV-68) — with each year's total so far: this year's at the
+// last year — each the total line of its cumulative year (cumulativeYear) — with each year's total so far: this year's at the
 // current month, last year's at December. A month still to come is empty (null) on this year's line.
 export interface YoyCumulative { months: string[]; now: (number | null)[]; before: (number | null)[]; nowMonthly: (number | null)[]; beforeMonthly: (number | null)[]; elapsed: number; nowTotal: number; beforeTotal: number }
 export function yoyCumulative(current: CumulativeYear, previous: CumulativeYear): YoyCumulative {
