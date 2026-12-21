@@ -2,6 +2,34 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v22.9.0 — 2026-12-21
+
+**Dependencies**
+- electron 44.13.2 → 44.13.3 (desktop app runtime, patch release within the 44 line).
+- @hapi/hoek 11.0.7 → 11.0.8 (transitive, build tooling).
+- `pnpm audit`: unchanged — one moderate advisory, GHSA-c6wh-w8c3-cv3g (glob 7.2.3, build-time only, through electron-builder → @electron/asar), still without a fix the asar package accepts (KB-16).
+- Not updated (new majors): electron 45, TypeScript 7, @types/node 26; playwright stays at 1.56.1 to match the preinstalled browser.
+
+PR #300.
+
+**Added**
+- **Pulse Check → Download (Excel)** (QV-105) — in a Quarter, Half-year, Year, PI or Date range view, Download (Excel) saves one editable workbook: the Summary (the period and its dates, the tiles, the period table and Work closed and opened, as shown) and the rows behind every count — each release of both periods with the date it was counted on and when its data was fetched, and each Feature and User Story opened or closed with its dates. The rows add up to the Summary; dates are Excel dates; text is written as text cells, never as formulas (CON-69), so values open in Excel exactly as shown. LIM-773.
+
+DF-1663, SM-823; TC-QV-95.
+
+PR #300.
+
+**Changed**
+- **The expiry list opens on the overdue tools** (TVL-65) — on Tool Validations → Expiry list the Status filter starts on Overdue, and Reset filters comes back to it; choose All to see every tool.
+
+PR #300.
+
+**Fixed**
+- **A removed export stays removed** (GIT-63) — a Windchill export removed with Remove this export… is no longer added back by the read from Git; importing it again brings it back (KB-359).
+- **Large Windchill exports no longer freeze the app** (NFR-11) — the dates of an export are read with patterns compiled once, so a 40,000-row export is read in about 0.5 s instead of 1.7 s; the Import Windchill export page and Refresh no longer stop responding (KB-360).
+
+PR #300.
+
 ## v22.8.0 — 2026-12-19
 
 **Added**
