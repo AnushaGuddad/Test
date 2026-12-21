@@ -4,7 +4,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, relative } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import * as format from '../src/format.ts'
 import { normalizeTableDefaults, numberStyles, tableDefaults } from '../src/tableDefaults.ts'
 import { displayText, emptyPage, tableCsv } from '../src/onDemand.ts'
@@ -68,10 +69,10 @@ const allowed = new Map([
 const sources = (dir) => readdirSync(dir).flatMap((name) => { const path = join(dir, name); return statSync(path).isDirectory() ? sources(path) : /\.tsx?$/.test(name) ? [path] : [] })
 
 test('UI-81: no date or number is formatted on screen by hand — no toLocaleString, toLocaleDateString, toLocaleTimeString or Intl.NumberFormat outside src/format.ts (TC-UI-65)', () => {
-  const root = new URL('../', import.meta.url).pathname
+  const root = fileURLToPath(new URL('..', import.meta.url))
   const found = []
   for (const path of sources(join(root, 'src'))) {
-    const file = path.slice(root.length).replaceAll('\\', '/')
+    const file = relative(root, path).replaceAll('\\', '/')
     if (allowed.has(file)) continue
     const text = readFileSync(path, 'utf8').replace(/\r\n/g, '\n')
     text.split('\n').forEach((line, index) => { if (/\.toLocale(Date|Time)?String\(|new Intl\.NumberFormat\(/.test(line)) found.push(`${file}:${index + 1}`) })
