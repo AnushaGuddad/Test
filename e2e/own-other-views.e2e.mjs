@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs'
 import { navigate, openPage, profileItem, startApp, text } from './helpers.mjs'
 import { fakeGitHub } from './fakeGitHub.mjs'
 import { defaultPolicy, serializeAccess } from '../src/access.ts'
-// UI-76: the app's own confirmation pop-up (not the browser's box): wait for it by its question, click its action.
+// UI-84: the app's own confirmation pop-up (not the browser's box): wait for it by its question, click its action.
 const confirmInApp = async (page, title, action) => { const ask = page.getByRole('dialog', { name: title }); await ask.waitFor(); const text = (await ask.innerText()).replace(/\s+/g, ' ').trim(); await ask.locator('.modal-actions').getByRole('button', { name: action, exact: true }).click(); await ask.waitFor({ state: 'detached' }); return text }
 
 // TC-CON-79 (UAT), TC-GIT-25 and TC-GIT-26: Other views per person and the forced "Load latest Release Details"

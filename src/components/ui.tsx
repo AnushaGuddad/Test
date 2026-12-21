@@ -292,7 +292,7 @@ export function Modal({ title, eyebrow, onClose, children, wide = false, full = 
   // The question is outside the backdrop, so a click in it never reaches the backdrop's own handler.
   return <>{createPortal(<div className="modal-backdrop" role="presentation" onMouseDown={form || blocking ? undefined : onClose}><div ref={dialog} tabIndex={-1} className={full ? 'modal modal-full' : wide ? 'modal modal-wide' : 'modal'} role="dialog" aria-modal="true" aria-label={title} onMouseDown={(event) => event.stopPropagation()}><div className="modal-heading"><div><p className="eyebrow">{eyebrow}</p><h2>{title}</h2></div>{!blocking && <button type="button" className="icon-button" onClick={attempt} aria-label="Close">×</button>}</div>{children}</div></div>, document.body)}{unsaved.asking && <DiscardQuestion eyebrow={eyebrow} title={title} onKeep={unsaved.keep} onDiscard={unsaved.discard} />}</>
 }
-// UI-76: the app's own confirmation pop-up (askConfirm in src/confirm.ts), mounted once in App — never the browser's box.
+// UI-84: the app's own confirmation pop-up (askConfirm in src/confirm.ts), mounted once in App — never the browser's box.
 // A Modal: eyebrow, the question as title, the body (what will happen), Cancel first and the action last (danger-button
 // for a removal). The focus lands on the pop-up itself; Enter there is the action, Enter on Cancel is Cancel. Cancel, ×
 // and Escape answer no; a click beside it does nothing (UI-19). One question at a time, the next one after it; above

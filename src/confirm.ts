@@ -1,4 +1,4 @@
-// UI-76: the app's own confirmation pop-up instead of the browser's own confirm box. askConfirm() puts the question in a
+// UI-84: the app's own confirmation pop-up instead of the browser's own confirm box. askConfirm() puts the question in a
 // queue and returns a promise: true only when the person clicks the action, false on Cancel, × or Escape (a click beside
 // it does nothing, UI-19). ConfirmHost (src/components/ui.tsx), mounted once in App, shows the first question of the queue
 // as a Modal. Plain TypeScript without React, so that modules such as gitStorage.ts and closeChain.ts can ask too.

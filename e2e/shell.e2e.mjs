@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { actionRow, cachedRoles, infoText, loadSample, sampleOnGitState, navigate, openGitStorage, openPage, openPerson, openSampleOnGit, openSection, peopleSource, profileItem, rolesFile, startApp, text, toggleFilter } from './helpers.mjs'
 import { fakeGitHub } from './fakeGitHub.mjs'
 import { defaultGitRepository } from '../src/gitStorage.ts'
-// UI-76: the app's own confirmation pop-up (not the browser's box): wait for it by its question, click its action.
+// UI-84: the app's own confirmation pop-up (not the browser's box): wait for it by its question, click its action.
 const confirmInApp = async (page, title, action) => { const ask = page.getByRole('dialog', { name: title }); await ask.waitFor(); const text = (await ask.innerText()).replace(/\s+/g, ' ').trim(); await ask.locator('.modal-actions').getByRole('button', { name: action, exact: true }).click(); await ask.waitFor({ state: 'detached' }); return text }
 
 // The team's default storage repository as the code has it (its name is not written in this file).

@@ -134,11 +134,11 @@ value yet: the first change that needs one adds it to `src/components` and to th
   the main action are the person's own choice and close without asking. Built into `Modal` and `Drawer`: never build
   the question by hand (a pop-up that must name what would be lost may ask in its own words, with `guard={false}`).
 - **Confirmations** use a pop-up that names what will change (like the Close pop-up), **never** `window.confirm`
-  (approved 2026-12-21, UI-76): a yes / no question is the shared `askConfirm` pop-up — eyebrow, the question as
+  (approved 2026-12-21, UI-84): a yes / no question is the shared `askConfirm` pop-up — eyebrow, the question as
   title, what will happen, **Cancel** first and the action last, a verb with its object (`danger-button` for a
   removal); Cancel, × and Escape do nothing, a click beside it keeps it open.
 
-**Today:** no `window.confirm` calls (UI-76, `pnpm test` fails on a new one); footers use three different classes; two titles in Title Case.
+**Today:** no `window.confirm` calls (UI-84, `pnpm test` fails on a new one); footers use three different classes; two titles in Title Case.
 
 ## 4a. Drawers
 
@@ -553,7 +553,7 @@ wrong for a real case as an Improvement to the standard.
 
 | Date | Change | Approved by |
 |---|---|---|
-| 2026-12-21 | §4 Pop-ups: **no browser confirmation pop-ups** — `window.confirm` is no longer acceptable even for a local change; every confirmation is the app's own pop-up (`askConfirm`, shown by `ConfirmHost`): eyebrow, the question as title, what will happen, Cancel then the action (verb + object, `danger-button` for a removal); `pnpm test` fails on a new `window.confirm` (UI-76). | Product owner, 2026-12-21 |
+| 2026-12-21 | §4 Pop-ups: **no browser confirmation pop-ups** — `window.confirm` is no longer acceptable even for a local change; every confirmation is the app's own pop-up (`askConfirm`, shown by `ConfirmHost`): eyebrow, the question as title, what will happen, Cancel then the action (verb + object, `danger-button` for a removal); `pnpm test` fails on a new `window.confirm` (UI-84). | Product owner, 2026-12-21 |
 | 2026-12-21 | §9 KPI tiles: **one KPI tile with the change built in** — `Metric`'s `delta` prop draws the sign (+ / − / ±0), the difference with its unit and percentage, green or red by the good direction (plain without one) and "against <label>"; a Change tile is a `Metric` with `delta` and no `value`; ▲ / ▼ and hand-built deltas on tiles are gone, a static test fails on a new one (UI-82). ("One KPI tile with a change (delta) built in") | Product owner, 2026-12-21 |
 | 2026-12-21 | §6 Buttons: **the page ⚙ is solid orange** — filled with `--settings-icon`, the glyph in `--surface`, hover / focus `--settings-icon-hover` (SET-57). §7: Tool Validations' **Table · Source** is a `Segmented` view switch, no longer a nested tab row (TVL-76). §1 / §11 (named exception): the **divider of Setup per Epic** sets the Epic list's width the person dragged as a CSS custom property inline, as the column widths of a table do (CON-163). ("settings icon solid orange on every page"; "the Table · Source switch … not a nested tab row"; "divider … can be dragged".) | Product owner, 2026-12-21 |
 | 2026-12-21 | §7 Tabs and filters: **three navigation layers as the most** — a page with one view has no tabs; 7 tabs at most as a tab row, above 7 a section index on the left with a filter box — sections open up to 20 items, collapsed above 20 except the current one, the person's choice remembered; every tab findable in the menu search, Ask the app and Home's jump links; (menu group → page → tab), a page's setup is its last tab, and views of one thing (Data · Insights, Table · Source, Table · Chart) are a switch on the panel, not a nested tab row; the nested result row of 15 Dec 2026 is retired (UI-63) | Product owner |

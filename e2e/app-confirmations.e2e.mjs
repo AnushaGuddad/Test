@@ -2,7 +2,7 @@ import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { openPage, profileItem, startApp, text } from './helpers.mjs'
 
-// UI-76 (TC-UI-60): every confirmation is the app's own pop-up, never the browser's window.confirm. My settings → Servers
+// UI-84 (TC-UI-68): every confirmation is the app's own pop-up, never the browser's window.confirm. My settings → Servers
 // and PATs: Remove (the PAT) and Remove server ask in a Modal — eyebrow, the question, what will happen, Cancel first and
 // the action last. Escape, Cancel and × keep the PAT, a click beside the pop-up keeps it open, Enter on the pop-up removes
 // the PAT; Remove server removes the server. No browser dialog appears at any step. Synthetic server only; every step
@@ -16,7 +16,7 @@ const setup = () => {
   localStorage.setItem('demand-planning-server-pats-v1', JSON.stringify({ 'https://dev.azure.com/example': 'test-pat' }))
 }
 
-test('TC-UI-60: Remove PAT and Remove server ask in the app’s pop-up; Escape, Cancel, × and a click beside change nothing', async () => {
+test('TC-UI-68: Remove PAT and Remove server ask in the app’s pop-up; Escape, Cancel, × and a click beside change nothing', async () => {
   const { page, context, errors } = await openPage(app, { init: setup })
   const browserDialogs = []
   page.on('dialog', (dialog) => { browserDialogs.push(dialog.message()); void dialog.dismiss() })

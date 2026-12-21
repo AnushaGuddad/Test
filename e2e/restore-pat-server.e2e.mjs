@@ -2,7 +2,7 @@ import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { cachedRoles, navigate, openPage, startApp } from './helpers.mjs'
 import { fakeGitHub } from './fakeGitHub.mjs'
-// UI-76: the app's own confirmation pop-up (not the browser's box): wait for it by its question, click its action.
+// UI-84: the app's own confirmation pop-up (not the browser's box): wait for it by its question, click its action.
 const confirmInApp = async (page, title, action) => { const ask = page.getByRole('dialog', { name: title }); await ask.waitFor(); const text = (await ask.innerText()).replace(/\s+/g, ' ').trim(); await ask.locator('.modal-actions').getByRole('button', { name: action, exact: true }).click(); await ask.waitFor({ state: 'detached' }); return text }
 
 // TC-CON-103 (CON-141, AR-005): Restore from Git with a PAT typed for the restore. The shared setup in the mocked GitHub

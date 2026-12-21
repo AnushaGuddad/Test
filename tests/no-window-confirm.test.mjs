@@ -1,4 +1,4 @@
-// UI-76: no browser confirmation pop-ups. Every confirmation is the app's own pop-up (askConfirm in src/confirm.ts,
+// UI-84: no browser confirmation pop-ups. Every confirmation is the app's own pop-up (askConfirm in src/confirm.ts,
 // shown by ConfirmHost in src/components/ui.tsx): eyebrow, the question as title, what will happen, Cancel first and the
 // action last. These tests fail when window.confirm (or a bare confirm()) comes back anywhere in src/.
 import { test } from 'node:test'
@@ -21,7 +21,7 @@ export function browserConfirms(text) {
   return lines.flatMap((line, index) => /\b(?:window|globalThis|self)\s*\.\s*confirm\s*\(/.test(line) || (!own && /(?<![\w.$])confirm\s*\(/.test(line)) ? [index + 1] : [])
 }
 
-test('UI-76: no window.confirm or bare confirm() in src/ — every confirmation is the app’s pop-up (TC-UI-60)', () => {
+test('UI-84: no window.confirm or bare confirm() in src/ — every confirmation is the app’s pop-up (TC-UI-68)', () => {
   const hits = walk(join(root, 'src')).filter((file) => /\.(ts|tsx|js|mjs)$/.test(file)).flatMap((file) => {
     const name = relative(root, file).split('\\').join('/')
     return browserConfirms(read(name)).map((line) => `${name}:${line}`)
@@ -29,7 +29,7 @@ test('UI-76: no window.confirm or bare confirm() in src/ — every confirmation 
   assert.deepEqual(hits, [], `use askConfirm (src/confirm.ts) instead of the browser's confirmation:\n${hits.join('\n')}`)
 })
 
-test('UI-76: the check finds the browser confirmation in every spelling and leaves the app’s own alone (TC-UI-60)', () => {
+test('UI-84: the check finds the browser confirmation in every spelling and leaves the app’s own alone (TC-UI-68)', () => {
   assert.deepEqual(browserConfirms("if (window.confirm('Remove?')) remove()\r\nok()"), [1])
   assert.deepEqual(browserConfirms("x()\nif (!confirm(`Remove ${a}?`)) return"), [2])
   assert.deepEqual(browserConfirms('globalThis.confirm("x")'), [1])
@@ -37,7 +37,7 @@ test('UI-76: the check finds the browser confirmation in every spelling and leav
   assert.deepEqual(browserConfirms('// never window.confirm.\nasync function confirm() {}\nvoid confirm()'), [], 'a pop-up’s own confirm handler')
 })
 
-test('UI-76: askConfirm answers yes only from the action, one question at a time, and no without a pop-up host (TC-UI-60)', async () => {
+test('UI-84: askConfirm answers yes only from the action, one question at a time, and no without a pop-up host (TC-UI-68)', async () => {
   assert.equal(await askConfirm({ eyebrow: 'X', title: 'Nobody to ask?', body: 'b', action: 'Do it' }), false, 'no ConfirmHost: nothing is confirmed')
   const shown = []
   const stop = watchConfirm((question) => shown.push(question))
@@ -55,7 +55,7 @@ test('UI-76: askConfirm answers yes only from the action, one question at a time
   assert.deepEqual(confirmParagraphs('One?\r\n\r\n1. a\n2. b\n\n'), ['One?', '1. a\n2. b'])
 })
 
-test('UI-76: the pop-up is a Modal with Cancel first and the action last, mounted once in App (TC-UI-60)', () => {
+test('UI-84: the pop-up is a Modal with Cancel first and the action last, mounted once in App (TC-UI-68)', () => {
   const ui = read('src/components/ui.tsx')
   const host = /export function ConfirmHost\(\) \{([\s\S]*?)\n\}\n/.exec(ui)?.[1] ?? ''
   assert.match(host, /<Modal key=\{question\.id\} eyebrow=\{question\.eyebrow\} title=\{question\.title\} guard=\{false\} onClose=\{\(\) => question\.answer\(false\)\}>/, 'Escape and × answer no; a click beside it does nothing (UI-19)')
