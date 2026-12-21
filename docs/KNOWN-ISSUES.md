@@ -10,7 +10,7 @@ This register lists every known bug, open issue and accepted limitation of the b
 
 **Severity** follows TEST-PLAN.md §5: Critical (data loss or an unintended Azure DevOps write), High (a Must requirement fails), Medium (a Should requirement fails), Low (a Could requirement fails or cosmetic), Info (no requirement affected; a decision or a limitation).
 
-**Open: 14 known bugs, 22 open issues, 2 accepted residual risks, 350 accepted limitations (and 42 scope notes) · Fixed: 266** (229 bugs, 10 open issues, 1 residual risk, 26 limitations) — update these counts when a row is added or moves to §2.
+**Open: 14 known bugs, 22 open issues, 2 accepted residual risks, 350 accepted limitations (and 42 scope notes) · Fixed: 267** (230 bugs, 10 open issues, 1 residual risk, 26 limitations) — update these counts when a row is added or moves to §2.
 
 ## 1. Open
 
@@ -720,6 +720,7 @@ Known bugs fixed, each with the change or pull request that fixed it.
 | KB-354 | **The slow-machine E2E job ran out of time** (19 Dec 2026, on the combined release pull request): the whole E2E suite on a 4x slower CPU (CI-12) took 21–27 minutes and, with the larger suite, passed the job limit of 30 minutes, so the job was cancelled before it finished. | Low | Fixed in the combined release pull request: the job limit is 45 minutes | CI-12 |
 | KB-359 | A Windchill export removed with Remove this export… came back in the menu: the read from Git (GIT-61) added every export not set up here again. | Medium | Fixed: an export removed here is remembered and never added back from Git; importing it again brings it back (GIT-63, TC-GIT-61) | GIT-61, GIT-63 |
 | KB-360 | Windows app froze ("Not responding") for several seconds on the Import Windchill export page and after Refresh with a large export: each date of the export was read with seven patterns compiled again for every cell. | High | Fixed: the patterns are compiled once and each date text is read once; 40,000 rows read in about 0.5 s instead of 1.7 s (NFR-11, TC-PERF-03) | NFR-11, CMR-03 |
+| KB-362 | **Use this connection as the Tool List… closed before its save had finished** (21 Dec 2026, seen as TC-TVL-65 failing now and then in the slow-machine E2E job, CI-12): the save shows the confirmed list at once, and the notice that holds the pop-up went with the warning, so the pop-up closed while the merge and the remembered connection were still being written to Git — without Saving to Git… and, on a failed save, without the error in the pop-up (UI-STANDARDS §3); the master list looked confirmed before Git had it. | Medium | Fixed in the combined release pull request: the pop-up stays open by itself until the write to Git has finished, and closes only then (TC-TVL-65) | TVL-55 |
 
 ### 2.2 Closed open issues (OI)
 
