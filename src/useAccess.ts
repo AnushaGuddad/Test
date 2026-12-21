@@ -51,9 +51,11 @@ export function useAccess(git: GitStorage, azure: AzureWorkspace, viewAs: ViewAs
   const bootstrap = Boolean(scope) && state.scope === scope && state.loaded && !state.error && !state.policy
 
   // The viewer's own rights decide who may use View as; while it is on, the page follows the person's or role's rights.
-  // SMP: with the synthetic sample loaded the viewer is its sample user, a Tool Owner with every right (sampleOwnerRights);
+  // SMP-07: with the synthetic sample loaded the viewer is its sample user, a Tool Owner with every right (sampleOwnerRights);
   // its writes stay in this browser (Azure DevOps and Git storage refuse them while the sample is loaded).
-  const sampleOwner = azure.isSample
+  // Only for the sample's own user — no roles file is in force (the demo without Git, CON-101 would make it read-only);
+  // with a roles file a person keeps their own rights on the sample too (no one gains a right by loading it).
+  const sampleOwner = azure.isSample && !current.policy
   const ownRights = sampleOwner ? sampleOwnerRights() : rightsFor(current.policy, email, bootstrap)
   const active = viewAs && canViewAs(ownRights) ? viewAs : null
   const rights = active ? viewAsRights(current.policy, active) : ownRights

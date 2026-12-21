@@ -167,7 +167,7 @@ test('TC-PGB-39: Menu groups & pages open in menu order even with a remembered s
   // The cause of KB-363: a sort kept from an earlier visit (the table's own view in this browser) disabled every ↑ ↓.
   await page.evaluate(() => {
     localStorage.setItem('demand-planning-table-layout-v1:pages-menu:groups', JSON.stringify({ sort: { id: 'pg-group', desc: false } }))
-    localStorage.setItem('demand-planning-table-layout-v1:pages-menu:pages', JSON.stringify({ sort: { id: 'pp-page', desc: false } }))
+    localStorage.setItem('demand-planning-table-layout-v1:pages-menu:pages', JSON.stringify({ sort: { id: 'pp-page', desc: false }, groupBy: ['pp-group'] }))
   })
   await page.reload()
   await page.locator('.sidebar nav').waitFor()

@@ -12,7 +12,7 @@ Windows desktop MVP for demand planning, effort tracking, capacity, release mile
 
 The app is written in TypeScript against the React API and rendered with Preact. An Electron shell makes the desktop app. It starts with synthetic sample data until you connect Azure DevOps and Git. IDs: NFR-10.
 
-With the synthetic sample loaded you are its sample user, a **Tool Owner with every right**: every page, Admin included, and **＋ Add page…** can be tried. What you add stays in the open app only — nothing is written to Azure DevOps or Git, and a reload forgets it. IDs: SMP-07, LIM-787.
+With the synthetic sample loaded and no roles file in force (the demo without Git storage) you are its sample user, a **Tool Owner with every right**: every page, Admin included, and **＋ Add page…** can be tried. What you add stays in the open app only — nothing is written to Azure DevOps or Git, and a reload forgets it. IDs: SMP-07, LIM-787.
 
 Implemented in the MVP UI:
 

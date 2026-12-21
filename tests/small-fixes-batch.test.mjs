@@ -6,6 +6,8 @@ import { readFileSync } from 'node:fs'
 import { actions, areas, sampleOwnerRights } from '../src/access.ts'
 import { clampSplit, readSplit, splitByKey, splitKey, splitMax, splitMin, writeSplit } from '../src/splitWidth.ts'
 import { inOtherOrder, sortRows } from '../src/menuTableSort.ts'
+import { setSampleGitGuard } from '../src/viewAs.ts'
+import { deleteFileAt, writeTextFile } from '../src/gitStorage.ts'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8').replace(/\r\n?/g, '\n')
 
@@ -29,7 +31,7 @@ test('SMP-07: the sample user is a Tool Owner with every menu area and action; A
   for (const area of areas) assert.ok(rights.areas.has(area.key), area.key)
   for (const action of actions) assert.ok(rights.actions.has(action.key), action.key)
   const access = read('src/useAccess.ts')
-  assert.match(access, /const sampleOwner = azure\.isSample/)
+  assert.match(access, /const sampleOwner = azure\.isSample && !current\.policy/, 'only without a roles file in force')
   assert.match(access, /sampleOwner \? sampleOwnerRights\(\) : rightsFor/)
   // Local only: the page and the menu layout are kept here, never written to Git, while the sample is loaded.
   assert.match(read('src/useOnDemand.ts'), /if \(git\.isSample\) \{ keepHere\(page\)/)
@@ -77,4 +79,18 @@ test('PGB-48: sorted by Order ascending is the menu order; another sort is named
   assert.match(page, /sort=\{groupSort\} onSort=\{setGroupSort\}/, 'the Menu groups sort is held by the page (never remembered)')
   assert.match(page, /sort=\{pageSort\} onSort=\{setPageSort\}/, 'the Pages sort is held by the page (never remembered)')
   assert.match(page, /Sort by Order<\/button>/, 'a visible way back to the menu order')
+})
+
+test('SMP-07: while the sample is loaded every Git write is refused before anything is sent (TC-SMP-03, SM-833)', async () => {
+  const calls = []
+  const fetchImpl = async (...args) => { calls.push(args); return new Response('{}', { status: 200 }) }
+  const config = { owner: 'example', repo: 'storage', branch: 'main', path: 'menu-layout.json' }
+  setSampleGitGuard(true)
+  try {
+    await assert.rejects(writeTextFile(config, 'token', '{}', null, 'x', fetchImpl), /Synthetic sample data is loaded/)
+    await assert.rejects(deleteFileAt(config, 'token', 'sha', 'x', fetchImpl), /Synthetic sample data is loaded/)
+    assert.equal(calls.length, 0, 'nothing sent')
+  } finally { setSampleGitGuard(false) }
+  assert.match(read('src/useGitStorage.ts'), /setSampleGitGuard\(isSample\)/)
+  assert.match(read('src/pages/PagesMenuPage.tsx'), /groupable: false/, 'PGB-48: no Group by on the order tables')
 })
