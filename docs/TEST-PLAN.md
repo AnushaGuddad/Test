@@ -2436,6 +2436,8 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 
 **TC-UI-59 Three navigation layers** — Req UI-63 — L1 `ui-three-layers.test.mjs` ("UI-63: no tab row is nested under a tab beyond the known rows, which may only go (TC-UI-59)", "UI-63: UI-STANDARDS and the tabs skill state the three-layer rule (TC-UI-59)"); inspection: a `ResultTabs` with its own label added under a tab fails `pnpm test`.
 
+**TC-UI-60 No browser confirmation pop-ups** — Req UI-76, UI-19 — L1 `no-window-confirm.test.mjs` ("UI-76: no window.confirm or bare confirm() in src/ — every confirmation is the app’s pop-up (TC-UI-60)", "UI-76: the check finds the browser confirmation in every spelling and leaves the app’s own alone (TC-UI-60)", "UI-76: askConfirm answers yes only from the action, one question at a time, and no without a pop-up host (TC-UI-60)", "UI-76: the pop-up is a Modal with Cancel first and the action last, mounted once in App (TC-UI-60)"), `ui-lint.test.mjs` (the `window-confirm` baseline is 0); E2E `app-confirmations.e2e.mjs` ("TC-UI-60: Remove PAT and Remove server ask in the app’s pop-up; Escape, Cancel, × and a click beside change nothing"); browser check: Settings → Calculation profiles → Delete (or Servers and PATs → Remove) opens the app pop-up (eyebrow, question, what happens, Cancel · Delete profile); Escape, × and Cancel keep the profile, a click beside it keeps the pop-up open, Enter on the pop-up and the action delete it.
+
 **TC-INS-04 Workflow** — Req CI-01…04, NFR-01, IF-01, IF-03, IF-04
 - Inspect `.github/workflows/build-and-deploy.yml` and the source.
 - Expected: the jobs and triggers match CI-01…04, and no server component exists.
@@ -6618,6 +6620,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UI-61 | TC-UI-56, TC-UI-57 |
 | UI-62 | TC-UI-58 |
 | UI-63 | TC-UI-59 |
+| UI-76 | TC-UI-60 |
 | CI-01…04 | TC-INS-04, TC-CI-01 |
 | CI-05 | TC-UPD-01 |
 | CI-06 | TC-CI-02 |

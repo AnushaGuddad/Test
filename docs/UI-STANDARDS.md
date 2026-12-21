@@ -133,10 +133,12 @@ value yet: the first change that needs one adds it to `src/components` and to th
   (`ghost`, first) and **Discard changes** (`danger-button`, last); without changes they close at once. **Cancel** and
   the main action are the person's own choice and close without asking. Built into `Modal` and `Drawer`: never build
   the question by hand (a pop-up that must name what would be lost may ask in its own words, with `guard={false}`).
-- **Confirmations** of a write or a removal use a pop-up that names what will change (like the Close pop-up), not
-  `window.confirm`. `window.confirm` is acceptable only for a single, undoable, local change.
+- **Confirmations** use a pop-up that names what will change (like the Close pop-up), **never** `window.confirm`
+  (approved 2026-12-21, UI-76): a yes / no question is the shared `askConfirm` pop-up — eyebrow, the question as
+  title, what will happen, **Cancel** first and the action last, a verb with its object (`danger-button` for a
+  removal); Cancel, × and Escape do nothing, a click beside it keeps it open.
 
-**Today:** 35 `window.confirm` calls; footers use three different classes; two titles in Title Case.
+**Today:** no `window.confirm` calls (UI-76, `pnpm test` fails on a new one); footers use three different classes; two titles in Title Case.
 
 ## 4a. Drawers
 
@@ -542,6 +544,7 @@ wrong for a real case as an Improvement to the standard.
 
 | Date | Change | Approved by |
 |---|---|---|
+| 2026-12-21 | §4 Pop-ups: **no browser confirmation pop-ups** — `window.confirm` is no longer acceptable even for a local change; every confirmation is the app's own pop-up (`askConfirm`, shown by `ConfirmHost`): eyebrow, the question as title, what will happen, Cancel then the action (verb + object, `danger-button` for a removal); `pnpm test` fails on a new `window.confirm` (UI-76). | Product owner, 2026-12-21 |
 | 2026-12-21 | §7 Tabs and filters: **three navigation layers as the most** — a page with one view has no tabs; 7 tabs at most as a tab row, above 7 a section index on the left with a filter box — sections open up to 20 items, collapsed above 20 except the current one, the person's choice remembered; every tab findable in the menu search, Ask the app and Home's jump links; (menu group → page → tab), a page's setup is its last tab, and views of one thing (Data · Insights, Table · Source, Table · Chart) are a switch on the panel, not a nested tab row; the nested result row of 15 Dec 2026 is retired (UI-63) | Product owner |
 | 2026-12-18 | §12, §1, §4, §4a, §7, §9: **Design defaults is an Admin page with a tab per kind of component** (UI-52, UI-59) — the settable values (Edit… with a live preview) and the fixed rules read only with their section; §4 / §4a **pop-up and drawer widths as a share of the window with an "at least" and an "at most"** (`clamp`, built in the same widths on a 1440 px screen; fonts and control heights fixed; UI-53, UI-54); §1 **the team page layout** with each person's own choice winning and "Team default" shown until they change it (UI-58); §9 **KPI tiles per row** 4, 5 or 6 instead of Auto, and Compact / Roomy (UI-55); §7 **the Filter by column row's start** (UI-56); §12 **dates and numbers only through the shared helpers**, in the team's format (UI-57). ("Make design defaults as a separate page in Admin and move sections as tabs"; "Also bring in the page layout into this"; "Do a clean up"; "Maybe we should set defaults in terms of percentages.. and not fixed numbers"; "Every UI / UX design is there — put it in Design Defaults.") | Product owner, 2026-12-18 |
 | 2026-12-18 | §4a Drawers: **the Record forms of Home in a drawer** — Record Risk, Record Improvement and Record AI Initiative open their form (one or more new records) in a `Drawer`, as a page's ＋ button on Home does, instead of a full-size pop-up; their own "Discard the … you typed?" question stays. ("All the home button should be a drawer like the new Buttons.." — REC-18.) | Product owner, 2026-12-18 |
