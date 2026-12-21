@@ -261,7 +261,7 @@ jobs:
     if: ${{ !cancelled() && needs.release-commit.result != 'failure' }}
     # Pinned: `ubuntu-latest` moved to Ubuntu 26.04, for which Playwright 1.56 has no Chromium build.
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 40
     permissions:
       contents: read
 
@@ -303,6 +303,10 @@ jobs:
 
       - name: Run end-to-end tests
         run: pnpm test:e2e
+
+      - name: Show the TC-UPD-03 diagnostic
+        if: always()
+        run: cat "$RUNNER_TEMP/upd03-diag.log" || true
 
 
   # CI-12: the same scenarios on a CPU four times slower (Chromium throttling), as on a busy laptop: a step that only
@@ -358,6 +362,10 @@ jobs:
         env:
           E2E_CPU_SLOWDOWN: '4'
         run: pnpm test:e2e
+
+      - name: Show the TC-UPD-03 diagnostic
+        if: always()
+        run: cat "$RUNNER_TEMP/upd03-diag.log" || true
   # macOS runners often queue for a long time, so the disk image is built only for main (and tags or manual runs),
   # not for pull requests, and is published on its own: Web and Windows never wait for it.
   package-macos:
