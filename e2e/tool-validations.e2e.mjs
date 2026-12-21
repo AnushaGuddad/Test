@@ -1507,6 +1507,55 @@ const twoSources = () => {
   return { 'azure-views.json': sharedViews, 'tool-validations.json': JSON.stringify(base), 'on-demand/tool-register.json': toolRegister(), 'on-demand/lab-tools.json': toolRegister().replace('"id":"tool-register"', '"id":"lab-tools"').replace('"name":"Tool register"', '"name":"Lab tools"'), 'on-demand/signed-docs.json': signedDocs() }
 }
 
+// TVL-87, TVL-88: every kind of other source at once — an Azure DevOps query, two manual lists whose pages are owners'
+// tabs, a Validation Documents source.
+test('TC-TVL-91: each Tool List source reads Preview before merge · Source, whatever its kind; two manual lists get “Working Page · {source}” tabs; a Validation Documents source keeps Table · Source', async () => {
+  assert.ok(sharedViews, 'the first scenario shared the connection setup')
+  const files = twoSources()
+  const list = JSON.parse(files['tool-validations.json'])
+  list.sources.splice(1, 0, { id: 'npss', kind: 'azure', name: 'Tool List [NPSS]', ref: 'npss-query', mapping: { name: 'System.Title', periodUnit: 'months', confirmed: true } })
+  list.tabs = [{ pageId: 'tool-register', name: 'Tool register', kind: 'table' }, { pageId: 'lab-tools', name: 'Lab tools', kind: 'table' }]
+  files['tool-validations.json'] = JSON.stringify(list)
+  const { page, context, errors } = await openPage(app, { init: setupOwnTabs, width: 1440, height: 1000, scale: shots ? 2 : undefined })
+  page.addLocatorHandler(page.getByRole('dialog', { name: /Could not fetch from Azure DevOps/ }), async (dialog) => { await dialog.getByRole('button', { name: /Close|Not now|Dismiss/ }).first().click() })
+  await mock(context, files)
+  await page.reload()
+  const tabs = await openToolValidations(page)
+  await tabs.getByRole('tab', { name: 'Working Page · Lab tools', exact: true }).waitFor()
+  assert.deepEqual(await tabLabels(tabs), ['Expiry list', 'Master list', 'Tool List [TFS]', 'Tool List [NPSS]', 'Tool register', 'Working Page · Tool register', 'Lab tools', 'Working Page · Lab tools', 'Signed documents register', 'Setup'])
+  const radios = async () => (await viewSwitch(page).getByRole('radio').allInnerTexts()).map((label) => label.trim())
+  // An Azure DevOps query: Preview before merge · Source; its data is not in this browser, so Merge waits for it.
+  await tabs.getByRole('tab', { name: 'Tool List [NPSS]', exact: true }).click()
+  await viewSwitch(page).waitFor()
+  assert.deepEqual(await radios(), [preview, 'Source'])
+  assert.equal(await selectedView(viewSwitch(page)), preview)
+  assert.ok(await panelTitled(page, 'Tool List \\[NPSS\\]').getByRole('button', { name: 'Merge into master list…' }).isDisabled(), 'no data, no merge')
+  // A manual list: Preview before merge with its rows and Merge into master list… enabled; its page on its Working Page tab.
+  await openSource(page, tabs, 'Tool register')
+  assert.deepEqual(await radios(), [preview, 'Source'])
+  const own = panelTitled(page, 'Tool register')
+  await own.locator('tbody tr', { hasText: 'Polyspace' }).waitFor()
+  await enabled(own.getByRole('button', { name: 'Merge into master list…' }))
+  await own.getByRole('button', { name: 'Merge into master list…' }).click()
+  const merge = page.getByRole('dialog').filter({ hasText: 'Tool register' })
+  await merge.getByRole('button', { name: 'Cancel' }).click()
+  await merge.waitFor({ state: 'detached' })
+  await viewSwitch(page).getByRole('radio', { name: 'Source', exact: true }).click()
+  await panelTitled(page, 'Source').getByRole('button', { name: 'Edit mapping…' }).waitFor()
+  await viewSwitch(page).getByRole('radio', { name: preview, exact: true }).click()
+  await own.locator('tbody tr', { hasText: 'Polyspace' }).waitFor()
+  await tabs.getByRole('tab', { name: 'Working Page · Tool register', exact: true }).click()
+  await page.locator('.od-panel').locator('tbody tr', { hasText: 'Polyspace' }).waitFor()
+  assert.equal(await viewSwitch(page).count(), 0, 'no view switch on a Working Page')
+  // A Validation Documents source never merges: Table · Source.
+  await tabs.getByRole('tab', { name: 'Signed documents register', exact: true }).click()
+  await viewSwitch(page).waitFor()
+  assert.deepEqual(await radios(), ['Table', 'Source'])
+  assert.equal(await page.getByRole('button', { name: 'Merge into master list…' }).count(), 0)
+  assert.deepEqual(errors, [])
+  await context.close()
+})
+
 test('TC-TVL-52: the Source sub tab belongs to its source — switching sources shows the other source’s own sub tab and no pop-up; a Validation Documents source has no Merge into master list…', async () => {
   assert.ok(sharedViews, 'the first scenario shared the connection setup')
   const { page, context, errors } = await openPage(app, { init: setupOwnTabs, width: 1440, height: 1000 })

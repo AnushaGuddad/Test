@@ -1474,7 +1474,7 @@ A tool from **Azure DevOps** (the Tool Validations query or another Azure DevOps
 
 *User guide: Release Details → Tool Validations: master list and expiry*
 
-5. Open the source's tab: **Table** shows its rows as read, **Source** whether it is merged (**Merged {when} by {who}**, or **Not merged yet: confirm the mapping**). A Tool List adds and updates by itself; **Merge into master list…** (on the Source sub tab or under **Setup → Sources**) is still there for on-demand use: it shows what changes, then saves it to Git. A Validation Documents source lists its rows with every column on its Table and has no Merge. A table page that is also one of your team's own tabs keeps its page to enter rows under the rows of its Table sub tab.
+5. Open the source's tab: **Table** (for a Tool List source **Preview before merge**, TVL-88) shows its rows as read, **Source** whether it is merged (**Merged {when} by {who}**, or **Not merged yet: confirm the mapping**). A Tool List adds and updates by itself; **Merge into master list…** (on the Source sub tab or under **Setup → Sources**) is still there for on-demand use: it shows what changes, then saves it to Git. A Validation Documents source lists its rows with every column on its Table and has no Merge. A table page that is also one of your team's own tabs keeps its page to enter rows under the rows of its Table sub tab.
 
 *User guide: Release Details → Tool Validations: master list and expiry*
 
