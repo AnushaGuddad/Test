@@ -615,7 +615,7 @@ Tick or untick the three switches above the chart. Point at a month to read each
 - **Releases data** — every release behind the counts of both periods, one row per release and kind (Completed or Supported), with **Counted on** (the date that put it in the period), the months, **Data from** (when its data was fetched or imported), the ID, link, documents and details. Filter **Period**, **Stream** and **Counted as** to get a number of the Summary.
 - **Work items data** — every Feature and User Story behind the tiles, one row per change (**Opened** or **Closed**), with its Created, Closed Date, Changed and **Counted on** dates.
 
-Numbers are numbers and dates are Excel dates. A text that starts like a formula (=, +, - or @) is written with an apostrophe first. **Download (Excel)** needs the right to export tables; it is not offered in **Month** (use **Export** of a table there).
+Numbers are numbers and dates are Excel dates. A text that starts like a formula (=, +, - or @) is written with an apostrophe first. **Download (Excel)** needs the right to export tables and Excel among the team's export formats (as a table's **Export**); it is not offered in **Month** (use **Export** of a table there).
 
 **Counting by PI or by dates.** **Period** offers **PI** and **Date range** besides Month, Quarter, Half-year and Year:
 

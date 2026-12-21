@@ -177,6 +177,7 @@ test('QV-105: the Summary names the period, its dates and when it was made; date
   // The Story finished without a Closed Date counts by its last change, and says so.
   const story = workRows.find((row) => row[wcol('ID')] === 902 && row[wcol('Counted as')] === 'Closed')
   assert.deepEqual([story[wcol('Closed Date')], story[wcol('Closed date from')], typeof story[wcol('Counted on')]], ['', 'Changed Date', 'object'])
+  assert.deepEqual([story[wcol('Stream (Epic)')], story[wcol('Epic ID')]], ['Platform work', 900], 'the Epic of its stream, by the stream\'s key')
   // Written and read back: three sheets, numbers and dates as Excel reads them.
   const back = await readXlsx(writeXlsx(sheets))
   assert.deepEqual(back.map((sheet) => sheet.name), ['Summary', 'Releases data', 'Work items data'])

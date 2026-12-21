@@ -67,8 +67,9 @@ export function pulseWorkbookData(input: PulseWorkbookInput) {
   return { rows, total, totalBefore, current: releaseRows(input.current), previous: input.previousWhy ? [] : releaseRows(input.previous), flow }
 }
 
-export function pulseWorkbookSheets(input: PulseWorkbookInput): XlsxSheet[] {
-  const data = pulseWorkbookData(input), { label } = input.current, previous = input.previous.label, why = input.previousWhy
+// data: pulseWorkbookData(input) when the caller already has it (counted once per click).
+export function pulseWorkbookSheets(input: PulseWorkbookInput, data = pulseWorkbookData(input)): XlsxSheet[] {
+  const { label } = input.current, previous = input.previous.label, why = input.previousWhy
   const bounds = periodBounds(input.current), before = why ? undefined : periodBounds(input.previous)
   const none: XlsxCell[] = []
   const flow = data.flow
@@ -103,10 +104,10 @@ export function pulseWorkbookSheets(input: PulseWorkbookInput): XlsxSheet[] {
   ]
   const releaseLine = (period: string) => (row: CountedReleaseRow): XlsxCell[] => [text(period), text(streamLabel(row.stream)), text(row.kind), text(row.release), text(row.type), dateCell(row.date), text(row.months.map(monthName).join(', ')), text(row.source), dateCell(row.fetchedAt), text(row.state), row.id ?? '', text(row.url), row.documents ?? '', text(row.details), text(input.counted(row.stream) ? 'Counted' : 'Not counted')]
   const releases: XlsxCell[][] = [releaseDataHeadings.map(text), ...data.current.map(releaseLine(label)), ...data.previous.map(releaseLine(previous))]
-  const epicOf = new Map(flow.streams.map((stream) => [stream.title, stream.epic?.id]))
-  const work: XlsxCell[][] = [workDataHeadings.map(text), ...flow.items.map(({ item, stream, change, month }): XlsxCell[] => {
+  const epicOf = new Map(flow.streams.map((stream) => [stream.key, stream.epic?.id]))
+  const work: XlsxCell[][] = [workDataHeadings.map(text), ...flow.items.map(({ item, stream, streamKey, change, month }): XlsxCell[] => {
     const closed = closedOn(item)
-    return [text(change === 'closed' ? 'Closed' : 'Opened'), text(monthName(month)), item.id, text(item.title), text(item.workItemType), text(item.state), text(stream), epicOf.get(stream) ?? '', text(item.assignedTo), dateCell(item.createdDate), dateCell(item.closedDate), text(item.closedDate ? item.closedDateFrom ? closedFrom[item.closedDateFrom] : 'Closed Date' : closed ? 'Changed Date' : ''), dateCell(item.changedDate), dateCell(change === 'closed' ? closed : item.createdDate), text(/^https:\/\//i.test(item.url ?? '') ? item.url : '')]
+    return [text(change === 'closed' ? 'Closed' : 'Opened'), text(monthName(month)), item.id, text(item.title), text(item.workItemType), text(item.state), text(stream), (streamKey ? epicOf.get(streamKey) : undefined) ?? '', text(item.assignedTo), dateCell(item.createdDate), dateCell(item.closedDate), text(item.closedDate ? item.closedDateFrom ? closedFrom[item.closedDateFrom] : 'Closed Date' : closed ? 'Changed Date' : ''), dateCell(item.changedDate), dateCell(change === 'closed' ? closed : item.createdDate), text(/^https:\/\//i.test(item.url ?? '') ? item.url : '')]
   })]
   return [
     { name: 'Summary', rows: summary, widths: [34, 22, 22, 12, 24, 22, 14] },
