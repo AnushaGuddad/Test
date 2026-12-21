@@ -59,7 +59,9 @@ export function StoryTemplatesPanel({ setup, featureSetup, git, items, canEdit }
     {!git.connected && <Notice tone="info">Connect Git storage (My settings → Servers and PATs) to change the templates; the ones last loaded here are shown.</Notice>}
     {git.connected && !editable && <Notice tone="info">{git.readOnly ? 'View only: your Git token can read but not save.' : 'View only: your role is not allowed “Edit Epic setup value lists and User Story templates”.'}</Notice>}
     {(file.storyTemplates ?? []).length ? <DataTable id="story-templates" columns={columns} rows={templates} rowKey={(item) => item.id} exportName="User Story templates" defaultSort={{ id: 'title' }}
-      toolbar={<><input className="search" type="search" aria-label="Search templates" placeholder="Search templates" value={find} onChange={(event) => setFind(event.target.value)} />{editable && <button type="button" className="ghost" onClick={() => setEditing({ id: newStoryTemplateId(file, 'story'), title: '', description: '', epics: [], classes: [] })}>＋ New template</button>}</>}
+      toolbar={<><input className="search" type="search" aria-label="Search templates" placeholder="Search templates" value={find} onChange={(event) => setFind(event.target.value)} /></>}
+      // UI-76: ＋ New template acts on the table: with its actions on the right, not on the filter line.
+      actions={editable && <button type="button" className="ghost" onClick={() => setEditing({ id: newStoryTemplateId(file, 'story'), title: '', description: '', epics: [], classes: [] })}>＋ New template</button>}
       status={`${templates.length} of ${(file.storyTemplates ?? []).length} templates`}
       empty={<EmptyState title="No template matches." />} />
       : <><EmptyState title="No User Story templates yet." detail={editable ? 'Add one with ＋ New template, or use “Save as template” on a User Story in Setup per Epic.' : undefined} />{editable && <button type="button" className="ghost" onClick={() => setEditing({ id: newStoryTemplateId(file, 'story'), title: '', description: '', epics: [], classes: [] })}>＋ New template</button>}</>}

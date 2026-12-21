@@ -163,6 +163,13 @@ Approved by the product owner on 2026-11-23.
 - **Empty**: the `TablePanel` empty message, a sentence ending with a full stop: "No releases in November 2026."
 - **Row actions**: the last column, headed **Actions**: **Edit** (ghost), **Open →** (text button), **Remove**
   (text button, danger colour).
+- **The table's own actions are not filters** (2026-12-21, UI-76): a button that acts on the whole table — **＋ Add row**,
+  **＋ New template**, an import or upload, the bulk edit of the ticked rows (**Edit selected rows (n)…**, **Clear
+  selection**, **Create Features (n)**), **↻ read again** — goes in `DataTable`'s `actions`: on the right, first before
+  Columns, Wrap text, density and Export, and always shown. The filter line (`toolbar`, which folds with ▸ Filters)
+  holds only what narrows the rows: search, filters, segmented filters, Reset filters, a "Show hidden rows" toggle. A
+  disabled action says why in visible text next to it unless a line above the table says it already (§3). `pnpm test`
+  fails on a button starting with ＋ or Add in a table's `toolbar` (`tests/table-actions.test.mjs`).
 - **Count**: "{shown} of {total} {items}" (e.g. "12 of 40 releases"); a cut list always says so.
 - Headers stay visible when the table scrolls (sticky) when it can be longer than the screen.
 - **Sticky horizontal scroll bar** (approved 2026-11-25): a table wider than its box keeps a horizontal scroll bar at

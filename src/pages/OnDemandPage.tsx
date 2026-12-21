@@ -167,6 +167,8 @@ export function OnDemandPage({ git, store, pageId, me, onOpen, kind = 'table-ins
   const lockReason = (row: OnDemandRow) => { const lock = holderOf(row); return lock ? lockedText(lock, rowId(page, row) || row.key || 'this row', timeoutMinutes) : '' }
   const meReason = rowFiles && !me ? 'Set your work email in My settings to edit rows of this page: the row lock names who is editing.' : ''
   const editRowsReason = rowsReason || meReason
+  // UI-76: the reason of a disabled ＋ Add row that no Notice or WriteBlocked line above the table says already.
+  const addRowWhy = gitReason || sampleBlock || (!rights.rows && viewer.readOnly) ? '' : editRowsReason
   // PGR-04: a contributor changes, hides and shows the rows they added; the owners change anyone's.
   const rowReason = (row: OnDemandRow) => editRowsReason || (rights.anyRow || ownRow(row, me) ? '' : `You can change the rows you added; this row was added by ${row.addedBy || 'someone else'}. The owners of ${page.name} change anyone's rows.`)
   const isNewRow = (row: OnDemandRow) => !page.rows.some((entry) => entry.id === row.id)
@@ -367,10 +369,14 @@ export function OnDemandPage({ git, store, pageId, me, onOpen, kind = 'table-ins
       {page.columns.length ? <DataTable id={`on-demand:${page.id}`} columns={columns} rows={rows} rowKey={(row) => row.id} exportName={page.name} groupFilter shownRef={shownRef}
         selection={selectable ? { selected: chosen, onChange: (keys) => setSelected(keys.slice(0, maxBulkRows)), label: (row) => rowId(page, row) || row.key || rowLabel(page, row), blocked: tickBlock } : undefined}
         onRowOpen={(row, shown) => open(row, shown)} rowLabel={(row) => `Open row ${rowId(page, row) || row.key || rowLabel(page, row)}`}
+        // UI-76: the filters (search, Show hidden rows) are the table's filter line; ＋ Add row and the bulk edit of the ticked
+        // rows act on the table, so they are its actions on the right — never among the filters. A reason shown nowhere
+        // else (only the owners add rows, no work email) is said in visible text next to the disabled ＋ Add row.
         toolbar={<><input className="search" type="search" aria-label={`Search ${page.name}`} placeholder="Search all columns" value={search} onChange={(event) => setSearch(event.target.value)} />
-          <button type="button" className="ghost" disabled={Boolean(editRowsReason)} title={editRowsReason || undefined} onClick={() => { const draft = { id: newId('r'), cells: {} }; setDrawer({ id: draft.id, order: [], draft, edit: true }) }}>＋ Add row</button>
-          {chosen.length > 0 && <><button type="button" className="ghost od-bulk-edit" onClick={() => setBulkEditing(true)}>Edit selected rows ({chosen.length})…</button><button type="button" className="text-button" onClick={() => setSelected([])}>Clear selection</button></>}
           {(hiddenCount > 0 || showHidden) && <label className="check od-show-hidden"><input type="checkbox" checked={showHidden} onChange={(event) => toggleHiddenRows(event.target.checked)} />Show hidden rows ({hiddenCount})</label>}</>}
+        actions={<>{chosen.length > 0 && <><button type="button" className="ghost od-bulk-edit" onClick={() => setBulkEditing(true)}>Edit selected rows ({chosen.length})…</button><button type="button" className="text-button" onClick={() => setSelected([])}>Clear selection</button></>}
+          <button type="button" className="ghost od-add-row" disabled={Boolean(editRowsReason)} title={editRowsReason || undefined} onClick={() => { const draft = { id: newId('r'), cells: {} }; setDrawer({ id: draft.id, order: [], draft, edit: true }) }}>＋ Add row</button>
+          {addRowWhy && <small className="muted od-add-row-why" role="note">{addRowWhy}</small>}</>}
         rowClassName={(row) => row.hidden ? 'od-row-hidden' : undefined}
         status={(shown) => `${shown} of ${showHidden ? page.rows.length : visibleCount} row${(showHidden ? page.rows.length : visibleCount) === 1 ? '' : 's'}${hiddenCount ? ` (${hiddenCount} hidden${showHidden ? ', shown' : ''})` : ''}`}
         empty={<EmptyState title={visibleCount || (showHidden && page.rows.length) ? 'No row matches the search.' : 'No rows yet.'} detail={page.rows.length ? undefined : canRows ? 'Add the first one with ＋ Add row.' : undefined} />} />
