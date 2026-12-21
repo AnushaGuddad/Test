@@ -41,7 +41,7 @@ export interface ReviewColumnsInput {
   actions: DataColumn<Row>
   // DSC-03: the note after a review stored cut at 20,000 characters (cutNote of the store, passed so the store stays loaded on demand, DSC-14).
   cutNote: string
-  // PIR-408: the columns hidden until ticked in Columns (none: as each column says).
+  // PIR-408: the columns hidden until ticked in Column options (none: as each column says).
   hidden?: (id: string) => boolean
 }
 export function reviewColumns({ cutNote, pi, setup, latestOf, storeHint, ownerOf, readWhere, filters, reviewColumns: own, actions, hidden }: ReviewColumnsInput): DataColumn<Row>[] {

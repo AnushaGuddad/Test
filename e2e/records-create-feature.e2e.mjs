@@ -192,7 +192,7 @@ test('TC-RFE-07: a manager sets the Epic for created Features, creates a Feature
   }
   const names = boxes.map((box) => box.name)
   for (const name of ['Fold the filters', 'Reset filters', 'Read the created Features again', 'Row density']) assert.ok(names.includes(name), `${name} on the line: ${names.join(', ')}`)
-  assert.ok(names.indexOf('Read the created Features again') < names.findIndex((name) => /^Columns/.test(name)), '↻ before Columns')
+  assert.ok(names.indexOf('Read the created Features again') < names.findIndex((name) => /^Column options/.test(name)), '↻ before Column options (UI-76)')
   void refresh; void filters
   assert.equal(await panel.locator('.data-table-controls').getByRole('button', { name: 'Read the created Features again' }).count(), 1)
   assert.equal(await panel.locator('.record-feature-note').count(), 0, 'no line above the table once Create Feature can be used')

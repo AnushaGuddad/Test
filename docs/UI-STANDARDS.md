@@ -154,8 +154,8 @@ Approved by the product owner on 2026-11-23.
 
 ## 5. Tables
 
-- A list of records uses **`DataTable`** inside a **`TablePanel`**: sortable headers, Export (Excel / CSV), column
-  choice, the row count, the "Showing the first N of M" line and the empty message come with it.
+- A list of records uses **`DataTable`** inside a **`TablePanel`**: sortable headers, Export (Excel / CSV), Column
+  options, the row count, the "Showing the first N of M" line and the empty message come with it.
 - A hand-built `<table>` is only for a **small fixed grid** (a matrix, a settings list of up to about 10 rows); it still
   follows the rules below.
 - **Numbers** are right-aligned (`align: 'right'`, or class `num`); the unit goes in the header — **Planned (h)**,
@@ -188,7 +188,7 @@ Approved by the product owner on 2026-11-23.
 - **A table's controls on one line** (2026-12-08, UI-40): a table whose filters are its `toolbar` and that has Filter by
   column may set `oneLine` (first the records pages Risks, Improvements, AI Initiatives): filters → Search → Reset
   filters → Filter by column → Group by (then by, Expand all / Collapse all) → the table's own actions (`actions`, e.g. ↻
-  "Read the created Features again"), Columns, Wrap text, density, Reset layout, Export on the right — one line where it fits, wrapping where it does not, never a sideways scroll. Every control is
+  "Read the created Features again"), Column options, Wrap text, density, Reset layout, Export on the right — one line where it fits, wrapping where it does not, never a sideways scroll. Every control is
   `--control-height` (36 px) tall; a filter's label stands inside its button ("Status: All", `MultiSelect`
   `inlineLabel`), Group by's beside its pick list; the fields of that line are 12 px, as the table's buttons and the
   density list beside them (an exception to the 13 px of form fields, §11, for this line only). The groups keep their
@@ -219,7 +219,20 @@ Approved by the product owner on 2026-11-23.
   label** (`DataTable` wraps label and ⓘ in `data-table-head`; it never drops to a line of its own). The buttons of a row's
   Actions column (Edit, Hide …) are all **`--row-action-height` (28 px)**, centred on the row and side by side on one line
   (never wrapped); one rule in `src/fresh.css`, no page sets a height on a cell or a row button.
-- Inside a `TablePanel` the table's toolbar (filters, search, Columns, Export), its first column and the read-only
+- **Column options** (2026-12-21, UI-76): the one column settings of every table — every `DataTable` and the QMS-0025
+  board — is **`ColumnOptions`** (`src/components/ColumnOptions.tsx`): a ghost button **Column options** ("Column
+  options (n of m)" while columns are hidden; no ⚙ — that glyph is for shared settings, §6) in the table's controls,
+  opening a pop-up (§4) titled **Column options** with the table's name as eyebrow. In it, in this order: one intro
+  line; the view-for-everyone line (Save / Clear / Use the view for everyone, UI-20); **Show all** (text button) and the
+  table's own settings of its columns (e.g. **Formula columns…**, whose pop-up opens on top of this one); the list
+  — a row per column with its drag grip, tick box (at least one stays shown; a column that must stay is ticked, greyed,
+  "(always shown)") and ↑ ↓ ("Move {column} up / down"); then **Reset defaults** (**Reset to the view for everyone** /
+  **Reset to the team default** when one is saved, ghost), **Cancel** (ghost) and **Apply** (primary). Nothing changes
+  before Apply; a changed draft asks before × or Escape drop it (UI-48). Widths (a heading's edge), Wrap text, density
+  and Reset layout stay on the table's controls line. No page builds a column list of its own, and there is no inline
+  Columns panel. The setup of a list's **defined** columns (On-Demand "Set up columns…", the Tool Validations Setup →
+  Columns panel, a chart's Data tab) is not a column setting of a table and keeps its own editor.
+- Inside a `TablePanel` the table's toolbar (filters, search, Column options, Export), its first column and the read-only
   reason line up with the panel's title; the table's lines run the full width (one shared rule, KB-93).
 
 **Today:** ~82 hand-built tables in 39 files against 16 `DataTable`s; class `num` has no CSS rule, so numbers are
@@ -542,6 +555,7 @@ wrong for a real case as an Improvement to the standard.
 
 | Date | Change | Approved by |
 |---|---|---|
+| 2026-12-21 | §5 Tables: **Column options** — one column settings design on every table (`ColumnOptions`): the board's Column Options pop-up becomes the default and replaces the inline Columns panel of `DataTable`; one label "Column options", Apply / Cancel, Show all, ↑ ↓ and drag, the view for everyone inside it ("There are 2 Different Column Settings across the App - 1 is Column Options and other one is Columns .. I want to make the Design of Column Options as the Default.", "All tables at once", UI-76). | Product owner, 2026-12-19 / 2026-12-21 |
 | 2026-12-21 | §7 Tabs and filters: **three navigation layers as the most** — a page with one view has no tabs; 7 tabs at most as a tab row, above 7 a section index on the left with a filter box — sections open up to 20 items, collapsed above 20 except the current one, the person's choice remembered; every tab findable in the menu search, Ask the app and Home's jump links; (menu group → page → tab), a page's setup is its last tab, and views of one thing (Data · Insights, Table · Source, Table · Chart) are a switch on the panel, not a nested tab row; the nested result row of 15 Dec 2026 is retired (UI-63) | Product owner |
 | 2026-12-18 | §12, §1, §4, §4a, §7, §9: **Design defaults is an Admin page with a tab per kind of component** (UI-52, UI-59) — the settable values (Edit… with a live preview) and the fixed rules read only with their section; §4 / §4a **pop-up and drawer widths as a share of the window with an "at least" and an "at most"** (`clamp`, built in the same widths on a 1440 px screen; fonts and control heights fixed; UI-53, UI-54); §1 **the team page layout** with each person's own choice winning and "Team default" shown until they change it (UI-58); §9 **KPI tiles per row** 4, 5 or 6 instead of Auto, and Compact / Roomy (UI-55); §7 **the Filter by column row's start** (UI-56); §12 **dates and numbers only through the shared helpers**, in the team's format (UI-57). ("Make design defaults as a separate page in Admin and move sections as tabs"; "Also bring in the page layout into this"; "Do a clean up"; "Maybe we should set defaults in terms of percentages.. and not fixed numbers"; "Every UI / UX design is there — put it in Design Defaults.") | Product owner, 2026-12-18 |
 | 2026-12-18 | §4a Drawers: **the Record forms of Home in a drawer** — Record Risk, Record Improvement and Record AI Initiative open their form (one or more new records) in a `Drawer`, as a page's ＋ button on Home does, instead of a full-size pop-up; their own "Discard the … you typed?" question stays. ("All the home button should be a drawer like the new Buttons.." — REC-18.) | Product owner, 2026-12-18 |

@@ -203,7 +203,7 @@ test('TC-UI-36: the Risks table has its filters, Search, Reset filters, Filter b
     if (index) assert.ok(box.x > shown[index - 1].x, `${box.name} after ${shown[index - 1].name}`)
   }
   const names = shown.map((box) => box.name)
-  for (const name of ['Fold the filters', 'Search risks', 'Reset filters', 'Columns', 'Row density']) assert.ok(names.includes(name), `${name} in view`)
+  for (const name of ['Fold the filters', 'Search risks', 'Reset filters', 'Column options', 'Row density']) assert.ok(names.includes(name), `${name} in view`)
   assert.equal(names.some((name) => /^▾ More filters \(\d+\)$/.test(name)), await panel.locator('[data-filter-hidden]').count() > 0, 'More filters exactly when something is hidden')
   const label = filters.getByRole('button', { name: 'Status: All' })
   assert.equal(await text(label), 'Status: All ▾', 'the label beside the choice, inside the field')
@@ -212,7 +212,7 @@ test('TC-UI-36: the Risks table has its filters, Search, Reset filters, Filter b
   const order = ['Fold the filters']
   for (let step = 0; step < names.length + 2; step++) { await page.keyboard.press('Tab'); order.push(await page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent?.trim())) }
   const at = (name) => order.findIndex((entry) => entry === name)
-  const sequence = ['Fold the filters', 'Status: All', 'Search risks', 'Reset filters', 'Columns', 'Row density'].map(at)
+  const sequence = ['Fold the filters', 'Status: All', 'Search risks', 'Reset filters', 'Column options', 'Row density'].map(at)
   assert.ok(sequence.every((index, position) => index >= 0 && (!position || index > sequence[position - 1])), `Tab follows the line: ${order.join(' → ')}`)
   await page.evaluate(() => (document.activeElement instanceof HTMLElement) && document.activeElement.blur())
   await panel.scrollIntoViewIfNeeded()

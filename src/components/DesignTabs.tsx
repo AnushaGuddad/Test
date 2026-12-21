@@ -51,8 +51,8 @@ export const tabEditors: Partial<Record<DesignTabKey, TabEditor>> = {
       return <>
         <fieldset className="plain-fieldset"><legend className="field-label">Every table offers</legend>
           {flag(draft, set, 'resize', 'Resize columns', 'drag the edge of a heading; double-click resets it')}
-          {flag(draft, set, 'reorder', 'Move columns', 'drag a heading onto another, or ↑ ↓ in the Columns list')}
-          {flag(draft, set, 'chooseColumns', 'Choose columns', 'tick columns on or off in the Columns list')}
+          {flag(draft, set, 'reorder', 'Move columns', 'drag a heading onto another, or ↑ ↓ in Column options')}
+          {flag(draft, set, 'chooseColumns', 'Choose columns', 'tick columns on or off in Column options')}
           {flag(draft, set, 'wrapToggle', 'Wrap text', 'a switch between wrapped and one-line cells')}
           {flag(draft, set, 'densityToggle', 'Compact / Comfortable', 'a switch between tight and roomy rows')}
         </fieldset>
