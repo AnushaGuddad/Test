@@ -80,7 +80,7 @@ test('QV-110: this year’s line stops at the current month; later months are em
   assert.equal(data.lines[1].values.every((value) => value != null), true, 'last year has every month')
 })
 
-test('QV-128: each cumulative line is the running total of its monthly line and ends at the period table’s Total — exactly (TC-QV-104)', () => {
+test('QV-128: each cumulative line is the running total of its monthly line and ends at the period table’s Total — exactly (TC-QV-114)', () => {
   for (const excluded of [[], ['DP'], ['S&S IT', 'Tool Validations']]) {
     const counted = (name) => isCounted(excluded, name)
     const table = tableOf(excluded)
@@ -104,7 +104,7 @@ test('QV-128: each cumulative line is the running total of its monthly line and 
   assert.equal(mid.lines[1].values[11], mid.lines[1].total)
 })
 
-test('QV-129: a Quarter against the Previous period and the Same period last year — by position, each line the table’s Total of its quarter (TC-QV-105)', () => {
+test('QV-129: a Quarter against the Previous period and the Same period last year — by position, each line the table’s Total of its quarter (TC-QV-115)', () => {
   const target = { kind: 'calendar', period: periodContaining('quarter', '2026-07') }
   const shown = shownPeriod(target)
   for (const mode of ['previous', 'year']) {
@@ -127,7 +127,7 @@ test('QV-129: a Quarter against the Previous period and the Same period last yea
   assert.deepEqual(linesTable(alone).headers, ['Month', 'PI 1', 'the PI before'], 'no Change without a period to compare with')
 })
 
-test('QV-130, QV-131: Years 3 adds the year before last; the Table view and its CSV hold every line, the Total and Change, formulas neutralised (TC-QV-106, TC-QV-107)', () => {
+test('QV-130, QV-131: Years 3 adds the year before last; the Table view and its CSV hold every line, the Total and Change, formulas neutralised (TC-QV-116, TC-QV-117)', () => {
   const years = [now, before, yearMonthsOf(2024)]
   const data = yearsOf(() => true, 12, years)
   assert.equal(data.lines.length, 3)

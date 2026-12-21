@@ -12,4 +12,4 @@ bump: minor
 - **Years / Periods: 2 · 3** (QV-130) — a third line for the period before the one compared with (the year before last, two quarters back, or the same quarter two years back), remembered for you.
 - **Export of the charts and the period tables** (QV-131) — Export ▾ on each line chart saves the chart as an image (PNG, with its title and legend) or its Table view as Excel or CSV; the tables Releases · … and Work closed and opened · … have Export too. Same formats and permission as a table's Export; text cells are written safe against formulas.
 
-DF-1670, DF-1677, DF-1690, DF-1691, DF-1692, SM-830, SM-842, SM-843, KB-367, KB-368, LIM-66, LIM-780; TC-QV-92, TC-QV-101, TC-QV-102, TC-QV-103, TC-QV-104, TC-QV-105, TC-QV-106, TC-QV-107.
+DF-1670, DF-1677, DF-1690, DF-1691, DF-1692, SM-830, SM-842, SM-843, KB-367, KB-368, LIM-66, LIM-780; TC-QV-92, TC-QV-101, TC-QV-102, TC-QV-103, TC-QV-114, TC-QV-115, TC-QV-116, TC-QV-117.

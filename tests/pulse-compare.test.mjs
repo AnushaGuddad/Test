@@ -123,7 +123,7 @@ test('QV-102: Compare with is remembered as { with } — only previous or year a
   for (const value of [null, undefined, 'year', ['year'], {}, { with: 'YEAR' }, { with: 1 }]) assert.equal(readCompare(value), undefined)
 })
 
-test('QV-130: Periods 3 — two steps back with Previous period, two years back with Same period last year; a PI with none says why; the remembered count (TC-QV-106)', () => {
+test('QV-130: Periods 3 — two steps back with Previous period, two years back with Same period last year; a PI with none says why; the remembered count (TC-QV-116)', () => {
   const quarter = { kind: 'calendar', period: periodContaining('quarter', '2027-01') }
   assert.deepEqual(comparedPeriods('previous', quarter, 2).map((period) => period.label), ['Q4 2026', 'Q3 2026'])
   assert.deepEqual(comparedPeriods('year', quarter, 2).map((period) => period.label), ['Q1 2026', 'Q1 2025'])
