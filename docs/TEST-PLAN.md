@@ -492,6 +492,8 @@ Cases marked **UAT** are also run in acceptance testing.
 
 **TC-PERF-03 A large Windchill export is read quickly** — Req NFR-11 — L1 `windchill-date-speed.test.mjs` ("NFR-11: 40,000 export rows are read in under 2 seconds (TC-PERF-03)", "NFR-11: the dates read are the same on the first and the second read (TC-PERF-03)"). Expected: the releases are read in under 2 seconds and every date is read as before.
 
+**TC-PERF-04 A Digital Platform page stays responsive with large data** — Req NFR-12 — L1 `dp-page-speed.test.mjs` ("NFR-12: the saved board is the same array while the saved items, scope and connection are unchanged; its items as before (TC-PERF-04)", "NFR-12: the QMS-0025 match of 3,000 DP rows on a board of 8,000 items is the same as before and worked out once (TC-PERF-04)", "NFR-12: the Possible QEs and the milestone texts of 3,000 DP rows take under 2 seconds and are the same as before (TC-PERF-04)", "NFR-12: a change to the app data keeps the large parts it does not touch; what it changes is a copy, as before (TC-PERF-04)"); E2E `dp-copy-page-switch.e2e.mjs` ("TC-PERF-04: a copy of Digital Platform with a large Release query and board — switching to another page and back never blocks for more than 2 seconds", 1,500 releases and 7,500 board items, mocked servers, measured after the fetches' background jobs are done and each page was opened once, also with `E2E_CPU_SLOWDOWN=4` and the limit ×4); browser check with real-size data: a copy of Digital Platform and Digital Platform open, switch to another page and back without the window freezing (My settings → My page usage). Expected: every value as before; no long task over 2 seconds when leaving, coming back or switching between the two; the board reads the same list until it is saved again.
+
 **TC-CSP-01 Content-Security-Policy on the built page** — Req NFR-09 — L1 `csp.test.mjs` ("NFR-09: the built page carries a Content-Security-Policy — scripts from the app only, no plugins, no foreign forms (TC-CSP-01)"); E2E `shell.e2e.mjs` ("TC-NAV-01 / TC-NAV-17 …": the meta is on the built page) and every E2E scenario runs under it (a blocked script fails the page); browser check: every menu page with the sample, a CSV export and Documentation open with no "Refused to …" console message; desktop app: opens and fetches with the policy.
 
 **TC-INS-01 Credentials storage** — Req CON-18, STO-09, NFR-05, NFR-07
@@ -1570,6 +1572,25 @@ TC-OVR-01 to TC-OVR-03 tested the earlier Overview and are **retired** with OVR-
   - Step 3: the notice "Team overview is moving to Team Capacity …"; the link opens Team Capacity.
   - Step 4: the Scrum Master sees the tab but no Edit Standard Hours ("changed by roles that manage shared settings") and the shared-time tick boxes are disabled; the Team Member has neither Team Capacity nor Team overview in the menu.
 
+**TC-CAP-61 Team Capacity over a period adds up its months** — Req CAP-92, CAP-91 — L1 `team-capacity-period.test.mjs` ("CAP-92: a range of whole months is the sum of its months, per person, in the total and in the tiles"; "CAP-92: utilization and the statuses are worked out again from the sums, and the status filters apply after the sums"; "CAP-92: whole months only — a month only partly in a Date range is left out, not pro-rated (TC-CAP-61)"; "CAP-92: a Date range without a whole month counts nothing and says so (TC-CAP-61)"; "CAP-92: a PI counts its whole months, the same as their sum"; "CAP-91: Selected month stays as before — one whole month is that month exactly"; "CAP-92: Actuals not completed over a period — a person flagged in a month of the period whose check is open")
+- Pre: synthetic items with Tasks in October, November and December; a joiner from 16 November.
+- Expected: over 1 Oct – 30 Nov each person's figures and the totals equal the sum of October and November; 1 Oct – 15 Nov is October exactly (1–15 Nov left out, the joiner of 16 Nov not listed, only October's Tasks) and the line names the month counted and the days left out; 1–15 Nov counts nothing and says so; a PI over October–December counts the three months; one whole month equals Team Capacity's month exactly; statuses come from the sums, Actuals not completed from an open month.
+
+**TC-CAP-62 Team Capacity → Date range** — Req CAP-91, CAP-92, CAP-93 — E2E `team-capacity-period.e2e.mjs` ("TC-CAP-62: Team Capacity → Date range — the figures are the sums of the whole months; a partial month is left out; a range with no whole month counts nothing; Selected month as before")
+- Pre: synthetic data — two people with Tasks in April and May.
+- Steps:
+  1. Open Team Capacity; read the tiles for May, then for April (Show: Selected month).
+  2. Choose Show: Date range, To 31 May.
+  3. Hover ⓘ of Team workload.
+  4. Set To 15 May, then To 15 April.
+  5. Reload, open Team Capacity, choose Selected month; open the Workload tab.
+- Expected:
+  - Step 1: Show offers Selected month, PI and Date range (no All months), Selected month chosen.
+  - Step 2: the intro names 1 Apr – 31 May; each tile is April + May.
+  - Step 3: ⓘ says whole months only: a month only partly in a Date range is left out.
+  - Step 4: To 15 May: the period bar says "Counts April …; 1 May – 15 May is left out (whole months only)." and every tile is April's exactly. To 15 April: the notice says there is no whole month in the range and nothing is counted; "Nothing counted in this range." and no tiles.
+  - Step 5: Date range was remembered; Selected month shows April exactly as in step 1; the Workload tab has no Show control.
+
 **TC-CAP-52 Status on the Utilization bands** — Req CAP-81, CAP-66, CAP-72 — L1 `team-capacity.test.mjs` ("CAP-81: Overloaded, Balanced and Capacity follow the Utilization bands of the settings, as the colour of the plan utilization (TC-CAP-52)"): with synthetic members and the bands 100 / 80, 5 / 2, 120 / 1 and 1 / 0, every member with available hours and planned work has the Status of the band of their plan utilization (bandOf), the default unchanged and a lower *Overloaded above* making a member Overloaded sooner; E2E `team-capacity.e2e.mjs` ("TC-CAP-50: …": Overloaded in the danger pill beside the ↑ red utilization with the default bands); browser check: set *Overloaded above* to 90 % in Admin → Capacity & time — a member planned at 95 % shows ↑ red and Overloaded.
 
 **TC-CAP-46 Change a holiday's hours on Time Writing** — Req CAP-76, CAP-73, CAP-60, MON-06, MON-07 — **UAT** — L1 `regional-holidays.test.mjs` ("CAP-76: a holiday’s hours can be changed for your own region; everyone’s or another region’s need the right to edit the holidays; not after the actuals lock (TC-CAP-46)", "CAP-76: the new holiday hours follow Time Writing’s lock rules and are checked (TC-CAP-46)", "CAP-76: each listed holiday keeps its own Original Estimate and Completed Work (TC-CAP-46)"); E2E `holiday-hours.e2e.mjs` ("TC-CAP-46: Time Writing — a Team Member changes the hours of their own region’s holiday; everyone’s holiday needs the right to edit the holidays"): against a mocked dev.azure.com, a Team Member in the Netherlands changes Kings Day from 8 h to 4 h (a negative value is refused, Save hours disabled); one PATCH to dev.azure.com for that Task only, with Original Estimate and Completed Work before the planning lock, Completed Work only after it; the list shows 4 h; everyone's Year-end shutdown is disabled with the reason.
@@ -1641,7 +1662,7 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 
 **TC-GIT-01 Config validation** — Req GIT-01 — L1 `git-storage.test.mjs`.
 
-**TC-GIT-06 Default data repository prefilled** — Req GIT-13 — L1 `git-storage.test.mjs` ("the default data repository is a valid config: philips-internal/InD_DemandPlanningStorage, main, planning-data.json"); E2E `shell.e2e.mjs` ("TC-GIT-06": Settings → Storage → Connect Git storage… shows Owner ponkritz, Repository DemandPlanningStorage, Branch main and Data file planning-data.json prefilled with the token empty; the Get started guide's Git step names the repository); browser check: with a connection saved to another repository, Change connection… shows that repository.
+**TC-GIT-06 Default data repository prefilled** — Req GIT-13 — L1 `git-storage.test.mjs` ("the default data repository is a valid config: example-org/InD_DemandPlanningStorage, main, planning-data.json"); E2E `shell.e2e.mjs` ("TC-GIT-06": Settings → Storage → Connect Git storage… shows Owner ponkritz, Repository DemandPlanningStorage, Branch main and Data file planning-data.json prefilled with the token empty; the Get started guide's Git step names the repository); browser check: with a connection saved to another repository, Change connection… shows that repository.
 
 **TC-GIT-05 Capacity settings and mappings in Git** — Req GIT-03, GIT-04, GIT-08, CAP-10 — L1 `git-storage.test.mjs` ("capacity settings, holidays and common activities travel in the Git planning file": round-trip without change, mappings sorted by ID, an older file without them loads as before and makes Save to Git appear, invalid mappings dropped); browser check: add a mapping on Settings → Capacity → the sync bar there says "Unsaved changes"; Save to Git; on a second browser Load latest shows the same mapping. **UAT**
 
@@ -1668,9 +1689,9 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 
 **TC-GIT-15 Access changes load quietly, with an info line** — Req GIT-23, GIT-18, CON-101 — L1 `git-watch.test.mjs` ("GIT-23: a newer access.json loaded quietly — what changed in the viewer's own rights, in words (TC-GIT-15)", "GIT-18: each shared file is shown on the pages that use it; the menu and the views are loaded quietly"); E2E `page-notices.e2e.mjs` ("TC-GIT-14: …; TC-GIT-15: a change of the access roles is loaded quietly — the rights change in place with an info line, the notice only on People & roles"), `shell.e2e.mjs` ("TC-GIT-08 …": access roles created in Git are loaded quietly on Data & sharing); browser check with two browsers: B on CoNQ as a Team Member, A gives Team Members "Edit On-Demand data (rows)" — within 5 minutes B's ＋ Add row is enabled and the line "Your access was changed by {A}: you can now edit On-Demand data (rows)." shows on CoNQ only (not a pop-up, not in Background jobs) and goes on the next page; with B on Admin → People & access the "Newer data in Git" notice for Access shows instead; with Git unreachable the rights loaded before stay.
 
-**TC-GIT-16 A connection to the old data repository is offered the switch** — Req GIT-24, GIT-13 — L1 `git-storage.test.mjs` ("GIT-24: a connection to the old data repository points to the new one, keeping its branch and data file; any other connection does not (TC-GIT-16)"); E2E `shell.e2e.mjs` ("TC-GIT-16, TC-GIT-17": a connection saved to ponkritz/DemandPlanningStorage shows the notice naming both repositories and is not changed by itself; Switch saves philips-internal/InD_DemandPlanningStorage with the same branch, file and token, reads from the new repository and not the old one, and the notice goes); browser check: with unsaved changes, Switch asks first.
+**TC-GIT-16 A connection to the old data repository is offered the switch** — Req GIT-24, GIT-13 — L1 `git-storage.test.mjs` ("GIT-24: a connection to the old data repository points to the new one, keeping its branch and data file; any other connection does not (TC-GIT-16)"); E2E `shell.e2e.mjs` ("TC-GIT-16, TC-GIT-17": a connection saved to ponkritz/DemandPlanningStorage shows the notice naming both repositories and is not changed by itself; Switch saves example-org/InD_DemandPlanningStorage with the same branch, file and token, reads from the new repository and not the old one, and the notice goes); browser check: with unsaved changes, Switch asks first.
 
-**TC-GIT-17 Change connection opens with the connection in use** — Req GIT-13, GIT-24 — E2E `shell.e2e.mjs` ("TC-GIT-16, TC-GIT-17": the Git storage panel is shown with the old connection, Switch moves it, then Change connection… shows owner philips-internal, repository InD_DemandPlanningStorage, branch main; KB-90).
+**TC-GIT-17 Change connection opens with the connection in use** — Req GIT-13, GIT-24 — E2E `shell.e2e.mjs` ("TC-GIT-16, TC-GIT-17": the Git storage panel is shown with the old connection, Switch moves it, then Change connection… shows owner example-org, repository InD_DemandPlanningStorage, branch main; KB-90).
 
 **TC-GIT-18 A repository the token cannot read is an error, not a missing file** — Req GIT-25 — L1 `git-storage.test.mjs` ("GIT-25: a 404 from a repository the token cannot read is an error, never a missing file — every reader (TC-GIT-18)", "GIT-25: a 404 in a readable repository is a missing file; the repository is probed once and the answer reused (TC-GIT-18)"), `custom-streams.test.mjs` ("GIT-25: the cached custom streams stay when the repository cannot be read; a missing file in a readable one clears them (TC-GIT-18)"); browser check: connect Git storage to a private repository the token cannot see — Data & sharing shows "Repository … or branch … was not found, or the token cannot access it.", the custom streams, connections and PATs of this browser stay, and GitHub is asked for the branch once.
 
@@ -2412,6 +2433,8 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 - Pre: a 1440 px browser with the roles file (the Admin right "Table, chart and page defaults"); synthetic data only.
 - Steps: open Admin → Design defaults; read the summaries of Tables, Drawers, KPI cards, Tabs & filters and Dates & numbers; Buttons; Pop-ups → Edit… → 70 %, at most 840 px, the preview on 1024 px, at least 800 above at most 560 → back → Save; Reset… → Cancel; Page layout → Edit… → 40 / 40 → Save; Look & feel → own 12 → Use the team default; Drawers → Read §4a in Documentation →; Reset for everyone.
 - Expected: the fourteen tabs; the built-in summaries; Buttons without Edit…; the preview changes before Save and the app after (840 px pop-up); at least above at most cannot be saved; the team layout applies, the own one wins and goes; the Documentation opens on 4a. Drawers; Reset brings back every built-in value; no console error.
+
+**TC-UI-59 Three navigation layers** — Req UI-63 — L1 `ui-three-layers.test.mjs` ("UI-63: no tab row is nested under a tab beyond the known rows, which may only go (TC-UI-59)", "UI-63: UI-STANDARDS and the tabs skill state the three-layer rule (TC-UI-59)"); inspection: a `ResultTabs` with its own label added under a tab fails `pnpm test`.
 
 **TC-INS-04 Workflow** — Req CI-01…04, NFR-01, IF-01, IF-03, IF-04
 - Inspect `.github/workflows/build-and-deploy.yml` and the source.
@@ -3391,6 +3414,26 @@ Pre: as TC-OND-156. Steps: enter each formula and read the field and the rows. E
 **TC-STR-27 A copy of Digital Platform shows its counts** — Req STR-27 — E2E `dp-copy-epics.e2e.mjs` ("TC-STR-25: …"): the copy's Release page shows Releases in, Completed, Supported and What was counted.
 
 **TC-STR-28 A copy of Digital Platform has its own bulk creation dates and milestone Sprints** — Req STR-28, DPF-13, DMS-10…DMS-23 — L1 `dp-milestone-matches.test.mjs` ("STR-28: a copy of Digital Platform keeps its own milestone Sprints day, last run and job key; DP keeps its keys (TC-STR-28)"), `custom-streams.test.mjs` ("STR-25: …"), `bulk-epics.test.mjs` (TC-QV-40); E2E `dp-copy-epics.e2e.mjs` ("TC-STR-25: …"): Bulk creation shows the copy's own bulk creation dates and milestone Sprints panels, the copy's switch Off ("preview only, nothing is written"), and Digital Platform's own panel.
+
+**TC-STR-32 IEN Pulse Check source — read strictly, Windchill exports by default, saved to Git** — Req STR-32 — L1 `ien-epics.test.mjs` ("STR-32: the IEN Pulse Check source is read strictly from the shared settings; Windchill exports by default; saved to Git with the release source settings (TC-STR-32)").
+
+**TC-STR-33 IEN from Epics — each Feature one Completed release by its Closed Date** — Req STR-33 — L1 `ien-epics.test.mjs` ("STR-33: each Feature under a chosen Epic is one release, Completed in the month of its Closed Date; no Removed Feature, no User Story (TC-STR-33)"; "STR-33: all Features under a chosen Epic count, at any depth through child Epics; a chain without a chosen Epic and a loop count nothing (TC-STR-33)"): a Feature under a child or grandchild Epic of a chosen Epic counts, its row naming the nearest chosen Epic; a Feature with no chosen Epic above it does not; a loop in the parents ends the walk.
+
+**TC-STR-34 IEN from Windchill exports — Pulse Check unchanged** — Req STR-34, STR-32 — L1 `ien-epics.test.mjs` ("STR-34: Windchill exports (default) — Pulse Check counts exactly as before, no Epic stream (TC-STR-34)").
+
+**TC-STR-35 IEN from Epics — one count in every Pulse Check place** — Req STR-34, STR-33 — L1 `ien-epics.test.mjs` ("STR-34: Epics — one count of IEN in every place: Month tab rows, period table, Counted releases, Year chart months, cumulative year, workbook (TC-STR-35)"), `pulse-release-rows.test.mjs` (TC-QV-59).
+
+**TC-STR-36 IEN from Epics and Windchill — the same release counts once** — Req STR-35 — L1 `ien-epics.test.mjs` ("STR-35: Epics and Windchill — a Feature with the project number of a Windchill release counts once, as that release; without a number both count (TC-STR-36)").
+
+**TC-STR-37 Pulse Check says where IEN counts from; the Release page unchanged** — Req STR-36, STR-34 — L1 `ien-epics.test.mjs` ("STR-36: the ⓘ says where IEN counts from; the Release page keeps its Windchill exports; the setting is edited with the Epic picker (TC-STR-37)").
+
+**TC-STR-38 Tool Owner sets IEN to Epics; Pulse Check counts the Features** — Req STR-32, STR-33, STR-34, STR-36 — **UAT** — E2E `ien-epics.e2e.mjs` ("TC-STR-38: as Tool Owner set IEN (Capabilities) to count from Epics and pick an Epic — Pulse Check counts its Features closed in the month (Month tab, Counted releases, Quarter) and says so"): synthetic board with two Epics; by default no IEN quadrant from Epics; Admin → Streams → Stream mapping → IEN (Capabilities) · Pulse Check source → Edit… → Count from Epics (Save disabled with "Choose at least one Epic"), the Epic picker's search, Save; the row shows "Epics · 1 Epic: #910 …"; Pulse Check's Releases · Oct 2026 tab shows IEN [2] with both Features, two Completed rows with their links; Q4 2026 counts 3 and its ⓘ says IEN counts from Epics.
+
+**TC-STR-39 IEN from Epics — the same number on My dashboard, in the Monthly pack and in PI Review** — Req STR-37, STR-34 — L1 `ien-epics.test.mjs` ("STR-37: the same IEN number in Pulse Check, My dashboard, the Monthly pack and PI Review, for Epics and for Epics and Windchill (TC-STR-39)"): with synthetic Epics, Features and an ECP Windchill export, for Epics and for Epics and Windchill, IEN's Completed releases per month on Pulse Check (ienCounting, the page's path) equal My dashboard's Completed releases per stream per month (sourceEntries over countingReleases), the Monthly pack's ECP releases (packStreamsOf with the board's items) and the PI Review Meeting's IEN releases (meetingReleaseInputs; Supported — with Epics only); the pages' call sites pass the board's items; with Windchill exports the pack is unchanged. Fails on the code before STR-37 (Windchill only off Pulse Check). ; browser check: set IEN to Epics, open My dashboard with a Completed releases block, Pulse Check → Monthly pack with a line on ECP, and PI Review → Summary — IEN shows the same number as on Pulse Check.
+
+**TC-STR-40 Service Platform [Pedestal] is a built-in stream read like Digital Platform** — *(Retired — Pedestal built-in stream removed before release; `pedestal-stream.test.mjs` removed)* Req STR-39
+
+**TC-STR-41 The earlier copy named Service Platform [Pedestal] gives way to the built-in stream** — *(Retired — Pedestal built-in stream removed before release; `pedestal-stream.test.mjs` removed)* Req STR-40
 
 
 ### 6.30 Page builder
@@ -4429,7 +4472,7 @@ Pre: as TC-OND-156. Steps: enter each formula and read the field and the rows. E
 
 **TC-PIR-306 The Scrum Master sets the PI Review meeting date** — Req PIR-218 — **UAT** — E2E `pi-review-meeting.e2e.mjs` ("TC-PIR-306: the Scrum Master sets the PI Review meeting date of PI 2026.4 in PI Review setup → Dates and reminders"): the panel PI Review meeting dates lists PI 2027.1 and PI 2026.4 "Not set"; Edit meeting dates… opens the pop-up "PI Review meeting dates" with an empty date per PI with "PI 2026.4 ends on December 20, 2026."; Save to Git disabled with "Nothing changed yet."; 23 Dec 2026 saved to Git (`meetingDates` {"PI 2026.4": "2026-12-23"}, the five form fields kept); the summary shows the date. *Changed 14 Dec 2026 (SET-42, PIR-218):* the tab is Dates and reminders, the panel and its pop-up are named PI Review meeting dates; the E2E test is renamed.
 
-**TC-PIR-307 The reminder names the meeting and stops on the meeting day** — Req PIR-219, PIR-214, PIR-215 — **UAT** — E2E `pi-review-meeting.e2e.mjs` ("TC-PIR-307: with the meeting on 23 Dec the reminder shows when the PI closes and when the meeting is, goes on after the end date until the day before the meeting and stops on the meeting day"): the browser's clock fixed; 15 Dec: the pop-up "5 Features to review for PI 2026.4" with exactly "PI 2026.4 closes on December 20, 2026 — in 5 days." and "PI Review meeting on December 23, 2026 — in 8 days.", the notice with both; 22 Dec (after the end date): "PI 2026.4 closed on December 20, 2026." and "— in 1 day."; 23 Dec: no pop-up, no notice, no move pop-up (My PI Review's statuses read).
+**TC-PIR-307 The reminder names the meeting and stops on the meeting day** — Req PIR-219, PIR-214, PIR-215 — **UAT** — E2E `pi-review-meeting.e2e.mjs` ("TC-PIR-307: with the meeting on 23 Dec the reminder shows when the PI closes and when the meeting is, goes on after the end date until the day before the meeting and stops on the meeting day"): the browser's clock fixed; 15 Dec: the pop-up "5 Features to review for PI 2026.4" with exactly "PI 2026.4 closes on December 20, 2026 — in 5 days." and "PI Review meeting on December 23, 2026 — in 8 days.", the notice with both; 22 Dec (after the end date; Rita is a Scrum Master, so her completion pop-up of PIR-230 is due too and, when it opens first, is closed first — PIR-233): "PI 2026.4 closed on December 20, 2026." and "— in 1 day."; 23 Dec: no pop-up, no notice, no move pop-up (My PI Review's statuses read).
 
 **TC-PIR-308 The move after the meeting** — Req PIR-220, PIR-221, PIR-222 — **UAT** — E2E `pi-review-meeting.e2e.mjs` ("TC-PIR-308: the day after the meeting Rita is asked to move only her Features her review says Yes for; Later, asked again on the next opening; Move writes the Feature and its open User Stories, then nothing is asked"): 24 Dec, meeting 23 Dec; the pop-up "Move 2 Features to PI 2027.1" lists #201 (2 open User Stories) and #206 (0) — not No, Partly, Ben's review of Rita's Feature nor Ben's Feature; no reminder; Later writes nothing; a reload asks again; Move 2 Features sends four PATCHes to dev.azure.com (201, 401, 402, 206), each only `/fields/System.IterationPath` = `Project\PI 2027.1` (the Closed story 403 and the other Feature's story 404 untouched); Background jobs says "Moved 2 Features and 2 User Stories to PI 2027.1 (#201, #401, #402, #206)."; after a reload and the fetch, nothing is asked.
 
@@ -6035,6 +6078,8 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 
 **TC-HLP-16 App actions** — Req HLP-16 — **UAT** (UC-59) — E2E `ask-the-app.e2e.mjs` searches actions, opens Monthly pack and Customize menu. L1 `ask-the-app.test.mjs` checks registration, permissions, disabled pages, custom tables, query pages, dashboards and changes to the viewer's rights.
 
+**TC-HLP-17 Concept answers** — Req HLP-17 — **UAT** (UC-59) — L1 `ask-the-app.test.mjs` ("HLP-17: every concept of the User guide is the top answer to "concept of <area>" and "what is <area>", formatted, with places that exist (TC-HLP-17)"); E2E `ask-the-app.e2e.mjs` ("TC-HLP-17: "concept of time writing" answers with the Time Writing concept as a heading and bullets; Go to Time Writing → opens the page"). Pre: the synthetic start, the Tool Owner's rights. Steps: 1. Top bar → **Ask the app**. 2. Type "concept of time writing", press Enter. 3. Choose **Go to Time Writing →**. Expected: L1 — every `### … concept` heading of the User guide's Concepts chapter (at least ten) has one sentence, 5–8 bullets with a bold term and one line of plain text and a closing sentence; each is the first answer to "concept of <area>", "what is <area>", "What is the <area>?", "<area> concept", "explain <area>" and "how does <area> work", with its section's anchor; "Give the Concept of Time Writing.", "concept of time writting", "explain streams", "what are roles", "what is team capcity" find their concept; every bold name in a concept's sentences is a page of the menu and a link, every "Admin → …" path a Settings page and section of the registry, every link a registered destination (1–4); "Pulse Check" alone, "capacity", "What is my capacity?", "what is View as" and "What can the app do?" keep their answers; a concept weighs 0.5 in the free search and "where do I find Backlog Health" still gives Reports › Backlog Health; the drawer renders the concept as text in its own elements (no innerHTML). E2E — the answer shows "User guide › Concepts › Time Writing concept", the heading Time Writing concept (level 3), 5–8 bullets each starting with its bold term (Feature first), the Plan and Actual line, no Markdown or HTML marks, and Open in the User guide →; step 3 closes the drawer and opens Time Writing; no request leaves the app; no page error. The E2E saves the screenshot when `ASK_CONCEPT_SCREENSHOT` names a file.
+
 **TC-HLP-09 No request, loaded on demand, only places one may open** — Req HLP-01, HLP-05, HLP-06, HLP-09 — L1 `ask-the-app.test.mjs` ("HLP-09: in the browser only — the answer code makes no request and holds no key; the drawer loads on demand (TC-HLP-09)"); `bundle-split.test.mjs` (TC-PERF-01). Expected: `src/askTheApp.ts` and `src/components/AskTheApp.tsx` call no fetch, XMLHttpRequest, WebSocket or beacon, name no http(s) address and use no browser storage; the shell imports the drawer only through `lazy()` in `appModules.ts`; the button needs the Documentation page; Go to … → is offered only for allowed pages and Settings sections, Open in Documentation → only with the Documentation page; the drawer never asks to discard. Inspection: the built main script `index-*.js` holds no passage text (TC-PERF-01's size check stays under 300,000 bytes compressed).
 
 ## 7. Requirements coverage matrix
@@ -6440,6 +6485,9 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | CAP-87 | TC-CAP-60 |
 | CAP-89 | TC-CAP-60 |
 | CAP-90 | TC-CAP-60 |
+| CAP-91 | TC-CAP-61, TC-CAP-62 |
+| CAP-92 | TC-CAP-61, TC-CAP-62 |
+| CAP-93 | TC-CAP-62 |
 | BAS-01…04 | TC-BAS-01 |
 | BAS-05…07 | TC-BAS-02 |
 | BAS-08…10 | TC-BAS-03 |
@@ -6569,6 +6617,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UI-49 | TC-UI-44, TC-UI-36, TC-UI-56 |
 | UI-61 | TC-UI-56, TC-UI-57 |
 | UI-62 | TC-UI-58 |
+| UI-63 | TC-UI-59 |
 | CI-01…04 | TC-INS-04, TC-CI-01 |
 | CI-05 | TC-UPD-01 |
 | CI-06 | TC-CI-02 |
@@ -6939,6 +6988,14 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | STR-26 | TC-STR-26 |
 | STR-27 | TC-STR-27 |
 | STR-28 | TC-STR-28 |
+| STR-32 | TC-STR-32, TC-STR-34, TC-STR-38 |
+| STR-33 | TC-STR-33, TC-STR-35, TC-STR-38 |
+| STR-34 | TC-STR-34, TC-STR-35, TC-STR-37, TC-STR-38 |
+| STR-35 | TC-STR-36 |
+| STR-36 | TC-STR-37, TC-STR-38 |
+| STR-37 | TC-STR-39 |
+| STR-39 | TC-STR-40 |
+| STR-40 | TC-STR-41 |
 | CON-106 | TC-PGB-06 |
 | CON-107 | TC-DSH-13 |
 | CON-108 | TC-CON-67 |
@@ -7533,6 +7590,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | NFR-09 | TC-CSP-01 |
 | NFR-10 | TC-PERF-02 |
 | NFR-11 | TC-PERF-03 |
+| NFR-12 | TC-PERF-04 |
 | NFR-07 | TC-INS-01 |
 | IF-01, IF-03, IF-04 | TC-INS-04 |
 | IF-02 | TC-DSK-02, TC-PIR-16, TC-PIR-35 |
@@ -7837,13 +7895,14 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | HLP-14 | TC-HLP-14, TC-HLP-15 |
 | HLP-15 | TC-HLP-15 |
 | HLP-16 | TC-HLP-16 |
+| HLP-17 | TC-HLP-17 |
 
 ### Use-case coverage
 
 | Use case | Test cases |
 |---|---|
 | UC-01 | TC-NAV-01…06, TC-NAV-33, TC-NAV-37, TC-UI-01, TC-UI-02, TC-UI-03, TC-CON-36, TC-CON-38, TC-NAV-38, TC-NAV-39, TC-NAV-40, TC-NAV-41, TC-NAV-42, TC-NAV-45, TC-NAV-46, TC-NAV-47, TC-NAV-48, TC-UI-09, TC-UI-10, TC-UI-11, TC-UI-12, TC-NAV-50, TC-SET-08, TC-NAV-51, TC-NAV-52, TC-NAV-53, TC-NAV-54, TC-NAV-56, TC-NAV-57, TC-UI-37, TC-UI-38, TC-NAV-65 |
-| UC-02 | TC-STR-18, TC-STR-19, TC-STR-21, TC-STR-22, TC-STR-23, TC-STR-24, TC-STR-25, TC-STR-26, TC-STR-27, TC-STR-28, TC-CON-01…07, TC-CON-160, TC-CON-162, TC-CON-17…19, TC-CON-44, TC-CON-28, TC-NAV-02, TC-NAV-34, TC-QV-14, TC-QV-16, TC-QV-23, TC-QV-24, TC-CON-46, TC-QV-25, TC-CON-47, TC-QV-38, TC-QV-39, TC-QV-40, TC-FET-11, TC-FET-13, TC-FET-14, TC-STR-02, TC-STR-03, TC-CON-75, TC-CON-76, TC-CON-77, TC-CON-78, TC-CON-79, TC-CON-80, TC-CON-100, TC-CON-101, TC-CON-103, TC-STR-12…14, TC-STR-16, TC-CON-128, TC-CON-124…127 |
+| UC-02 | TC-STR-18, TC-STR-19, TC-STR-21, TC-STR-22, TC-STR-23, TC-STR-24, TC-STR-25, TC-STR-26, TC-STR-27, TC-STR-28, TC-STR-32, TC-STR-33, TC-STR-34, TC-STR-35, TC-STR-36, TC-STR-37, TC-STR-38, TC-STR-39, TC-CON-01…07, TC-CON-160, TC-CON-162, TC-CON-17…19, TC-CON-44, TC-CON-28, TC-NAV-02, TC-NAV-34, TC-QV-14, TC-QV-16, TC-QV-23, TC-QV-24, TC-CON-46, TC-QV-25, TC-CON-47, TC-QV-38, TC-QV-39, TC-QV-40, TC-FET-11, TC-FET-13, TC-FET-14, TC-STR-02, TC-STR-03, TC-CON-75, TC-CON-76, TC-CON-77, TC-CON-78, TC-CON-79, TC-CON-80, TC-CON-100, TC-CON-101, TC-CON-103, TC-STR-12…14, TC-STR-16, TC-CON-128, TC-CON-124…127 |
 | UC-03 | TC-CON-03, TC-FET-01…06, TC-FET-09, TC-FET-12, TC-FET-15 |
 | UC-04 | TC-TWN-01, TC-TWN-02, TC-MON-01…06, TC-MON-09, TC-MON-10, TC-MON-11, TC-ATM-19, TC-BKL-18, TC-ACT-14, TC-ACT-15, TC-ACT-16, TC-ACT-17, TC-ACT-18…22, TC-ACT-23, TC-CAP-35, TC-BKL-29, TC-BKL-30, TC-BKL-31, TC-BKL-33, TC-NAV-51, TC-SPD-07, TC-SPD-08, TC-MON-12, TC-MON-13, TC-BKL-55 |
 | UC-05 | TC-MON-07, TC-FET-11, TC-FET-13, TC-FET-14 |
@@ -7853,7 +7912,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-09 | TC-OV-11…15, TC-CAP-35, TC-CAP-01, TC-CAP-02, TC-CAP-03, TC-CAP-08, TC-CAP-10, TC-CAP-11, TC-CAP-12, TC-CAP-13, TC-CAP-14, TC-CAP-15, TC-CAP-16, TC-CAP-17, TC-CAP-18, TC-CAP-19, TC-CAP-20, TC-CAP-21, TC-CAP-22, TC-CAP-23, TC-CAP-24, TC-CAP-25, TC-CAP-26, TC-CAP-27, TC-QV-17, TC-CON-21, TC-QV-10, TC-QV-11, TC-QV-21, TC-CHT-17, TC-CHT-19, TC-CAP-36, TC-CAP-37, TC-CAP-38, TC-CAP-39, TC-CAP-42, TC-CAP-43, TC-CAP-44, TC-CAP-45, TC-CAP-46, TC-CAP-47, TC-CAP-48, TC-CAP-49, TC-CAP-50, TC-CAP-51, TC-UI-31, TC-CAP-52, TC-CAP-53, TC-UI-32, TC-UI-33, TC-CAP-54, TC-CAP-55, TC-UI-34, TC-CAP-56, TC-CAP-57 |
 | UC-10 | TC-OV-11 (Months, Streams), TC-OV-13 |
 | UC-11 | *(Retired — Baselines removed, see TC-NAV-65)* TC-BAS-01…04 |
-| UC-12 | TC-GIT-01…04, TC-GIT-05, TC-GIT-06, TC-GIT-07, TC-GIT-08, TC-ACC-03…05, TC-GIT-09, TC-GIT-10, TC-GIT-11, TC-GIT-12, TC-GIT-13, TC-GIT-14, TC-GIT-15, TC-GIT-16, TC-GIT-17, TC-GIT-18, TC-GIT-19, TC-GIT-20, TC-GIT-21, TC-GIT-22, TC-CON-62, TC-GIT-23, TC-GIT-24, TC-GIT-25, TC-GIT-26, TC-GIT-27, TC-GIT-28, TC-GIT-29, TC-GIT-30, TC-GIT-35, TC-GIT-36, TC-GIT-37, TC-GIT-31, TC-GIT-38, TC-GIT-39, TC-GIT-40, TC-GIT-41, TC-GIT-42, TC-GIT-43, TC-GIT-44, TC-GIT-45, TC-GIT-47 |
+| UC-12 | TC-GIT-01…04, TC-GIT-05, TC-GIT-06, TC-GIT-07, TC-GIT-08, TC-ACC-03…05, TC-GIT-09, TC-GIT-10, TC-GIT-11, TC-GIT-12, TC-GIT-13, TC-GIT-14, TC-GIT-15, TC-GIT-16, TC-GIT-17, TC-GIT-18, TC-GIT-19, TC-GIT-20, TC-GIT-21, TC-GIT-22, TC-CON-62, TC-GIT-23, TC-GIT-24, TC-GIT-25, TC-GIT-26, TC-GIT-27, TC-GIT-28, TC-GIT-29, TC-GIT-30, TC-GIT-35, TC-GIT-36, TC-GIT-37, TC-GIT-31, TC-GIT-38, TC-GIT-39, TC-GIT-40, TC-GIT-41, TC-GIT-42, TC-GIT-43, TC-GIT-44, TC-GIT-45, TC-GIT-47, TC-PERF-04 |
 | UC-13 | TC-SNP-01…03 |
 | UC-14 | TC-SET-01…07, TC-SET-41, TC-CAP-02, TC-CAP-03, TC-NAV-34, TC-CAP-07, TC-CAP-09, TC-CAP-30, TC-CAP-31, TC-CAP-32, TC-CAP-33, TC-CAP-34, TC-UI-15…17, TC-UI-41, TC-UI-42, TC-UI-45, TC-UI-46, TC-UI-47…55, TC-UI-20, TC-SET-09, TC-SET-10, TC-SET-11, TC-SET-12, TC-SET-13, TC-SET-14, TC-SET-15, TC-SET-16, TC-SET-17…20 (retired), TC-SET-21…24, TC-SET-27, TC-SET-28, TC-SET-26, TC-SET-31…40, TC-SET-42, TC-SET-43, TC-SPD-04 |
 | UC-15 | TC-STO-01…04, TC-SNP-04 |
@@ -7901,7 +7960,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-57 | TC-BRD-01…09, TC-BRD-10, TC-BRD-11, TC-BRD-12, TC-BRD-13, TC-SET-13, TC-BRD-14 |
 | UC-58 | TC-PGR-01, TC-PGR-02, TC-PGR-03, TC-PGR-04 |
 | UC-60 | TC-MOV-01, TC-MOV-02, TC-MOV-03 |
-| UC-59 | TC-HLP-01…09, TC-HLP-10…16 |
+| UC-59 | TC-HLP-01…09, TC-HLP-10…17 |
 
 ## 8. Result record
 

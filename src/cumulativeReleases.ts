@@ -16,11 +16,15 @@ import { isCounted } from './pulseStreams.ts'
 
 export interface StreamMonthCount { name: string; completed: number }
 // Windchill exports in the shape the Monthly pack reads (packInputs.ts WindchillData).
-export interface WindchillInput { views: { id: string; name: string; exportFile?: string; columns: string[]; logic?: 'standard' | 'ecp'; projectLevel?: number }[]; sources: { viewId: string; columns: string[]; rows: Record<string, unknown>[] }[] }
+// skip (STR-33): the built-in streams whose exports are not read here — Pulse Check's IEN (Capabilities) when it counts
+// from Epics only (ienEpics.ts); no other caller passes it, so their lines stay as they are.
+export interface WindchillInput { views: { id: string; name: string; exportFile?: string; columns: string[]; logic?: 'standard' | 'ecp'; projectLevel?: number }[]; sources: { viewId: string; columns: string[]; rows: Record<string, unknown>[] }[]; skip?: readonly string[] }
 type ReleaseState = Pick<AppState, 'azureSources' | 'releaseSource'> & Partial<Pick<AppState, 'releaseSourceSettings'>>
 
+// The Windchill exports of the streams as windchillStreamExports lists them, without those of the streams in skip.
+export const readExports = (windchill: Pick<WindchillInput, 'views' | 'skip'>) => { const all = windchillStreamExports(windchill.views); return windchill.skip?.length ? all.filter((entry) => !windchill.skip!.includes(entry.stream.name)) : all }
 // Each Windchill export of the streams with what it is read from (none while it is not imported).
-const exportsOf = (windchill: WindchillInput) => windchillStreamExports(windchill.views).map(({ stream, name, view }) => {
+const exportsOf = (windchill: WindchillInput) => readExports(windchill).map(({ stream, name, view }) => {
   const source = view ? windchill.sources.find((entry) => entry.viewId === view.id) : undefined
   return { stream, name, view, read: source && view ? { rows: source.rows, columns: source.columns.length ? source.columns : view.columns, options: windchillOptionsForView(view) } : undefined }
 })

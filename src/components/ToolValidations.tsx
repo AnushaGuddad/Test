@@ -193,7 +193,10 @@ function StoreNotices({ env }: { env: ToolValidationsEnv }) {
 function ToolListNotice({ env }: { env: ToolValidationsEnv }) {
   const [open, setOpen] = useState(false)
   const blocked = env.store.blocked
-  if (!blocked) return null
+  // KB-362: the save shows the confirmed list at once (blocked is null from then on), so the pop-up stays open by
+  // itself until the write to Git has finished — with Saving to Git… and, when it fails, the error (UI-STANDARDS §3).
+  const dialog = open ? <ToolListDialog env={env} onClose={() => setOpen(false)} /> : null
+  if (!blocked) return dialog
   const stream = streamLabel('Tool Validations'), now = blocked.now || 'no connection'
   const tools = `${blocked.count} of its tools`
   const why = env.store.reason || (!blocked.connection ? `No ${stream} connection is set up here.` : !blocked.result ? `Fetch “${now}” first: the preview needs its data.` : '')
@@ -205,7 +208,7 @@ function ToolListNotice({ env }: { env: ToolValidationsEnv }) {
       {blocked.why !== 'unknown' && <> <button type="button" className="ghost" disabled={Boolean(why)} onClick={() => setOpen(true)}>Use this connection as the Tool List…</button></>}
     </Notice>
     {blocked.why !== 'unknown' && <WriteBlocked reason={why && `Use this connection as the Tool List…: ${why}`} />}
-    {open && <ToolListDialog env={env} onClose={() => setOpen(false)} />}
+    {dialog}
   </>
 }
 // The preview of that merge (as Merge into master list…, TVL-05) and, on its main action only, one save: the merge and
