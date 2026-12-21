@@ -1795,14 +1795,14 @@ A tab page (of Tool Validations or of another page) is shown under its page, wit
 
 ### Broadcasts
 
-A broadcast is a notice for the whole team, or some roles, at the top of every page for a set number of days [BRD-01…BRD-21]. You need the right **Broadcasts: add, end and remove notices shown to the team** (Admin and Tool Owner by default).
+A broadcast is a notice for the whole team, or some roles, at the top of every page for a set number of days [BRD-01…BRD-21, BRD-37]. You need the right **Broadcasts: add, end and remove notices shown to the team** (Admin and Tool Owner by default).
 
 **Add a broadcast**
 
 1. Open **Admin → Pages & reports → Broadcasts** and choose **＋ Add broadcast…**.
 2. Type the **Message** (plain text, up to 300 characters) and choose **Info** or **Warning**.
 3. Set the **Start date** (today) and the **Number of days** (7; 1 to 30), and the **Audience** (empty: everyone).
-4. To add a button, choose **＋ Add link** (up to 3): **A page of the app** and the page, or **A web link** (https://).
+4. To add a button, choose **＋ Add link** (up to 3): **A page of the app** and the page, or **A web link** (https://). Type in **Page** to find any page of the menu by its name or its group (for example "Admin"); the group is shown next to each page.
 5. To make it a task for a few people, open **Assign to people** and tick them.
 6. Choose **Add broadcast**. It is saved to Git.
 
