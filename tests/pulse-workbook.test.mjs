@@ -5,7 +5,7 @@ import { defaultStreamReleases } from '../src/releaseOverview.ts'
 import { setCustomStreams, setModelReleaseFilter, streamLabel } from '../src/streams.ts'
 import { setToolMasterList } from '../src/toolQueries.ts'
 import { isCounted } from '../src/pulseStreams.ts'
-import { readXlsx, writeXlsx } from '../src/xlsx.ts'
+import { readXlsx, unzip, writeXlsx } from '../src/xlsx.ts'
 
 // QV-105 (TC-QV-95): Pulse Check → Download (Excel) — the Summary holds the tiles and the period table as the page
 // shows them, and the Data sheets hold the rows behind every count: per stream the Releases data rows add up to the
@@ -156,7 +156,7 @@ test('QV-105: the Data sheets add up to the Summary — per stream Completed and
   assert.deepEqual([tile(summary, 'Features closed').slice(1), tile(summary, 'User Stories closed').slice(1)], [[1, '2 opened'], [1, '1 opened']])
 }))
 
-test('QV-105: the Summary names the period, its dates and when it was made; dates are real dates; formula-like text is neutralised; no period compared with — "—" and no rows (TC-QV-95)', async () => withSetup(async () => {
+test('QV-105: the Summary names the period, its dates and when it was made; dates are real dates; text is written as text, never as a formula; no period compared with — "—" and no rows (TC-QV-95)', async () => withSetup(async () => {
   const sheets = pulseWorkbookSheets(inputOf(full)), summary = sheetOf(sheets, 'Summary')
   assert.deepEqual(tile(summary, 'From')[1], { date: new Date(2026, 9, 1), time: false })
   assert.deepEqual(tile(summary, 'To')[1], { date: new Date(2026, 11, 31), time: false })
@@ -169,17 +169,20 @@ test('QV-105: the Summary names the period, its dates and when it was made; date
   assert.equal(typeof remote[col('Counted on')], 'object', 'the date as a date')
   assert.equal(typeof remote[col('Data from')], 'object', 'the fetched time as a date-time')
   assert.equal(remote[col('Documents')], 3)
-  // CON-69: a release or a title that starts like a formula is written with an apostrophe first, as in the CSV exports.
-  assert.ok(releases.some((row) => /^'=cmd Tool/.test(row[col('Release')])), 'the =cmd release neutralised')
-  assert.ok(!releases.flat().some((cell) => typeof cell === 'string' && /^[=@]/.test(cell)))
   const workRows = sheetOf(sheets, 'Work items data'), wcol = (name) => workDataHeadings.indexOf(name)
-  assert.ok(workRows.some((row) => row[wcol('Title')] === `'=HYPERLINK("https://example.invalid","x")`))
   // The Story finished without a Closed Date counts by its last change, and says so.
   const story = workRows.find((row) => row[wcol('ID')] === 902 && row[wcol('Counted as')] === 'Closed')
   assert.deepEqual([story[wcol('Closed Date')], story[wcol('Closed date from')], typeof story[wcol('Counted on')]], ['', 'Changed Date', 'object'])
   assert.deepEqual([story[wcol('Stream (Epic)')], story[wcol('Epic ID')]], ['Platform work', 900], 'the Epic of its stream, by the stream\'s key')
   // Written and read back: three sheets, numbers and dates as Excel reads them.
-  const back = await readXlsx(writeXlsx(sheets))
+  const bytes = writeXlsx(sheets), back = await readXlsx(bytes)
+  // CON-69: a release or a title that starts like a formula comes back unchanged (no apostrophe), and the written
+  // sheets hold no formula at all — every text is an inline string, never an <f> element.
+  assert.ok(back[1].rows.some((row) => /^=cmd Tool/.test(row[col('Release')] ?? '')), 'the =cmd release as written')
+  assert.ok(back[2].rows.some((row) => row[wcol('Title')] === '=HYPERLINK("https://example.invalid","x")'), 'the =HYPERLINK title as written')
+  const parts = [...(await unzip(bytes))].filter(([name]) => /^xl\/worksheets\/.*\.xml$/.test(name))
+  assert.equal(parts.length, 3)
+  for (const [name, xml] of parts) assert.doesNotMatch(new TextDecoder().decode(xml), /<f[\s>]/, `${name}: no formula`)
   assert.deepEqual(back.map((sheet) => sheet.name), ['Summary', 'Releases data', 'Work items data'])
   const backRemote = back[1].rows.find((row) => row[col('Release')] === 'Remote Diagnostics 1.6')
   assert.match(backRemote[col('Counted on')], /^2026-11-01/)

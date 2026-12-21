@@ -1,4 +1,3 @@
-import { csvSafe } from './csv.ts'
 import { asDate } from './tableDefaults.ts'
 import type { XlsxCell, XlsxSheet } from './xlsx.ts'
 import type { DayRange } from './businessTime.ts'
@@ -17,8 +16,9 @@ import { monthName, pad2 } from './format.ts'
 // page's Counted releases table, for this period and the period compared with) and Work items data (the Features and
 // User Stories periodWorkFlow counted). Every figure comes from the page's own functions (periodComparison over
 // periodStreams, periodReleaseRows, periodWorkFlow) with the page's inputs, so nothing is counted a second way. Plain
-// cells: numbers as numbers, dates as real Excel dates, text as text with formula-like values neutralised as in the CSV
-// exports (csvSafe, CON-69). Built only when the person asks for it; nothing is read or written.
+// cells: numbers as numbers, dates as real Excel dates, text as text — written as text cells (inlineStr), never as a
+// formula (CON-69), so no apostrophe is added and values open as shown, as in the table Export to Excel. Built only when
+// the person asks for it; nothing is read or written.
 
 export interface PulsePeriodSlices { label: string; months: string[]; days: (DayRange | undefined)[]; perMonth: ReleaseStream[][] }
 export interface PulseWorkbookInput {
@@ -37,7 +37,7 @@ export interface PulseWorkbookInput {
   made: Date
 }
 
-const text = (value: unknown): XlsxCell => { const shown = value == null ? '' : String(value); return shown ? csvSafe(shown) : '' }
+const text = (value: unknown): XlsxCell => value == null ? '' : String(value)
 const dateCell = (value: string | undefined): XlsxCell => (value ? asDate(value) : undefined) ?? ''
 const day = (iso: string): XlsxCell => { const [y, m, d] = iso.split('-').map(Number); return { date: new Date(y, m - 1, d), time: false } }
 const lastDay = (month: string) => { const [y, m] = month.split('-').map(Number); return `${month}-${pad2(new Date(Date.UTC(y, m, 0)).getUTCDate())}` }
