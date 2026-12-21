@@ -7,7 +7,7 @@ import { allStreams, defaultStreams, labelOf, profileForStream, readsLikeDp, set
 import { customStreamDefs, customStreamProblem, parseCustomStreams, serializeCustomStreams } from '../src/customStreams.ts'
 import { bulkEpicFor, bulkStreamNames, dpCopyNames } from '../src/bulkEpics.ts'
 import { dpBulkDatesSaved, dpMilestoneSprintsSaved, epicMatchStreams, normalizeReleaseSourceSettings, streamEpics } from '../src/releaseSettings.ts'
-import { defaultStreamReleases } from '../src/releaseOverview.ts'
+import { defaultStreamReleases, streamCounts } from '../src/releaseOverview.ts'
 
 const pedestal = () => defaultStreams.find((stream) => stream.name === 'Pedestal')
 
@@ -41,6 +41,9 @@ test('STR-39: its connection is the one named "Pedestal…" or "Service Platform
   const state = { azureSources: [{ connectionId: 'ped', name: 'ped', role: 'release-source', organization: 'o', project: 'p', query: 'q', fetchedAt: '2026-10-20T00:00:00Z', items: [release] }] }
   const line = defaultStreamReleases(state, profiles, '2026-10', 'UTC').find((stream) => stream.name === 'Pedestal')
   assert.deepEqual([line.notSetUp, line.releases.length, line.supported], [undefined, 1, 1], 'Completed: DDT Done in the month; Supported: the release once')
+  // The same counts feed the Dashboard's delivery table (and Pulse Check's period views, the cumulative charts, the workbook).
+  const counts = streamCounts(state, profiles, ['2026-09', '2026-10'], 'UTC').find((entry) => entry.name === 'Pedestal')
+  assert.deepEqual([counts.releases, counts.supported], [1, 1])
 })
 
 test('STR-40: the name is reserved; an added stream of that name is ignored and its settings under that name still apply (TC-STR-40)', () => {
