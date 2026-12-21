@@ -596,6 +596,13 @@ The tabs: **Overview** (the first: the headline tiles and the demand against cap
 
 Tick or untick the three switches above the chart. Point at a month to read each stream's total so far. **Data labels** writes the totals on the chart. The table under the chart lists each month's Completed releases per stream; **Export** saves it.
 
+**Year against last year.** With **Period** set to **Year**, two line charts show this year beside last year at once — nothing to switch on. This year is the blue line, last year the second colour:
+
+- **Completed releases per month · {year} vs {last year}** (right after the period table) — each month's Completed releases of both years. Each release counts once, in the latest month it is counted in (as the Month column of Download (Excel)), so the months add up to the **Total** of the table above. **Table** lists Month, both years and the **Change**, with a **Total** row.
+- **Completed releases · {year} and {last year}, cumulative** (after the cumulative panel) — the **All streams** running total of both years, month by month. A month counts as its Month tab does, so the end of a line can be higher than the table's Total (ⓘ says why). **Table** lists each month's number and running total of both years.
+
+Point at a month to read both years. **Data labels** writes the numbers on the lines. Streams you left out with **Streams not counted** are in neither chart.
+
 **This period against another.** The panel **Completed and Supported · {period} vs {period compared with}** sets each stream's **Completed** and **Supported** releases beside those of another period, as columns, with an **All streams** group — on **Releases** for its month, and after the period table for a Quarter, Half-year, Year, PI or Date range:
 
 - **Compare with** → **Previous period** (the default) compares with the same period the table above uses: the month, quarter, half-year or year before, the PI before, or the same number of days just before a range.
@@ -612,9 +619,11 @@ Tick or untick the three switches above the chart. Point at a month to read each
 
 **Download the figures in Excel.** With **Period** set to **Quarter**, **Half-year**, **Year**, **PI** or **Date range**, press **Download (Excel)** at the top right (next to ⚙). You get one file, for example `Pulse-Check-Q4-2026.xlsx`, that you can edit:
 
-- **Summary** — the period with its first and last day, the period compared with, the streams not counted and when the file was made; the four tiles; the table **Releases · {period} vs {period compared with}** as on the page, with its Total; and **Work closed and opened** per Epic.
-- **Releases data** — every release behind the counts of both periods, one row per release and kind (Completed or Supported), with **Counted on** (the date that put it in the period), the months, **Data from** (when its data was fetched or imported), the ID, link, documents and details. Filter **Period**, **Stream** and **Counted as** to get a number of the Summary.
+- **Summary** — the period with its first and last day, the period compared with, the streams not counted and when the file was made; the four tiles; the table **Releases · {period} vs {period compared with}** as on the page, with its Total; **Work closed and opened** per Epic; and **Completed releases per month** with a **line chart** of both periods.
+- **Releases {period}** and **Releases {period compared with}** — one sheet per period with exactly the releases behind its counts, one row per release and kind (Completed or Supported), with **Counted on** (the date that put it in the period), **Month** (the latest month it was counted in), the months, **Data from** (when its data was fetched or imported), the ID, link, documents and details. Streams you left out with **Streams not counted** come last, under the line **Not counted**. Filter **Stream** and **Counted as** to get a number of the Summary.
 - **Work items data** — every Feature and User Story behind the tiles, one row per change (**Opened** or **Closed**), with its Created, Closed Date, Changed and **Counted on** dates.
+
+**The Summary is built from the data.** Every count on it is an Excel formula over the sheets of the file: delete or change a row and the Summary changes with it. **In the app** shows the number Pulse Check showed, and **Matches** says **Yes** when the rows give the same number (**No** shows a difference at once). A stream that counts documents shows the stream's own figure, not a count of rows.
 
 Numbers are numbers and dates are Excel dates; text is written as text cells, never as formulas, so values open in Excel exactly as shown. **Download (Excel)** needs the right to export tables and Excel among the team's export formats (as a table's **Export**); it is not offered in **Month** (use **Export** of a table there).
 
