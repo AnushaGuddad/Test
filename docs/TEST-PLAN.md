@@ -2432,6 +2432,8 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 - Steps: open Admin → Design defaults; read the summaries of Tables, Drawers, KPI cards, Tabs & filters and Dates & numbers; Buttons; Pop-ups → Edit… → 70 %, at most 840 px, the preview on 1024 px, at least 800 above at most 560 → back → Save; Reset… → Cancel; Page layout → Edit… → 40 / 40 → Save; Look & feel → own 12 → Use the team default; Drawers → Read §4a in Documentation →; Reset for everyone.
 - Expected: the fourteen tabs; the built-in summaries; Buttons without Edit…; the preview changes before Save and the app after (840 px pop-up); at least above at most cannot be saved; the team layout applies, the own one wins and goes; the Documentation opens on 4a. Drawers; Reset brings back every built-in value; no console error.
 
+**TC-UI-59 Three navigation layers** — Req UI-63 — L1 `ui-three-layers.test.mjs` ("UI-63: no tab row is nested under a tab beyond the known rows, which may only go (TC-UI-59)", "UI-63: UI-STANDARDS and the tabs skill state the three-layer rule (TC-UI-59)"); inspection: a `ResultTabs` with its own label added under a tab fails `pnpm test`.
+
 **TC-INS-04 Workflow** — Req CI-01…04, NFR-01, IF-01, IF-03, IF-04
 - Inspect `.github/workflows/build-and-deploy.yml` and the source.
 - Expected: the jobs and triggers match CI-01…04, and no server component exists.
@@ -6612,6 +6614,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UI-49 | TC-UI-44, TC-UI-36, TC-UI-56 |
 | UI-61 | TC-UI-56, TC-UI-57 |
 | UI-62 | TC-UI-58 |
+| UI-63 | TC-UI-59 |
 | CI-01…04 | TC-INS-04, TC-CI-01 |
 | CI-05 | TC-UPD-01 |
 | CI-06 | TC-CI-02 |
