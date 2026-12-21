@@ -636,6 +636,8 @@ As a **Tool Owner** you add your own pages and use them at once. **Admin → Pag
 - **Menu groups** (PGB-44): every group moves with **↑ ↓**, the built-in groups too, for everyone. Admin is always last. **Restore the default order** goes back. You can add groups of your own.
 - **The order of the pages** (PGB-45…PGB-47): the Tool Owner moves each group's pages with **↑ ↓**: the tool's own pages first, then the added pages.
 - **The two tables always open in menu order** (PGB-48): sorted by another column, ↑ ↓ wait and the panel offers **Sort by Order**.
+- **Pages of the tool** (PGB-49…PGB-51): **Edit…** on a page of the tool moves it to another group — a group of your own too, e.g. PI Review and Backlog Health into "Scrum activities" — gives it another name in the menu or hides it; who may open it does not change. **Restore the default pages** puts them all back.
+- **On-Demand and Other views** (PGB-52) can be removed from the menu when they hold no added page, and restored; Other views' connections stay in Admin → Streams.
 - **Tool Validations sources** (NAV-63): a source of Tool Validations is in the menu under Release Details, right after Tool Validations.
 - **Pages**: edit, order, hide, show and remove added pages.
 - **Who may do what**: the Tool Owner, group co-owners and page co-owners.
