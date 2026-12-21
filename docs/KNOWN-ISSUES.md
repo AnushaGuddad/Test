@@ -10,7 +10,7 @@ This register lists every known bug, open issue and accepted limitation of the b
 
 **Severity** follows TEST-PLAN.md §5: Critical (data loss or an unintended Azure DevOps write), High (a Must requirement fails), Medium (a Should requirement fails), Low (a Could requirement fails or cosmetic), Info (no requirement affected; a decision or a limitation).
 
-**Open: 14 known bugs, 22 open issues, 2 accepted residual risks, 346 accepted limitations (and 42 scope notes) · Fixed: 264** (229 bugs, 10 open issues, 1 residual risk, 24 limitations) — update these counts when a row is added or moves to §2.
+**Open: 14 known bugs, 22 open issues, 2 accepted residual risks, 346 accepted limitations (and 42 scope notes) · Fixed: 265** (229 bugs, 10 open issues, 1 residual risk, 25 limitations) — update these counts when a row is added or moves to §2.
 
 ## 1. Open
 
