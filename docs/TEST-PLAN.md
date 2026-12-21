@@ -3435,6 +3435,16 @@ Pre: as TC-OND-156. Steps: enter each formula and read the field and the rows. E
 
 **TC-STR-41 The earlier copy named Service Platform [Pedestal] gives way to the built-in stream** — *(Retired — Pedestal built-in stream removed before release; `pedestal-stream.test.mjs` removed)* Req STR-40
 
+**TC-STR-42 Further sources are read strictly; a stream without them counts as before** — Req STR-42 — L1 `stream-sources.test.mjs` ("STR-42: the further sources are read strictly from the shared settings (TC-STR-42)", "STR-42: without further sources a stream counts exactly as before — the same object (TC-STR-42)"): control characters dropped, a source named twice kept once, an unknown kind or rule, an over-long name, a prototype key and an empty stream dropped, at most 10 sources; the change audited, an empty list removes the entry; without an entry (or with another stream's) the stream is returned unchanged.
+
+**TC-STR-43 The counts of the sources are added up everywhere** — Req STR-43, STR-44, STR-45 — L1 `stream-sources.test.mjs` ("STR-43, STR-44: the counts of the sources are added up; a release in two sources of the stream counts once (TC-STR-43)", "STR-43, STR-45: Download (Excel) — a stream’s rows of every source, each with its Source and Source type (TC-STR-43)"): Content with an Azure DevOps connection (Title rule) and a Windchill export imported from a file counts 2 + 1 + 1 = 4 in October (Leaflet Q v2.0.0 = Leaflet Q 2.0; Insert R Release 1.1 = Insert R 1.1); the same 4 in the Counted releases rows (each with its Source and Source type), the cumulative counts (completedOf), the Monthly pack (packStreamsOf) and the Q4 workbook sheet, Source type next to Source.
+
+**TC-STR-44 A manual upload counts only an imported file** — Req STR-45 — L1 `stream-sources.test.mjs` ("STR-45: a manual upload counts only data imported from a file; a Windchill export fetched from Windchill is "Windchill" (TC-STR-44)"): the same export fetched from Windchill is not found as a manual upload and adds nothing; imported from a file it adds its releases; as a Windchill source the rows say Windchill.
+
+**TC-STR-45 A lost source counts nothing; Supported adds up** — Req STR-43, STR-44 — L1 `stream-sources.test.mjs` ("STR-43: a source that is gone counts nothing and says so; Supported adds up for a stream counted with Supported Releases (TC-STR-45)"): a removed connection and an export never imported count 0 and are not found; Interoperability with an export adds its releases to Completed and to Supported, each Supported entry once.
+
+**TC-STR-46 Tool Owner adds a manual upload to a stream; Pulse Check and Download (Excel) count the sum** — Req STR-42, STR-43, STR-44, STR-45, STR-46 — **UAT** — E2E `stream-sources.e2e.mjs` ("TC-STR-46: as Tool Owner add a manual upload to Content / Model Releases — Pulse Check and Download (Excel) count the sum of its sources, the release in both once, each row with its Source type"): a Content view with two October documents and a CSV file uploaded through Import Windchill export as "Model exports"; Stream mapping → Content / Model Releases ⋯ → Further sources… → ＋ Add source, Manual upload, Model exports (Found), Save; the row "Further source 2 · Manual upload … Found"; Pulse Check's Counted releases · October 2026 counts 3 more Completed (4 releases of the file, Remote Diagnostics 1.6 once); Q4 2026 Download (Excel): 5 Completed rows of Content / Model Releases, Source type next to Source, "Content · Azure DevOps" and "Model exports · Manual upload"; browser check (STR-46): a further source named after another stream shows "also counted under …" on its row.
+
 
 ### 6.30 Page builder
 
@@ -6996,6 +7006,11 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | STR-37 | TC-STR-39 |
 | STR-39 | TC-STR-40 |
 | STR-40 | TC-STR-41 |
+| STR-42 | TC-STR-42, TC-STR-46 |
+| STR-43 | TC-STR-43, TC-STR-45, TC-STR-46 |
+| STR-44 | TC-STR-43, TC-STR-45, TC-STR-46 |
+| STR-45 | TC-STR-43, TC-STR-44, TC-STR-46 |
+| STR-46 | TC-STR-46 |
 | CON-106 | TC-PGB-06 |
 | CON-107 | TC-DSH-13 |
 | CON-108 | TC-CON-67 |
@@ -7902,7 +7917,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | Use case | Test cases |
 |---|---|
 | UC-01 | TC-NAV-01…06, TC-NAV-33, TC-NAV-37, TC-UI-01, TC-UI-02, TC-UI-03, TC-CON-36, TC-CON-38, TC-NAV-38, TC-NAV-39, TC-NAV-40, TC-NAV-41, TC-NAV-42, TC-NAV-45, TC-NAV-46, TC-NAV-47, TC-NAV-48, TC-UI-09, TC-UI-10, TC-UI-11, TC-UI-12, TC-NAV-50, TC-SET-08, TC-NAV-51, TC-NAV-52, TC-NAV-53, TC-NAV-54, TC-NAV-56, TC-NAV-57, TC-UI-37, TC-UI-38, TC-NAV-65 |
-| UC-02 | TC-STR-18, TC-STR-19, TC-STR-21, TC-STR-22, TC-STR-23, TC-STR-24, TC-STR-25, TC-STR-26, TC-STR-27, TC-STR-28, TC-STR-32, TC-STR-33, TC-STR-34, TC-STR-35, TC-STR-36, TC-STR-37, TC-STR-38, TC-STR-39, TC-CON-01…07, TC-CON-160, TC-CON-162, TC-CON-17…19, TC-CON-44, TC-CON-28, TC-NAV-02, TC-NAV-34, TC-QV-14, TC-QV-16, TC-QV-23, TC-QV-24, TC-CON-46, TC-QV-25, TC-CON-47, TC-QV-38, TC-QV-39, TC-QV-40, TC-FET-11, TC-FET-13, TC-FET-14, TC-STR-02, TC-STR-03, TC-CON-75, TC-CON-76, TC-CON-77, TC-CON-78, TC-CON-79, TC-CON-80, TC-CON-100, TC-CON-101, TC-CON-103, TC-STR-12…14, TC-STR-16, TC-CON-128, TC-CON-124…127 |
+| UC-02 | TC-STR-18, TC-STR-19, TC-STR-21, TC-STR-22, TC-STR-23, TC-STR-24, TC-STR-25, TC-STR-26, TC-STR-27, TC-STR-28, TC-STR-32, TC-STR-33, TC-STR-34, TC-STR-35, TC-STR-36, TC-STR-37, TC-STR-38, TC-STR-39, TC-CON-01…07, TC-CON-160, TC-CON-162, TC-CON-17…19, TC-CON-44, TC-CON-28, TC-NAV-02, TC-NAV-34, TC-QV-14, TC-QV-16, TC-QV-23, TC-QV-24, TC-CON-46, TC-QV-25, TC-CON-47, TC-QV-38, TC-QV-39, TC-QV-40, TC-FET-11, TC-FET-13, TC-FET-14, TC-STR-02, TC-STR-03, TC-CON-75, TC-CON-76, TC-CON-77, TC-CON-78, TC-CON-79, TC-CON-80, TC-CON-100, TC-CON-101, TC-CON-103, TC-STR-12…14, TC-STR-16, TC-CON-128, TC-CON-124…127, TC-STR-42…46 |
 | UC-03 | TC-CON-03, TC-FET-01…06, TC-FET-09, TC-FET-12, TC-FET-15 |
 | UC-04 | TC-TWN-01, TC-TWN-02, TC-MON-01…06, TC-MON-09, TC-MON-10, TC-MON-11, TC-ATM-19, TC-BKL-18, TC-ACT-14, TC-ACT-15, TC-ACT-16, TC-ACT-17, TC-ACT-18…22, TC-ACT-23, TC-CAP-35, TC-BKL-29, TC-BKL-30, TC-BKL-31, TC-BKL-33, TC-NAV-51, TC-SPD-07, TC-SPD-08, TC-MON-12, TC-MON-13, TC-BKL-55 |
 | UC-05 | TC-MON-07, TC-FET-11, TC-FET-13, TC-FET-14 |

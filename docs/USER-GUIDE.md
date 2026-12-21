@@ -1092,6 +1092,16 @@ Every Release page looks the same, top to bottom:
 - New Features are titled with the release name (and number) only, e.g. "Model X 1.0"; Features already titled "Content | …" still match at 100 %.
 - When the Service Platform export is not imported, or none of its documents is in the group folders, the page says so above the table.
 
+**Several sources under one stream.** A stream read from Azure DevOps can count releases from more than its own connection — for example Content / Model Releases from its Azure DevOps query **and** a Windchill export or a file uploaded by hand.
+
+- The Tool Owner opens **Admin → Streams → Stream mapping**, the stream's **⋯** → **Further sources…**. **＋ Add source**, then for each source its **Kind** — **Azure DevOps** (a connection, with the **Release rule** its documents are named by), **Windchill** (an imported export) or **Manual upload** (a CSV file uploaded on **Release Details → Import Windchill export**; only a file counts) — and its name. **Save**. Each source is then a row under the stream: **Found**, or **Not found** with why (a source not found counts nothing).
+- The stream's own connection or export stays its first source; a stream without further sources counts as before.
+- **The counts are added up**: Completed (and Supported, where the stream counts Supported Releases) are the sum over the sources, on Pulse Check, in Download (Excel), the Monthly pack, My dashboard and PI Review.
+- **A release counts once**: a release already found in an earlier source of the stream — the same name and release number, "v2.0.0" being "2.0" — is not counted again.
+- **Where each release came from**: the Counted releases table and Download (Excel) name the **Source**; the workbook adds **Source type** (Azure DevOps, Windchill, Manual upload).
+- The stream's menu entry and Release page open its first source; open a further source as before — a connection as its own view, an export or upload under Release Details.
+- A source that another stream also reads is marked "also counted under …": both streams count it, and All streams counts it twice.
+
 **The QE of each release: the QE page** (Digital Platform and Interoperability). The Digital Platform table's **QE** column and the QE pre-filled on each row of Create Features come from an **On-Demand Table page** — the team's **Resource Mapping** page, or any other. Set it once per bulk Epic (roles allowed to edit the shared Feature setup): **Admin → Feature setup → Setup per Epic → the Digital Platform or Interoperability bulk Epic**, under User Stories:
 
 1. **QE from page** — the page named *Resource Mapping* is already chosen ("Default: …"); pick another page if needed.
