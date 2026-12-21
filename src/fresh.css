@@ -1049,6 +1049,9 @@ body:has(.drawer-backdrop){overflow:hidden}
 .ask-settings{display:grid;justify-items:start;gap:6px;padding:6px 0 6px 12px}
 .ask-passage details>summary{cursor:pointer;padding:4px 0}
 .ask-settings .ask-links{padding-left:12px}
+.ask-concept-title{margin:0;font-size:14px;font-weight:600;color:var(--heading)}
+.ask-concept-text{margin:0;overflow-wrap:anywhere;color:var(--text)}
+.ask-concept-list{margin:0;padding-left:18px;display:grid;gap:4px;overflow-wrap:anywhere;color:var(--text)}
 .ask-image{display:block;justify-self:start;max-width:100%}
 .ask-image img{display:block;max-width:100%;max-height:220px;border:1px solid var(--line);border-radius:6px}
 @media (max-width:760px){.ask-features{columns:1}}

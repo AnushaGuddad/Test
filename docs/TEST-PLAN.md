@@ -6052,6 +6052,8 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 
 **TC-HLP-16 App actions** — Req HLP-16 — **UAT** (UC-59) — E2E `ask-the-app.e2e.mjs` searches actions, opens Monthly pack and Customize menu. L1 `ask-the-app.test.mjs` checks registration, permissions, disabled pages, custom tables, query pages, dashboards and changes to the viewer's rights.
 
+**TC-HLP-17 Concept answers** — Req HLP-17 — **UAT** (UC-59) — L1 `ask-the-app.test.mjs` ("HLP-17: every concept of the User guide is the top answer to "concept of <area>" and "what is <area>", formatted, with places that exist (TC-HLP-17)"); E2E `ask-the-app.e2e.mjs` ("TC-HLP-17: "concept of time writing" answers with the Time Writing concept as a heading and bullets; Go to Time Writing → opens the page"). Pre: the synthetic start, the Tool Owner's rights. Steps: 1. Top bar → **Ask the app**. 2. Type "concept of time writing", press Enter. 3. Choose **Go to Time Writing →**. Expected: L1 — every `### … concept` heading of the User guide's Concepts chapter (at least ten) has one sentence, 5–8 bullets with a bold term and one line of plain text and a closing sentence; each is the first answer to "concept of <area>", "what is <area>", "What is the <area>?", "<area> concept", "explain <area>" and "how does <area> work", with its section's anchor; "Give the Concept of Time Writing.", "concept of time writting", "explain streams", "what are roles", "what is team capcity" find their concept; every bold name in a concept's sentences is a page of the menu and a link, every "Admin → …" path a Settings page and section of the registry, every link a registered destination (1–4); "Pulse Check" alone, "capacity", "What is my capacity?", "what is View as" and "What can the app do?" keep their answers; a concept weighs 0.5 in the free search and "where do I find Backlog Health" still gives Reports › Backlog Health; the drawer renders the concept as text in its own elements (no innerHTML). E2E — the answer shows "User guide › Concepts › Time Writing concept", the heading Time Writing concept (level 3), 5–8 bullets each starting with its bold term (Feature first), the Plan and Actual line, no Markdown or HTML marks, and Open in the User guide →; step 3 closes the drawer and opens Time Writing; no request leaves the app; no page error. The E2E saves the screenshot when `ASK_CONCEPT_SCREENSHOT` names a file.
+
 **TC-HLP-09 No request, loaded on demand, only places one may open** — Req HLP-01, HLP-05, HLP-06, HLP-09 — L1 `ask-the-app.test.mjs` ("HLP-09: in the browser only — the answer code makes no request and holds no key; the drawer loads on demand (TC-HLP-09)"); `bundle-split.test.mjs` (TC-PERF-01). Expected: `src/askTheApp.ts` and `src/components/AskTheApp.tsx` call no fetch, XMLHttpRequest, WebSocket or beacon, name no http(s) address and use no browser storage; the shell imports the drawer only through `lazy()` in `appModules.ts`; the button needs the Documentation page; Go to … → is offered only for allowed pages and Settings sections, Open in Documentation → only with the Documentation page; the drawer never asks to discard. Inspection: the built main script `index-*.js` holds no passage text (TC-PERF-01's size check stays under 300,000 bytes compressed).
 
 ## 7. Requirements coverage matrix
@@ -7856,6 +7858,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | HLP-14 | TC-HLP-14, TC-HLP-15 |
 | HLP-15 | TC-HLP-15 |
 | HLP-16 | TC-HLP-16 |
+| HLP-17 | TC-HLP-17 |
 
 ### Use-case coverage
 
@@ -7920,7 +7923,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-57 | TC-BRD-01…09, TC-BRD-10, TC-BRD-11, TC-BRD-12, TC-BRD-13, TC-SET-13, TC-BRD-14 |
 | UC-58 | TC-PGR-01, TC-PGR-02, TC-PGR-03, TC-PGR-04 |
 | UC-60 | TC-MOV-01, TC-MOV-02, TC-MOV-03 |
-| UC-59 | TC-HLP-01…09, TC-HLP-10…16 |
+| UC-59 | TC-HLP-01…09, TC-HLP-10…17 |
 
 ## 8. Result record
 

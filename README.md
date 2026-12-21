@@ -563,6 +563,8 @@ Each role has default rights. The table of roles and their defaults is in TECHNI
 Choose **Admin settings** in Ask the app to open permitted sections and editors. Page capabilities determine available actions. Git restrictions apply when saving (HLP-14, HLP-15).
 
 Choose a page-specific question or search by task, feature name or requirement ID. Spelling suggestions and checks for missing data or disabled saves run locally (HLP-11…13).
+
+**Concept answers** (HLP-17): ask "concept of Time Writing", "what is Pulse Check", "how does Tool Validations work" or "explain streams" and Ask the app shows that area's concept from the User guide's **Concepts** chapter — a heading, one sentence, short bullets with a bold term each and why it works that way — with links to the pages it names and **Open in the User guide →**. The concepts are written texts of the build: nothing is generated, sent or stored (LIM-782).
 **Ask the app** (HLP-01…HLP-10): a button in the top bar opens a panel that answers "how do I…", "where do I find…" and "what can the app do?" from the app's own documents. It searches in your browser; nothing leaves the computer (LIM-717).
 
 ### Sharing through Git
