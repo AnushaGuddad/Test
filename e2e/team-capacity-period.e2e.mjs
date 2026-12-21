@@ -79,7 +79,8 @@ test('TC-CAP-62: Team Capacity → Date range — the figures are the sums of th
   await page.reload()
   await page.locator('.sidebar nav').waitFor()
   await navigate(page, 'Team Capacity')
-  await page.getByRole('heading', { name: 'Team workload' }).waitFor()
+  // The remembered range (1–15 April) still counts nothing.
+  await page.getByText('Nothing counted in this range.', { exact: true }).waitFor()
   await page.getByRole('radiogroup', { name: 'Show' }).getByRole('radio', { name: 'Date range', checked: true }).waitFor()
   await page.getByRole('radiogroup', { name: 'Show' }).getByRole('radio', { name: 'Selected month' }).click()
   await chooseMonth(page, `${year}-04`, 'April')
