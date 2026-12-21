@@ -1568,6 +1568,25 @@ TC-OVR-01 to TC-OVR-03 tested the earlier Overview and are **retired** with OVR-
   - Step 3: the notice "Team overview is moving to Team Capacity …"; the link opens Team Capacity.
   - Step 4: the Scrum Master sees the tab but no Edit Standard Hours ("changed by roles that manage shared settings") and the shared-time tick boxes are disabled; the Team Member has neither Team Capacity nor Team overview in the menu.
 
+**TC-CAP-61 Team Capacity over a period adds up its months** — Req CAP-92, CAP-91 — L1 `team-capacity-period.test.mjs` ("CAP-92: a range of whole months is the sum of its months, per person, in the total and in the tiles"; "CAP-92: utilization and the statuses are worked out again from the sums, and the status filters apply after the sums"; "CAP-92: a month only partly in a Date range counts its working days in the range; the booked hours by that share"; "CAP-92: a PI counts its whole months, the same as their sum"; "CAP-91: Selected month stays as before — one whole month is that month exactly"; "CAP-92: Actuals not completed over a period — a person flagged in a month of the period whose check is open")
+- Pre: synthetic items with Tasks in October, November and December; a joiner from 16 November.
+- Expected: over 1 Oct – 30 Nov each person's figures and the totals equal the sum of October and November; 16–30 Nov counts 11 of November's 21 working days (full capacity 11 × 8 h, the other hours × 11/21), the joiner's whole month; a PI over October–December counts the three months; one whole month equals Team Capacity's month exactly; statuses come from the sums, Actuals not completed from an open month.
+
+**TC-CAP-62 Team Capacity → Date range** — Req CAP-91, CAP-92, CAP-93 — E2E `team-capacity-period.e2e.mjs` ("TC-CAP-62: Team Capacity → Date range — the figures are the sums of the months; a partial month counts its working days; Selected month as before")
+- Pre: synthetic data — two people with Tasks in April and May.
+- Steps:
+  1. Open Team Capacity; read the tiles for May, then for April (Show: Selected month).
+  2. Choose Show: Date range, To 31 May.
+  3. Hover ⓘ of Team workload.
+  4. Set To 15 April.
+  5. Reload, open Team Capacity, choose Selected month; open the Workload tab.
+- Expected:
+  - Step 1: Show offers Selected month, PI and Date range (no All months), Selected month chosen.
+  - Step 2: the intro names 1 Apr – 31 May; each tile is April + May.
+  - Step 3: ⓘ says every figure is the sum of the months of the period and how a partial month counts.
+  - Step 4: Full capacity = people × working days of 1–15 April × 8 h; Planned work = April's × the share of its working days.
+  - Step 5: Date range was remembered; Selected month shows April exactly as in step 1; the Workload tab has no Show control.
+
 **TC-CAP-52 Status on the Utilization bands** — Req CAP-81, CAP-66, CAP-72 — L1 `team-capacity.test.mjs` ("CAP-81: Overloaded, Balanced and Capacity follow the Utilization bands of the settings, as the colour of the plan utilization (TC-CAP-52)"): with synthetic members and the bands 100 / 80, 5 / 2, 120 / 1 and 1 / 0, every member with available hours and planned work has the Status of the band of their plan utilization (bandOf), the default unchanged and a lower *Overloaded above* making a member Overloaded sooner; E2E `team-capacity.e2e.mjs` ("TC-CAP-50: …": Overloaded in the danger pill beside the ↑ red utilization with the default bands); browser check: set *Overloaded above* to 90 % in Admin → Capacity & time — a member planned at 95 % shows ↑ red and Overloaded.
 
 **TC-CAP-46 Change a holiday's hours on Time Writing** — Req CAP-76, CAP-73, CAP-60, MON-06, MON-07 — **UAT** — L1 `regional-holidays.test.mjs` ("CAP-76: a holiday’s hours can be changed for your own region; everyone’s or another region’s need the right to edit the holidays; not after the actuals lock (TC-CAP-46)", "CAP-76: the new holiday hours follow Time Writing’s lock rules and are checked (TC-CAP-46)", "CAP-76: each listed holiday keeps its own Original Estimate and Completed Work (TC-CAP-46)"); E2E `holiday-hours.e2e.mjs` ("TC-CAP-46: Time Writing — a Team Member changes the hours of their own region’s holiday; everyone’s holiday needs the right to edit the holidays"): against a mocked dev.azure.com, a Team Member in the Netherlands changes Kings Day from 8 h to 4 h (a negative value is refused, Save hours disabled); one PATCH to dev.azure.com for that Task only, with Original Estimate and Completed Work before the planning lock, Completed Work only after it; the list shows 4 h; everyone's Year-end shutdown is disabled with the reason.
@@ -6437,6 +6456,9 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | CAP-87 | TC-CAP-60 |
 | CAP-89 | TC-CAP-60 |
 | CAP-90 | TC-CAP-60 |
+| CAP-91 | TC-CAP-61, TC-CAP-62 |
+| CAP-92 | TC-CAP-61, TC-CAP-62 |
+| CAP-93 | TC-CAP-62 |
 | BAS-01…04 | TC-BAS-01 |
 | BAS-05…07 | TC-BAS-02 |
 | BAS-08…10 | TC-BAS-03 |
