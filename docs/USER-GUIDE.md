@@ -1411,7 +1411,7 @@ If the page warns that some tabs are "no longer on" it, an older version of the 
 
 ### Table (Query) pages
 
-A **Table (Query)** page shows the rows and columns of an Azure DevOps query. Only the query is saved in Git, never a PAT or rows. Each viewer reads the rows with their own PAT when the page opens; **↻ Refresh** reads them again. The rows are read only; search, sort, **Columns**, **Export** and Group by / Filter by column work as on any table.
+A **Table (Query)** page shows the rows and columns of an Azure DevOps query. Only the query is saved in Git, never a PAT or rows. Each viewer reads the rows with their own PAT when the page opens; **↻ Refresh** reads them again. The rows are read only; search, sort, **Column options**, **Export** and Group by / Filter by column work as on any table.
 
 1. In **＋ Add page…** (or **＋ Add tab…**), tick **Table (Query)**, and **Insights** too if you want charts over the same rows.
 2. Under **Query**, choose **Saved query** and pick a query of a connection, or **Custom query (WIQL)**: choose the connection, give a **Query name** and paste the WIQL from Azure DevOps.

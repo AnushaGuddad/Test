@@ -179,7 +179,7 @@ test('TC-CON-58: a person with Tool Owner and Team Member, the Team Member denyi
 })
 
 // UI-40: the controls of a records table on one line at 1440 px — the filters (Status, Severity), Search, Reset filters,
-// Filter by column, Group by and the table's actions (Columns, Wrap text, density, Export) — at one height; wrapping at
+// Filter by column, Group by and the table's actions (Column options, Wrap text, density, Export) — at one height; wrapping at
 // 800 px without a sideways scroll of the page; the groups keep their names and the keyboard follows the line.
 test('TC-UI-36: the Risks table has its filters, Search, Reset filters, Filter by column, Group by and Export on one line of one control height at 1440 px, wrapping at 800 px', async () => {
   const gh = fakeGitHub({ files: { 'access.json': policy(), 'risks/risks.json': risksFile(1) } })
@@ -190,7 +190,7 @@ test('TC-UI-36: the Risks table has its filters, Search, Reset filters, Filter b
   const filters = panel.getByRole('group', { name: 'Risk filters' })
   await filters.getByRole('button', { name: 'Reset filters' }).waitFor()
   // The controls in view on the table's line, in their order: the fold, the filters shown, Reset filters, More filters (when
-  // something waits behind it) and the table's actions (Columns, Wrap text, density, Export).
+  // something waits behind it) and the table's actions (Column options, Wrap text, density, Export).
   const boxes = () => panel.locator('.data-table-toolbar').evaluate((bar) => [...bar.querySelectorAll('button, select, input:not([type="checkbox"]), .multi-select')]
     .filter((control) => !control.closest('[data-filter-hidden], .multi-select .multi-list') && !(control.matches('button') && control.closest('.multi-select')) && control.getClientRects().length > 0)
     .map((control) => { const box = control.getBoundingClientRect(); return { name: (control.getAttribute('aria-label') ?? control.textContent).trim(), x: box.x, y: box.y, height: box.height } }))

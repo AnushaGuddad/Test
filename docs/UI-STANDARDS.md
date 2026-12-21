@@ -335,7 +335,7 @@ both ⟳ and ↻, both ✕ and ×, both ＋ and +.
   forms, §3).
 - **A table's filters** (approved 2026-12-03): the filter bar of a `DataTable` is passed as its **`toolbar`** — one
   `button-row` with `role="group"` and an `aria-label` ("{Table} filters"), on the table's toolbar line left of
-  Columns / Wrap text / density / Export, wrapping onto a further line when it does not fit — never a separate bar
+  Column options / Wrap text / density / Export, wrapping onto a further line when it does not fit — never a separate bar
   between the panel heading and the table. Its fields filter the rows given to the table, so the table's count, the
   page's tiles and a Total row follow them. Filter by column (§5) is extra, for a table without such a bar.
   **To convert** (each in its own change): **Version history** (a filter bar above the table; Team Capacity's **Team
@@ -494,7 +494,7 @@ no rule for them — Content: Completed and Supported; Tool Validations, S&S IT,
   status bands `--hl-blue-bg` / `--hl-purple-bg` / `--hl-grey-bg` 6.3 / 5.1 / 10.5 light and 16.3 / 11.0 / 27.4 dark,
   from `--section-alt` 10.9 / 27.1. Used by the table columns of §10 only; the product owner may change the hue.
 - **Control height** (2026-12-08, UI-40): `--control-height` (36 px, `src/index.css`) is the height of a toolbar's
-  fields and buttons — Columns, the density list and Export (KB-241), the whole line of a `oneLine` table and (UI-43) every control of every filter bar, controls row and toolbar. A size,
+  fields and buttons — Column options, the density list and Export (KB-241), the whole line of a `oneLine` table and (UI-43) every control of every filter bar, controls row and toolbar. A size,
   not a colour: it is the same in both themes and set once in `:root`.
 - **Type scale**, nothing else:
 

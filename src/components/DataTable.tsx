@@ -392,7 +392,7 @@ export function DataTable<T>({ id, columns: ownColumns, rows, rowKey, exportName
       </span>
     </div>
     {groupShown && !groupInToolbar && !groupOnly && groupBar}
-    {picking && <ColumnOptions what={what} columns={ordered.map((column) => ({ id: column.id, label: column.label, mark: column.mark }))} value={choiceNow} baseline={builtInChoice}
+    {picking && <ColumnOptions what={caption || exportName ? what : 'table'} columns={ordered.map((column) => ({ id: column.id, label: column.label, mark: column.mark }))} value={choiceNow} baseline={builtInChoice}
       resetLabel={everyone ? 'Reset to the view for everyone' : 'Reset defaults'} canHide={defaults.chooseColumns} canMove={defaults.reorder} extra={columnsExtra}
       view={(draft) => <ViewForEveryoneBar entryKey={viewKey} what={what} source={source} hasEveryone={Boolean(everyone)} newer={newerForEveryone(own, everyoneMeta?.at)} canSave={shared.canSave} meta={everyoneMeta}
         onUse={() => { setOwn(undefined); setPicking(false) }} onSave={() => { if (groupShown) setSavingView({ collapsed: Boolean(everyone?.startCollapsed), choice: draft }); else saveForEveryone(false, draft) }} onClear={() => { shared.clear(viewKey, what) }} />}

@@ -37,6 +37,9 @@ test('TC-UI-60: the QMS-0025 board and the People list open the same Column opti
   assert.equal(await page.getByRole('button', { name: /^Column options/ }).count(), 1, 'one Column options button')
   assert.equal(await page.getByRole('button', { name: '⚙ Column Options' }).count(), 0, 'not the earlier button')
   assert.ok((await boardHeaders(page)).includes('Description'), 'Description shown at first')
+  const boardButton = page.locator('.backlog-toolbar').getByRole('button', { name: /^Column options/ })
+  const [shownAtFirst, all] = (/\((\d+) of (\d+)\)/.exec(await text(boardButton)) ?? [0, 0, 0]).slice(1).map(Number)
+  assert.ok(all > shownAtFirst, `the board starts with some columns hidden: ${await text(boardButton)}`)
   let dialog = await openColumnOptions(page.locator('.backlog-toolbar'))
   const board = await design(dialog)
   assert.equal(board.title, 'Column options')
@@ -52,7 +55,7 @@ test('TC-UI-60: the QMS-0025 board and the People list open the same Column opti
   await dialog.getByRole('checkbox', { name: 'Description', exact: true }).uncheck()
   await closeColumnOptions(dialog)
   assert.equal((await boardHeaders(page)).includes('Description'), false, 'Description hidden on Apply')
-  assert.match(await text(page.locator('.backlog-toolbar').getByRole('button', { name: /^Column options/ })), /^Column options \(\d+ of \d+\)$/, 'the button says columns are hidden')
+  assert.equal(await text(boardButton), `Column options (${shownAtFirst - 1} of ${all})`, 'the button counts the column hidden')
 
   // The People list (a DataTable): the same pop-up.
   await navigate(page, 'People & access')
