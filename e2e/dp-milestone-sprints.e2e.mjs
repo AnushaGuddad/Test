@@ -118,7 +118,7 @@ async function openDp(page, fetch = false) {
 async function milestonePanel(page) {
   await navigate(page, /Streams$/)
   await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab', { name: 'Bulk creation' }).click()
-  const panel = page.locator('.dp-milestone-sprints')
+  const panel = page.locator('.dp-milestone-sprints').first() // Digital Platform's (STR-39: Service Platform [Pedestal]'s panel follows)
   await panel.waitFor()
   return panel
 }

@@ -39,6 +39,8 @@ Implemented in the MVP UI:
 - **Stream names**: the streams DP, CP and IOCC are shown as Digital Platform, Clinical Platform and Interoperability. IDs: LIM-600, LIM-601, STR-11…STR-14.
 - **Stream name**: the Windchill stream S&S IT is shown as Service Platform. IDs: LIM-683, STR-15.
 - **Stream name**: the Windchill stream ECP is shown as IEN (Capabilities). Its key stays ECP. IDs: STR-19.
+- **Service Platform [Pedestal]** is a built-in stream (key Pedestal). It reads and counts like Digital Platform, with its own Epics, bulk creation Epic, dates and milestone Sprints. Its connection is the one named "Pedestal" or "Service Platform [Pedestal]". An added stream of that name is no longer read: remove it in Admin → Streams. IDs: STR-39, STR-40.
+- **Faster Digital Platform pages**: Digital Platform and the streams read like it (a copy, Service Platform [Pedestal]) no longer keep the window busy without end. Coming back to such a page, or switching to another page and back, reuses the QMS-0025 match. The first opening after new data still takes a few seconds with a large board. IDs: NFR-12, KB-361, LIM-785.
 - **Streams and their sources**: Admin → Streams → Stream mapping shows each stream with its sources under it, each with its role. IDs: LIM-735, STR-16, STR-20.
 - **＋ Add stream…** is always on the Stream mapping. The Tool Owner adds a stream there and picks its Epics from a list. An added stream works like the other streams. IDs: STR-17, STR-18.
 - **Duplicate stream…**: ⋯ on a stream's row of the Stream mapping makes a copy of the stream with its rule, matching, Epics and query. Both read the same data until you change the copy's query. IDs: LIM-736, LIM-737, STR-21…STR-23.
