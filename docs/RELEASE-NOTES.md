@@ -2,6 +2,18 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v22.12.0 — 2026-12-21
+
+**Changed**
+- **Pulse Check charts by period** (QV-112) — the Year view shows only the two year-over-year line charts, “Completed releases per month · {year} vs {last year}” and “Completed releases · {year} and {last year}, cumulative” (QV-110, QV-111), right after the period table; the Month (Releases tab), Quarter, Half-year, PI and Date range views keep the period-over-period chart “Completed and Supported · {period} vs {period compared with}” (QV-101, QV-102). The tiles, the tables, Counted releases and Download (Excel) are unchanged.
+
+**Removed**
+- **Pulse Check → Year: the per-stream cumulative chart and the Year's period-over-period chart** (QV-112, QV-101; QV-68 and QV-69 retired) — the panels “Completed releases · {year}, cumulative” (with its Per stream / All streams / Month sum switches; a saved `pulse-cumulative` view is no longer read) and “Completed and Supported · {year} vs {last year}” are no longer shown in the Year view (product owner, 21 Dec 2026: "just the YoY or Period over period is more than enough").
+
+DF-268 (retired), DF-1677, DF-1670, SM-150, LIM-66; TC-QV-49 (retired), TC-QV-101, TC-QV-102, TC-QV-103.
+
+PR #310.
+
 ## v22.11.0 — 2026-12-21
 
 - **Concept answers** (HLP-17) — Ask the app answers "concept of Time Writing", "what is Pulse Check", "how does Tool Validations work" or "explain streams" with that area's concept: a heading, one sentence, short bullets with a bold term each and why, with links to the pages it names and Open in the User guide →. The User guide has a new chapter, **Concepts**, with ten of them (Time Writing, Pulse Check, Streams and Release details, Team Capacity, PI Review, Tool Validations, Backlog Health, Feature setup and bulk creation, Git storage and shared setup, Access and roles). Written texts of the build, offline: nothing is generated, sent or stored (LIM-782).
