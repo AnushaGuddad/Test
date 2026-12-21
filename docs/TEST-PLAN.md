@@ -2440,6 +2440,15 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 
 **TC-UI-59 Three navigation layers** — Req UI-63 — L1 `ui-three-layers.test.mjs` ("UI-63: no tab row is nested under a tab beyond the known rows, which may only go (TC-UI-59)", "UI-63: UI-STANDARDS and the tabs skill state the three-layer rule (TC-UI-59)"); inspection: a `ResultTabs` with its own label added under a tab fails `pnpm test`.
 
+**TC-UI-64 The number style and exports in their machine form** — Req UI-80, UI-57 — L1 `display-format.test.mjs` ("UI-80: the number style — 1,234.5, 1.234,5 or 1 234,5 on screen, comma by default and for unknown values (TC-UI-64)", "UI-80: the app sets the style once; exports keep their machine form whatever the style (TC-UI-64)"); E2E `date-number-format.e2e.mjs` ("TC-UI-64: Dates & numbers — the Tool Owner chooses 1.234,5 and 18/12/2026; the preview first, the app after Save"; also with `E2E_CPU_SLOWDOWN=4`) ; browser check (set 1.234,5, open Team overview and an On-Demand page with a Currency column, Export it).
+- Pre: L1 none; E2E: a 1440 px browser with the roles file, synthetic data only.
+- Steps: Admin → Design defaults → Dates & numbers → Edit… → Number style 1.234,5, Dates on screen 18/12/2026 → Save; open the Tables tab.
+- Expected: the built-in style is 1,234.5 (and for a file without the value or with an unknown one); 1.234,5, 1 234,5 (no-break space) and, with the Thousands separator off, 1234,5; hours, percentages and amounts with the style's decimal mark (87,5 %, 1.950,00 EUR; JPY without decimals); the preview changes before Save and the app's tables after it (12/02/2027, 86,5); the CSV and the Export of a Currency column keep 1,200.00 EUR.
+
+**TC-UI-65 No date or number formatted by hand** — Req UI-81 — L1 `display-format.test.mjs` ("UI-81: no date or number is formatted on screen by hand — no toLocaleString, toLocaleDateString, toLocaleTimeString or Intl.NumberFormat outside src/format.ts (TC-UI-65)"), `theme.test.mjs` ("relative freshness labels": beyond a week the date in the team format) ; browser check (none: static).
+- Pre: L1 none.
+- Expected: no `toLocaleString`, `toLocaleDateString`, `toLocaleTimeString` or `new Intl.NumberFormat` call in `src` outside `src/format.ts` and the allow-list (empty: no machine format needs one); the test names the file and line of a new one.
+
 **TC-INS-04 Workflow** — Req CI-01…04, NFR-01, IF-01, IF-03, IF-04
 - Inspect `.github/workflows/build-and-deploy.yml` and the source.
 - Expected: the jobs and triggers match CI-01…04, and no server component exists.
@@ -6621,7 +6630,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UI-54 | TC-UI-49, TC-UI-55 |
 | UI-55 | TC-UI-50, TC-UI-55 |
 | UI-56 | TC-UI-51, TC-UI-55 |
-| UI-57 | TC-UI-52, TC-UI-55 |
+| UI-57 | TC-UI-52, TC-UI-55, TC-UI-64 |
 | UI-58 | TC-UI-53, TC-UI-55 |
 | UI-59 | TC-UI-54, TC-UI-55 |
 | UI-48 | TC-UI-43 |
@@ -6629,6 +6638,8 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UI-61 | TC-UI-56, TC-UI-57 |
 | UI-62 | TC-UI-58 |
 | UI-63 | TC-UI-59 |
+| UI-80 | TC-UI-64 |
+| UI-81 | TC-UI-65 |
 | CI-01…04 | TC-INS-04, TC-CI-01 |
 | CI-05 | TC-UPD-01 |
 | CI-06 | TC-CI-02 |
@@ -7929,7 +7940,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-11 | *(Retired — Baselines removed, see TC-NAV-65)* TC-BAS-01…04 |
 | UC-12 | TC-GIT-01…04, TC-GIT-05, TC-GIT-06, TC-GIT-07, TC-GIT-08, TC-ACC-03…05, TC-GIT-09, TC-GIT-10, TC-GIT-11, TC-GIT-12, TC-GIT-13, TC-GIT-14, TC-GIT-15, TC-GIT-16, TC-GIT-17, TC-GIT-18, TC-GIT-19, TC-GIT-20, TC-GIT-21, TC-GIT-22, TC-CON-62, TC-GIT-23, TC-GIT-24, TC-GIT-25, TC-GIT-26, TC-GIT-27, TC-GIT-28, TC-GIT-29, TC-GIT-30, TC-GIT-35, TC-GIT-36, TC-GIT-37, TC-GIT-31, TC-GIT-38, TC-GIT-39, TC-GIT-40, TC-GIT-41, TC-GIT-42, TC-GIT-43, TC-GIT-44, TC-GIT-45, TC-GIT-47, TC-PERF-04 |
 | UC-13 | TC-SNP-01…03 |
-| UC-14 | TC-SET-01…07, TC-SET-41, TC-CAP-02, TC-CAP-03, TC-NAV-34, TC-CAP-07, TC-CAP-09, TC-CAP-30, TC-CAP-31, TC-CAP-32, TC-CAP-33, TC-CAP-34, TC-UI-15…17, TC-UI-41, TC-UI-42, TC-UI-45, TC-UI-46, TC-UI-47…55, TC-UI-20, TC-SET-09, TC-SET-10, TC-SET-11, TC-SET-12, TC-SET-13, TC-SET-14, TC-SET-15, TC-SET-16, TC-SET-17…20 (retired), TC-SET-21…24, TC-SET-27, TC-SET-28, TC-SET-26, TC-SET-31…40, TC-SET-42, TC-SET-43, TC-SPD-04 |
+| UC-14 | TC-SET-01…07, TC-SET-41, TC-CAP-02, TC-CAP-03, TC-NAV-34, TC-CAP-07, TC-CAP-09, TC-CAP-30, TC-CAP-31, TC-CAP-32, TC-CAP-33, TC-CAP-34, TC-UI-15…17, TC-UI-41, TC-UI-42, TC-UI-45, TC-UI-46, TC-UI-47…55, TC-UI-20, TC-SET-09, TC-SET-10, TC-SET-11, TC-SET-12, TC-SET-13, TC-SET-14, TC-SET-15, TC-SET-16, TC-SET-17…20 (retired), TC-SET-21…24, TC-SET-27, TC-SET-28, TC-SET-26, TC-SET-31…40, TC-SET-42, TC-SET-43, TC-SPD-04, TC-UI-64, TC-UI-65 |
 | UC-15 | TC-STO-01…04, TC-SNP-04 |
 | UC-16 | TC-UPD-01, TC-UPD-02, TC-UPD-03 |
 | UC-17 | TC-DSK-01…06, TC-INS-02 |
