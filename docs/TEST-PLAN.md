@@ -5681,6 +5681,14 @@ Test data for this section (TD-REC): TD-RSK and TD-IMP, with a few risks, improv
 **TC-REC-18 The records' remaining branches** — Req REC-02, RSK-02, RSK-06, RSK-07, RFE-02 — L1 `records-gaps.test.mjs` ("REC-02, RSK-02, RSK-06, RSK-07, RFE-02: the records branches — a base that cannot be read in the merge, a new id drawn again on a collision, a Feature without a usable ID, an Epic without a usable ID, the list while it is read, the save's failure text and time stamp (TC-REC-18)"): a merge whose base cannot be read keeps both sides' records; a new id already in the file, or taken by an earlier draft of the same save, is drawn again; a Feature with an ID that is not a positive safe integer refuses the save; Epic for created Features refuses an ID that is not a work item ID and clears with none; the list says "Reading the improvements from Git storage…" while the file is read; a failed save's text starts with "Not saved" once; the save's time is UTC to the second (M10-047).
 
 **TC-REC-19 The Record form in a drawer** — Req REC-18, REC-03 — E2E `record-risk.e2e.mjs` (every scenario opening Record Risk asserts the drawer on the right: TC-RSK-01 and the others); `record-improvement.e2e.mjs`, `record-ai-initiative.e2e.mjs` (the same form, its footer's reason and Save) ; browser check (Home → Risk, Improvement, AI Initiative).
+
+**TC-REC-27 One History entry per entry saved** — Req REC-33 — L1 `records-owners-history.test.mjs` ("REC-33: a save adds one History entry per entry recorded or changed — who, when, the fields that changed (old → new); nothing for an entry left as it was (TC-REC-27)"). Expected: a recorded entry gets an entry marked added with the fields that have a value; a change only the fields that differ (status by label); no change gives none; a name that is an e-mail address is kept as "someone".
+
+**TC-REC-28 The History file beside the data file** — Req REC-34, REC-35 — L1 `records-owners-history.test.mjs` ("REC-34, REC-35: the History is a file of its own beside the data file — read strictly, merged by log entry, the last 100 per entry; the data file is untouched (TC-REC-28)"). Expected: the three fixed paths; two saves merged keep both entries, oldest first; another kind or schema is refused; 120 changes keep the last 100; an e-mail in "by" is read as "someone"; the History is written only after the entries are saved and a failed History save says the entries are saved.
+
+**TC-REC-29 Co-owners of the records pages** — Req REC-29, REC-30, REC-31 — L1 `records-owners-history.test.mjs` ("REC-29…REC-31: Risks, Improvements and AI Initiatives have co-owners in builtin-page-tabs.json — named by the Tool Owner, given the kind’s manage rights on the page; no tabs (TC-REC-29)"). Expected: the co-owners are kept as work e-mails (not an e-mail dropped), a records page keeps no tabs, only the Tool Owner names them, a co-owner has the manage rights on the page, never in View as or before the file is read.
+
+**TC-REC-30 A co-owner of Risks; a change in the drawer is in the History** — Req REC-29…REC-35, REC-02, REC-05 — **UAT** (UC-49) — L1 `records-owners-history.test.mjs` ("REC-32: an entry opens in the drawer from its row, with its fields and its History (ChangeHistory) last; Edit and Remove by the row’s rights (TC-REC-30)"); E2E `records-owners-history.e2e.mjs` ("TC-REC-30: the Tool Owner names a co-owner of Risks; a change made in the drawer is in the risk’s History; the co-owner changes anyone’s risk"). Pre: access.json with Tom Owner a Tool Owner and Tia Member a Team Member; risks/risks.json with one risk "Supplier delay" recorded by Ken Ito; the Time Writing data fetched. Steps: 1. As Tia open Risks; click the row. 2. As Tom open Risks, ⋯ → Co-owners…, tick Tia Member, Save to Git. 3. Click the row; Edit; type a description; Save to Git. 4. As Tia open Risks; click the row. Expected: (1) no Change… on the row; the drawer's Edit is disabled with "You can change the risks you recorded; this one was recorded by Ken Ito."; (2) builtin-page-tabs.json holds Tia's work e-mail as the co-owner of Risks and no tabs; (3) the drawer says "No changes recorded yet" first; after the save risks/risks-history.json holds one entry by Tom Owner with Description: (empty) → the text, shown in the drawer's History; risks/risks.json keeps the risk's id; no e-mail address in the History; (4) Tia has Change… on Ken's risk and sees Tom's change in its History; no page errors.
 - Pre: E2E: a mocked GitHub with the roles file.
 - Steps: Home → Record Risk; type a title; Save to Git; open it again, type, press Escape.
 - Expected: the form opens in a drawer from the right with Cancel and Save to Git in its footer; it saves as before; Escape with a typed title asks "Discard the risk you typed?".
@@ -7754,6 +7762,13 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | REC-16 | TC-REC-16, TC-REC-11 |
 | REC-17 | TC-REC-17, TC-REC-13 |
 | REC-18 | TC-REC-19 |
+| REC-29 | TC-REC-29, TC-REC-30 |
+| REC-30 | TC-REC-29, TC-REC-30 |
+| REC-31 | TC-REC-29, TC-REC-30 |
+| REC-32 | TC-REC-30 |
+| REC-33 | TC-REC-27, TC-REC-30 |
+| REC-34 | TC-REC-28, TC-REC-30 |
+| REC-35 | TC-REC-28 |
 | RIN-01 | TC-RIN-01, TC-RIN-04 |
 | RIN-02 | TC-RIN-02, TC-RIN-03, TC-RIN-04 |
 | RIN-03 | TC-RIN-02, TC-RIN-04 |
@@ -7997,7 +8012,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-46 | TC-RSK-01…12, TC-PIR-279, TC-PIR-280, TC-PIR-281, TC-RCF-16 |
 | UC-47 | TC-IMP-01…06, TC-AII-01…07 |
 | UC-48 | TC-DSC-01…15 |
-| UC-49 | TC-REC-01…17, TC-RIN-01, TC-RIN-02, TC-RIN-03, TC-RIN-04, TC-REC-19 |
+| UC-49 | TC-REC-01…17, TC-RIN-01, TC-RIN-02, TC-RIN-03, TC-RIN-04, TC-REC-19, TC-REC-27…30 |
 | UC-50 | TC-STR-20, TC-CMR-01…21, TC-QV-16, TC-QV-26, TC-QV-33, TC-QV-45, TC-CNB-01, TC-STR-08, TC-PCK-01, TC-STR-11, TC-STR-16, TC-STR-17 |
 | UC-51 | TC-RCF-01…19, TC-REC-01 |
 | UC-52 | TC-RFE-01…07 |
