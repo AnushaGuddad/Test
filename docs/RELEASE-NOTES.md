@@ -2,6 +2,25 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v22.15.0 — 2026-12-21
+
+**Added**
+- **Edit the pages of the tool in the menu** (PGB-49, PGB-50, PGB-51) — Edit… in Admin → Pages & reports → Menu groups & pages moves a page of the tool to another group (also a group of your own, e.g. PI Review and Backlog Health into "Scrum activities"), gives it another name in the menu or hides it; ↑ ↓ order it in its new group; Restore the default pages puts them all back. Who may open a page does not change (LIM-788).
+- **Remove On-Demand and Other views** (PGB-52) — the Tool Owner removes them from the menu when they hold no added page, after a confirmation; Menu groups lists them as Removed with Restore; Other views' connections stay in Admin → Streams.
+
+DF-1681, DF-1682, SM-834; TC-PGB-40, TC-PGB-41.
+
+PR #312.
+
+## v22.14.0 — 2026-12-21
+
+**Changed**
+- **Broadcasts: link to any page of the menu** (BRD-37) — a link's Page field is now a searchable list of every page of the menu, in menu order with its group beside each page: the built-in pages, the Release Details streams, the added pages of every group (On-Demand and your own groups) and the Admin pages. Typing a page's or a group's name narrows the list. A link to a page the reader cannot open says that their role cannot open it.
+
+TC-BRD-25.
+
+PR #313.
+
 ## v22.13.0 — 2026-12-21
 
 **Changed**
