@@ -738,24 +738,16 @@ The tabs: **Overview** (the first: the headline tiles and the demand against cap
 
 **Streams not counted.** Tick streams in **Streams not counted** (next to Period) to leave them out of the counts. They stay on the page, greyed and marked **Not counted**. **Reset filters** counts every stream again.
 
-**Completed releases over the year.** With **Period** set to **Year**, the panel **Completed releases · {year}, cumulative** shows how the year's Completed releases add up month by month:
-
-- one **line per stream**, adding up its Completed releases from January (**Per stream**);
-- the **All streams** line, adding up all of them (**All streams**, off at first);
-- a grey **column per month** with that month's sum (**Month sum**).
-
-Tick or untick the three switches above the chart. Point at a month to read each stream's total so far. **Data labels** writes the totals on the chart. The table under the chart lists each month's Completed releases per stream; **Export** saves it.
-
 **IEN Pulse Check source.** Pulse Check can count IEN (Capabilities) from its Windchill exports (the default), from the **Features of chosen Epics** on the QMS-0025 board, or from **both**. The Tool Owner sets it (see *Streams and added streams*). With Epics, each Feature under a chosen Epic — also under its child Epics, at any depth — is one release, **Completed** in the month of its **Closed Date**; it is never a Supported release (Supported: —). The same Features count in every part of Pulse Check: the Month tabs (IEN's quadrant lists them), the period table, **Counted releases** (one Completed row per Feature with its ID, link, Closed Date and Epic), the charts and **Download (Excel)**. With Epics and Windchill, a Feature whose title starts with the project number of a Windchill release ("PJ-1234 …") is that release and counts once, as the Windchill release. ⓘ of the period table and of Counted releases says which source is used. My dashboard's release sources, the Monthly pack (a line on the stream ECP) and PI Review (the Meeting's Releases slides and PI Review → Summary) count IEN the same way, with the same number; IEN's own Release page keeps the Windchill exports.
 
-**Year against last year.** With **Period** set to **Year**, two line charts show this year beside last year at once — nothing to switch on. This year is the blue line, last year the second colour:
+**Year against last year.** With **Period** set to **Year**, the page shows only two charts, the year-over-year line charts (the period-over-period chart and the per-stream cumulative chart are not shown in a Year). The two line charts show this year beside last year at once — nothing to switch on. This year is the blue line, last year the second colour:
 
 - **Completed releases per month · {year} vs {last year}** (right after the period table) — each month's Completed releases of both years. Each release counts once, in the latest month it is counted in (as the Month column of Download (Excel)), so the months add up to the **Total** of the table above. **Table** lists Month, both years and the **Change**, with a **Total** row.
-- **Completed releases · {year} and {last year}, cumulative** (after the cumulative panel) — the **All streams** running total of both years, month by month. A month counts as its Month tab does, so the end of a line can be higher than the table's Total (ⓘ says why). **Table** lists each month's number and running total of both years.
+- **Completed releases · {year} and {last year}, cumulative** (right after it) — the **All streams** running total of both years, month by month. A month counts as its Month tab does, so the end of a line can be higher than the table's Total (ⓘ says why). **Table** lists each month's number and running total of both years.
 
 Point at a month to read both years. **Data labels** writes the numbers on the lines. Streams you left out with **Streams not counted** are in neither chart.
 
-**This period against another.** The panel **Completed and Supported · {period} vs {period compared with}** sets each stream's **Completed** and **Supported** releases beside those of another period, as columns, with an **All streams** group — on **Releases** for its month, and after the period table for a Quarter, Half-year, Year, PI or Date range:
+**This period against another.** The panel **Completed and Supported · {period} vs {period compared with}** sets each stream's **Completed** and **Supported** releases beside those of another period, as columns, with an **All streams** group — on **Releases** for its month, and after the period table for a Quarter, Half-year, PI or Date range (a Year shows the year-over-year charts instead):
 
 - **Compare with** → **Previous period** (the default) compares with the same period the table above uses: the month, quarter, half-year or year before, the PI before, or the same number of days just before a range.
 - **Compare with** → **Same period last year** compares with the same months a year earlier (Q4 2026 with Q4 2025), the same days a year earlier for a range (29 February counts as 28 February), or for a PI the PI that ran a year earlier by its dates. When no such PI is known, only this period is shown and ⓘ says why.
@@ -1262,7 +1254,7 @@ Tool Validations can read two Azure DevOps queries: the **Tool List** query (the
 3. Choose the **Completion date (Completed)**: **Changed Date** (the last updated date) is the default, but it moves whenever someone edits the tool, so pick a date column of the Tools query that is set once, if there is one. Save the change to Git with the bar above.
 4. Open **Release Details → Tool Validations** for the month's counts: **Validations in {Month}**, **Completed** and **Supported** (TVL-64). **Completed** counts the tools completed in the month; **Supported** the tools with a document signed by a Quality role in the month. The tab **Tool List [TFS]** shows the Tools query, and **Validation Documents [TFS]** every document of the Signed documents query. A document whose Parent is not in the Tools query is marked **Not in Tool List (Azure)** and is not counted.
 
-Pulse Check, the Monthly pack and the cumulative chart show the same numbers, counted from the master list; Pulse Check's Tool Validations quadrant lists the tools with their ID and status. With only one Tool Validations connection there is no Validation Documents [TFS] tab, and a tool is Supported when it has a document in the month.
+Pulse Check (with its year-over-year cumulative chart) and the Monthly pack show the same numbers, counted from the master list; Pulse Check's Tool Validations quadrant lists the tools with their ID and status. With only one Tool Validations connection there is no Validation Documents [TFS] tab, and a tool is Supported when it has a document in the month.
 
 **If the master list says nothing was merged.** The master list remembers which connection its Tool List is. When the Tool Validations query is read from another connection — the Tool List connection was renamed or removed, or another connection took its role — the app merges nothing and writes nothing to Git, so no tool is marked *Not in source now* or removed, and a notice on the **Master list** and under **Setup → Sources** names both connections.
 

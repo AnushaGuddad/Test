@@ -8,7 +8,7 @@ import { countedMonth, countedMonthIndex, monthlyOnce, yoyCumulative, yoyMonthly
 import { periodReleaseRows } from '../src/pulseReleaseRows.ts'
 
 // QV-110, QV-111: Pulse Check → Year, this year against last year — the monthly lines are the period table's releases
-// (each once, in its latest month), the cumulative lines the All streams lines of QV-68 for each year. Synthetic data.
+// (each once, in its latest month), the cumulative lines the All streams lines of the cumulative years (cumulativeYear). Synthetic data.
 const doc = (id, areaPath, title, approvalDate, fields) => ({ key: `o/p/${id}`, id, title, workItemType: 'Document', state: 'Approved', assignedTo: '', areaPath, iterationPath: 'DHP', tags: '', url: '', organization: 'o', project: 'p', syncedAt: '', approvalDate, ...(fields ? { fields } : {}) })
 const dp = (id, name, release, ddt) => doc(id, `DHP\\${name}`, `${name} ${release}`, undefined, { PsName: name, Release: release, 'Custom.DDTDate': `${ddt}T00:00:00Z`, 'Custom.DDTStatus': 'Done' })
 const source = (connectionId, items) => ({ connectionId, name: connectionId, role: 'reference', organization: 'o', project: 'p', query: 'q', fetchedAt: '2026-11-20T00:00:00Z', items })
@@ -72,7 +72,7 @@ test('QV-110: this year’s line stops at the current month; later months are em
   assert.equal(data.before.every((value) => value != null), true, 'last year has every month')
 })
 
-test('QV-111: the two cumulative lines are the All streams lines of QV-68 for each year and end at each year’s total of the Month tabs (TC-QV-101)', () => {
+test('QV-111: the two cumulative lines are the All streams lines of the cumulative years and end at each year’s total of the Month tabs (TC-QV-101)', () => {
   const yearOf = (months, today, excluded) => cumulativeYear(months, months.map((month) => monthCounts(defaultStreamReleases(state, profiles, month), windchillLinesOf(windchill, month))), today, excluded)
   for (const excluded of [[], ['DP']]) {
     const current = yearOf(now, '2026-12-21', excluded), previous = yearOf(before, '2026-12-21', excluded)

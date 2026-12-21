@@ -6,7 +6,7 @@ import { cachedWindchillReleases, releasesOnDays, windchillSupported, type Windc
 import type { DayRange } from './businessTime.ts'
 import { isCounted } from './pulseStreams.ts'
 
-// QV-68, MYD-25 Completed releases per stream and month, and their running total over a year — counted exactly as Pulse
+// QV-111, MYD-25 Completed releases per stream and month, and their running total over a year — counted exactly as Pulse
 // Check's Month tabs count them: an Azure stream's Releases count (completedCount: DP's Completed Releases, IOCC's
 // Completed, CP's, Content's releases, Tool Validations' tools as QV-64, custom streams by their rule, and the counts an
 // Admin entered for a month without data, QV-58), and a Windchill export's releases with a document dated in the month
@@ -79,18 +79,6 @@ export function cumulativeYear(months: string[], perMonth: StreamMonthCount[][],
   const streams = counted.map((name) => lineOf(name, months.map((_, index) => index < elapsed ? countOf(index, name) : 0)))
   const total = lineOf('All streams', months.map((_, index) => streams.reduce((sum, line) => sum + (line.monthly[index] ?? 0), 0)))
   return { months, elapsed, streams, total, excluded: names.filter((name) => !isCounted(excluded, name)) }
-}
-
-// QV-69 The panel's switches, remembered per person (personal views entry `pulse-cumulative`; in this browser without
-// them): a line per stream (on), the All streams line (off) and the columns of each month's sum (on).
-export const cumulativeViewKey = 'pulse-cumulative'
-export interface CumulativeSwitches { streams: boolean; all: boolean; sums: boolean }
-export const defaultSwitches: CumulativeSwitches = { streams: true, all: false, sums: true }
-export function readSwitches(value: unknown): CumulativeSwitches | undefined {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined
-  const input = value as Record<string, unknown>
-  const flag = (key: keyof CumulativeSwitches) => typeof input[key] === 'boolean' ? input[key] as boolean : defaultSwitches[key]
-  return { streams: flag('streams'), all: flag('all'), sums: flag('sums') }
 }
 
 // MYD-25 The dashboard source's rows: one per stream and month of the period up to the current month (a month with none
