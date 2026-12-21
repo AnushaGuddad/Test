@@ -14,7 +14,9 @@ description: How to build KPI tiles and charts in the Demand Planning app — Me
 - `.band-tint` — `src/fresh.css` (the tint of a tile or cell from the `--hl-*` tokens, with `.band-tint-warning` / `-over` / `-balanced` / `-spare`)
 - `Util` — `src/components/Util.tsx` (a utilization in the Utilization bands: ↑ red over, green balanced, ↓ blue spare; `unit={false}` in a table column whose header carries the %. Bands from the capacity settings: `{ overloadedAt, availableBelow }`)
 - `useSettingGear` — `src/usePageSettingsGear.ts` (the item ⚙ of a tile whose number a shared setting drives — rules in `ui-buttons`)
-- `ChartFrame` — `src/components/WorkloadCharts.tsx` (`legend`, `table`, `setTable`, `labels`, `legendAt`)
+- `ChartFrame` — `src/components/WorkloadCharts.tsx` (`legend`, `table`, `setTable`, `labels`, `legendAt`, `exportMenu`)
+- `ExportMenu` — `src/components/ExportMenu.tsx` (Export ▾ of a chart's Table view — Excel / CSV with DataTable's formats and permission — and, with `extra`, the chart image; pass it as `ChartFrame`'s `exportMenu`)
+- `chartPng` — `src/chartImage.ts` (a chart's SVG as a PNG with its title and legend, light theme, 2×)
 - `Panel` — `src/components/ui.tsx` (every chart sits in one; header rules in `ui-panels`)
 - `--viz-series-1` — `src/App.css` (Actual)
 - `--viz-series-2` — `src/App.css` (Planned)
@@ -34,6 +36,7 @@ description: How to build KPI tiles and charts in the Demand Planning app — Me
 ## Rules — charts
 
 - Every chart is inside `ChartFrame`: legend, **Data labels** toggle and **Table / Chart** toggle come with it, plus axis names (UI-17). A chart without a table view is not allowed.
+- A chart that may be exported gets **Export ▾** through `ChartFrame`'s `exportMenu`: an `ExportMenu` with the Table view's rows and, as `extra`, **Chart image (.png)** with `chartPng` (disabled with the reason while the Table view is shown). Never a second export menu or an own CSV writer.
 - **Measure colours are fixed everywhere**: Actual `var(--viz-series-1)`, Planned `var(--viz-series-2)`, Capacity `var(--viz-capacity)`. Per-Epic series take `epicSlots` in order. Never pick your own palette; never hard-code a hex.
 - Charts are inline SVG built like the existing ones in `src/components/WorkloadCharts.tsx` / `InsightCharts.tsx`; no external chart library.
 - **Size**: Width ⅓ / ½ / ⅔ / Full of the 6-column grid, Height Small / Medium / Large; owner sets it in the chart's pop-up (Display), Size… or Arrange; every viewer may resize for themselves with the resize handle; "Size: yours · Reset to default" on a chart with an own size; below 720 px full width, no handle. Use the existing chart-size code (`src/components/ChartSize.tsx`) — do not build a second one.

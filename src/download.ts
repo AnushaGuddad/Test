@@ -50,3 +50,7 @@ export function downloadPptx(contents: Uint8Array, filename: string) {
 export function downloadJson(contents: string, filename: string) {
   saveBlob(contents, 'application/json;charset=utf-8', filename)
 }
+
+export function downloadPng(contents: Blob, filename: string) {
+  saveBlob(contents, 'image/png', filename)
+}
