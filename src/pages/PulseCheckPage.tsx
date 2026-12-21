@@ -349,7 +349,7 @@ function PeriodPulse({ label, previous, previousWhy, months, days, about, runnin
   return <>
     <Metrics>
       <Metric label={`Releases · ${label}`} value={total} hint={previousWhy ?? `${previous}: ${totalBefore}`} />
-      <Metric label="Change" value={<>{compare(total, totalBefore)}</>} hint={previousWhy ?? `against ${previous}`} />
+      <Metric label="Change" value={previousWhy ? <span className="muted">—</span> : undefined} delta={previousWhy ? undefined : { value: total - totalBefore, against: previous, good: 'up' }} hint={previousWhy} />
       <Metric label="Features closed" value={flow.totals.Feature.closed} hint={`${flow.totals.Feature.created} opened`} />
       <Metric label="User Stories closed" value={flow.totals['User Story'].closed} hint={`${flow.totals['User Story'].created} opened`} />
     </Metrics>
