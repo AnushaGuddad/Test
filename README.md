@@ -560,7 +560,7 @@ Each role has default rights. The table of roles and their defaults is in TECHNI
 
 **Broadcasts**: an Admin or the Tool Owner shows the team a notice for a set number of days. IDs: BRD-01…BRD-12, LIM-705.
 
-**Links and tasks**: a broadcast can carry up to three links, to a page of the app or to a web page. IDs: BRD-13…BRD-20, BRD-21, LIM-712.
+**Links and tasks**: a broadcast can carry up to three links, to a page of the app or to a web page. The Page field is searchable and lists every page of the menu, in menu order, with its group: the built-in pages, the Release Details streams, the added pages of every group and the Admin pages. Someone who cannot open the page sees that their role cannot open it. IDs: BRD-13…BRD-20, BRD-21, BRD-37, LIM-712.
 
 ### Ask the app
 
