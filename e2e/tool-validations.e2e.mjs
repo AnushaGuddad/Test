@@ -120,10 +120,13 @@ const until = async (check, what) => { for (const end = Date.now() + 30000; Date
 const savedList = (writes, test = () => true) => [...writes].reverse().find((entry) => entry.path === 'tool-validations.json' && test(entry))
 const tabLabels = async (tabs) => (await tabs.getByRole('tab').allInnerTexts()).map((label) => label.trim())
 const selectedTab = async (tabs) => (await tabs.locator('[role=tab][aria-selected=true]').innerText()).trim()
+// TVL-76: Table · Source is a Segmented switch (a radio group), not a tab row.
+const viewSwitch = (page) => page.getByRole('radiogroup', { name: 'Table or source' })
+const selectedView = async (views) => (await views.locator('[role=radio][aria-checked=true]').innerText()).trim()
 // TVL-52, TVL-58: a source is a top tab of its own, named after it, with the sub tabs Table | Source.
 const openSource = async (page, tabs, name, view = 'Table') => {
   await tabs.getByRole('tab', { name, exact: true }).click()
-  await page.getByRole('tablist', { name: 'Table or source' }).getByRole('tab', { name: view, exact: true }).click()
+  await viewSwitch(page).getByRole('radio', { name: view, exact: true }).click()
 }
 const rowsOf = async (panel) => (await panel.locator('tbody tr').allInnerTexts()).map((row) => row.replace(/\s+/g, ' ').trim())
 // The azure-views.json the first scenario shares, so the second one opens with the same Tool Validations connection.
@@ -244,15 +247,15 @@ test('TC-TVL-07: the Tool Owner maps the Tool Validations query — its tools la
   assert.equal(await page.getByLabel('Days ahead').count(), 0)
   await shot(page, 'tool-list-tfs')
   // TVL-53: Table (first) | Source — the Source sub tab has Edit mapping… and no Merge / Remove….
-  const sub = page.getByRole('tablist', { name: 'Table or source' })
-  assert.deepEqual((await sub.getByRole('tab').allInnerTexts()).map((label) => label.trim()), ['Table', 'Source'])
-  assert.equal(await selectedTab(sub), 'Table')
-  await sub.getByRole('tab', { name: 'Source' }).click()
+  const sub = viewSwitch(page)
+  assert.deepEqual((await sub.getByRole('radio').allInnerTexts()).map((label) => label.trim()), ['Table', 'Source'])
+  assert.equal(await selectedView(sub), 'Table')
+  await sub.getByRole('radio', { name: 'Source' }).click()
   await panelTitled(page, 'Source').getByRole('button', { name: 'Edit mapping…' }).waitFor()
   assert.deepEqual(await panelTitled(page, 'Source').locator('.button-row button').allInnerTexts(), ['Edit mapping…'])
   assert.equal(await panelTitled(page, 'Tool List \\[TFS\\]').count(), 0, 'Table and Source never stack')
   await shot(page, 'tool-list-tfs-source')
-  await sub.getByRole('tab', { name: 'Table' }).click()
+  await sub.getByRole('radio', { name: 'Table' }).click()
 
   // TVL-10, TVL-40: the Master list has no ＋ Add tool… — tools come from the sources only; no legacy entry, so no
   // "Added by hand" filter and no notice about it.
@@ -317,8 +320,8 @@ test('TC-TVL-07: the Tool Owner maps the Tool Validations query — its tools la
   assert.deepEqual(await tabLabels(tabs), ['Expiry list', 'Master list', 'Tool List [TFS]', 'Tool register', 'Setup'])
   assert.equal(await selectedTab(tabs), 'Setup', 'Setup stays open after adding the source')
   await openSource(page, tabs, 'Tool register')
-  assert.deepEqual(await page.getByRole('tablist', { name: 'Table or source' }).getByRole('tab').allInnerTexts(), ['Table', 'Source'])
-  assert.equal(await page.getByRole('tablist', { name: 'Table or source' }).locator('[aria-selected=true]').innerText(), 'Table', 'Table opens first')
+  assert.deepEqual((await viewSwitch(page).getByRole('radio').allInnerTexts()).map((label) => label.trim()), ['Table', 'Source'])
+  assert.equal(await selectedView(viewSwitch(page)), 'Table', 'Table opens first')
   const own = panelTitled(page, 'Tool register')
   await own.locator('tbody tr').first().waitFor()
   const ownRows = await rowsOf(own)
@@ -327,7 +330,7 @@ test('TC-TVL-07: the Tool Owner maps the Tool Validations query — its tools la
   assert.match(ownRows[1], /^Polyspace R2024a — — .*\d{4} \(from the source\) Not merged yet$/, 'its due date read (no period: none needed, no default)')
   await shot(page, 'source-tab')
   // TVL-52: the Source sub tab — what it reads from, category, Guessed, merge state and the three actions.
-  await page.getByRole('tablist', { name: 'Table or source' }).getByRole('tab', { name: 'Source' }).click()
+  await viewSwitch(page).getByRole('radio', { name: 'Source' }).click()
   const details = panelTitled(page, 'Source')
   assert.match(await text(details), /Reads from .*Tool register.*2 rows Category Tool List Field mapping Guessed .*Master list Not merged yet: confirm the mapping/i)
   assert.equal(await details.getByRole('button', { name: 'Edit mapping…' }).isDisabled(), false)
@@ -343,7 +346,7 @@ test('TC-TVL-07: the Tool Owner maps the Tool Validations query — its tools la
   const merged = await until(() => savedList(writes, (entry) => entry.data.tools.some((tool) => tool.name === 'Polyspace')), 'the merge')
   assert.deepEqual(merged.data.tools.find((entry) => entry.name === 'LabVIEW').sources, { stream: { inSource: true }, 'tool-register': { inSource: true } }, 'one entry, both sources')
   assert.ok(merged.data.sources.find((source) => source.id === 'tool-register').mergedAt)
-  await page.getByRole('tablist', { name: 'Table or source' }).getByRole('tab', { name: 'Table' }).click()
+  await viewSwitch(page).getByRole('radio', { name: 'Table' }).click()
   await own.locator('tbody tr', { hasText: 'Polyspace' }).getByText('Merged', { exact: true }).waitFor()
 
   // TVL-14, TVL-40: removing the source (Setup → Sources) removes its tab and, in the same save, Polyspace (only in it);
@@ -1425,7 +1428,7 @@ test('TC-TVL-72: the Tool Owner removes the value lists — Is Tool Validated an
 
   // TVL-63: Edit mapping… of the Tool List [TFS] offers no calculated column (Validation Status), only the plain ones.
   await tabs.getByRole('tab', { name: 'Tool List [TFS]' }).click()
-  await page.getByRole('tablist', { name: 'Table or source' }).getByRole('tab', { name: 'Source' }).click()
+  await viewSwitch(page).getByRole('radio', { name: 'Source' }).click()
   await panelTitled(page, 'Source').getByRole('button', { name: 'Edit mapping…' }).click()
   const mapping = page.getByRole('dialog', { name: /mapping/i })
   await mapping.getByText('Intended Use', { exact: true }).waitFor()
@@ -1483,12 +1486,12 @@ test('TC-TVL-52: the Source sub tab belongs to its source — switching sources 
   const tabs = await openToolValidations(page)
   // TVL-58: each other source is a top tab of its own, in the order added; no Tool List [Other Source] tab.
   const sourceTabs = tabs
-  const views = page.getByRole('tablist', { name: 'Table or source' })
+  const views = viewSwitch(page)
   assert.deepEqual(await tabLabels(tabs), ['Expiry list', 'Master list', 'Tool List [TFS]', 'Tool register', 'Lab tools', 'Signed documents register', 'Setup'])
 
   // Source of the first source: its pop-up opens and is cancelled.
   await openSource(page, tabs, 'Tool register', 'Source')
-  assert.equal(await selectedTab(views), 'Source')
+  assert.equal(await selectedView(views), 'Source')
   const source = panelTitled(page, 'Source')
   await source.getByRole('button', { name: 'Remove…' }).click()
   const removeFirst = page.getByRole('dialog', { name: 'Remove the source Tool register' })
@@ -1498,9 +1501,9 @@ test('TC-TVL-52: the Source sub tab belongs to its source — switching sources 
   // The second source opens on its own Table sub tab (not on the Source of the first one), without any pop-up.
   await sourceTabs.getByRole('tab', { name: 'Lab tools', exact: true }).click()
   await panelTitled(page, 'Lab tools').waitFor()
-  assert.equal(await selectedTab(views), 'Table', 'the Source choice of Tool register does not carry over')
+  assert.equal(await selectedView(views), 'Table', 'the Source choice of Tool register does not carry over')
   assert.equal(await page.getByRole('dialog').count(), 0, 'no pop-up of the other source')
-  await views.getByRole('tab', { name: 'Source', exact: true }).click()
+  await views.getByRole('radio', { name: 'Source', exact: true }).click()
   assert.match(await text(source.locator('.settings-summary, dl').first()), /Lab tools|lab-tools/, 'its own reading')
   assert.equal(await page.getByRole('dialog').count(), 0, 'no pop-up carried over')
   await source.getByRole('button', { name: 'Remove…' }).click()
@@ -1512,11 +1515,11 @@ test('TC-TVL-52: the Source sub tab belongs to its source — switching sources 
 
   // The first source keeps its own choice (Source); the Validation Documents source has no Merge into master list….
   await sourceTabs.getByRole('tab', { name: 'Tool register', exact: true }).click()
-  assert.equal(await selectedTab(views), 'Source', 'each source keeps its own choice')
+  assert.equal(await selectedView(views), 'Source', 'each source keeps its own choice')
   assert.deepEqual(await source.locator('.button-row button').allInnerTexts(), ['Edit mapping…', 'Merge into master list…', 'Remove…'])
   await sourceTabs.getByRole('tab', { name: 'Signed documents register', exact: true }).click()
-  assert.equal(await selectedTab(views), 'Table', 'a source not opened before opens on Table')
-  await views.getByRole('tab', { name: 'Source', exact: true }).click()
+  assert.equal(await selectedView(views), 'Table', 'a source not opened before opens on Table')
+  await views.getByRole('radio', { name: 'Source', exact: true }).click()
   assert.equal(await source.getByRole('button', { name: 'Merge into master list…' }).count(), 0)
   assert.deepEqual(await source.locator('.button-row button').allInnerTexts(), ['Edit mapping…', 'Remove…'])
   assert.deepEqual(errors, [])
@@ -1566,7 +1569,7 @@ test('TC-TVL-68: each other source is a top tab named after it, in the order add
   await tabs.locator('[role=tab][aria-selected=true]', { hasText: 'Lab tools' }).waitFor()
   assert.equal(await selectedTab(tabs), 'Lab tools', 'the source the old sub tab row had open')
   await panelTitled(page, 'Lab tools').waitFor()
-  assert.equal(await selectedTab(page.getByRole('tablist', { name: 'Table or source' })), 'Table', 'its Table | Source sub tabs, Table first')
+  assert.equal(await selectedView(viewSwitch(page)), 'Table', 'its Table · Source switch, Table first')
   await shot(page, 'source-top-tabs')
   assert.deepEqual(errors, [])
   await context.close()
