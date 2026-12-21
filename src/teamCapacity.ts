@@ -269,43 +269,42 @@ export function teamCapacity({ items, month, settings, people = [], now = new Da
 type TeamCapacityModel = ReturnType<typeof teamCapacity>
 type PeriodRow = TeamCapacityModel['rows'][number]
 
-// CAP-91…CAP-93: Team Capacity over a PI or a Date range — the months (slices) of the period, each counted by teamCapacity
-// as its own month, then added up per person. A whole month counts as it does on its own, so a period of whole months is the
-// sum of its months. A month only partly in a Date range (slice.days) counts the person's employed working days in those days
-// (full capacity exact by day) and its PTO, holidays, standard deductions, planned, actual and ad-hoc hours pro-rated by
-// those days ÷ the person's employed working days of the month: Time Writing books hours per month, not per day (LIM-781).
-// Utilization, Plan status and Actual status are recomputed from the sums; the Plan status and Actual status filters apply
-// after the sums. Actuals not completed: a person (or the team) flagged in a month of the period whose check is open.
+// CAP-91…CAP-93: Team Capacity over a PI or a Date range — the whole months of the period, each counted by teamCapacity as
+// its own month, then added up per person, so a period is the sum of its months. Product owner, 21 Dec 2026: whole
+// months only — a month only partly in a Date range (slice.days) is left out, not pro-rated (Time Writing books hours per
+// month, not per day; LIM-781); wholeMonths names the months counted and left out. Utilization, Plan status and Actual
+// status are recomputed from the sums; the Plan status and Actual status filters apply after the sums. Actuals not
+// completed: a person (or the team) flagged in a month of the period whose check is open.
 export interface PeriodSlice { month: string; days?: { from: string; to: string } }
-const clipDays = (month: string, days: { from: string; to: string }, profile: { joinedOn?: string; leftOn?: string }) => employedDays(month, {
-  joinedOn: profile.joinedOn && profile.joinedOn > days.from ? profile.joinedOn : days.from,
-  leftOn: profile.leftOn && profile.leftOn < days.to ? profile.leftOn : days.to,
-})
-// The share of a person's month that a slice counts: 1 for a whole month.
-export function sliceShare(month: string, days: PeriodSlice['days'], name: string, settings: CapacitySettings, monthDays: number) {
-  if (!days || monthDays <= 0) return { share: 1, days: monthDays }
-  const profile = profileOf(name, settings)
-  const inside = clipDays(month, days, { joinedOn: profile?.joinedOn ?? (settings.defaultJoinedOn || undefined), leftOn: profile?.leftOn })
-  return { share: inside / monthDays, days: inside }
+export function wholeMonths(slices: readonly PeriodSlice[]): { counted: string[]; left: PeriodSlice[] } {
+  return { counted: slices.filter((slice) => !slice.days).map((slice) => slice.month), left: slices.filter((slice) => Boolean(slice.days)) }
 }
-const workingDaysIn = (month: string, days?: PeriodSlice['days']) => days ? clipDays(month, days, {}) : employedDays(month)
+// CAP-93: the line of the period bar and of the ⓘ — the months counted and the days left out ("Counts April 2026 – May
+// 2026; 1 Jun 2026 – 15 Jun 2026 is left out (whole months only)."); '' for a period of whole months only.
+export function wholeMonthsText(slices: readonly PeriodSlice[], monthName: (month: string) => string, dayName: (day: string) => string): string {
+  const { counted, left } = wholeMonths(slices)
+  if (!left.length) return ''
+  const months = counted.length === 0 ? '' : counted.length === 1 ? monthName(counted[0]) : `${monthName(counted[0])} – ${monthName(counted[counted.length - 1])}`
+  const out = left.map((slice) => `${dayName(slice.days!.from)} – ${dayName(slice.days!.to)}`).join(' and ')
+  return counted.length
+    ? `Counts ${months}; ${out} ${left.length === 1 ? 'is' : 'are'} left out (whole months only).`
+    : `No whole month in this range: ${out} ${left.length === 1 ? 'is' : 'are'} left out (whole months only), so nothing is counted.`
+}
 export function teamCapacityPeriod(input: Omit<TeamCapacityInput, 'month'>, slices: readonly PeriodSlice[], filter: TeamCapacityFilter = {}) {
-  if (!slices.length) throw new Error('Choose a period with at least one month.')
+  const { counted } = wholeMonths(slices)
+  if (!counted.length) throw new Error('Choose a period with at least one whole month.')
   const { planStatuses, actualStatuses, ...rowFilter } = filter
-  const months = slices.map((slice) => ({ slice, model: teamCapacity({ ...input, month: slice.month }, rowFilter) }))
+  const months = counted.map((month) => ({ model: teamCapacity({ ...input, month }, rowFilter) }))
   const last = months[months.length - 1].model
   const { settings } = input
-  const scaled = ['grossHours', 'holidayHours', 'ptoHours', 'sharedHours', 'capacityHours', 'plannedHours', 'actualHours', 'adhocPlannedHours', 'adhocActualHours', 'remainingHours', 'ownPlannedHours', 'ownActualHours'] as const
+  const summed = ['grossHours', 'holidayHours', 'ptoHours', 'sharedHours', 'capacityHours', 'plannedHours', 'actualHours', 'adhocPlannedHours', 'adhocActualHours', 'remainingHours', 'ownPlannedHours', 'ownActualHours'] as const
   const merged = new Map<string, PeriodRow & { flagged: boolean }>()
-  for (const { slice, model } of months) for (const row of model.rows) {
-    const { share, days } = sliceShare(slice.month, slice.days, row.name, settings, row.employedDays)
-    if (days <= 0) continue
+  for (const { model } of months) for (const row of model.rows) {
     const known = merged.get(row.name)
-    const part = Object.fromEntries(scaled.map((key) => [key, row[key] * share])) as Record<typeof scaled[number], number>
     const flagged = row.actualStatus === 'Actuals not completed'
-    if (!known) { merged.set(row.name, { ...row, ...part, employedDays: days, tasks: [...row.tasks], flagged }); continue }
-    for (const key of scaled) known[key] += part[key]
-    known.employedDays += days; known.tasks.push(...row.tasks); known.flagged ||= flagged; known.history ||= row.history
+    if (!known) { merged.set(row.name, { ...row, tasks: [...row.tasks], flagged }); continue }
+    for (const key of summed) known[key] += row[key]
+    known.employedDays += row.employedDays; known.tasks.push(...row.tasks); known.flagged ||= flagged; known.history ||= row.history
     // The latest month's region and role (People can change them between months).
     known.region = row.region; known.role = row.role
   }
@@ -325,7 +324,7 @@ export function teamCapacityPeriod(input: Omit<TeamCapacityInput, 'month'>, slic
   const roster = union(months.map(({ model }) => model.options.people), (name) => name).sort((a, b) => a.localeCompare(b))
   return {
     ...last,
-    month: last.month, workingDays: slices.reduce((days, slice) => days + workingDaysIn(slice.month, slice.days), 0), rows, totals,
+    month: last.month, workingDays: months.reduce((days, { model }) => days + model.workingDays, 0), rows, totals,
     adhocTotals: adhocSums(rows), history: months.some(({ model }) => model.history),
     actualsWindow: (open ?? last).actualsWindow,
     actualsNotCompleted: rows.filter((row) => row.actualStatus === 'Actuals not completed').length,

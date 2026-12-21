@@ -413,7 +413,7 @@ So each stream is set up once for the team, and every page counts its releases t
 - **Ad-hoc:** Ad-hoc plan (h) and Ad-hoc actual (h) are the hours of Tasks added after the month's planning lock.
 - **Who is listed:** everyone in the team for the month, without people marked Not part of the team, roles not counted and people not employed in the month.
 - **Tabs:** Team members first, then Team overview's Workload, Streams, Plan quality, Old Calculation and Definitions.
-- **Period:** Show: Selected month / PI / Date range; over a PI or a date range every figure is the sum of its months, and a month only partly in the range counts its working days in it.
+- **Period:** Show: Selected month / PI / Date range; over a PI or a date range every figure is the sum of its whole months, and a month only partly in a date range is left out.
 
 So the team sees at once who has room and who is overloaded, from the same hours everyone writes in **Time Writing**.
 
@@ -992,7 +992,7 @@ PI Review reads your headings and still the built-in ones and the earlier format
 
 The page has tabs. **Team members** is the first: the table described in the steps below. After it come Team overview's tabs: **Workload** (Team overview's Capacity and workload), **Streams**, **Plan quality**, **Old Calculation** and **Definitions**. Each of these works as on Team overview, with its own **Year**, **Quarter** and **Month** and filters at the top of the tab.
 
-1. Choose the month in the top bar. To see a longer period, choose **Show: PI** (pick the PI) or **Show: Date range** (From and To) on the page's row; **Selected month** goes back to the top-bar month. For a PI or a Date range every figure is the sum of the months of the period; a month only partly in the range counts the working days of it in the range, and its booked hours by that share. Utilization and the statuses are worked out again from the sums. Your choice is kept in this browser.
+1. Choose the month in the top bar. To see a longer period, choose **Show: PI** (pick the PI) or **Show: Date range** (From and To) on the page's row; **Selected month** goes back to the top-bar month. For a PI or a Date range every figure is the sum of the months of the period. Whole months only: a month only partly in a Date range is left out (Time Writing books hours per month), and the line under the period names the months counted and the days left out; a range without a whole month counts nothing. Utilization and the statuses are worked out again from the sums. Your choice is kept in this browser.
 2. Narrow the team with **Region**, **Role** or **Team member**, the work with **Stream** (the capacity stays each member's own), and the rows with **Status**. **Reset filters** clears them.
 3. Read **Team workload**. It opens grouped by **Role**, then by **Region**, each group with its subtotals. Change the grouping with **Group by** on the filters' line, after Reset filters; your choice (also no grouping) is kept, and **Reset layout** goes back to Role and Region.
 4. Choose one member to see their Time Writing Tasks of the month.

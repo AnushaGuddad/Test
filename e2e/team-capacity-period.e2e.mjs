@@ -4,8 +4,9 @@ import { seedState } from '../src/seed.ts'
 import { connectionPresetsFixture as connectionPresets } from '../tests/fixtures/connectionPresets.mjs'
 import { infoText, navigate, openPage, startApp } from './helpers.mjs'
 
-// CAP-91…CAP-93 (TC-CAP-62): Team Capacity → Show: Date range — the figures of the range are the sums of its months, a
-// partial month counts its working days in the range, the month view stays as before. Synthetic data only. Every step
+// CAP-91…CAP-93 (TC-CAP-62): Team Capacity → Show: Date range — the figures of the range are the sums of its whole months;
+// a month only partly in the range is left out and the page says so (whole months only); a range without a whole month
+// counts nothing; the month view stays as before. Synthetic data only. Every step
 // waits for what it needs, never for a time (CI-12). E2E_SHOTS=<folder>: a screenshot of the page in a Date range.
 let app
 before(async () => { app = await startApp() })
@@ -35,10 +36,8 @@ const tileValue = async (page, label) => Number((await tile(page, label).locator
 const labels = ['Full capacity (h)', 'Standard deductions (h)', 'Available (h)', 'Planned work (h)', 'Actual work (h)']
 const readTiles = async (page) => Object.fromEntries(await Promise.all(labels.map(async (label) => [label, await tileValue(page, label)])))
 const chooseMonth = async (page, key, name) => { await page.locator('header.topbar input[aria-label="Month"]').fill(key); await page.getByText(`Capacity in ${name} ${year} after`, { exact: false }).waitFor() }
-// Mon–Fri days of a span (both included), UTC.
-const weekdays = (from, to) => { let days = 0; for (let at = new Date(`${from}T00:00:00Z`); at.toISOString().slice(0, 10) <= to; at.setUTCDate(at.getUTCDate() + 1)) if (at.getUTCDay() % 6) days += 1; return days }
 
-test('TC-CAP-62: Team Capacity → Date range — the figures are the sums of the months; a partial month counts its working days; Selected month as before', async () => {
+test('TC-CAP-62: Team Capacity → Date range — the figures are the sums of the whole months; a partial month is left out; a range with no whole month counts nothing; Selected month as before', async () => {
   const { page, context, errors } = await openPage(app, { roles: true, ...initial, scale: shots ? 2 : undefined, width: 1440 })
   // A day after May's Actuals not completed window, so the statuses do not depend on the real date.
   await page.clock.setFixedTime(new Date(Date.UTC(year, 6, 15, 12)))
@@ -62,14 +61,20 @@ test('TC-CAP-62: Team Capacity → Date range — the figures are the sums of th
   const range = await readTiles(page)
   for (const label of labels) assert.ok(Math.abs(range[label] - april[label] - may[label]) <= 1, `${label}: ${range[label]} is April ${april[label]} + May ${may[label]}`)
   // ⓘ says how a range is counted.
-  assert.match(await infoText(page, page.locator('.panel').filter({ has: page.getByRole('heading', { name: 'Team workload' }) })), /Every figure is the sum of the months of the period/)
+  assert.match(await infoText(page, page.locator('.panel').filter({ has: page.getByRole('heading', { name: 'Team workload' }) })), /Whole months only: a month only partly in a Date range is left out/)
   if (shots) await page.screenshot({ path: `${shots}/cap-range.png`, fullPage: false })
-  // A partial month: 1–15 April counts its working days — full capacity = 2 people × weekdays × 8 h.
+  // A partial month is left out: 1 April – 15 May counts April only, and the period bar says so.
+  await page.getByLabel('To', { exact: true }).fill(`${year}-05-15`)
+  const counted = page.locator('.team-capacity-counted')
+  await counted.getByText(`Counts April ${year};`, { exact: false }).waitFor()
+  assert.match(await counted.innerText(), /is left out \(whole months only\)\.$/)
+  await tile(page, 'Planned work (h)').getByText('200', { exact: true }).waitFor()
+  assert.deepEqual(await readTiles(page), april, '1 April – 15 May is April exactly')
+  // No whole month: 1–15 April counts nothing, with the notice and no tiles.
   await page.getByLabel('To', { exact: true }).fill(`${year}-04-15`)
-  const full = 2 * weekdays(`${year}-04-01`, `${year}-04-15`) * 8
-  await tile(page, 'Full capacity (h)').getByText(full.toLocaleString('en'), { exact: true }).waitFor()
-  const share = weekdays(`${year}-04-01`, `${year}-04-15`) / weekdays(`${year}-04-01`, `${year}-04-30`)
-  assert.ok(Math.abs(await tileValue(page, 'Planned work (h)') - 200 * share) <= 0.5, 'planned hours by the share of the working days')
+  await page.locator('.team-capacity-nothing').getByText('No whole month in this range', { exact: false }).waitFor()
+  await page.getByText('Nothing counted in this range.', { exact: true }).waitFor()
+  assert.equal(await page.locator('.metric-grid article').count(), 0)
   // Remembered; back to Selected month the page is the month as before.
   await page.reload()
   await page.locator('.sidebar nav').waitFor()

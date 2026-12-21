@@ -184,7 +184,7 @@ NPRA Hours are a separate Feature category and do not change utilization. Only w
 
 **Team Capacity tabs** (CAP-87…CAP-90): the first tab, **Team members**, is Team Capacity as before. Then come Team overview's tabs: **Workload**, **Streams**, **Plan quality**, **Old Calculation** and **Definitions**. Each has its own Year / Quarter / Month and filters, so the numbers match Team overview. Added tabs (＋ Add tab) come last. Rights do not change.
 
-**Team Capacity by PI and Date range** (CAP-91…CAP-93): Team members has the Release pages' control **Show: Selected month / PI / Date range**. Selected month (the top-bar month) is the default and works as before. For a PI or a Date range every figure is the sum of the months of the period; a month only partly in the range counts its working days in it. Utilization and the statuses are worked out from the sums. ⓘ says how.
+**Team Capacity by PI and Date range** (CAP-91…CAP-93): Team members has the Release pages' control **Show: Selected month / PI / Date range**. Selected month (the top-bar month) is the default and works as before. For a PI or a Date range every figure is the sum of the months of the period — whole months only: a month only partly in a Date range is left out, and the period bar and ⓘ say which months are counted. Utilization and the statuses are worked out from the sums. ⓘ says how.
 
 **Charts on Team Capacity** (PGB-39): KPI tiles and charts over the Team workload table.
 

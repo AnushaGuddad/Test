@@ -1664,3 +1664,4 @@ input[type=color].pir-colour{width:64px;height:36px;padding:2px !important;min-w
 /* CAP-91: Team Capacity's period bar (Show, PI or From / To) wraps its fields; on a phone it takes its own line. */
 .team-capacity-page>.page-toolbar-bar>.page-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}
 @media(max-width:760px){.team-capacity-page>.page-toolbar-bar{flex-wrap:wrap;row-gap:8px}.team-capacity-page>.page-toolbar-bar>.page-bar{flex-basis:100%}}
+.team-capacity-page .team-capacity-counted{flex-basis:100%}

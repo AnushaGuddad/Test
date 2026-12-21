@@ -10,9 +10,9 @@ import type { Bands } from '../dashboard'
 import { actualTint, adhocCell, teamCapacityColumns } from '../teamCapacityColumns'
 import { countedFromText, share, utilOf, type TeamCapacityRow } from '../teamCapacityColumnSpecs'
 import { recordJob } from '../backgroundJobs'
-import { formatDate, formatHours, monthName } from '../format'
+import { formatDate, formatHours, formatShortDate, monthName } from '../format'
 import { linkProfile } from '../people'
-import { adhocSums, capacitySums, taskSums, teamCapacity, teamCapacityPeriod, teamCapacityActualStatuses, teamCapacityPlanStatuses, type CapacitySums, type TeamCapacityActualStatus, type TeamCapacityFilter, type TeamCapacityPlanStatus, type TeamCapacityTask } from '../teamCapacity'
+import { adhocSums, capacitySums, taskSums, teamCapacity, teamCapacityPeriod, wholeMonths, wholeMonthsText, teamCapacityActualStatuses, teamCapacityPlanStatuses, type CapacitySums, type TeamCapacityActualStatus, type TeamCapacityFilter, type TeamCapacityPlanStatus, type TeamCapacityTask } from '../teamCapacity'
 import type { AzureWorkspace } from '../useAzureWorkspace'
 import type { GitStorage } from '../useGitStorage'
 import { ReadOnlyContext, useWriteBlock } from '../useCan'
@@ -77,7 +77,11 @@ export function TeamCapacityPage({ azure, store, month, git, team, historyCutoff
   // pages' one period control (QV-84), remembered per person; no All months (hours are added up, CAP-92).
   const period = useReleasePeriod('teamcapacity', month, azure, { allMonths: false })
   const ranged = period.shown.kind === 'pi' || period.shown.kind === 'range'
-  const periodName = ranged ? period.shown.label : monthName(month)
+  // CAP-92 (product owner, 21 Dec 2026): whole months only — a month only partly in a Date range is left out.
+  const whole = ranged ? wholeMonths(period.shown.slices) : undefined
+  const wholeText = ranged ? wholeMonthsText(period.shown.slices, monthName, (day) => formatShortDate(day)) : ''
+  const nothingCounted = Boolean(whole && whole.counted.length === 0)
+  const periodName = !ranged ? monthName(month) : whole?.left.length && whole.counted.length ? (whole.counted.length === 1 ? monthName(whole.counted[0]) : `${monthName(whole.counted[0])} – ${monthName(whole.counted[whole.counted.length - 1])}`) : period.shown.label
   const membersShown = shownTab === membersKey
   const [linking, setLinking] = useState<string | null>(null)
   // CAP-70: linking changes the People profiles, as the People drawer does (Edit people); PAL-04: saved to Git at once,
@@ -102,8 +106,9 @@ export function TeamCapacityPage({ azure, store, month, git, team, historyCutoff
     actualFree: sums.capacityHours - sums.actualHours,
   })
   const statusValue = [...(filter.planStatuses ?? []).map(status => `plan:${status}`), ...(filter.actualStatuses ?? []).map(status => `actual:${status}`)]
-  // CAP-92: a PI or a Date range adds up its months (teamCapacityPeriod); Selected month is counted as before.
-  const slicesKey = ranged ? JSON.stringify(period.shown.slices) : ''
+  // CAP-92: a PI or a Date range adds up its whole months (teamCapacityPeriod); Selected month is counted as before. A
+  // range without a whole month counts nothing (the notice below; the selected month is computed only to keep the hooks).
+  const slicesKey = ranged && !nothingCounted ? JSON.stringify(period.shown.slices) : ''
   const slices = useMemo(() => slicesKey ? JSON.parse(slicesKey) as typeof period.shown.slices : undefined, [slicesKey])
   const model = useMemo(() => slices ? teamCapacityPeriod({ items: azure.items, settings, people }, slices, filter) : teamCapacity({ items: azure.items, month, settings, people }, filter), [azure.items, month, settings, people, filter, slices])
   const check = model.actualsWindow
@@ -136,10 +141,10 @@ export function TeamCapacityPage({ azure, store, month, git, team, historyCutoff
   const { totals } = model
   const teamAdhoc = adhocOf(model.adhocTotals)
   // CAP-79: the months before the cut-off of the Historical hours count the imported hours (HIS-05).
-  const historicalUntil = historyCutoff && (slices?.[0]?.month ?? month) < historyCutoff ? monthName(historyCutoff) : ''
+  const historicalUntil = historyCutoff && (whole?.counted[0] ?? month) < historyCutoff ? monthName(historyCutoff) : ''
   // CAP-93: the ⓘ line of a PI or a Date range — how it is counted.
   const range = period.shown.range
-  const periodInfo = !ranged || !range ? '' : `Period: ${periodName}${period.shown.kind === 'pi' ? `, its months ${(period.shown.months ?? []).map(monthName).join(', ')} (each month whose 15th day is inside the PI's dates)` : ` (${rangeDays(range).toLocaleString('en')} days, both included)`}. Every figure is the sum of the months of the period, each month counted as on its own; utilization and the statuses are worked out again from the sums. A month only partly in a Date range counts the working days of it in the range: full capacity by those days, and its PTO, holidays, standard deductions, planned and actual hours by the share of the person's working days of the month in the range (Time Writing books hours per month, not per day). Actuals not completed is checked in a month of the period whose check is open. `
+  const periodInfo = !ranged || !range ? '' : `Period: ${period.shown.label}${period.shown.kind === 'pi' ? `, its months ${(period.shown.months ?? []).map(monthName).join(', ')} (each month whose 15th day is inside the PI's dates)` : ` (${rangeDays(range).toLocaleString('en')} days, both included)`}. Whole months only: a month only partly in a Date range is left out, because Time Writing books hours per month, not per day.${wholeText ? ` ${wholeText}` : ''} Every figure is the sum of the months counted, each month counted as on its own; utilization and the statuses are worked out again from the sums. Actuals not completed is checked in a month of the period whose check is open. `
   const historyInfo = historyCutoff ? ` Hours before ${monthName(historyCutoff)} from Historical hours (Admin → Data & history → Historical hours); from ${monthName(historyCutoff)} on, Azure DevOps — never both for a month.` : ''
   const source = linking ? settings.profiles?.[linking] : undefined
   // CAP-70, PAL-04: the same change of the profiles as Admin's People drawer — one commit to Git at once with its
@@ -160,10 +165,11 @@ export function TeamCapacityPage({ azure, store, month, git, team, historyCutoff
   }
   // PUB-11: the filters as set, for a published file (Team member: names — PUB-09).
   const publishFilters = [{ label: 'Region', values: [...(filter.regions ?? [])] }, { label: 'Role', values: [...(filter.roles ?? [])] }, { label: 'Team member', values: [...(filter.people ?? [])], person: true }, { label: 'Stream', values: [...(filter.streams ?? [])] }, { label: 'Status', values: [...statusValue] }]
-  return <Page className="team-capacity-page" publishFilters={publishFilters} bar={membersShown ? period.bar : undefined} intro={`Capacity in ${periodName} after PTO, regional holidays and standard deductions, beside the planned and actual work${historicalUntil ? ` — from Historical hours, as every month before ${historicalUntil}` : ''}.`} actions={actions}>
+  return <Page className="team-capacity-page" publishFilters={publishFilters} bar={membersShown ? <>{period.bar}{wholeText && <small className="muted team-capacity-counted">{wholeText}</small>}</> : undefined} intro={`Capacity in ${periodName} after PTO, regional holidays and standard deductions, beside the planned and actual work${historicalUntil ? ` — from Historical hours, as every month before ${historicalUntil}` : ''}.`} actions={actions}>
     {tabsUi.notice}
     {withTabs(<>
     {period.notice}
+    {nothingCounted ? <><Notice tone="warning" className="team-capacity-nothing">{wholeText} Choose a range that holds at least one whole month, a PI, or Selected month.</Notice><EmptyState title="Nothing counted in this range." detail="Team Capacity counts whole months only." /></> : <>
     <Metrics people={model.rows.length}>
       <Metric label="Full capacity (h)" setting={gear('fullCapacity')} value={hours(totals.grossHours)} />
       <Metric label="PTO (h)" setting={gear('pto')} value={hours(totals.ptoHours)} hint="Actual when recorded, otherwise planned" />
@@ -212,10 +218,11 @@ export function TeamCapacityPage({ azure, store, month, git, team, historyCutoff
     </TablePanel>
     {/* PGB-39: the Insights over the rows above (with the table's filters). */}
     <BuiltinInsights page="teamcapacity" dataset={teamCapacityDataset(model.rows, periodName)} />
-    {selected && <TablePanel title={`${selected.name} · Time Writing`} detail={`Counted from ${countedFromText(selected)}`} count={`${selected.tasks.length} of ${selected.tasks.length} tasks`} info={`Original Estimate and Completed Work from the ${ranged ? `Tasks of every month of ${periodName} (a month only partly in a Date range lists all its Tasks; the figures above count its share)` : `selected month's Tasks`}.${historicalUntil ? ` Before ${historicalUntil} these are the rows of the imported Historical hours, marked (Historical hours): no link (they are not in Azure DevOps), and an Epic or Feature ID only where the row names one in the fetched data.` : ''}`}>
+    {selected && <TablePanel title={`${selected.name} · Time Writing`} detail={`Counted from ${countedFromText(selected)}`} count={`${selected.tasks.length} of ${selected.tasks.length} tasks`} info={`Original Estimate and Completed Work from the ${ranged ? `Tasks of ${periodName} (whole months only)` : `selected month's Tasks`}.${historicalUntil ? ` Before ${historicalUntil} these are the rows of the imported Historical hours, marked (Historical hours): no link (they are not in Azure DevOps), and an Epic or Feature ID only where the row names one in the fetched data.` : ''}`}>
       <DataTable className="team-capacity-striped" id="team-capacity-person" columns={taskColumns} rows={selected.tasks} rowKey={task => task.key} exportName="Team member Time Writing" publishPeople={{ kind: 'one' }}
         groupFilter filterByColumn={false} groupTotals={tasks => { const sums = taskSums(tasks); return { plan: sums.originalEstimate ?? '', actual: sums.completedWork ?? '' } }} empty={`No Tasks in ${periodName}.`} />
     </TablePanel>}
+    </>}
     </>)}
     {tabsUi.dialogs}
     {linking && source && <SamePersonDialog eyebrow="TEAM CAPACITY · SAME PERSON" from={linking} profile={source} blocked={blocked}

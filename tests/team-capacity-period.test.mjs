@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { defaultCapacitySettings } from '../src/capacity.ts'
-import { sliceShare, teamCapacity, teamCapacityPeriod } from '../src/teamCapacity.ts'
+import { teamCapacity, teamCapacityPeriod, wholeMonths, wholeMonthsText } from '../src/teamCapacity.ts'
 import { releasePeriodOf } from '../src/releasePeriod.ts'
 import { rangeSlices } from '../src/pulseRange.ts'
 
-// CAP-91…CAP-93 Team Capacity over a PI or a Date range: the months of the period added up per person, a partial month by
-// its working days in the range, utilization and statuses from the sums. Synthetic data only.
+// CAP-91…CAP-93 Team Capacity over a PI or a Date range: the whole months of the period added up per person (a month only
+// partly in a Date range is left out — whole months only), utilization and statuses from the sums. Synthetic data only.
 const item = (id, workItemType, title, fields = {}) => ({
   id, key: `org/project/${id}`, workItemType, title, state: 'Active', tags: '', assignedTo: '',
   areaPath: '', iterationPath: '', organization: 'org', project: 'project', syncedAt: '', url: '', ...fields,
@@ -63,25 +63,29 @@ test('CAP-92: utilization and the statuses are worked out again from the sums, a
   assert.equal(onlyBen.totals.capacityHours, ben.capacityHours)
 })
 
-test('CAP-92: a month only partly in a Date range counts its working days in the range; the booked hours by that share', () => {
-  // 16–30 Nov 2026: 11 of the 21 working days of November.
-  const slices = rangeSlices({ from: '2026-11-16', to: '2026-11-30' })
-  assert.deepEqual(slices, [{ month: '2026-11', days: { from: '2026-11-16', to: '2026-11-30' } }])
-  const month = teamCapacity({ ...input, month: '2026-11' })
+test('CAP-92: whole months only — a month only partly in a Date range is left out, not pro-rated (TC-CAP-61)', () => {
+  // 1 Oct – 15 Nov 2026: October counts in full, 1–15 November is left out.
+  const slices = rangeSlices({ from: '2026-10-01', to: '2026-11-15' })
+  assert.deepEqual(wholeMonths(slices), { counted: ['2026-10'], left: [{ month: '2026-11', days: { from: '2026-11-01', to: '2026-11-15' } }] })
+  const october = teamCapacity({ ...input, month: '2026-10' })
   const period = teamCapacityPeriod(input, slices)
-  const ana = month.rows.find((row) => row.name === 'Ana'), part = period.rows.find((row) => row.name === 'Ana')
-  assert.equal(ana.employedDays, 21)
-  assert.equal(part.employedDays, 11)
-  assert.equal(part.grossHours, 11 * 8, 'full capacity by the working days in the range')
-  const share = 11 / 21
-  close(pick(part), { holidayHours: ana.holidayHours * share, sharedHours: ana.sharedHours * share, capacityHours: ana.capacityHours * share, plannedHours: ana.plannedHours * share, actualHours: ana.actualHours * share }, 'Ana')
-  assert.equal(period.workingDays, 11)
-  // Cora joined on 16 Nov: all her November days are in the range — her whole month.
-  const cora = period.rows.find((row) => row.name === 'Cora')
-  assert.equal(cora.employedDays, month.rows.find((row) => row.name === 'Cora').employedDays)
-  assert.equal(sliceShare('2026-11', { from: '2026-11-16', to: '2026-11-30' }, 'Cora', settings, 11).share, 1)
-  // 1–13 Nov: before Cora joined — not in the period.
-  assert.equal(teamCapacityPeriod(input, rangeSlices({ from: '2026-11-01', to: '2026-11-13' })).rows.some((row) => row.name === 'Cora'), false)
+  assert.deepEqual(period.rows.map(pick), october.rows.map(pick), 'the period is October exactly')
+  assert.deepEqual(period.totals, october.totals)
+  assert.equal(period.workingDays, october.workingDays)
+  // Cora joined on 16 Nov: November is left out, so she is not in the period.
+  assert.equal(period.rows.some((row) => row.name === 'Cora'), false)
+  assert.deepEqual(period.rows[0].tasks.map((entry) => entry.id).sort(), [31, 93], 'only the Tasks of the whole months')
+  const day = (value) => value
+  assert.equal(wholeMonthsText(slices, (month) => month, day), 'Counts 2026-10; 2026-11-01 – 2026-11-15 is left out (whole months only).')
+  assert.equal(wholeMonthsText(rangeSlices({ from: '2026-10-01', to: '2026-11-30' }), (month) => month, day), '', 'whole months: nothing to say')
+  assert.equal(wholeMonthsText(rangeSlices({ from: '2026-09-16', to: '2026-11-15' }), (month) => month, day), 'Counts 2026-10; 2026-09-16 – 2026-09-30 and 2026-11-01 – 2026-11-15 are left out (whole months only).')
+})
+
+test('CAP-92: a Date range without a whole month counts nothing and says so (TC-CAP-61)', () => {
+  const slices = rangeSlices({ from: '2026-11-01', to: '2026-11-15' })
+  assert.deepEqual(wholeMonths(slices).counted, [])
+  assert.match(wholeMonthsText(slices, (month) => month, (value) => value), /^No whole month in this range: 2026-11-01 – 2026-11-15 is left out \(whole months only\), so nothing is counted\.$/)
+  assert.throws(() => teamCapacityPeriod(input, slices), /at least one whole month/)
 })
 
 test('CAP-92: a PI counts its whole months, the same as their sum', () => {
@@ -99,7 +103,7 @@ test('CAP-91: Selected month stays as before — one whole month is that month e
   assert.deepEqual(period.rows.map(pick), month.rows.map(pick))
   assert.deepEqual(period.rows.map((row) => [row.planStatus, row.actualStatus]), month.rows.map((row) => [row.planStatus, row.actualStatus]))
   assert.deepEqual(period.totals, month.totals)
-  assert.throws(() => teamCapacityPeriod(input, []), /at least one month/)
+  assert.throws(() => teamCapacityPeriod(input, []), /at least one whole month/)
 })
 
 test('CAP-92: Actuals not completed over a period — a person flagged in a month of the period whose check is open', () => {
