@@ -341,7 +341,7 @@ test('HLP-16: page, feature, editor and custom page capabilities follow the live
 })
 
 test('HLP-17: every concept of the User guide is the top answer to "concept of <area>" and "what is <area>", formatted, with places that exist (TC-HLP-17)', () => {
-  const guide = sources[0].source
+  const guide = sources[0].source.replace(/\r\n?/g, '\n') // a Windows checkout has CRLF line ends
   const chapter = guide.split('\n## Concepts\n')[1].split('\n## ')[0]
   const headings = [...chapter.matchAll(/^### (.+ concept)$/gm)].map((match) => match[1])
   assert.ok(headings.length >= 10, `at least ten concepts: ${headings.length}`)
