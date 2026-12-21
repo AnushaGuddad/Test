@@ -5667,7 +5667,7 @@ Test data for this section (TD-REC): TD-RSK and TD-IMP, with a few risks, improv
 
 **TC-REC-29 Co-owners of the records pages** — Req REC-29, REC-30, REC-31 — L1 `records-owners-history.test.mjs` ("REC-29…REC-31: Risks, Improvements and AI Initiatives have co-owners in builtin-page-tabs.json — named by the Tool Owner, given the kind’s manage rights on the page; no tabs (TC-REC-29)"). Expected: the co-owners are kept as work e-mails (not an e-mail dropped), a records page keeps no tabs, only the Tool Owner names them, a co-owner has the manage rights on the page, never in View as or before the file is read.
 
-**TC-REC-30 A co-owner of Risks; a change in the drawer is in the History** — Req REC-29…REC-35, REC-02, REC-05 — **UAT** (UC-49) — L1 `records-owners-history.test.mjs` ("REC-32: an entry opens in the drawer from its row, with its fields and its History (ChangeHistory) last; Edit and Remove by the row’s rights (TC-REC-30)"); E2E `records-owners-history.e2e.mjs` ("TC-REC-30: the Tool Owner names a co-owner of Risks; a change made in the drawer is in the risk’s History; the co-owner changes anyone’s risk"). Pre: access.json with Tom Owner a Tool Owner and Tia Member a Team Member; risks/risks.json with one risk "Supplier delay" recorded by Ken Ito; the Time Writing data fetched. Steps: 1. As Tia open Risks; click the row. 2. As Tom open Risks, ⋯ → Co-owners…, tick Tia Member, Save to Git. 3. Click the row; Edit; type a description; Save to Git. 4. As Tia open Risks; click the row. Expected: (1) no Change… on the row; the drawer's Edit is disabled with "You can change the risks you recorded; this one was recorded by Ken Ito."; (2) builtin-page-tabs.json holds Tia's work e-mail as the co-owner of Risks and no tabs; (3) the drawer says "No changes recorded yet" first; after the save risks/risks-history.json holds one entry by Tom Owner with Description: (empty) → the text, shown in the drawer's History; risks/risks.json keeps the risk's id; no e-mail address in the History; (4) Tia has Change… on Ken's risk and sees Tom's change in its History; no page errors.
+**TC-REC-30 A co-owner of Risks; a change in the drawer is in the History** — Req REC-29…REC-35, REC-02, REC-05, PGR-11 — **UAT** (UC-49) — L1 `records-owners-history.test.mjs` ("REC-32: an entry opens in the drawer from its row, with its fields and its History (ChangeHistory) last; Edit and Remove by the row’s rights (TC-REC-30)"); E2E `records-owners-history.e2e.mjs` ("TC-REC-30: the Tool Owner names a co-owner of Risks; a change made in the drawer is in the risk’s History; the co-owner changes anyone’s risk"). Pre: access.json with Tom Owner a Tool Owner and Tia Member a Team Member; risks/risks.json with one risk "Supplier delay" recorded by Ken Ito; the Time Writing data fetched. Steps: 1. As Tia open Risks; click the row. 2. As Tom open Risks, ⋯ → Page rights…, tick Tia Member under Co-owners, Save to Git. 3. Click the row; Edit; type a description; Save to Git. 4. As Tia open Risks; click the row. 5. Close the drawer; ⋯ → Page rights…. Expected: (1) no Change… on the row; the drawer's Edit is disabled with "You can change the risks you recorded; this one was recorded by Ken Ito."; (2) builtin-page-tabs.json holds Tia's work e-mail as the co-owner of Risks and no tabs; (3) the drawer says "No changes recorded yet" first; after the save risks/risks-history.json holds one entry by Tom Owner with Description: (empty) → the text, shown in the drawer's History; risks/risks.json keeps the risk's id; no e-mail address in the History; (4) Tia has Change… on Ken's risk and sees Tom's change in its History; (5) Page rights… is open to Tia, the Owner shown is the Tool Owner and everyone contributes (PGR-11); no page errors.
 - Pre: E2E: a mocked GitHub with the roles file.
 - Steps: Home → Record Risk; type a title; Save to Git; open it again, type, press Escape.
 - Expected: the form opens in a drawer from the right with Cancel and Save to Git in its footer; it saves as before; Escape with a typed title asks "Discard the risk you typed?".
@@ -6065,6 +6065,10 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 - Pre: E2E: a mocked GitHub; everyone a Team Member without On-Demand role rights; CoNQ owned by Ana with a row by Tom and a row by Ana.
 - Steps: Tom opens CoNQ; Ana opens ⋯ → Page rights… → Only the owners → Save to Git; Tom opens CoNQ again.
 - Expected: Tom adds rows and edits his row, not Ana's (the reason names who added it), and cannot open Page rights… or Upload Excel…; menu-layout.json holds contribute "owners"; then Tom's ＋ Add row and Edit are disabled with the reason.
+
+**TC-PGR-06 The Owner and the Co-owners of an added page** — Req PGR-10, PGR-01 — L1 `page-builder.test.mjs` ("PGR-10: Add page, Edit the page and Page rights name the Owner and the Co-owners — one list in menu-layout.json, the owner first; the person adding a page stays among its owners (TC-PGR-06)"); E2E `page-builder.e2e.mjs` ("TC-PGB-09: a group co-owner adds a Table + Insights page to Quality and sets it up, but cannot create or change groups" — Add page shows the Owner filled with the person adding it and Everyone ticked; TC-PGB-13 — Edit the page shows the first owner as the Owner, the others as Co-owners). Expected: the owner first, each once; someone else picked as Owner keeps the person adding it as a co-owner; an Owner that is not a work e-mail is refused; menu-layout.json unchanged in shape.
+
+**TC-PGR-07 Page rights on a records page** — Req PGR-11, REC-31 — L1 `records-owners-history.test.mjs` ("PGR-11: a records page has ⋯ → Page rights… — the pop-up of an added page, with the Tool Owner as its Owner, the Co-owners and everyone contributing; set by the Tool Owner and the co-owners (TC-PGR-07)"); E2E `records-owners-history.e2e.mjs` ("TC-REC-30: the Tool Owner names a co-owner of Risks; a change made in the drawer is in the risk’s History; the co-owner changes anyone’s risk", step 5). Expected: the Tool Owner opens ⋯ → Page rights… on Risks and names a co-owner; the co-owner then opens it too and sees "The Tool Owner (Admin → People & access)" as the Owner and "Everyone who sees Risks: they record entries and change the ones they recorded."; anyone else sees it disabled with "Only the Tool Owner and the co-owners of {page} set who changes it."
 
 ### 6.51 Ask the app
 
@@ -7734,7 +7738,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | REC-18 | TC-REC-19 |
 | REC-29 | TC-REC-29, TC-REC-30 |
 | REC-30 | TC-REC-29, TC-REC-30 |
-| REC-31 | TC-REC-29, TC-REC-30 |
+| REC-31 | TC-REC-29, TC-REC-30, TC-PGR-07 |
 | REC-32 | TC-REC-30 |
 | REC-33 | TC-REC-27, TC-REC-30 |
 | REC-34 | TC-REC-28, TC-REC-30 |
@@ -7912,6 +7916,8 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | PGR-04 | TC-PGR-01, TC-PGR-03 |
 | PGR-05 | TC-PGR-02, TC-PGR-03 |
 | PGR-07 | TC-PGR-04, TC-OND-163 |
+| PGR-10 | TC-PGR-06 |
+| PGR-11 | TC-PGR-07 |
 | HLP-01 | TC-HLP-07, TC-HLP-09 |
 | HLP-02 | TC-HLP-02 |
 | HLP-03 | TC-HLP-01 |
@@ -7991,7 +7997,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-55 | TC-QFC-01…16 |
 | UC-56 | TC-PIS-01…20, TC-PIS-22…27, TC-CHT-77 |
 | UC-57 | TC-BRD-01…09, TC-BRD-10, TC-BRD-11, TC-BRD-12, TC-BRD-13, TC-SET-13, TC-BRD-14, TC-BRD-25 |
-| UC-58 | TC-PGR-01, TC-PGR-02, TC-PGR-03, TC-PGR-04 |
+| UC-58 | TC-PGR-01, TC-PGR-02, TC-PGR-03, TC-PGR-04, TC-PGR-06, TC-PGR-07 |
 | UC-60 | TC-MOV-01, TC-MOV-02, TC-MOV-03 |
 | UC-59 | TC-HLP-01…09, TC-HLP-10…17 |
 

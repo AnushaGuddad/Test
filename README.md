@@ -240,7 +240,7 @@ The capacity view on **Pulse Check → Last month** and the Dashboard use the sa
 
 **Reviews written in the old format** do not count. The app offers to rewrite them with the new heading. IDs: PIR-75…PIR-78, PIR-81.
 
-**Who changes a page — set on the page** (PGR-01…PGR-05). The person who adds an On-Demand page is its owner. The owners choose **who contributes**: everyone, the people named, or only the owners. A contributor changes only the rows they added. Change it in ⋯ → **Page rights…**.
+**Who changes a page — set on the page** (PGR-01…PGR-05). The person who adds an On-Demand page is its Owner (or picks someone else; PGR-10), with the Co-owners they name. The owners choose **who contributes**: everyone, the people named, or only the owners. A contributor changes only the rows they added. Change it in ⋯ → **Page rights…**.
 
 **Tabs on Team Capacity** (PGB-41…PGB-43): the Tool Owner and the co-owners of Team Capacity add their own tabs with **⋯ → ＋ Add tab…**. **Tabs…** renames, orders and removes them. Everyone else sees them read only.
 
@@ -314,7 +314,7 @@ The capacity view on **Pulse Check → Last month** and the Dashboard use the sa
 
 **Order, columns and Insights on the records pages.** Each records page has the tabs **Data** and **Insights**. IDs: LIM-493, REC-10…REC-17, UI-40.
 
-**Co-owners and History on the records pages.** The Tool Owner names the co-owners of Risks, Improvements or AI Initiatives (⋯ → Co-owners…); they manage everyone's entries there. A row opens the entry in a drawer with its History: who changed what, and when. IDs: LIM-791, LIM-792, REC-29…REC-35.
+**Co-owners and History on the records pages.** The Tool Owner names the co-owners of Risks, Improvements or AI Initiatives (⋯ → Page rights…, the same pop-up as an added page's); they manage everyone's entries there and may name more co-owners. A row opens the entry in a drawer with its History: who changed what, and when. IDs: LIM-791, LIM-792, REC-29…REC-35.
 
 **Who adds Insights on the records pages.** Each page has its own right to add and change Insights. IDs: LIM-713, RIN-01…RIN-03.
 

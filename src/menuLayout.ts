@@ -121,6 +121,17 @@ export function contributing(mode: unknown, people: unknown): { contribute?: 'na
 // PGR-01: the person who adds a page is its owner (first among its owners), with the co-owners they name.
 export const creatorFirst = (email: string, owners: string[]) => email ? [...new Set([email.trim().toLowerCase(), ...owners])] : owners
 export const contributeOf = (placement: Pick<Placement, 'contribute'>): ContributeMode => placement.contribute ?? 'everyone'
+// PGR-10, PGR-11: the Owner and the Co-owners of a page, as Add page, Edit the page and Page rights name them — kept as
+// one list, the owner first (PGR-01), so nothing changes in menu-layout.json; on a records page the owner is the Tool
+// Owner and the list holds the co-owners only.
+export interface OwnersChoice { owner: string; coOwners: string[] }
+export const ownersChoiceOf = (owners: string[]): OwnersChoice => ({ owner: owners[0] ?? '', coOwners: owners.slice(1) })
+export const ownersFromChoice = (choice: OwnersChoice): string[] => ownersOf([choice.owner, ...choice.coOwners].filter(Boolean))
+// The owners of a page being added: the Owner first; the person adding it stays among them (a co-owner when they picked
+// someone else as the Owner); without an Owner, the person adding it is the owner (creatorFirst).
+export const addedPageOwners = (creator: string, choice: OwnersChoice) => choice.owner ? ownersFromChoice({ owner: choice.owner, coOwners: [creator.trim().toLowerCase(), ...choice.coOwners] }) : creatorFirst(creator, choice.coOwners)
+// The Owner typed that is not a work e-mail ('' when it is one, or empty).
+export const ownerProblem = (choice: OwnersChoice) => choice.owner && !ownersOf([choice.owner]).length ? `The Owner “${choice.owner}” is not a work e-mail: pick a person from the list.` : ''
 // TVL-25: the owners written from the Tool Validations list — only those still among the page's owners, written only when
 // there are some.
 function fromList(owners: string[], value: unknown): { ownersFromList?: string[] } {
