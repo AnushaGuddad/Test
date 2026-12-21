@@ -165,6 +165,11 @@ Approved by the product owner on 2026-11-23.
   (text button, danger colour).
 - **Count**: "{shown} of {total} {items}" (e.g. "12 of 40 releases"); a cut list always says so.
 - Headers stay visible when the table scrolls (sticky) when it can be longer than the screen.
+- **Wrap text uses the table's full width** (2026-12-21, UI-78): with Wrap text on, a `DataTable` is as wide as its box
+  (panel, pop-up, drawer) and long text wraps at its column's share of it; a text block in a cell never sets its own
+  `max-width` for that case (a cap such as the 3-line Long text's 42rem applies with Wrap text off only, one shared rule
+  in `src/fresh.css`). A dragged column keeps its width and the others share the rest. Off: one line per cell, the
+  table as wide as its columns (QV-38).
 - **Sticky horizontal scroll bar** (approved 2026-11-25): a table wider than its box keeps a horizontal scroll bar at
   the bottom of the screen, right above the sticky footer, while the table's own bottom is out of view; it goes when the
   bottom shows (never two bars). It comes with `DataTable` (UI-24) — no page builds its own; a hand-built wide table
@@ -545,6 +550,7 @@ wrong for a real case as an Improvement to the standard.
 
 | Date | Change | Approved by |
 |---|---|---|
+| 2026-12-21 | §5 Tables: **Wrap text uses the table's full width** — with Wrap text on the table fills its box and no text block in a cell keeps its own width cap ("it has to take the width of the element's size", UI-78, KB-369). | Product owner, 2026-12-21 |
 | 2026-12-21 | §6 Buttons: **the page ⚙ is solid orange** — filled with `--settings-icon`, the glyph in `--surface`, hover / focus `--settings-icon-hover` (SET-57). §7: Tool Validations' **Table · Source** is a `Segmented` view switch, no longer a nested tab row (TVL-76). §1 / §11 (named exception): the **divider of Setup per Epic** sets the Epic list's width the person dragged as a CSS custom property inline, as the column widths of a table do (CON-163). ("settings icon solid orange on every page"; "the Table · Source switch … not a nested tab row"; "divider … can be dragged".) | Product owner, 2026-12-21 |
 | 2026-12-21 | §7 Tabs and filters: **three navigation layers as the most** — a page with one view has no tabs; 7 tabs at most as a tab row, above 7 a section index on the left with a filter box — sections open up to 20 items, collapsed above 20 except the current one, the person's choice remembered; every tab findable in the menu search, Ask the app and Home's jump links; (menu group → page → tab), a page's setup is its last tab, and views of one thing (Data · Insights, Table · Source, Table · Chart) are a switch on the panel, not a nested tab row; the nested result row of 15 Dec 2026 is retired (UI-63) | Product owner |
 | 2026-12-18 | §12, §1, §4, §4a, §7, §9: **Design defaults is an Admin page with a tab per kind of component** (UI-52, UI-59) — the settable values (Edit… with a live preview) and the fixed rules read only with their section; §4 / §4a **pop-up and drawer widths as a share of the window with an "at least" and an "at most"** (`clamp`, built in the same widths on a 1440 px screen; fonts and control heights fixed; UI-53, UI-54); §1 **the team page layout** with each person's own choice winning and "Team default" shown until they change it (UI-58); §9 **KPI tiles per row** 4, 5 or 6 instead of Auto, and Compact / Roomy (UI-55); §7 **the Filter by column row's start** (UI-56); §12 **dates and numbers only through the shared helpers**, in the team's format (UI-57). ("Make design defaults as a separate page in Admin and move sections as tabs"; "Also bring in the page layout into this"; "Do a clean up"; "Maybe we should set defaults in terms of percentages.. and not fixed numbers"; "Every UI / UX design is there — put it in Design Defaults.") | Product owner, 2026-12-18 |

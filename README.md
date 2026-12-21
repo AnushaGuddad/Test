@@ -31,7 +31,7 @@ Implemented in the MVP UI:
 - **Sharing through a private Git repository**: planning data, the shared connection setup, on-premises view data and Windchill exports. Use **Load from Git** to read them.
 - **Windchill exports**: import a Windchill search exported to CSV. It becomes a page under Release Details that lists the releases and their documents.
 - **IEN (Capabilities)**: a Windchill stream (key ECP). Import its export under a name that starts with "ECP"; each release is a project with its documents. IDs: STR-19.
-- **Tables** follow one design default: resize and move columns, sort, filter, group, export, and choose the columns you see. IDs: LIM-14, LIM-103, OND-132, UI-24, UI-25…UI-28.
+- **Tables** follow one design default: resize and move columns, sort, filter, group, export, and choose the columns you see. With **Wrap text** on, a table takes the full width of its panel and long text wraps at its column's width. IDs: LIM-14, LIM-103, OND-132, UI-24, UI-25…UI-28, UI-78.
 - **Charts** name their axes and can show **Data labels** (the values on the bars, points and slices).
 - **Design defaults** (Admin → Design defaults): the team's shared design, with a tab for each kind of component, from Page layout to UI defaults. Each tab shows its values and fixed rules; **Edit…** changes them with a preview. IDs: UI-45…UI-47, UI-50, UI-51, UI-52…UI-59, LIM-719.
 - **Group by on every table** (UI-61, UI-62): every table has **Group by** in its filter row. It lists the columns whose values repeat. Values that differ only in case form one group (LIM-720).
