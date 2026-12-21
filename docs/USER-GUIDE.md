@@ -596,6 +596,8 @@ The tabs: **Overview** (the first: the headline tiles and the demand against cap
 
 Tick or untick the three switches above the chart. Point at a month to read each stream's total so far. **Data labels** writes the totals on the chart. The table under the chart lists each month's Completed releases per stream; **Export** saves it.
 
+**IEN Pulse Check source.** Pulse Check can count IEN (Capabilities) from its Windchill exports (the default), from the **Features of chosen Epics** on the QMS-0025 board, or from **both**. The Tool Owner sets it (see *Streams and added streams*). With Epics, each Feature under a chosen Epic is one release, **Completed** in the month of its **Closed Date**; it is never a Supported release (Supported: —). The same Features count in every part of Pulse Check: the Month tabs (IEN's quadrant lists them), the period table, **Counted releases** (one Completed row per Feature with its ID, link, Closed Date and Epic), the charts and **Download (Excel)**. With Epics and Windchill, a Feature whose title starts with the project number of a Windchill release ("PJ-1234 …") is that release and counts once, as the Windchill release. ⓘ of the period table and of Counted releases says which source is used. IEN's Release page, My dashboard, the Monthly pack and PI Review keep the Windchill exports.
+
 **Year against last year.** With **Period** set to **Year**, two line charts show this year beside last year at once — nothing to switch on. This year is the blue line, last year the second colour:
 
 - **Completed releases per month · {year} vs {last year}** (right after the period table) — each month's Completed releases of both years. Each release counts once, in the latest month it is counted in (as the Month column of Download (Excel)), so the months add up to the **Total** of the table above. **Table** lists Month, both years and the **Change**, with a **Total** row.
@@ -1723,6 +1725,12 @@ The reporting lines (the **Team tree**) are in **Admin → PO & Team mapping →
 ![Admin → Streams (here read only, with server names replaced by made-up ones)](user-guide/images/streams.png)
 
 **The streams and their sources.** Stream mapping shows each stream as a row, with its sources under it. Each source has a role. Digital Platform: its **Stream query** (the Release query). Clinical Platform: **Release tree** and **Names**. Content / Model Releases: **Stream query** and **Model releases (Windchill)**. Tool Validations: **Tool List** and **Validation Documents**. Service Platform and IEN (Capabilities): their **Windchill export**. Click ▾ to hide the sources of a stream, ▸ to show them again.
+
+**How to count IEN (Capabilities) from Epics on Pulse Check (Tool Owner).**
+1. Open **Admin → Streams → Stream mapping**. Under **IEN (Capabilities)**, find the row **Pulse Check source**.
+2. Click **Edit…**. Under **Count from**, choose **Epics** (or **Epics and Windchill**).
+3. Open **Epics**, type to filter, and tick one or more Epics ("#id title"). **Save** stays off until an Epic is ticked.
+4. Click **Save**. The row shows the source and the Epics; it is saved for everyone with the shared setup in Git. Choose **Windchill exports** to go back.
 
 **How to add a stream (Tool Owner).**
 1. Open **Admin → Streams → Stream mapping** and click **＋ Add stream…**.

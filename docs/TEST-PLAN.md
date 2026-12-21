@@ -3390,6 +3390,20 @@ Pre: as TC-OND-156. Steps: enter each formula and read the field and the rows. E
 
 **TC-STR-28 A copy of Digital Platform has its own bulk creation dates and milestone Sprints** — Req STR-28, DPF-13, DMS-10…DMS-23 — L1 `dp-milestone-matches.test.mjs` ("STR-28: a copy of Digital Platform keeps its own milestone Sprints day, last run and job key; DP keeps its keys (TC-STR-28)"), `custom-streams.test.mjs` ("STR-25: …"), `bulk-epics.test.mjs` (TC-QV-40); E2E `dp-copy-epics.e2e.mjs` ("TC-STR-25: …"): Bulk creation shows the copy's own bulk creation dates and milestone Sprints panels, the copy's switch Off ("preview only, nothing is written"), and Digital Platform's own panel.
 
+**TC-STR-32 IEN Pulse Check source — read strictly, Windchill exports by default, saved to Git** — Req STR-32 — L1 `ien-epics.test.mjs` ("STR-32: the IEN Pulse Check source is read strictly from the shared settings; Windchill exports by default; saved to Git with the release source settings (TC-STR-32)").
+
+**TC-STR-33 IEN from Epics — each Feature one Completed release by its Closed Date** — Req STR-33 — L1 `ien-epics.test.mjs` ("STR-33: each Feature under a chosen Epic (its nearest Epic) is one release, Completed in the month of its Closed Date; no Removed Feature, no User Story (TC-STR-33)").
+
+**TC-STR-34 IEN from Windchill exports — Pulse Check unchanged** — Req STR-34, STR-32 — L1 `ien-epics.test.mjs` ("STR-34: Windchill exports (default) — Pulse Check counts exactly as before, no Epic stream (TC-STR-34)").
+
+**TC-STR-35 IEN from Epics — one count in every Pulse Check place** — Req STR-34, STR-33 — L1 `ien-epics.test.mjs` ("STR-34: Epics — one count of IEN in every place: Month tab rows, period table, Counted releases, Year chart months, cumulative year, workbook (TC-STR-35)"), `pulse-release-rows.test.mjs` (TC-QV-59).
+
+**TC-STR-36 IEN from Epics and Windchill — the same release counts once** — Req STR-35 — L1 `ien-epics.test.mjs` ("STR-35: Epics and Windchill — a Feature with the project number of a Windchill release counts once, as that release; without a number both count (TC-STR-36)").
+
+**TC-STR-37 Pulse Check says where IEN counts from; the Release page unchanged** — Req STR-36, STR-34 — L1 `ien-epics.test.mjs` ("STR-36: the ⓘ says where IEN counts from; the Release page keeps its Windchill exports; the setting is edited with the Epic picker (TC-STR-37)").
+
+**TC-STR-38 Tool Owner sets IEN to Epics; Pulse Check counts the Features** — Req STR-32, STR-33, STR-34, STR-36 — **UAT** — E2E `ien-epics.e2e.mjs` ("TC-STR-38: as Tool Owner set IEN (Capabilities) to count from Epics and pick an Epic — Pulse Check counts its Features closed in the month (Month tab, Counted releases, Quarter) and says so"): synthetic board with two Epics; by default no IEN quadrant from Epics; Admin → Streams → Stream mapping → IEN (Capabilities) · Pulse Check source → Edit… → Count from Epics (Save disabled with "Choose at least one Epic"), the Epic picker's search, Save; the row shows "Epics · 1 Epic: #910 …"; Pulse Check's Releases · Oct 2026 tab shows IEN [2] with both Features, two Completed rows with their links; Q4 2026 counts 3 and its ⓘ says IEN counts from Epics.
+
 
 ### 6.30 Page builder
 
@@ -6936,6 +6950,11 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | STR-26 | TC-STR-26 |
 | STR-27 | TC-STR-27 |
 | STR-28 | TC-STR-28 |
+| STR-32 | TC-STR-32, TC-STR-34, TC-STR-38 |
+| STR-33 | TC-STR-33, TC-STR-35, TC-STR-38 |
+| STR-34 | TC-STR-34, TC-STR-35, TC-STR-37, TC-STR-38 |
+| STR-35 | TC-STR-36 |
+| STR-36 | TC-STR-37, TC-STR-38 |
 | CON-106 | TC-PGB-06 |
 | CON-107 | TC-DSH-13 |
 | CON-108 | TC-CON-67 |
@@ -7840,7 +7859,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | Use case | Test cases |
 |---|---|
 | UC-01 | TC-NAV-01…06, TC-NAV-33, TC-NAV-37, TC-UI-01, TC-UI-02, TC-UI-03, TC-CON-36, TC-CON-38, TC-NAV-38, TC-NAV-39, TC-NAV-40, TC-NAV-41, TC-NAV-42, TC-NAV-45, TC-NAV-46, TC-NAV-47, TC-NAV-48, TC-UI-09, TC-UI-10, TC-UI-11, TC-UI-12, TC-NAV-50, TC-SET-08, TC-NAV-51, TC-NAV-52, TC-NAV-53, TC-NAV-54, TC-NAV-56, TC-NAV-57, TC-UI-37, TC-UI-38, TC-NAV-65 |
-| UC-02 | TC-STR-18, TC-STR-19, TC-STR-21, TC-STR-22, TC-STR-23, TC-STR-24, TC-STR-25, TC-STR-26, TC-STR-27, TC-STR-28, TC-CON-01…07, TC-CON-160, TC-CON-162, TC-CON-17…19, TC-CON-44, TC-CON-28, TC-NAV-02, TC-NAV-34, TC-QV-14, TC-QV-16, TC-QV-23, TC-QV-24, TC-CON-46, TC-QV-25, TC-CON-47, TC-QV-38, TC-QV-39, TC-QV-40, TC-FET-11, TC-FET-13, TC-FET-14, TC-STR-02, TC-STR-03, TC-CON-75, TC-CON-76, TC-CON-77, TC-CON-78, TC-CON-79, TC-CON-80, TC-CON-100, TC-CON-101, TC-CON-103, TC-STR-12…14, TC-STR-16, TC-CON-128, TC-CON-124…127 |
+| UC-02 | TC-STR-18, TC-STR-19, TC-STR-21, TC-STR-22, TC-STR-23, TC-STR-24, TC-STR-25, TC-STR-26, TC-STR-27, TC-STR-28, TC-STR-32, TC-STR-33, TC-STR-34, TC-STR-35, TC-STR-36, TC-STR-37, TC-STR-38, TC-CON-01…07, TC-CON-160, TC-CON-162, TC-CON-17…19, TC-CON-44, TC-CON-28, TC-NAV-02, TC-NAV-34, TC-QV-14, TC-QV-16, TC-QV-23, TC-QV-24, TC-CON-46, TC-QV-25, TC-CON-47, TC-QV-38, TC-QV-39, TC-QV-40, TC-FET-11, TC-FET-13, TC-FET-14, TC-STR-02, TC-STR-03, TC-CON-75, TC-CON-76, TC-CON-77, TC-CON-78, TC-CON-79, TC-CON-80, TC-CON-100, TC-CON-101, TC-CON-103, TC-STR-12…14, TC-STR-16, TC-CON-128, TC-CON-124…127 |
 | UC-03 | TC-CON-03, TC-FET-01…06, TC-FET-09, TC-FET-12, TC-FET-15 |
 | UC-04 | TC-TWN-01, TC-TWN-02, TC-MON-01…06, TC-MON-09, TC-MON-10, TC-MON-11, TC-ATM-19, TC-BKL-18, TC-ACT-14, TC-ACT-15, TC-ACT-16, TC-ACT-17, TC-ACT-18…22, TC-ACT-23, TC-CAP-35, TC-BKL-29, TC-BKL-30, TC-BKL-31, TC-BKL-33, TC-NAV-51, TC-SPD-07, TC-SPD-08, TC-MON-12, TC-MON-13, TC-BKL-55 |
 | UC-05 | TC-MON-07, TC-FET-11, TC-FET-13, TC-FET-14 |
