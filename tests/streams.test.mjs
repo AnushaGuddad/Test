@@ -10,13 +10,13 @@ const doc = (id, areaPath, iterationPath, title = `Doc ${id}`, approvalDate = '2
 const feature = (id, title) => ({ key: `o/q/${id}`, id, title, workItemType: 'Feature', state: 'Active', assignedTo: '', areaPath: 'Q', iterationPath: 'Q', tags: '', url: '', organization: 'o', project: 'q', syncedAt: '' })
 
 test('default streams in order; connections and exports found by name', () => {
-  assert.deepEqual(defaultStreams.map((stream) => `${stream.name}:${stream.source}`), ['DP:azure', 'CP:azure', 'IOCC:azure', 'Content:azure', 'Tool Validations:azure', 'Pedestal:azure', 'S&S IT:windchill', 'ECP:windchill'])
+  assert.deepEqual(defaultStreams.map((stream) => `${stream.name}:${stream.source}`), ['DP:azure', 'CP:azure', 'IOCC:azure', 'Content:azure', 'Tool Validations:azure', 'S&S IT:windchill', 'ECP:windchill'])
   const profiles = [{ id: 'tw', reason: 'QMS-0025', role: 'time-tracking' }, { id: 'a', reason: 'Dose planning (DP)', viewName: 'DP', role: 'reference' }, { id: 'b', reason: 'tool validations', role: 'release-source' }]
   assert.equal(profileForStream(defaultStreams[0], profiles).id, 'a')
   assert.equal(profileForStream(defaultStreams[4], profiles).id, 'b', 'name match ignores case and spaces')
   assert.equal(profileForStream(defaultStreams[1], profiles), undefined)
   assert.equal(streamOfProfile(profiles[0]), undefined, 'the Time Writing connection is never a stream')
-  assert.equal(exportForStream(defaultStreams[6], [{ name: 'S & S IT', exportFile: 'x.csv' }]).name, 'S & S IT')
+  assert.equal(exportForStream(defaultStreams[5], [{ name: 'S & S IT', exportFile: 'x.csv' }]).name, 'S & S IT')
   assert.ok(sameStream('S&S IT', 'ss it'))
   assert.equal(profileForStream(defaultStreams[2], [{ id: 'i', reason: 'IOCC_Completed', viewName: 'IOCC [Completed Releases]', role: 'release-source' }]).id, 'i', 'a name starting with the stream as whole words')
   assert.equal(profileForStream(defaultStreams[1], [{ id: 'c', reason: 'CPx', viewName: 'CPx view', role: 'release-source' }]), undefined, 'not a different word')
@@ -58,7 +58,7 @@ test('Pulse Check streams: the five Azure streams in order, not-set-up ones list
   const state = { azureSources: [source('dp', [dpRelease]), source('io', [doc(2, 'DHP\\IOCC\\Core', '', 'Patient Monitor v1.4 Release Notes')])] }
   const profiles = [{ id: 'dp', reason: 'DP', role: 'reference' }, { id: 'io', reason: 'IOCC', role: 'reference' }, { id: 'ped', reason: 'Releases (Pedestal)', role: 'release-source' }]
   const streams = defaultStreamReleases(state, profiles, '2026-10', 'UTC')
-  assert.deepEqual(streams.map((stream) => [stream.name, Boolean(stream.notSetUp), stream.releases.map((entry) => `${entry.type ? `[${entry.type}] ` : ''}${entry.name} ${entry.release}`)]), [['DP', false, ['DoseNav 2.1.0']], ['CP', true, []], ['IOCC', false, ['[Core] Patient Monitor 1.4']], ['Content', true, []], ['Tool Validations', true, []], ['Pedestal', true, []]], 'STR-39: Service Platform [Pedestal] is listed, not set up; a connection only mentioning Pedestal is not its own')
+  assert.deepEqual(streams.map((stream) => [stream.name, Boolean(stream.notSetUp), stream.releases.map((entry) => `${entry.type ? `[${entry.type}] ` : ''}${entry.name} ${entry.release}`)]), [['DP', false, ['DoseNav 2.1.0']], ['CP', true, []], ['IOCC', false, ['[Core] Patient Monitor 1.4']], ['Content', true, []], ['Tool Validations', true, []]])
   assert.deepEqual([streams[0].supported, streams[0].documents, streams[0].titles.map((entry) => entry.release)], [1, 0, ['SFV · DT Done']], 'DP: one release passed SFV and DT in October — one Supported Release')
   assert.equal(streams[2].supported, 1, 'IOCC counts like DP (QV-36)')
   assert.equal(streams[3].supported, undefined, 'other streams keep documents')

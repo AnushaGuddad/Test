@@ -12,8 +12,7 @@ import type { Access } from './useAccess'
 import type { MyWork } from './useMyWork'
 
 const noEpics: number[] = []
-// STR-28: stream — Digital Platform ('DP', the default) or a copy of it (a custom stream made with "Duplicate stream…",
-// or the built-in Service Platform [Pedestal], STR-39):
+// STR-28: stream — Digital Platform ('DP', the default) or a copy of it (a custom stream made with "Duplicate stream…"):
 // a copy has its own switch (dpMilestoneSprintsByStream; Off unless its own is On), its own releases (its own
 // connection's rows), its own Epics and its own job; Digital Platform's is unchanged.
 export function useDpMilestones(store: PageProps['store'], azure: AzureWorkspace, git: GitStorage, access: Access, my: MyWork, releaseSources: number, stream = 'DP') {
@@ -23,13 +22,12 @@ export function useDpMilestones(store: PageProps['store'], azure: AzureWorkspace
   const isDp = stream === 'DP'
   const dpOnly = useMemo(() => streamNamedBy(['DP']), [])
   const copy = isDp ? undefined : allStreams().find((entry) => entry.name === stream)
-  // STR-39: or a built-in stream read like Digital Platform (Service Platform [Pedestal]), with its Epics in the shared settings.
-  const dpStream = isDp ? dpOnly : copy && readsLikeDp(copy) ? copy : undefined
-  const dpProfile = dpStream && (!isDp || !dpStream.custom) ? profileForStream(dpStream, azure.connectionProfiles) : undefined
+  const dpStream = isDp ? dpOnly : copy?.custom && readsLikeDp(copy) ? copy : undefined
+  const dpProfile = dpStream && (isDp ? !dpStream.custom : dpStream.custom) ? profileForStream(dpStream, azure.connectionProfiles) : undefined
   const dpData = dpProfile ? viewSource(store.state, dpProfile.id, dpProfile.role, dpProfile.query, releaseSources) : undefined
   const sharedReleaseSettings = useMemo(() => normalizeReleaseSourceSettings(store.state.releaseSourceSettings), [store.state.releaseSourceSettings])
-  const copyEpics = isDp || !dpStream?.custom ? undefined : dpStream.epics
-  const dpEpics = useMemo(() => isDp || (dpStream && !dpStream.custom) ? streamEpics(store.state.releaseSourceSettings, dpStream?.name ?? 'DP') : copyEpics ?? noEpics, [isDp, store.state.releaseSourceSettings, dpStream, copyEpics])
+  const copyEpics = isDp ? undefined : dpStream?.epics
+  const dpEpics = useMemo(() => isDp ? streamEpics(store.state.releaseSourceSettings, dpStream?.name ?? 'DP') : copyEpics ?? noEpics, [isDp, store.state.releaseSourceSettings, dpStream, copyEpics])
   const name = isDp ? 'DP milestone Sprints' : `${streamLabel(stream)} milestone Sprints`
   const timeWritingOnCloud = useMemo(() => { try { return Boolean(azure.config) && isCloudBase(collectionUrl(azure.config!)) } catch { return false } }, [azure.config])
   const dpMilestoneView = useDpMilestoneSprints({

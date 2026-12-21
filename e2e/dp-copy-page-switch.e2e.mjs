@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import { cachedRoles, openPage, startApp } from './helpers.mjs'
 import { fakeGitHub } from './fakeGitHub.mjs'
 
-// NFR-12 (TC-PERF-04), STR-39 (TC-STR-40): Service Platform [Pedestal] is a built-in stream read like Digital Platform.
-// With its connection, a large synthetic Release query (1,500 releases) and a large QMS-0025 board (2,500 Features with
-// a User Story and a Task each), its page opens, and switching to another page and back — also through Digital Platform
+// NFR-12 (TC-PERF-04): a copy of Digital Platform added by the Tool Owner (Duplicate stream…, STR-25), here
+// "Lab Platform [Copy]" in custom-streams.json. With its connection, a large synthetic Release query (1,500 releases) and
+// a large QMS-0025 board (2,500 Features with a User Story and a Task each), its page opens, and switching to another page and back — also through Digital Platform
 // — never blocks the window for more than 2 seconds (times the CPU slowdown of CI-12): the QMS-0025 match is worked out
 // once, not at every render (KB-361, the freeze on the copy of Digital Platform). The on-prem query server (read only),
 // dev.azure.com and GitHub are mocked; nothing is written. Synthetic data only; every step waits for what it needs.
@@ -32,7 +32,7 @@ function fakeQueryServer(route) {
 }
 // QMS-0025: two Epics; Features titled like the releases (a third exactly, the others close), each with a User Story and a Task.
 const twRaw = (id, type, title, parent) => ({ id, rev: 1, fields: { 'System.TeamProject': 'Quality', 'System.WorkItemType': type, 'System.Title': title, 'System.State': 'Active', 'System.AreaPath': 'Quality\\DP', 'System.IterationPath': 'Quality\\PI 1', ...(parent ? { 'System.Parent': parent } : {}) } })
-const world = [twRaw(100, 'Epic', 'DP releases'), twRaw(300, 'Epic', 'Pedestal releases')]
+const world = [twRaw(100, 'Epic', 'DP releases'), twRaw(300, 'Epic', 'Lab releases')]
 for (let i = 0; i < featuresCount; i++) {
   const entry = releases[i % releasesCount], id = 100000 + i
   world.push(twRaw(id, 'Feature', i % 3 === 0 ? `${entry.program} | ${entry.name} | ${entry.release}` : `${entry.program} ${entry.name}x ${entry.release}`, i % 2 ? 300 : 100))
@@ -55,17 +55,18 @@ function fakeAzure(route) {
   }
   return json({ value: [] })
 }
-const shownName = 'Service Platform [Pedestal]'
+const shownName = 'Lab Platform [Copy]'
+const customStreams = JSON.stringify({ schema: 1, kind: 'custom-streams', streams: [{ name: shownName, rule: 'dp', fuzzy: true, epics: [300], copyOf: 'DP' }] })
 const profiles = [
   { id: 'tw', url: 'https://dev.azure.com/example/Quality/_backlogs/backlog/Team%20A/Epics', token: 'x'.repeat(52), reason: 'QMS-0025', role: 'time-tracking', showInMenu: true, creatorEmail: 'lead@example.com' },
   { id: 'dp', url: 'https://azure.example.com/tfs/Collection/DP', baseUrl: 'https://azure.example.com/tfs', token: 'e2e-token-0123456789', reason: 'DP', viewName: 'DP', role: 'release-source', query: dpQuery, showInMenu: true },
-  // The connection the Tool Owner made for the earlier copy of Digital Platform, named like the built-in stream's label.
+  // The copy's own connection, named after it (STR-25).
   { id: 'ped', url: 'https://azure.example.com/tfs/Collection/DP', baseUrl: 'https://azure.example.com/tfs', token: 'e2e-token-0123456789', reason: shownName, viewName: shownName, role: 'release-source', query: dpQuery, showInMenu: true },
 ]
 
-test('TC-PERF-04: Service Platform [Pedestal] with a large Release query and board — switching to another page and back never blocks for more than 2 seconds', async () => {
+test('TC-PERF-04: a copy of Digital Platform with a large Release query and board — switching to another page and back never blocks for more than 2 seconds', async () => {
   const slowdown = Number(process.env.E2E_CPU_SLOWDOWN ?? 1), limit = 2000 * slowdown
-  const gh = fakeGitHub({ files: { 'access.json': cachedRoles('Tool Owner') } })
+  const gh = fakeGitHub({ files: { 'access.json': cachedRoles('Tool Owner'), 'custom-streams.json': customStreams } })
   const { page, context, errors } = await openPage(app, { width: 1440, height: 900, roles: true, init: ({ list }) => {
     localStorage.setItem('demand-planning-git-storage-v1', JSON.stringify({ owner: 'example', repo: 'storage', branch: 'main', path: 'planning-data.json' }))
     localStorage.setItem('demand-planning-git-token-v1', 'test-token')
@@ -89,7 +90,7 @@ test('TC-PERF-04: Service Platform [Pedestal] with a large Release query and boa
   await page.locator('.sidebar nav').waitFor()
   const menu = (name) => page.locator('.sidebar nav button').filter({ hasText: name }).first()
   const releasesTable = () => page.locator('.panel', { has: page.locator('h2', { hasText: /^Releases/ }) }).first()
-  // STR-39: listed once in the menu, as a built-in stream under Release Details (not under Other views).
+  // Listed once in the menu, under Release Details (not under Other views).
   await menu(shownName).waitFor()
   assert.equal(await page.locator('.sidebar nav button').filter({ hasText: shownName }).count(), 1, 'one menu entry')
 
@@ -116,7 +117,7 @@ test('TC-PERF-04: Service Platform [Pedestal] with a large Release query and boa
   }
   // Read like Digital Platform: DP's counts and its QMS-0025 match column, with a Feature matched.
   const counts = await page.locator('.release-counts').first().innerText()
-  for (const part of ['Completed', 'Supported', 'What was counted']) assert.ok(counts.includes(part), `Pedestal shows ${part}`)
+  for (const part of ['Completed', 'Supported', 'What was counted']) assert.ok(counts.includes(part), `the copy shows ${part}`)
 
   // Each step: the long tasks from its click until what it needs is shown and two frames have been drawn.
   const steps = []
@@ -132,9 +133,9 @@ test('TC-PERF-04: Service Platform [Pedestal] with a large Release query and boa
   const leave = () => step('leave', () => menu(pulse).click(), async () => { await page.locator('.page-loading').waitFor({ state: 'detached' }); await page.locator('.release-page').first().waitFor({ state: 'detached' }); await page.locator('h1', { hasText: 'Pulse Check' }).first().waitFor() })
   const open = (name, label) => step(label, () => menu(name).click(), async () => { await page.locator('.page-loading').waitFor({ state: 'detached' }); await releasesTable().locator('td', { hasText: /Feature \d+ \(?\d+%/ }).first().waitFor() })
   await leave()
-  await open(shownName, 'back to Pedestal')
+  await open(shownName, 'back to the copy')
   await open(dpName, 'Digital Platform')
-  await open(shownName, 'Pedestal again')
+  await open(shownName, 'the copy again')
   await leave()
   if (process.env.E2E_SHOW_STEPS) console.log(JSON.stringify(steps))
   for (const entry of steps) assert.ok(entry.longest < limit, `${entry.label}: the longest task took ${entry.longest} ms (limit ${limit} ms): ${JSON.stringify(steps)}`)

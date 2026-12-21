@@ -39,10 +39,7 @@ test('STR-05: the file read from Git — round trip, each stream checked on its 
   assert.match(reason('Odd'), /unknown release rule “formula”\. The rules are dp, iocc, title, tool, windchill, windchill-project\./)
   assert.match(reason('dp'), /is the name of the built-in stream or page “Digital Platform”: choose another name/)
   assert.match(reason('Q R E'), /built-in stream or page “QRE”/, 'an earlier name of a built-in stream too')
-  assert.equal(customStreamProblem({ name: 'DHFI', rule: 'dp' }), '', 'STR-24: the retired data set DHFI is no longer a reserved name')
-  // STR-40: Pedestal is the key of the built-in Service Platform [Pedestal] (STR-39): the key and the label are reserved.
-  assert.match(customStreamProblem({ name: 'Pedestal', rule: 'dp' }), /built-in stream or page “Service Platform \[Pedestal\]”/)
-  assert.match(customStreamProblem({ name: 'Service Platform [Pedestal]', rule: 'dp' }), /built-in stream or page “Service Platform \[Pedestal\]”/)
+  assert.equal(customStreamProblem({ name: 'Pedestal', rule: 'dp' }), '', 'STR-24: the retired data sets Pedestal and DHFI are no longer reserved names')
   assert.match(reason('labeling'), /clashes with the custom stream “Labeling”/)
   assert.match(reason('X'), /2 to 40 characters/)
   assert.match(reason('Ok'), /earlier name “Content” is the built-in “Content”/)
@@ -75,12 +72,12 @@ test('STR-02: allStreams — the built-in streams then the custom ones; a connec
   const before = streamsVersion()
   setCustomStreams(customStreamDefs([{ name: 'DP Labels', rule: 'title', fuzzy: false }, { name: 'Labeling', rule: 'title', fuzzy: false, aliases: ['Labelling'] }]))
   assert.ok(streamsVersion() > before, 'a change is announced')
-  assert.deepEqual(allStreams().map((stream) => stream.name), ['DP', 'CP', 'IOCC', 'Content', 'Tool Validations', 'Pedestal', 'S&S IT', 'ECP', 'DP Labels', 'Labeling'])
+  assert.deepEqual(allStreams().map((stream) => stream.name), ['DP', 'CP', 'IOCC', 'Content', 'Tool Validations', 'S&S IT', 'ECP', 'DP Labels', 'Labeling'])
   const profiles = [{ id: 'dp', reason: 'DP', role: 'release-source' }, { id: 'dpl', reason: 'x', viewName: 'DP Labels [Approved]', role: 'release-source' }, { id: 'old', reason: 'Labelling', role: 'release-source' }]
   assert.equal(streamOfProfile(profiles[1]).name, 'DP Labels', 'the longer name wins over DP')
   assert.equal(profileForStream(allStreams()[0], profiles).id, 'dp', 'DP keeps only its own connection')
-  assert.equal(profileForStream(allStreams()[8], profiles).id, 'dpl')
-  assert.equal(profileForStream(allStreams()[9], profiles).id, 'old', 'a connection named after an earlier name')
+  assert.equal(profileForStream(allStreams()[7], profiles).id, 'dpl')
+  assert.equal(profileForStream(allStreams()[8], profiles).id, 'old', 'a connection named after an earlier name')
   assert.equal(streamNamedBy(['Labeling export']).name, 'Labeling')
   const views = [{ id: 'dpl', name: 'DP Labels [Approved]', readOnly: true }, { id: 'mine', name: 'Something else', readOnly: true }]
   assert.deepEqual(otherMenuViews(views, profiles, []).azure.map((view) => view.id), ['mine'], 'a custom stream’s view sits under Release Details, not Other views')
@@ -106,7 +103,7 @@ test('STR-03: a custom stream “Like IOCC” reads its documents into releases 
   assert.equal(streams.at(-1), labeling)
   assert.deepEqual(labeling.releases.map((entry) => `${entry.type} ${entry.name} ${entry.release}`), ['Mobile Mobile Label Set 2.3.1'], 'Completed: Release Notes or Verification Report signed in the month')
   assert.equal(labeling.supported, 2, 'Supported: the Mobile release and the Core IFU 4.0 plan, each once')
-  assert.deepEqual(streams.filter((stream) => stream.notSetUp).map((stream) => stream.name), ['DP', 'CP', 'IOCC', 'Content', 'Tool Validations', 'Pedestal'])
+  assert.deepEqual(streams.filter((stream) => stream.notSetUp).map((stream) => stream.name), ['DP', 'CP', 'IOCC', 'Content', 'Tool Validations'])
   // Without the custom stream the IOCC rule finds no "IOCC" segment: nothing is read, and the stream is gone.
   setCustomStreams([])
   assert.equal(releaseRegister(items, [], { rule: 'iocc' }).length, 0)
@@ -143,10 +140,10 @@ test('NAV-52: Release Details is one list — every stream A–Z (case ignored),
     { id: 'ecp2', name: 'ECP - Type 2', exportFile: 'e2.csv', logic: 'ecp', projectLevel: 3 },
   ]
   const shown = (entries) => entries.map((entry) => `${entry.kind}:${entry.label}${entry.kind === 'windchill' ? `:${entry.view?.id ?? '+'}` : ''}`)
-  assert.deepEqual(shown(releaseMenuEntries(views)), ['azure:Clinical Platform', 'azure:Content / Model Releases', 'azure:Digital Platform', 'windchill:Field Actions:+', 'windchill:IEN (Capabilities) - Type 1:ecp1', 'windchill:IEN (Capabilities) - Type 2:ecp2', 'azure:Interoperability', 'azure:labeling', 'windchill:Service Platform:ss', 'azure:Service Platform [Pedestal]', 'azure:Tool Validations', 'add-export:IEN (Capabilities) export'])
+  assert.deepEqual(shown(releaseMenuEntries(views)), ['azure:Clinical Platform', 'azure:Content / Model Releases', 'azure:Digital Platform', 'windchill:Field Actions:+', 'windchill:IEN (Capabilities) - Type 1:ecp1', 'windchill:IEN (Capabilities) - Type 2:ecp2', 'azure:Interoperability', 'azure:labeling', 'windchill:Service Platform:ss', 'azure:Tool Validations', 'add-export:IEN (Capabilities) export'])
   // Without exports: each Windchill stream is listed by its shown name (＋, not imported yet; S&S IT as Service Platform, STR-15) and nothing is added after them.
   setCustomStreams([])
-  assert.deepEqual(shown(releaseMenuEntries([])), ['azure:Clinical Platform', 'azure:Content / Model Releases', 'azure:Digital Platform', 'windchill:IEN (Capabilities):+', 'azure:Interoperability', 'windchill:Service Platform:+', 'azure:Service Platform [Pedestal]', 'azure:Tool Validations'])
+  assert.deepEqual(shown(releaseMenuEntries([])), ['azure:Clinical Platform', 'azure:Content / Model Releases', 'azure:Digital Platform', 'windchill:IEN (Capabilities):+', 'azure:Interoperability', 'windchill:Service Platform:+', 'azure:Tool Validations'])
 })
 
 import * as customStreamsModule from '../src/customStreams.ts'
@@ -310,19 +307,19 @@ test('STR-25: Edit keeps a copy of Digital Platform a copy; a copy of DP has a b
   const { duplicateEntry } = await import('../src/customStreams.ts')
   const { normalizeBulkEpics, bulkEpicFor, bulkStreamNames } = await import('../src/bulkEpics.ts')
   const dp = defaultStreams.find((stream) => stream.name === 'DP')
-  const copy = duplicateEntry(dp, 'Service Platform [Lab]', [], [100])
+  const copy = duplicateEntry(dp, 'Service Platform [Pedestal]', [], [100])
   const list = addCustomStream([], copy)
   // The Edit pop-up sends the entry without copyOf: it stays a copy of DP while its rule is the same.
   const edited = changeCustomStream(list, copy.name, { name: copy.name, rule: 'dp', fuzzy: true, epics: [300] })
-  assert.deepEqual(edited[0], { name: 'Service Platform [Lab]', rule: 'dp', fuzzy: true, epics: [300], copyOf: 'DP' })
+  assert.deepEqual(edited[0], { name: 'Service Platform [Pedestal]', rule: 'dp', fuzzy: true, epics: [300], copyOf: 'DP' })
   // Another rule: no longer a copy of DP.
   assert.equal(changeCustomStream(list, copy.name, { name: copy.name, rule: 'title', fuzzy: false })[0].copyOf, undefined)
   // Bulk creation Epics: the built-in streams by key in any case, a copy by its name; nothing on the prototype.
-  assert.deepEqual(normalizeBulkEpics({ dp: '100', 'Service Platform [Lab]': 300, __proto__: 5, constructor: 6, x: 7, Content: 0 }), { DP: 100, 'Service Platform [Lab]': 300 })
-  assert.deepEqual(bulkEpicFor('Service Platform [Lab]', { DP: 100, 'Service Platform [Lab]': 300 }, {}), { epicId: 300, source: 'shared' })
-  assert.deepEqual(bulkEpicFor('Service Platform [Lab]', { DP: 100 }, {}), { source: 'none' }, 'a copy never falls back to DP\'s Epic')
+  assert.deepEqual(normalizeBulkEpics({ dp: '100', 'Service Platform [Pedestal]': 300, __proto__: 5, constructor: 6, x: 7, Content: 0 }), { DP: 100, 'Service Platform [Pedestal]': 300 })
+  assert.deepEqual(bulkEpicFor('Service Platform [Pedestal]', { DP: 100, 'Service Platform [Pedestal]': 300 }, {}), { epicId: 300, source: 'shared' })
+  assert.deepEqual(bulkEpicFor('Service Platform [Pedestal]', { DP: 100 }, {}), { source: 'none' }, 'a copy never falls back to DP\'s Epic')
   assert.deepEqual(normalizeBulkEpics(JSON.parse('{"__proto__": 5, "Pedestal copy": 9}')), { 'Pedestal copy': 9 }, 'a key __proto__ from Git is dropped')
   assert.deepEqual(bulkEpicFor('constructor', {}, {}), { source: 'none' })
   setCustomStreams(edited)
-  try { assert.deepEqual(bulkStreamNames(), ['DP', 'IOCC', 'Content', 'Pedestal', 'Service Platform [Lab]'], 'Admin → Streams → Bulk creation lists the copy') } finally { setCustomStreams([]) }
+  try { assert.deepEqual(bulkStreamNames(), ['DP', 'IOCC', 'Content', 'Service Platform [Pedestal]'], 'Admin → Streams → Bulk creation lists the copy') } finally { setCustomStreams([]) }
 })

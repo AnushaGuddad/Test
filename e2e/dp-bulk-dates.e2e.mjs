@@ -156,7 +156,7 @@ test('TC-DPF-16: the Tool Owner maps the DP dates (saved to Git); DP Create Feat
   // (1) The mapping: defaults shown; Start from DRPC Date saved to Git, then back to DRPE Date (the default is not stored).
   await navigate(page, /Streams$/)
   await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab', { name: 'Bulk creation' }).click()
-  const panel = page.locator('.dp-bulk-dates').first() // Digital Platform's (STR-39: Service Platform [Pedestal]'s panel follows)
+  const panel = page.locator('.dp-bulk-dates')
   await panel.waitFor()
   assert.match(await text(panel.locator('.settings-summary')), /Start date from DRPE Date \(RPE\) — default Target date from DDT Date \(DT\) — default/i)
   const edit = async (start, saved) => {

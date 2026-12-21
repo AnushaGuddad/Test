@@ -6,20 +6,9 @@ import { allStreams, readsLikeDp, streamLabel } from './streams.ts'
 export const bulkStreams = ['DP', 'IOCC', 'Content'] as const
 // STR-25: a copy of Digital Platform (Duplicate stream…) has a bulk creation Epic of its own, kept under its name.
 export type BulkStream = string
-// STR-39: the built-in Service Platform [Pedestal] (key "Pedestal") reads like Digital Platform and has the same own
-// settings as a copy: its Epics, bulk creation Epic, bulk creation dates and milestone Sprints, by its key.
-export const dpCopyNames = () => allStreams().filter((stream) => stream.name !== 'DP' && readsLikeDp(stream)).map((stream) => stream.name)
+export const dpCopyNames = () => allStreams().filter((stream) => stream.custom && readsLikeDp(stream)).map((stream) => stream.name)
 export const bulkStreamNames = (): string[] => [...bulkStreams, ...dpCopyNames()]
 const notKeys = new Set(['__proto__', 'constructor', 'prototype'])
-// STR-40: a setting saved under a name the stream had before it was built in — Service Platform [Pedestal] was a copy of
-// Digital Platform added under that name — is used while none is saved under its key ("Pedestal").
-export const earlierStreamKeys: Readonly<Record<string, readonly string[]>> = { Pedestal: ['Service Platform [Pedestal]'] }
-export function byStreamKey<T>(map: Readonly<Record<string, T>> | undefined, stream: string): T | undefined {
-  if (!map) return undefined
-  if (Object.hasOwn(map, stream)) return map[stream]
-  for (const name of earlierStreamKeys[stream] ?? []) if (Object.hasOwn(map, name)) return map[name]
-  return undefined
-}
 export function normalizeBulkEpics(value: unknown): Partial<Record<BulkStream, number>> | undefined {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined
   const result: Partial<Record<BulkStream, number>> = {}
@@ -36,10 +25,8 @@ export function normalizeBulkEpics(value: unknown): Partial<Record<BulkStream, n
 export type BulkEpicSource = 'mine' | 'shared' | 'none'
 export function bulkEpicFor(stream: BulkStream, shared: Partial<Record<BulkStream, number>> | undefined, mine: Partial<Record<BulkStream, number>> | undefined): { epicId?: number; source: BulkEpicSource } {
   if (notKeys.has(stream)) return { source: 'none' }
-  // STR-40: Service Platform [Pedestal]'s Epic saved under its earlier name (a copy of DP) while none is under its key.
-  const mineId = byStreamKey(mine, stream), sharedId = byStreamKey(shared, stream)
-  if (mineId) return { epicId: mineId, source: 'mine' }
-  if (sharedId) return { epicId: sharedId, source: 'shared' }
+  if (mine?.[stream]) return { epicId: mine[stream], source: 'mine' }
+  if (shared?.[stream]) return { epicId: shared[stream], source: 'shared' }
   return { source: 'none' }
 }
 // QV-59: why a stream's Create Features is disabled while it has no bulk creation Epic, and where to map it.

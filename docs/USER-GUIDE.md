@@ -393,10 +393,10 @@ Release Details has one Release page per stream, filled from the stream's source
 
 - **Stream mapping:** Admin → Streams → Stream mapping (Tool Owner) maps each stream to its server, project and query, and to the Epics its Features are matched in.
 - **Sources:** each source has a role, for example Digital Platform's Stream query, Clinical Platform's Release tree and Names, or Tool Validations' Tool List and Validation Documents.
-- **Windchill exports:** Service Platform (key S&S IT) and IEN (Capabilities) (key ECP) read a Windchill search exported to CSV, with **Import Windchill export**; Remove this export… takes one off your app for good, Delete this export… removes it from Git for everyone.
-- **Service Platform [Pedestal]:** a built-in stream read like Digital Platform, with Epics of its own: a Tool Owner chooses its Epics to match once on its row in Stream mapping.
+- **Windchill exports:** Service Platform (key S&S IT) and IEN (Capabilities) (key ECP) read a Windchill search exported to CSV, with **Import Windchill export**.
 - **Custom streams:** ＋ Add stream… adds a stream marked Added by the Tool Owner, with its own Release page, Pulse Check line and Monthly pack.
 - **Auto-load from Git:** the Stream mapping, the Windchill exports and the added streams load from Git by themselves at start, every 5 minutes and when you open a stream page.
+- **Removed exports:** Remove this export… takes an export off your app for good, and Delete this export… removes it from Git for everyone.
 - **Release page:** the source bar with Show: Selected month / PI / Date range / All months, the counts Releases, Completed and Supported, and the tabs Releases and Source data.
 - **IEN Pulse Check source:** in Admin → Streams → Stream mapping, the Tool Owner sets IEN's Pulse Check source to Windchill exports (the default), Epics, or Epics and Windchill; a Feature under a chosen Epic counts as one Completed release in its Closed Date month, on Pulse Check, My dashboard, the Monthly pack and PI Review.
 
@@ -1065,7 +1065,7 @@ The **KPI tracker** (from the Team Insights tile on Home) shows the team's KPI w
 
 ### Release pages per stream
 
-**Release Details** has one page per stream: **Digital Platform**, **Clinical Platform**, **Interoperability**, **Content / Model Releases**, **Tool Validations** and **Service Platform [Pedestal]** (key Pedestal, read like Digital Platform) from Azure DevOps Server (Content / Model Releases adds the model releases of the Service Platform Windchill export, below), and **Service Platform** and **IEN (Capabilities)** (key ECP) from Windchill exports. The menu lists them in one list from A to Z. A stream that is not set up yet shows **＋** in the menu and leads to its setup.
+**Release Details** has one page per stream: **Digital Platform**, **Clinical Platform**, **Interoperability**, **Content / Model Releases** and **Tool Validations** from Azure DevOps Server (Content / Model Releases adds the model releases of the Service Platform Windchill export, below), and **Service Platform** and **IEN (Capabilities)** (key ECP) from Windchill exports. The menu lists them in one list from A to Z. A stream that is not set up yet shows **＋** in the menu and leads to its setup.
 
 **Interoperability is counted by document titles** (QV-104, QV-36). Each document's Title gives its release. A release is **Completed** in the month its Release Notes or Verification Report is signed, and **Supported** in the month its Release Plan, Release Notes or Verification Report is signed (LIM-711).
 
@@ -1870,13 +1870,11 @@ The reporting lines (the **Team tree**) are in **Admin → PO & Team mapping →
 
 ### Streams and added streams
 
-**Admin → Streams** (Tool Owner) maps each stream to its server, project and query: **Time Writing** (QMS-0025) and the release streams Digital Platform, Clinical Platform, Interoperability, Content / Model Releases (with its Windchill folder filter), Tool Validations, Service Platform [Pedestal] (key Pedestal), Service Platform (key S&S IT) and IEN (Capabilities) (key ECP).
-
-**Service Platform [Pedestal]** is built in and works like Digital Platform: its own Release query (map a connection named "Pedestal" or "Service Platform [Pedestal]"), its own Epics to match (Choose… on its row), its own bulk creation Epic, dates and milestone Sprints (Bulk creation tab, Off until you turn them on). If you had added it yourself as a copy of Digital Platform, that added stream is no longer read — Admin → Streams says why; remove it. Its connection stays with the built-in stream, and the bulk creation Epic, dates and milestone Sprints you saved for the copy are used until you save new ones. Choose its Epics to match again. **Set up** adds a stream from the team's defaults. The mapping is shared through Git and applied for everyone at their next start; your PAT is never part of it.
+**Admin → Streams** (Tool Owner) maps each stream to its server, project and query: **Time Writing** (QMS-0025) and the release streams Digital Platform, Clinical Platform, Interoperability, Content / Model Releases (with its Windchill folder filter), Tool Validations, Service Platform (key S&S IT) and IEN (Capabilities) (key ECP). **Set up** adds a stream from the team's defaults. The mapping is shared through Git and applied for everyone at their next start; your PAT is never part of it.
 
 ![Admin → Streams (here read only, with server names replaced by made-up ones)](user-guide/images/streams.png)
 
-**The streams and their sources.** Stream mapping shows each stream as a row, with its sources under it. Each source has a role. Digital Platform and Service Platform [Pedestal]: its **Stream query** (the Release query). Clinical Platform: **Release tree** and **Names**. Content / Model Releases: **Stream query** and **Model releases (Windchill)**. Tool Validations: **Tool List** and **Validation Documents**. Service Platform and IEN (Capabilities): their **Windchill export**. Click ▾ to hide the sources of a stream, ▸ to show them again.
+**The streams and their sources.** Stream mapping shows each stream as a row, with its sources under it. Each source has a role. Digital Platform: its **Stream query** (the Release query). Clinical Platform: **Release tree** and **Names**. Content / Model Releases: **Stream query** and **Model releases (Windchill)**. Tool Validations: **Tool List** and **Validation Documents**. Service Platform and IEN (Capabilities): their **Windchill export**. Click ▾ to hide the sources of a stream, ▸ to show them again.
 
 **How to count IEN (Capabilities) from Epics on Pulse Check (Tool Owner).**
 1. Open **Admin → Streams → Stream mapping**. Under **IEN (Capabilities)**, find the row **Pulse Check source**.
