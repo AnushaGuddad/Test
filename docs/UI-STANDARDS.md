@@ -279,6 +279,9 @@ left-aligned; six wordings for the row count and seven schemes for cut lists.
   actions) in **orange** — `--settings-icon`, on hover and keyboard focus `--settings-icon-hover` on
   `--settings-icon-soft`; a disabled one keeps the muted colour of every disabled button (§11; SET-54). No other button
   uses this class, and the orange is used for nothing else (it is not the accent colour and not the amber of warnings).
+  The **page ⚙** ("Settings for <page>", `PageSettingsButton`) is **solid orange** on every page (approved 2026-12-21,
+  SET-57): filled with `--settings-icon` and the glyph in `--surface` (4.30:1 light, 7.69:1 dark), on hover and keyboard
+  focus filled with `--settings-icon-hover`; the item ⚙ and the ⚙ of the Setup of a page stay an orange glyph.
 
 **Today:** private button classes (`act-primary`, `act-ghost`, `backlog-action`); destructive actions in five styles;
 both ⟳ and ↻, both ✕ and ×, both ＋ and +.
@@ -303,8 +306,8 @@ both ⟳ and ↻, both ✕ and ×, both ＋ and +.
   **Table · Source**, **Table · Chart**, **Releases · Source data** — is a view switch on the panel (`Segmented` in the
   panel's action slot, or the page's own `ResultTabs` row when the whole page is the one thing), never a second tab row
   under a tab. *(Retired — see UI-63: the "nested result row" of 15 Dec 2026, TVL-51…TVL-53. Tool Validations' source tabs
-  still carry a nested Table · Source row; they are converted with the menu redesign, and `tests/ui-three-layers.test.mjs`
-  allows only those two rows until then.)*
+  were converted on 21 Dec 2026, TVL-76: their Table · Source is a `Segmented` switch above the tab's content; no nested
+  row is left.)*
 - **Tabs look like tabs** (approved 14 Dec 2026, UI-44): every tab row (`SectionTabs`, `ResultTabs` and every other
   `overview-tabs` row — the dashboard, Pulse Check, Backlog Health and Documents tabs) is drawn by **one shared rule** in
   `src/fresh.css`, never per page: a **visible rule under the row** (`--field-border`, 3:1), each tab a **box with rounded top
@@ -556,6 +559,7 @@ wrong for a real case as an Improvement to the standard.
 | Date | Change | Approved by |
 |---|---|---|
 | 2026-12-21 | §5 Tables: **Column options** — one column settings design on every table (`ColumnOptions`): the board's Column Options pop-up becomes the default and replaces the inline Columns panel of `DataTable`; one label "Column options", Apply / Cancel, Show all, ↑ ↓ and drag, the view for everyone inside it ("There are 2 Different Column Settings across the App - 1 is Column Options and other one is Columns .. I want to make the Design of Column Options as the Default.", "All tables at once", UI-76). | Product owner, 2026-12-19 / 2026-12-21 |
+| 2026-12-21 | §6 Buttons: **the page ⚙ is solid orange** — filled with `--settings-icon`, the glyph in `--surface`, hover / focus `--settings-icon-hover` (SET-57). §7: Tool Validations' **Table · Source** is a `Segmented` view switch, no longer a nested tab row (TVL-76). §1 / §11 (named exception): the **divider of Setup per Epic** sets the Epic list's width the person dragged as a CSS custom property inline, as the column widths of a table do (CON-163). ("settings icon solid orange on every page"; "the Table · Source switch … not a nested tab row"; "divider … can be dragged".) | Product owner, 2026-12-21 |
 | 2026-12-21 | §7 Tabs and filters: **three navigation layers as the most** — a page with one view has no tabs; 7 tabs at most as a tab row, above 7 a section index on the left with a filter box — sections open up to 20 items, collapsed above 20 except the current one, the person's choice remembered; every tab findable in the menu search, Ask the app and Home's jump links; (menu group → page → tab), a page's setup is its last tab, and views of one thing (Data · Insights, Table · Source, Table · Chart) are a switch on the panel, not a nested tab row; the nested result row of 15 Dec 2026 is retired (UI-63) | Product owner |
 | 2026-12-18 | §12, §1, §4, §4a, §7, §9: **Design defaults is an Admin page with a tab per kind of component** (UI-52, UI-59) — the settable values (Edit… with a live preview) and the fixed rules read only with their section; §4 / §4a **pop-up and drawer widths as a share of the window with an "at least" and an "at most"** (`clamp`, built in the same widths on a 1440 px screen; fonts and control heights fixed; UI-53, UI-54); §1 **the team page layout** with each person's own choice winning and "Team default" shown until they change it (UI-58); §9 **KPI tiles per row** 4, 5 or 6 instead of Auto, and Compact / Roomy (UI-55); §7 **the Filter by column row's start** (UI-56); §12 **dates and numbers only through the shared helpers**, in the team's format (UI-57). ("Make design defaults as a separate page in Admin and move sections as tabs"; "Also bring in the page layout into this"; "Do a clean up"; "Maybe we should set defaults in terms of percentages.. and not fixed numbers"; "Every UI / UX design is there — put it in Design Defaults.") | Product owner, 2026-12-18 |
 | 2026-12-18 | §4a Drawers: **the Record forms of Home in a drawer** — Record Risk, Record Improvement and Record AI Initiative open their form (one or more new records) in a `Drawer`, as a page's ＋ button on Home does, instead of a full-size pop-up; their own "Discard the … you typed?" question stays. ("All the home button should be a drawer like the new Buttons.." — REC-18.) | Product owner, 2026-12-18 |

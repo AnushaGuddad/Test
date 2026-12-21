@@ -1,6 +1,6 @@
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
-import { actionRow, cachedRoles, closeColumnOptions, infoText, loadSample, navigate, openColumnOptions, openGitStorage, openPage, openPerson, openSampleOnGit, openSection, peopleSource, profileItem, rolesFile, startApp, text, toggleFilter } from './helpers.mjs'
+import { actionRow, cachedRoles, closeColumnOptions, infoText, loadSample, sampleOnGitState, navigate, openColumnOptions, openGitStorage, openPage, openPerson, openSampleOnGit, openSection, peopleSource, profileItem, rolesFile, startApp, text, toggleFilter } from './helpers.mjs'
 import { fakeGitHub } from './fakeGitHub.mjs'
 import { defaultGitRepository } from '../src/gitStorage.ts'
 
@@ -1921,10 +1921,11 @@ test('TC-CON-61: Streams → Removed connections finds a connection dropped from
 })
 
 test('TC-CON-63: without a roles file the app is read-only — a notice says why on every page, every menu area is shown, write actions are disabled', async () => {
-  // A new browser without Git storage: no roles file and no cached copy.
-  const { page, context, errors } = await openPage(app)
-  await loadSample(page)
+  // A new browser without Git storage: no roles file and no cached copy. SMP-07: the data is the sample's, not marked as the
+  // sample (with the synthetic sample loaded and no roles file the viewer is its Tool Owner — TC-SMP-03).
+  const { page, context, errors } = await openPage(app, { initArg: sampleOnGitState(), init: (data) => { localStorage.setItem('demand-planning-mvp-v1', JSON.stringify(data)) } })
   const notice = page.locator('.access-read-only')
+  await notice.waitFor()
   assert.equal(await text(notice), 'Read-only: the access roles (access.json) are not loaded, so no changes can be made. Connect Git storage →')
   const menu = await text(page.locator('.sidebar nav'))
   for (const label of ['Team overview', 'Pulse Check', 'Time Writing', 'Sprint check', 'Backlog Health', 'Snapshots', 'Documentation']) assert.ok(menu.includes(label), `every menu area is shown: ${label}`)
@@ -1974,9 +1975,8 @@ test('TC-CON-63: without a roles file the app is read-only — a notice says why
 
 test('TC-CON-64: before the roles load, the buttons that write to Azure DevOps are disabled and say why; with roles they are enabled', async () => {
   // No roles file: on the QMS-0025 board ＋ New Feature and the rows' create and Edit buttons are disabled, and one
-  // visible line above the board says why (CON-102); nothing opens.
-  const { page, context, errors } = await openPage(app)
-  await loadSample(page)
+  // visible line above the board says why (CON-102); nothing opens. SMP-07: real data (the sample's, not marked as the sample).
+  const { page, context, errors } = await openPage(app, { initArg: sampleOnGitState(), init: (data) => { localStorage.setItem('demand-planning-mvp-v1', JSON.stringify(data)) } })
   await navigate(page, 'QMS-0025')
   await page.getByRole('button', { name: 'Expand all backlog items' }).click()
   const newFeature = page.getByRole('button', { name: '＋ New Feature' })

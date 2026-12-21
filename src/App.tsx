@@ -226,7 +226,7 @@ export default function App() {
   // BKL-55: the Features that track hours per User Story (story-hours.json), for every page.
   const storyHours = useStoryHours(git)
   const viewedEmail = access.viewingAs?.kind === 'person' ? (access.viewingAs.email ?? '').trim().toLowerCase() : access.viewingAs ? '' : access.email
-  const viewer: Viewer = { email: viewedEmail, can: access.can, readOnly: access.readOnly, manager: canManagePages(access.policy, access.rights), viewingAs: Boolean(access.viewingAs) }
+  const viewer: Viewer = { email: viewedEmail, can: access.can, readOnly: access.readOnly, manager: access.sampleOwner || canManagePages(access.policy, access.rights), viewingAs: Boolean(access.viewingAs) }
   const [addPageFor, setAddPageFor] = useState<string | null>(null)
   // NAV-61: ＋ Add page… on Home opens Add page with Show a button on Home ticked (PGB-40).
   const [addFromHome, setAddFromHome] = useState(false)
@@ -384,7 +384,8 @@ export default function App() {
   const ownerPeople = knownPeople(azure.items, [...(azure.isSample ? [] : teamPeople), ...Object.keys(access.policy?.members ?? {}).map((email) => ({ name: email, email }))])
   const addedLabel = (entry: { id: string; name: string }) => menuLabel({ key: `ondemand:${entry.id}`, name: entry.name, group: groupNameOf(placementOf(menu.layout, entry.id).group) }, duplicateNames)
   const addedLinks = (groupId: string): HomeLink[] => addedPages(groupId).map((entry) => ({ key: `ondemand:${entry.id}`, label: addedLabel(entry), icon: placementOf(menu.layout, entry.id).icon, open: () => openOnDemand(entry.id) }))
-  const menuGitReason = gitReasonOf(git)
+  // SMP: with the synthetic sample ＋ Add page keeps the page in this browser (useOnDemand, useMenuLayout), so Git is not needed.
+  const menuGitReason = git.isSample ? '' : gitReasonOf(git)
   // Settings pages (SET-14): one menu entry each; opening one on a given section (e.g. Stream mapping) shows that
   // section. The page is remounted so it picks up the section asked for.
   const [settingsAsked, setSettingsTab] = useState<SettingsTab>(readSettingsTab)
@@ -578,11 +579,15 @@ export default function App() {
   // Other views entries (by the menu's pin keys, MYD-36) and the added pages (ondemand:<id>), with their menu groups.
   // Each person's link opens it as their menu does; a page they cannot open, or no longer in the app, says why.
   const releaseLinks = releasePins({ windchillViews, profiles: azure.connectionProfiles, views, others, sees: () => true })
-  const linkPages: LinkPage[] = [
-    ...pages.filter((item) => !item.hidden && item.id !== 'admin' && item.id !== 'ondemand' && item.id !== 'board').map((item) => ({ key: item.id, label: item.label, group: item.group as string })),
-    ...releaseLinks.map((pin) => ({ key: pin.id, label: pin.label, group: pin.group as string })),
-    ...onDemand.pages.map((entry) => ({ key: `ondemand:${entry.id}`, label: addedLabel(entry), group: groupNameOf(placementOf(menu.layout, entry.id).group) || 'Pages' })),
-  ]
+  // BRD-37: and the Admin pages (admin:<tab>, as the menu's Admin group lists them), every entry in the menu's order — the
+  // groups as the Tool Owner ordered them (PGB-44), a group's built-in pages in its page order (PGB-45), its added pages
+  // as pagesOfGroup orders them (less those hidden for everyone, PGB-19, as the menu), Admin last.
+  const linkPages: LinkPage[] = inMenuOrder([
+    ...pages.filter((item) => !item.hidden && item.id !== 'admin' && item.id !== 'ondemand' && item.id !== 'board').map((item) => ({ id: item.id as string, key: item.id as string, label: item.label, group: item.group as string })),
+    ...releaseLinks.map((pin) => ({ id: pin.id, key: pin.id, label: pin.label, group: pin.group as string })),
+    ...menuGroups(menu.layout).flatMap((group) => pagesOfGroup(menu.layout, onDemand.pages, group.id)).filter((entry) => !isHidden(menu.layout, entry.id)).map((entry) => ({ id: `ondemand:${entry.id}`, key: `ondemand:${entry.id}`, label: addedLabel(entry), group: groupNameOf(placementOf(menu.layout, entry.id).group) || 'On-Demand' })),
+    ...settingsPages.map((item) => ({ id: `admin:${item.key}`, key: `admin:${item.key}`, label: item.label, group: 'Admin' })),
+  ]).map(({ key, label, group }) => ({ key, label, group }))
   const [pageRequest, setPageRequest] = useState<PageRequest | null>(null)
   const openActionPage = (target: Page, command?: PageCommand) => {
     const request = command ? { page: target, command, consume: () => setPageRequest(null) } : null
@@ -592,10 +597,11 @@ export default function App() {
   useEffect(() => { if (pageRequest && pageRequest.page !== page) setPageRequest(null) }, [page, pageRequest])
   const linkNav = {
     known: (key: string) => linkPages.some((entry) => entry.key === key),
-    canOpen: (key: string) => key.startsWith('ondemand:') ? allowed('ondemand') : isReleasePinId(key) ? Boolean(releasePins({ windchillViews, profiles: azure.connectionProfiles, views, others, sees: access.sees }).find((pin) => pin.id === key)?.target) : allowed(key as Page),
+    canOpen: (key: string) => key.startsWith('ondemand:') ? allowed('ondemand') : key.startsWith('admin:') ? allowed('admin') && settingsPagesFor(access.can).some((entry) => `admin:${entry.key}` === key) : isReleasePinId(key) ? Boolean(releasePins({ windchillViews, profiles: azure.connectionProfiles, views, others, sees: access.sees }).find((pin) => pin.id === key)?.target) : allowed(key as Page),
     why: (key: string) => isReleasePinId(key) && access.sees('release') && !releaseLinks.find((pin) => pin.id === key)?.target ? 'not set up on this computer (its connection or export is missing — Admin → Streams)' : '',
     open: (key: string) => {
       if (key.startsWith('ondemand:')) { openOnDemand(key.slice('ondemand:'.length)); return }
+      if (key.startsWith('admin:')) { openSettings(key.slice('admin:'.length) as SettingsTab); return }
       const target = isReleasePinId(key) ? releaseLinks.find((pin) => pin.id === key)?.target : undefined
       if (target) { if (target.page === 'board') openView(target.viewId); else openWindchill(target.viewId); return }
       openActionPage(key as Page)
