@@ -609,6 +609,14 @@ Tick or untick the three switches above the chart. Point at a month to read each
 - **Export** saves the table (Excel or CSV) with the columns you show; **Columns** adds or removes columns.
 - In a period view the Windchill streams' releases are listed as Completed, as the period table counts them under Releases; on the Month tabs they are Supported, as the Supported summary counts them.
 
+**Download the figures in Excel.** With **Period** set to **Quarter**, **Half-year**, **Year**, **PI** or **Date range**, press **Download (Excel)** at the top right (next to ⚙). You get one file, for example `Pulse-Check-Q4-2026.xlsx`, that you can edit:
+
+- **Summary** — the period with its first and last day, the period compared with, the streams not counted and when the file was made; the four tiles; the table **Releases · {period} vs {period compared with}** as on the page, with its Total; and **Work closed and opened** per Epic.
+- **Releases data** — every release behind the counts of both periods, one row per release and kind (Completed or Supported), with **Counted on** (the date that put it in the period), the months, **Data from** (when its data was fetched or imported), the ID, link, documents and details. Filter **Period**, **Stream** and **Counted as** to get a number of the Summary.
+- **Work items data** — every Feature and User Story behind the tiles, one row per change (**Opened** or **Closed**), with its Created, Closed Date, Changed and **Counted on** dates.
+
+Numbers are numbers and dates are Excel dates. A text that starts like a formula (=, +, - or @) is written with an apostrophe first. **Download (Excel)** needs the right to export tables; it is not offered in **Month** (use **Export** of a table there).
+
 **Counting by PI or by dates.** **Period** offers **PI** and **Date range** besides Month, Quarter, Half-year and Year:
 
 - **Date range** — type **From** and **To** (both days count, at most 3 years). Each stream counts by its own date. A release counts once over the range. The range is compared with the same number of days just before it.

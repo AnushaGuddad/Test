@@ -30,12 +30,13 @@ export type FlowType = typeof flowTypes[number]
 export interface FlowCount { created: number; closed: number }
 export interface FlowStream { key: string; title: string; epic?: AzureWorkItem; counts: Record<FlowType, FlowCount> }
 export interface FlowItem { item: AzureWorkItem; stream: string; change: 'created' | 'closed' }
+// QV-105: the date an item counts as closed by — its Closed Date, else (a finished item without one) its last change.
+export const closedOn = (item: AzureWorkItem) => item.closedDate ? item.closedDate : finished.has(item.state.trim().toLowerCase()) ? item.changedDate : undefined
 // include narrows the counted items (e.g. to one person or the filtered team); the Epic links still use every item.
 // days (QV-81, Pulse Check's Date range): only the days of the month in the range, each date as its UTC day.
 export function workFlow(source: AzureWorkItem[], month: string, absenceEpicId?: number, timeZone?: string, include: (item: AzureWorkItem) => boolean = () => true, days?: DayRange) {
   const byId = new Map(source.map((item) => [item.id, item]))
   const epicOf = (item: AzureWorkItem) => { const seen = new Set([item.id]); let current = item.parentId == null ? undefined : byId.get(item.parentId); while (current && !seen.has(current.id)) { if (current.workItemType === 'Epic') return current; seen.add(current.id); current = current.parentId == null ? undefined : byId.get(current.parentId) } return undefined }
-  const closedOn = (item: AzureWorkItem) => item.closedDate ? item.closedDate : finished.has(item.state.trim().toLowerCase()) ? item.changedDate : undefined
   const closedMonth = (item: AzureWorkItem) => { const at = closedOn(item); return at ? approvalMonthOf(at, timeZone) : undefined }
   const streams = new Map<string, FlowStream>()
   const items: FlowItem[] = []

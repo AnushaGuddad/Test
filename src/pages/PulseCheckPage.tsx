@@ -43,6 +43,11 @@ import type { Page as PageId } from './registry'
 import type { PageProps } from './types'
 import type { PersonalViewsStore } from '../usePersonalViews'
 import { usePageSettingsGear } from '../usePageSettingsGear'
+import { useCan } from '../useCan'
+import { useTableDefaults } from '../components/tableDesign'
+import { recordJob } from '../backgroundJobs'
+import { writeXlsx } from '../xlsx'
+import { downloadXlsx } from '../download'
 
 // QV-101: the period-over-period chart, loaded on demand (its own chunk).
 const PeriodComparePanel = lazy(() => import('../components/PeriodCompareChart'))
@@ -64,6 +69,8 @@ const change = (now: number, before: number) => now === before ? <span className
 export function PulseCheckPage({ month, azure, store, my, navigate, windchill, openWindchill, git, pack, views, canPickProfile = false }: { canPickProfile?: boolean; month: string; azure: AzureWorkspace; store: PageProps['store']; my: MyWork; navigate: (page: PageId) => void; windchill: WindchillWorkspace; openWindchill: (id: string) => void; git: GitStorage; pack: MonthlyPackStore; views?: PersonalViewsStore }) {
   // SET-32: ⚙ Settings for this page (page actions, last), for the people who may change one of its settings.
   const settingsGear = usePageSettingsGear()
+  // QV-105: Download (Excel) needs "Export tables" (CON-94), as every table's Export; dates in the team's Excel format.
+  const can = useCan(), tableDefaults = useTableDefaults()
   const [tab, setTabState] = useState<Tab>(() => { try { const saved = localStorage.getItem(tabKey) as Tab; return tabKeys.includes(saved) ? saved : 'releases' } catch { return 'releases' } })
   const setTab = (next: Tab) => { setTabState(next); try { localStorage.setItem(tabKey, next) } catch { /* convenience only */ } }
   usePageCommand('monthlyPack', true, () => setTab('pack'))
@@ -159,8 +166,20 @@ export function PulseCheckPage({ month, azure, store, my, navigate, windchill, o
   const compare = (target: CompareTarget, tableRows?: PeriodChange[]) => <Suspense fallback={<p className="muted" role="status">Loading the comparison chart…</p>}>
     <PeriodComparePanel target={target} count={of} tableRows={tableRows} mode={compareWith} onMode={setCompareWith} counted={counted} note={note} byDay={target.kind === 'range'} />
   </Suspense>
+  // QV-105: the workbook of a period view, worked out only on the click (its own chunk) from the inputs the page counts
+  // with; the result goes to Background jobs.
+  const download = (view: { label: string; previous: string; slices: RangeSlice[]; before: RangeSlice[]; exportLabel: string; running?: string; previousWhy?: string }) => {
+    const job = `Download (Excel) · Pulse Check ${view.label}`
+    void import('../pulseWorkbook').then(({ pulseWorkbookData, pulseWorkbookName, pulseWorkbookSheets }) => {
+      const period = (label: string, slices: RangeSlice[]) => ({ label, months: slices.map((slice) => slice.month), days: slices.map((slice) => slice.days), perMonth: streamsOf(slices) })
+      const input = { current: period(view.label, view.slices), previous: period(view.previous, view.before), previousWhy: view.previousWhy, running: view.running, windchill, profiles: azure.connectionProfiles, items: azure.items, absenceEpicId, counted, notCounted: chosenStreams.map(streamLabel), made: new Date() }
+      const data = pulseWorkbookData(input), file = pulseWorkbookName(view.exportLabel)
+      downloadXlsx(writeXlsx(pulseWorkbookSheets(input), tableDefaults.excelDateFormat), file)
+      recordJob('pulse:xlsx', job, { text: `${file} saved: the Summary, ${data.current.length + data.previous.length} release row${data.current.length + data.previous.length === 1 ? '' : 's'} and ${data.flow.items.length} work item row${data.flow.items.length === 1 ? '' : 's'}.` })
+    }).catch((error: unknown) => { recordJob('pulse:xlsx', job, { text: `Not saved: ${error instanceof Error ? error.message : String(error)}`, failed: true }) })
+  }
   const periodView = (view: { label: string; previous: string; slices: RangeSlice[]; before: RangeSlice[]; exportLabel: string; about: ReactNode; running?: string; previousWhy?: string; cumulative?: CumulativeYear; target: CompareTarget }) => { const rows = periodComparison(of(view.slices), of(view.before)); return (
-    <Page actions={settingsGear ?? undefined} bar={periodBar}>{viewLine}{rangeWhy && <div id="pulse-range-why"><Notice tone="error">{rangeWhy} Still showing the last valid range.</Notice></div>}<PeriodPulse label={view.label} previous={view.previous} previousWhy={view.previousWhy} months={view.slices.map((slice) => slice.month)} days={view.slices.map((slice) => slice.days)} about={view.about} running={view.running} rows={rows} comparison={compare(view.target, rows)} azure={azure} absenceEpicId={absenceEpicId} counted={counted} note={note} cumulative={view.cumulative && { data: view.cumulative, switches, onSwitches: setSwitches }} countedReleases={<PeriodCountedReleases key={kind} months={view.slices.map((slice) => slice.month)} days={view.slices.map((slice) => slice.days)} label={view.label} exportLabel={view.exportLabel} perMonth={streamsOf(view.slices)} windchill={windchill} profiles={azure.connectionProfiles} counted={counted} note={note} />} /></Page>) }
+    <Page actions={can('data.export') ? <><button type="button" className="ghost" onClick={() => download(view)}>Download (Excel)</button>{settingsGear}</> : settingsGear ?? undefined} bar={periodBar}>{viewLine}{rangeWhy && <div id="pulse-range-why"><Notice tone="error">{rangeWhy} Still showing the last valid range.</Notice></div>}<PeriodPulse label={view.label} previous={view.previous} previousWhy={view.previousWhy} months={view.slices.map((slice) => slice.month)} days={view.slices.map((slice) => slice.days)} about={view.about} running={view.running} rows={rows} comparison={compare(view.target, rows)} azure={azure} absenceEpicId={absenceEpicId} counted={counted} note={note} cumulative={view.cumulative && { data: view.cumulative, switches, onSwitches: setSwitches }} countedReleases={<PeriodCountedReleases key={kind} months={view.slices.map((slice) => slice.month)} days={view.slices.map((slice) => slice.days)} label={view.label} exportLabel={view.exportLabel} perMonth={streamsOf(view.slices)} windchill={windchill} profiles={azure.connectionProfiles} counted={counted} note={note} />} /></Page>) }
   if (chosen) {
     const before = previousPeriod(chosen)
     // QV-68: the Year view's cumulative Completed releases — each month counted as its Month tab counts it, the months

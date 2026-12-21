@@ -61,6 +61,7 @@ Implemented in the MVP UI:
 - **Pulse Check → Counted releases**: one table of every release behind the Completed and Supported counts. IDs: LIM-617, LIM-618, OI-51, QV-58, QV-66, QV-75, QV-76.
 - **Pulse Check → PI and Date range**: count the releases of a PI or of any date range up to 3 years. IDs: LIM-670…LIM-674, QV-80…QV-83.
 - **Pulse Check → this period against another**: compare the Completed and Supported counts of two periods. IDs: QV-101, QV-102.
+- **Pulse Check → Download (Excel)**: one Excel file of a quarter, half-year, year, PI or date range — the summary as shown and every release, Feature and User Story behind its counts, with their dates. IDs: LIM-773, QV-105.
 - **Release pages → PI and Date range**: every Release page can show a PI or a date range. IDs: LIM-693, LIM-694, QV-84…QV-86.
 - **BRITE**: a place at the root of Release Details, not set up yet — it will list releases once its exports and rules are known.
 - Separate Board view for the parent/child tree, state filters and release Feature/Story/Task creation; Azure DevOps handles connection settings, saved PAT and data fetch ([setup](docs/azure-devops-connection.md)).
