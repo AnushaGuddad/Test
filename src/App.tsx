@@ -226,7 +226,7 @@ export default function App() {
   // BKL-55: the Features that track hours per User Story (story-hours.json), for every page.
   const storyHours = useStoryHours(git)
   const viewedEmail = access.viewingAs?.kind === 'person' ? (access.viewingAs.email ?? '').trim().toLowerCase() : access.viewingAs ? '' : access.email
-  const viewer: Viewer = { email: viewedEmail, can: access.can, readOnly: access.readOnly, manager: canManagePages(access.policy, access.rights), viewingAs: Boolean(access.viewingAs) }
+  const viewer: Viewer = { email: viewedEmail, can: access.can, readOnly: access.readOnly, manager: access.sampleOwner || canManagePages(access.policy, access.rights), viewingAs: Boolean(access.viewingAs) }
   const [addPageFor, setAddPageFor] = useState<string | null>(null)
   // NAV-61: ＋ Add page… on Home opens Add page with Show a button on Home ticked (PGB-40).
   const [addFromHome, setAddFromHome] = useState(false)
@@ -384,7 +384,8 @@ export default function App() {
   const ownerPeople = knownPeople(azure.items, [...(azure.isSample ? [] : teamPeople), ...Object.keys(access.policy?.members ?? {}).map((email) => ({ name: email, email }))])
   const addedLabel = (entry: { id: string; name: string }) => menuLabel({ key: `ondemand:${entry.id}`, name: entry.name, group: groupNameOf(placementOf(menu.layout, entry.id).group) }, duplicateNames)
   const addedLinks = (groupId: string): HomeLink[] => addedPages(groupId).map((entry) => ({ key: `ondemand:${entry.id}`, label: addedLabel(entry), icon: placementOf(menu.layout, entry.id).icon, open: () => openOnDemand(entry.id) }))
-  const menuGitReason = gitReasonOf(git)
+  // SMP: with the synthetic sample ＋ Add page keeps the page in this browser (useOnDemand, useMenuLayout), so Git is not needed.
+  const menuGitReason = git.isSample ? '' : gitReasonOf(git)
   // Settings pages (SET-14): one menu entry each; opening one on a given section (e.g. Stream mapping) shows that
   // section. The page is remounted so it picks up the section asked for.
   const [settingsAsked, setSettingsTab] = useState<SettingsTab>(readSettingsTab)

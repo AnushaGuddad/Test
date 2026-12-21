@@ -16,10 +16,10 @@ import { useToolValidationsEnv, type CustomTabsEnv, type SourceData, type ToolVa
 import { DataTable, type DataColumn } from './DataTable'
 import { OwnersField, PageNameField } from './PageDialogs'
 import { usePageTypeChoice } from '../usePageTypeChoice'
-import { remembered, ResultTabs } from './ResultTabs'
+import { remember, remembered, ResultTabs } from './ResultTabs'
 import { Actions, stampNow, useSaving } from './toolSaving'
 import { ColumnDialog, ColumnFields, ColumnsPanel, RemoveValueListsDialog, RemoveColumnDialog, type ColumnDialogState } from './ToolColumns'
-import { EmptyState, Modal, Notice, Panel, Pill, RequiredLegend, RequiredMark, SaveQueueStatus, SettingsSummary, TablePanel, WriteBlocked } from './ui'
+import { EmptyState, Modal, Notice, Panel, Pill, RequiredLegend, RequiredMark, SaveQueueStatus, Segmented, SettingsSummary, TablePanel, WriteBlocked } from './ui'
 
 // TVL-08…TVL-12, TVL-14: the Tool Validations Release page's tabs — Expiry list (what is overdue or due soon in the
 // viewer's own window of N days: the tiles, then the expiry table; the owners set the team default there too), Master
@@ -73,10 +73,21 @@ export function ToolValidationsTabs({ id, toolList, toolListInfo, documents, doc
   // TVL-58: "Tool List [Other Source]" remembered from before opens the source its sub tab row remembered (`${id}:sources`).
   return <ResultTabs id={id} mainKey={toolTabExpiry} mainLabel="Expiry list" main={<ToolExpiryTab status={status} />} extra={extra} open={(chosen, keys) => openToolTab(chosen, keys, remembered(`${id}:sources`))} />
 }
+// TVL-76 (UI-STANDARDS §7 view switch): the two views of a source's tab — Table (opens first) and Source — are a Segmented
+// switch above the content, not a second tab row under the tab; the choice is kept per tab in this browser tab.
+type TableView = 'table' | 'source'
+function TableOrSource({ id, table, source }: { id: string; table: ReactNode; source: ReactNode }) {
+  const [view, setView] = useState<TableView>(() => remembered(id) === 'raw' || remembered(id) === 'source' ? 'source' : 'table')
+  const choose = (next: TableView) => { setView(next); remember(id, next) }
+  return <>
+    <div className="tool-view-switch"><Segmented label="Table or source" value={view} onChange={choose} options={[{ key: 'table', label: 'Table' }, { key: 'source', label: 'Source' }]} /></div>
+    {view === 'table' ? table : source}
+  </>
+}
 // TVL-53: Tool List [TFS] and Validation Documents [TFS] — Table (opens first) | Source.
 function TfsTabs({ id, table, info, category }: { id: string; table: ReactNode; info?: string; category: 'tools' | 'documents' }) {
   const env = useToolValidationsEnv()
-  return <ResultTabs id={id} label="Table or source" mainLabel="Table" rawLabel="Source" main={table} raw={env ? <TfsSource env={env} info={info} category={category} /> : <Missing />} />
+  return <TableOrSource id={id} table={table} source={env ? <TfsSource env={env} info={info} category={category} /> : <Missing />} />
 }
 // The Source sub tab of the two TFS queries: what the query reads and, for the Tool Validations query, what Setup →
 // Sources offers for it — its mapping and merge state and Edit mapping… (it cannot be removed or merged by hand, TVL-04).
@@ -397,7 +408,7 @@ function SourceTab({ id, env, source, page }: { id: string; env: ToolValidations
     {feedsMasterList(source) ? <ToolListSourceTab env={env} source={source} detail={detail} /> : <DocumentsSourceTab env={env} source={source} detail={detail} />}
     {page && <CustomTabView env={env} tab={page} />}
   </>
-  return <ResultTabs id={id} label="Table or source" mainLabel="Table" rawLabel="Source" main={table} raw={<SourceDetails env={env} source={source} />} />
+  return <TableOrSource id={id} table={table} source={<SourceDetails env={env} source={source} />} />
 }
 // TVL-52: the Source sub tab — one panel with the source's details and its actions, each with the pop-up and the rights it
 // has on Setup → Sources (TVL-01, TVL-05, TVL-07, TVL-11). The Tool Validations query (TVL-53) has Edit mapping… only.
