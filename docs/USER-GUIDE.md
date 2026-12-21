@@ -393,10 +393,10 @@ Release Details has one Release page per stream, filled from the stream's source
 
 - **Stream mapping:** Admin → Streams → Stream mapping (Tool Owner) maps each stream to its server, project and query, and to the Epics its Features are matched in.
 - **Sources:** each source has a role, for example Digital Platform's Stream query, Clinical Platform's Release tree and Names, or Tool Validations' Tool List and Validation Documents.
-- **Windchill exports:** Service Platform (key S&S IT) and IEN (Capabilities) (key ECP) read a Windchill search exported to CSV, with **Import Windchill export**.
+- **Windchill exports:** Service Platform (key S&S IT) and IEN (Capabilities) (key ECP) read a Windchill search exported to CSV, with **Import Windchill export**; Remove this export… takes one off your app for good, Delete this export… removes it from Git for everyone.
+- **Service Platform [Pedestal]:** a built-in stream read like Digital Platform, with Epics of its own: a Tool Owner chooses its Epics to match once on its row in Stream mapping.
 - **Custom streams:** ＋ Add stream… adds a stream marked Added by the Tool Owner, with its own Release page, Pulse Check line and Monthly pack.
 - **Auto-load from Git:** the Stream mapping, the Windchill exports and the added streams load from Git by themselves at start, every 5 minutes and when you open a stream page.
-- **Removed exports:** Remove this export… takes an export off your app for good, and Delete this export… removes it from Git for everyone.
 - **Release page:** the source bar with Show: Selected month / PI / Date range / All months, the counts Releases, Completed and Supported, and the tabs Releases and Source data.
 - **IEN Pulse Check source:** in Admin → Streams → Stream mapping, the Tool Owner sets IEN's Pulse Check source to Windchill exports (the default), Epics, or Epics and Windchill; a Feature under a chosen Epic counts as one Completed release in its Closed Date month, on Pulse Check, My dashboard, the Monthly pack and PI Review.
 

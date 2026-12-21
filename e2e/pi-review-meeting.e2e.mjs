@@ -170,7 +170,9 @@ test('TC-PIR-307: with the meeting on 23 Dec the reminder shows when the PI clos
   const reads = state.iterationReads
   await page.reload()
   await page.locator('.sidebar nav').waitFor()
-  await until(async () => state.iterationReads >= reads + 3, 'the iterations read again')
+  // A fresh read of the iteration tree after the reload (NFR-12: read once per opening, no more re-reads at every render),
+  // then My PI Review's status, before nothing is asserted to show.
+  await until(async () => state.iterationReads >= reads + 1, 'the iterations read again')
   await myStatus(page, '0 of 5 reviewed')
   assert.equal(await reminderDialog(page).count(), 0)
   assert.equal(await banner(page).count(), 0)
