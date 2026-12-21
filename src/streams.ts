@@ -33,6 +33,11 @@ export const defaultStreams: StreamDef[] = [
   // CMR-01, CMR-02: shown as "Content / Model Releases"; "Content" stays the stored key and its earlier name.
   { name: 'Content', label: 'Content / Model Releases', labelClaims: true, source: 'azure', rule: 'title', fuzzy: false, models: true },
   { name: 'Tool Validations', source: 'azure', rule: 'tool', fuzzy: false },
+  // STR-39: Service Platform [Pedestal] — built in, read and counted like Digital Platform (its own Release query, Epics,
+  // bulk creation Epic and dates, milestone Sprints, all by the key "Pedestal"). Its label claims (as CMR-02): a
+  // connection named "Service Platform [Pedestal]" — the name of the copy of Digital Platform the Tool Owner added
+  // before — belongs to it, and no added stream can have that name (an added one in custom-streams.json is ignored).
+  { name: 'Pedestal', label: 'Service Platform [Pedestal]', labelClaims: true, source: 'azure', rule: 'dp', fuzzy: true },
   { name: 'S&S IT', label: 'Service Platform', source: 'windchill', rule: 'path', fuzzy: false },
   // ECP: projects "<number> <name>" from the Location's second folder (CON-83). STR-19: shown as IEN (Capabilities);
   // "ECP" stays the key and the name its Windchill exports are matched by (the label claims nothing, as STR-15).
@@ -223,7 +228,8 @@ export function exportForStream<T extends { name: string; exportFile?: string }>
   return own.find((view) => namesStream(view.name, stream.name)) ?? own[0]
 }
 
-// STR-24: the retired data sets Pedestal and DHFI (NAV-25) are gone: a connection named after one is an ordinary
+// STR-24: the retired data sets Pedestal and DHFI (NAV-25) are gone (STR-39: "Pedestal" is now the key of the built-in
+// stream Service Platform [Pedestal], whose connection is named after it): a connection named after DHFI is an ordinary
 // connection (an Other view); Digital Platform counts from its own Release query (QV-22, QV-24…QV-26).
 
 // How a Windchill export is read (CON-83, CON-87): an export set up with the ECP logic (or, without a setup, one named

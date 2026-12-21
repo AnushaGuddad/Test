@@ -1,6 +1,6 @@
 
 
-import { normalizeBulkEpics, type BulkStream } from './bulkEpics.ts'
+import { byStreamKey, normalizeBulkEpics, type BulkStream } from './bulkEpics.ts'
 import { normalizeDpBulkDates, type DpBulkDates } from './dpBulkDateSettings.ts'
 import { normalizeDpMilestoneSprints, type DpMilestoneSprintSettings } from './dpMilestoneSprintSettings.ts'
 import { myPatternsFor } from './myNamingPatterns.ts'
@@ -82,8 +82,8 @@ function byStream<T>(value: unknown, normalize: (entry: unknown) => T | undefine
   return Object.keys(result).length ? result : undefined
 }
 // STR-28: Digital Platform's bulk creation dates and milestone Sprints, or a copy's own ('DP' = Digital Platform's).
-export function dpBulkDatesSaved(settings: ReleaseSourceSettings, stream = 'DP') { return stream === 'DP' ? settings.dpBulkDates : settings.dpBulkDatesByStream?.[stream] }
-export function dpMilestoneSprintsSaved(settings: ReleaseSourceSettings, stream = 'DP') { return stream === 'DP' ? settings.dpMilestoneSprints : settings.dpMilestoneSprintsByStream?.[stream] }
+export function dpBulkDatesSaved(settings: ReleaseSourceSettings, stream = 'DP') { return stream === 'DP' ? settings.dpBulkDates : byStreamKey(settings.dpBulkDatesByStream, stream) }
+export function dpMilestoneSprintsSaved(settings: ReleaseSourceSettings, stream = 'DP') { return stream === 'DP' ? settings.dpMilestoneSprints : byStreamKey(settings.dpMilestoneSprintsByStream, stream) }
 // TVL-20: read from the shared settings — a field reference name (letters, digits, _ and ., up to 120) and a connection
 // name of up to 120 characters (control characters dropped); anything else is left out (the defaults apply).
 export const defaultCompletionField = 'System.ChangedDate'
@@ -179,7 +179,8 @@ export function normalizeCountOverrides(value: unknown): Record<string, Record<s
   return Object.keys(result).length ? result : undefined
 }
 // QV-57: the streams whose releases are matched only in chosen Epics; others always search the whole board.
-export const epicMatchStreams = ['DP', 'CP', 'IOCC', 'Content'] as const
+// STR-39: Service Platform [Pedestal] (key "Pedestal") too — it reads like Digital Platform, in Epics of its own.
+export const epicMatchStreams = ['DP', 'Pedestal', 'CP', 'IOCC', 'Content'] as const
 // QV-57: read from the shared settings: those streams only, each up to 100 Epic IDs.
 export function normalizeFeatureEpics(value: unknown): Record<string, number[]> | undefined {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined

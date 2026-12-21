@@ -4,8 +4,8 @@ import { cachedRoles, navigate, openPage, startApp, text } from './helpers.mjs'
 import { fakeGitHub } from './fakeGitHub.mjs'
 
 // STR-25 (TC-STR-25, UAT): a copy of Digital Platform (Duplicate stream…) uses its OWN Epics and bulk creation Epic.
-// The Tool Owner duplicates Digital Platform as "Service Platform [Pedestal]", sets the copy's Epics to match to the
-// Pedestal Epic #300 (Edit) and its bulk creation Epic to #300 (Admin → Streams → Bulk creation). Digital Platform keeps
+// The Tool Owner duplicates Digital Platform as "Lab Platform [Copy]" (STR-39: "Service Platform [Pedestal]" is a built-in
+// stream now), sets the copy's Epics to match to the Pedestal Epic #300 (Edit) and its bulk creation Epic to #300 (Admin → Streams → Bulk creation). Digital Platform keeps
 // the whole board and its own bulk Epic #100: on DP both releases are matched; on the copy only the release whose
 // Feature is under #300, and Create Features works under Epic #300. GitHub, the on-prem DP query (read only) and
 // dev.azure.com are mocked; nothing is created. Synthetic data only; every step waits for what it needs, never for a time.
@@ -49,7 +49,7 @@ const profiles = [
   { id: 'tw', url: 'https://dev.azure.com/example/Quality/_backlogs/backlog/Team%20A/Epics', token: 'x'.repeat(52), reason: 'QMS-0025', role: 'time-tracking', showInMenu: true, creatorEmail: 'lead@example.com' },
   { id: 'dp', url: 'https://azure.example.com/tfs/Collection/DP', baseUrl: 'https://azure.example.com/tfs', token: 'e2e-token-0123456789', reason: 'DP', viewName: 'DP', role: 'release-source', query: dpQuery, showInMenu: true },
 ]
-const copyName = 'Service Platform [Pedestal]'
+const copyName = 'Lab Platform [Copy]'
 
 // A stream's Release page: fetch, All months, and each release's QMS-0025 match text by its name.
 async function releasesOf(page, menuName) {
