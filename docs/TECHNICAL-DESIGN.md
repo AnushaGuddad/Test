@@ -607,6 +607,8 @@ Shared data is kept in the private Git data repository (Git storage); every save
 
 **Loads by themselves (GIT-60…GIT-62).** `useLoadJobs` starts `startJob('mapping')` when `streamsDue` is true, once per `git.streamsVersion` (`autoVersion`); `App.tsx` shows `StreamsUpdatePrompt` only for `streamsRun.failed`. `loadReleaseDetails` adds the step Windchill exports (`git.pullWindchillChanged`). `pullWindchillChanged` (`useGitSnapshots.ts`) lists `windchill-data/` and reads only the files whose blob sha differs from `exportVersions` (all when empty). After `setupSynced` and on every `watchTick` it runs quietly; a newer `custom-streams.json` in `remoteChanges` reloads the custom streams. `useGitUpdateWatch` returns `checkSoon` (its own once-a-minute limit); `App.tsx` calls it when a Release page, a Windchill export or Admin → Streams opens.
 
+**A removed export stays removed (GIT-63).** `useWindchill.removeView` adds the export's ID to `demand-planning-windchill-removed-v1` in local storage (`setWindchillRemoved`); `importExport` takes it off again. `pullWindchill` and `pullWindchillChanged` leave the removed IDs out of the `windchill-data/` listing (`notRemovedHere`, the file name is the ID), and `pullWindchillOne` returns nothing for one. The stored list keeps only IDs of 1–80 word characters; a broken list reads as empty. Delete this export… (CON-118) still removes the files in Git for everyone.
+
 
 ### Snapshots (SNP)
 
@@ -2239,6 +2241,8 @@ All Epics holds the defaults (DoD, User Stories, estimate). An Epic without a se
 
 The solution is intentionally documented, typed, version-controlled and adapter-based to reduce the in-house single-maintainer risk. Before production, Philips should nominate a secondary maintainer, use pull-request review, keep deployment/runbook documentation, and conduct a recorded handover with restore testing.
 
+
+**Reading a large Windchill export (NFR-11).** `parseExportDate` in `src/windchillReleases.ts` uses seven patterns compiled once at module load (ISO, year first, day-month word, month word-day, Java date text, dotted, slashed), not on every call, and keeps each date text it read in a map of at most 20,000 entries (cleared when full). The patterns and their order are unchanged, so every date reads as before. A 40,000-row export is read in about 0.5 s (before: about 1.7 s, most of it compiling patterns).
 
 ### Interface requirements (IF)
 

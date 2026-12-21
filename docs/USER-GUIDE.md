@@ -204,6 +204,7 @@ The menu on the left groups the pages: **Data Insights**, **My Work** (ending wi
 ![The menu](user-guide/images/menu.png)
 
 - **Release Details** is one list: **BRITE**, then every stream — Azure DevOps and Windchill exports alike — from A to Z, then **＋ IEN (Capabilities) export** and **Import Windchill export**.
+- **Remove this export…** (⋯ on a Windchill export's page) removes it from your app for good: the read from Git does not add it back. Import it again to bring it back. **Delete this export…** removes it from Git for everyone.
 - Click a group heading to fold or unfold it; **Expand all** / **Collapse all** do every group at once. The app remembers your choice.
 - **«** in the menu header folds the menu to icons; **»** shows the names again.
 - **Customize menu** (profile menu) pins or hides pages in your own menu. The entries of **Release Details** (Digital Platform, Clinical Platform and the other streams, the Windchill exports) have the **Pinned** box only: tick it to see the entry under **Pinned**. A stream that is not set up yet is listed as "not set up" and shows nowhere until it is.

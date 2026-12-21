@@ -490,6 +490,8 @@ Cases marked **UAT** are also run in acceptance testing.
 - Steps: (1) run `node --test tests/preact-compat.test.mjs`; (2) open package.json and pnpm-lock.yaml; (3) run both E2E jobs; (4) browser check: open the built app and a published CoNQ file, Tab through a chart and a form, type in a field with a length limit, then open another record in the same form.
 - Expected: (1) the three tests pass; (2) `preact` in package.json is a bare version (for example `11.3.0`, no `^` or `~`) equal to the version in the lockfile, and `vite.config.ts` maps `react`, `react-dom`, `react-dom/client` and the JSX runtime to `preact/compat` in both builds; `src/main.tsx` and `src/standalone/viewer.tsx` import `./preactCompat` (`../preactCompat` in the viewer) right after the `react` and `react-dom/client` imports and before any of the app's own modules or stylesheets; (3) both E2E jobs end with 0 failed; (4) the chart's SVG takes the focus (dotted focus ring), a character count such as "0 / 120" counts what is typed, the second record's field has no `maxlength="0"` in the element inspector, and the console shows no React or Preact error. A test fails, and the change is refused, when `preact` gets a range, when a Preact build no longer keeps the element in `__e` (LIM-549), or when an entry no longer imports the module first.
 
+**TC-PERF-03 A large Windchill export is read quickly** — Req NFR-11 — L1 `windchill-date-speed.test.mjs` ("NFR-11: 40,000 export rows are read in under 2 seconds (TC-PERF-03)", "NFR-11: the dates read are the same on the first and the second read (TC-PERF-03)"). Expected: the releases are read in under 2 seconds and every date is read as before.
+
 **TC-CSP-01 Content-Security-Policy on the built page** — Req NFR-09 — L1 `csp.test.mjs` ("NFR-09: the built page carries a Content-Security-Policy — scripts from the app only, no plugins, no foreign forms (TC-CSP-01)"); E2E `shell.e2e.mjs` ("TC-NAV-01 / TC-NAV-17 …": the meta is on the built page) and every E2E scenario runs under it (a blocked script fails the page); browser check: every menu page with the sample, a CSV export and Documentation open with no "Refused to …" console message; desktop app: opens and fetches with the policy.
 
 **TC-INS-01 Credentials storage** — Req CON-18, STO-09, NFR-05, NFR-07
@@ -1670,6 +1672,8 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 **TC-GIT-47 A queued save that fails for any reason stays in the queue with Retry** — Req GIT-17, GIT-27 — L1 `git-save-queue.test.mjs` ("GIT-17 / GIT-27: a save that fails twice with HTTP 500 stays in its file's queue and Retry writes it (TC-GIT-47)", "GIT-17: any other failure of a queued save (a refused token, a merge that throws) is kept with Retry too; a failure that is retried again stays (TC-GIT-47)" — also: a save an On-Demand page keeps itself is taken out of the queue, never saved twice); E2E `pivot-table.e2e.mjs` ("TC-GIT-22: a save GitHub answers with HTTP 500 is tried once more by itself and saved; twice a 500: the change is kept with a plain message, and Retry saves it": the chart change stays on the page with the reason and Retry, written once); browser check: on KPI tracker (or Admin → Shared lists) with Git storage connected, block github.com in the browser's developer tools (Network request blocking) and save — after the automatic second try the message says "Your change is kept here — check the connection and press Retry" and "Not saved to Git: 1 change kept in the queue. Retry" shows; Retry while still blocked keeps it there; unblock and Retry — the change is in Git and the line goes (M02-003, KB-273).
 
 **TC-GIT-60 Stream mapping, Windchill exports and added streams load from Git by themselves** — Req GIT-60, GIT-61, GIT-62, GIT-29, GIT-30, GIT-36 — E2E `streams-auto-load.e2e.mjs` ("TC-GIT-60: Windchill exports load from Git at start, and a newer one loads by itself when Admin → Streams is opened"); E2E `own-other-views.e2e.mjs` (TC-GIT-25, TC-GIT-26, TC-GIT-28: the load starts without a click; the pop-up only after a failed load; the job also reads the Windchill exports).
+
+**TC-GIT-61 A removed export stays removed** — Req GIT-63 — L1 `windchill-removed.test.mjs` ("GIT-63: a removed export is remembered and left out of the Git folder listing; importing it again brings it back (TC-GIT-61)", "GIT-63: a broken or foreign stored list is read as empty or filtered (TC-GIT-61)"); E2E `streams-auto-load.e2e.mjs` ("TC-GIT-61: a Windchill export removed here is not added back by the read from Git"). Pre: an export in Git and in the menu. Steps: ⋯ → Remove this export…; a newer version is saved to Git; open Admin → Streams; restart. Expected: the export stays out of the menu and its file is not read again.
 
 **TC-GIT-22 A save answered with HTTP 500 is saved by its second try; twice a 500 keeps the change, Retry saves it** — Req GIT-27, OND-28 — E2E `pivot-table.e2e.mjs` ("TC-GIT-22: a save GitHub answers with HTTP 500 is tried once more by itself and saved; twice a 500: the change is kept with a plain message, and Retry saves it"); browser check: with the network switched off, adding a chart shows "GitHub could not be reached (network, VPN or proxy) … (Browser: Failed to fetch)" with Discard and Retry; back online, Retry saves it.
 
@@ -7452,6 +7456,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | GIT-60 | TC-GIT-60 |
 | GIT-61 | TC-GIT-60 |
 | GIT-62 | TC-GIT-60 |
+| GIT-63 | TC-GIT-61 |
 | SET-20 | TC-SET-10, TC-CON-79 |
 | SET-21 | TC-SET-11 |
 | SET-22 | TC-SET-11 |
@@ -7509,6 +7514,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | NFR-08 | TC-PERF-01 |
 | NFR-09 | TC-CSP-01 |
 | NFR-10 | TC-PERF-02 |
+| NFR-11 | TC-PERF-03 |
 | NFR-07 | TC-INS-01 |
 | IF-01, IF-03, IF-04 | TC-INS-04 |
 | IF-02 | TC-DSK-02, TC-PIR-16, TC-PIR-35 |
