@@ -8,4 +8,4 @@ bump: minor
 - **Manual uploads and Source type** (STR-45) — a CSV file imported through Import Windchill export can be a source; Download (Excel) has a Source type column (Azure DevOps, Windchill, Manual upload).
 - **Shared sources named** (STR-46) — a source another stream also reads says so.
 
-LIM-795, LIM-796, LIM-797; DF-1686, DF-1687, SM-845; TC-STR-42…TC-STR-46.
+LIM-795, LIM-796, LIM-797; DF-1686, DF-1678, SM-845; TC-STR-42…TC-STR-46.
