@@ -383,7 +383,7 @@ So the plan and the actual hours of everyone sit in one place in Azure DevOps, a
 - **Streams not counted:** the streams you tick stay on the page, greyed, and are left out of the counts.
 - **YoY charts:** with Period set to Year, two line charts set this year beside last year, per month and cumulative.
 - **Download (Excel):** one sheet of releases per period and a Summary built with Excel formulas over those rows, with In the app and Matches.
-- **IEN from Epics:** IEN (Capabilities) can count the Features of chosen Epics instead of, or with, its Windchill exports; each Feature is one Completed release in its Closed Date month.
+- **IEN from Epics:** IEN (Capabilities) can count the Features of chosen Epics instead of, or with, its Windchill exports; each Feature is one Completed release in its Closed Date month, the same on My dashboard, the Monthly pack and PI Review.
 
 So every number can be traced to the releases behind it, on the page and in Excel.
 
@@ -398,7 +398,7 @@ Release Details has one Release page per stream, filled from the stream's source
 - **Auto-load from Git:** the Stream mapping, the Windchill exports and the added streams load from Git by themselves at start, every 5 minutes and when you open a stream page.
 - **Removed exports:** Remove this export… takes an export off your app for good, and Delete this export… removes it from Git for everyone.
 - **Release page:** the source bar with Show: Selected month / PI / Date range / All months, the counts Releases, Completed and Supported, and the tabs Releases and Source data.
-- **IEN Pulse Check source:** in Admin → Streams → Stream mapping, the Tool Owner sets IEN's Pulse Check source to Windchill exports (the default), Epics, or Epics and Windchill; a Feature under a chosen Epic counts as one Completed release in its Closed Date month.
+- **IEN Pulse Check source:** in Admin → Streams → Stream mapping, the Tool Owner sets IEN's Pulse Check source to Windchill exports (the default), Epics, or Epics and Windchill; a Feature under a chosen Epic counts as one Completed release in its Closed Date month, on Pulse Check, My dashboard, the Monthly pack and PI Review.
 
 So each stream is set up once for the team, and every page counts its releases the same way as **Pulse Check**.
 
@@ -746,7 +746,7 @@ The tabs: **Overview** (the first: the headline tiles and the demand against cap
 
 Tick or untick the three switches above the chart. Point at a month to read each stream's total so far. **Data labels** writes the totals on the chart. The table under the chart lists each month's Completed releases per stream; **Export** saves it.
 
-**IEN Pulse Check source.** Pulse Check can count IEN (Capabilities) from its Windchill exports (the default), from the **Features of chosen Epics** on the QMS-0025 board, or from **both**. The Tool Owner sets it (see *Streams and added streams*). With Epics, each Feature under a chosen Epic is one release, **Completed** in the month of its **Closed Date**; it is never a Supported release (Supported: —). The same Features count in every part of Pulse Check: the Month tabs (IEN's quadrant lists them), the period table, **Counted releases** (one Completed row per Feature with its ID, link, Closed Date and Epic), the charts and **Download (Excel)**. With Epics and Windchill, a Feature whose title starts with the project number of a Windchill release ("PJ-1234 …") is that release and counts once, as the Windchill release. ⓘ of the period table and of Counted releases says which source is used. IEN's Release page, My dashboard, the Monthly pack and PI Review keep the Windchill exports.
+**IEN Pulse Check source.** Pulse Check can count IEN (Capabilities) from its Windchill exports (the default), from the **Features of chosen Epics** on the QMS-0025 board, or from **both**. The Tool Owner sets it (see *Streams and added streams*). With Epics, each Feature under a chosen Epic — also under its child Epics, at any depth — is one release, **Completed** in the month of its **Closed Date**; it is never a Supported release (Supported: —). The same Features count in every part of Pulse Check: the Month tabs (IEN's quadrant lists them), the period table, **Counted releases** (one Completed row per Feature with its ID, link, Closed Date and Epic), the charts and **Download (Excel)**. With Epics and Windchill, a Feature whose title starts with the project number of a Windchill release ("PJ-1234 …") is that release and counts once, as the Windchill release. ⓘ of the period table and of Counted releases says which source is used. My dashboard's release sources, the Monthly pack (a line on the stream ECP) and PI Review (the Meeting's Releases slides and PI Review → Summary) count IEN the same way, with the same number; IEN's own Release page keeps the Windchill exports.
 
 **Year against last year.** With **Period** set to **Year**, two line charts show this year beside last year at once — nothing to switch on. This year is the blue line, last year the second colour:
 

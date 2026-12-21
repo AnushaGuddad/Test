@@ -1,8 +1,9 @@
-import type { AzureWorkItem } from './domain'
+import type { AppState, AzureWorkItem } from './domain'
 import { closedOn } from './pulseCheck.ts'
 import { approvalMonthOf } from './releaseQuery.ts'
 import { inDays, type DayRange } from './businessTime.ts'
-import { withDetail, type ReleaseStream, type StreamDocument, type StreamRelease } from './releaseOverview.ts'
+import { defaultStreamReleases, withDetail, type ReleaseStream, type StreamDocument, type StreamRelease } from './releaseOverview.ts'
+import type { AzureConnectionProfileSummary } from './azureCredentials.ts'
 import { defaultStreams, labelOf, windchillOptionsForView, windchillStreamExports } from './streams.ts'
 import { cachedWindchillReleases } from './windchillReleases.ts'
 import { ienPulseSetting, type IenSource } from './releaseSettings.ts'
@@ -131,6 +132,40 @@ export function pulseWindchill<T extends WindchillInput>(windchill: T, source: I
   return source === 'epics' ? { ...windchill, skip: skipIen } : windchill
 }
 
+// STR-37: the one IEN count of every page that counts releases as Pulse Check does — Pulse Check, My dashboard's release
+// sources, the Monthly pack and PI Review (its Releases slides and its Summary / Insights release sources). From the Tool
+// Owner's setting, the fetched board's work items and the Windchill exports: the IEN input (ien) and the Windchill data
+// those pages read (windchill: IEN's exports left out with Epics only). Cached by the items, the Windchill views and
+// sources and the setting, so a page that calls it on every render gets the same objects (the caches below key on them).
+type IenState = Partial<Pick<AppState, 'releaseSourceSettings' | 'azureBacklogScope'>>
+const noWindchill: WindchillInput = { views: [], sources: [] }
+const noItems: AzureWorkItem[] = []
+const countingCache = new WeakMap<readonly AzureWorkItem[], WeakMap<object, WeakMap<object, Map<string, { ien: IenInput; windchill: WindchillInput }>>>>()
+export function ienCounting<W extends WindchillInput>(state: IenState, items: readonly AzureWorkItem[] | undefined, windchill: W | undefined): { ien: IenInput; windchill: W } {
+  const { source, epics } = ienPulseSetting(state.releaseSourceSettings)
+  const list = items ?? noItems, wc = (windchill ?? noWindchill) as W, fetchedAt = state.azureBacklogScope?.fetchedAt
+  let byViews = countingCache.get(list)
+  if (!byViews) { byViews = new WeakMap(); countingCache.set(list, byViews) }
+  let bySources = byViews.get(wc.views)
+  if (!bySources) { bySources = new WeakMap(); byViews.set(wc.views, bySources) }
+  let byKey = bySources.get(wc.sources)
+  if (!byKey) { byKey = new Map(); bySources.set(wc.sources, byKey) }
+  const key = `${source}|${epics.join(',')}|${fetchedAt ?? ''}|${wc.skip?.join(',') ?? ''}`
+  let found = byKey.get(key)
+  if (!found) { found = { ien: { source, epics, items: list as AzureWorkItem[], windchill: wc, fetchedAt }, windchill: pulseWindchill(wc, source) }; byKey.set(key, found) }
+  return found as { ien: IenInput; windchill: W }
+}
+// STR-37: a month's streams (or a Date range's days of it) with IEN from its source — every page's streamsOf.
+export function ienStreamsOf(state: Pick<AppState, 'azureSources' | 'releaseSource'> & IenState, profiles: AzureConnectionProfileSummary[], ien: IenInput): (month: string, days?: DayRange) => ReleaseStream[] {
+  return (month, days) => withIenStream(defaultStreamReleases(state, profiles, month, undefined, days), ien, month, days)
+}
+// STR-37: the release input of My dashboard's and PI Review's sources (dashboardSources SourceInput.releases) with IEN
+// from its source: streamsOf and windchill from the same count.
+export function countingReleases<R extends { state: Pick<AppState, 'azureSources' | 'releaseSource'> & IenState; profiles: AzureConnectionProfileSummary[]; windchill?: WindchillInput }>(releases: R, items: readonly AzureWorkItem[] | undefined): R & { streamsOf: (month: string, days?: DayRange) => ReleaseStream[] } {
+  const { ien, windchill } = ienCounting(releases.state, items, releases.windchill)
+  return { ...releases, ...(releases.windchill ? { windchill } : {}), streamsOf: ienStreamsOf(releases.state, releases.profiles, ien) }
+}
+
 // STR-36: the sentence of Pulse Check's ⓘ and of Stream mapping that says where IEN counts from.
 export function epicsText(epics: readonly number[], items: readonly AzureWorkItem[] = []) {
   return epics.map((id) => { const epic = items.find((item) => item.id === id && item.workItemType === 'Epic'); return epic ? `#${id} ${epic.title}` : `#${id}` }).join(', ')
@@ -140,14 +175,14 @@ export function ienSourceNote(input: Pick<IenInput, 'source' | 'epics'> & { item
   if (input.source === 'windchill') return `${label} counts from its Windchill exports: one release per project folder with a document dated in the month (Admin → Streams → Stream mapping → ${label} · Pulse Check source).`
   const features = `each Feature under ${epicsText(input.epics, input.items)} is one release, Completed in the month of its Closed Date (a finished Feature without one: its State Change Date, Resolved Date or history); a Feature is never a Supported release (Supported: —)`
   return input.source === 'epics'
-    ? `${label} counts from Epics: ${features}. Its Windchill exports are not counted on Pulse Check.`
+    ? `${label} counts from Epics: ${features}. Its Windchill exports are not counted on Pulse Check (nor on My dashboard, in the Monthly pack or in PI Review).`
     : `${label} counts from Epics and its Windchill exports: ${features}; the Windchill releases count as before. A Feature whose title starts with the project number of a release of the ${label} Windchill exports (“PJ-1234 …”) is that release: it counts once, as the Windchill release. Without a project number in the title both count.`
 }
 
 // STR-32: the help of each choice in the editor, and the summary of the Stream mapping row.
 export const ienSourceHelp: Record<IenSource, string> = {
   windchill: 'Its Windchill exports, as before: one release per project folder with a document dated in the month.',
-  epics: 'The Features under the chosen Epics: each Feature is one release, Completed in the month of its Closed Date. Its Windchill exports are not counted on Pulse Check.',
+  epics: 'The Features under the chosen Epics: each Feature is one release, Completed in the month of its Closed Date. Its Windchill exports are not counted on Pulse Check, My dashboard, the Monthly pack or PI Review.',
   both: 'The Features under the chosen Epics and the Windchill exports. A Feature whose title starts with the project number of a Windchill release (“PJ-1234 …”) counts once, as the Windchill release.',
 }
 

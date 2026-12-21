@@ -178,7 +178,7 @@ test('STR-35: Epics and Windchill — a Feature with the project number of a Win
 
 test('STR-36: the ⓘ says where IEN counts from; the Release page keeps its Windchill exports; the setting is edited with the Epic picker (TC-STR-37)', () => {
   assert.match(ienSourceNote({ source: 'windchill', epics: [] }), /^IEN \(Capabilities\) counts from its Windchill exports/)
-  assert.match(ienSourceNote({ source: 'epics', epics: [10], items }), /^IEN \(Capabilities\) counts from Epics: each Feature under #10 IEN Alpha programme is one release, Completed in the month of its Closed Date.*Supported: —.*not counted on Pulse Check\.$/)
+  assert.match(ienSourceNote({ source: 'epics', epics: [10], items }), /^IEN \(Capabilities\) counts from Epics: each Feature under #10 IEN Alpha programme is one release, Completed in the month of its Closed Date.*Supported: —.*not counted on Pulse Check \(nor on My dashboard, in the Monthly pack or in PI Review\)\.$/)
   assert.match(ienSourceNote({ source: 'both', epics: [12], items }), /counts once, as the Windchill release/)
   assert.equal(epicsText([12, 5], items), '#12 IEN Beta, #5')
   const page = readFileSync(new URL('../src/pages/PulseCheckPage.tsx', import.meta.url), 'utf8')
@@ -189,4 +189,49 @@ test('STR-36: the ⓘ says where IEN counts from; the Release page keeps its Win
   assert.match(dialog, /<button type="button" className="ghost" onClick=\{onClose\}>Cancel<\/button>\s*<button className="primary"/, 'Cancel, then Save')
   const release = readFileSync(new URL('../src/components/ReleaseView.tsx', import.meta.url), 'utf8')
   assert.equal(/ienEpics|ienPulse/.test(release), false, 'the Release page is unchanged')
+})
+
+test('STR-37: the same IEN number in Pulse Check, My dashboard, the Monthly pack and PI Review, for Epics and for Epics and Windchill (TC-STR-39)', async () => {
+  const { countingReleases, ienCounting, ienStreamsOf } = await import('../src/ienEpics.ts')
+  const { completedSource, entryOf, sourceEntries } = await import('../src/dashboardSources.ts')
+  const { capacityContext } = await import('../src/capacity.ts')
+  const { packStreamsOf } = await import('../src/packInputs.ts')
+  const { meetingReleaseInputs } = await import('../src/piMeetingSources.ts')
+  const isEcp = (name) => name === 'ECP' || name.startsWith('ECP ')
+  const expected = { epics: [2, 2, 2], both: [2, 3, 1] }
+  for (const source of ['epics', 'both']) {
+    const ienState = { releaseSourceSettings: { ienPulse: { source, epics: [10, 12] } } }
+    // Pulse Check, as the page wires it: ienCounting, then the month's streams and the Windchill lines from the same count.
+    const { ien, windchill: counting } = ienCounting(ienState, items, windchill)
+    assert.equal(ienCounting(ienState, items, windchill).ien, ien, 'cached: the same input for the same data')
+    const streamsAt = ienStreamsOf(ienState, noProfiles, ien)
+    const pulse = months.map((month) => monthCounts(streamsAt(month), windchillLinesOf(counting, month)).filter((entry) => isEcp(entry.name)).reduce((sum, entry) => sum + entry.completed, 0))
+    assert.deepEqual(pulse, expected[source], `Pulse Check · ${source}`)
+    // My dashboard: Completed releases per stream per month, from the release input the page builds (countingReleases).
+    const input = { sees: (area) => area === 'release', months, today: '2026-12-31', me: { name: 'Ana' }, items, settings: capacityContext({}), releases: { ...countingReleases({ state: ienState, profiles: noProfiles, windchill }, items), excluded: [] }, kpi: null, history: { file: null, loaded: true, connected: false }, windchill: [], pages: [], hours: () => [] }
+    const rows = entryOf(sourceEntries(input), completedSource, input.sees).dataset.page.rows
+    const dashboard = months.map((month) => rows.filter((row) => isEcp(row.cells['cr-stream']) && row.cells['cr-month'] === `${month}-01`).reduce((sum, row) => sum + Number(row.cells['cr-completed']), 0))
+    assert.deepEqual(dashboard, pulse, `My dashboard · ${source}`)
+    // The Monthly pack: the releases of the ECP rows of each month.
+    const pack = months.map((month) => packStreamsOf(ienState, noProfiles, windchill, month, items).filter((entry) => isEcp(entry.name)).reduce((sum, entry) => sum + entry.releases.length, 0))
+    assert.deepEqual(pack, pulse, `Monthly pack · ${source}`)
+    // PI Review: the Releases slides' input for IEN over the months.
+    const [meeting] = meetingReleaseInputs(['ECP'], months, ienState, noProfiles, null, windchill, items)
+    assert.equal(meeting.why, undefined)
+    assert.deepEqual(months.map((month) => meeting.releases.filter((release) => release.month === month).length), pulse, `PI Review · ${source}`)
+    assert.equal(Boolean(meeting.noSupported), source === 'epics', 'Supported: — with Epics only')
+  }
+  // The pages pass the board's items and take their counts from the same function.
+  const wired = { 'src/pages/MyDashboardPage.tsx': ['countingReleases({ state: store.state, profiles: azure.connectionProfiles, windchill: windchill ?? noWindchill }, items)'],
+    'src/components/MonthlyPackPanel.tsx': ['packStreamsOf(store.state, azure.connectionProfiles, windchill, at, azure.items)'],
+    'src/piMeetingPrepare.ts': ['ctx.epicFile, ctx.windchill, ctx.items)', 'items: ctx.items,'],
+    'src/pages/PiReviewPage.tsx': ['items: azure.items,'], 'src/components/BuiltinInsights.tsx': ['countingReleases({ state: sources.state'],
+    'src/piSummarySources.ts': ['countingReleases(site.releases, site.items)'], 'src/piMeetingInsightsRead.ts': ['countingReleases({ state, profiles: input.releases.profiles'],
+    'src/pages/PulseCheckPage.tsx': ['ienCounting(store.state, azure.items, windchill)'] }
+  for (const [file, places] of Object.entries(wired)) { const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'); for (const place of places) assert.ok(text.includes(place), `${file}: ${place}`) }
+  // Windchill exports (the default): every page counts as before.
+  const plain = {}
+  const { windchill: same } = ienCounting(plain, items, windchill)
+  assert.equal(same, windchill, 'the same Windchill data')
+  assert.deepEqual(months.map((month) => packStreamsOf(plain, noProfiles, windchill, month, items).filter((entry) => isEcp(entry.name)).reduce((sum, entry) => sum + entry.releases.length, 0)), months.map((month) => packStreamsOf(plain, noProfiles, windchill, month).filter((entry) => isEcp(entry.name)).reduce((sum, entry) => sum + entry.releases.length, 0)))
 })

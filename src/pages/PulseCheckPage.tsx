@@ -48,8 +48,7 @@ import { useCan } from '../useCan'
 import { useTableDefaults } from '../components/tableDesign'
 import { recordJob } from '../backgroundJobs'
 import { writeXlsx } from '../xlsx'
-import { ienPulseSetting } from '../releaseSettings'
-import { ienSourceNote, ienStreamDef, pulseWindchill, withIenStream, type IenInput } from '../ienEpics'
+import { ienCounting, ienSourceNote, ienStreamDef, withIenStream } from '../ienEpics'
 import { downloadXlsx } from '../download'
 
 // QV-101: the period-over-period chart, loaded on demand (its own chunk).
@@ -106,9 +105,9 @@ export function PulseCheckPage({ month, azure, store, my, navigate, windchill, o
   // STR-32…STR-36: IEN (Capabilities) from the source the Tool Owner set — its Windchill exports (default), the Features
   // under the chosen Epics, or both. Every count below takes the month's streams from streamsAt (IEN's Epic stream added)
   // and the Windchill data from `counting` (IEN's exports left out with Epics only), so it is one count everywhere.
-  const ien = ienPulseSetting(store.state.releaseSourceSettings), epicsKey = ien.epics.join(','), boardFetched = store.state.azureBacklogScope?.fetchedAt
-  const ienInput = useMemo<IenInput>(() => ({ source: ien.source, epics: epicsKey ? epicsKey.split(',').map(Number) : [], items: azure.items, windchill: { views: windchill.views, sources: windchill.sources }, fetchedAt: boardFetched }), [ien.source, epicsKey, azure.items, windchill.views, windchill.sources, boardFetched])
-  const counting = useMemo(() => pulseWindchill({ views: windchill.views, sources: windchill.sources }, ien.source), [windchill.views, windchill.sources, ien.source])
+  // STR-37: the same count as My dashboard, the Monthly pack and PI Review (ienCounting, cached by its inputs).
+  const { ien: ienInput, windchill: counting } = ienCounting(store.state, azure.items, windchill)
+  const ien = ienInput
   const ienNote = ienSourceNote({ ...ienInput, items: azure.items })
   const streamsAt = (at: string, days?: DayRange) => withIenStream(defaultStreamReleases(store.state, azure.connectionProfiles, at, undefined, days), ienInput, at, days)
   const ienSkipped = (stream: unknown) => ien.source === 'epics' && stream === ienStreamDef()

@@ -28,7 +28,7 @@ export function IenPulseSourceDialog({ store, items, onClose }: { store: PagePro
   return <Modal eyebrow="STREAM MAPPING · PULSE CHECK SOURCE" title={`Edit where Pulse Check counts ${label} from`} onClose={onClose}>
     <form onSubmit={(event) => { event.preventDefault(); save() }}>
       <RequiredLegend />
-      <p className="muted">Pulse Check only: the {label} Release page keeps its Windchill exports. Saved for everyone with the shared setup in Git.</p>
+      <p className="muted">Pulse Check, My dashboard, the Monthly pack and PI Review count {label} this way; the {label} Release page keeps its Windchill exports. Saved for everyone with the shared setup in Git.</p>
       <label><span className="field-label">Count from<RequiredMark /></span><select aria-label="Count from" required value={source} onChange={(event) => setSource(event.target.value as IenSource)}>
         {ienSources.map((value) => <option key={value} value={value}>{ienSourceLabel[value]}{value === 'windchill' ? ' (default)' : ''}</option>)}
       </select></label>
