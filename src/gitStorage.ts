@@ -372,7 +372,7 @@ export async function fileSha(config: GitConfig, token: string, fetchImpl: Fetch
 export function replaceUnsavedText(conflict = false) {
   return `${conflict ? 'Someone else saved the planning data in Git after you started editing. ' : ''}Your changes to the planning data are not saved to Git yet (the region / role mapping, the capacity settings with holidays and common activities, table defaults). Loading the latest from Git replaces them with the copy in Git, and they are lost.\n\nLoad from Git anyway?`
 }
-// UI-76: asked in the app's own pop-up (askConfirm), never window.confirm; resolves true when nothing is unsaved.
+// UI-76: asked in the app's own pop-up (askConfirm), never the browser's box; resolves true when nothing is unsaved.
 export async function confirmReplace(dirty: boolean, conflict = false, ask: (text: string) => boolean | Promise<boolean> = (text) => askConfirm({ eyebrow: 'GIT STORAGE · LOAD', title: 'Load from Git and lose your changes?', body: text, action: 'Load from Git', danger: true })) {
   return !dirty || await ask(replaceUnsavedText(conflict))
 }

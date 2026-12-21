@@ -73,7 +73,7 @@ export function HistoryPanel({ history, git, items, profileNames, editable, impo
     setBusy(false)
   }
   const remove = async () => {
-    if (!(await askConfirm({ eyebrow: 'SETTINGS · HISTORY', title: 'Remove the historical hours?', body: 'Remove the historical hours for everyone? The reports then show only Azure DevOps hours, also before the cut-off month.', action: 'Remove historical hours', danger: true }))) return
+    if (!(await askConfirm({ eyebrow: 'SETTINGS · HISTORY', title: 'Remove the historical hours?', body: 'The historical hours are removed for everyone. The reports then show only Azure DevOps hours, also before the cut-off month.', action: 'Remove historical hours', danger: true }))) return
     setBusy(true)
     try { await history.remove('Remove the historical hours'); setStatus('Removed.') } catch (failure) { setStatus(`Not removed: ${failure instanceof Error ? failure.message : String(failure)}`) }
     setBusy(false)

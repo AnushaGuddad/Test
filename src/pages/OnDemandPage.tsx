@@ -315,7 +315,7 @@ export function OnDemandPage({ git, store, pageId, me, onOpen, kind = 'table-ins
   const saveBar = <>
     <SaveQueueStatus state={queue} onRetry={() => void retry()} />
     {pending.length > 0 && <Notice tone="warning" className="od-pending">Not saved to Git: {pending.length === 1 ? `the change to the ${pending[0].label}` : `${pending.length} changes`} of {page.name}, kept here — {pending[pending.length - 1].error}{' '}
-      <span className="button-row"><button type="button" className="ghost" onClick={async () => { if (await askConfirm({ eyebrow: eyebrowOf(page), title: `Discard the changes to ${page.name}?`, body: `Discard the changes to ${page.name} that are not saved to Git?`, action: 'Discard changes', danger: true })) store.discard(page.id) }}>Discard</button><button type="button" className="primary" onClick={() => void retry()}>Retry</button></span>
+      <span className="button-row"><button type="button" className="ghost" onClick={async () => { if (await askConfirm({ eyebrow: eyebrowOf(page), title: `Discard the changes to ${page.name}?`, body: `The changes to ${page.name} that are not saved to Git are discarded.`, action: 'Discard changes', danger: true })) store.discard(page.id) }}>Discard</button><button type="button" className="primary" onClick={() => void retry()}>Retry</button></span>
     </Notice>}
   </>
   const current = drawer ? page.rows.find((entry) => entry.id === drawer.id) ?? drawer.draft : undefined
@@ -345,7 +345,7 @@ export function OnDemandPage({ git, store, pageId, me, onOpen, kind = 'table-ins
       { key: 'replace', label: 'Replace…', disabled: Boolean(replaceReason), title: replaceReason || 'Replace a value of one column in every row that holds it', onClick: () => setReplacing(true) },
       { key: 'publish', label: 'Publish interactive HTML…', disabled: Boolean(publishReason), title: publishReason || undefined, onClick: () => setPublishing(true) },
       ...(showConvert ? [{ key: 'convert', label: 'Convert to row files…', disabled: Boolean(convertReason), title: convertReason || undefined, onClick: () => setConverting(true) }] : []),
-      ...(git.connected ? [{ key: 'reload', label: '↻ Reload from Git', onClick: async () => { if (pending.length && !(await askConfirm({ eyebrow: eyebrowOf(page), title: `Discard the changes to ${page.name}?`, body: `Discard the changes to ${page.name} that are not saved to Git?`, action: 'Discard changes', danger: true }))) return; store.discard(page.id); void store.reload() } }] : []),
+      ...(git.connected ? [{ key: 'reload', label: '↻ Reload from Git', onClick: async () => { if (pending.length && !(await askConfirm({ eyebrow: eyebrowOf(page), title: `Discard the changes to ${page.name}?`, body: `The changes to ${page.name} that are not saved to Git are discarded.`, action: 'Discard changes', danger: true }))) return; store.discard(page.id); void store.reload() } }] : []),
     ]} /></>}>
     {/* OND-65: the banner of a page in Sample — on both tabs, above everything else. */}
     {sample && <Notice tone="warning" className="od-sample-banner"><strong>{sampleNotice}.</strong> You see {sampleRowCount} made-up rows generated from the columns of {page.name} — only you, here, in the Insights and in the On-Demand Dashboards that read {page.name}. Changes, charts and the page setup cannot be saved, and exports are marked “Sample”. Choose <strong>Live</strong> to see and change the real rows.</Notice>}

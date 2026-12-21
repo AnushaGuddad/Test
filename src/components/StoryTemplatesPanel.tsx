@@ -33,7 +33,7 @@ export function StoryTemplatesPanel({ setup, featureSetup, git, items, canEdit }
 
   const remove = async (item: StoryTemplateItem) => {
     const uses = usedBy(item.id)
-    if (uses && !(await askConfirm({ eyebrow: 'SETTINGS · STORY TEMPLATES', title: 'Remove this linked template?', body: `“${item.title}” is linked in ${uses} place${uses === 1 ? '' : 's'}. Remove it? Those stories keep their last copy.`, action: 'Remove template', danger: true }))) return
+    if (uses && !(await askConfirm({ eyebrow: 'SETTINGS · STORY TEMPLATES', title: 'Remove this linked template?', body: `“${item.title}” is removed; it is linked in ${uses} place${uses === 1 ? '' : 's'}. Those stories keep their last copy.`, action: 'Remove template', danger: true }))) return
     setup.setDraft({ ...file, storyTemplates: (file.storyTemplates ?? []).filter((entry) => entry.id !== item.id) }); setResult(null)
   }
   const columns: DataColumn<StoryTemplateItem>[] = [

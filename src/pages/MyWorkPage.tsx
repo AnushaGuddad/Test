@@ -106,7 +106,7 @@ export function MyWorkPage({ azure, store, my, month: headerMonth, onOpenActivit
       if (rows.length) { setCloseAsk({ item, rows }); return }
     }
     if (blocked || !config) return
-    if (!(await askConfirm({ eyebrow: 'AZURE DEVOPS WRITE', title: `${state === 'Active' ? 'Set' : 'Close'} #${item.id}${state === 'Active' ? ' to Active' : ''}?`, body: `${state === 'Active' ? 'Set' : 'Close'} ${item.workItemType} #${item.id} “${item.title}”${state === 'Active' ? ' to Active' : ''}? Its State is set to ${state} in Azure DevOps.`, action: state === 'Active' ? 'Set to Active' : `Close ${item.workItemType}` }))) return
+    if (!(await askConfirm({ eyebrow: 'AZURE DEVOPS WRITE', title: `${state === 'Active' ? 'Set' : 'Close'} #${item.id}${state === 'Active' ? ' to Active' : ''}?`, body: `${item.workItemType} #${item.id} “${item.title}”: its State is set to ${state} in Azure DevOps.`, action: state === 'Active' ? 'Set to Active' : `Close ${item.workItemType}` }))) return
     setBusy(`state-${item.id}`)
     // SPD-09: when only this item was written (read back and merged above) nothing is fetched again. SPD-10: the whole
     // backlog is refreshed from Azure when a Feature was set to Active with it, related items were closed or a write failed.

@@ -29,7 +29,7 @@ test('TC-UI-60: Remove PAT and Remove server ask in the app’s pop-up; Escape, 
 
   await open()
   assert.equal(await text(ask.locator('.eyebrow').first()), 'SETTINGS · SERVERS AND PATS')
-  assert.match(await text(ask), /Remove the PAT for .*example.* from this browser\? Connections on it cannot fetch until a PAT is entered again\./)
+  assert.match(await text(ask), /The PAT for .*example.* is removed from this browser\. Connections on it cannot fetch until a PAT is entered again\. It is not revoked in Azure DevOps\./)
   assert.deepEqual(await ask.locator('.modal-actions button').allInnerTexts(), ['Cancel', 'Remove PAT'], 'Cancel first, the action last')
   assert.equal(await ask.locator('.modal-actions button').last().getAttribute('class'), 'danger-button')
   assert.equal(await ask.evaluate((box) => document.activeElement === box), true, 'the focus is on the pop-up itself')

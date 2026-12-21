@@ -55,7 +55,7 @@ export function MonthlyPackSetupPanel({ pack, git, items }: { pack: MonthlyPackS
     finally { setBusy(false) }
   }
   async function removeTemplate() {
-    if (!(await askConfirm({ eyebrow: 'SETTINGS · MONTHLY PACK', title: 'Remove the PowerPoint template?', body: 'Remove the PowerPoint template from Storage? The export then uses the plain layout.', action: 'Remove template', danger: true }))) return
+    if (!(await askConfirm({ eyebrow: 'SETTINGS · MONTHLY PACK', title: 'Remove the PowerPoint template?', body: 'The PowerPoint template is removed from Storage. The export then uses the plain layout.', action: 'Remove template', danger: true }))) return
     setBusy(true)
     try {
       const result = await git.writePackTemplate(null, 'Remove Monthly pack template')

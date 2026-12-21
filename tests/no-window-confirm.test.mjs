@@ -64,4 +64,5 @@ test('UI-76: the pop-up is a Modal with Cancel first and the action last, mounte
   assert.match(host, /event\.key === 'Enter' && box && event\.target === box/, 'Enter on the pop-up itself is the action; Enter on Cancel stays Cancel')
   assert.doesNotMatch(host, /autoFocus/, 'the focus lands on the pop-up, not on the action')
   assert.equal(read('src/App.tsx').match(/<ConfirmHost \/>/g)?.length, 1)
+  assert.match(read('src/fresh.css'), /\.modal-backdrop:has\(\.streams-update\)\{z-index:1001\}\.modal-backdrop:has\(\.confirm-body\)\{z-index:1002\}/, 'above every other pop-up, also the blocking Load latest Release Details')
 })

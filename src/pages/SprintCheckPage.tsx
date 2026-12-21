@@ -93,7 +93,7 @@ export function SprintCheckPage({ azure, store, my }: { azure: AzureWorkspace; s
       const rows = item.workItemType === 'Feature' ? closeTree(azure.items, item, my.me) : storyCloseRows(azure.items, item, my.me)
       if (rows.length) { setCloseAsk({ item, rows }); return }
     }
-    if (blocked || !config || !(await askConfirm({ eyebrow: 'AZURE DEVOPS WRITE', title: `Set #${item.id} to ${state}?`, body: `Set ${item.workItemType} #${item.id} “${item.title}” to ${state} in Azure DevOps?`, action: `Set to ${state}` }))) return
+    if (blocked || !config || !(await askConfirm({ eyebrow: 'AZURE DEVOPS WRITE', title: `Set #${item.id} to ${state}?`, body: `${item.workItemType} #${item.id} “${item.title}” is set to ${state} in Azure DevOps.`, action: `Set to ${state}` }))) return
     setBusy(`check-${item.id}`)
     // SPD-09: only this item written (read back and merged): nothing is fetched again. SPD-10: the full refresh when a
     // Feature was set to Active with it, related items were closed or a write failed.
@@ -112,7 +112,7 @@ export function SprintCheckPage({ azure, store, my }: { azure: AzureWorkspace; s
   }
   // ATM-30: move a Feature to the PI of its Active User Stories (Iteration Path only; the state stays).
   async function moveToPi(item: AzureWorkItem, pi: string) {
-    if (blocked || !config || !(await askConfirm({ eyebrow: 'AZURE DEVOPS WRITE', title: `Move Feature #${item.id} to ${pi}?`, body: `Move Feature #${item.id} “${item.title}” to ${pi} in Azure DevOps?`, action: `Move to ${pi}` }))) return
+    if (blocked || !config || !(await askConfirm({ eyebrow: 'AZURE DEVOPS WRITE', title: `Move Feature #${item.id} to ${pi}?`, body: `Feature #${item.id} “${item.title}” moves to ${pi} in Azure DevOps.`, action: `Move to ${pi}` }))) return
     setBusy(`check-${item.id}`)
     try {
       // SPD-09: only the Feature's Iteration Path was written (read back and merged): nothing is fetched again.
@@ -139,7 +139,7 @@ export function SprintCheckPage({ azure, store, my }: { azure: AzureWorkspace; s
   async function moveAll() {
     if (blocked || !config || !target) return
     const rows = toMove.filter(({ item }) => !skipMove.has(item.id))
-    if (!rows.length || !(await askConfirm({ eyebrow: 'AZURE DEVOPS WRITE', title: `Move ${rows.length} item${rows.length === 1 ? '' : 's'}?`, body: `Move ${rows.length} item${rows.length === 1 ? '' : 's'} to ${shortPath(target)} in Azure DevOps?`, action: `Move ${rows.length} item${rows.length === 1 ? '' : 's'}` }))) return
+    if (!rows.length || !(await askConfirm({ eyebrow: 'AZURE DEVOPS WRITE', title: `Move ${rows.length} item${rows.length === 1 ? '' : 's'}?`, body: `${rows.length === 1 ? '1 item moves' : `${rows.length} items move`} to ${shortPath(target)} in Azure DevOps.`, action: `Move ${rows.length} item${rows.length === 1 ? '' : 's'}` }))) return
     // A background job: the page stays usable; the top bar shows progress and the result.
     const started = runInBackground('bulk:move', `Move ${rows.length} item${rows.length === 1 ? '' : 's'} to ${shortPath(target)}`, async (progress) => {
       // NAV-59: the Sprint chosen is checked again right before the first write.
