@@ -2,6 +2,26 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v22.10.0 — 2026-12-21
+
+**Changed**
+- **Pulse Check download matches the counts** (QV-105) — the release rows are one sheet per period, Releases {period} and Releases {period compared with}, each with exactly the rows behind that period's counts; the streams not counted come last under a Not counted line.
+
+**Added**
+- **Pulse Check workbook: Summary from the data, with charts** (QV-108) — every count of the Summary is an Excel formula over the rows of the file, so deleting or changing a row changes it; In the app shows Pulse Check's numbers beside them and Matches says whether they agree; a line chart shows the Completed releases per month of both periods. Data stays text, never formulas (CON-69). LIM-773.
+
+DF-1663, DF-1666, SM-823, SM-826; TC-QV-95, TC-QV-98.
+
+PR #303.
+
+**Added**
+- **Pulse Check → Year against last year** (QV-110) — with Period set to Year, a line chart "Completed releases per month · {year} vs {last year}" is shown at once after the period table: this year's and last year's Completed releases per month, each release once in its latest month (as the Month column of Download (Excel)), so the months add up to the table's Total. Its Table view lists Month, both years and the Change.
+- **Cumulative, two years** (QV-111) — after the panel "Completed releases · {year}, cumulative", a line chart of the All streams running total of this year beside last year, counted as the Month tabs count.
+
+DF-1670, SM-830, LIM-780; TC-QV-100, TC-QV-101, TC-QV-102.
+
+PR #303.
+
 ## v22.9.0 — 2026-12-21
 
 **Dependencies**
