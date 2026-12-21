@@ -3,11 +3,12 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { fixture, navigate, openPage, startApp } from './helpers.mjs'
 import { seedState } from '../src/seed.ts'
-import { readXlsx } from '../src/xlsx.ts'
+import { readXlsx, unzip } from '../src/xlsx.ts'
 
-// Pulse Check → Download (Excel) (QV-105; TC-QV-95): the person who reports the counts picks Quarter, presses
-// Download (Excel) and gets one .xlsx named after the quarter with the Summary (the tiles and the period table as the page
-// shows them) and the Releases data and Work items data sheets, whose rows add up to the Summary's numbers. Synthetic
+// Pulse Check → Download (Excel) (QV-105, QV-108; TC-QV-95): the person who reports the counts picks Quarter, presses
+// Download (Excel) and gets one .xlsx named after the quarter: the Summary (the tiles and the period table as the page
+// shows them, built with formulas over the data, Matches Yes, and a line chart), one release sheet per period whose rows
+// add up to the Summary's numbers, and Work items data. Synthetic
 // data only (DP, IOCC and Tool Validations views as fetched, the S&S IT export from e2e/fixtures), as
 // pulse-period-range.e2e.mjs; nothing leaves the machine. Every step waits for what it needs, never for a time.
 let app
@@ -71,16 +72,20 @@ test('TC-QV-95: Pulse Check → Quarter → Download (Excel) saves Pulse-Check-Q
   await button.click()
   const file = await download
   assert.equal(file.suggestedFilename(), 'Pulse-Check-Q4-2026.xlsx')
-  const sheets = await readXlsx(new Uint8Array(readFileSync(await file.path())))
-  assert.deepEqual(sheets.map((sheet) => sheet.name), ['Summary', 'Releases data', 'Work items data'])
+  const bytes = new Uint8Array(readFileSync(await file.path())), sheets = await readXlsx(bytes)
+  assert.deepEqual(sheets.map((sheet) => sheet.name), ['Summary', 'Releases Q4 2026', 'Releases Q3 2026', 'Work items data'])
+  const parts = await unzip(bytes)
+  assert.match(new TextDecoder().decode(parts.get('xl/worksheets/sheet1.xml')), /<f>COUNTIFS\(/, 'the Summary is built with formulas')
+  assert.ok(parts.has('xl/charts/chart1.xml') && parts.has('xl/drawings/drawing1.xml'), 'the line chart')
   const [summary, data] = [sheets[0].rows, sheets[1].rows]
   assert.equal(Number(summary.find((row) => row[0] === 'Releases · Q4 2026')[1]), tile, 'the tile as shown')
   const start = summary.findIndex((row) => row[0] === 'Stream'), end = summary.findIndex((row, at) => at > start && row[0] === 'Total')
   assert.deepEqual(summary.slice(start + 1, end).map((row) => [row[0], Number(row[1])]), shown, 'the period table as shown')
+  assert.ok(summary.slice(start + 1, end + 1).every((row) => row[10] === 'Yes'), 'Matches: the rows = the app\'s numbers')
   assert.ok(shown.some(([, count]) => count > 0), 'something is counted')
-  // The Releases data rows add up to the table, per stream; the dates are dates.
+  // The rows of the period's sheet add up to the table, per stream; the dates are dates.
   const col = (name) => data[0].indexOf(name)
-  for (const [stream, count] of shown) assert.equal(data.slice(1).filter((row) => row[col('Period')] === 'Q4 2026' && row[col('Stream')] === stream && row[col('Counted as')] === 'Completed').length, count, stream)
+  for (const [stream, count] of shown) assert.equal(data.slice(1).filter((row) => row[col('Stream')] === stream && row[col('Counted as')] === 'Completed').length, count, stream)
   assert.ok(data.slice(1).some((row) => /^2026-1[0-2]-\d{2}/.test(row[col('Counted on')] ?? '')), 'a counted-on date')
   assert.match(summary.find((row) => row[0] === 'From')[1], /^2026-10-01/)
   assert.deepEqual(errors, [])
