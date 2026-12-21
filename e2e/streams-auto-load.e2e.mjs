@@ -68,6 +68,8 @@ test('TC-GIT-61: a Windchill export removed here is not added back by the read f
     const dialog = page.getByRole('dialog').filter({ hasText: title })
     await page.addLocatorHandler(dialog, () => dialog.getByRole('button', { name: 'Close', exact: true }).last().click())
   }
+  // The browser's clock, so that the minute between two checks of a stream page (GIT-62) can pass without waiting for it.
+  await page.clock.install()
   await page.reload()
   const entry = page.locator('.sidebar nav button', { hasText: 'IEN (Capabilities) - Type 9' })
   await entry.first().click()
@@ -79,6 +81,9 @@ test('TC-GIT-61: a Windchill export removed here is not added back by the read f
   // Someone saves a newer version to Git; opening Admin → Streams reads the folder again.
   gh.put('windchill-data/wc-ecp-type-9.json', ecpFile([row('DOC-1', 'Widget 1.0 Report'), row('DOC-2', 'Widget 1.1 Report')], '2026-12-19T08:00:00.000Z'))
   const seen = gh.calls.length
+  // Opening the export's page above already checked Git; a stream page checks again once a minute has passed (GIT-62).
+  // KB-370: without moving the clock the check came only with the 5-minute watch, and the test took 5 minutes.
+  await page.clock.fastForward('01:01')
   await navigate(page, /Streams$/)
   while (!gh.calls.slice(seen).some((call) => /^GET .*\/contents\/windchill-data(\?|$)/.test(call))) await new Promise((resolve) => setTimeout(resolve, 50))
   await page.waitForLoadState('networkidle')

@@ -854,8 +854,8 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | GIT-47 | SR-12 | UR-09, UR-19 | T | M | TC-GIT-46 | — | `git-snapshots.test.mjs` | — |
 | GIT-60 | SR-12 | UR-09, UR-19 | T | M | TC-GIT-60 | — | — | — |
 | GIT-61 | SR-12 | UR-09, UR-19 | T | M | TC-GIT-60 | — | — | KB-356, KB-359 |
-| GIT-62 | SR-12 | UR-09, UR-19 | T | M | TC-GIT-60 | — | — | KB-356 |
-| GIT-63 | SR-12 | UR-09, UR-19 | T | M | TC-GIT-61 | — | `windchill-removed.test.mjs` | KB-359 |
+| GIT-62 | SR-12 | UR-09, UR-19 | T | M | TC-GIT-60 | — | — | KB-356, KB-372 |
+| GIT-63 | SR-12 | UR-09, UR-19 | T | M | TC-GIT-61 | — | `windchill-removed.test.mjs` | KB-359, KB-372 |
 | SNP-01 *(retired)* | SR-13 | UR-09 | D | M | TC-SNP-01 | — | — | — |
 | SNP-02 *(retired)* | SR-13 | UR-09 | T | M | TC-SNP-01 | — | — | — |
 | SNP-03 *(retired)* | SR-13 | UR-09 | T | M | TC-SNP-01 | — | — | — |
@@ -1050,7 +1050,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | CI-09 | SR-21 | UR-14 | T | M | TC-CI-05 | — | `release-notes.test.mjs`, `release-changes.test.mjs` | KB-209 |
 | CI-10 | SR-21 | UR-14 | T, I | M | TC-CI-06 | — | `release-notes.test.mjs` | — |
 | CI-11 | SR-21 | UR-14 | T, I | M | TC-CI-07 | — | `release-changes.test.mjs` | — |
-| CI-12 | SR-21 | UR-14 | T, I | S | TC-CI-08 | — | `e2e-slow.test.mjs` | KB-342, KB-354 |
+| CI-12 | SR-21 | UR-14 | T, I | S | TC-CI-08 | — | `e2e-slow.test.mjs` | KB-342, KB-354, KB-372 |
 | CI-13 | SR-21 | UR-14 | T | S | TC-CI-09 | — | `ui-skills.test.mjs` | — |
 | CI-14 | SR-21 | UR-14 | T, I | M | TC-CI-10 | — | `release-notes.test.mjs` | — |
 | CI-15 | SR-21 | UR-14 | T, I | M | TC-CI-11, TC-CI-12 | — | `release-notes.test.mjs` | KB-276 |
