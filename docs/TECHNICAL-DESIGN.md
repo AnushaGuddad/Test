@@ -3339,6 +3339,14 @@ Each connection in the Clean up duplicates pop-up shall show its server · proje
 
 **Save the connection presets from the app** (product owner, 19 Dec 2026: "Push this connection-presets.json into Git storage through the UI itself"; "instead of import, can we not push it to Git storage from the app directly?") — a Tool Owner shall save the connections the Stream mapping shows (Time Writing and the built-in streams) as `connection-presets.json` in Git storage from Admin → Streams → Connection presets, without any PAT, token or password, and the save shall be refused when the file was changed in Git since it was read.
 
+#### CON-163
+
+**Implementation and verification references.** System requirement SR-02. Verification plan TC-CON-163.
+
+**Expected behavior and acceptance conditions.** The requirement row holds the full current text:
+
+**The divider of Setup per Epic** (product owner, 21 Dec 2026: "the divider between the columns can be dragged to resize"): Admin → Feature setup → Setup per Epic (CON-97) shall have a **divider** between the Epic list and the setup that is dragged to change the Epic list's width (200–600 px; built in 280 px) and is a focusable **separator** (`role="separator"`, vertical, named "Width of the Epic list", `aria-valuenow` the width) moved with **← →** (Shift: larger steps), **Home / End** (narrowest / widest), double-click: the built-in width. The width shall be kept **per person in this browser's local storage** (a storage that cannot be read or written leaves the built-in width, never an error) and is never saved to Git; on a narrow screen (list above the setup) there is no divider.
+
 #### CON-108
 
 **Implementation and verification references.** System requirement SR-02. Verification plan TC-CON-67. Source references `src/components/WindchillViews.tsx:83`. Test references `e2e/documents-and-data.e2e.mjs:931`.
@@ -11968,6 +11976,14 @@ Who may change it is unchanged (everyone, for this computer).
 
 **Include General / Misc** (PIR-275, PIR-277) — the General / Misc row of the Groups panel (SET-39) and of Edit groups… shall carry the tick box "Include General / Misc in the PI Review Meeting" (unticked by default, the same right `pireview.setup`, the same reasons, the same save of `pi-review-form.json`, `meeting.general.include`), and the groups' summary shall say whether General / Misc is included.
 
+#### SET-57
+
+**Implementation and verification references.** System requirement SR-14. Verification plan TC-SET-44.
+
+**Expected behavior and acceptance conditions.** The requirement row holds the full current text:
+
+**The page ⚙ is solid orange** (product owner, 21 Dec 2026: "settings icon solid orange on every page") — the page ⚙ "Settings for <page>" (`PageSettingsButton`, SET-52) shall be **filled** with the orange of the settings icons (`--settings-icon`) with its glyph in the surface colour (`--surface`: white in light, dark in dark — at least 3:1, measured 4.30:1 and 7.69:1), on hover and keyboard focus filled with `--settings-icon-hover`, on **every page**, from one rule in the shared stylesheet (tokens only, no colour of its own); the item ⚙ and the ⚙ of the Setup of a page stay an orange glyph (SET-54); a disabled one keeps the muted colour.
+
 #### SET-78
 
 **Implementation and verification references.** System requirement SR-14. Verification plan TC-SET-03. Candidate components `src/appPageSettings.tsx`, `src/AppPageDialogs.tsx`, `src/settingsTabs.ts`, `src/pageSettings.ts`, `src/settingSaves.ts`.
@@ -12634,6 +12650,14 @@ While the synthetic sample is loaded, **every** write to Azure DevOps — from a
 **Detailed behavior and acceptance conditions**
 
 **Reset synthetic MVP data** (Admin → Data & history → Demo data, for roles allowed "Shared setup in Git", SET-27) shall ask for confirmation naming what is replaced (periods, capacity, resources, baselines, History; the fetched Azure DevOps data until the next fetch; connections and PATs kept), and shall record the reset in History.
+
+#### SMP-07
+
+**Implementation and verification references.** System requirement SR-18. Verification plan TC-SMP-03.
+
+**Expected behavior and acceptance conditions.** The requirement row holds the full current text:
+
+**The sample user is a Tool Owner** (product owner, 21 Dec 2026: "the synthetic sample user … is a Tool Owner with every right, so all pages and ＋ Add page work there"): while the synthetic sample is loaded, View as is off and **no roles file is in force** (the demo without Git storage, where CON-101 would make the app read-only), the viewer shall have **every menu area and every action** of the role Tool Owner; with a roles file in force a person keeps their own rights on the sample (no one gains a right by loading it); so every page — Admin included — is shown and **＋ Add page…** (sidebar, Home, Admin → Pages & reports) is offered. Everything it does stays **in this browser tab**: an added page and a change of the menu (place, order) are kept in the open app only — not saved to Git, not in the cache of the pages or of the menu, gone when the sample is replaced or the app is reloaded, the Background jobs entry saying so; Azure DevOps refuses every write while the sample is loaded (SMP-05) and Git storage every save. Real data and real people's rights are never changed by it: **every Git write is refused** at the one place all Git writes pass while the sample is loaded, also when Git storage is connected and the person's own role could not make the change.
 
 #### SMP-10
 
@@ -21167,6 +21191,14 @@ An older app version drops the fields when it saves the menu (LIM-710).
 
 **A page renamed elsewhere is not shown stale** (product owner, 18 Dec 2026: "I think it has stale data"): when the open-app check (GIT-18) finds a changed page file in `on-demand/`, the app shall list the folder again quietly and read again every page whose file moved (renamed by someone else, OND-120) — not the page in use with unsaved edits —, so that the menu and Menu groups & pages show its new name without a reload; Menu groups & pages shall allow no change until the menu layout is read from Git (KB-348).
 
+#### PGB-48
+
+**Implementation and verification references.** System requirement SR-40. Verification plan TC-PGB-39.
+
+**Expected behavior and acceptance conditions.** The requirement row holds the full current text:
+
+**The order tables open in menu order** (product owner, 21 Dec 2026: "For some reason the order on menu is not working", KB-363): the **Menu groups** and **Pages** tables of Menu groups & pages shall always open in menu order — their sort is held for the visit only and **never remembered** (an earlier sort kept in this browser, or a view for everyone, is not applied to them); sorted by **Order** ascending is the menu order and **↑ ↓** keep working, also while the table is grouped (Group by, UI-61, stays as chosen: ↑ ↓ always move by the menu order); sorted by another column, ↑ ↓ are disabled and the panel shows, in visible text, "Sorted by another column: ↑ ↓ move rows in menu order only." with a **Sort by Order** text button that puts the menu order back.
+
 #### PGB-41
 
 **Implementation and verification references.** System requirement SR-40. Verification plan TC-PGB-32, TC-PGB-33. Source references `src/builtinPageTabs.ts:4`, `src/components/PageTabs.tsx:25`, `src/pageTabs.ts:55`, `src/pages/TeamCapacityPage.tsx:40`. Test references `e2e/team-capacity-tabs.e2e.mjs:7`, `tests/builtin-page-tabs.test.mjs:8`.
@@ -24633,6 +24665,14 @@ Nothing else changes: the counts, filters, tabs, permissions and data are as bef
 
 **The expiry list opens on the overdue tools** (product owner, 21 Dec 2026: "only the over due should be filtered by default") — the Validation expiry table's Status filter shall start on **Overdue**; **Reset filters** shall return to Overdue; All, Due soon and No due date stay one click away.
 
+#### TVL-76
+
+**Implementation and verification references.** System requirement SR-43. Verification plan TC-TVL-76.
+
+**Expected behavior and acceptance conditions.** The requirement row holds the full current text:
+
+**Table · Source is a view switch** (product owner, 21 Dec 2026; UI-STANDARDS §7 view switch): the two views of a source's tab of Tool Validations — Tool List [TFS], Validation Documents [TFS] and each other source's tab (TVL-53, TVL-58) — shall be a **segmented control "Table or source"** (Table, Source; Table first) above the tab's content instead of a second tab row under the tab, with the keyboard of a radio group; each tab keeps its own choice in the browser tab (a choice remembered before as the Source sub tab opens Source). The content of both views is unchanged.
+
 #### TVL-85
 
 **Implementation and verification references.** System requirement SR-43. Verification plan TC-TVL-06, TC-TVL-37. Candidate components `src/toolValidations.ts`, `src/gitWatch.ts`, `src/menuLayout.ts`, `src/toolValidationsBasics.ts`, `src/piMeetingTools.ts`. Planned test files `tests/tool-validations.test.mjs`.
@@ -26686,7 +26726,7 @@ The meeting is built with the kinds in this order, the hidden ones left out; wit
 
 The summary names the order ("The default order", else the shown kinds) and the hidden kinds. *Changed 30 Nov 2026 by PIR-158, PIR-163:* the row "Group sections" is **"Sections per person"** (one block: each person's divider with their Features) and the new kind **"Releases per Epic"** follows Reviewed Features in the default order, with its own Show tick box; a saved order without it gets it at that place (PIR-107). *Changed 30 Nov 2026 by PIR-166:* the rows **"Discuss during Meeting"** and **"Reviewed Features"** are retired (their Feature slides are in the sections per person); "Sections per person" gives slides with or without groups and moves and hides them as one block. *Changed 30 Nov 2026 by PIR-183, PIR-186:* this is the **setup** every PI starts from; the meeting of one PI can be arranged and hidden further in its output (Conduct), saved with that PI's meetings. *Changed 30 Nov 2026 (KB-228):* the Slides list's **↑** / **↓** are named "Move {kind} up" / "Move {kind} down" (UI-STANDARDS §6), as in the Arrange slides list of PIR-186. *Changed 7 Dec 2026 by PIR-203, PIR-204:* **"Sections per person" is hidden by default** — in a setup whose Meeting presentation was never saved its Show tick box is unticked, and ticking it brings the person dividers and the Feature slides back; its note reads "one divider per Assigned To and their Features, as one block — hidden by default"; the default order has "Learnings and Struggles per person" right after "Sections per person" and the new kind **"Risks"** last, with its own Show tick box; a saved setup keeps its own order and hidden kinds (PIR-200). *Changed 16 Dec 2026 by PIR-281, PIR-282, PIR-286…PIR-288, PIR-290, PIR-292: the default is the flow of PIR-281 — **not** every kind is shown by default; the list has the further rows Team dividers and Releases per team, Closure, Improvements, AI initiatives, Per-Epic slides, Question slides and Focus areas, and Action list; "Features per group" is named "**Features per team**" and the notes say "with teams only".*
 
-**Current requirements review.** New kinds follow later requirements and PIR-107 merge defaults; Title fixed first and always shown. Old-kind Group sections are now Sections per person; PIR-203 Feature defaults, PIR-287 additional kinds.
+**Current requirements review.** New kinds follow later requirements and PIR-107 merge defaults; Title fixed first and always shown. Oldkind Group sections now Sections per person; PIR-203 Feature defaults, PIR-287 additional kinds.
 
 #### PIR-107
 

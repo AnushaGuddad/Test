@@ -14,18 +14,18 @@ Requirement rows changed or added after the revision was prepared keep their cur
 |---|---:|---:|
 | Active user requirements | 52 | 52 |
 | Active system requirements | 59 | 59 |
-| Active detailed requirements | 1,827 | 2,646 |
+| Active detailed requirements | 1,832 | 2,651 |
 | Retired detailed requirements | 182 | 182 |
-| Active statements with exactly one "shall" | 1,216 | 2,688 |
-| Active statements with more or fewer than one "shall" | 722 | 69 |
-| Active statements above 50 words | 1,607 | 105 |
+| Active statements with exactly one "shall" | 1,220 | 2,692 |
+| Active statements with more or fewer than one "shall" | 723 | 70 |
+| Active statements above 50 words | 1,612 | 110 |
 | Active statements with a selected vague word ("etc.", "and/or", "as needed" …) | 8 | 0 |
-| Active detailed requirements with their own design entry | 11 | 2,646 |
-| Active test cases | 1,726 | 2,028 |
+| Active detailed requirements with their own design entry | 11 | 2,651 |
+| Active test cases | 1,731 | 2,033 |
 
 The revision adds 819 detailed requirements that separate existing behaviour into single outcomes. It adds 302 planned manual verification cases (TEST-PLAN.md §6.52) with individual pass criteria; they stay planned until they are run on a build. Existing test cases keep their evidence.
 
-The remaining statements with more or fewer than one "shall" or more than 50 words are among the 162 rows kept as written (§1). The counts above are taken from the documents of this build: each active statement without its design link and code formatting.
+The remaining statements with more or fewer than one "shall" or more than 50 words are among the 167 rows kept as written (§1). The counts above are taken from the documents of this build: each active statement without its design link and code formatting.
 
 ## 3. Implementation and verification evidence
 

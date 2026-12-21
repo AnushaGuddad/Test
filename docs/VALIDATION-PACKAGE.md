@@ -97,13 +97,13 @@ Use this table to review evidence for the exact build. The local documentation r
 
 | Item | Result | Evidence |
 |---|---|---|
-| Requirements | 52 active user, 59 active system, 2,646 active detailed (182 retired detailed) | TRACEABILITY-MATRIX.md header |
+| Requirements | 52 active user, 59 active system, 2,651 active detailed (182 retired detailed) | TRACEABILITY-MATRIX.md header |
 | Trace gaps | The traceability check is the source of the gap count. CI updates the committed matrix after merge. | TRACEABILITY-MATRIX.md §8 |
 | Automated tests | Record the actual unit, storage, document and end-to-end results for the build under review. Use the CI run as evidence. | CI log of the build (VERIFICATION-PLAN.md) |
 | Static checks | Record the TypeScript, lint and version check results for the build under review. | CI log |
 | Dependency audit | Record the dependency audit for the build under review. Use the current SWBOM and component inventory. | SOFTWARE-COMPONENTS.md §4 |
-| Security assessment | 18 recorded findings, 56 risk rows and 452 mitigation rows. Review the current assessment for status and residual risk. | SECURITY-ASSESSMENT.md §2–3 |
-| DFMEA | 1,080 recorded failure modes. Review risk scores, controls and remaining actions in the DFMEA. | DFMEA.md §7 |
+| Security assessment | 18 recorded findings, 56 risk rows and 453 mitigation rows. Review the current assessment for status and residual risk. | SECURITY-ASSESSMENT.md §2–3 |
+| DFMEA | 1,082 recorded failure modes. Review risk scores, controls and remaining actions in the DFMEA. | DFMEA.md §7 |
 | Known bugs open | Review the current open and accepted entries. Fixed entries remain in the register. | KNOWN-ISSUES.md §1.1 |
 | Manual system tests (L3) and UAT (L4) | To be run on the released build per TEST-PLAN.md §8 and UAT-PLAN.md. The result record and the UAT sign-off complete this package | TEST-PLAN.md §8; UAT feedback record |
 

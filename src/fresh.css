@@ -1299,6 +1299,10 @@ tbody tr.tvl-hl-red td{background:var(--hl-red-bg)}tbody tr.tvl-hl-red td:first-
    settings-icon tokens of index.css — tokens only, so light and dark both work; a disabled one keeps the muted colour of every disabled button. */
 .ghost.settings-gear:not(:disabled){color:var(--settings-icon);border-color:var(--settings-icon)}
 .ghost.settings-gear:not(:disabled):hover,.ghost.settings-gear:not(:disabled):focus-visible{color:var(--settings-icon-hover);border-color:var(--settings-icon-hover);background:var(--settings-icon-soft)}
+/* SET-57: the page ⚙ "Settings for <page>" is solid orange — the orange of the settings icons as its fill, the glyph in
+   the surface colour (white in light, dark in dark: 4.30:1 and 7.69:1); hover / focus the darker settings orange. */
+.ghost.settings-gear.page-settings-gear:not(:disabled){background:var(--settings-icon);color:var(--surface);border-color:var(--settings-icon)}
+.ghost.settings-gear.page-settings-gear:not(:disabled):hover,.ghost.settings-gear.page-settings-gear:not(:disabled):focus-visible{background:var(--settings-icon-hover);color:var(--surface);border-color:var(--settings-icon-hover)}
 /* SET-46: the item ⚙ "Change <setting>" — small, right after the label of a tile or the title of a panel; no box of its
    own (it sits in a line of text), a 24 px target, the focus ring of every button. Not printed. */
 .ghost.setting-gear{display:inline-flex;align-items:center;justify-content:center;min-width:24px;min-height:24px;height:24px;padding:0 4px;margin:-4px 0 -4px 4px;border:0;border-radius:6px;background:none;box-shadow:none;font-size:14px;font-weight:400;line-height:1;letter-spacing:0;text-transform:none;vertical-align:middle;transform:none}
@@ -1658,6 +1662,14 @@ input[type=color].pir-colour{width:64px;height:36px;padding:2px !important;min-w
 .azure-table tr.stream-source td:first-child{padding-left:30px}
 .stream-epics{display:grid;gap:6px}
 .azure-table tr.stream-parent td:first-child strong{display:inline}
+.tool-view-switch{display:flex;margin:0 0 12px}
+/* CON-163: the divider of Setup per Epic — between the Epic list and the setup; drag or arrow keys; hidden when stacked. */
+.efe-divider{flex:0 0 8px;align-self:stretch;min-height:120px;margin:0 -8px;border-radius:4px;cursor:col-resize;touch-action:none;background:transparent;position:relative}
+.efe-divider::after{content:"";position:absolute;top:0;bottom:0;left:3px;width:2px;border-radius:2px;background:var(--line)}
+.efe-divider:hover::after,.efe-divider:focus-visible::after{background:var(--accent)}
+.efe-divider:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.efe[data-list-width] .efe-epics{flex:0 0 var(--efe-list-width);max-width:none}
+@media(max-width:860px){.efe-divider{display:none}.efe[data-list-width] .efe-epics{flex:1 1 240px}}
 /* CAP-91: Team Capacity's period bar (Show, PI or From / To) wraps its fields; on a phone it takes its own line. */
 .team-capacity-page>.page-toolbar-bar>.page-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}
 @media(max-width:760px){.team-capacity-page>.page-toolbar-bar{flex-wrap:wrap;row-gap:8px}.team-capacity-page>.page-toolbar-bar>.page-bar{flex-basis:100%}}
