@@ -309,7 +309,7 @@ export function streamSourcesOf(settings: unknown, stream: string): StreamSource
   return key ? all[key] : []
 }
 // STR-42: a change by the Tool Owner, audited like the other release source settings (and saved to Git with them).
-export function withStreamSources(state: AppState, stream: string, next: StreamSourceRef[], detail: string): AppState {
+export function withStreamSourceSettings(state: AppState, stream: string, next: StreamSourceRef[], detail: string): AppState {
   const current = normalizeReleaseSourceSettings(state.releaseSourceSettings)
   const others = Object.fromEntries(Object.entries(current.streamSources ?? {}).filter(([key]) => key.toLowerCase() !== stream.toLowerCase()))
   const list = normalizeStreamSourceList(next)

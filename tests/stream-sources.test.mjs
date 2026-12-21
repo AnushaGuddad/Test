@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { normalizeReleaseSourceSettings, normalizeStreamSources, streamSourcesOf, withStreamSources as withSourcesSetting } from '../src/releaseSource.ts'
+import { normalizeReleaseSourceSettings, normalizeStreamSources, streamSourcesOf, withStreamSourceSettings as withSourcesSetting } from '../src/releaseSource.ts'
 import { completedCount, defaultStreamReleases, releaseIdentity, supportedCount } from '../src/releaseOverview.ts'
 import { monthReleaseRows } from '../src/pulseReleaseRows.ts'
 import { completedOf } from '../src/cumulativeReleases.ts'
@@ -107,4 +107,20 @@ test('STR-43, STR-45: Download (Excel) — a stream’s rows of every source, ea
   const shown = rows.slice(1).filter((row) => row[col('Stream')] === 'Content / Model Releases' && row[col('Counted as')] === 'Completed')
   assert.equal(shown.length, 4, 'the sum of the sources, each release once')
   assert.deepEqual([...new Set(shown.map((row) => `${row[col('Source')]} · ${row[col('Source type')]}`))].sort(), ['Content · Azure DevOps', 'Labels extra · Azure DevOps', 'Model exports · Manual upload'])
+})
+
+test('STR-43: an Admin’s entered counts still apply where the stream’s own mapping has no data; Clean up duplicates never offers a further source (TC-STR-45)', async () => {
+  const { cleanupCandidates } = await import('../src/connectionCleanup.ts')
+  // IOCC without its own connection: the counts an Admin entered for October are its counts (QV-58), further sources included.
+  const settings = { countOverrides: { IOCC: { '2026-10': { completed: 7, supported: 5 } } }, streamSources: { IOCC: [{ kind: 'windchill', name: 'Model exports' }] } }
+  const iocc = defaultStreamReleases({ azureSources: [], releaseSourceSettings: settings, windchillSources: [models] }, [], '2026-10').find((stream) => stream.name === 'IOCC')
+  assert.equal(iocc.noData, 'not set up', 'the stream’s data state stays its own mapping’s')
+  assert.deepEqual([completedCount(iocc), supportedCount(iocc)], [7, 5])
+  const noEntry = defaultStreamReleases({ azureSources: [], releaseSourceSettings: { streamSources: settings.streamSources }, windchillSources: [models] }, [], '2026-10').find((stream) => stream.name === 'IOCC')
+  assert.equal(completedCount(noEntry), 2, 'nothing entered: the further source counts')
+  // A connection named after a stream that the stream does not read would be "Not used"; read as a further source it is kept.
+  const extra = { id: 'x2', reason: 'Content extra', viewName: 'Content extra', role: 'reference', url: 'https://x.example.invalid/q2', query: 'q2' }
+  const roles = [{ profile: extra, stream: { name: 'Content', rule: 'title' }, role: 'unused' }]
+  assert.equal(cleanupCandidates([extra], roles, true).length, 1)
+  assert.equal(cleanupCandidates([extra], roles, true, ['content EXTRA']).length, 0)
 })

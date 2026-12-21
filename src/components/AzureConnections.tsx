@@ -169,7 +169,7 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
   const roles = streamRoles(connectionProfiles, roleOptions)
   // CON-156: every connection of the stream mapping is Used or Not used (a copy of another one, or one its stream does not
   // read); the Not used ones are offered by Clean up duplicates… (CON-157).
-  const candidates = cleanupCandidates(connectionProfiles, roles, Boolean(cpNames))
+  const candidates = cleanupCandidates(connectionProfiles, roles, Boolean(cpNames), Object.values(normalizeReleaseSourceSettings(store.state.releaseSourceSettings).streamSources ?? {}).flat().filter((ref) => ref.kind === 'azure').map((ref) => ref.name))
   const usage = (profile?: AzureConnectionProfileSummary): [Tone, string, string] | null => { if (!profile) return null; const found = candidates.find((entry) => entry.profile.id === profile.id); return found ? ['warning', 'Not used', found.reason === 'copy' ? `A copy of “${found.of}”: the same server, project and query` : 'No stream reads it: see Rule'] : ['open', 'Used', 'A stream reads this connection'] }
   const [cleaning, setCleaning] = useState(false)
   const mapping = [

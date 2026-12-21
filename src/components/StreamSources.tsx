@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { normalizeStreamSourceList, streamSourceKinds, streamSourceLimits, streamSourceRules, streamSourcesOf, streamSourceText, withStreamSources, type StreamSourceRef } from '../releaseSettings'
+import { normalizeStreamSourceList, streamSourceKinds, streamSourceLimits, streamSourceRules, streamSourcesOf, streamSourceText, withStreamSourceSettings, type StreamSourceRef } from '../releaseSettings'
 import { labelOf, profileNamed, streamNamedBy, streamOfProfile, windchillExportNamed, type StreamDef } from '../streams'
 import type { AzureConnectionProfileSummary } from '../azureCredentials'
 import type { AppState } from '../domain'
@@ -26,6 +26,7 @@ export function sourceStatus(ref: StreamSourceRef, stream: StreamDef, profiles: 
 export const sourceStatusText = (status: { found: boolean; also?: string }, ref: StreamSourceRef) => `${status.found ? 'Found' : ref.kind === 'azure' ? 'Not found: no connection of this name — it counts nothing' : ref.kind === 'upload' ? 'Not found: no file of this name imported (Import Windchill export) — it counts nothing' : 'Not found: no export of this name imported — it counts nothing'}${status.also ? ` · also counted under ${status.also} (All streams counts it in both)` : ''}`
 
 export function StreamSourcesDialog({ store, stream, profiles, windchill, onClose }: { store: PageProps['store']; stream: StreamDef; profiles: readonly AzureConnectionProfileSummary[]; windchill: Windchill; onClose: () => void }) {
+  const [tried, setTried] = useState(false)
   const [list, setList] = useState<StreamSourceRef[]>(() => streamSourcesOf(store.state.releaseSourceSettings, stream.name).map((ref) => ({ ...ref })))
   const azureNames = [...new Set(profiles.filter((profile) => profile.role !== 'time-tracking' && !profile.mine).map((profile) => profile.viewName || profile.reason).filter(Boolean))].sort()
   const exportNames = (upload: boolean) => [...new Set((windchill ?? []).filter((source) => !upload || (source.query ?? '').startsWith('file:')).map((source) => source.name))].sort()
@@ -34,15 +35,16 @@ export function StreamSourcesDialog({ store, stream, profiles, windchill, onClos
   const empty = list.findIndex((ref) => !ref.name.trim())
   const error = empty >= 0 ? `Source ${empty + 1} has no name: choose one or remove the source.` : normalizeStreamSourceList(list).length < list.length ? 'A source is listed twice: remove one.' : ''
   const save = () => {
+    setTried(true)
     if (error) return
     const clean = normalizeStreamSourceList(list)
-    store.update((state) => withStreamSources(state, stream.name, clean, `${labelOf(stream)}: further sources — ${clean.length ? clean.map(streamSourceText).join('; ') : 'none (its own mapping only)'}`))
+    store.update((state) => withStreamSourceSettings(state, stream.name, clean, `${labelOf(stream)}: further sources — ${clean.length ? clean.map(streamSourceText).join('; ') : 'none (its own mapping only)'}`))
     onClose()
   }
   return <Modal eyebrow="STREAM MAPPING · SOURCES" title={`Edit the sources of ${labelOf(stream)}`} wide onClose={onClose}>
     <form onSubmit={(event) => { event.preventDefault(); save() }}>
       {list.length > 0 && <RequiredLegend />}
-      <p className="muted">The stream's own mapping (the connection or export named like it) is its first source and stays as it is. Every source listed here is added: its releases of the month count for {labelOf(stream)} as Completed (and Supported where the stream counts Supported Releases), and a release already found in an earlier source of the stream (the same name and release number) counts once. The stream's menu entry opens its first source.</p>
+      <p className="muted">The stream's own mapping (the connection or export named like it) is its first source and stays as it is. Every source listed here is added: its releases of the month count for {labelOf(stream)} as Completed (and Supported where the stream counts Supported Releases), and a release already found in an earlier source of the stream (the same name and release number) counts once. The stream's menu entry opens its first source. Connections are those of the shared setup (not your own Other views), so everyone counts the same.</p>
       {list.map((ref, index) => { const status = sourceStatus(ref, stream, profiles, windchill); return <fieldset key={index} className="stream-source-edit">
         <legend>Source {index + 2}</legend>
         <label>Kind<select aria-label={`Source ${index + 2} kind`} value={ref.kind} onChange={(event) => change(index, { kind: event.target.value as StreamSourceRef['kind'], name: '', rule: undefined })}>
@@ -60,10 +62,10 @@ export function StreamSourcesDialog({ store, stream, profiles, windchill, onClos
         <div className="button-row"><button type="button" className="text-button danger-text" onClick={() => setList(list.filter((_, at) => at !== index))}>Remove source {index + 2}</button></div>
       </fieldset> })}
       <div className="button-row"><button type="button" className="ghost" disabled={list.length >= streamSourceLimits.perStream} onClick={() => setList([...list, { kind: 'azure', name: '' }])}>＋ Add source</button>{list.length >= streamSourceLimits.perStream && <small className="muted">At most {streamSourceLimits.perStream} further sources.</small>}</div>
-      {error && <Notice tone="error">{error}</Notice>}
+      {tried && error && <Notice tone="error">{error}</Notice>}
       <div className="modal-actions">
         <button type="button" className="ghost" onClick={onClose}>Cancel</button>
-        <button className="primary" disabled={Boolean(error)}>Save</button>
+        <button className="primary">Save</button>
       </div>
     </form>
   </Modal>

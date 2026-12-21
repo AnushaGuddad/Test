@@ -336,13 +336,15 @@ function sourceReleases(ref: StreamSourceRef, stream: StreamDef, state: SourceSt
 // the first source it is found in; a stream counted with Supported Releases (DP, CP, IOCC and their kind, Tool
 // Validations with two queries) also counts each added release as Supported (a Completed release is Supported too),
 // once. Without further sources the stream is returned as it is (the same object: single-source setups count as before).
+// The stream's data state stays its own mapping's (fetchedAt, not set up): where that has no data for the month and an
+// Admin entered the month's counts (QV-58), the entered counts are the stream's counts, further sources included.
 export function withStreamSources(found: ReleaseStream, stream: StreamDef | undefined, state: SourceState, profiles: AzureConnectionProfileSummary[], releaseConnections: number, month: string, timeZone?: string, days?: DayRange): ReleaseStream {
   const refs = stream ? streamSourcesOf(state.releaseSourceSettings, stream.name) : []
   if (!stream || !refs.length) return found
   const seen = new Set(found.releases.map((release) => releaseIdentity(release.name, release.release)))
   const supportedSeen = found.supportedEntries ? new Set(found.supportedEntries.map(entryIdentity)) : undefined
   const releases = [...found.releases], titles = [...found.titles], supportedEntries = found.supportedEntries ? [...found.supportedEntries] : undefined
-  let next = Math.min(0, ...found.titles.map((title) => title.id)) - 1, documents = found.documents, fetchedAt = found.fetchedAt
+  let next = Math.min(0, ...found.titles.map((title) => title.id)) - 1, documents = found.documents
   const sources: SourcePart[] = refs.map((ref) => {
     const part = sourceReleases(ref, stream, state, profiles, releaseConnections, month, timeZone, days)
     let added = 0, duplicates = 0
@@ -357,12 +359,10 @@ export function withStreamSources(found: ReleaseStream, stream: StreamDef | unde
       }
     }
     // The source's documents of the month, in the quadrant (a Windchill document has no ID or link: a negative ID).
-    for (const title of part.titles) titles.push(ref.kind === 'windchill' ? { ...title, id: next-- } : title)
-    if (!fetchedAt && part.fetchedAt) fetchedAt = part.fetchedAt
+    for (const title of part.titles) if (ref.kind === 'windchill') titles.push({ ...title, id: next-- }); else if (!titles.some((known) => known.id === title.id)) titles.push(title)
     return { kind: ref.kind, name: ref.name, found: part.found, fetchedAt: part.fetchedAt, added, duplicates }
   })
-  const anyFound = sources.some((part) => part.found)
-  return { ...found, releases, titles, documents, fetchedAt, sources, ...(supportedEntries ? { supportedEntries, supported: (found.supported ?? 0) + (supportedEntries.length - (found.supportedEntries?.length ?? 0)) } : {}), ...(found.notSetUp && anyFound ? { notSetUp: false } : {}) }
+  return { ...found, releases, titles, documents, sources, ...(supportedEntries ? { supportedEntries, supported: (found.supported ?? 0) + (supportedEntries.length - (found.supportedEntries?.length ?? 0)) } : {}) }
 }
 
 // only: the views to show, each even before it is fetched or when its paths carry no release; without it, every
