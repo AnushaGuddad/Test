@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom'
 import { PublishButtonContext, PublishNoticeContext } from '../usePublishButton'
 import type { PageFilter } from '../publishReport'
 import { useTableDefaults } from './tableDesign'
+import { deltaText, deltaTone, type MetricDelta } from '../metricDelta'
+export { deltaText, deltaTone, type MetricDelta }
 
 export type Tone = 'neutral' | 'open' | 'locked' | 'warning' | 'danger' | 'info'
 
@@ -115,10 +117,17 @@ export function Metrics({ children, compact = true, people }: { children: ReactN
 // or the Utilization band of the figure ('over' red, 'balanced' green, 'spare' blue); a utilization inside keeps its
 // arrow in the band's text colour, readable on the tint (AA). No band: the plain tile.
 export type BandTint = 'warning' | 'over' | 'balanced' | 'spare'
+// UI-82 (UI-STANDARDS §9): the one change (delta) format of a tile — src/metricDelta.ts.
+// The difference alone (a tile's number, or inline in a hint); DeltaLine the difference and "against …" under a value.
+export const DeltaValue = ({ delta }: { delta: MetricDelta }) => <span className={`metric-delta ${deltaTone(delta)}`}>{deltaText(delta)}</span>
+export const DeltaLine = ({ delta }: { delta: MetricDelta }) => <small className="metric-delta-line"><DeltaValue delta={delta} /> against {delta.against}</small>
 // onPress: the tile is a toggle over the whole tile (e.g. a Release page's Completed filters its Releases table), pressed while on.
-export function Metric({ label, value, hint, tone, setting, band, onPress, pressed = false, pressLabel }: { label: string; value: ReactNode; hint?: ReactNode; tone?: 'positive' | 'negative'; setting?: ReactNode; band?: BandTint; onPress?: () => void; pressed?: boolean; pressLabel?: string }) {
+// delta (UI-82): the change of the tile's figure, drawn in the shared format — under the value, or, without a value, as
+// the tile's number with "against …" under it (a Change tile). Never build a delta by hand in value or hint.
+export function Metric({ label, value, hint, tone, setting, band, onPress, pressed = false, pressLabel, delta }: { label: string; value?: ReactNode; hint?: ReactNode; tone?: 'positive' | 'negative'; setting?: ReactNode; band?: BandTint; onPress?: () => void; pressed?: boolean; pressLabel?: string; delta?: MetricDelta }) {
   const classes = [band ? `band-tint band-tint-${band}` : '', onPress ? 'metric-pressable' : '', pressed ? 'metric-pressed' : ''].filter(Boolean).join(' ')
-  return <article className={classes || undefined} data-band={band}>{onPress && <button type="button" className="metric-press" aria-pressed={pressed} aria-label={pressLabel ?? label} title={pressLabel ?? label} onClick={onPress} />}<span>{label}{setting}</span><strong className={tone ?? ''}>{value}</strong>{hint && <small>{hint}</small>}</article>
+  const own = value !== undefined || !delta
+  return <article className={classes || undefined} data-band={band}>{onPress && <button type="button" className="metric-press" aria-pressed={pressed} aria-label={pressLabel ?? label} title={pressLabel ?? label} onClick={onPress} />}<span>{label}{setting}</span><strong className={tone ?? ''}>{own ? value : <DeltaValue delta={delta} />}</strong>{delta && (own ? <DeltaLine delta={delta} /> : <small className="metric-delta-line">against {delta.against}</small>)}{hint && <small>{hint}</small>}</article>
 }
 // UI-36 (UI-STANDARDS §9): one tile holding two counts side by side (e.g. Not completed: Planning | Actuals) — the same
 // width and height as the other tiles of its row: the shared title, then each half its number and a short label, a

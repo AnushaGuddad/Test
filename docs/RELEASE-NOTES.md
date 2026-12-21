@@ -2,6 +2,35 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v22.17.0 — 2026-12-21
+
+**Changed**
+- **Tool Validations: Working Page** (TVL-87) — a manual list's table page, which was shown under the source's rows, is now a tab of its own named **Working Page**, right after the source's tab ("Working Page · {source}" when more than one manual list has one). A tab remembered for that page opens it.
+- **Tool Validations: Preview before merge · Source** (TVL-88) — on the tab of each other Tool List source (Azure DevOps query, Windchill export, manual list) the view switch reads **Preview before merge · Source**; the preview shows the rows as mapped, Merged or Not merged yet, with **Merge into master list…**. Source is unchanged. A Validation Documents source, Tool List [TFS] and Validation Documents [TFS] keep Table · Source.
+
+TC-TVL-90, TC-TVL-91.
+
+PR #320.
+
+## v22.16.0 — 2026-12-21
+
+**Changed**
+- **One KPI tile with the change built in** (UI-82) — `Metric` takes a `delta` (value, compared-with label, good direction up or down) and draws the one change format: the sign (+, − or ±0), the difference with its unit and percentage, green or red by the good direction (the plain text colour when neither way is good) and "against <label>" under the value. Pulse Check's Change tile and Team overview's tiles and cards (Elapsed months, projected vs plan, Unplanned capacity, Month on month Change, Projected hours, the Forecast and Overload headline tiles) now use it, with the same values; a static test fails on a new hand-built delta next to a tile.
+
+TC-UI-66.
+
+PR #319.
+
+## v22.15.0 — 2026-12-21
+
+**Added**
+- **Edit the pages of the tool in the menu** (PGB-49, PGB-50, PGB-51) — Edit… in Admin → Pages & reports → Menu groups & pages moves a page of the tool to another group (also a group of your own, e.g. PI Review and Backlog Health into "Scrum activities"), gives it another name in the menu or hides it; ↑ ↓ order it in its new group; Restore the default pages puts them all back. Who may open a page does not change (LIM-788).
+- **Remove On-Demand and Other views** (PGB-52) — the Tool Owner removes them from the menu when they hold no added page, after a confirmation; Menu groups lists them as Removed with Restore; Other views' connections stay in Admin → Streams.
+
+DF-1681, DF-1682, SM-834; TC-PGB-40, TC-PGB-41.
+
+PR #312.
+
 ## v22.14.0 — 2026-12-21
 
 **Changed**

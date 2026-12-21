@@ -34,6 +34,7 @@ Implemented in the MVP UI:
 - **Tables** follow one design default: resize and move columns, sort, filter, group, export, and choose the columns you see. IDs: LIM-14, LIM-103, OND-132, UI-24, UI-25…UI-28.
 - **Charts** name their axes and can show **Data labels** (the values on the bars, points and slices).
 - **Design defaults** (Admin → Design defaults): the team's shared design, with a tab for each kind of component, from Page layout to UI defaults. Each tab shows its values and fixed rules; **Edit…** changes them with a preview. **Dates & numbers** sets one on-screen format for everyone: dates as 2026-12-18, 18 Dec 2026 or 18/12/2026, the hour decimals, the thousands separator and the number style 1,234.5, 1.234,5 or 1 234,5; exports, Git files and Azure DevOps keep their own formats. IDs: UI-45…UI-47, UI-50, UI-51, UI-52…UI-59, UI-80, UI-81, LIM-719.
+- **KPI tiles with a change**: a tile that compares shows its change one way on every page — +, − or ±0 with the difference, green or red when one direction is good, and "against" what it is compared with (Pulse Check's Change, Team overview). IDs: UI-82.
 - **Group by on every table** (UI-61, UI-62): every table has **Group by** in its filter row. It lists the columns whose values repeat. Values that differ only in case form one group (LIM-720).
 - **Filter rows on one line** (UI-49): the filters of a table or dashboard stand on one line. **▾ More filters (n)** shows the rest, and **▾** folds the row.
 - **Content / Model Releases**: the Content stream also lists the model releases from the Service Platform Windchill export. IDs: CMR-01…CMR-21.
@@ -52,6 +53,7 @@ Implemented in the MVP UI:
 - **Tool Validations**: the built-in source is shown as "Tool List [TFS]". IDs: TVL-57.
 - **Tool Validations**: each other source has its own tab. IDs: TVL-58.
 - **Tool Validations**: on a source's tab a switch **Table · Source** chooses the view (Table first); each tab keeps its own choice. IDs: TVL-76.
+- **Tool Validations**: on each other Tool List source the switch reads **Preview before merge · Source** — the rows as mapped, Merged / Not merged yet and **Merge into master list…** — and a manual list's table page is its own tab **Working Page** right after the source ("Working Page · {source}" with more than one). IDs: TVL-87, TVL-88.
 - **Every Release page looks the same**: the source bar, up to three count tiles, then the tabs Releases and Source data. IDs: QV-70, QV-72, QV-73, QV-74, QV-84, TVL-23, UI-33.
 - **Interoperability** is counted by its document titles, whatever its query returns. IDs: LIM-711, QV-36, QV-90…QV-103, QV-104.
 - **Formula columns**: add a column that is worked out from other columns to the Source data and Releases tables. IDs: LIM-587, LIM-588, OND-145…OND-152, QFC-01…QFC-18.
@@ -636,6 +638,8 @@ As a **Tool Owner** you add your own pages and use them at once. **Admin → Pag
 - **Menu groups** (PGB-44): every group moves with **↑ ↓**, the built-in groups too, for everyone. Admin is always last. **Restore the default order** goes back. You can add groups of your own.
 - **The order of the pages** (PGB-45…PGB-47): the Tool Owner moves each group's pages with **↑ ↓**: the tool's own pages first, then the added pages.
 - **The two tables always open in menu order** (PGB-48): sorted by another column, ↑ ↓ wait and the panel offers **Sort by Order**.
+- **Pages of the tool** (PGB-49…PGB-51): **Edit…** on a page of the tool moves it to another group — a group of your own too, e.g. PI Review and Backlog Health into "Scrum activities" — gives it another name in the menu or hides it; who may open it does not change. **Restore the default pages** puts them all back.
+- **On-Demand and Other views** (PGB-52) can be removed from the menu when they hold no added page, and restored; Other views' connections stay in Admin → Streams.
 - **Tool Validations sources** (NAV-63): a source of Tool Validations is in the menu under Release Details, right after Tool Validations.
 - **Pages**: edit, order, hide, show and remove added pages.
 - **Who may do what**: the Tool Owner, group co-owners and page co-owners.
