@@ -3903,7 +3903,7 @@ PR #388.
 ## v10.10.1 — 2026-11-24
 
 **Fixed**
-- **Change connection… shows the repository in use** — after Switch moved the connection to `philips-internal/InD_DemandPlanningStorage`, the Git storage pop-up still opened with `ponkritz` / `DemandPlanningStorage`, so Update & load would have connected back to the old repository. The form is now filled from the current connection each time it opens (GIT-13, KB-90).
+- **Change connection… shows the repository in use** — after Switch moved the connection to `example-org/InD_DemandPlanningStorage`, the Git storage pop-up still opened with `ponkritz` / `DemandPlanningStorage`, so Update & load would have connected back to the old repository. The form is now filled from the current connection each time it opens (GIT-13, KB-90).
 
 TC-GIT-17.
 
@@ -3912,10 +3912,10 @@ PR #387.
 ## v10.10.0 — 2026-11-24
 
 **Changed**
-- **The team's data repository is now `philips-internal/InD_DemandPlanningStorage`** — the Connect Git storage form, its placeholders and the Get started guide start with owner `philips-internal`, repository `InD_DemandPlanningStorage`, branch `main`, data file `planning-data.json`, so a new user adds only the token (GIT-13). The browser version's address is unchanged.
+- **The team's data repository is now `example-org/InD_DemandPlanningStorage`** — the Connect Git storage form, its placeholders and the Get started guide start with owner `example-org`, repository `InD_DemandPlanningStorage`, branch `main`, data file `planning-data.json`, so a new user adds only the token (GIT-13). The browser version's address is unchanged.
 
 **Added**
-- **A notice for connections to the old repository** — a connection still saved to `ponkritz/DemandPlanningStorage` shows a warning on every page with **Switch to philips-internal/InD_DemandPlanningStorage**, which keeps the branch, data file and token, asks first when there are unsaved changes, and loads from the new repository. Nothing changes without that click. The token must be allowed on the new repository (GIT-24).
+- **A notice for connections to the old repository** — a connection still saved to `ponkritz/DemandPlanningStorage` shows a warning on every page with **Switch to example-org/InD_DemandPlanningStorage**, which keeps the branch, data file and token, asks first when there are unsaved changes, and loads from the new repository. Nothing changes without that click. The token must be allowed on the new repository (GIT-24).
 
 DF-262, SM-147; TC-GIT-16, TC-GIT-06.
 

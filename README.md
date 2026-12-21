@@ -39,6 +39,7 @@ Implemented in the MVP UI:
 - **Stream names**: the streams DP, CP and IOCC are shown as Digital Platform, Clinical Platform and Interoperability. IDs: LIM-600, LIM-601, STR-11…STR-14.
 - **Stream name**: the Windchill stream S&S IT is shown as Service Platform. IDs: LIM-683, STR-15.
 - **Stream name**: the Windchill stream ECP is shown as IEN (Capabilities). Its key stays ECP. IDs: STR-19.
+- **Faster Digital Platform pages**: Digital Platform and the streams read like it (a copy made with Duplicate stream…) no longer keep the window busy without end. Coming back to such a page, or switching to another page and back, reuses the QMS-0025 match. The first opening after new data still takes a few seconds with a large board. IDs: NFR-12, KB-361, LIM-785.
 - **Streams and their sources**: Admin → Streams → Stream mapping shows each stream with its sources under it, each with its role. IDs: LIM-735, STR-16, STR-20.
 - **＋ Add stream…** is always on the Stream mapping. The Tool Owner adds a stream there and picks its Epics from a list. An added stream works like the other streams. IDs: STR-17, STR-18.
 - **Duplicate stream…**: ⋯ on a stream's row of the Stream mapping makes a copy of the stream with its rule, matching, Epics and query. Both read the same data until you change the copy's query. IDs: LIM-736, LIM-737, STR-21…STR-23.
@@ -64,6 +65,7 @@ Implemented in the MVP UI:
 - **Pulse Check → Download (Excel)**: one Excel file of a quarter, half-year, year, PI or date range — one sheet per period with every release behind its counts, every Feature and User Story, with their dates. IDs: LIM-773, QV-105.
 - **Pulse Check workbook: Summary from the data, with charts**: the Summary counts the rows of the file with Excel formulas, shows the app's numbers beside them and a line chart of the months. IDs: QV-108.
 - **Pulse Check → Year against last year**: two line charts, shown at once in the Year view — the completed releases per month and their running total, this year beside last year. IDs: QV-110, QV-111.
+- **IEN Pulse Check source**: the Tool Owner chooses whether Pulse Check counts IEN from its Windchill exports (default), from the Features of chosen Epics (also those under their child Epics), or from both — one count on every part of Pulse Check, and the same number on My dashboard, in the Monthly pack and in PI Review. IDs: LIM-783, LIM-784, STR-32…STR-37.
 - **Release pages → PI and Date range**: every Release page can show a PI or a date range. IDs: LIM-693, LIM-694, QV-84…QV-86.
 - **BRITE**: a place at the root of Release Details, not set up yet — it will list releases once its exports and rules are known.
 - Separate Board view for the parent/child tree, state filters and release Feature/Story/Task creation; Azure DevOps handles connection settings, saved PAT and data fetch ([setup](docs/azure-devops-connection.md)).
@@ -182,6 +184,8 @@ NPRA Hours are a separate Feature category and do not change utilization. Only w
 **Team Capacity** (Data Insights): how much time each member has in the month, and how their planned and actual hours compare. IDs: CAP-65…CAP-72, CAP-74, CAP-75, CAP-77, CAP-78, CAP-79…CAP-83, CAP-84, CAP-85, CAP-86, SET-46, UI-37.
 
 **Team Capacity tabs** (CAP-87…CAP-90): the first tab, **Team members**, is Team Capacity as before. Then come Team overview's tabs: **Workload**, **Streams**, **Plan quality**, **Old Calculation** and **Definitions**. Each has its own Year / Quarter / Month and filters, so the numbers match Team overview. Added tabs (＋ Add tab) come last. Rights do not change.
+
+**Team Capacity by PI and Date range** (CAP-91…CAP-93): Team members has the Release pages' control **Show: Selected month / PI / Date range**. Selected month (the top-bar month) is the default and works as before. For a PI or a Date range every figure is the sum of the months of the period — whole months only: a month only partly in a Date range is left out, and the period bar and ⓘ say which months are counted. Utilization and the statuses are worked out from the sums. ⓘ says how.
 
 **Charts on Team Capacity** (PGB-39): KPI tiles and charts over the Team workload table.
 
@@ -561,6 +565,8 @@ Each role has default rights. The table of roles and their defaults is in TECHNI
 Choose **Admin settings** in Ask the app to open permitted sections and editors. Page capabilities determine available actions. Git restrictions apply when saving (HLP-14, HLP-15).
 
 Choose a page-specific question or search by task, feature name or requirement ID. Spelling suggestions and checks for missing data or disabled saves run locally (HLP-11…13).
+
+**Concept answers** (HLP-17): ask "concept of Time Writing", "what is Pulse Check", "how does Tool Validations work" or "explain streams" and Ask the app shows that area's concept from the User guide's **Concepts** chapter — a heading, one sentence, short bullets with a bold term each and why it works that way — with links to the pages it names and **Open in the User guide →**. The concepts are written texts of the build: nothing is generated, sent or stored (LIM-782).
 **Ask the app** (HLP-01…HLP-10): a button in the top bar opens a panel that answers "how do I…", "where do I find…" and "what can the app do?" from the app's own documents. It searches in your browser; nothing leaves the computer (LIM-717).
 
 ### Sharing through Git
