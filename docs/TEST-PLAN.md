@@ -1705,7 +1705,7 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 
 **TC-GIT-60 Stream mapping, Windchill exports and added streams load from Git by themselves** — Req GIT-60, GIT-61, GIT-62, GIT-29, GIT-30, GIT-36 — E2E `streams-auto-load.e2e.mjs` ("TC-GIT-60: Windchill exports load from Git at start, and a newer one loads by itself when Admin → Streams is opened"); E2E `own-other-views.e2e.mjs` (TC-GIT-25, TC-GIT-26, TC-GIT-28: the load starts without a click; the pop-up only after a failed load; the job also reads the Windchill exports).
 
-**TC-GIT-61 A removed export stays removed** — Req GIT-63 — L1 `windchill-removed.test.mjs` ("GIT-63: a removed export is remembered and left out of the Git folder listing; importing it again brings it back (TC-GIT-61)", "GIT-63: a broken or foreign stored list is read as empty or filtered (TC-GIT-61)"); E2E `streams-auto-load.e2e.mjs` ("TC-GIT-61: a Windchill export removed here is not added back by the read from Git"). Pre: an export in Git and in the menu. Steps: ⋯ → Remove this export…; a newer version is saved to Git; open Admin → Streams; restart. Expected: the export stays out of the menu and its file is not read again.
+**TC-GIT-61 A removed export stays removed** — Req GIT-63 — L1 `windchill-removed.test.mjs` ("GIT-63: a removed export is remembered and left out of the Git folder listing; importing it again brings it back (TC-GIT-61)", "GIT-63: a broken or foreign stored list is read as empty or filtered (TC-GIT-61)"); E2E `streams-auto-load.e2e.mjs` ("TC-GIT-61: a Windchill export removed here is not added back by the read from Git"). Pre: an export in Git and in the menu. Steps: ⋯ → Remove this export…; a newer version is saved to Git; the browser's clock moves on 61 seconds (the E2E uses `page.clock`: a stream page checks Git at most once a minute, GIT-62, and opening the export's page already checked); open Admin → Streams; restart. Expected: the export stays out of the menu and its file is not read again. *Changed 21 Dec 2026 (KB-372):* the E2E no longer waits for the 5-minute watch; it runs in about 12 s.
 
 **TC-GIT-22 A save answered with HTTP 500 is saved by its second try; twice a 500 keeps the change, Retry saves it** — Req GIT-27, OND-28 — E2E `pivot-table.e2e.mjs` ("TC-GIT-22: a save GitHub answers with HTTP 500 is tried once more by itself and saved; twice a 500: the change is kept with a plain message, and Retry saves it"); browser check: with the network switched off, adding a chart shows "GitHub could not be reached (network, VPN or proxy) … (Browser: Failed to fetch)" with Discard and Retry; back online, Retry saves it.
 
@@ -2442,6 +2442,14 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 
 **TC-UI-60 One Column options on every table** — Req UI-76, UI-08, UI-20, BKL-47 — **UAT** (UC-08, UC-14) — L1 `column-options.test.mjs` ("UI-76: the board's saved column list and a DataTable view open unchanged in Column options and come back the same (TC-UI-60)", "UI-76: DataTable and the QMS-0025 board use the one Column options pop-up; no Columns panel or second pop-up is left (TC-UI-60)", "UI-76: UI-STANDARDS §5 and the tables skill name Column options as the one building block (TC-UI-60)"); E2E `column-options.e2e.mjs` ("TC-UI-60: the QMS-0025 board and the People list open the same Column options pop-up; a column hidden or shown there is kept after a reload"). Pre: the synthetic sample, the Tool Owner's rights. Steps: 1. QMS-0025 → **Column options**: untick Description — the board is unchanged — **Cancel**; again, untick Description, **Apply**. 2. People & access → the People list → **Column options**: tick Email, **Apply**. 3. Reload the app (the sample kept) and open both pages again. Expected: each page has one **Column options** button and no **Columns** or **⚙ Column Options** button; both pop-ups are titled Column options, with the same parts in the same order (the intro line, Show all, the list of columns with ↑ ↓ "Move {column} up / down", then Reset defaults, Cancel, Apply — Apply the main action); nothing changes before Apply and Cancel keeps the columns; Title on the board is ticked, greyed and "(always shown)"; the board's button reads "Column options (n of m)" once a column is hidden; after the reload Description stays hidden on the board (its pop-up shows it unticked) and Email stays shown on the People list; no page error. L1 — a column list the board saved before (in this browser or as the team default) and a DataTable view (order, hidden) read into the pop-up's choice and written back give the same columns; columns that no longer exist are dropped and new ones come last; a source scan finds `ColumnOptions` in DataTable and BacklogTable and no `column-chooser` or `⚙ Column Options` left.
 
+**TC-UI-64 The number style and exports in their machine form** — Req UI-80, UI-57 — L1 `display-format.test.mjs` ("UI-80: the number style — 1,234.5, 1.234,5 or 1 234,5 on screen, comma by default and for unknown values (TC-UI-64)", "UI-80: the app sets the style once; exports keep their machine form whatever the style (TC-UI-64)"); E2E `date-number-format.e2e.mjs` ("TC-UI-64: Dates & numbers — the Tool Owner chooses 1.234,5 and 18/12/2026; the preview first, the app after Save"; also with `E2E_CPU_SLOWDOWN=4`) ; browser check (set 1.234,5, open Team overview and an On-Demand page with a Currency column, Export it).
+- Pre: L1 none; E2E: a 1440 px browser with the roles file, synthetic data only.
+- Steps: Admin → Design defaults → Dates & numbers → Edit… → Number style 1.234,5, Dates on screen 18/12/2026 → Save; open the Tables tab.
+- Expected: the built-in style is 1,234.5 (and for a file without the value or with an unknown one); 1.234,5, 1 234,5 (no-break space) and, with the Thousands separator off, 1234,5; hours, percentages and amounts with the style's decimal mark (87,5 %, 1.950,00 EUR; JPY without decimals); the preview changes before Save and the app's tables after it (12/02/2027, 86,5); the CSV and the Export of a Currency column keep 1,200.00 EUR.
+
+**TC-UI-65 No date or number formatted by hand** — Req UI-81 — L1 `display-format.test.mjs` ("UI-81: no date or number is formatted on screen by hand — no toLocaleString, toLocaleDateString, toLocaleTimeString or Intl.NumberFormat outside src/format.ts (TC-UI-65)"), `theme.test.mjs` ("relative freshness labels": beyond a week the date in the team format) ; browser check (none: static).
+- Pre: L1 none.
+- Expected: no `toLocaleString`, `toLocaleDateString`, `toLocaleTimeString` or `new Intl.NumberFormat` call in `src` outside `src/format.ts` and the allow-list (empty: no machine format needs one); the test names the file and line of a new one.
 **TC-UI-66 One KPI tile with the change built in** — Req UI-82 — L1 `kpi-delta.test.mjs` ("UI-82: the shared delta format — sign, difference with its unit, percentage, colour by good or bad (TC-UI-66)", "UI-82: the tiles that compare use the delta prop — Pulse Check's Change, Team overview's tiles and cards (TC-UI-66)", "UI-82: no hand-built delta or comparison line next to Metric — every tile uses the delta prop (TC-UI-66)"); E2E `kpi-delta.e2e.mjs` ("TC-UI-66: Pulse Check → Quarter — the Change tile shows the Total row's change in the shared delta format, against Q3 2026"; also with `E2E_CPU_SLOWDOWN=4`) ; browser check (Team overview with a plan: Elapsed months, projected vs plan, Unplanned capacity, Month on month, Forecast).
 - Pre: L1 none; E2E: the roles file and the synthetic Windchill export; Pulse Check month November 2026, Period Quarter.
 - Steps: read the Releases table's Total row and the Change tile.
@@ -5675,6 +5683,14 @@ Test data for this section (TD-REC): TD-RSK and TD-IMP, with a few risks, improv
 **TC-REC-18 The records' remaining branches** — Req REC-02, RSK-02, RSK-06, RSK-07, RFE-02 — L1 `records-gaps.test.mjs` ("REC-02, RSK-02, RSK-06, RSK-07, RFE-02: the records branches — a base that cannot be read in the merge, a new id drawn again on a collision, a Feature without a usable ID, an Epic without a usable ID, the list while it is read, the save's failure text and time stamp (TC-REC-18)"): a merge whose base cannot be read keeps both sides' records; a new id already in the file, or taken by an earlier draft of the same save, is drawn again; a Feature with an ID that is not a positive safe integer refuses the save; Epic for created Features refuses an ID that is not a work item ID and clears with none; the list says "Reading the improvements from Git storage…" while the file is read; a failed save's text starts with "Not saved" once; the save's time is UTC to the second (M10-047).
 
 **TC-REC-19 The Record form in a drawer** — Req REC-18, REC-03 — E2E `record-risk.e2e.mjs` (every scenario opening Record Risk asserts the drawer on the right: TC-RSK-01 and the others); `record-improvement.e2e.mjs`, `record-ai-initiative.e2e.mjs` (the same form, its footer's reason and Save) ; browser check (Home → Risk, Improvement, AI Initiative).
+
+**TC-REC-27 One History entry per entry saved** — Req REC-33 — L1 `records-owners-history.test.mjs` ("REC-33: a save adds one History entry per entry recorded or changed — who, when, the fields that changed (old → new); nothing for an entry left as it was (TC-REC-27)"). Expected: a recorded entry gets an entry marked added with the fields that have a value; a change only the fields that differ (status by label); no change gives none; a name that is an e-mail address is kept as "someone".
+
+**TC-REC-28 The History file beside the data file** — Req REC-34, REC-35 — L1 `records-owners-history.test.mjs` ("REC-34, REC-35: the History is a file of its own beside the data file — read strictly, merged by log entry, the last 100 per entry; the data file is untouched (TC-REC-28)"). Expected: the three fixed paths; two saves merged keep both entries, oldest first; another kind or schema is refused; 120 changes keep the last 100; an e-mail in "by" is read as "someone"; the History is written only after the entries are saved and a failed History save says the entries are saved.
+
+**TC-REC-29 Co-owners of the records pages** — Req REC-29, REC-30, REC-31 — L1 `records-owners-history.test.mjs` ("REC-29…REC-31: Risks, Improvements and AI Initiatives have co-owners in builtin-page-tabs.json — named by the Tool Owner, given the kind’s manage rights on the page; no tabs (TC-REC-29)"). Expected: the co-owners are kept as work e-mails (not an e-mail dropped), a records page keeps no tabs, only the Tool Owner names them, a co-owner has the manage rights on the page, never in View as or before the file is read.
+
+**TC-REC-30 A co-owner of Risks; a change in the drawer is in the History** — Req REC-29…REC-35, REC-02, REC-05 — **UAT** (UC-49) — L1 `records-owners-history.test.mjs` ("REC-32: an entry opens in the drawer from its row, with its fields and its History (ChangeHistory) last; Edit and Remove by the row’s rights (TC-REC-30)"); E2E `records-owners-history.e2e.mjs` ("TC-REC-30: the Tool Owner names a co-owner of Risks; a change made in the drawer is in the risk’s History; the co-owner changes anyone’s risk"). Pre: access.json with Tom Owner a Tool Owner and Tia Member a Team Member; risks/risks.json with one risk "Supplier delay" recorded by Ken Ito; the Time Writing data fetched. Steps: 1. As Tia open Risks; click the row. 2. As Tom open Risks, ⋯ → Co-owners…, tick Tia Member, Save to Git. 3. Click the row; Edit; type a description; Save to Git. 4. As Tia open Risks; click the row. Expected: (1) no Change… on the row; the drawer's Edit is disabled with "You can change the risks you recorded; this one was recorded by Ken Ito."; (2) builtin-page-tabs.json holds Tia's work e-mail as the co-owner of Risks and no tabs; (3) the drawer says "No changes recorded yet" first; after the save risks/risks-history.json holds one entry by Tom Owner with Description: (empty) → the text, shown in the drawer's History; risks/risks.json keeps the risk's id; no e-mail address in the History; (4) Tia has Change… on Ken's risk and sees Tom's change in its History; no page errors.
 - Pre: E2E: a mocked GitHub with the roles file.
 - Steps: Home → Record Risk; type a title; Save to Git; open it again, type, press Escape.
 - Expected: the form opens in a drawer from the right with Cancel and Save to Git in its footer; it saves as before; Escape with a typed title asks "Discard the risk you typed?".
@@ -6638,7 +6654,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UI-54 | TC-UI-49, TC-UI-55 |
 | UI-55 | TC-UI-50, TC-UI-55 |
 | UI-56 | TC-UI-51, TC-UI-55 |
-| UI-57 | TC-UI-52, TC-UI-55 |
+| UI-57 | TC-UI-52, TC-UI-55, TC-UI-64 |
 | UI-58 | TC-UI-53, TC-UI-55 |
 | UI-59 | TC-UI-54, TC-UI-55 |
 | UI-48 | TC-UI-43 |
@@ -6647,6 +6663,8 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UI-62 | TC-UI-58 |
 | UI-63 | TC-UI-59 |
 | UI-76 | TC-UI-60 |
+| UI-80 | TC-UI-64 |
+| UI-81 | TC-UI-65 |
 | UI-82 | TC-UI-66 |
 | CI-01…04 | TC-INS-04, TC-CI-01 |
 | CI-05 | TC-UPD-01 |
@@ -7747,6 +7765,13 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | REC-16 | TC-REC-16, TC-REC-11 |
 | REC-17 | TC-REC-17, TC-REC-13 |
 | REC-18 | TC-REC-19 |
+| REC-29 | TC-REC-29, TC-REC-30 |
+| REC-30 | TC-REC-29, TC-REC-30 |
+| REC-31 | TC-REC-29, TC-REC-30 |
+| REC-32 | TC-REC-30 |
+| REC-33 | TC-REC-27, TC-REC-30 |
+| REC-34 | TC-REC-28, TC-REC-30 |
+| REC-35 | TC-REC-28 |
 | RIN-01 | TC-RIN-01, TC-RIN-04 |
 | RIN-02 | TC-RIN-02, TC-RIN-03, TC-RIN-04 |
 | RIN-03 | TC-RIN-02, TC-RIN-04 |
@@ -7955,7 +7980,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-11 | *(Retired — Baselines removed, see TC-NAV-65)* TC-BAS-01…04 |
 | UC-12 | TC-GIT-01…04, TC-GIT-05, TC-GIT-06, TC-GIT-07, TC-GIT-08, TC-ACC-03…05, TC-GIT-09, TC-GIT-10, TC-GIT-11, TC-GIT-12, TC-GIT-13, TC-GIT-14, TC-GIT-15, TC-GIT-16, TC-GIT-17, TC-GIT-18, TC-GIT-19, TC-GIT-20, TC-GIT-21, TC-GIT-22, TC-CON-62, TC-GIT-23, TC-GIT-24, TC-GIT-25, TC-GIT-26, TC-GIT-27, TC-GIT-28, TC-GIT-29, TC-GIT-30, TC-GIT-35, TC-GIT-36, TC-GIT-37, TC-GIT-31, TC-GIT-38, TC-GIT-39, TC-GIT-40, TC-GIT-41, TC-GIT-42, TC-GIT-43, TC-GIT-44, TC-GIT-45, TC-GIT-47, TC-PERF-04 |
 | UC-13 | TC-SNP-01…03 |
-| UC-14 | TC-SET-01…07, TC-SET-41, TC-CAP-02, TC-CAP-03, TC-NAV-34, TC-CAP-07, TC-CAP-09, TC-CAP-30, TC-CAP-31, TC-CAP-32, TC-CAP-33, TC-CAP-34, TC-UI-15…17, TC-UI-41, TC-UI-42, TC-UI-45, TC-UI-46, TC-UI-47…55, TC-UI-20, TC-SET-09, TC-SET-10, TC-SET-11, TC-SET-12, TC-SET-13, TC-SET-14, TC-SET-15, TC-SET-16, TC-SET-17…20 (retired), TC-SET-21…24, TC-SET-27, TC-SET-28, TC-SET-26, TC-SET-31…40, TC-SET-42, TC-SET-43, TC-SPD-04, TC-UI-60 |
+| UC-14 | TC-SET-01…07, TC-SET-41, TC-CAP-02, TC-CAP-03, TC-NAV-34, TC-CAP-07, TC-CAP-09, TC-CAP-30, TC-CAP-31, TC-CAP-32, TC-CAP-33, TC-CAP-34, TC-UI-15…17, TC-UI-41, TC-UI-42, TC-UI-45, TC-UI-46, TC-UI-47…55, TC-UI-20, TC-SET-09, TC-SET-10, TC-SET-11, TC-SET-12, TC-SET-13, TC-SET-14, TC-SET-15, TC-SET-16, TC-SET-17…20 (retired), TC-SET-21…24, TC-SET-27, TC-SET-28, TC-SET-26, TC-SET-31…40, TC-SET-42, TC-SET-43, TC-SPD-04, TC-UI-64, TC-UI-65, TC-UI-60 |
 | UC-15 | TC-STO-01…04, TC-SNP-04 |
 | UC-16 | TC-UPD-01, TC-UPD-02, TC-UPD-03 |
 | UC-17 | TC-DSK-01…06, TC-INS-02 |
@@ -7990,7 +8015,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-46 | TC-RSK-01…12, TC-PIR-279, TC-PIR-280, TC-PIR-281, TC-RCF-16 |
 | UC-47 | TC-IMP-01…06, TC-AII-01…07 |
 | UC-48 | TC-DSC-01…15 |
-| UC-49 | TC-REC-01…17, TC-RIN-01, TC-RIN-02, TC-RIN-03, TC-RIN-04, TC-REC-19 |
+| UC-49 | TC-REC-01…17, TC-RIN-01, TC-RIN-02, TC-RIN-03, TC-RIN-04, TC-REC-19, TC-REC-27…30 |
 | UC-50 | TC-STR-20, TC-CMR-01…21, TC-QV-16, TC-QV-26, TC-QV-33, TC-QV-45, TC-CNB-01, TC-STR-08, TC-PCK-01, TC-STR-11, TC-STR-16, TC-STR-17 |
 | UC-51 | TC-RCF-01…19, TC-REC-01 |
 | UC-52 | TC-RFE-01…07 |

@@ -1049,6 +1049,10 @@ Each tab has its own **Column options**, sorting by a column heading, filters fo
 
 Once a kind's fields are saved, its file has a newer format: everyone needs this version of the app to record or read that kind (KNOWN-ISSUES LIM-486).
 
+**Co-owners of a page** [REC-29…REC-31]. The Tool Owner names the co-owners of **Risks**, **Improvements** or **AI Initiatives**: on the page, open **⋯ → Co-owners…**, tick the people and choose **Save to Git**. A co-owner changes, closes, reopens, removes and moves **anyone's** entry on that page and sets up its Insights, as the people with the right in Role rights do. Everyone who sees the page still records their own entries.
+
+**An entry and its History** [REC-32…REC-35]. Click a row (or press Enter on it) to open the entry on the right: who recorded it and when, every field, and its **History** — each saved change with who made it, when, and each field's old and new value, newest first, as on an On-Demand page. **Edit** opens Change…; **Remove …** removes it. The History is kept in Git beside the entries (for example `risks/risks-history.json`); changes made before this version have none (LIM-791).
+
 ### KPI tracker
 
 The **KPI tracker** (from the Team Insights tile on Home) shows the team's KPI workbook from SharePoint, read only. The desktop app reads it live; everyone else sees the copy kept in Git.

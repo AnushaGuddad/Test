@@ -19,6 +19,7 @@ import { StickyScrollbar } from './StickyScrollbar'
 import { registerPublishTable } from '../publishCollect'
 import type { CollectedTable, ReportCell } from '../publishReport'
 import { activeFilters, canCollapseAll, canExpandAll, filterTableRows, groupMode, groupValueKey, offeredByDefault, uniqueOptions, groupedOrder, groupKeys, groupLines, groupRowLayout, groupTree, isGroupOpen, maxGroupLevels, toggleGroup, visibleRows, type GroupState, type ShownValue } from '../tableGroups'
+import { formatDateTime } from '../format'
 
 // The one table of the app (UI-07…12). Every table is built on it and follows the design default (Settings → Table
 // defaults): resizable columns, columns moved by dragging a heading or in Column options (UI-76), columns ticked on
@@ -209,7 +210,7 @@ export function DataTable<T>({ id, columns: ownColumns, rows, rowKey, exportName
     if (!column) return ''
     if (column.shown) return column.shown(row)
     const value = valueOf(column, row)
-    return value instanceof Date ? value.toLocaleString() : value == null ? '' : String(value)
+    return value instanceof Date ? formatDateTime(value.toISOString()) : value == null ? '' : String(value)
   }
   // eslint-disable-next-line react-hooks/exhaustive-deps -- offered by the rows' values as shown; shownOf reads the columns
   const groupable = useMemo(() => ownColumns.filter((column) => filterable(column) && (byDefault ? offeredByDefault(column, rows.map((row) => shownOf(row, column.id)), chosenLevels.includes(column.id)) : column.groupable !== false)), [ownColumns, rows, grouping, byDefault, chosenKey])
@@ -289,7 +290,7 @@ export function DataTable<T>({ id, columns: ownColumns, rows, rowKey, exportName
     } : {}
     return [<tr key={`${prefix}${key}`} className={[rowClassName?.(row), onRowOpen ? 'data-table-row-open' : ''].filter(Boolean).join(' ') || undefined} {...opens}>{shownColumns.map((column) => {
       const value = valueOf(column, row)
-      return <td key={column.id} style={defaults.resize ? widths.style(column.id) : undefined} className={[column.align ? `align-${column.align}` : '', column.className ?? '', column.cellClassName?.(row) ?? ''].filter(Boolean).join(' ') || undefined} title={column.title?.(row) ?? (typeof value === 'string' && value.length > 40 ? value : undefined)}>{column.render ? column.render(row) : value instanceof Date ? value.toLocaleString() : value ?? ''}</td>
+      return <td key={column.id} style={defaults.resize ? widths.style(column.id) : undefined} className={[column.align ? `align-${column.align}` : '', column.className ?? '', column.cellClassName?.(row) ?? ''].filter(Boolean).join(' ') || undefined} title={column.title?.(row) ?? (typeof value === 'string' && value.length > 40 ? value : undefined)}>{column.render ? column.render(row) : value instanceof Date ? formatDateTime(value.toISOString()) : value ?? ''}</td>
     })}</tr>, ...(detail ? [<tr key={`${prefix}${key}/detail`} className="data-table-detail"><td colSpan={shownColumns.length}>{detail}</td></tr>] : []), ...(subRows?.(row) ?? []).flatMap((child, childIndex) => rowLines(child, childIndex, `${prefix}${key}/`))]
   }
   // UI-25: a group row — ▸ / ▾, the column, the value ("(blank)" for none) and its row count — indented by its level.

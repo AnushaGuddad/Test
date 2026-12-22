@@ -5,6 +5,7 @@ import { backlogColumns, defaultBacklogColumns, normalizeBacklogColumns, plainAz
 import { ColumnOptions, ColumnOptionsButton } from './ColumnOptions'
 import { choiceFromShown, shownFromChoice, type ColumnChoice } from '../columnOptions'
 import { ViewForEveryoneBar } from './ViewForEveryone'
+import { formatShortDate } from '../format'
 
 // BKL-45: one scroll bar on the board — the table fills the screen down to the footer, so the page itself does not scroll
 // and the table's own scroll bars (with its sticky headers) are the only ones. Phones (≤ 700 px) scroll the page instead.
@@ -100,8 +101,8 @@ export function BacklogTable({ tree, expanded, expandAll, searching, scope, onTo
       case 'assignedTo': return item.assignedTo || 'Unassigned'
       case 'iterationPath': return item.iterationPath
       case 'areaPath': return item.areaPath
-      case 'targetDate': return item.targetDate?.slice(0, 10) || '—'
-      case 'closedDate': return item.closedDate?.slice(0, 10) || '—'
+      case 'targetDate': return formatShortDate(item.targetDate)
+      case 'closedDate': return formatShortDate(item.closedDate)
       case 'tags': return item.tags
       case 'actions': {
         // Edit (Feature, User Story, Task) after the row's add / complete actions.

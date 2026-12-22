@@ -115,7 +115,7 @@ test('TC-RFE-07: a manager sets the Epic for created Features, creates a Feature
   await until(() => listOf(gh).featureEpic?.id === 300, 'the Epic in the improvements file')
   assert.equal(listOf(gh).schema, 4)
   assert.equal(listOf(gh).featureEpic.changedBy, 'Tom Owner')
-  assert.match(gh.writes.at(-1).message, /^Improvements: Epic for created Features #300 by Tom Owner/)
+  assert.match(gh.writes.filter((write) => !write.paths.some((path) => path.endsWith('-history.json'))).at(-1).message, /^Improvements: Epic for created Features #300 by Tom Owner/)
   await epicPanel.getByText('#300 Improvements Epic').waitFor()
   await shot(settings, 'settings-epic')
   await page.keyboard.press('Escape')
