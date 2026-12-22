@@ -2,6 +2,17 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v22.20.0 — 2026-12-22
+
+**Changed**
+- **Column options** (UI-76) — one column settings design on every table: every table built on the shared table and the QMS-0025 board have one **Column options** button ("Column options (n of m)" while columns are hidden) that opens the same pop-up — tick columns on or off, move them with ↑ ↓ or by dragging a row, **Show all**, the table's own **Formula columns…**, the view for everyone line, then **Reset defaults** (or **Reset to the view for everyone** / **Reset to the team default**), **Cancel** and **Apply**. It replaces the inline **Columns** panel of the shared table and the board's own **⚙ Column Options** pop-up; nothing either offered is lost, and the board gains **Use the view for everyone** (UI-08, UI-20, BKL-47, QFC-03, QV-30).
+- **Your saved columns are kept** (UI-76) — no migration: each table keeps its choice where and as it kept it (a table's own view and the view for everyone; the board's column list in this browser and its team default), so the columns you chose before open unchanged.
+- **Save view for everyone** (UI-20) — now in Column options; it saves the columns as the pop-up shows them, with the table's widths, Wrap text, density and sort.
+
+DF-1685; TC-UI-60.
+
+PR #322.
+
 ## v22.19.3 — 2026-12-22
 
 **Fixed**
