@@ -98,7 +98,7 @@ function KindPage({ kind: key, git, name, email, viewingAs, isSample, manage: ma
 
 // RSK-08, RSK-09, IMP-05, AII-06, REC-02: every record that is not removed, with who recorded it; Change…, Close / Reopen
 // and Remove… by the rights (a kind with statuses of its own has no Close / Reopen: Change… sets the status). RCF-11: one
-// column per field shown, in the order set up (hideable with Columns; the export follows), then Recorded by and Recorded.
+// column per field shown, in the order set up (hideable with Column options; the export follows), then Recorded by and Recorded.
 // RCF-12: a filter per dropdown field shown (Fixed, Adaptive, Assigned To; the Status too) before the search.
 function AllRecords({ kind, kindKey, azure, store, name, manage, manageReason, fields, setup, lists }: { kind: AnyRecords; kindKey: RecordsPageKind; azure?: RecordsAzure; store: RecordsStore; name: string; manage: boolean; manageReason: string; fields: FieldsSetup; setup: FieldSetup; lists: Lists }) {
   const { spec } = kind, { one, many } = spec

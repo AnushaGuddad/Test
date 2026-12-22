@@ -12,6 +12,7 @@ import { useBulkEpic } from '../useStreamEpics'
 import { dpDateColumns, dpDateLabel } from '../dpBulkDates'
 import { Notice, RequiredLegend, RequiredMark } from './ui'
 import { useMyStoryTemplates } from '../useMyStoryTemplates'
+import { askConfirm } from '../confirm'
 
 // CON-97 Admin → Feature setup → Setup per Epic: one screen per Epic. The Epic list (All Epics first) on the
 // left; on the right a preview of a new Feature and four sections in the order it is built — Fields & title, Definition
@@ -111,10 +112,10 @@ export function EpicFeatureEditor({ setup, epicSetup, git, items, initialEpicId 
     const value: EpicFields = structuredClone(fieldsEntry ?? { epicId, epicTitle: known.get(epicId) ?? '', fields: [] })
     update(value); epicSetup.setDraft(upsertEpicFields(epicFile, value)); setResult(null)
   }
-  function toggle(section: Section, on: boolean) {
+  async function toggle(section: Section, on: boolean) {
     if (section === 'fields') {
       if (on) changeFields((value) => { if (!value.fields.length) value.fields.push({ label: 'Program', type: 'text', ifEmpty: 'optional', into: 'title' }) })
-      else if (window.confirm(`Remove the Feature fields of ${title}? New Features under it then ask only for the title.`)) epicSetup.setDraft(withoutEpicFields(epicFile, epicId))
+      else if (await askConfirm({ eyebrow: 'SETTINGS · EPIC SETUP', title: 'Remove the Feature fields?', body: `The Feature fields of ${title} are removed. New Features under it then ask only for the title.`, action: 'Remove Feature fields', danger: true })) epicSetup.setDraft(withoutEpicFields(epicFile, epicId))
       return
     }
     const field = sectionField[section]
@@ -149,9 +150,9 @@ export function EpicFeatureEditor({ setup, epicSetup, git, items, initialEpicId 
     setResult({ tone: 'success', text: `Saved “${story.title.trim()}” as a template, linked here — Save to Git to keep it.` })
   }
   // A value's own set: on, it starts from what applies to the value now; off, the value uses the Epic's default again.
-  const toggleValue = (on: boolean) => {
+  const toggleValue = async (on: boolean) => {
     if (on) changeEntry((item) => { item.classSets = { ...(item.classSets ?? {}), [value]: { featureDoD: '', stories: structuredClone(stories) } } })
-    else if (window.confirm(`Use the Epic’s default DoD and User Stories for ${value} again? Save to keep it.`)) changeEntry((item) => { const next = { ...(item.classSets ?? {}) }; delete next[ownKey!]; if (Object.keys(next).length) item.classSets = next; else delete item.classSets })
+    else if (await askConfirm({ eyebrow: 'SETTINGS · EPIC SETUP', title: 'Use the Epic’s default again?', body: `${value} uses the Epic’s default DoD and User Stories again. Save to keep it.`, action: 'Use the default' })) changeEntry((item) => { const next = { ...(item.classSets ?? {}) }; delete next[ownKey!]; if (Object.keys(next).length) item.classSets = next; else delete item.classSets })
   }
 
   async function save() {
@@ -261,7 +262,7 @@ export function EpicFeatureEditor({ setup, epicSetup, git, items, initialEpicId 
         <small className="muted">{completeChildrenHere ? 'A Feature without optional User Stories shows Complete children; its pop-up lists this Epic’s User Stories, none ticked, so the person decides which to add.' : 'Hidden on this Epic’s Features; single User Stories are still added with ＋ User Story.'}</small>
       </section>}
 
-      {!isAll && entry && editable && <div className="button-row"><button type="button" className="text-button danger-text" onClick={() => { if (!window.confirm(`${useMine ? 'Remove your own version of' : 'Reset'} ${title}${useMine ? '' : ' to the defaults'}? Save to keep it.`)) return; putLayer({ ...layerFile, epics: layerFile.epics.filter((item) => item.epicId !== epicId) }) }}>{useMine ? 'Remove my own version' : 'Reset this Epic to the defaults'}</button>
+      {!isAll && entry && editable && <div className="button-row"><button type="button" className="text-button danger-text" onClick={async () => { if (!(await askConfirm({ eyebrow: 'SETTINGS · EPIC SETUP', title: useMine ? 'Remove your own version?' : 'Reset this Epic to the defaults?', body: `${useMine ? `Your own version of ${title} is removed` : `${title} is reset to the defaults`}. Save to keep it.`, action: useMine ? 'Remove my own version' : 'Reset Epic', danger: true }))) return; putLayer({ ...layerFile, epics: layerFile.epics.filter((item) => item.epicId !== epicId) }) }}>{useMine ? 'Remove my own version' : 'Reset this Epic to the defaults'}</button>
         {useMine && can('setup.feature') && canShared && <button type="button" className="ghost" onClick={() => { const next = structuredClone(sharedFile); next.epics = [...next.epics.filter((item) => item.epicId !== epicId), structuredClone(entry)]; setShared(next); setResult({ tone: 'success', text: 'Your version will be the shared one — Save to keep it.' }) }}>Share my version with everyone</button>}
       </div>}
 
