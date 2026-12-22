@@ -11,7 +11,7 @@ import { DataTable, type DataColumn } from '../components/DataTable'
 import { ResultTabs } from '../components/ResultTabs'
 import { Drawer, EmptyState, Info, Modal, Notice, Page, Pill, RequiredLegend, RequiredMark, SaveQueueStatus, TablePanel, WriteBlocked } from '../components/ui'
 import { outcomeText, type QueuedOutcome } from '../gitSaveQueue'
-import { formatDateTime } from '../format'
+import { formatDateTime, formatInteger, machineNumbers } from '../format'
 import { applyColumns, draftColumns, formulaProblem, hasTable, isRowHidden, withoutHidden, hasRowKeys, setKeyPrefix, cellProblem, cellSortValue, cellText, columnDrafts, columnEffects, columnsError, currencyCodes, defaultCurrency, displayText, filterRows, hasOptions, lastUpdate, maxLog, maxLongValue, moneyOf, newId, onDemandPath, pageFileBytes, suggestRowFiles, renamePage, rowError, rowId, rowSave, valuesOf, type ColumnDraft, type OnDemandColumn, type OnDemandPage as PageFile, type OnDemandRow, type OnDemandValue } from '../onDemand'
 import { useWriteBlock } from '../useCan'
 import type { GitStorage } from '../useGitStorage'
@@ -294,7 +294,7 @@ export function OnDemandPage({ git, store, pageId, me, onOpen, kind = 'table-ins
       // OND-132: a Multi-select row is in the group of each of its values; a Date and a Currency as shown ("1,200.00 EUR").
       shown: (row) => column.type === 'multi' ? valuesOf(row.cells[column.id]) : displayText(column, row.cells[column.id]),
       filterOptions: hasOptions(column.type) ? column.options : undefined,
-      exportValue: (row) => column.type === 'currency' ? displayText(column, row.cells[column.id]) : cellSortValue(column, row.cells[column.id]),
+      exportValue: (row) => column.type === 'currency' ? displayText(column, row.cells[column.id], machineNumbers) : cellSortValue(column, row.cells[column.id]),
       title: (row) => { const text = cellText(row.cells[column.id]); return text.length > 40 ? text : undefined },
       render: (row) => { const value = row.cells[column.id], problem = cellProblem(column, value); return <>{column.type === 'longtext' ? <span className="od-long">{cellText(value)}</span> : displayText(column, value)}{problem && <>{' '}<small className="od-flag" title={`Kept as it was: ${problem} of “${column.name}”`}>{problem}</small></>}</> },
     })),
@@ -350,7 +350,7 @@ export function OnDemandPage({ git, store, pageId, me, onOpen, kind = 'table-ins
     {/* OND-65: the banner of a page in Sample — on both tabs, above everything else. */}
     {sample && <Notice tone="warning" className="od-sample-banner"><strong>{sampleNotice}.</strong> You see {sampleRowCount} made-up rows generated from the columns of {page.name} — only you, here, in the Insights and in the On-Demand Dashboards that read {page.name}. Changes, charts and the page setup cannot be saved, and exports are marked “Sample”. Choose <strong>Live</strong> to see and change the real rows.</Notice>}
     {schedule && schedule.mode !== 'off' && schedule.lastOk === false && <Notice tone="warning" className="od-publish-failed">The scheduled publish of {page.name}{schedule.lastRun ? ` at ${formatDateTime(schedule.lastRun)}` : ''} failed: {schedule.lastText} {!publishReason && <button type="button" className="ghost" onClick={() => setPublishing(true)}>Publish interactive HTML…</button>}</Notice>}
-    {suggestConvert && !sample && <Notice tone="info" className="od-convert-hint">This page has {page.rows.length.toLocaleString('en-US')} rows; converting it to row files keeps it fast and lets several people edit at once.{' '}<button type="button" className="ghost" onClick={() => setConverting(true)}>Convert to row files…</button>{' '}<button type="button" className="text-button" onClick={dismissHint}>Dismiss</button></Notice>}
+    {suggestConvert && !sample && <Notice tone="info" className="od-convert-hint">This page has {formatInteger(page.rows.length)} rows; converting it to row files keeps it fast and lets several people edit at once.{' '}<button type="button" className="ghost" onClick={() => setConverting(true)}>Convert to row files…</button>{' '}<button type="button" className="text-button" onClick={dismissHint}>Dismiss</button></Notice>}
     {gitReason && <Notice tone={git.isSample ? 'warning' : 'info'}>{gitReason}{!git.connected && store.inGit(page.id) ? ' The page last loaded in this browser is shown.' : ''}</Notice>}
     {store.errors.map((error) => <Notice key={error} tone="error">On-Demand: {error}</Notice>)}
     {hidden && !embedded && <Notice tone="info" className="od-hidden-note">{page.name} is hidden: it is not in the menu, on Home or in search for anyone. Its rows stay in Git and dashboards keep reading them; it opens from Admin → Pages & reports → Menu groups & pages.{!hidingReason && <>{' '}<button type="button" className="ghost" onClick={toggleHidden}>Show page</button></>}</Notice>}
@@ -768,7 +768,7 @@ function Field({ column, value, first, onChange }: { column: OnDemandColumn; val
   if (column.type === 'currency') return <CurrencyField column={column} label={label} value={value} first={first} onChange={onChange} help={help} flag={flag} />
   if (column.type === 'longtext') return <label>{label}
     <textarea autoFocus={first} aria-label={column.name} required={column.required} rows={5} maxLength={maxLongValue} value={cellText(value)} onChange={(event) => onChange(event.target.value)} />
-    {help}<small className="muted">{cellText(value).length.toLocaleString('en')} of {maxLongValue.toLocaleString('en')} characters.</small>
+    {help}<small className="muted">{formatInteger(cellText(value).length)} of {formatInteger(maxLongValue)} characters.</small>
   </label>
   return <label>{label}
     {column.type === 'dropdown'

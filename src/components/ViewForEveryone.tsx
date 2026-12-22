@@ -3,11 +3,12 @@ import { isRunning, subscribeJobs } from '../backgroundJobs'
 import type { ViewMeta } from '../personalViews'
 import { useViewsForEveryone } from '../useViewsForEveryone'
 import { Modal } from './ui'
+import { formatDateTime } from '../format'
 
 // UI-20…UI-23 Save view for everyone (useViewsForEveryone keeps the views): the line in a Columns panel or beside a
 // page's filters.
 
-const dateOf = (at: string) => { const date = new Date(at); return Number.isNaN(date.getTime()) ? at : date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) }
+const dateOf = (at: string) => formatDateTime(at, at)
 
 // The line in a Columns panel or beside a page's filters: which view the viewer sees, "Use the view for everyone" for
 // one with their own view, and for the Tool Owner Save view for everyone / Clear the view for everyone (confirmed).
