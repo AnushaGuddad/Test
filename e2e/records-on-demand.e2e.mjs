@@ -69,7 +69,7 @@ test('TC-REC-11: a manager moves a risk up — the order is saved for everyone a
   await until(() => fileOf(gh).order?.ids.join('|') === [rid(3), rid(1), rid(2)].join('|'), 'the order in Git')
   assert.equal(fileOf(gh).schema, 3)
   assert.equal(fileOf(gh).order.changedBy, tom.displayName)
-  assert.match(gh.writes.at(-1).message, /^Risks: order changed by Tom Owner/)
+  assert.match(gh.writes.filter((write) => !write.paths.some((path) => path.endsWith('-history.json'))).at(-1).message, /^Risks: order changed by Tom Owner/)
   await until(async () => await page.evaluate(() => document.activeElement?.getAttribute('aria-label')) === 'Move Supplier delay up', 'the focus on the moved row')
   // UI-25: Group by a dropdown field — grouped, the moves wait (with the reason) until Reset layout.
   await panel.getByRole('combobox', { name: 'Group by' }).selectOption({ label: 'Severity' })
