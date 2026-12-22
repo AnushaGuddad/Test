@@ -451,7 +451,7 @@ So no validation runs out unseen, and the month's Completed and Supported tools 
 - **In older Sprints:** open work whose Sprint has ended.
 - **Features without DoD:** Features whose Description does not mention a DoD.
 - **Unassigned:** open work nobody is assigned to.
-- **Filters and Export:** each tab has Columns, sorting and filters for State, Iteration Path and person; Export all lists writes all three into one file.
+- **Filters and Export:** each tab has Column options, sorting and filters for State, Iteration Path and person; Export all lists writes all three into one file.
 - **Fix Time Writing titles:** finds Time Writing stories and Tasks still named after an old Feature title and renames the ones you tick.
 - **Sprint check:** moves your own User Stories from past Sprints to the current one.
 
@@ -533,7 +533,7 @@ Nothing you type goes with you to another month or person: after a change of mon
 If you leave while a save runs, the save goes on in the background. A row of it that fails after you chose **Discard changes** does not keep its hours; Background jobs names it.
 
 - **The top row** holds **Your activities for <month>**, **＋ Add a new activity**, **Close Features**, **Close Tasks** and the save button, with the page's ⚙ last. It stays in view while you scroll.
-- **User Story ID** and **Task ID** follow the Activity column. Click one to open the item in Azure DevOps. **Columns** hides or shows them; Export writes them.
+- **User Story ID** and **Task ID** follow the Activity column. Click one to open the item in Azure DevOps. **Column options** hides or shows them; Export writes them.
 - **＋ Add a new activity** adds your month Task under a Feature (choose an Active Epic, then one of its Features), a **User Story**, a work **Task**, or opens **New Feature**.
 - The cards at the top show your Capacity, Planned and Actual hours with their share of capacity, **Features Working on** (the Features you have a Task under this month), and the **last day** to update the month. When you are not counted for capacity, the Capacity card says why.
 - **How your Capacity is worked out** (CAP-63, ACT-28): your working days × your hours per day, less your **leave** and the **public holidays** of your region. Leave counts its actual hours when recorded, else its planned hours. **Planned hours** and **Actual hours** do not include leave and holidays. To drop leave you no longer take, set its Original Estimate to 0.
@@ -758,7 +758,7 @@ Point at a month to read both years. **Data labels** writes the numbers on the l
 
 - A number an Admin entered for a month without data shows as that many rows reading **(entered by an Admin)** — there are no releases behind it.
 - Streams you left out with **Streams not counted** stay in the table, greyed, with **Counted** = Not counted; the panel's count leaves them out.
-- **Export** saves the table (Excel or CSV) with the columns you show; **Columns** adds or removes columns.
+- **Export** saves the table (Excel or CSV) with the columns you show; **Column options** adds or removes columns.
 - In a period view the Windchill streams' releases are listed as Completed, as the period table counts them under Releases; on the Month tabs they are Supported, as the Supported summary counts them.
 
 **Download the figures in Excel.** With **Period** set to **Quarter**, **Half-year**, **Year**, **PI** or **Date range**, press **Download (Excel)** at the top right (next to ⚙). You get one file, for example `Pulse-Check-Q4-2026.xlsx`, that you can edit:
@@ -1026,7 +1026,7 @@ Example: 20 weekdays at 8 h is 160 h. Less 8 h regional holiday and 16 h standar
 
 ![Backlog Health](user-guide/images/backlog-health.png)
 
-Each tab has its own **Columns**, sorting by a column heading, filters for State, Iteration Path and person, and **Export**. **Export all lists** writes all three into one file.
+Each tab has its own **Column options**, sorting by a column heading, filters for State, Iteration Path and person, and **Export**. **Export all lists** writes all three into one file.
 
 **Fix Time Writing titles…** (top right; needs "Edit the fields of a work item") finds Time Writing stories and Tasks still named after an old Feature title, and lists them. **Rename n items** renames the ticked ones in the background (BKL-36, CON-144).
 
@@ -1150,7 +1150,7 @@ To switch it on or off, see [Streams and added streams](#streams-and-added-strea
 
 Add a column that the app **computes for each row** to the **Source data** table of an Azure DevOps view (QMS-0025, a stream's query output, another view) or to the **Releases** table of a stream's Release page (QFC-01…QFC-18). It is the same **Formula column** as in an On-Demand table (see *Formula columns* below), with the same language — `[Column name]`, `+ − * /`, `IF`, `TODAY()`, `EDATE`, `DATEDIF` and the other date functions — so a formula works in both.
 
-1. Open the table's **Columns** panel and choose **Formula columns…**. You need the right to set up table defaults (the right of *Save view for everyone*); without it you can read the formulas but not change them, and the button says why.
+1. Open the table's **Column options** and choose **Formula columns…** (it opens on top of Column options; close Column options afterwards with **Apply** or **Cancel**). You need the right to set up table defaults (the right of *Save view for everyone*); without it you can read the formulas but not change them, and the button says why.
 2. **Add**: give the column a **Name**, an optional **Description**, and type the **Formula**. Click a column to insert `[Name]`; the **preview** shows the first 3 rows. Up to **10** formula columns per table and 500 characters per formula. A text that looks like an e-mail or a token is refused (QFC-18).
 3. **Save to Git**. Everyone sees the column — after the next start or **Load from Git** — after the table's own columns, with the mark **ƒx** and, behind ⓘ, its description and formula. It is **never** written to Azure DevOps and never changes the query.
 
@@ -1185,7 +1185,7 @@ The import is saved to Git so the team sees it; **Load from Git** reads the team
 The **Tool Validations** page has these tabs:
 
 - **Expiry list** — opens first: the table of the tools that are overdue, due soon or without a due date, with **Expiring in the next … days**, the Status filter — **Overdue (n)**, **Due soon (n)**, **No due date (n)**, the counts — and the search on its line of controls; what each count means, the window's last day and the highlight colours are in its **ⓘ Info** (TVL-64). The Status filter starts on **Overdue**; choose **All** to see every tool, and **Reset filters** comes back to Overdue (TVL-65).
-- **Master list** — every tool, with the team's **columns**, filters, **Filter by column**, **Group by**, **Columns** and **Export** (TVL-64). Tools come from the sources only. Next to Tool and Version: **ID**, **Used by**, **Validated**, **Type** and **Current Month Status** (**Completed**, **Supported**, both, or empty).
+- **Master list** — every tool, with the team's **columns**, filters, **Filter by column**, **Group by**, **Column options** and **Export** (TVL-64). Tools come from the sources only. Next to Tool and Version: **ID**, **Used by**, **Validated**, **Type** and **Current Month Status** (**Completed**, **Supported**, both, or empty).
 - **Tool List [TFS]** — two sub tabs: **Table** (opens first) shows the Tool Validations query's rows, with every column the query selects, in its order — before a fetch it says to fetch the query with **↻** —, and **Source** shows what the query reads and its mapping and merge state.
 - **Validation Documents [TFS]** — only when Tool Validations reads two queries (see *Tool Validations from two queries* below): every signed document, with the same two sub tabs **Table** and **Source** (the Signed documents query it reads, its rows and when fetched).
 - **One tab for each other source** — every source added under **Setup → Sources** has its own tab, named after it. Inside, a switch chooses the view. For a **Tool List** source (an Azure DevOps query, a Windchill export or a manual list) it reads **Preview before merge · Source**: **Preview before merge** shows its rows as the app reads them, each **Merged** or **Not merged yet**, with **Merge into master list…** to merge them now; **Source** shows its mapping, with **Edit mapping…**, **Merge into master list…** and **Remove…**. A **Validation Documents** source never merges: its switch reads **Table · Source** (TVL-88).
@@ -1274,7 +1274,7 @@ On-Demand pages are tables the team sets up itself, without a new release of the
 
 ![CoNQ with made-up rows](user-guide/images/conq-table.png)
 
-- Search, sort by a heading, choose **Columns**, and **Export** to Excel or CSV.
+- Search, sort by a heading, choose **Column options**, and **Export** to Excel or CSV.
 - **Group by** and **Filter by column** (see below) narrow and organise the rows.
 - Every row gets a **key** when it is added (for example `CONQ-261124-K7Q2`) and a readable **ID** (`CONQ-0001`) when it is saved.
 - **Every save goes straight to Git**, as its own commit. There is no separate save step; progress and results are in Background jobs.
@@ -1283,7 +1283,7 @@ On-Demand pages are tables the team sets up itself, without a new release of the
 
 The row under the search box groups and filters the table.
 
-**Every table can be grouped** (UI-61). Every list has **Group by** in its filter row. On a table without filters, Group by has a small row of its own, next to Columns and Export. Group by folds with the row (**▾**). Group by lists the columns whose values repeat. It does not list an ID, a key or a figure. A table with no such column shows no Group by. **Filter by column** stays on the tables that had it. Tables in pop-ups, matrices and tables with their own groups have no Group by.
+**Every table can be grouped** (UI-61). Every list has **Group by** in its filter row. On a table without filters, Group by has a small row of its own, next to Column options and Export. Group by folds with the row (**▾**). Group by lists the columns whose values repeat. It does not list an ID, a key or a figure. A table with no such column shows no Group by. **Filter by column** stays on the tables that had it. Tables in pop-ups, matrices and tables with their own groups have no Group by.
 
 ![CoNQ grouped by State, then by Assignee, with one group closed](user-guide/images/table-group-by.png)
 
@@ -1416,7 +1416,7 @@ If the page warns that some tabs are "no longer on" it, an older version of the 
 
 ### Table (Query) pages
 
-A **Table (Query)** page shows the rows and columns of an Azure DevOps query. Only the query is saved in Git, never a PAT or rows. Each viewer reads the rows with their own PAT when the page opens; **↻ Refresh** reads them again. The rows are read only; search, sort, **Columns**, **Export** and Group by / Filter by column work as on any table.
+A **Table (Query)** page shows the rows and columns of an Azure DevOps query. Only the query is saved in Git, never a PAT or rows. Each viewer reads the rows with their own PAT when the page opens; **↻ Refresh** reads them again. The rows are read only; search, sort, **Column options**, **Export** and Group by / Filter by column work as on any table.
 
 1. In **＋ Add page…** (or **＋ Add tab…**), tick **Table (Query)**, and **Insights** too if you want charts over the same rows.
 2. Under **Query**, choose **Saved query** and pick a query of a connection, or **Custom query (WIQL)**: choose the connection, give a **Query name** and paste the WIQL from Azure DevOps.
@@ -1494,23 +1494,23 @@ Use Sample to try charts and filters before the real rows are there.
 
 ### Save view for everyone
 
-Every table has a **Columns** panel: tick columns on or off, move them with ↑ ↓, drag a heading's edge to resize, choose **Wrap text** (the table then takes the full width of its panel and long text wraps at its column's width; a column you dragged keeps its width) and **Compact / Comfortable**, and click a heading to sort. What you change is **your own view**, kept in your browser.
+Every table has **Column options** (UI-76): the button opens one pop-up, the same on every table — tick columns on or off, move them with ↑ ↓ or by dragging a row, **Show all**, **Reset defaults** (or **Reset to the view for everyone**), then **Apply** (**Cancel** changes nothing). On the table itself, drag a heading's edge to resize, choose **Wrap text** (the table then takes the full width of its panel and long text wraps at its column's width; a column you dragged keeps its width) and **Compact / Comfortable**, and click a heading to sort. What you change is **your own view**, kept in your browser.
 
 The Tool Owner (and anyone with the right *Table, chart and page defaults*, such as the Admin) can make a table look the same **the first time** for everyone:
 
 1. Set the table up as it should look: the columns, their order and widths, Wrap text, the density and the sort.
-2. Open **Columns** and press **Save view for everyone**. The view is saved to Git; Background jobs shows the result, and the panel says who saved it and when.
+2. Open **Column options** and press **Save view for everyone** — it saves the columns as the pop-up shows them, with the table's widths, Wrap text, density and sort. The view is saved to Git; Background jobs shows the result, and Column options says who saved it and when.
 3. On an On-Demand Table page a pop-up first lists what is saved — also **Group by** and the **column filters** — and offers **Start collapsed**: tick it to open the page with only the outermost groups (off: the groups open expanded). Press **Save view for everyone**.
 4. To remove it again, press **Clear the view for everyone** and confirm.
 
 ![Save view for everyone with Start collapsed](user-guide/images/save-view-collapsed.png)
 
-![The Columns panel with the view line and Save view for everyone](user-guide/images/save-view.png)
+![Column options with the view line and Save view for everyone](user-guide/images/save-view.png)
 
 Which view you see:
 
 - Your own view when you changed the table, else the **view for everyone**, else the table's built-in view.
-- With your own view the panel reads "Your own view · **Use the view for everyone**". When a newer view for everyone has been saved since, it reads "A new view for everyone is available — **Use it**". **Reset layout** also goes back to the view for everyone.
+- With your own view Column options reads "Your own view · **Use the view for everyone**". When a newer view for everyone has been saved since, it reads "A new view for everyone is available — **Use it**". **Reset layout** also goes back to the view for everyone.
 - Columns that no longer exist are ignored; columns added later come at the end and are shown.
 - Grouping and column filters: your own choice wins, also "no grouping". **Start collapsed** always comes from the view for everyone; you open and close groups as you like during your visit. A view saved before grouping existed keeps working.
 
@@ -1576,7 +1576,7 @@ The first 10 outer rows are shown, with **Show all**. A very large table draws a
 1. Choose the type **Simple table**. Under **Columns**, tick the columns to list — they appear in the order you tick them; with two or more, **Column order** moves one with **↑ ↓**. Nothing is ticked at first: Save asks you to **choose at least one column**. Formula columns are not offered.
 2. On **Filters**, **＋ Add filter** keeps only the rows you want (for example State = Active), as for any chart. On a dashboard the period and the filter row apply too.
 3. Optionally choose **Sort by** and **Order** (rows without a value stay last) and a **Row limit** (empty: every row; up to 10,000).
-4. The table lists the rows themselves — nothing is added up. Use its **search box**, **Filter by column**, a click on a heading to sort it for you, **Columns** and **Export**. The count says how many rows match ("3 of 3 rows") and when the row limit cuts the list.
+4. The table lists the rows themselves — nothing is added up. Use its **search box**, **Filter by column**, a click on a heading to sort it for you, **Column options** and **Export**. The count says how many rows match ("3 of 3 rows") and when the row limit cuts the list.
 
 A column that was removed from the data source is left out of the table. Over the Time Writing hours a Simple table cannot be saved: they are shown as totals only. As a slide of the PI Review Meeting it shows its first 50 rows. An older app version does not know the type: it leaves the table out and removes it when it saves the page or dashboard — add Simple tables once everyone has updated.
 
@@ -1921,7 +1921,7 @@ Your own read-only views are in **My settings → My views**: they appear under 
 
 **Digital Platform milestone Sprints** (roles with *Stream options*). **Admin → Streams → Bulk creation** has the panel **Digital Platform milestone Sprints**, below Digital Platform bulk creation dates. It shows **Automatic updates** (On, or "Off — preview only, nothing is written"), **Only milestones done on or after** and what is due now ("7 User Stories to move and close, 3 IQOQ to move, 4 skipped"), and for this computer the **Last run** and the **Next run** (DMS-22, DMS-23).
 
-1. Choose **Show the list** to see every release, milestone and User Story with what is due or why it is skipped. Tick **Wrap text** in the table's Columns panel to read long lines in full. The list needs the Digital Platform data and the Time Writing data loaded on this computer.
+1. Choose **Show the list** to see every release, milestone and User Story with what is due or why it is skipped. Tick **Wrap text** beside the table's Column options to read long lines in full. The list needs the Digital Platform data and the Time Writing data loaded on this computer.
 2. Choose **Edit automatic updates…**.
 3. Set **Automatic updates** to **On — move and close by itself**. Optionally enter a day under **Only milestones done on or after**: a milestone done before that day is left alone ("done before 1 Dec 2026 — not handled").
 4. Read the warning: it gives the totals of what will be written from now on, for every release, when an allowed person opens the app.
@@ -2027,7 +2027,7 @@ The team's shared design is the Admin page **Design defaults** (after Pages & re
 
 ### Save view for everyone (tables)
 
-Tool Owners and Admins set how tables and page filters look the first time for everyone with **Save view for everyone** in a table's **Columns** panel or beside a page's filters. See [Save view for everyone](#save-view-for-everyone).
+Tool Owners and Admins set how tables and page filters look the first time for everyone with **Save view for everyone** in a table's **Column options** or beside a page's filters. See [Save view for everyone](#save-view-for-everyone).
 
 ## Troubleshooting and FAQ
 
