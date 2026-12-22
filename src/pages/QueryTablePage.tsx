@@ -28,7 +28,7 @@ import { PageNameDialog, RemovePageDialog } from './OnDemandPage'
 // PGB-24, PGB-25 A Table (Query) page: the rows and columns of a saved Azure DevOps query (its reference in the page's
 // file, PGB-23), read when the page opens and again with ↻ Refresh — with each viewer's own PAT, read only, nothing
 // written to Azure DevOps (the read of DSH-19, useAzureQueries). The rows stay in this page's memory only: never in
-// Git, a backup or the browser. Search, sort, Columns, Export and Group by / Filter by column work on them; there is no
+// Git, a backup or the browser. Search, sort, Column options, Export and Group by / Filter by column work on them; there is no
 // ＋ Add row, no row drawer, no Edit / Hide, no Set up columns, Replace…, Excel template / upload, row files or Sample —
 // those controls do not exist for this source. A Table + Insights page's Insights tab reads the same rows (the "linked"
 // data); its charts and tables are kept in the page's file like a Build your own page's (OND-16). PGB-27: a source the

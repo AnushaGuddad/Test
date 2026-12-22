@@ -133,10 +133,12 @@ value yet: the first change that needs one adds it to `src/components` and to th
   (`ghost`, first) and **Discard changes** (`danger-button`, last); without changes they close at once. **Cancel** and
   the main action are the person's own choice and close without asking. Built into `Modal` and `Drawer`: never build
   the question by hand (a pop-up that must name what would be lost may ask in its own words, with `guard={false}`).
-- **Confirmations** of a write or a removal use a pop-up that names what will change (like the Close pop-up), not
-  `window.confirm`. `window.confirm` is acceptable only for a single, undoable, local change.
+- **Confirmations** use a pop-up that names what will change (like the Close pop-up), **never** `window.confirm`
+  (approved 2026-12-21, UI-84): a yes / no question is the shared `askConfirm` pop-up — eyebrow, the question as
+  title, what will happen, **Cancel** first and the action last, a verb with its object (`danger-button` for a
+  removal); Cancel, × and Escape do nothing, a click beside it keeps it open.
 
-**Today:** 35 `window.confirm` calls; footers use three different classes; two titles in Title Case.
+**Today:** no `window.confirm` calls (UI-84, `pnpm test` fails on a new one); footers use three different classes; two titles in Title Case.
 
 ## 4a. Drawers
 
@@ -154,8 +156,8 @@ Approved by the product owner on 2026-11-23.
 
 ## 5. Tables
 
-- A list of records uses **`DataTable`** inside a **`TablePanel`**: sortable headers, Export (Excel / CSV), column
-  choice, the row count, the "Showing the first N of M" line and the empty message come with it.
+- A list of records uses **`DataTable`** inside a **`TablePanel`**: sortable headers, Export (Excel / CSV), Column
+  options, the row count, the "Showing the first N of M" line and the empty message come with it.
 - A hand-built `<table>` is only for a **small fixed grid** (a matrix, a settings list of up to about 10 rows); it still
   follows the rules below.
 - **Numbers** are right-aligned (`align: 'right'`, or class `num`); the unit goes in the header — **Planned (h)**,
@@ -200,7 +202,7 @@ Approved by the product owner on 2026-11-23.
 - **A table's controls on one line** (2026-12-08, UI-40): a table whose filters are its `toolbar` and that has Filter by
   column may set `oneLine` (first the records pages Risks, Improvements, AI Initiatives): filters → Search → Reset
   filters → Filter by column → Group by (then by, Expand all / Collapse all) → the table's own actions (`actions`, e.g. ↻
-  "Read the created Features again"), Columns, Wrap text, density, Reset layout, Export on the right — one line where it fits, wrapping where it does not, never a sideways scroll. Every control is
+  "Read the created Features again"), Column options, Wrap text, density, Reset layout, Export on the right — one line where it fits, wrapping where it does not, never a sideways scroll. Every control is
   `--control-height` (36 px) tall; a filter's label stands inside its button ("Status: All", `MultiSelect`
   `inlineLabel`), Group by's beside its pick list; the fields of that line are 12 px, as the table's buttons and the
   density list beside them (an exception to the 13 px of form fields, §11, for this line only). The groups keep their
@@ -231,7 +233,20 @@ Approved by the product owner on 2026-11-23.
   label** (`DataTable` wraps label and ⓘ in `data-table-head`; it never drops to a line of its own). The buttons of a row's
   Actions column (Edit, Hide …) are all **`--row-action-height` (28 px)**, centred on the row and side by side on one line
   (never wrapped); one rule in `src/fresh.css`, no page sets a height on a cell or a row button.
-- Inside a `TablePanel` the table's toolbar (filters, search, Columns, Export), its first column and the read-only
+- **Column options** (2026-12-21, UI-76): the one column settings of every table — every `DataTable` and the QMS-0025
+  board — is **`ColumnOptions`** (`src/components/ColumnOptions.tsx`): a ghost button **Column options** ("Column
+  options (n of m)" while columns are hidden; no ⚙ — that glyph is for shared settings, §6) in the table's controls,
+  opening a pop-up (§4) titled **Column options** with the table's name as eyebrow. In it, in this order: one intro
+  line; the view-for-everyone line (Save / Clear / Use the view for everyone, UI-20); **Show all** (text button) and the
+  table's own settings of its columns (e.g. **Formula columns…**, whose pop-up opens on top of this one); the list
+  — a row per column with its drag grip, tick box (at least one stays shown; a column that must stay is ticked, greyed,
+  "(always shown)") and ↑ ↓ ("Move {column} up / down"); then **Reset defaults** (**Reset to the view for everyone** /
+  **Reset to the team default** when one is saved, ghost), **Cancel** (ghost) and **Apply** (primary). Nothing changes
+  before Apply; a changed draft asks before × or Escape drop it (UI-48). Widths (a heading's edge), Wrap text, density
+  and Reset layout stay on the table's controls line. No page builds a column list of its own, and there is no inline
+  Columns panel. The setup of a list's **defined** columns (On-Demand "Set up columns…", the Tool Validations Setup →
+  Columns panel, a chart's Data tab) is not a column setting of a table and keeps its own editor.
+- Inside a `TablePanel` the table's toolbar (filters, search, Column options, Export), its first column and the read-only
   reason line up with the panel's title; the table's lines run the full width (one shared rule, KB-93).
 
 **Today:** ~82 hand-built tables in 39 files against 16 `DataTable`s; class `num` has no CSS rule, so numbers are
@@ -337,7 +352,7 @@ both ⟳ and ↻, both ✕ and ×, both ＋ and +.
   forms, §3).
 - **A table's filters** (approved 2026-12-03): the filter bar of a `DataTable` is passed as its **`toolbar`** — one
   `button-row` with `role="group"` and an `aria-label` ("{Table} filters"), on the table's toolbar line left of
-  Columns / Wrap text / density / Export, wrapping onto a further line when it does not fit — never a separate bar
+  Column options / Wrap text / density / Export, wrapping onto a further line when it does not fit — never a separate bar
   between the panel heading and the table. Its fields filter the rows given to the table, so the table's count, the
   page's tiles and a Total row follow them. Filter by column (§5) is extra, for a table without such a bar.
   **To convert** (each in its own change): **Version history** (a filter bar above the table; Team Capacity's **Team
@@ -502,7 +517,7 @@ no rule for them — Content: Completed and Supported; Tool Validations, S&S IT,
   status bands `--hl-blue-bg` / `--hl-purple-bg` / `--hl-grey-bg` 6.3 / 5.1 / 10.5 light and 16.3 / 11.0 / 27.4 dark,
   from `--section-alt` 10.9 / 27.1. Used by the table columns of §10 only; the product owner may change the hue.
 - **Control height** (2026-12-08, UI-40): `--control-height` (36 px, `src/index.css`) is the height of a toolbar's
-  fields and buttons — Columns, the density list and Export (KB-241), the whole line of a `oneLine` table and (UI-43) every control of every filter bar, controls row and toolbar. A size,
+  fields and buttons — Column options, the density list and Export (KB-241), the whole line of a `oneLine` table and (UI-43) every control of every filter bar, controls row and toolbar. A size,
   not a colour: it is the same in both themes and set once in `:root`.
 - **Type scale**, nothing else:
 
@@ -570,8 +585,10 @@ wrong for a real case as an Improvement to the standard.
 
 | Date | Change | Approved by |
 |---|---|---|
+| 2026-12-21 | §5 Tables: **Column options** — one column settings design on every table (`ColumnOptions`): the board's Column Options pop-up becomes the default and replaces the inline Columns panel of `DataTable`; one label "Column options", Apply / Cancel, Show all, ↑ ↓ and drag, the view for everyone inside it ("There are 2 Different Column Settings across the App - 1 is Column Options and other one is Columns .. I want to make the Design of Column Options as the Default.", "All tables at once", UI-76). | Product owner, 2026-12-19 / 2026-12-21 |
 | 2026-12-21 | §12 UI defaults: **one on-screen date and number format** — every date and number on screen through the helpers of `src/format.ts` (also time of day, numbers, percentages and amounts), the **number style** 1,234.5 / 1.234,5 / 1 234,5 in Admin → Design defaults → Dates & numbers, set by the Tool Owner for everyone (no person's own), exports in their machine form, and a static test against formatting by hand (UI-80, UI-81). ("One on-screen date and number format, chosen by the Tool Owner") | Product owner, 2026-12-21 |
 | 2026-12-21 | §5 Tables: **Wrap text uses the table's full width** — with Wrap text on the table fills its box and no text block in a cell keeps its own width cap ("it has to take the width of the element's size", UI-78, KB-369). | Product owner, 2026-12-21 |
+| 2026-12-21 | §4 Pop-ups: **no browser confirmation pop-ups** — `window.confirm` is no longer acceptable even for a local change; every confirmation is the app's own pop-up (`askConfirm`, shown by `ConfirmHost`): eyebrow, the question as title, what will happen, Cancel then the action (verb + object, `danger-button` for a removal); `pnpm test` fails on a new `window.confirm` (UI-84). | Product owner, 2026-12-21 |
 | 2026-12-21 | §9 KPI tiles: **one KPI tile with the change built in** — `Metric`'s `delta` prop draws the sign (+ / − / ±0), the difference with its unit and percentage, green or red by the good direction (plain without one) and "against <label>"; a Change tile is a `Metric` with `delta` and no `value`; ▲ / ▼ and hand-built deltas on tiles are gone, a static test fails on a new one (UI-82). ("One KPI tile with a change (delta) built in") | Product owner, 2026-12-21 |
 | 2026-12-21 | §6 Buttons: **the page ⚙ is solid orange** — filled with `--settings-icon`, the glyph in `--surface`, hover / focus `--settings-icon-hover` (SET-57). §7: Tool Validations' **Table · Source** is a `Segmented` view switch, no longer a nested tab row (TVL-76). §1 / §11 (named exception): the **divider of Setup per Epic** sets the Epic list's width the person dragged as a CSS custom property inline, as the column widths of a table do (CON-163). ("settings icon solid orange on every page"; "the Table · Source switch … not a nested tab row"; "divider … can be dragged".) | Product owner, 2026-12-21 |
 | 2026-12-21 | §7 Tabs and filters: **three navigation layers as the most** — a page with one view has no tabs; 7 tabs at most as a tab row, above 7 a section index on the left with a filter box — sections open up to 20 items, collapsed above 20 except the current one, the person's choice remembered; every tab findable in the menu search, Ask the app and Home's jump links; (menu group → page → tab), a page's setup is its last tab, and views of one thing (Data · Insights, Table · Source, Table · Chart) are a switch on the panel, not a nested tab row; the nested result row of 15 Dec 2026 is retired (UI-63) | Product owner |
