@@ -40,6 +40,7 @@ UI-61; `true`: Group by and Filter by column; `false`: opt out), `filterByColumn
 - **Group subtotals** (UI-35): a table of figures passes `groupTotals={(rows) => values}` — values by column id (as `totals.values`); with a `totals` row use the same sum function for both, so the groups add up to it. A page with its own filter bar that its tiles and Total row follow sets `filterByColumn={false}` (Group by only). Group rows are never exported.
 - **Row-part highlight** (UI-36): to tint some cells of a row, give each of those columns `cellClassName={(row) => …}` returning a band-tint class (`band-tint band-tint-warning | over | balanced`, see `ui-kpi-charts`) — never a style, never cells chosen by position. It applies to body rows only and is never exported.
 - **Bulk selection**: `selection={{ selected, onChange, label, blocked }}`; `blocked(row)` returns why a row cannot be ticked.
+- **Wrap text width** (UI-78): with Wrap text on, `DataTable` fills its box and long text wraps at its column's share — so never give a text block in a cell its own `max-width` that also holds with Wrap text on; if a cell needs a cap with Wrap text off, add its class to the one rule `.azure-table.data-table-scroll>table.wrap :is(…){max-width:none}` in `src/fresh.css`.
 - Inside a `TablePanel` the toolbar, first column and read-only line align with the panel title automatically — do not add padding.
 
 ## Pattern
@@ -78,6 +79,7 @@ const columns: DataColumn<Release>[] = [
 
 - [ ] `DataTable` in `TablePanel` with a stable `id`.
 - [ ] Numbers right-aligned, units in headers.
+- [ ] With Wrap text on the table fills its box at 1440 and 1920 px and long text wraps at its column's width — no `max-width` of its own on a cell's text block (UI-78).
 - [ ] Cell highlights via `cellClassName` with a band-tint class only.
 - [ ] Count "{shown} of {total} {items}"; empty sentence with full stop.
 - [ ] Actions column last (Edit / Open → / Remove), not sortable, not exported.
