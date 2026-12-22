@@ -1,6 +1,6 @@
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
-import { actionRow, cachedRoles, infoText, loadSample, sampleOnGitState, navigate, openGitStorage, openPage, openPerson, openSampleOnGit, openSection, peopleSource, profileItem, rolesFile, startApp, text, toggleFilter } from './helpers.mjs'
+import { actionRow, cachedRoles, closeColumnOptions, infoText, loadSample, sampleOnGitState, navigate, openColumnOptions, openGitStorage, openPage, openPerson, openSampleOnGit, openSection, peopleSource, profileItem, rolesFile, startApp, text, toggleFilter } from './helpers.mjs'
 import { fakeGitHub } from './fakeGitHub.mjs'
 import { defaultGitRepository } from '../src/gitStorage.ts'
 // UI-84: the app's own confirmation pop-up (not the browser's box): wait for it by its question, click its action.
@@ -711,12 +711,12 @@ test('TC-CAP-21: Settings → Insight thresholds — edited, checked, shown in T
   await context.close()
 })
 
-// CAP-58: the People list hides the Email column by default (it fits at 1440 px); ticked on in Columns, as a person would.
+// CAP-58: the People list hides the Email column by default (it fits at 1440 px); ticked on in Column options (UI-76),
+// as a person would.
 async function showPeopleEmail(page) {
-  const columns = page.locator('.people-table').locator('xpath=ancestor::*[.//button[starts-with(normalize-space(.), "Columns")]][1]').getByRole('button', { name: /^Columns/ })
-  await columns.click()
-  await page.locator('.column-chooser').getByRole('checkbox', { name: 'Email' }).check()
-  await columns.click()
+  const options = await openColumnOptions(page.locator('.people-table').locator('xpath=ancestor::*[.//button[starts-with(normalize-space(.), "Column options")]][1]'))
+  await options.getByRole('checkbox', { name: 'Email' }).check()
+  await closeColumnOptions(options)
   await page.locator('.people-table thead th', { hasText: /^Email$/i }).waitFor()
 }
 
@@ -1235,14 +1235,16 @@ test('TC-ACT-02: Time Writing shows the person\'s KPI cards, month tasks, hours 
   assert.match(await text(firstRow.locator('td').nth(3)), /^#\d+$|^—$/, 'the User Story ID, or — without a parent User Story')
   assert.match(await text(firstRow.locator('td').nth(4)), /^#\d+$/, 'the Task ID')
   assert.ok(await activities.locator('tbody td a[href]').filter({ hasText: /^#\d+$/ }).count() > ids.length, 'the IDs open in Azure DevOps')
-  // Hidden with Columns, and shown again.
-  await activities.getByRole('button', { name: /^Columns/ }).click()
-  await activities.locator('.column-chooser').getByRole('checkbox', { name: 'User Story ID' }).uncheck()
+  // Hidden with Column options (UI-76), and shown again.
+  let options = await openColumnOptions(activities)
+  await options.getByRole('checkbox', { name: 'User Story ID' }).uncheck()
+  await closeColumnOptions(options)
   await activities.locator('thead th').filter({ hasText: 'User Story ID' }).waitFor({ state: 'detached' })
   assert.deepEqual(await headings(), ['epic', 'activity', 'task id', 'planned (h)', 'actual (h)'])
-  await activities.locator('.column-chooser').getByRole('checkbox', { name: 'User Story ID' }).check()
+  options = await openColumnOptions(activities)
+  await options.getByRole('checkbox', { name: 'User Story ID' }).check()
+  await closeColumnOptions(options)
   await activities.locator('thead th').filter({ hasText: 'User Story ID' }).waitFor()
-  await activities.getByRole('button', { name: /^Columns/ }).click()
   // KPI cards on top in this order, Unsaved changes only while editing; the monthly update (ring and last day) beside them.
   const kpis = await text(content.locator('.act-top .metric-grid'))
   assert.match(kpis, /Capacity.*Planned hours.*Actual hours.*Features Working on/s)

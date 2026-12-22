@@ -37,7 +37,7 @@
   "font-size": {
     "src/App.css": 34,
     "src/exports.css": 1,
-    "src/fresh.css": 71,
+    "src/fresh.css": 70,
     "src/standalone/viewer.css": 1
   }
 }

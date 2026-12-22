@@ -218,7 +218,7 @@ const openDialogs: object[] = []
 // "Discard your changes?" — Keep editing (first) / Discard changes. Cancel and the main action are the person's own choice
 // and close at once. dirty (when given) is the pop-up's own answer instead of the detection; guard={false} leaves it to
 // onClose (a pop-up that asks with its own words).
-const notTracked = (target: EventTarget | null) => !(target instanceof HTMLElement) || (target instanceof HTMLInputElement && target.type === 'search') || Boolean(target.closest('[data-guard="off"], .data-table-toolbar, .data-table-group-bar, .data-table-filters, .column-chooser'))
+const notTracked = (target: EventTarget | null) => !(target instanceof HTMLElement) || (target instanceof HTMLInputElement && target.type === 'search') || Boolean(target.closest('[data-guard="off"], .data-table-toolbar, .data-table-group-bar, .data-table-filters, .column-options'))
 export function useUnsavedGuard(box: RefObject<HTMLElement | null>, on: boolean, dirty: boolean | undefined) {
   const changed = useRef(false)
   const [asking, setAsking] = useState<(() => void) | null>(null)

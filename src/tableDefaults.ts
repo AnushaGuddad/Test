@@ -26,8 +26,8 @@ export type NumberStyle = typeof numberStyles[number]
 export interface TeamPageLayout { top: number; right: number; bottom: number; left: number; border: boolean }
 export interface TableDefaults {
   resize: boolean // drag a heading's edge to size a column
-  reorder: boolean // drag a heading, or ↑ ↓ in the Columns list, to move a column
-  chooseColumns: boolean // tick columns on or off in the Columns list
+  reorder: boolean // drag a heading, or ↑ ↓ in Column options, to move a column
+  chooseColumns: boolean // tick columns on or off in Column options
   wrapToggle: boolean // offer Wrap text
   densityToggle: boolean // offer Compact / Comfortable
   exportFormats: ExportFormat[] // the formats Export offers (none: no Export)
