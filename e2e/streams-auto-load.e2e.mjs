@@ -2,6 +2,8 @@ import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { cachedRoles, navigate, openPage, startApp, text } from './helpers.mjs'
 import { fakeGitHub } from './fakeGitHub.mjs'
+// UI-84: the app's own confirmation pop-up (not the browser's box): wait for it by its question, click its action.
+const confirmInApp = async (page, title, action) => { const ask = page.getByRole('dialog', { name: title }); await ask.waitFor(); const text = (await ask.innerText()).replace(/\s+/g, ' ').trim(); await ask.locator('.modal-actions').getByRole('button', { name: action, exact: true }).click(); await ask.waitFor({ state: 'detached' }); return text }
 
 // GIT-61, GIT-62 (TC-GIT-60): the Windchill exports in Git are loaded at start without a click, and a newer version
 // saved by someone else is loaded by itself when a page that shows streams is opened (Admin → Streams) — listed in
@@ -77,8 +79,8 @@ test('TC-GIT-61: a Windchill export removed here is not added back by the read f
   await entry.first().click()
   await page.locator('.page-loading').waitFor({ state: 'detached' })
   await page.getByRole('button', { name: 'More actions: IEN (Capabilities) - Type 9' }).click()
-  page.once('dialog', (dialog) => { void dialog.accept() })
   await page.getByRole('menuitem', { name: 'Remove this export…' }).click()
+  await confirmInApp(page, 'Remove this Windchill export?', 'Remove export')
   await entry.first().waitFor({ state: 'detached' })
   // Someone saves newer versions of both exports to Git; opening Admin → Streams reads the folder again.
   gh.put('windchill-data/wc-ecp-type-9.json', ecpFile([row('DOC-1', 'Widget 1.0 Report'), row('DOC-2', 'Widget 1.1 Report')], '2026-12-19T08:00:00.000Z'))
