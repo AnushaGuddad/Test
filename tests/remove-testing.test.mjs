@@ -16,7 +16,7 @@ test('TC-NAV-56: the registry has no Testing group and neither Planning Overview
   assert.equal(pages.some((page) => removed.includes(page.id) || /planning overview|capacity vs actual/i.test(page.label)), false, 'not in the registry the menu, Home, pins, Customize menu and Ctrl K are built from')
   assert.equal(pages.some((page) => page.group === 'Testing'), false, 'no page in a Testing group')
   assert.equal(pageGroups.includes('Testing'), false, 'no Testing heading')
-  assert.deepEqual(pageGroups, ['Data Insights', 'My Work', 'I&D Board', 'Release Details', 'Other views', 'On-Demand', 'Data & governance', 'Settings'])
+  assert.deepEqual(pageGroups, ['Data Insights', 'My Work', 'I&D Board', 'Release Details', 'Other views', 'On-Demand', 'Data & governance', 'My Playground', 'Settings'])
   assert.equal(builtInGroups.some((group) => group.id === 'testing' || group.name === 'Testing'), false, 'not a built-in group of the page builder')
   // The pages with a ⚙, their item ⚙s and the "Also used by …" lines no longer name them (SET-46, SET-50, SET-52).
   for (const id of removed) {

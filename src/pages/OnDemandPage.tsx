@@ -16,7 +16,7 @@ import { applyColumns, draftColumns, formulaProblem, hasTable, isRowHidden, with
 import { useWriteBlock } from '../useCan'
 import type { GitStorage } from '../useGitStorage'
 import type { OnDemandStore } from '../useOnDemand'
-import { contributeOf, deleteReason, findGroup, hideReason, isHidden, ownRow, pageMenuReason, pageRights, placementOf, removePlacement, setHidden, type PageKind, type Viewer } from '../menuLayout'
+import { contributeOf, deleteReason, findGroup, hideReason, isHidden, ownRow, pageMenuReason, pageRights, placementOf, playgroundGroup, removePlacement, setHidden, type PageKind, type Viewer } from '../menuLayout'
 import type { MenuLayoutStore } from '../useMenuLayout'
 import { InsightsTab } from './OnDemandInsights'
 import { usePageTabs } from '../usePageTabs'
@@ -327,7 +327,7 @@ export function OnDemandPage({ git, store, pageId, me, onOpen, kind = 'table-ins
     <div className="segmented">{(['live', 'sample'] as const).map((value) => <button key={value} type="button" aria-pressed={mode === value} onClick={() => { if (value !== mode) { setDrawer(null); dataMode.setMode(page.id, value) } }}>{value === 'live' ? 'Live' : 'Sample'}</button>)}</div>
   </div>
 
-  return <ExportNoteContext.Provider value={sample ? sampleExportNote : null}><Page className="on-demand-page" embedded={embedded} intro={embedded ? undefined : 'A table the team sets up itself, shared with everyone through Git.'}
+  return <ExportNoteContext.Provider value={sample ? sampleExportNote : null}><Page className="on-demand-page" embedded={embedded} intro={embedded ? undefined : placementOf(menu.layout, pageId).group === playgroundGroup ? 'A page of your own in My Playground: only you see it; it is kept in your own file in Git.' : 'A table the team sets up itself, shared with everyone through Git.'}
     // OND-61: one main action (＋ Add page… for those who may add pages), the others in the page's ⋯ menu — each
     // disabled item with its reason as its tooltip, Delete page… in the danger colour.
     actions={<>{modeToggle}<ViewActions label={`page ${page.name}`} primary={embedded || gitReason || addPageReason ? undefined : <button type="button" className="ghost" onClick={onAddPage}>＋ Add page…</button>} items={[

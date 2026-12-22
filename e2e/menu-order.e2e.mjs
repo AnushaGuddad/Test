@@ -82,7 +82,7 @@ test('TC-PGB-34: the Tool Owner moves the built-in group My Work up and Pulse Ch
   await up.click()
   await until(async () => JSON.parse(gh.read('menu-layout.json')).groups['my-work']?.order === 1, 'the order saved to Git')
   const saved = JSON.parse(gh.read('menu-layout.json'))
-  assert.deepEqual(Object.entries(saved.groups).sort(([, a], [, b]) => a.order - b.order).map(([id]) => id), ['my-work', 'data-insights', 'i-d-board', 'release-details', 'other-views', 'on-demand', 'g-quality', 'data-governance'])
+  assert.deepEqual(Object.entries(saved.groups).sort(([, a], [, b]) => a.order - b.order).map(([id]) => id), ['my-work', 'data-insights', 'i-d-board', 'release-details', 'other-views', 'on-demand', 'g-quality', 'data-governance', 'my-playground'])
   assert.equal(saved.groups['on-demand'].acceptsPages, true, 'On-Demand still accepts pages')
   assert.deepEqual(saved.pages['supplier-issues'], { type: 'table', group: 'g-quality', order: 1, icon: '⚑', owners: [] }, 'the pages untouched')
   await until(async () => /^1 My Work/.test(await text(groups.locator('tbody tr').first())), 'My Work first in the list')
@@ -99,7 +99,7 @@ test('TC-PGB-34: the Tool Owner moves the built-in group My Work up and Pulse Ch
     await button.click()
     await until(async () => savedOrder().indexOf('g-quality') === before - 1, `Quality one place up in Git (move ${i + 1})`)
   }
-  assert.deepEqual(savedOrder(), ['my-work', 'data-insights', 'i-d-board', 'g-quality', 'release-details', 'other-views', 'on-demand', 'data-governance'])
+  assert.deepEqual(savedOrder(), ['my-work', 'data-insights', 'i-d-board', 'g-quality', 'release-details', 'other-views', 'on-demand', 'data-governance', 'my-playground'])
   await until(async () => { const now = await order(); return now.indexOf('quality') >= 0 && now.indexOf('quality') < now.indexOf('release details') }, 'Quality above Release Details in the sidebar')
   // Pulse Check up among the pages of the tool in Data Insights.
   const pages = page.locator('.pgb-pages')
@@ -116,7 +116,7 @@ test('TC-PGB-34: the Tool Owner moves the built-in group My Work up and Pulse Ch
   await restore.click()
   await until(async () => { const now = await order(); return now.indexOf('data insights') < now.indexOf('my work') }, 'the default order back in the sidebar')
   const listed = async () => (await groups.locator('tbody tr td:nth-child(2)').allInnerTexts()).map((cell) => cell.trim())
-  await until(async () => (await listed()).join() === 'Data Insights,My Work,I&D Board,Release Details,Other views,On-Demand,Quality,Data & governance', 'the default order in the list: Quality after On-Demand')
+  await until(async () => (await listed()).join() === 'Data Insights,My Work,I&D Board,Release Details,Other views,On-Demand,Quality,Data & governance,My Playground', 'the default order in the list: Quality after On-Demand')
   assert.deepEqual(errors, [])
   await context.close()
 })

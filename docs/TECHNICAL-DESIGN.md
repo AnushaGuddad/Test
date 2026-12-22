@@ -530,7 +530,7 @@ Detail for GIT-xx requirements goes here.
 
 *User guide: Admin → Data & history*
 
-**Starter views for your role.** Your admin can set up views that everyone with your access role starts with. At your next start they are copied into **My settings → My views**, marked *Starter view for your role*, and listed under **Other views** in the menu; Background jobs names them once. They are yours: delete one with **Delete…** and it does not come back; add your own with **Add my view** as before. A change your admin makes later does not change your copy. You need your work email set (My settings → Your work email); the panel says so otherwise.
+**Starter views for your role.** Your admin can set up views that everyone with your access role starts with. At your next start they are copied for you and then moved into your **My Playground** as private Table (Query) pages (PGB-94); Background jobs names them once. They are yours: a deleted page does not come back; add your own pages with **＋ Add page** in My Playground. A change your admin makes later does not change your copy. You need your work email set (My settings → Your work email); the panel says so otherwise.
 
 *User guide: Admin → Data & history*
 
@@ -708,7 +708,9 @@ Every section shows a **scope chip** saying whom a change affects: *Only you · 
 
 **My page usage** (My settings) — off unless you turn it on — counts how often you open each page and lists them most used first, so you can see which pages you actually use. The counts stay in this browser: they are never sent anywhere, shared through Git, or put in a backup, and turning it off deletes them.
 
-**My views** (My settings → My views) are your own read-only views: a name, a server you already have a PAT for, a project and a WIQL query. They appear under **Other views** in your menu and are fetched like any view, but stay on this computer — never in the shared setup in Git or a backup — and can never replace or change a stream (a name like *DP* or *CP* is refused), so the release figures stay the same for everyone.
+**My Playground** (PGB-90…PGB-97, `src/playground.ts`, `src/usePlayground.ts`) is a built-in menu group of each person's own private pages, kept in one file per person, `my-playground/<work email>.json` (the pages as On-Demand page files, their type, icon and order, and the ids of the My views moved there). The app reads and writes only the signed-in person's file (version-checked, one change at a time), none in View as and none with the synthetic sample; while a private page is open the page components get a private store and layout with the same shape as the shared ones (`useOnDemand`, `useMenuLayout`), whose menu save refuses any other group. `menu-layout.json` holds only the group's order and an optional `label` (its name); a shared page is never placed there.
+
+*(Retired — moved to My Playground, PGB-94, PGB-95.)* **My views** (My settings → My views) were your own read-only views: a name, a server you already have a PAT for, a project and a WIQL query. They appear under **Other views** in your menu and are fetched like any view, but stay on this computer — never in the shared setup in Git or a backup — and can never replace or change a stream (a name like *DP* or *CP* is refused), so the release figures stay the same for everyone.
 
 **Delete a view of your own from its page.** Open the view under **Other views** in the menu → **⋯** → **Delete this view…**. The pop-up names the view and says what is deleted (its definition and the data fetched for it here) and what is not (the shared setup in Git, other people's views, your server's PAT, Azure DevOps); **Delete view** removes it exactly as My settings → My views → **Delete…** does, and Home opens with a confirmation. Disabled while viewing as someone else (SET-19).
 

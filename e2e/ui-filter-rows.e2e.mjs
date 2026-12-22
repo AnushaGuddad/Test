@@ -143,7 +143,7 @@ for (const scheme of ['light', 'dark']) {
     const counted = []
     const items = page.locator('.sidebar nav button:not(.nav-group)')
     for (const [index, label] of labels.entries()) {
-      if (/^⋯/.test(label)) continue
+      if (/^⋯/.test(label) || /\bnav-playground-add\b/.test((await items.nth(index).getAttribute('class')) ?? '')) continue // ＋ Add page of My Playground opens a pop-up, not a page
       await items.nth(index).click(); await page.locator('header.topbar h1').waitFor(); await page.locator('.page-loading').waitFor({ state: 'detached' })
       counted.push([label, await uniform(page, label)])
       await everyTab(page, label, counted)

@@ -5,7 +5,7 @@ import { EditPageDialog, GroupDialog, type GroupEdit, type PageEdit } from '../c
 import { Modal, Notice, Page, Pill, RequiredLegend, RequiredMark, SaveQueueStatus, SettingsSummary, Panel, TablePanel, WriteBlocked } from '../components/ui'
 import { outcomeText } from '../gitSaveQueue'
 import { inOtherOrder, sortRows, type TableSort } from '../menuTableSort'
-import { addGroup, addPageReason, builtInHidden, builtInName, builtInNameError, builtInPagesOf, builtInTargets, editBuiltInPage, hasBuiltInEdits, removableBuiltIn, removedGroups, resetBuiltInPages, setGroupRemoved, deleteReason, hasGroupOrder, moveBuiltInPage, resetGroupOrder, findGroup, hideReason, isHidden, setHidden, gitReasonOf, groupReason, groupsForAdding, isDashboard, isGroupOwner, isPageOwner, kindLabel, kindOf, menuGroups, moveGroup, movePage, pageMenuReason, pagesOfGroup, placePage, placementOf, removeGroup, removeGroupReason, removePlacement, renameGroup, setGroupSettings, type MenuGroup, type MenuLayout, type Viewer } from '../menuLayout'
+import { addGroup, addPageReason, builtInHidden, builtInName, builtInNameError, builtInPagesOf, builtInTargets, editBuiltInPage, hasBuiltInEdits, removableBuiltIn, removedGroups, resetBuiltInPages, setGroupRemoved, deleteReason, hasGroupOrder, moveBuiltInPage, resetGroupOrder, findGroup, hideReason, isHidden, setHidden, gitReasonOf, groupReason, groupsForAdding, isDashboard, isGroupOwner, isPageOwner, kindLabel, kindOf, menuGroups, moveGroup, movePage, pageMenuReason, pagesOfGroup, placePage, placementOf, removeGroup, removeGroupReason, removePlacement, renameGroup, setGroupSettings, playgroundGroup, type MenuGroup, type MenuLayout, type Viewer } from '../menuLayout'
 import { hasTable, renamePage, type OnDemandPage } from '../onDemand'
 import { maxTimeoutMinutes, minTimeoutMinutes, timeoutError } from '../rowLocks'
 import type { GitStorage } from '../useGitStorage'
@@ -78,14 +78,16 @@ export function PagesMenuPage({ git, store, menu, viewer, onOpen, onAddPage, dup
   }
   const run = (action: () => Promise<void>) => { void action().catch(() => undefined) }
 
+  const privateText = 'Private pages: only each person sees theirs'
   const pagesIn = (group: MenuGroup) => pagesOfGroup(layout, store.pages, group.id)
   const groupColumns: DataColumn<MenuGroup>[] = [
     { id: 'pg-order', label: 'Order', align: 'right', value: (group) => isRemovedRow(group) ? groups.length + 1 : groups.indexOf(group) + 1, render: (group) => isRemovedRow(group) ? <span className="muted">—</span> : groups.indexOf(group) + 1 },
     { id: 'pg-group', label: 'Group', value: (group) => group.name, render: (group) => <><strong>{group.name}</strong>{isRemovedRow(group) && <> <Pill tone="neutral">Removed from the menu</Pill></>}</> },
     { id: 'pg-kind', label: 'Kind', value: (group) => group.builtIn ? 'Built-in' : 'Custom', render: (group) => <Pill tone={group.builtIn ? 'neutral' : 'info'}>{group.builtIn ? 'Built-in' : 'Custom'}</Pill> },
-    { id: 'pg-accepts', label: 'Accepts added pages', value: (group) => group.acceptsPages ? 'Yes' : 'No' },
+    { id: 'pg-accepts', label: 'Accepts added pages', value: (group) => group.id === playgroundGroup ? 'Everyone’s own' : group.acceptsPages ? 'Yes' : 'No' },
     { id: 'pg-owners', label: 'Co-owners', value: (group) => group.owners.join(', '), render: (group) => group.owners.length ? group.owners.join(', ') : <span className="muted">—</span> },
-    { id: 'pg-pages', label: 'Added pages', align: 'right', value: (group) => rows.filter((row) => row.page && row.group.id === group.id).length },
+    // PGB-93: My Playground's pages are private — not counted or listed here.
+    { id: 'pg-pages', label: 'Added pages', align: 'right', value: (group) => group.id === playgroundGroup ? privateText : rows.filter((row) => row.page && row.group.id === group.id).length, render: (group) => group.id === playgroundGroup ? <span className="muted pgb-private">{privateText}</span> : rows.filter((row) => row.page && row.group.id === group.id).length },
     { id: '@actions', label: 'Actions', sortable: false, export: false, render: (group) => {
       // PGB-52: a removed built-in group is only restored.
       if (isRemovedRow(group)) return <span className="button-row nowrap"><button type="button" className="ghost" disabled={Boolean(groupsReason)} title={groupsReason || undefined} aria-label={`Restore group ${group.name}`} onClick={() => run(() => saveLayout(setGroupRemoved(layout, group.id, false), `Restore group · ${group.name}`, `Pages & menu: put the group ${group.name} back in the menu`))}>Restore</button></span>
@@ -200,7 +202,7 @@ export function PagesMenuPage({ git, store, menu, viewer, onOpen, onAddPage, dup
         ['Your work email', viewer.email || 'Not set: ownership is matched by the work email in My settings.'],
       ]} />
     </Panel>
-    <TablePanel className="pgb-groups" eyebrow="PAGES & MENU" title="Menu groups" detail="The groups in menu order: ↑ ↓ move any group, built-in ones too; Admin is always last. Built-in groups keep their name."
+    <TablePanel className="pgb-groups" eyebrow="PAGES & MENU" title="Menu groups" detail="The groups in menu order: ↑ ↓ move any group, built-in ones too; Admin is always last. Built-in groups keep their name (My Playground can be renamed)."
       info="Order: the group's place in the menu, on Home and in search, for everyone. Until a group is moved, groups of your own follow On-Demand. Accepts added pages: whether pages can be added to (or moved into) the group. Co-owners: people who manage the group’s pages. A group of your own can be removed only when it holds no page."
       action={<button type="button" className="ghost" disabled={Boolean(groupsReason) || !hasGroupOrder(layout)} title={groupsReason || (!hasGroupOrder(layout) ? 'The groups are in the default order.' : undefined)} onClick={() => run(() => saveLayout(resetGroupOrder(layout), 'Default group order', 'Pages & menu: put the groups back in the default order'))}>Restore the default order</button>}>
       <WriteBlocked reason={groupsReason && !gitReason ? groupsReason : ''} />
@@ -241,7 +243,7 @@ export function PagesMenuPage({ git, store, menu, viewer, onOpen, onAddPage, dup
       if (groupDialog === 'new') { const added = addGroup(layout, edit.name, { acceptsPages: edit.acceptsPages, owners: edit.owners }); await saveLayout(added.layout, `Add group · ${edit.name.trim()}`, `Pages & menu: add the group ${edit.name.trim()}`) }
       else {
         let next = setGroupSettings(layout, groupDialog.id, { acceptsPages: edit.acceptsPages, owners: edit.owners })
-        if (!groupDialog.builtIn && edit.name.trim() !== groupDialog.name) next = renameGroup(next, groupDialog.id, edit.name)
+        if ((!groupDialog.builtIn || groupDialog.id === playgroundGroup) && edit.name.trim() !== groupDialog.name) next = renameGroup(next, groupDialog.id, edit.name)
         await saveLayout(next, `Edit group · ${groupDialog.name}`, `Pages & menu: change the group ${groupDialog.name}`)
       }
       setGroupDialog(null)

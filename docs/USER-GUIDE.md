@@ -16,13 +16,14 @@ The clips have no sound. Every clip repeats steps that are written out in full n
 6. [Daily work](#daily-work)
 7. [Reports](#reports)
 8. [Release Details](#release-details)
-9. [On-Demand pages](#on-demand-pages)
-10. [Insights: charts, KPI cards and narratives](#insights-charts-kpi-cards-and-narratives)
-11. [On-Demand Dashboards](#on-demand-dashboards)
-12. [Sharing: PDF and interactive HTML](#sharing-pdf-and-interactive-html)
-13. [Admin](#admin)
-14. [Troubleshooting and FAQ](#troubleshooting-and-faq)
-15. [About this guide](#about-this-guide)
+9. [My Playground](#my-playground)
+10. [On-Demand pages](#on-demand-pages)
+11. [Insights: charts, KPI cards and narratives](#insights-charts-kpi-cards-and-narratives)
+12. [On-Demand Dashboards](#on-demand-dashboards)
+13. [Sharing: PDF and interactive HTML](#sharing-pdf-and-interactive-html)
+14. [Admin](#admin)
+15. [Troubleshooting and FAQ](#troubleshooting-and-faq)
+16. [About this guide](#about-this-guide)
 
 ## Before you start
 
@@ -1263,6 +1264,18 @@ Pulse Check (with its year-over-year cumulative chart) and the Monthly pack show
 
 A list saved before this version has no remembered connection yet: it is merged by itself as long as the fetched data still holds every tool of the list; otherwise the same notice asks a Tool Owner or co-owner to check it.
 
+## My Playground
+
+**My Playground** is a menu group of pages of your own: only you see them — not the Tool Owner, not someone viewing the app as you. Everyone has it.
+
+1. In the menu, under **My Playground**, choose **＋ Add page** (or the group's **⋯**).
+2. Tick the page type: **Table (Build your own)** (you can **Start from a file**) or **Table (Query)** (an Azure DevOps query read with your own PAT), with **Insights** if you want charts. A Dashboard is not offered here.
+3. Enter a name and choose **Add page**. The page opens; set it up as any On-Demand page.
+
+Your pages are saved to your own file in Git (`my-playground/<your work email>.json`), so they are there on every computer. You need Git storage that can be written (My settings → Servers and PATs) and your work email. Everyone with access to the Git repository can open that file in GitHub: keep confidential data out of it (LIM-800).
+
+**Your My views moved here.** On your first start of this version, each of your own views (the old My settings → My views) became a Table (Query) page in My Playground with the same name and query. A view that cannot move yet (no Git storage, no work email) waits in My settings → My views, which says why; it moves at the next start. *PGB-90…PGB-97*
+
 ## On-Demand pages
 
 On-Demand pages are tables the team sets up itself, without a new release of the app. **CoNQ** (Cost of Non-Quality) is there from the start; the Tool Owner and the pages' co-owners add more (see [Pages & reports](#pages--reports)). Each page has a **Data** tab (the table) and, for *Table + Insights* pages, an **Insights** tab (charts).
@@ -1768,7 +1781,7 @@ You see only the settings you may change; a Team Member sees no ⚙. In View as,
 
 ### Pages & reports
 
-**Admin → Pages & reports → Menu groups & pages** (Tool Owner) lists every menu group and every added page.
+**Admin → Pages & reports → Menu groups & pages** (Tool Owner) lists every menu group and every added page. **My Playground** is listed as a built-in group: move it with ↑ ↓ and rename it with **Edit**; it cannot be removed, and its pages are private ("Private pages: only each person sees theirs").
 
 ![Admin → Pages & reports → Menu groups & pages](user-guide/images/pages-menu.png)
 
@@ -1961,7 +1974,7 @@ The **Historical hours** (hours from before Time Writing, from Excel) are in **A
 
 **Git storage** is in **My settings → Servers and PATs**. **Admin → Data & history** has **Other views**, **Connections in Git**, **Historical hours**, **Changes** and **Demo data**.
 
-**Starter views for your role.** Your admin can set up views that everyone with your role starts with. At your next start they are copied into **My settings → My views**. They are yours: delete or keep them. You need your work email set.
+**Starter views for your role.** Your admin can set up views that everyone with your role starts with. At your next start each becomes a page of your own in **My Playground** (a Table (Query) page). It is yours: delete or keep it. You need your work email set and Git storage connected.
 
 **Starter views per role (admins).** In **Admin → Data & history → Other views → Starter views per role** choose **＋ Add starter view**, enter a name, choose a server, enter the project and a WIQL query, tick the access roles and choose **Save to Git**. **Edit** changes it for people who get it for the first time; **Remove…** stops it reaching anyone new (copies already made stay). *SET-21…SET-25*
 
