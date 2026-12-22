@@ -167,6 +167,11 @@ Approved by the product owner on 2026-11-23.
   (text button, danger colour).
 - **Count**: "{shown} of {total} {items}" (e.g. "12 of 40 releases"); a cut list always says so.
 - Headers stay visible when the table scrolls (sticky) when it can be longer than the screen.
+- **Wrap text uses the table's full width** (2026-12-21, UI-78): with Wrap text on, a `DataTable` is as wide as its box
+  (panel, pop-up, drawer) and long text wraps at its column's share of it; a text block in a cell never sets its own
+  `max-width` for that case (a cap such as the 3-line Long text's 42rem applies with Wrap text off only, one shared rule
+  in `src/fresh.css`). A dragged column keeps its width and the others share the rest. Off: one line per cell, the
+  table as wide as its columns (QV-38).
 - **Sticky horizontal scroll bar** (approved 2026-11-25): a table wider than its box keeps a horizontal scroll bar at
   the bottom of the screen, right above the sticky footer, while the table's own bottom is out of view; it goes when the
   bottom shows (never two bars). It comes with `DataTable` (UI-24) — no page builds its own; a hand-built wide table
@@ -561,6 +566,7 @@ wrong for a real case as an Improvement to the standard.
 | Date | Change | Approved by |
 |---|---|---|
 | 2026-12-21 | §12 UI defaults: **one on-screen date and number format** — every date and number on screen through the helpers of `src/format.ts` (also time of day, numbers, percentages and amounts), the **number style** 1,234.5 / 1.234,5 / 1 234,5 in Admin → Design defaults → Dates & numbers, set by the Tool Owner for everyone (no person's own), exports in their machine form, and a static test against formatting by hand (UI-80, UI-81). ("One on-screen date and number format, chosen by the Tool Owner") | Product owner, 2026-12-21 |
+| 2026-12-21 | §5 Tables: **Wrap text uses the table's full width** — with Wrap text on the table fills its box and no text block in a cell keeps its own width cap ("it has to take the width of the element's size", UI-78, KB-369). | Product owner, 2026-12-21 |
 | 2026-12-21 | §4 Pop-ups: **no browser confirmation pop-ups** — `window.confirm` is no longer acceptable even for a local change; every confirmation is the app's own pop-up (`askConfirm`, shown by `ConfirmHost`): eyebrow, the question as title, what will happen, Cancel then the action (verb + object, `danger-button` for a removal); `pnpm test` fails on a new `window.confirm` (UI-84). | Product owner, 2026-12-21 |
 | 2026-12-21 | §9 KPI tiles: **one KPI tile with the change built in** — `Metric`'s `delta` prop draws the sign (+ / − / ±0), the difference with its unit and percentage, green or red by the good direction (plain without one) and "against <label>"; a Change tile is a `Metric` with `delta` and no `value`; ▲ / ▼ and hand-built deltas on tiles are gone, a static test fails on a new one (UI-82). ("One KPI tile with a change (delta) built in") | Product owner, 2026-12-21 |
 | 2026-12-21 | §6 Buttons: **the page ⚙ is solid orange** — filled with `--settings-icon`, the glyph in `--surface`, hover / focus `--settings-icon-hover` (SET-57). §7: Tool Validations' **Table · Source** is a `Segmented` view switch, no longer a nested tab row (TVL-76). §1 / §11 (named exception): the **divider of Setup per Epic** sets the Epic list's width the person dragged as a CSS custom property inline, as the column widths of a table do (CON-163). ("settings icon solid orange on every page"; "the Table · Source switch … not a nested tab row"; "divider … can be dragged".) | Product owner, 2026-12-21 |

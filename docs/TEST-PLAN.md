@@ -2449,6 +2449,8 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 - Pre: L1 none.
 - Expected: no `toLocaleString`, `toLocaleDateString`, `toLocaleTimeString` or `new Intl.NumberFormat` call in `src` outside `src/format.ts` and the allow-list (empty: no machine format needs one); the test names the file and line of a new one.
 
+**TC-UI-61 Wrap text uses the table's full width** — Req UI-78, UI-09, QV-38 — L1 `table-wrap-width.test.mjs` ("Wrap text: the table takes its box’s full width and no text block in a cell keeps its own width cap; off, as wide as its columns (TC-UI-61)"); E2E `table-wrap-width.e2e.mjs` ("TC-UI-61: Wrap text — the table fills its box and a Long text wraps at its column’s share of it (not at 42rem); a dragged column keeps its width; off, one line again", "TC-UI-61: Wrap text — a table of short text (Snapshots) fills its panel instead of staying as wide as its content"): an On-Demand page with one Long text column at 1920 px — Wrap text on, the table is at least 98 % of its box, the Long text cell wraps (taller than one line), stays inside the box and its lines run wider than 42rem; a column dragged 120 px wider keeps its width and the table still fills the box; off, one line per cell again; the page Snapshots of the synthetic sample at 1440 px — Wrap text on, its table of short text is at least 95 % of its box. Both fail on the build before KB-369 (1,422 of 1,600 px and 391 of 1,120 px). Browser check at 1440 and 1920 px: Risks, Improvements, AI Initiatives, an On-Demand page, a Release page's Source data, Pages & reports and the Milestone User Stories pop-up fill their box with Wrap text on.
+
 **TC-UI-68 No browser confirmation pop-ups** — Req UI-84, UI-19 — L1 `no-window-confirm.test.mjs` ("UI-84: no window.confirm or bare confirm() in src/ — every confirmation is the app’s pop-up (TC-UI-68)", "UI-84: the check finds the browser confirmation in every spelling and leaves the app’s own alone (TC-UI-68)", "UI-84: askConfirm answers yes only from the action, one question at a time, and no without a pop-up host (TC-UI-68)", "UI-84: the pop-up is a Modal with Cancel first and the action last, mounted once in App (TC-UI-68)"), `ui-lint.test.mjs` (the `window-confirm` baseline is 0); E2E `app-confirmations.e2e.mjs` ("TC-UI-68: Remove PAT and Remove server ask in the app’s pop-up; Escape, Cancel, × and a click beside change nothing"); browser check: Settings → Calculation profiles → Delete (or Servers and PATs → Remove) opens the app pop-up (eyebrow, question, what happens, Cancel · Delete profile); Escape, × and Cancel keep the profile, a click beside it keeps the pop-up open, Enter on the pop-up and the action delete it.
 
 **TC-UI-66 One KPI tile with the change built in** — Req UI-82 — L1 `kpi-delta.test.mjs` ("UI-82: the shared delta format — sign, difference with its unit, percentage, colour by good or bad (TC-UI-66)", "UI-82: the tiles that compare use the delta prop — Pulse Check's Change, Team overview's tiles and cards (TC-UI-66)", "UI-82: no hand-built delta or comparison line next to Metric — every tile uses the delta prop (TC-UI-66)"); E2E `kpi-delta.e2e.mjs` ("TC-UI-66: Pulse Check → Quarter — the Change tile shows the Total row's change in the shared delta format, against Q3 2026"; also with `E2E_CPU_SLOWDOWN=4`) ; browser check (Team overview with a plan: Elapsed months, projected vs plan, Unplanned capacity, Month on month, Forecast).
@@ -6454,7 +6456,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | QV-110 | TC-QV-100, TC-QV-102, TC-QV-103 |
 | QV-111 | TC-QV-101, TC-QV-102, TC-QV-103 |
 | QV-112 | TC-QV-103 |
-| QV-38 | TC-CON-42 |
+| QV-38 | TC-CON-42, TC-UI-61 |
 | OVR-01…08 | retired (TC-OVR-01…03 retired) |
 | OV-11 | TC-OV-11 |
 | OV-12 | TC-OV-12 |
@@ -6610,7 +6612,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UI-06 | TC-UI-03 |
 | UI-07 | TC-UI-04 |
 | UI-08 | TC-UI-04, TC-UI-14 |
-| UI-09 | TC-UI-04 |
+| UI-09 | TC-UI-04, TC-UI-61 |
 | UI-10 | TC-UI-04, TC-UI-05 |
 | UI-11 | TC-UI-05 |
 | UI-12 | TC-UI-04, TC-UI-41 |
@@ -6665,6 +6667,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UI-63 | TC-UI-59 |
 | UI-80 | TC-UI-64 |
 | UI-81 | TC-UI-65 |
+| UI-78 | TC-UI-61 |
 | UI-84 | TC-UI-68 |
 | UI-82 | TC-UI-66 |
 | CI-01…04 | TC-INS-04, TC-CI-01 |
@@ -7975,7 +7978,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | UC-05 | TC-MON-07, TC-FET-11, TC-FET-13, TC-FET-14 |
 | UC-06 | TC-ATM-01…11, TC-ATM-21, TC-ATM-22, TC-ATM-23, TC-ATM-24, TC-ATM-25, TC-ATM-26, TC-ATM-27, TC-BKL-50, TC-TWN-03, TC-CON-20, TC-CON-33, TC-CON-34, TC-CON-43, TC-BKL-30, TC-BKL-31, TC-BKL-32, TC-SPD-07, TC-SPD-08, TC-NAV-59 |
 | UC-07 | TC-BKL-01…09, TC-BKL-34, TC-BKL-35, TC-BKL-36, TC-BKL-37, TC-BKL-38, TC-BKL-39, TC-BKL-40, TC-BKL-41, TC-BKL-42, TC-BKL-15, TC-BKL-16, TC-BKL-17, TC-BKL-18, TC-BKL-19, TC-BKL-20, TC-BKL-21, TC-BKL-22, TC-BKL-23, TC-BKL-24, TC-BKL-25, TC-BKL-26, TC-BKL-27, TC-BKL-28, TC-DPF-06, TC-NAV-36, TC-CON-23, TC-CON-25…27, TC-CON-29…32, TC-CON-35, TC-BKL-43, TC-BKL-47, TC-BKL-48, TC-BKL-49, TC-BKL-50, TC-BKL-51, TC-UI-35, TC-SET-37, TC-MON-12, TC-BKL-52, TC-BKL-53, TC-BKL-54, TC-BKL-55, TC-BKL-56, TC-NAV-59 |
-| UC-08 | TC-QV-01…05, TC-FET-07, TC-CON-08, TC-CON-11…16, TC-QV-08, TC-QV-09, TC-QV-10, TC-QV-11, TC-QV-12, TC-QV-13, TC-QV-14, TC-QV-15, TC-QV-16, TC-CON-37, TC-CON-38, TC-CON-39, TC-CON-40, TC-CON-41, TC-QV-18, TC-QV-19, TC-QV-20, TC-QV-21, TC-QV-22, TC-CON-42, TC-QV-41, TC-QV-42, TC-CON-61, TC-NAV-51, TC-QV-43, TC-QV-44, TC-QV-45, TC-QV-46, TC-STR-01…10, TC-QV-53, TC-QV-54, TC-CON-104, TC-UI-13…16, TC-TVL-14…18, TC-CON-68, TC-CON-69, TC-UI-18, TC-UI-19, TC-UI-20…25, TC-CON-72, TC-CON-74, TC-QV-55, TC-QV-56, TC-STR-11…16, TC-QV-75, TC-QV-76, TC-QV-77, TC-QV-78, TC-QV-79, TC-QV-80, TC-QV-83, TC-QV-84, TC-QV-85, TC-QV-93, TC-QV-86…90, TC-QV-94, TC-CON-124, TC-CON-126, TC-TVL-64, TC-TVL-66, TC-NAV-64, TC-UI-56, TC-UI-58 |
+| UC-08 | TC-QV-01…05, TC-FET-07, TC-CON-08, TC-CON-11…16, TC-QV-08, TC-QV-09, TC-QV-10, TC-QV-11, TC-QV-12, TC-QV-13, TC-QV-14, TC-QV-15, TC-QV-16, TC-CON-37, TC-CON-38, TC-CON-39, TC-CON-40, TC-CON-41, TC-QV-18, TC-QV-19, TC-QV-20, TC-QV-21, TC-QV-22, TC-CON-42, TC-QV-41, TC-QV-42, TC-CON-61, TC-NAV-51, TC-QV-43, TC-QV-44, TC-QV-45, TC-QV-46, TC-STR-01…10, TC-QV-53, TC-QV-54, TC-CON-104, TC-UI-13…16, TC-TVL-14…18, TC-CON-68, TC-CON-69, TC-UI-18, TC-UI-19, TC-UI-20…25, TC-CON-72, TC-CON-74, TC-QV-55, TC-QV-56, TC-STR-11…16, TC-QV-75, TC-QV-76, TC-QV-77, TC-QV-78, TC-QV-79, TC-QV-80, TC-QV-83, TC-QV-84, TC-QV-85, TC-QV-93, TC-QV-86…90, TC-QV-94, TC-CON-124, TC-CON-126, TC-TVL-64, TC-TVL-66, TC-NAV-64, TC-UI-56, TC-UI-58, TC-UI-61 |
 | UC-09 | TC-OV-11…15, TC-CAP-35, TC-CAP-01, TC-CAP-02, TC-CAP-03, TC-CAP-08, TC-CAP-10, TC-CAP-11, TC-CAP-12, TC-CAP-13, TC-CAP-14, TC-CAP-15, TC-CAP-16, TC-CAP-17, TC-CAP-18, TC-CAP-19, TC-CAP-20, TC-CAP-21, TC-CAP-22, TC-CAP-23, TC-CAP-24, TC-CAP-25, TC-CAP-26, TC-CAP-27, TC-QV-17, TC-CON-21, TC-QV-10, TC-QV-11, TC-QV-21, TC-CHT-17, TC-CHT-19, TC-CAP-36, TC-CAP-37, TC-CAP-38, TC-CAP-39, TC-CAP-42, TC-CAP-43, TC-CAP-44, TC-CAP-45, TC-CAP-46, TC-CAP-47, TC-CAP-48, TC-CAP-49, TC-CAP-50, TC-CAP-51, TC-UI-31, TC-CAP-52, TC-CAP-53, TC-UI-32, TC-UI-33, TC-CAP-54, TC-CAP-55, TC-UI-34, TC-CAP-56, TC-CAP-57, TC-UI-66 |
 | UC-10 | TC-OV-11 (Months, Streams), TC-OV-13 |
 | UC-11 | *(Retired — Baselines removed, see TC-NAV-65)* TC-BAS-01…04 |
