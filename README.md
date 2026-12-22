@@ -210,7 +210,7 @@ The capacity view on **Pulse Check → Last month** and the Dashboard use the sa
 
 **Fetch at start.** Each start fetches the Time Writing connection and the read-only connections that have a PAT in this browser. IDs: GIT-47.
 
-**My dashboard and team insights.** The app opens on **My dashboard**. It shows your hours against your capacity, your open work and your streams. IDs: MYD-37…MYD-40, MYD-41…MYD-44.
+**My dashboard and team insights.** The app opens on **My dashboard**. It shows your hours against your capacity, your open work and your streams. IDs: MYD-37…MYD-40, MYD-41…MYD-44. The Azure DevOps work source offers Description as a text field (MYD-16).
 
 **PI Review** (Data Insights). Choose a **PI** and see its Features, their reviews and who still has to review. IDs: LIM-574, PIR-01…PIR-18, PIR-49, PIR-205, PIR-253, PIR-254.
 
