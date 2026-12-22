@@ -1050,6 +1050,10 @@ Each tab has its own **Columns**, sorting by a column heading, filters for State
 
 Once a kind's fields are saved, its file has a newer format: everyone needs this version of the app to record or read that kind (KNOWN-ISSUES LIM-486).
 
+**Co-owners of a page** [REC-29…REC-31]. The Tool Owner names the co-owners of **Risks**, **Improvements** or **AI Initiatives**: on the page, open **⋯ → Co-owners…**, tick the people and choose **Save to Git**. A co-owner changes, closes, reopens, removes and moves **anyone's** entry on that page and sets up its Insights, as the people with the right in Role rights do. Everyone who sees the page still records their own entries.
+
+**An entry and its History** [REC-32…REC-35]. Click a row (or press Enter on it) to open the entry on the right: who recorded it and when, every field, and its **History** — each saved change with who made it, when, and each field's old and new value, newest first, as on an On-Demand page. **Edit** opens Change…; **Remove …** removes it. The History is kept in Git beside the entries (for example `risks/risks-history.json`); changes made before this version have none (LIM-791).
+
 ### KPI tracker
 
 The **KPI tracker** (from the Team Insights tile on Home) shows the team's KPI workbook from SharePoint, read only. The desktop app reads it live; everyone else sees the copy kept in Git.
@@ -1185,7 +1189,8 @@ The **Tool Validations** page has these tabs:
 - **Master list** — every tool, with the team's **columns**, filters, **Filter by column**, **Group by**, **Columns** and **Export** (TVL-64). Tools come from the sources only. Next to Tool and Version: **ID**, **Used by**, **Validated**, **Type** and **Current Month Status** (**Completed**, **Supported**, both, or empty).
 - **Tool List [TFS]** — two sub tabs: **Table** (opens first) shows the Tool Validations query's rows, with every column the query selects, in its order — before a fetch it says to fetch the query with **↻** —, and **Source** shows what the query reads and its mapping and merge state.
 - **Validation Documents [TFS]** — only when Tool Validations reads two queries (see *Tool Validations from two queries* below): every signed document, with the same two sub tabs **Table** and **Source** (the Signed documents query it reads, its rows and when fetched).
-- **One tab for each other source** — every source added under **Setup → Sources** has its own tab, named after it. Inside, **Table** shows its rows and **Source** shows its mapping, with **Edit mapping…**, **Merge into master list…** and **Remove…**.
+- **One tab for each other source** — every source added under **Setup → Sources** has its own tab, named after it. Inside, a switch chooses the view. For a **Tool List** source (an Azure DevOps query, a Windchill export or a manual list) it reads **Preview before merge · Source**: **Preview before merge** shows its rows as the app reads them, each **Merged** or **Not merged yet**, with **Merge into master list…** to merge them now; **Source** shows its mapping, with **Edit mapping…**, **Merge into master list…** and **Remove…**. A **Validation Documents** source never merges: its switch reads **Table · Source** (TVL-88).
+- **Working Page** — a manual list whose table page is one of your team's tabs has that page on a tab of its own, **Working Page**, right after the source's tab: enter the rows there, then check them on the source's **Preview before merge**. With more than one such list the tabs read **Working Page · {source}** (TVL-87).
 - **Your team's own tabs** — tabs the Tool Owner and the list's co-owners add under **Setup → Tabs**: a Table, a Table + Insights or an On-Demand Dashboard, in the order they set.
 - **Setup** — last: **Columns** (**＋ Add column…**, and per column **←**, **→**, **Edit…** and **Remove**), **Sources** (**＋ Add source…**, and per source **Edit mapping…**, **Merge into master list…** and **Remove**), **Tabs** (**＋ Add tab…**, and per tab **←**, **→**, **Rename…** and **Remove…**), **Team settings** (**Edit…**) and **Due date highlights** (**Edit…**). Everyone sees it; those who may not change it see the buttons greyed out with the reason.
 

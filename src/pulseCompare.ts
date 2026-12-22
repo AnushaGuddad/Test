@@ -1,5 +1,5 @@
 import type { DayRange } from './businessTime.ts'
-import { formatShortDate } from './format.ts'
+import { formatShortDate, formatInteger } from './format.ts'
 import { piMonths, spanDays, type PiSpan } from './piSpan.ts'
 import { periodContaining, previousPeriod, type PeriodChange, type PulsePeriod } from './pulsePeriods.ts'
 import { maxRangeDays, monthRange, previousRange, rangeSlices, type CompareWith, type RangeSlice } from './pulseRange.ts'
@@ -68,7 +68,7 @@ export function comparedPeriod(mode: CompareWith, target: CompareTarget): Compar
 export interface CountChange { delta: number; percent: number | null }
 export const countChange = (now: number, before: number): CountChange => ({ delta: now - before, percent: before === 0 ? null : Math.round((now - before) / before * 1000) / 10 })
 export const deltaText = (change: CountChange) => change.delta === 0 ? '±0' : `${change.delta > 0 ? '+' : '−'}${Math.abs(change.delta)}`
-export const percentText = (change: CountChange) => change.percent == null ? '—' : change.percent === 0 ? '0%' : `${change.percent > 0 ? '+' : '−'}${Math.abs(change.percent).toLocaleString('en')}%`
+export const percentText = (change: CountChange) => change.percent == null ? '—' : change.percent === 0 ? '0%' : `${change.percent > 0 ? '+' : '−'}${formatInteger(Math.abs(change.percent))}%`
 
 // The chart's groups: each stream of the period table (its Completed — the releases — and its Supported, where the stream
 // counts Supported releases), then "All streams", the sum over the streams counted. A stream the Streams filter leaves out

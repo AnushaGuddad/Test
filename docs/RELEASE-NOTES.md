@@ -2,6 +2,53 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v22.19.0 — 2026-12-22
+
+**Changed**
+- **One on-screen date and number format** (UI-80, UI-81, UI-57) — Admin → Design defaults → Dates & numbers adds a **Number style**: 1,234.5 (as before), 1.234,5 or 1 234,5, set by the Tool Owner for everyone and shared through Git like the other design defaults. Every date, time, number, percentage and amount on screen now comes from the one shared formatter (`src/format.ts`, with the new `formatNumber`, `formatCurrency` and `formatTime`), so the date format and the number style apply on every page, in charts and on slides; a static test fails on a new `toLocaleString`, `toLocaleDateString`, `toLocaleTimeString` or `Intl.NumberFormat` outside it. Exports, Git files and Azure DevOps writes keep their machine formats (plain numbers and real dates in Excel and CSV, amounts as 1,200.00 EUR, file names YYYY-MM-DD). The preview shows a percentage and an amount too.
+
+TC-UI-64, TC-UI-65.
+
+PR #318.
+
+## v22.18.1 — 2026-12-21
+
+**Fixed**
+- **TC-GIT-61 no longer waits 5 minutes** (KB-372, GIT-62, GIT-63) — the end-to-end test of a removed Windchill export moves the browser's clock on a minute before opening Admin → Streams, so that page's own Git check runs at once instead of the 5-minute watch; it runs in about 12 s and no longer times out in CI. The app is unchanged.
+
+TC-GIT-61.
+
+PR #323.
+
+## v22.18.0 — 2026-12-21
+
+**Added**
+- **Co-owners of Risks, Improvements and AI Initiatives** (REC-29, REC-30, REC-31) — the Tool Owner names co-owners of each page with ⋯ → Co-owners…. A co-owner changes, closes, reopens, removes and moves anyone's entry on that page and sets up its Insights. Everyone who sees the page still records their own entries.
+- **An entry in a drawer, with its History** (REC-32, REC-33, REC-34, REC-35) — a row opens the entry on the right with every field and its History: who changed what, and when, as on an On-Demand page. The History is kept in Git beside the entries (risks/risks-history.json, improvements/improvements-history.json, ai-initiatives/ai-initiatives-history.json). The data files, their format and their IDs are unchanged. Changes made before this version have no History (LIM-791); update every client first so that an earlier version does not drop the co-owners (LIM-792).
+
+DF-1684, DF-1688, SM-846, SM-847; TC-REC-27…30.
+
+PR #316.
+
+## v22.17.0 — 2026-12-21
+
+**Changed**
+- **Tool Validations: Working Page** (TVL-87) — a manual list's table page, which was shown under the source's rows, is now a tab of its own named **Working Page**, right after the source's tab ("Working Page · {source}" when more than one manual list has one). A tab remembered for that page opens it.
+- **Tool Validations: Preview before merge · Source** (TVL-88) — on the tab of each other Tool List source (Azure DevOps query, Windchill export, manual list) the view switch reads **Preview before merge · Source**; the preview shows the rows as mapped, Merged or Not merged yet, with **Merge into master list…**. Source is unchanged. A Validation Documents source, Tool List [TFS] and Validation Documents [TFS] keep Table · Source.
+
+TC-TVL-90, TC-TVL-91.
+
+PR #320.
+
+## v22.16.0 — 2026-12-21
+
+**Changed**
+- **One KPI tile with the change built in** (UI-82) — `Metric` takes a `delta` (value, compared-with label, good direction up or down) and draws the one change format: the sign (+, − or ±0), the difference with its unit and percentage, green or red by the good direction (the plain text colour when neither way is good) and "against <label>" under the value. Pulse Check's Change tile and Team overview's tiles and cards (Elapsed months, projected vs plan, Unplanned capacity, Month on month Change, Projected hours, the Forecast and Overload headline tiles) now use it, with the same values; a static test fails on a new hand-built delta next to a tile.
+
+TC-UI-66.
+
+PR #319.
+
 ## v22.15.0 — 2026-12-21
 
 **Added**

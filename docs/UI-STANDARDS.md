@@ -366,9 +366,15 @@ preview, Discard; FET-25); the other pages still show their results in the page.
 
 ## 9. KPI tiles and charts
 
-- **Tiles**: `Metrics` / `Metric` only — label, number (one size), optional hint; a change against a previous period
-  uses one shared delta format (▲ / ▼ with the difference). A tile whose number depends on a shared setting carries
-  the item ⚙ after its label (`Metric`'s `setting`, §6).
+- **Tiles**: `Metrics` / `Metric` only — label, number (one size), optional hint. A tile whose number depends on a
+  shared setting carries the item ⚙ after its label (`Metric`'s `setting`, §6).
+- **A change on a tile** (2026-12-21, UI-82): one shared delta format, drawn only by `Metric`'s **`delta`** prop
+  (`{ value, against, good }`; `unit`, `format`, `percent` optional; `src/metricDelta.ts`): the sign **+** / **−** /
+  **±0**, the difference with its unit and an optional percentage (`+40h (+12.5%)`), **green** when the change goes the
+  good way (`good: 'up'` or `'down'`), **red** when it goes the bad way, muted ±0, the plain text colour when neither way
+  is good; then **against <label>** under the value — or, on a tile whose number is the change (a *Change* tile, no
+  `value`), under that number. Team overview's cards take the same `delta`; inline in a sentence use `DeltaValue`.
+  Never ▲ / ▼, a sign added by hand or "against …" written in a tile's value or hint: a static test fails on it.
 - **Tiles per row** (approved 2026-12-03): the shared grid of `Metrics` decides, never the page: up to **four** tiles
   in one row of four columns; **five or six** in rows of five; **seven or eight** in **two even rows of four** (not
   5 + 3); **nine or more** in rows of five. Every tile in a row is as wide as the others. Under 1000 px two columns,
@@ -532,10 +538,17 @@ What a person gets without choosing (the UI/UX reviewer lists every one in its *
   with others, confirmations instead of `window.confirm` — and fonts, control heights and colours are fixed and never a
   setting. **Admin → Design defaults** (UI-52, UI-59) has a tab for every kind of component of this standard: the
   settable values with Edit… and a live preview, and the fixed rules read only with a link to their section here.
-- **Dates and numbers** (2026-12-18, UI-57): on screen, dates and numbers are written with the shared helpers of
-  `src/format.ts` (`formatDate`, `formatShortDate`, `formatDateTime`, `formatHours`, `formatInteger`), which follow the
-  team's format of **Admin → Design defaults → Dates & numbers**; never format a date or number on screen by hand.
-  Exports keep their own formats (real dates in Excel and CSV, file names YYYY-MM-DD).
+- **Dates and numbers** (2026-12-18, UI-57; 2026-12-21, UI-80, UI-81): on screen, dates and numbers are written only
+  with the shared helpers of `src/format.ts` — `formatDate`, `formatShortDate`, `formatDateTime`, `formatTime` for dates
+  and times; `formatNumber`, `formatInteger`, `formatHours`, `formatPercent`, `formatCurrency` for numbers — which follow
+  the team's format of **Admin → Design defaults → Dates & numbers**: the date (2026-12-18, 18 Dec 2026 or 18/12/2026,
+  or as built in), the hour decimals, the thousands separator and the **number style** 1,234.5, 1.234,5 or 1 234,5. The
+  Tool Owner sets it for everyone (shared through Git); there is no person's own date or number format, so the order of
+  "Which default wins" ends at the Design default. Never format a date or number on screen by hand (`toLocaleString`,
+  `toLocaleDateString`, `toLocaleTimeString`, `Intl.NumberFormat`, a date cut from its ISO text): a static test fails
+  on a new call outside `src/format.ts`. Exports, Git files and Azure DevOps writes keep their machine formats (real
+  dates and plain numbers in Excel and CSV, an amount as 1,200.00 EUR — `machineNumbers` — file names YYYY-MM-DD),
+  whatever the team's format.
 
 ## Changes to this standard
 
@@ -545,6 +558,8 @@ wrong for a real case as an Improvement to the standard.
 
 | Date | Change | Approved by |
 |---|---|---|
+| 2026-12-21 | §12 UI defaults: **one on-screen date and number format** — every date and number on screen through the helpers of `src/format.ts` (also time of day, numbers, percentages and amounts), the **number style** 1,234.5 / 1.234,5 / 1 234,5 in Admin → Design defaults → Dates & numbers, set by the Tool Owner for everyone (no person's own), exports in their machine form, and a static test against formatting by hand (UI-80, UI-81). ("One on-screen date and number format, chosen by the Tool Owner") | Product owner, 2026-12-21 |
+| 2026-12-21 | §9 KPI tiles: **one KPI tile with the change built in** — `Metric`'s `delta` prop draws the sign (+ / − / ±0), the difference with its unit and percentage, green or red by the good direction (plain without one) and "against <label>"; a Change tile is a `Metric` with `delta` and no `value`; ▲ / ▼ and hand-built deltas on tiles are gone, a static test fails on a new one (UI-82). ("One KPI tile with a change (delta) built in") | Product owner, 2026-12-21 |
 | 2026-12-21 | §6 Buttons: **the page ⚙ is solid orange** — filled with `--settings-icon`, the glyph in `--surface`, hover / focus `--settings-icon-hover` (SET-57). §7: Tool Validations' **Table · Source** is a `Segmented` view switch, no longer a nested tab row (TVL-76). §1 / §11 (named exception): the **divider of Setup per Epic** sets the Epic list's width the person dragged as a CSS custom property inline, as the column widths of a table do (CON-163). ("settings icon solid orange on every page"; "the Table · Source switch … not a nested tab row"; "divider … can be dragged".) | Product owner, 2026-12-21 |
 | 2026-12-21 | §7 Tabs and filters: **three navigation layers as the most** — a page with one view has no tabs; 7 tabs at most as a tab row, above 7 a section index on the left with a filter box — sections open up to 20 items, collapsed above 20 except the current one, the person's choice remembered; every tab findable in the menu search, Ask the app and Home's jump links; (menu group → page → tab), a page's setup is its last tab, and views of one thing (Data · Insights, Table · Source, Table · Chart) are a switch on the panel, not a nested tab row; the nested result row of 15 Dec 2026 is retired (UI-63) | Product owner |
 | 2026-12-18 | §12, §1, §4, §4a, §7, §9: **Design defaults is an Admin page with a tab per kind of component** (UI-52, UI-59) — the settable values (Edit… with a live preview) and the fixed rules read only with their section; §4 / §4a **pop-up and drawer widths as a share of the window with an "at least" and an "at most"** (`clamp`, built in the same widths on a 1440 px screen; fonts and control heights fixed; UI-53, UI-54); §1 **the team page layout** with each person's own choice winning and "Team default" shown until they change it (UI-58); §9 **KPI tiles per row** 4, 5 or 6 instead of Auto, and Compact / Roomy (UI-55); §7 **the Filter by column row's start** (UI-56); §12 **dates and numbers only through the shared helpers**, in the team's format (UI-57). ("Make design defaults as a separate page in Admin and move sections as tabs"; "Also bring in the page layout into this"; "Do a clean up"; "Maybe we should set defaults in terms of percentages.. and not fixed numbers"; "Every UI / UX design is there — put it in Design Defaults.") | Product owner, 2026-12-18 |
