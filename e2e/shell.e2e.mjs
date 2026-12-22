@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { actionRow, cachedRoles, closeColumnOptions, infoText, loadSample, sampleOnGitState, navigate, openColumnOptions, openGitStorage, openPage, openPerson, openSampleOnGit, openSection, peopleSource, profileItem, rolesFile, startApp, text, toggleFilter } from './helpers.mjs'
 import { fakeGitHub } from './fakeGitHub.mjs'
 import { defaultGitRepository } from '../src/gitStorage.ts'
+// UI-84: the app's own confirmation pop-up (not the browser's box): wait for it by its question, click its action.
+const confirmInApp = async (page, title, action) => { const ask = page.getByRole('dialog', { name: title }); await ask.waitFor(); const text = (await ask.innerText()).replace(/\s+/g, ' ').trim(); await ask.locator('.modal-actions').getByRole('button', { name: action, exact: true }).click(); await ask.waitFor({ state: 'detached' }); return text }
 
 // The team's default storage repository as the code has it (its name is not written in this file).
 const teamOrg = defaultGitRepository.owner, teamRepo = defaultGitRepository.repo
@@ -563,7 +565,6 @@ test('TC-CAP-14: Team overview shows the utilization split in Workload by person
 
 test('TC-CAP-16: Settings → Calculation profiles — built-ins, a copied profile edited and made the default for every page', async () => {
   const { page, context, errors } = await openPage(app, { roles: true })
-  page.on('dialog', (dialog) => dialog.accept())
   await loadSample(page)
   await navigate(page, 'Capacity & time')
   await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab', { name: 'Calculation profiles' }).click()
@@ -602,6 +603,7 @@ test('TC-CAP-16: Settings → Calculation profiles — built-ins, a copied profi
   await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab', { name: 'Calculation profiles' }).click()
   await page.getByRole('table', { name: 'Calculation profiles' }).locator('tbody tr', { hasText: 'v3 — Current with standard deductions' }).getByRole('button', { name: 'Make default' }).click()
   await page.getByRole('table', { name: 'Calculation profiles' }).locator('tbody tr', { hasText: 'Without absence' }).getByRole('button', { name: 'Delete' }).click()
+  await confirmInApp(page, 'Delete this profile?', 'Delete profile')
   assert.equal(await page.getByRole('table', { name: 'Calculation profiles' }).locator('tbody tr').count(), 3)
   assert.deepEqual(errors, [])
   await context.close()
@@ -610,13 +612,13 @@ test('TC-CAP-16: Settings → Calculation profiles — built-ins, a copied profi
 test('TC-CAP-17: Team overview → Utilization — an Admin locks a month\'s figures and unlocks them with a reason', async () => {
   const policy = { schema: 1, defaultRole: 'Admin', roles: { 'Admin': { areas: ['overview', 'insights', 'mywork', 'monthly', 'bulk', 'board', 'health', 'release', 'baselines', 'qemapping', 'snapshots', 'docs'], actions: ['azure.write', 'settings.manage', 'access.manage'] }, 'Product Owner': { areas: [], actions: [] }, 'People Manager': { areas: [], actions: [] }, 'Scrum Master': { areas: [], actions: [] }, 'Team Member': { areas: ['overview', 'mywork', 'docs'], actions: [] } }, members: {} }
   const { page, context, errors } = await openPage(app, { init: (text) => localStorage.setItem('demand-planning-access-v1', text), initArg: JSON.stringify(policy) })
-  page.on('dialog', (dialog) => dialog.accept())
   await loadSample(page)
   await navigate(page, 'Team overview')
   const content = page.locator('.content')
   await content.getByRole('tab', { name: 'Utilization', exact: true }).click()
   const figures = content.getByRole('group', { name: 'Figures of the month' })
   await figures.getByRole('button', { name: 'Lock figures' }).click()
+  await confirmInApp(page, /^Lock the figures of /, 'Lock figures')
   assert.match(await text(figures), /🔒 Figures locked on .* by .*, profile v3 — Current with standard deductions/)
   assert.match(await text(content.locator('.dash-scope')), /Locked figures: /)
   await figures.getByRole('button', { name: 'Unlock…' }).click()
@@ -760,7 +762,6 @@ test('TC-CAP-22: People & access — one page; names and emails from Azure DevOp
 
 test('TC-CAP-25: a built-in calculation profile can be edited, shows as changed, drives the cards, and resets to the built-in one', async () => {
   const { page, context, errors } = await openPage(app, { roles: true })
-  page.on('dialog', (dialog) => void dialog.accept())
   await loadSample(page)
   await navigate(page, 'Capacity & time')
   await page.getByRole('tab', { name: 'Calculation profiles' }).click()
@@ -779,6 +780,7 @@ test('TC-CAP-25: a built-in calculation profile can be edited, shows as changed,
   await navigate(page, 'Capacity & time')
   await page.getByRole('tab', { name: 'Calculation profiles' }).click()
   await row.getByRole('button', { name: 'Reset to built-in' }).click()
+  await confirmInApp(page, 'Reset this profile to the built-in one?', 'Reset profile')
   assert.doesNotMatch(await text(row), /changed/)
   assert.equal(await row.getByRole('button', { name: 'Reset to built-in' }).count(), 0)
   assert.deepEqual(errors, [])
@@ -2016,11 +2018,13 @@ test('TC-SMP-02: Reset synthetic MVP data (Data & history → Demo data) asks fi
   const { page, context, errors } = await openPage(app, { roles: true })
   await openSection(page, 'Data & history', 'Demo data')
   const reset = page.getByRole('button', { name: 'Reset synthetic MVP data' })
-  page.once('dialog', (dialog) => dialog.dismiss())
   await reset.click()
+  const ask = page.getByRole('dialog', { name: 'Reset to the synthetic MVP data?' })
+  await ask.getByRole('button', { name: 'Cancel' }).click()
+  await ask.waitFor({ state: 'detached' })
   assert.equal(await page.locator('.audit-row', { hasText: 'Planning data reset' }).count(), 0, 'Cancel changes nothing')
-  page.once('dialog', (dialog) => { assert.match(dialog.message(), /fetched Azure DevOps data is cleared.*connections and PATs are kept/s); return dialog.accept() })
   await reset.click()
+  assert.match(await confirmInApp(page, 'Reset to the synthetic MVP data?', 'Reset synthetic MVP data'), /fetched Azure DevOps data is cleared.*connections and PATs are kept/s)
   // SET-26: the reset is listed in Data & history → Changes.
   await page.getByRole('tab', { name: 'Changes', exact: true }).click()
   await page.locator('.audit-row', { hasText: 'Planning data reset to the synthetic MVP data' }).waitFor()

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { PublishButtonContext, PublishNoticeContext } from '../usePublishButton'
 import type { PageFilter } from '../publishReport'
 import { useTableDefaults } from './tableDesign'
+import { confirmParagraphs, watchConfirm, type PendingConfirm } from '../confirm'
 import { deltaText, deltaTone, type MetricDelta } from '../metricDelta'
 export { deltaText, deltaTone, type MetricDelta }
 
@@ -290,6 +291,30 @@ export function Modal({ title, eyebrow, onClose, children, wide = false, full = 
   }, [])
   // The question is outside the backdrop, so a click in it never reaches the backdrop's own handler.
   return <>{createPortal(<div className="modal-backdrop" role="presentation" onMouseDown={form || blocking ? undefined : onClose}><div ref={dialog} tabIndex={-1} className={full ? 'modal modal-full' : wide ? 'modal modal-wide' : 'modal'} role="dialog" aria-modal="true" aria-label={title} onMouseDown={(event) => event.stopPropagation()}><div className="modal-heading"><div><p className="eyebrow">{eyebrow}</p><h2>{title}</h2></div>{!blocking && <button type="button" className="icon-button" onClick={attempt} aria-label="Close">×</button>}</div>{children}</div></div>, document.body)}{unsaved.asking && <DiscardQuestion eyebrow={eyebrow} title={title} onKeep={unsaved.keep} onDiscard={unsaved.discard} />}</>
+}
+// UI-84: the app's own confirmation pop-up (askConfirm in src/confirm.ts), mounted once in App — never the browser's box.
+// A Modal: eyebrow, the question as title, the body (what will happen), Cancel first and the action last (danger-button
+// for a removal). The focus lands on the pop-up itself; Enter there is the action, Enter on Cancel is Cancel. Cancel, ×
+// and Escape answer no; a click beside it does nothing (UI-19). One question at a time, the next one after it; above
+// every other pop-up, also the blocking Load latest Release Details (z-index in fresh.css).
+export function ConfirmHost() {
+  const [question, setQuestion] = useState<PendingConfirm | null>(null)
+  const action = useRef<HTMLButtonElement>(null)
+  useEffect(() => watchConfirm(setQuestion), [])
+  useEffect(() => {
+    if (!question) return
+    const enter = (event: KeyboardEvent) => {
+      const box = action.current?.closest('.modal')
+      if (event.key === 'Enter' && box && event.target === box) { event.preventDefault(); question.answer(true) }
+    }
+    document.addEventListener('keydown', enter)
+    return () => document.removeEventListener('keydown', enter)
+  }, [question])
+  if (!question) return null
+  return <Modal key={question.id} eyebrow={question.eyebrow} title={question.title} guard={false} onClose={() => question.answer(false)}>
+    <div className="confirm-body">{confirmParagraphs(question.body).map((text, index) => <p key={index}>{text.split('\n').map((line, at) => <span key={at}>{at > 0 && <br />}{line}</span>)}</p>)}</div>
+    <div className="modal-actions"><button type="button" className="ghost" onClick={() => question.answer(false)}>Cancel</button><button ref={action} type="button" className={question.danger ? 'danger-button' : 'primary'} onClick={() => question.answer(true)}>{question.action}</button></div>
+  </Modal>
 }
 // OND-27: a drawer — one record beside the page it belongs to, sliding in from the right (about 520 px; the full width
 // on a phone). Rendered into <body> like a pop-up and sharing its keyboard rules (UI-18): the focus moves into it (the
