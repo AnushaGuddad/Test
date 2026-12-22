@@ -37,6 +37,7 @@ Implemented in the MVP UI:
 - **KPI tiles with a change**: a tile that compares shows its change one way on every page — +, − or ±0 with the difference, green or red when one direction is good, and "against" what it is compared with (Pulse Check's Change, Team overview). IDs: UI-82.
 - **Group by on every table** (UI-61, UI-62): every table has **Group by** in its filter row. It lists the columns whose values repeat. Values that differ only in case form one group (LIM-720).
 - **Filter rows on one line** (UI-49): the filters of a table or dashboard stand on one line. **▾ More filters (n)** shows the rest, and **▾** folds the row.
+- **A table's actions on the right** (UI-83): **＋ Add row**, **＋ New template**, the bulk edit of the ticked rows and **Create Features (n)** stand on the right of the table, before **Columns** and **Export** — not among the filters, and still shown when the filters are folded.
 - **Content / Model Releases**: the Content stream also lists the model releases from the Service Platform Windchill export. IDs: CMR-01…CMR-21.
 - **Content releases by Title**: Content names each release by its document title everywhere.
 - **Stream names**: the streams DP, CP and IOCC are shown as Digital Platform, Clinical Platform and Interoperability. IDs: LIM-600, LIM-601, STR-11…STR-14.
