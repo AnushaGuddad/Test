@@ -1387,7 +1387,7 @@ Who may change the lists: the Tool Owner, the Admin and the Scrum Master (*Manag
 
 *Clip: a CoNQ row opened in the drawer, set to Closed with a note, saved to Git, and the result in Background jobs.*
 
-- **＋ Add row** opens an empty drawer.
+- **＋ Add row**, on the right of the table before **Columns** and **Export**, opens an empty drawer. When it is disabled, the reason is written next to it.
 - Every saved change is logged in the row's **History**: who, when and what changed. The last 100 changes are kept.
 - If two people change the same row at the same time, the later save wins for the values and both changes stay in its History.
 

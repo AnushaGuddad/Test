@@ -2,6 +2,24 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v22.20.3 — 2026-12-22
+
+**Fixed**
+- **TC-GIT-61 waits for what each step needs** (KB-374, GIT-62, GIT-63) — the end-to-end test of a removed Windchill export no longer waits for an idle network, which could time out after the restart on a busy machine and did not wait for the check at all after Admin → Streams. It now waits for the background job that names a second export as loaded, and after the restart for the read of that export. It also checks that the removed export is not read at start. The app is unchanged.
+
+TC-GIT-61.
+
+PR #328.
+
+## v22.20.2 — 2026-12-22
+
+**Fixed**
+- **A table's actions are not filters** (UI-83, KB-370) — ＋ Add row on an On-Demand page (and Edit selected rows (n)… / Clear selection), ＋ New template on the User Story templates and My templates, and the bulk selection with Create Features (n) on Digital Platform's Source data and the Content / IOCC Releases tables now stand with the table's actions on the right, before Columns and Export, instead of on the filter line, so they no longer look like a filter or fold away with ▸ Filters. A disabled ＋ Add row says why next to it. `pnpm test` fails when a table's filter line gets a ＋ / Add button again.
+
+TC-UI-67.
+
+PR #321.
+
 ## v22.20.1 — 2026-12-22
 
 **Changed**
