@@ -6,7 +6,7 @@ import { DataTable, type DataColumn } from '../components/DataTable'
 import { ResultTabs } from '../components/ResultTabs'
 import { EmptyState, Modal, Notice, Page, RequiredLegend, SaveQueueStatus, SettingsSummary, TablePanel, WriteBlocked } from '../components/ui'
 import { outcomeText } from '../gitSaveQueue'
-import { formatDateTime } from '../format'
+import { formatDateTime, formatInteger } from '../format'
 import { cellSortValue, cellText, displayText, filterRows, hasOptions, renamePage, valuesOf, type OnDemandPage as PageFile, type OnDemandRow } from '../onDemand'
 import { fieldIdOf, maxQueryColumns, maxQueryRows } from '../azureQuerySources'
 import { serverLabel } from '../azureQueryRef'
@@ -103,7 +103,7 @@ export function QueryTablePage({ git, store, pageId, onOpen, kind = 'table', men
   const unresolved = (data && !data.problem && queries.unresolved[0]) || []
 
   const table = <TablePanel className="od-panel" eyebrow={groupName.toUpperCase()} title={page.name} detail={page.description || readText}
-    info={<>The rows and columns of an Azure DevOps query (a saved query, or a custom WIQL query whose SELECT and ORDER BY give the columns and their order), read when the page opens and again with ↻ Refresh — with your own PAT, so Azure DevOps decides what you may see. Read only: rows are changed in Azure DevOps, not here, and nothing is written to Azure DevOps. Only the query is kept in {path} in Git — a saved query’s reference (server, project, query id and name) or a custom query’s server, project, name and WIQL — never a PAT, never rows. At most {maxQueryRows.toLocaleString('en-US')} rows and {maxQueryColumns} columns are read.{page.description && readText ? ` ${readText}` : ''}</>}
+    info={<>The rows and columns of an Azure DevOps query (a saved query, or a custom WIQL query whose SELECT and ORDER BY give the columns and their order), read when the page opens and again with ↻ Refresh — with your own PAT, so Azure DevOps decides what you may see. Read only: rows are changed in Azure DevOps, not here, and nothing is written to Azure DevOps. Only the query is kept in {path} in Git — a saved query’s reference (server, project, query id and name) or a custom query’s server, project, name and WIQL — never a PAT, never rows. At most {formatInteger(maxQueryRows)} rows and {maxQueryColumns} columns are read.{page.description && readText ? ` ${readText}` : ''}</>}
     action={ref ? <button type="button" className="ghost" aria-label={`Read ${ref.name} again from Azure DevOps`} disabled={queries.reading} onClick={queries.refresh}>↻ Refresh</button> : undefined}>
     {invalid ? <EmptyState title="The rows cannot be read." detail={`${invalid} A page owner sets the query again with ⋯ → Change query…, or a Tool Owner fixes ${path} in Git.`} />
       : loading ? <p className="muted" role="status">Loading the rows of {ref?.name} from Azure DevOps…</p>
