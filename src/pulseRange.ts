@@ -1,4 +1,5 @@
 import { monthDays, type DayRange } from './businessTime.ts'
+import { formatInteger } from './format.ts'
 
 // QV-80…QV-83 Pulse Check by PI and Date range: the range's months and the days kept of each, its check, the range just
 // before it, and the Period choice as it is saved. Pure (tests/pulse-range.test.mjs); the page and the stream functions
@@ -19,7 +20,7 @@ export function rangeProblem(from: string, to: string): string {
   if (!isDay(from)) return from ? 'From is not a date.' : 'Choose a From date.'
   if (!isDay(to)) return to ? 'To is not a date.' : 'Choose a To date.'
   if (to < from) return 'To is before From: choose a To date on or after From.'
-  if (rangeDays({ from, to }) > maxRangeDays) return `The range is longer than 3 years (${maxRangeDays.toLocaleString('en')} days): choose a shorter range.`
+  if (rangeDays({ from, to }) > maxRangeDays) return `The range is longer than 3 years (${formatInteger(maxRangeDays)} days): choose a shorter range.`
   return ''
 }
 // A calendar month (YYYY-MM) as a range of days: the first to the last day.

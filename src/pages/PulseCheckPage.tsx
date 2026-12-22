@@ -18,7 +18,7 @@ import { ScopeSwitch } from '../components/ScopeSwitch'
 import { TeamFilterBar } from '../components/TeamFilterBar'
 import { defaultStreamReleases, type ReleaseStream } from '../releaseOverview'
 import { allStreams, streamLabel, windchillOptionsForView, windchillStreamExports } from '../streams'
-import { formatDate, formatDateTime, formatHours, formatShortDate, monthName } from '../format'
+import { formatDate, formatDateTime, formatHours, formatShortDate, monthName, formatInteger } from '../format'
 import { utcToday, type DayRange } from '../businessTime'
 import type { WindchillWorkspace } from '../useWindchill'
 import { ongoingWork, previousMonth, releaseComparison, workFlow } from '../pulseCheck'
@@ -229,8 +229,8 @@ export function PulseCheckPage({ month, azure, store, my, navigate, windchill, o
     // QV-81: by the UTC day of each date; against the same number of days just before.
     const range = { from: period.from, to: period.to }, before = previousRange(range), days = rangeDays(range), elapsed = daysElapsed(range, utcToday())
     const label = `${formatShortDate(range.from)} – ${formatShortDate(range.to)}`
-    return periodView({ label, previous: `${formatShortDate(before.from)} – ${formatShortDate(before.to)}`, slices: rangeSlices(range), before: rangeSlices(before), exportLabel: rangeFileLabel(range), target: { kind: 'range', range }, running: elapsed < days ? `${label} is still running: ${elapsed} of its ${days.toLocaleString('en')} days so far.` : undefined,
-      about: <li>Counted by the UTC day of each date: per stream, the releases whose counting date falls on a day from {formatShortDate(range.from)} to {formatShortDate(range.to)} ({days.toLocaleString('en')} day{days === 1 ? '' : 's'}, both included), each release once however many of its months it appears in; documents add up. Every piece of evidence counts by its own date (Digital Platform: each milestone Done, of a release whose DT Date is on a day of the range in the same month; Interoperability: each document signed; Clinical Platform and Tool Validations: each QA/QE or Quality signature, and a tool's completion date; the other streams: the approval date, else Changed Date; Windchill: each document's date). Counts an Admin entered for a month are not part of a range.</li> })
+    return periodView({ label, previous: `${formatShortDate(before.from)} – ${formatShortDate(before.to)}`, slices: rangeSlices(range), before: rangeSlices(before), exportLabel: rangeFileLabel(range), target: { kind: 'range', range }, running: elapsed < days ? `${label} is still running: ${elapsed} of its ${formatInteger(days)} days so far.` : undefined,
+      about: <li>Counted by the UTC day of each date: per stream, the releases whose counting date falls on a day from {formatShortDate(range.from)} to {formatShortDate(range.to)} ({formatInteger(days)} day{days === 1 ? '' : 's'}, both included), each release once however many of its months it appears in; documents add up. Every piece of evidence counts by its own date (Digital Platform: each milestone Done, of a release whose DT Date is on a day of the range in the same month; Interoperability: each document signed; Clinical Platform and Tool Validations: each QA/QE or Quality signature, and a tool's completion date; the other streams: the approval date, else Changed Date; Windchill: each document's date). Counts an Admin entered for a month are not part of a range.</li> })
   }
   if (kind === 'pi') {
     // QV-82: a PI counts its months (the month whose 15th day is inside the PI's dates), as the PI Review Meeting's
@@ -238,7 +238,7 @@ export function PulseCheckPage({ month, azure, store, my, navigate, windchill, o
     // SM-742: a PI longer than a Date range may be (absurd iteration dates) is not counted, so the tab cannot hang.
     const countable = (span: PiSpan | undefined) => Boolean(span && spanDays(span) <= maxRangeDays)
     const tooLong = Boolean(piChosen?.span) && !countable(piChosen?.span)
-    const reason = !iterations.done ? '' : !piChosen ? 'No PI is known: the PIs come from the Time Writing connection’s iterations and the fetched items.' : tooLong ? `Its dates span more than ${maxRangeDays.toLocaleString('en')} days.` : piChosen.span ? '' : `${piChosen.why}${iterations.problem ? ` (${iterations.problem})` : ''}`
+    const reason = !iterations.done ? '' : !piChosen ? 'No PI is known: the PIs come from the Time Writing connection’s iterations and the fetched items.' : tooLong ? `Its dates span more than ${formatInteger(maxRangeDays)} days.` : piChosen.span ? '' : `${piChosen.why}${iterations.problem ? ` (${iterations.problem})` : ''}`
     if (!piChosen?.span || tooLong) return <Page actions={settingsGear ?? undefined} bar={periodBar}>{viewLine}{iterations.done ? <EmptyState title={`${piChosen ? piLabel(piChosen.pi) : 'PI'} cannot be counted.`} detail={`${reason} Date range still counts by day.`} /> : <p className="muted" role="status">Loading the PIs and their dates…</p>}</Page>
     const span = piChosen.span, months = piMonths(span)
     const earlier = pis.filter((entry) => entry.span && countable(entry.span) && entry.span.start < span.start).sort((a, b) => b.span!.start.localeCompare(a.span!.start))[0]
