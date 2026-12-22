@@ -7,8 +7,9 @@ import { NotCounted, ReleaseQuadrants, SupportedSummary, type SupportedLine } fr
 import { MonthCountedReleases, PeriodCountedReleases } from '../components/CountedReleasesTable'
 import { supportedLinesOf } from '../pulseReleaseRows'
 import { MultiSelect } from '../components/MultiSelect'
-import { yoyCumulative, yoyMonthly } from '../pulseYoy'
-import { cumulativeYear, monthCounts, windchillLinesOf } from '../cumulativeReleases'
+import { changeText, cumulativeLines, periodLines } from '../pulseYoy'
+import { ExportMenu } from '../components/ExportMenu'
+import { windchillLinesOf } from '../cumulativeReleases'
 import { PageViewForEveryone } from '../components/ViewForEveryone'
 import { chosenOf, isCounted, notCountedNote, pulseStreamsKey, readPulseStreams, streamNames, withChosen, type PulseStreamsChoice } from '../pulseStreams'
 import { CapacityMetrics, MonthSections } from '../components/MonthOverview'
@@ -22,8 +23,8 @@ import { utcToday, type DayRange } from '../businessTime'
 import type { WindchillWorkspace } from '../useWindchill'
 import { ongoingWork, previousMonth, releaseComparison, workFlow } from '../pulseCheck'
 import { periodComparison, periodContaining, periodEntries, periodStreams, periodWorkFlow, previousPeriod, pulsePeriodKinds, recentPeriods, type PeriodChange } from '../pulsePeriods'
-import { compareViewKey, daysElapsed, defaultCompare, maxRangeDays, monthRange, previousRange, rangeDays, rangeFileLabel, rangeSlices, readCompare, readPulsePeriod, type CompareWith, type PulsePeriodChoice, type RangeSlice } from '../pulseRange'
-import type { CompareTarget } from '../pulseCompare'
+import { compareViewKey, daysElapsed, defaultCompare, defaultPeriodsCount, periodsViewKey, readPeriodsCount, type PeriodsCount, maxRangeDays, monthRange, previousRange, rangeDays, rangeFileLabel, rangeSlices, readCompare, readPulsePeriod, type CompareWith, type PulsePeriodChoice, type RangeSlice } from '../pulseRange'
+import { compareOptions, comparedPeriods, shownPeriod, type CompareTarget, type ComparedPeriod } from '../pulseCompare'
 import { piMonths, spanDays, type PiSpan } from '../piSpan'
 import { piLabel } from '../piReview'
 import { PiPicker, RangeFields, usePiSpans, useRangeDraft } from '../components/PeriodPickers'
@@ -33,7 +34,7 @@ import { withViewedProfile } from '../calculationProfiles'
 import { ProfilePicker } from '../components/CalculationProfilesPanel'
 import { isMine } from '../myWork'
 import { usePersonScope, useTeamFilter } from '../usePersonScope'
-import { EmptyState, Metric, Metrics, Notice, Page, Pill, TablePanel } from '../components/ui'
+import { EmptyState, Metric, Metrics, Notice, Page, Pill, Segmented, TablePanel } from '../components/ui'
 import type { AzureWorkspace } from '../useAzureWorkspace'
 import type { GitStorage } from '../useGitStorage'
 import type { MonthlyPackStore } from '../useMonthlyPack'
@@ -53,8 +54,8 @@ import { downloadXlsx } from '../download'
 // QV-101: the period-over-period chart, loaded on demand (its own chunk).
 const PeriodComparePanel = lazy(() => import('../components/PeriodCompareChart'))
 // QV-110, QV-111: the Year view's two charts of this year against last year (their own chunk).
-const YoyMonthlyPanel = lazy(() => import('../components/PulseYoyCharts').then((module) => ({ default: module.YoyMonthlyPanel })))
-const YoyCumulativePanel = lazy(() => import('../components/PulseYoyCharts').then((module) => ({ default: module.YoyCumulativePanel })))
+const PeriodMonthlyPanel = lazy(() => import('../components/PulseYoyCharts').then((module) => ({ default: module.PeriodMonthlyPanel })))
+const PeriodCumulativePanel = lazy(() => import('../components/PulseYoyCharts').then((module) => ({ default: module.PeriodCumulativePanel })))
 
 type Tab = 'releases' | 'last' | 'ongoing' | 'current' | 'pack'
 const tabKeys: Tab[] = ['releases', 'last', 'ongoing', 'current', 'pack']
@@ -63,6 +64,7 @@ const dpListKey = 'demand-planning-pulse-dp-list-v1'
 const periodKey = 'demand-planning-pulse-period-v1'
 const streamsKey = 'demand-planning-pulse-streams-v1'
 const compareKey = 'demand-planning-pulse-compare-v1'
+const periodsKey = 'demand-planning-pulse-periods-v1'
 const workNote = 'Every Epic counts here: the Streams filter applies to the release counts only.'
 const change = (now: number, before: number) => now === before ? <span className="muted">±0</span> : <span className={now > before ? 'positive' : 'negative'}>{now > before ? '+' : '−'}{Math.abs(now - before)}</span>
 
@@ -123,6 +125,10 @@ export function PulseCheckPage({ month, azure, store, my, navigate, windchill, o
   const [localCompare, setLocalCompare] = useState<CompareWith>(() => { try { return readCompare(JSON.parse(localStorage.getItem(compareKey) ?? 'null')) ?? defaultCompare } catch { return defaultCompare } })
   const compareWith = (views ? views.filter(compareViewKey, readCompare) : localCompare) ?? defaultCompare
   const setCompareWith = (next: CompareWith) => { if (views) views.setFilter(compareViewKey, { with: next }); else { setLocalCompare(next); try { localStorage.setItem(compareKey, JSON.stringify({ with: next })) } catch { /* convenience only */ } } }
+  // QV-130: Years / Periods 2 · 3 of the line charts — the person's own (personal views), else this browser's.
+  const [localPeriods, setLocalPeriods] = useState<PeriodsCount>(() => { try { return readPeriodsCount(JSON.parse(localStorage.getItem(periodsKey) ?? 'null')) ?? defaultPeriodsCount } catch { return defaultPeriodsCount } })
+  const periodsCount = (views ? views.filter(periodsViewKey, readPeriodsCount) : localPeriods) ?? defaultPeriodsCount
+  const setPeriodsCount = (next: PeriodsCount) => { if (views) views.setFilter(periodsViewKey, { count: next }); else { setLocalPeriods(next); try { localStorage.setItem(periodsKey, JSON.stringify({ count: next })) } catch { /* convenience only */ } } }
   const note = notCountedNote(excluded, known)
   const chosenStreams = chosenOf(excluded, known)
   // The Supported summary (QV-33, QV-34, QV-36): DP's and IOCC's Supported Releases, the Tool Validations' unique tools, then the Windchill
@@ -187,24 +193,36 @@ export function PulseCheckPage({ month, azure, store, my, navigate, windchill, o
       recordJob('pulse:xlsx', job, { text: `${file} saved: the Summary, ${data.current.length + data.previous.length} release row${data.current.length + data.previous.length === 1 ? '' : 's'} and ${data.flow.items.length} work item row${data.flow.items.length === 1 ? '' : 's'}.` })
     }).catch((error: unknown) => { recordJob('pulse:xlsx', job, { text: `Not saved: ${error instanceof Error ? error.message : String(error)}`, failed: true }) })
   }
-  const periodView = (view: { label: string; previous: string; slices: RangeSlice[]; before: RangeSlice[]; exportLabel: string; about: ReactNode; running?: string; previousWhy?: string; yoy?: { monthly: ReactNode; cumulative: ReactNode }; target: CompareTarget }) => { const rows = periodComparison(of(view.slices), of(view.before)); return (
-    <Page actions={excel ? <><button type="button" className="ghost" onClick={() => download(view)}>Download (Excel)</button>{settingsGear}</> : settingsGear ?? undefined} bar={periodBar}>{viewLine}{rangeWhy && <div id="pulse-range-why"><Notice tone="error">{rangeWhy} Still showing the last valid range.</Notice></div>}<PeriodPulse label={view.label} previous={view.previous} previousWhy={view.previousWhy} months={view.slices.map((slice) => slice.month)} days={view.slices.map((slice) => slice.days)} about={view.about} running={view.running} rows={rows} comparison={view.yoy ? undefined : compare(view.target, rows)} azure={azure} absenceEpicId={absenceEpicId} counted={counted} note={note} yoy={view.yoy} countedReleases={<PeriodCountedReleases key={kind} months={view.slices.map((slice) => slice.month)} days={view.slices.map((slice) => slice.days)} label={view.label} exportLabel={view.exportLabel} perMonth={streamsOf(view.slices)} windchill={counting} profiles={azure.connectionProfiles} counted={counted} note={note} ien={ienNote} />} ienNote={ienNote} /></Page>) }
+  // QV-110, QV-128, QV-129, QV-130: the two line charts of every period but a Month — per month each release of the
+  // period once (its own entries, as the period table counts it) and the running total of that, against the period
+  // compared with (the Year view: last year; else Compare with, QV-102) and, with 3, the one before that. A Date range
+  // under 28 days has no month-by-month chart.
+  const lineCharts = (target: CompareTarget, table: string) => {
+    const year = target.kind === 'calendar' && target.period.kind === 'year'
+    const shown = shownPeriod(target), current = utcToday().slice(0, 7)
+    const compared = comparedPeriods(year ? 'previous' : compareWith, target, periodsCount - 1)
+    const input = (period: ComparedPeriod) => ({ label: period.label, months: period.slices.map((slice) => slice.month), entries: period.why ? [] : periodEntries(streamsOf(period.slices), linesOf(period.slices)), why: period.why })
+    const data = periodLines([shown, ...compared].map(input), counted, shown.slices.filter((slice) => slice.month <= current).length)
+    const dates = (period: ComparedPeriod) => period.dates ? `${period.label}: ${formatShortDate(period.dates.from)} – ${formatShortDate(period.dates.to)}.` : ''
+    const short = target.kind === 'range' && rangeDays(target.range) < 28 ? `${shown.label} is shorter than 28 days: the tiles and the table above count it; a chart per month needs a longer range.` : undefined
+    const loading = <p className="muted" role="status">Loading the chart…</p>
+    const controls = <>
+      {!year && <div className="button-row pulse-compare-with" role="group" aria-label="Compare with"><span className="muted">Compare with</span><Segmented label="Compare with" value={compareWith} onChange={setCompareWith} options={compareOptions} /></div>}
+      <div className="button-row pulse-periods" role="group" aria-label={year ? 'Years' : 'Periods'}><span className="muted">{year ? 'Years' : 'Periods'}</span><Segmented label={year ? 'Years' : 'Periods'} value={String(periodsCount) as '2' | '3'} onChange={(next) => setPeriodsCount(next === '3' ? 3 : 2)} options={[{ key: '2', label: '2' }, { key: '3', label: '3' }]} /></div>
+    </>
+    const key = year ? 'pulse-yoy' : 'pulse-period'
+    return {
+      monthly: <Suspense fallback={loading}><PeriodMonthlyPanel data={data} table={table} labelsKey={`${key}-monthly`} note={note} controls={controls} why={short} periods={year ? [] : [shown, ...compared].map(dates).filter(Boolean)} /></Suspense>,
+      cumulative: short ? null : <Suspense fallback={loading}><PeriodCumulativePanel data={data} cumulative={cumulativeLines(data)} labelsKey={`${key}-cumulative`} note={note} /></Suspense>,
+    }
+  }
+  const periodView = (view: { label: string; previous: string; slices: RangeSlice[]; before: RangeSlice[]; exportLabel: string; about: ReactNode; running?: string; previousWhy?: string; target: CompareTarget }) => { const rows = periodComparison(of(view.slices), of(view.before)); const yoy = lineCharts(view.target, `Releases · ${view.label} vs ${view.previous}`); return (
+    <Page actions={excel ? <><button type="button" className="ghost" onClick={() => download(view)}>Download (Excel)</button>{settingsGear}</> : settingsGear ?? undefined} bar={periodBar}>{viewLine}{rangeWhy && <div id="pulse-range-why"><Notice tone="error">{rangeWhy} Still showing the last valid range.</Notice></div>}<PeriodPulse label={view.label} previous={view.previous} previousWhy={view.previousWhy} months={view.slices.map((slice) => slice.month)} days={view.slices.map((slice) => slice.days)} about={view.about} running={view.running} rows={rows} azure={azure} absenceEpicId={absenceEpicId} counted={counted} note={note} yoy={yoy} countedReleases={<PeriodCountedReleases key={kind} months={view.slices.map((slice) => slice.month)} days={view.slices.map((slice) => slice.days)} label={view.label} exportLabel={view.exportLabel} perMonth={streamsOf(view.slices)} windchill={counting} profiles={azure.connectionProfiles} counted={counted} note={note} ien={ienNote} />} ienNote={ienNote} /></Page>) }
   if (chosen) {
     const before = previousPeriod(chosen)
-    // QV-68: the Year view's cumulative Completed releases — each month counted as its Month tab counts it, the months
-    // after the current one left empty (not read).
     const current = utcToday().slice(0, 7)
-    const cumulative = kind === 'year' ? cumulativeYear(chosen.months, chosen.months.map((at) => at > current ? [] : monthCounts(streamsAt(at), windchillLinesOf(counting, at))), utcToday(), excluded) : undefined
     const elapsed = chosen.months.filter((entry) => entry <= current).length
-    // QV-110, QV-111: this year against last year, by default — per month each release of the period table once (its
-    // entries), and the cumulative Month tab counts of last year beside this year's (QV-68's functions).
-    const loading = <p className="muted" role="status">Loading the year-over-year chart…</p>
-    const entriesOf = (months: string[]) => periodEntries(streamsOf(whole(months)), linesOf(whole(months)))
-    const yoy = kind === 'year' && cumulative ? {
-      monthly: <Suspense fallback={loading}><YoyMonthlyPanel data={yoyMonthly(chosen.months, entriesOf(chosen.months), entriesOf(before.months), counted, elapsed)} year={chosen.label} last={before.label} note={note} /></Suspense>,
-      cumulative: <Suspense fallback={loading}><YoyCumulativePanel data={yoyCumulative(cumulative, cumulativeYear(before.months, before.months.map((at) => at > current ? [] : monthCounts(streamsAt(at), windchillLinesOf(counting, at))), utcToday(), excluded))} year={chosen.label} last={before.label} note={note} /></Suspense>,
-    } : undefined
-    return periodView({ label: chosen.label, previous: before.label, slices: whole(chosen.months), before: whole(before.months), exportLabel: chosen.label, yoy, target: { kind: 'calendar', period: chosen }, running: elapsed < chosen.months.length ? `${chosen.label} is still running: ${elapsed} of its ${chosen.months.length} months so far.` : undefined,
+    return periodView({ label: chosen.label, previous: before.label, slices: whole(chosen.months), before: whole(before.months), exportLabel: chosen.label, target: { kind: 'calendar', period: chosen }, running: elapsed < chosen.months.length ? `${chosen.label} is still running: ${elapsed} of its ${chosen.months.length} months so far.` : undefined,
       about: <li>Per stream, the releases of every month of {chosen.label} ({chosen.months.length} months), each release once however many months it appears in; documents add up. Digital Platform counts its Completed Releases, and its Supported Releases once each.</li> })
   }
   if (kind === 'range' && period.from && period.to) {
@@ -318,7 +336,7 @@ function LastMonth({ month, last, azure, store, my, navigate, current, previous,
 // A quarter, half-year or year (QV-50), a Date range or a PI (QV-81, QV-82): each stream's releases in the period (each
 // release once) against the period before, and the Features and User Stories opened and closed in it. days[i]: the days
 // of months[i] in a Date range (undefined: the whole month). previousWhy: why there is no period before to compare with.
-function PeriodPulse({ label, previous, previousWhy, months, days, about, running, rows, azure, absenceEpicId, counted, note, yoy, countedReleases, comparison, ienNote }: { ienNote: string; yoy?: { monthly: ReactNode; cumulative: ReactNode }; countedReleases: ReactNode; comparison?: ReactNode; label: string; previous: string; previousWhy?: string; months: string[]; days: (DayRange | undefined)[]; about: ReactNode; running?: string; rows: ReturnType<typeof periodComparison>; azure: AzureWorkspace; absenceEpicId: number; counted: (name: string) => boolean; note: string }) {
+function PeriodPulse({ label, previous, previousWhy, months, days, about, running, rows, azure, absenceEpicId, counted, note, yoy, countedReleases, ienNote }: { ienNote: string; yoy?: { monthly: ReactNode; cumulative: ReactNode }; countedReleases: ReactNode; label: string; previous: string; previousWhy?: string; months: string[]; days: (DayRange | undefined)[]; about: ReactNode; running?: string; rows: ReturnType<typeof periodComparison>; azure: AzureWorkspace; absenceEpicId: number; counted: (name: string) => boolean; note: string }) {
   const monthsKey = months.join(','), daysKey = days.map((entry) => entry ? `${entry.from}/${entry.to}` : '').join(',')
   // QV-81: the days are part of the key, so a Date range never shows a month's work, nor the reverse.
   const flow = useMemo(() => periodWorkFlow(azure.items, monthsKey.split(','), absenceEpicId, undefined, daysKey.split(',').map((entry) => entry ? { from: entry.slice(0, 10), to: entry.slice(11) } : undefined)), [azure.items, monthsKey, daysKey, absenceEpicId])
@@ -336,20 +354,20 @@ function PeriodPulse({ label, previous, previousWhy, months, days, about, runnin
       <Metric label="User Stories closed" value={flow.totals['User Story'].closed} hint={`${flow.totals['User Story'].created} opened`} />
     </Metrics>
     {running && <p className="muted">{running}</p>}
-    <TablePanel title={`Releases · ${label} vs ${previous}`} info={<ul>{about}<li>The Windchill streams count the releases with a {byDay ? 'document dated on a day of the range' : 'date in each month'}.</li><li>{previousWhy ?? `${previous} is the period of the same length just before.`}</li><li>{ienNote}</li>{note && <li>{note} The tiles, the total and the Change leave them out in both periods.</li>}</ul>}
+    <TablePanel title={`Releases · ${label} vs ${previous}`} action={rows.length > 0 && <ExportMenu name={`Releases · ${label} vs ${previous}`} table={() => ({ headers: ['Stream', `Releases ${label}`, `Releases ${previous}`, 'Change', `Documents / supported ${label}`, 'Counted', 'Releases'], rows: [...rows.map((row) => [streamLabel(row.name), row.releases, previousWhy ? null : row.previousReleases, previousWhy ? null : changeText(row.releases, row.previousReleases), row.supported ?? row.documents, counted(row.name) ? 'Yes' : 'No', row.list.join(' · ')]), ['Total', total, previousWhy ? null : totalBefore, previousWhy ? null : changeText(total, totalBefore), null, null, null]] })} />} info={<ul>{about}<li>The Windchill streams count the releases with a {byDay ? 'document dated on a day of the range' : 'date in each month'}.</li><li>{previousWhy ?? `${previous} is the period of the same length just before.`}</li><li>{ienNote}</li>{note && <li>{note} The tiles, the total and the Change leave them out in both periods.</li>}</ul>}
       empty={rows.length ? undefined : 'No release views under Release Details.'}>
       {rows.length > 0 && <table><thead><tr><th>Stream</th><th>Releases {label}</th><th>Releases {previous}</th><th>Change</th><th>Documents / supported {label}</th></tr></thead><tbody>
         {rows.map((row) => <tr key={row.name} className={counted(row.name) ? undefined : 'not-counted'}><td><strong>{streamLabel(row.name)}</strong>{!counted(row.name) && <NotCounted />}{row.list.length > 0 && <details><summary><small>{row.list.length} release{row.list.length === 1 ? '' : 's'}</small></summary><small className="plain">{row.list.join(' · ')}</small></details>}</td><td>{row.releases}</td><td>{beforeCell(row.previousReleases)}</td><td>{compare(row.releases, row.previousReleases)}</td><td>{row.supported != null ? <>{row.supported}<small>supported</small></> : row.documents}</td></tr>)}
         <tr className="matrix-total"><td>Total</td><td>{total}</td><td>{beforeCell(totalBefore)}</td><td>{compare(total, totalBefore)}</td><td /></tr>
       </tbody></table>}
     </TablePanel>
-    {/* QV-112: the Year view shows the two year-over-year charts (QV-110, QV-111); every other period the
-        period-over-period chart (QV-101). */}
+    {/* QV-112, QV-129: every period view (Year, Quarter, Half-year, PI, Date range) shows the two line charts —
+        Completed releases per month and their running total (QV-110, QV-128); the Month view keeps the
+        period-over-period chart (QV-101) in its Releases tab. */}
     {yoy?.monthly}
     {yoy?.cumulative}
-    {comparison}
     {countedReleases}
-    <TablePanel title={`Work closed and opened · ${label}`} info={`Features and User Stories created (Created Date) and closed (Closed Date) ${byDay ? 'on the days of the range (the UTC day of each date)' : 'in the months of the period'}, per stream — the Epic above them. Removed items and work under the absence Epic are left out. ${workNote}`}
+    <TablePanel title={`Work closed and opened · ${label}`} action={flow.streams.length > 0 && <ExportMenu name={`Work closed and opened · ${label}`} table={() => ({ headers: ['Stream (Epic)', 'Features opened', 'Features closed', 'Stories opened', 'Stories closed'], rows: [...flow.streams.map((stream) => [stream.epic ? `#${stream.epic.id} ${stream.title}` : stream.title, stream.counts.Feature.created, stream.counts.Feature.closed, stream.counts['User Story'].created, stream.counts['User Story'].closed]), ['Total', flow.totals.Feature.created, flow.totals.Feature.closed, flow.totals['User Story'].created, flow.totals['User Story'].closed]] })} />} info={`Features and User Stories created (Created Date) and closed (Closed Date) ${byDay ? 'on the days of the range (the UTC day of each date)' : 'in the months of the period'}, per stream — the Epic above them. Removed items and work under the absence Epic are left out. ${workNote}`}
       count={`Features +${flow.totals.Feature.created} / ✓${flow.totals.Feature.closed} · Stories +${flow.totals['User Story'].created} / ✓${flow.totals['User Story'].closed}`} empty={flow.streams.length ? undefined : `No Features or User Stories created or closed in ${label}.`}>
       {flow.streams.length > 0 && <table><thead><tr><th>Stream (Epic)</th><th>Features opened</th><th>Features closed</th><th>Stories opened</th><th>Stories closed</th></tr></thead><tbody>
         {flow.streams.map((stream) => <tr key={stream.key}><td>{stream.epic ? <a href={stream.epic.url} target="_blank" rel="noreferrer">#{stream.epic.id} {stream.title}</a> : stream.title}</td><td>{stream.counts.Feature.created}</td><td>{stream.counts.Feature.closed}</td><td>{stream.counts['User Story'].created}</td><td>{stream.counts['User Story'].closed}</td></tr>)}
