@@ -2,6 +2,16 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v22.20.1 — 2026-12-22
+
+**Changed**
+- **Confirmations are app pop-ups** — the 31 questions the browser asked with its own box before a removal, a reset, a discard or a one-click Azure DevOps write (Servers and PATs, connections, Time Writing connection, sample data, calculation profiles, Epic setup, story templates, shared time, history, Monthly pack template, Windchill exports, Restore / clean up connections from Git, Load from Git with unsaved changes, On-Demand Discard and Reload, Lock figures, Sprint check and My Tasks state changes and their follow-up question, Time Writing Tasks) are now asked in the app's own pop-up: eyebrow, the question, what will happen, Cancel, then the action named with a verb and its object (danger style for a removal). Cancel, × and Escape change nothing, a click beside it keeps it open, Enter takes the action; what each action does is unchanged (UI-84, UI-19).
+- **No browser confirmation again** — `pnpm test` fails when `window.confirm` or a bare `confirm()` appears in `src/`, and the UI lint baseline for it is 0 (UI-84, CI-16).
+
+DF-1730, SM-850, LIM-803; TC-UI-68.
+
+PR #325.
+
 ## v22.20.0 — 2026-12-22
 
 **Changed**
