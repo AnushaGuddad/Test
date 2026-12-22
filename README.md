@@ -379,6 +379,8 @@ Each Azure DevOps connection has a **role**: *Time tracking (Read & Write)* or *
 
 **Pop-ups.** In Settings, adding or editing opens a pop-up over the page. IDs: UI-48.
 
+**Confirmations are app pop-ups.** Remove, reset, discard and one-click writes ask in the app's own pop-up — the question, what will happen, Cancel, then the action (e.g. Remove server) — never in a browser box. Cancel, × and Escape change nothing. IDs: UI-84.
+
 **All shared Feature setups.** Admin → Feature setup → **All Epic setups** lists every Epic's setup.
 
 **Your own User Story on New Feature.** Enter a title to also create your own story under the new Feature.

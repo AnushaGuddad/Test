@@ -10,7 +10,7 @@ This register lists every known bug, open issue and accepted limitation of the b
 
 **Severity** follows TEST-PLAN.md §5: Critical (data loss or an unintended Azure DevOps write), High (a Must requirement fails), Medium (a Should requirement fails), Low (a Could requirement fails or cosmetic), Info (no requirement affected; a decision or a limitation).
 
-**Open: 14 known bugs, 22 open issues, 2 accepted residual risks, 359 accepted limitations (and 42 scope notes) · Fixed: 273** (235 bugs, 10 open issues, 1 residual risk, 27 limitations) — update these counts when a row is added or moves to §2.
+**Open: 14 known bugs, 22 open issues, 2 accepted residual risks, 360 accepted limitations (and 42 scope notes) · Fixed: 273** (235 bugs, 10 open issues, 1 residual risk, 27 limitations) — update these counts when a row is added or moves to §2.
 
 ## 1. Open
 
@@ -440,6 +440,7 @@ Behaviour that is by design and will not be changed in this release, and that a 
 | LIM-797 | **A release in two sources counts once per month; in a period by its name** (STR-44): within a month a release found in two sources of a stream counts once by its identity (name and version); a Quarter, Half-year, Year, PI or Date range makes its releases unique by their names as before (QV-50), so the same release counted from one source in October and from another, written differently ("Leaflet Q 2.0" / "Leaflet Q v2.0.0"), in November counts once in each month and twice in the period. | **Accepted.** Rare (the same release in two sources in different months); the Counted releases table names the source of each row. | STR-44, QV-50 |
 | LIM-791 | **No History for changes made before this version** (REC-33, REC-35): the History of a risk, improvement or AI initiative starts with this version; earlier changes, and changes saved by an earlier app version still in use, have no History entry (the drawer says "No changes recorded yet"). Git keeps every earlier version of the data file. | **Accepted.** Update every web and desktop client; the Git history of the data file shows the earlier changes. | REC-33, REC-35 |
 | LIM-792 | **An earlier app version drops the co-owners of the records pages** (REC-29): an app version before this one reads builtin-page-tabs.json without the entries of Risks, Improvements and AI Initiatives, so a co-owner of Team Capacity named there with such a version saves the file without them; the Tool Owner names them again. | **Accepted.** Update every web and desktop client first; nothing of the records themselves is lost. | REC-29 |
+| LIM-803 | **A confirmation waits its turn, and none is asked before the app has started** (UI-84): the app's confirmation pop-up shows one question at a time — a second question asked while one is open (e.g. Load everything from Git asking about unsaved planning data while another confirmation is open) appears after the first is answered. A question asked before the app has finished loading (no pop-up on the screen yet) is answered no, so nothing happens; no button that asks is shown before that. | One pop-up at a time keeps the focus and Escape unambiguous; asking yes without a visible pop-up would act without the person's consent. | UI-84, UI-19 |
 
 #### Scope notes
 
