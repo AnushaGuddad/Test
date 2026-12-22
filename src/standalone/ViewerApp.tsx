@@ -139,7 +139,7 @@ function DashboardView({ data, dashboard }: { data: PublishedFile; dashboard: Pu
 }
 
 // OND-97 The Rows tab: the file's rows as the filter row keeps them — ID, Key, every column, Added by / on, Last updated
-// by / on — in the app's table (sort by any column, the Columns choice, Export), with a search over all columns.
+// by / on — in the app's table (sort by any column, Column options, Export), with a search over all columns.
 function RowsTable({ source, rows, total }: { source: PublishedSource; rows: PublishedRow[]; total: number }) {
   const [search, setSearch] = useState('')
   const words = search.trim().toLowerCase()
@@ -169,7 +169,7 @@ function RowsTable({ source, rows, total }: { source: PublishedSource; rows: Pub
   </Panel>
 }
 
-// ---- a report page (PUB-11): its tiles, then each table — sort, Columns, search and Export, the Total row last ----
+// ---- a report page (PUB-11): its tiles, then each table — sort, Column options, search and Export, the Total row last ----
 function ReportView({ report }: { report: PublishedReport }) {
   return <>
     {report.tiles.length > 0 && <Metrics>{report.tiles.map((tile, index) => tile.parts?.length === 2

@@ -476,11 +476,11 @@ Each Azure DevOps connection has a **role**: *Time tracking (Read & Write)* or *
 
 The Tool Owner (and anyone holding the right *Table, chart and page defaults*, such as the Admin) sets how tables and page filters look **the first time** for everyone (UI-20…UI-23):
 
-- **Tables**: **Save view for everyone** saves a table's columns, widths and sort for everyone.
+- **Tables**: **Save view for everyone** (in the table's **Column options**) saves a table's columns, widths and sort for everyone.
 - **Which view you see**: your own view, else the view for everyone, else the built-in view.
 - **Changed columns**: columns that no longer exist are ignored; columns added after the view was saved come at the end and are shown.
 - **Page filters**: some pages remember their period and filters, and can save them for everyone.
-- The QMS-0025 board's **Column Options** use the same entries and wording.
+- **One Column options on every table** (UI-76): every table — the QMS-0025 board included — has one **Column options** button that opens the same pop-up: tick columns on or off, move them with ↑ ↓ or by dragging, **Show all**, **Reset defaults**, then **Cancel** or **Apply**. The choices you saved before are kept.
 
 ### Sprint check
 
@@ -751,7 +751,7 @@ The **report pages** can also be published as an offline HTML file: Team Capacit
 
 **Team Holidays and Training.** The absence Epic holds each person's PTO, sick leave and training stories.
 
-**Rearrange columns.** Drag a column heading, or use **Columns**. The app remembers the order per view.
+**Rearrange columns.** Drag a column heading, or use **Column options**. The app remembers the order per view.
 
 **DP → QMS-0025 match.** The DP table shows the Feature and User Story on your Time Writing board that match each release.
 
@@ -863,7 +863,7 @@ Connection settings can hold several named configurations. Exactly one is active
 
 **Edit.** **Edit** on a row reads the item fresh from Azure DevOps and lets you change its title, assignee, state and Sprint.
 
-**Column Options**: show, hide and order the columns. The app saves them in this browser. IDs: BKL-47, UI-20.
+**Column options**: show, hide and order the columns, in the same pop-up as every other table. The app saves them in this browser. IDs: BKL-47, UI-20, UI-76.
 
 Order is a displayed root-row number, not a write to Azure backlog priority.
 
