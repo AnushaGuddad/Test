@@ -388,7 +388,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | CON-98 | SR-02 | UR-02, UR-06, UR-16, UR-17, UR-19 | T | M | TC-CON-61 | 6 | `removed-connections.test.mjs` | KB-58, KB-95, KB-164 |
 | CON-99 | SR-02 | UR-02, UR-06, UR-16, UR-17, UR-19 | T | M | TC-CON-61 | 6 | `removed-connections.test.mjs` | KB-58, KB-95 |
 | CON-100 | SR-02 | UR-02, UR-06, UR-16, UR-17, UR-19 | T | M | TC-CON-62 | — | `azure-devops.test.mjs` | — |
-| CON-101 | SR-02 | UR-02, UR-06, UR-16, UR-17, UR-19 | T | M | TC-CON-63, TC-CON-64, TC-CON-70, TC-CON-71, TC-GIT-15, TC-GIT-20, TC-LST-07, TC-PIR-200 | 7 | `access.test.mjs`, `pi-review-form.test.mjs`, `pi-review-setup.test.mjs`, `git-watch.test.mjs`, `shared-lists.test.mjs`, `meeting-writes.test.mjs` | KB-71, KB-92, KB-271 |
+| CON-101 | SR-02 | UR-02, UR-06, UR-16, UR-17, UR-19 | T | M | TC-CON-63, TC-CON-64, TC-CON-70, TC-CON-71, TC-GIT-15, TC-GIT-20, TC-LST-07, TC-PIR-200 | 7 | `access.test.mjs`, `pi-review-form.test.mjs`, `pi-review-setup.test.mjs`, `git-watch.test.mjs`, `shared-lists.test.mjs`, `meeting-writes.test.mjs` | KB-71, KB-92, KB-271, KB-373 |
 | CON-103 | SR-02 | UR-02, UR-06, UR-16, UR-17, UR-19 | T | M | TC-OND-06, TC-OND-07, TC-OND-13, TC-PUB-01 | — | `on-demand.test.mjs`, `publish-report.test.mjs` | — |
 | CON-104 | SR-02 | UR-02, UR-06, UR-16, UR-17, UR-19 | T | M | TC-CAP-31, TC-CON-65 | 9 | `people.test.mjs`, `access.test.mjs` | KB-77 |
 | CON-105 | SR-02 | UR-02, UR-06, UR-16, UR-17, UR-19 | T | S | TC-CON-66, TC-CON-113 | — | `access.test.mjs` | KB-272 |
@@ -1018,7 +1018,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | UI-40 | SR-20 | UR-20 | T | S | TC-UI-36, TC-UI-39 | — | `ui-control-height.test.mjs` | — |
 | UI-41 | SR-20 | UR-20 | T | M | TC-UI-37 | — | `required-fields.test.mjs` | — |
 | UI-42 | SR-20 | UR-20 | T | S | TC-SET-27, TC-UI-38 | 7 | `admin-pages.test.mjs`, `ui-field-contrast.test.mjs` | — |
-| UI-43 | SR-20 | UR-20 | T | S | TC-UI-39, TC-UI-44, TC-UI-56 | — | `ui-control-height.test.mjs`, `filter-bar.test.mjs`, `table-groups.test.mjs` | KB-298 |
+| UI-43 | SR-20 | UR-20 | T | S | TC-UI-39, TC-UI-44, TC-UI-56 | — | `ui-control-height.test.mjs`, `filter-bar.test.mjs`, `table-groups.test.mjs` | KB-298, KB-373 |
 | UI-44 | SR-20 | UR-20 | T | S | TC-UI-40 | — | `ui-tabs-look.test.mjs` | — |
 | UI-45 | SR-20 | UR-20 | T | S | TC-UI-41, TC-UI-42, TC-UI-45 | — | `design-defaults.test.mjs` | — |
 | UI-46 | SR-20 | UR-20 | I | S | TC-UI-42 | — | `design-defaults.test.mjs` | — |
@@ -1052,7 +1052,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | CI-09 | SR-21 | UR-14 | T | M | TC-CI-05 | — | `release-notes.test.mjs`, `release-changes.test.mjs` | KB-209 |
 | CI-10 | SR-21 | UR-14 | T, I | M | TC-CI-06 | — | `release-notes.test.mjs` | — |
 | CI-11 | SR-21 | UR-14 | T, I | M | TC-CI-07 | — | `release-changes.test.mjs` | — |
-| CI-12 | SR-21 | UR-14 | T, I | S | TC-CI-08 | — | `e2e-slow.test.mjs` | KB-342, KB-354, KB-372 |
+| CI-12 | SR-21 | UR-14 | T, I | S | TC-CI-08 | — | `e2e-slow.test.mjs` | KB-342, KB-354, KB-372, KB-373 |
 | CI-13 | SR-21 | UR-14 | T | S | TC-CI-09 | — | `ui-skills.test.mjs` | — |
 | CI-14 | SR-21 | UR-14 | T, I | M | TC-CI-10 | — | `release-notes.test.mjs` | — |
 | CI-15 | SR-21 | UR-14 | T, I | M | TC-CI-11, TC-CI-12 | — | `release-notes.test.mjs` | KB-276 |
