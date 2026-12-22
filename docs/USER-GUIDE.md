@@ -1494,7 +1494,7 @@ Use Sample to try charts and filters before the real rows are there.
 
 ### Save view for everyone
 
-Every table has **Column options** (UI-76): the button opens one pop-up, the same on every table — tick columns on or off, move them with ↑ ↓ or by dragging a row, **Show all**, **Reset defaults** (or **Reset to the view for everyone**), then **Apply** (**Cancel** changes nothing). On the table itself, drag a heading's edge to resize, choose **Wrap text** and **Compact / Comfortable**, and click a heading to sort. What you change is **your own view**, kept in your browser.
+Every table has **Column options** (UI-76): the button opens one pop-up, the same on every table — tick columns on or off, move them with ↑ ↓ or by dragging a row, **Show all**, **Reset defaults** (or **Reset to the view for everyone**), then **Apply** (**Cancel** changes nothing). On the table itself, drag a heading's edge to resize, choose **Wrap text** (the table then takes the full width of its panel and long text wraps at its column's width; a column you dragged keeps its width) and **Compact / Comfortable**, and click a heading to sort. What you change is **your own view**, kept in your browser.
 
 The Tool Owner (and anyone with the right *Table, chart and page defaults*, such as the Admin) can make a table look the same **the first time** for everyone:
 

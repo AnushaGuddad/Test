@@ -311,6 +311,12 @@ ol.column-options{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:2px;
 table.resizable,.azure-table table.resizable{width:auto;min-width:0}
 table.resizable.no-wrap th,table.resizable.no-wrap td{white-space:nowrap}
 table.resizable.wrap th,table.resizable.wrap td{white-space:pre-wrap;overflow-wrap:break-word;max-width:none}
+/* UI-78 (KB-369): with Wrap text on, the table takes the full width of its box, and the text blocks that cap their own
+   width in a cell (Long text of On-Demand, the record texts of Risks / Improvements / AI Initiatives, template and
+   Backlog Health descriptions) lose that cap, so long text wraps at its column's share of the box — not at a fixed
+   180-672px. A dragged column keeps its width (inline, QV-38) and the other columns share the rest. Off: as before. */
+.azure-table.data-table-scroll>table.wrap{width:100%}
+.azure-table.data-table-scroll>table.wrap :is(.od-long,.risk-cell,.risk-description,.stt-description,.description-cell){max-width:none}
 .wrap-toggle{white-space:nowrap}
 /* Monthly pack (PCK): two slides as boxes — generated lines, then the month's text; the KPI table with typed values. */
 .pack-slide{margin-top:14px}.pack-slide-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.pack-slide-head h3{margin:0}
