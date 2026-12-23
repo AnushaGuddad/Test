@@ -3042,7 +3042,7 @@ TC-MYD-08 also checks Description in a Simple table: L1 `dashboard-sources.test.
 
 **TC-CVA-03 The page for admins** — *(Retired — see TC-NAV-56)* Req CVA-01, CVA-03, CVA-06 — E2E `shell.e2e.mjs` ("TC-CVA-03: an Admin opens Capacity vs Actual with its tiles, chart and people"); browser check: 12 months on the chart, bars over capacity in red, hover and the table view give the same figures; on a phone the tiles stack; a Team Member does not see the page.
 
-**TC-KPT-01 KPI tracker from the Git copy** — Req KPT-01, KPT-04 — E2E `shell.e2e.mjs` ("TC-KPT-01: the KPI tracker page is hidden from the menu (kept in the build)"); L1 `kpi-tracker.test.mjs` ("KPT-04: a sheet shows as a table — the first row with text is the header; blank and repeated headings get names"); browser check: Data Insights has no KPI tracker entry and Customize menu does not offer it (hidden since v7.11.0); once shown again: with Git storage connected and kpi-tracker.json saved, the page shows the table, the Sheet choice and "Showing the copy saved in Git …".
+**TC-KPT-01 KPI tracker from the Git copy** — Req KPT-01, KPT-02, KPT-04, DSK-17 — E2E `shell.e2e.mjs` ("TC-KPT-01: the KPI tracker page is hidden from the menu (kept in the build)"); L1 `kpi-tracker.test.mjs` ("KPT-02: only SharePoint Online is read — a link planted in the Git copy cannot choose another host (TC-KPT-01)"; "DSK-02: Windows sign-on is offered to Windchill only, and browser permissions are denied unless the app uses them (TC-KPT-01)"; "KPT-04: a sheet shows as a table — the first row with text is the header; blank and repeated headings get names"); browser check: Data Insights has no KPI tracker entry and Customize menu does not offer it (hidden since v7.11.0); once shown again: with Git storage connected and kpi-tracker.json saved, the page shows the table, the Sheet choice and "Showing the copy saved in Git …".
 
 **TC-KPT-02 Read the KPI tracker live in the desktop app** — Req KPT-02, IF-05 — L1 `kpi-tracker.test.mjs` ("KPT-02: the SharePoint link is checked — https, a site, an .xlsx file, no credentials; a \"/:x:/r/\" link works too"; "KPT-02: the desktop read is one GET; sign-in pages, refusals, a missing file and non-Excel answers are reported"); desktop check (needs SharePoint): paste the tracker's link (Copy path), Read from SharePoint → a sign-in message; Sign in to SharePoint → complete the company sign-in in the window → it closes and the table shows "Read live from SharePoint at …"; check in SharePoint that the file's version history has no new version; Sign out, read again → asked to sign in.
 
@@ -6613,6 +6613,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | DSK-14 | TC-DSK-04 |
 | DSK-15 | TC-DSK-06 |
 | DSK-16 | TC-DSK-07 |
+| DSK-17 | TC-KPT-01 |
 | SMP-01…04 | TC-SMP-01 |
 | SMP-05 | TC-SMP-02 |
 | SMP-06 | TC-SMP-02 |

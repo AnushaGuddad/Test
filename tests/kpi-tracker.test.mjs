@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { checkTrackerUrl, kpiLimits, parseTracker, serializeTracker, sheetTable, trackerFromWorkbook } from '../src/kpiTracker.ts'
 const { sharePointFileUrl, fileContentUrl, readSharePointFile } = createRequire(import.meta.url)('../electron/sharepoint-file.cjs')
@@ -59,4 +60,22 @@ test('KPT-04: a sheet shows as a table — the first row with text is the header
   assert.deepEqual(table.headers, ['KPI', 'Column 2', 'KPI (2)'])
   assert.deepEqual(table.rows, [['A', '1', '2'], ['B', '3', '']])
   assert.deepEqual(sheetTable({ name: 'E', rows: [['']] }), { headers: [], rows: [] })
+})
+
+test('KPT-02: only SharePoint Online is read — a link planted in the Git copy cannot choose another host (TC-KPT-01)', () => {
+  const hosts = ['*', 'a,b.example', 'files.example', 'x.sharepoint.com.files.example', 'xsharepoint.com', 'sharepoint.com', 'a.b.sharepoint.com', 'x.sharepoint.com.', 'x.sharepoint.com:8443']
+  for (const host of hosts) {
+    const fileUrl = `https://${host}/sites/Q/a.xlsx`
+    assert.throws(() => sharePointFileUrl({ fileUrl }), /SharePoint/, `the desktop app refuses ${host}`)
+    assert.throws(() => checkTrackerUrl(fileUrl), /SharePoint/, `the page refuses ${host}`)
+    assert.equal(parseTracker(JSON.stringify({ schema: 1, fileUrl, sheets: [] })).fileUrl, '', `${host} in the Git copy is dropped`)
+  }
+})
+
+test('DSK-02: Windows sign-on is offered to Windchill only, and browser permissions are denied unless the app uses them (TC-KPT-01)', () => {
+  const main = readFileSync(new URL('../electron/main.cjs', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
+  assert.deepEqual(main.match(/allowNTLMCredentialsForDomains\([^\n]*/g), ['allowNTLMCredentialsForDomains(windchillUrl(request).hostname)'])
+  assert.match(main, /const appPermissions = \['clipboard-read', 'clipboard-sanitized-write', 'fullscreen'\]/)
+  assert.equal(main.match(/setPermissionRequestHandler/g).length, 2)
+  assert.match(main, /limitPermissions\(\)\n  createWindow\(\)/)
 })
