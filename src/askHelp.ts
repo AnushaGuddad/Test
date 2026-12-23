@@ -23,6 +23,8 @@ export interface Guidance {
   choices: string[]
   lookup?: boolean
   adminMenu?: boolean
+  // HLP-18: the question as it was read when a word was misspelled.
+  corrected?: string
 }
 export const normalize = (text: string) => text.toLowerCase().replace(/[’']/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 const pageTarget = (page: Page): AskTarget => ({ kind: 'page', page, label: pageMeta(page).label })
@@ -101,7 +103,7 @@ export function near(a: string, b: string) {
 }
 
 export function guidance(question: string, context: HelpContext, targets: AskTarget[], known: (word: string) => boolean): Guidance | undefined {
-  const q = normalize(question)
+  const q = normalize(question), short = q.split(' ').length <= 9
   const here = pageMeta(context.page).label
   const local = 'Current page · ' + here
   if (/\b(password|passwords|passcode)\b/.test(q)) return recommend('Account help', 'Ask the app cannot reset a password. Use your account provider’s recovery instructions. Never enter a password or token here.')
@@ -122,7 +124,8 @@ export function guidance(question: string, context: HelpContext, targets: AskTar
   if (/^(help( me)?( with)? (here|this page)|what (can i do here|is this page)|current page)$/.test(q)) {
     return recommend(local, pageMeta(context.page).detail, [], ['Why is Save disabled?', 'Why is my data missing?'])
   }
-  if (cannotSave.test(q) && /\b(save|saving|button|edit|change|update|write|hours?|read only|locked)\b/.test(q)) {
+  // A locked row is about another person's edit (row locks): the documents say it.
+  if (cannotSave.test(q) && !/\brow\b/.test(q) && /\b(save|saving|button|edit|change|update|write|hours?|read only|locked)\b/.test(q)) {
     const time = hours.test(q) || context.page === 'activities'
     const destination: Page[] = time ? ['activities'] : []
     if (context.viewingAs) return recommend(local, 'View as is read-only. Exit View as to work with your own permissions.', destination)
@@ -149,7 +152,8 @@ export function guidance(question: string, context: HelpContext, targets: AskTar
   if (/\b(pto|time off|vacation|sick leave)\b/.test(q) && !/\b(capacity|calculation|rules)\b/.test(q)) return recommend('User guide · Leave and holidays', 'In Time Writing, select the month and open Leave and holidays. Use the relevant absence activity for your hours.', ['activities'])
   if (/\b(pat|personal access token)\b/.test(q) && !/\b(git|github)\b/.test(q)) return recommend('User guide · Connect Azure DevOps', 'Open your profile → My settings → Servers and PATs. Select the server and use Save PAT there. Never paste a token into help.')
   if (/\bexport\b/.test(q) && /\b(excel|xlsx|csv)\b/.test(q)) return recommend('Table controls', 'Use Export in the table toolbar and choose Excel or CSV. Check the active filters first. Some tables do not offer export.')
-  if (timeEntry.test(q)) return recommend('My work · Time Writing', 'Select the month and person in Time Writing. Enter planned or actual hours on the activity. Use Add a new activity if it is missing.', ['activities'])
+  // A long question says more than "log my hours": it is searched (HLP-18).
+  if (short && !/\bhow many\b/.test(q) && timeEntry.test(q)) return recommend('My work · Time Writing', 'Select the month and person in Time Writing. Enter planned or actual hours on the activity. Use Add a new activity if it is missing.', ['activities'])
   if (/\bmy (available )?capacity\b/.test(q)) return recommend('My work · My dashboard', 'Open My dashboard to compare your hours and available capacity for the selected month.', ['mydash'])
   if (q === 'capacity settings') return {
     ...recommend('Admin · Capacity & time', 'Capacity & time contains the calculation rules and working hours.'),
