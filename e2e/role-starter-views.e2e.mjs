@@ -21,12 +21,15 @@ policy.members = { 'admin@example.com': ['Admin'] }
 const until = async (check, what) => { for (const end = Date.now() + 60000; Date.now() < end;) { if (await check()) return; await new Promise((resolve) => setTimeout(resolve, 50)) } assert.fail(`timed out waiting for ${what}`) }
 const ids = (page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '[]').map((entry) => entry.id).sort(), profilesKey)
 
-// The fetch at start is refused (401) and its guide opens by itself: waited for and closed first, so that it cannot open
-// over the Profile menu and close it.
+// The fetch at start is refused (401) and its guide opens by itself: closed first, so that it does not overlap a step. A
+// guide of a later fetch is closed when it is in the way.
 async function closeGuide(page) {
   const guide = page.getByRole('dialog').filter({ hasText: 'Could not fetch from Azure DevOps' })
-  await guide.getByRole('button', { name: 'Close', exact: true }).last().click()
+  const close = () => guide.getByRole('button', { name: 'Close', exact: true }).last().click()
+  await page.removeLocatorHandler(guide)
+  await close()
   await guide.waitFor({ state: 'detached' })
+  await page.addLocatorHandler(guide, close)
 }
 // A person with Git storage connected, their Time Writing connection (a server for the views) and a PAT for it.
 async function open(gh, email) {
