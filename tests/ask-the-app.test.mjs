@@ -161,7 +161,7 @@ test('HLP-06, HLP-10: the short form — lead line and numbered steps, at most 3
   for (const entry of index.passages.filter((one) => one.image)) assert.match(entry.image.src, /^user-guide\/images\/[\w.-]+\.png$/, entry.image.src)
   const panel = read('src/components/AskTheApp.tsx')
   assert.match(panel, /const src = entry\.passage\.image \? mediaUrl\(entry\.passage\.image\.src\) : undefined/, 'only through the build\'s own media files')
-  assert.match(panel, /More answers \(\{hits\.length - 1\}\)/)
+  assert.match(panel, /More answers \(\{hits\.length - first\}\)/)
 })
 
 test('HLP-11: tasks, corrections and safe fallback (TC-HLP-11)', () => {
@@ -213,7 +213,8 @@ test('HLP-13: every active requirement, menu page and settings section is indexe
     .map(file => parseChange(read('docs/changes/' + file), file))
   const released = read('docs/RELEASE-NOTES.md')
   const actual = buildIndex(sources, [...notes.map(n => n.body), released])
-  assert.match(answer(actual, 'Edit selected rows on On-Demand pages').hits[0].passage.title, /^OND-160/)
+  // The User guide's own section comes first, the feature's requirement next.
+  assert.deepEqual(answer(actual, 'Edit selected rows on On-Demand pages').hits.slice(0, 2).map((hit) => [hit.passage.file, hit.passage.title.split(' ')[0]]), [['USER-GUIDE.md', 'Edit'], ['REQUIREMENTS-SPECIFICATION.md', 'OND-160']])
   for (const { file, bump, body } of notes) {
     if (bump === 'patch') continue
     for (const line of body.split('\n').filter(line => line.startsWith('- '))) {
@@ -344,14 +345,14 @@ test('HLP-17: every concept of the User guide is the top answer to "concept of <
   const guide = sources[0].source.replace(/\r\n?/g, '\n') // a Windows checkout has CRLF line ends
   const chapter = guide.split('\n## Concepts\n')[1].split('\n## ')[0]
   const headings = [...chapter.matchAll(/^### (.+ concept)$/gm)].map((match) => match[1])
-  assert.ok(headings.length >= 10, `at least ten concepts: ${headings.length}`)
+  assert.ok(headings.length >= 55, `at least 55 concepts: ${headings.length}`)
   assert.deepEqual(index.concepts.map((concept) => concept.title), headings, 'every concept heading of the chapter, in order')
   const menu = new Set(pages.filter((page) => !page.hidden && page.id !== 'admin').map((page) => page.label))
   const tabs = new Map(settingsPages.map((tab) => [tab.label, tab.key]))
   for (const concept of index.concepts) {
-    // The shape of the product owner's example: one sentence, 5–8 bullets "**Term:** one line", one closing sentence.
+    // The shape of the product owner's example: one sentence, 3–6 bullets "**Term:** one line", one closing sentence.
     assert.ok(concept.lead && !concept.lead.includes('\n'), `${concept.title}: one sentence of what it is`)
-    assert.ok(concept.items.length >= 5 && concept.items.length <= 8, `${concept.title}: ${concept.items.length} bullets`)
+    assert.ok(concept.items.length >= 3 && concept.items.length <= 6, `${concept.title}: ${concept.items.length} bullets`)
     for (const item of concept.items) assert.ok(item.term && item.text && !/\*\*|\]\(/.test(item.text), `${concept.title}: ${item.term} — a bold term and one line of plain text`)
     assert.ok(concept.closing, `${concept.title}: a closing sentence`)
     // Ask the app finds it first for the two questions of the coverage rule, and for a few more ways of asking.

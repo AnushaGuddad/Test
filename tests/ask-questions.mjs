@@ -47,7 +47,7 @@ const all = [
   // What is …
   q('what', 'What is a broadcast?', 'broadcasts', 'c:Broadcasts'),
   q('what', 'what does supported mean', 'c:Completed and Supported', 'release-pages-per-stream'),
-  q('what', 'What is utilization?', 'c:Utilization and capacity'),
+  q('what', 'What is utilization?', 'c:Utilization'),
   q('what', 'what are on-demand pages', 'on-demand-pages', 'c:On-Demand pages'),
   q('what', 'What is a calculation profile?', 'capacity--time', 'c:Calculation profiles'),
   q('what', 'what is a snapshot for', 'c:Snapshots'),
@@ -64,7 +64,7 @@ const all = [
   diff('My PI Review or PI Review?', ['c:My PI Review'], ['pi-review', 'c:PI Review']),
   diff('Compare Insights with a dashboard', ['insights-charts-kpi-cards-and-narratives', 'c:Insights'], ['on-demand-dashboards', 'c:On-Demand Dashboards', 'my-dashboard', 'c:My dashboard']),
   diff('how is a PAT different from a GitHub token', ['c:PAT and GitHub token']),
-  diff('difference between planned and actual hours', ['c:Time Writing', 'write-your-time-time-writing', 'c:Periods and month locks', 'c:Utilization and capacity']),
+  diff('difference between planned and actual hours', ['c:Time Writing', 'write-your-time-time-writing', 'c:Periods and month locks', 'c:Utilization']),
   diff('Backlogs versus My Tasks', ['the-qms-0025-backlog', 'c:Backlogs and QMS-0025'], ['my-tasks-board', 'c:My Tasks [Board]']),
   diff('risk vs improvement', ['c:Risks, Improvements and AI Initiatives', 'risks-improvements-and-ai-initiatives']),
   // Misspelled
@@ -94,7 +94,7 @@ const all = [
   q('short', 'historical hours', 'data--history', 'c:Data & history', 'settings:storage:history'),
   q('short', 'pivot table', 'add-a-chart-or-table'),
   q('short', 'update desktop app', 'updates-of-the-desktop-app', 'c:Desktop app'),
-  q('short', 'hide a column', 'save-view-for-everyone', 'set-up-columns'),
+  q('short', 'hide a column', 'column-options-show-hide-and-move-columns', 'save-view-for-everyone', 'set-up-columns'),
   q('short', 'demo data', 'try-it-with-the-synthetic-sample', 'c:Synthetic sample', 'settings:storage:sample'),
   q('short', 'reminder PI review', 'pi-review', 'c:PI Review setup'),
   // Long, in own words

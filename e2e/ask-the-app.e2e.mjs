@@ -178,7 +178,7 @@ test('TC-HLP-17: "concept of time writing" answers with the Time Writing concept
     assert.match(await card.locator('.ask-source').innerText(), /^User guide › Concepts › Time Writing concept/)
     const bullets = card.locator('.ask-concept-list > li')
     const count = await bullets.count()
-    assert.ok(count >= 5 && count <= 8, `5–8 bullets: ${count}`)
+    assert.ok(count >= 3 && count <= 6, `3–6 bullets: ${count}`)
     assert.equal(await bullets.locator('strong').count(), count, 'every bullet starts with its bold term')
     assert.match(await bullets.first().innerText(), /^Feature: /)
     assert.match(await card.innerText(), /Original Estimate is your Plan and its Completed Work your Actual/)
