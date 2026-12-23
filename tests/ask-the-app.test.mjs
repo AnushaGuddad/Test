@@ -445,6 +445,8 @@ test('HLP-18: abbreviations, synonyms and misspelled words find the same answers
   assert.equal(typo.hits[0].passage.title, 'Broadcasts')
   assert.equal(typo.corrected, 'how do I add a broadcast', 'the drawer says how the question was read')
   assert.equal(answer(small, 'how do I add a broadcast').corrected, undefined)
+  const rights = answer(index, 'roel rights')
+  assert.deepEqual([rights.kind, rights.corrected], ['guidance', 'role rights'], 'also for an answer that is a place in Settings')
   assert.equal(answer(small, 'how do I calibrate a printer').kind, 'none', 'an unknown subject is not bent into a known word')
   assert.deepEqual(answer(index, 'capcity').choices, ['capacity'], 'one misspelled word alone is asked about (HLP-11)')
   assert.deepEqual([distance('brodcast', 'broadcast', 2), distance('pusle', 'pulse', 1), distance('abc', 'xyz', 1)], [1, 1, 2])
@@ -472,15 +474,15 @@ test('HLP-18: the measured questions — the first answer and the first three ho
     const result = score(answer(full, entry.question), entry), sum = reached[entry.group] ??= { asked: 0, first: 0, top: 0 }
     sum.asked += 1; sum.first += Number(result.first); sum.top += Number(result.top)
   }
-  // The level reached, less one question per group: a changed document may move one answer. Raise it with the ranking.
-  const floor = { tuned: { first: 104, top: 117 }, 'held out': { first: 25, top: 30 }, fresh: { first: 22, top: 29 } }
+  // The level reached. A lower one means that a change of the documents or the ranking made answers worse.
+  const floor = { tuned: { first: 105, top: 118 }, 'held out': { first: 26, top: 31 }, fresh: { first: 23, top: 30 } }
   for (const [group, { first, top }] of Object.entries(floor)) {
     assert.ok(reached[group].first >= first && reached[group].top >= top, `${group}: ${JSON.stringify(reached[group])}, at least ${first} first and ${top} in three`)
   }
   assert.ok(questions.length >= 60 && reached['held out'].asked >= 31 && reached.fresh.asked >= 36)
   // The drawer tries the page's actions first: none of these questions is taken for one.
   const groups = actionGroups({ allowed: () => true, can: () => true, viewingAs: false, writableBacklog: true, open() {}, edit() {}, addPage() {}, custom: [], views: [], records: [], profile: [] })
-  assert.deepEqual(questions.filter((entry) => entry.kind !== 'short' && matchActions(groups, entry.question)).map((entry) => entry.question), [])
+  assert.deepEqual(questions.filter((entry) => matchActions(groups, entry.question)).map((entry) => entry.question), [])
 })
 
 test('HLP-19: "difference between X and Y" shows both sides at once; one concept that explains both is shown alone (TC-HLP-19)', () => {
@@ -514,14 +516,17 @@ test('HLP-20: an answer names at most three other concepts to ask about next, ea
 })
 
 test('HLP-21: a retired requirement or section is never an answer (TC-HLP-21)', () => {
-  const spec = doc(['# Spec', '', '## 5.1 Things (ZZZ)', '', '| ID | Requirement |', '|---|---|', '| ZZZ-101 | **Purple lamp.** The purple lamp glows. |', '| ZZZ-102 | *(Retired — see ZZZ-101)* The crimson kettle whistles. |', '| UR-901 | *(Retired)* A crimson kettle for everyone. |', '', '### 5.2 Kettles (KET) — UC-9 *(retired, ZZZ-101)*', '', 'All about the crimson kettle.', '', '## 5.3 Lamps', '', '*Retired:* the kettle was removed.'].join('\n'), 'REQUIREMENTS-SPECIFICATION.md')
+  const spec = doc(['# Spec', '', '## 5.1 Things (ZZZ)', '', '| ID | Requirement |', '|---|---|', '| ZZZ-101 | **Purple lamp.** The purple lamp glows. |', '| ZZZ-102 | *(Retired — see ZZZ-101)* The crimson kettle whistles. |', '| UR-901 | *(Retired)* A crimson kettle for everyone. |', '', '### 5.2 Kettles (KET) — UC-9 *(retired, ZZZ-101)*', '', 'All about the crimson kettle.', '', '## 5.3 Lamps', '', '*Retired:* the kettle was removed.', '', '## 5.4 Teapots (TEA)', '', 'The enamel teapot has a lid.', '', '| ID | Requirement |', '|---|---|', '| TEA-01 | *(Retired — see ZZZ-101)* A teapot. |'].join('\n'), 'REQUIREMENTS-SPECIFICATION.md')
   const small = buildIndex([spec], ['- **Crimson kettle** — new (ZZZ-102).'])
   assert.equal(answer(small, 'purple lamp').hits[0].passage.title, 'ZZZ-101 Purple lamp')
-  for (const question of ['ZZZ-102', 'what is ZZZ-102', 'UR-901', 'crimson kettle', 'how does the crimson kettle whistle']) assert.equal(answer(small, question).kind, 'none', question)
+  for (const question of ['ZZZ-102', 'what is ZZZ-102', 'UR-901', 'crimson kettle', 'how does the crimson kettle whistle', 'enamel teapot lid']) assert.equal(answer(small, question).kind, 'none', question)
   assert.ok(isRetired('*(Retired — see NAV-54)* text') && isRetired('**Retired** (v1)') && isRetired('*Retired:* the page') && !isRetired('A row can be retired.') && !isRetired('**Retired text is never an answer.** A requirement'))
   // The documents of this build: no retired row by its ID, and none in the index.
   const retired = [...sources[2].source.matchAll(/^\| ([A-Z][A-Z0-9]*-\d+) \| \*\(Retired/gm)].map((match) => match[1])
   for (const id of retired) assert.equal(index.byId.has(id), false, id)
   for (const id of retired.slice(0, 20)) assert.equal(answer(index, id).kind, 'none', id)
   assert.ok(!index.passages.some((entry) => /^\s*\*\(Retired/i.test(entry.raw)))
+  // Nor any other text of a section whose requirements are all retired.
+  const sections = sources[2].source.replace(/\r\n?/g, '\n').split(/\n(?=#{2,4} )/).map((text) => ({ title: text.split('\n')[0].replace(/^#+ /, ''), rows: [...text.matchAll(/^\| [A-Z][A-Z0-9]*-\d+ \| (.*)$/gm)].map((match) => match[1]) }))
+  for (const { title, rows } of sections) if (rows.length && rows.every((row) => isRetired(row))) assert.ok(!index.passages.some((entry) => entry.file === 'REQUIREMENTS-SPECIFICATION.md' && entry.trail.some((part) => part === title || part === title.replace(/\*/g, ''))), title)
 })

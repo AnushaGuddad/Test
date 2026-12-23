@@ -97,6 +97,8 @@ export function splitDocument(doc: AskSource): Passage[] {
   const stack: { level: number; title: string; id: string }[] = []
   type Draft = { title: string; trail: string[]; anchor: string; text: string[]; raw: string[]; images: AskImage[] }
   const sectionImage = new Map<string, AskImage>()
+  // HLP-21: a section whose requirements are all retired has no answer either: its other text goes with them.
+  const activeRows = new Map<string, number>()
   let current: Draft | null = null
   let skipping = false
   const flush = () => { if (current && current.text.join('').trim() && !isRetired(current.raw.join('\n'), [current.title, ...current.trail].join(' '))) out.push({ ...passage(doc, current.title, current.trail, current.anchor, current.text.join('\n'), current.raw.join('\n')), ...(current.images[0] ? { image: current.images[0] } : {}) }); current = null }
@@ -150,7 +152,9 @@ export function splitDocument(doc: AskSource): Passage[] {
     } else if (block.kind === 'table') {
       if (doc.file === 'REQUIREMENTS-SPECIFICATION.md' && block.rows.some((row) => requirementId.test(row[0] ?? ''))) {
         for (const row of block.rows) {
-          if (!requirementId.test(row[0] ?? '') || !row[1] || isRetired(row[1])) continue
+          if (!requirementId.test(row[0] ?? '') || !row[1]) continue
+          activeRows.set(anchor(), (activeRows.get(anchor()) ?? 0) + (isRetired(row[1]) ? 0 : 1))
+          if (isRetired(row[1])) continue
           const lead = boldLead.exec(row[1])
           const id = plain(row[0])
           const draft = start(lead ? `${id} ${plain(lead[1]).replace(/\.$/, '')}` : id, [id])
@@ -165,7 +169,7 @@ export function splitDocument(doc: AskSource): Passage[] {
   }
   flush()
   // A passage without a screenshot of its own shows its section's first one.
-  return out.map((entry) => entry.image || !sectionImage.has(entry.anchor) ? entry : { ...entry, image: sectionImage.get(entry.anchor) })
+  return out.filter((entry) => activeRows.get(entry.anchor) !== 0).map((entry) => entry.image || !sectionImage.has(entry.anchor) ? entry : { ...entry, image: sectionImage.get(entry.anchor) })
 }
 
 function passage(doc: AskSource, title: string, trail: string[], anchor: string, text: string, raw: string): Passage {
@@ -563,6 +567,7 @@ export function answer(index: AskIndex, question: string, context: HelpContext =
     const asked = right ?? question
     reply = (right && direct(index, right, guidance(right, context, index.destinations, () => true))) || searched(index, asked)
   }
+  if (reply.kind === 'guidance' && right) return { ...reply, corrected: right }
   if (reply.kind !== 'passages') return reply
   const related = relatedAreas(index, reply.hits.slice(0, reply.compared ? 2 : 1))
   return { ...reply, ...(right ? { corrected: right } : {}), ...(related.length ? { related } : {}) }

@@ -1,6 +1,6 @@
 // HLP-18 (TC-HLP-18): the questions Ask the app's answers are measured with, across all areas and ways of asking.
-// group: 'tuned' — the ranking was tuned on it; 'held out' — every third question of the first list, never tuned on, but the
-// word lists come from the person who wrote it; 'fresh' — written when the ranking was finished, measured once, never tuned
+// group: 'tuned' — the ranking was tuned on it; 'held out' — every third question of the first list, its misses never
+// looked at, but the word lists come from the person who wrote it, and two of their phrases match two of its questions; 'fresh' — written when the ranking was finished, measured once, never tuned
 // on: the figure for a question nobody thought of.
 // want: the places that answer the question — a heading id of the User guide, 'c:<Area>' (the concept "<Area> concept"),
 // 'page:<id>' or 'settings:<tab>[:<section>]' (a Go to of a guidance answer). both: a comparison; each side is a list of

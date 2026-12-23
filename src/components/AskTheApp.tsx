@@ -65,12 +65,12 @@ export function AskTheApp({ nav, onClose, sources, currentKey }: { nav: AskNav; 
         <button type="button" className="text-button" key={choice} onClick={() => ask(choice)}>{choice}</button>)}</div>}
       {turns.map((turn) => <section key={turn.id} className="ask-turn" aria-label={`Answer to: ${turn.question}`}>
         <p className="ask-question"><strong>You asked:</strong> {turn.question}</p>
+        {(turn.reply.kind === 'passages' || turn.reply.kind === 'guidance') && turn.reply.corrected && <p className="muted">Read as: {turn.reply.corrected}</p>}
         {turn.reply.kind === 'actions' && <ActionsPanel groups={matchActions(groups, turn.question) ?? []} onClose={onClose} admin={nav.canOpen({ kind: 'page', page: 'admin', label: 'Settings' }) ? () => ask('Admin settings') : undefined} />}
         {turn.reply.kind === 'guidance' && <HelpCard onClose={onClose} reply={turn.reply} nav={nav} go={go} ask={ask} />}
         {turn.reply.kind === 'guidance' && turn.reply.source.startsWith('Current page') && /^what can i do here\??$/i.test(turn.question) &&
           (nav.context.page === 'admin' ? <button type="button" className="text-button" onClick={() => ask('Admin settings')}>Admin settings</button>
             : <ActionsPanel groups={groups.filter(group => group.key === (currentKey === 'home' ? 'profile' : currentKey))} onClose={onClose} here />)}
-        {turn.reply.kind === 'passages' && turn.reply.corrected && <p className="muted">Read as: {turn.reply.corrected}</p>}
         {turn.reply.kind === 'passages' && <Passages hits={turn.reply.hits} first={turn.reply.compared ? 2 : 1} render={(entry, at) => hit(entry, `${turn.id}-${at}`)} />}
         {turn.reply.kind === 'passages' && turn.reply.related && <div className="button-row ask-links" role="group" aria-label="Related concepts">
           <span className="muted">Related concepts:</span>

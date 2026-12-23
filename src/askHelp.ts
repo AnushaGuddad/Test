@@ -23,6 +23,8 @@ export interface Guidance {
   choices: string[]
   lookup?: boolean
   adminMenu?: boolean
+  // HLP-18: the question as it was read when a word was misspelled.
+  corrected?: string
 }
 export const normalize = (text: string) => text.toLowerCase().replace(/[’']/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 const pageTarget = (page: Page): AskTarget => ({ kind: 'page', page, label: pageMeta(page).label })
