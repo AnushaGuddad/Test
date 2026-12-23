@@ -672,7 +672,7 @@ Its built-in sections — My hours, My open work and My streams and releases —
 
 The data sources are what the app has already loaded:
 
-- **Azure DevOps work** — Features, User Stories and Tasks by type, state, assignee, area, Epic, Feature, PI, Sprint, dates, hours and tags. A click on a bar lists the items with their #ID links. With only *My Tasks [Board]* you see your own items.
+- **Azure DevOps work** — Features, User Stories and Tasks by title, description, type, state, assignee, area, Epic, Feature, PI, Sprint, dates, hours and tags. In a **Simple table**, tick **Description** under **Columns** to show the work item's description as plain text. A click on a bar lists the items with their #ID links. With only *My Tasks [Board]* you see your own items.
 - **Releases per stream** — a row per release as Pulse Check counts it, except that a release **Completed** in the dashboard's period is not also **Supported** in it (in no month of the period), so a table of Completed, Supported and Total per stream counts it once, as Completed.
 - **Completed releases per stream per month** — each stream's Completed releases in each month up to this one, as Pulse Check's Month tabs count them, with **Counted in Pulse Check** (Yes / No, from your own Streams not counted). A line chart by Month, split by Stream, with **Running total** is Pulse Check's Year chart.
 - **Pulse Check · Counted releases** — the rows of Pulse Check's **Counted releases** table, month by month over the dashboard's period. Over a quarter or a year it is the sum of the months: use **Distinct count** of **Release key** to count a release once. Also offered in PI Review → Summary's Insights.
