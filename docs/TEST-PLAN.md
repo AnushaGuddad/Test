@@ -494,6 +494,8 @@ Cases marked **UAT** are also run in acceptance testing.
 
 **TC-PERF-04 A Digital Platform page stays responsive with large data** — Req NFR-12 — L1 `dp-page-speed.test.mjs` ("NFR-12: the saved board is the same array while the saved items, scope and connection are unchanged; its items as before (TC-PERF-04)", "NFR-12: the QMS-0025 match of 3,000 DP rows on a board of 8,000 items is the same as before and worked out once (TC-PERF-04)", "NFR-12: the Possible QEs and the milestone texts of 3,000 DP rows take under 2 seconds and are the same as before (TC-PERF-04)", "NFR-12: a change to the app data keeps the large parts it does not touch; what it changes is a copy, as before (TC-PERF-04)"); E2E `dp-copy-page-switch.e2e.mjs` ("TC-PERF-04: a copy of Digital Platform with a large Release query and board — switching to another page and back never blocks for more than 2 seconds", 1,500 releases and 7,500 board items, mocked servers, measured after the fetches' background jobs are done and each page was opened once, also with `E2E_CPU_SLOWDOWN=4` and the limit ×4); browser check with real-size data: a copy of Digital Platform and Digital Platform open, switch to another page and back without the window freezing (My settings → My page usage). Expected: every value as before; no long task over 2 seconds when leaving, coming back or switching between the two; the board reads the same list until it is saved again.
 
+**TC-PERF-05 Hostile input from the security scan** — Req NFR-13, CON-69, STO-07, OND-103 — L1 `security-scan.test.mjs` ("CON-69: a formula after a semicolon, a tab or a line break inside a CSV value is made text too (TC-PERF-05)", "NFR-13: a chain of formula columns is checked once per column, and a cycle is still refused (TC-PERF-05)", "NFR-13: very long rich text, comments and names are read quickly (TC-PERF-05)", "NFR-13: the text read stays the same (TC-PERF-05)", "STO-07: a backup whose release data holds a javascript: link is refused (TC-PERF-05)", "OND-103: the Excel template holds the rows only with the export right (TC-PERF-05)").
+
 **TC-CSP-01 Content-Security-Policy on the built page** — Req NFR-09 — L1 `csp.test.mjs` ("NFR-09: the built page carries a Content-Security-Policy — scripts from the app only, no plugins, no foreign forms (TC-CSP-01)"); E2E `shell.e2e.mjs` ("TC-NAV-01 / TC-NAV-17 …": the meta is on the built page) and every E2E scenario runs under it (a blocked script fails the page); browser check: every menu page with the sample, a CSV export and Documentation open with no "Refused to …" console message; desktop app: opens and fetches with the policy.
 
 **TC-INS-01 Credentials storage** — Req CON-18, STO-09, NFR-05, NFR-07
@@ -3042,7 +3044,7 @@ TC-MYD-08 also checks Description in a Simple table: L1 `dashboard-sources.test.
 
 **TC-CVA-03 The page for admins** — *(Retired — see TC-NAV-56)* Req CVA-01, CVA-03, CVA-06 — E2E `shell.e2e.mjs` ("TC-CVA-03: an Admin opens Capacity vs Actual with its tiles, chart and people"); browser check: 12 months on the chart, bars over capacity in red, hover and the table view give the same figures; on a phone the tiles stack; a Team Member does not see the page.
 
-**TC-KPT-01 KPI tracker from the Git copy** — Req KPT-01, KPT-04 — E2E `shell.e2e.mjs` ("TC-KPT-01: the KPI tracker page is hidden from the menu (kept in the build)"); L1 `kpi-tracker.test.mjs` ("KPT-04: a sheet shows as a table — the first row with text is the header; blank and repeated headings get names"); browser check: Data Insights has no KPI tracker entry and Customize menu does not offer it (hidden since v7.11.0); once shown again: with Git storage connected and kpi-tracker.json saved, the page shows the table, the Sheet choice and "Showing the copy saved in Git …".
+**TC-KPT-01 KPI tracker from the Git copy** — Req KPT-01, KPT-02, KPT-04, DSK-17 — E2E `shell.e2e.mjs` ("TC-KPT-01: the KPI tracker page is hidden from the menu (kept in the build)"); L1 `kpi-tracker.test.mjs` ("KPT-02: only SharePoint Online is read — a link planted in the Git copy cannot choose another host (TC-KPT-01)"; "DSK-02: Windows sign-on is offered to Windchill only, and browser permissions are denied unless the app uses them (TC-KPT-01)"; "KPT-04: a sheet shows as a table — the first row with text is the header; blank and repeated headings get names"); browser check: Data Insights has no KPI tracker entry and Customize menu does not offer it (hidden since v7.11.0); once shown again: with Git storage connected and kpi-tracker.json saved, the page shows the table, the Sheet choice and "Showing the copy saved in Git …".
 
 **TC-KPT-02 Read the KPI tracker live in the desktop app** — Req KPT-02, IF-05 — L1 `kpi-tracker.test.mjs` ("KPT-02: the SharePoint link is checked — https, a site, an .xlsx file, no credentials; a \"/:x:/r/\" link works too"; "KPT-02: the desktop read is one GET; sign-in pages, refusals, a missing file and non-Excel answers are reported"); desktop check (needs SharePoint): paste the tracker's link (Copy path), Read from SharePoint → a sign-in message; Sign in to SharePoint → complete the company sign-in in the window → it closes and the table shows "Read live from SharePoint at …"; check in SharePoint that the file's version history has no new version; Sign out, read again → asked to sign in.
 
@@ -6216,7 +6218,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | CON-66 | TC-CON-34 |
 | CON-67 | TC-CON-35 |
 | CON-68 | TC-CON-36 |
-| CON-69 | TC-CON-37 |
+| CON-69 | TC-CON-37, TC-PERF-05 |
 | CON-70 | TC-CON-38 |
 | CON-71 | TC-CON-39, TC-CMR-13, TC-CMR-16 |
 | CON-72 | TC-CON-40 |
@@ -6597,7 +6599,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | STO-03 | TC-STO-02 |
 | STO-04, STO-05 | TC-STO-03 |
 | STO-06 | TC-SNP-04 |
-| STO-07, STO-08 | TC-STO-04 |
+| STO-07, STO-08 | TC-STO-04, TC-PERF-05 |
 | STO-09 | TC-INS-01 |
 | UPD-01 | TC-UPD-01 |
 | UPD-02…06 | TC-UPD-02 |
@@ -6613,6 +6615,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | DSK-14 | TC-DSK-04 |
 | DSK-15 | TC-DSK-06 |
 | DSK-16 | TC-DSK-07 |
+| DSK-17 | TC-KPT-01 |
 | SMP-01…04 | TC-SMP-01 |
 | SMP-05 | TC-SMP-02 |
 | SMP-06 | TC-SMP-02 |
@@ -6989,7 +6992,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | OND-100 | TC-OND-98 |
 | OND-101 | TC-OND-98 |
 | OND-102 | TC-OND-98 |
-| OND-103 | TC-OND-99 |
+| OND-103 | TC-OND-99, TC-PERF-05 |
 | OND-104 | TC-OND-99 |
 | OND-105 | TC-OND-100, TC-OND-141 |
 | OND-106 | TC-OND-100 |
@@ -7673,6 +7676,7 @@ The preview page PI Review Testing is retired (PIR-261; PRT-01…PRT-21, UR-50, 
 | NFR-10 | TC-PERF-02 |
 | NFR-11 | TC-PERF-03 |
 | NFR-12 | TC-PERF-04 |
+| NFR-13 | TC-PERF-05 |
 | NFR-07 | TC-INS-01 |
 | IF-01, IF-03, IF-04 | TC-INS-04 |
 | IF-02 | TC-DSK-02, TC-PIR-16, TC-PIR-35 |

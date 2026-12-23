@@ -13,13 +13,14 @@ export interface SharePointFileResult { ok: boolean; status: number; message: st
 
 declare global { interface Window { sharePointFile?: { read: (request: { fileUrl: string }) => Promise<SharePointFileResult>; signIn: (request: { fileUrl: string }) => Promise<SharePointFileResult>; signOut: () => Promise<{ ok: boolean }> } } }
 
-// The link as the page takes it (the desktop app checks it again): https, a SharePoint site path, an .xlsx file.
+// The link as the page takes it (the desktop app checks it again): https, SharePoint Online only (the link can come from the shared Git data), a site path, an .xlsx file.
 export function checkTrackerUrl(text: string): string {
   const value = text.trim()
   let url: URL
   try { url = new URL(value) } catch { throw new Error('Paste the link of the Excel file in SharePoint (Copy path or Copy link).') }
   if (url.protocol !== 'https:') throw new Error('The SharePoint link must start with https://.')
   if (url.username || url.password) throw new Error('The SharePoint link must not contain a user name or password.')
+  if (!/^[a-z0-9-]+\.sharepoint\.com$/i.test(url.hostname) || url.port) throw new Error('The link must be on SharePoint Online (https://<company>.sharepoint.com).')
   let path = url.pathname.replace(/^\/:[a-z]:\/[a-z]\//i, '/')
   try { path = decodeURIComponent(path) } catch { throw new Error('The SharePoint link is not a valid address.') }
   if (!/^\/(sites|teams)\/[^/]+\/.+\.xlsx$/i.test(path) || path.split('/').some((part) => part === '..')) throw new Error('The link must point to an .xlsx file in a SharePoint site (…/sites/<site>/…/<file>.xlsx).')

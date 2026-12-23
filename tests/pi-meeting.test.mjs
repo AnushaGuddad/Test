@@ -267,6 +267,9 @@ test('PIR-47: Open refuses a saved file with markup planted after the head that 
   for (const [markup, before] of planted) assert.equal(await isMeetingHtml(html.replace(before, `${markup}${before}`)), false, markup)
   // A meta refresh in place of one of the head's own meta elements (the count unchanged) is refused too.
   assert.equal(await isMeetingHtml(html.replace('<meta name="referrer" content="no-referrer">', '<meta http-equiv="refresh" content="0;url=https://elsewhere.example.invalid/">')), false)
+  // PT-21: a refresh in disguise (an entity, a ">" inside quotes), and a link without a space before its attribute.
+  for (const meta of ['<meta http-equiv="&#114;efresh" content="0;url=https://elsewhere.example.invalid/">', '<meta name=">" http-equiv="refresh" content="0;url=https://elsewhere.example.invalid/">']) assert.equal(await isMeetingHtml(html.replace('<meta name="referrer" content="no-referrer">', meta)), false, meta)
+  assert.equal(await isMeetingHtml(html.replace('<main>', '<main class="x"href="https://elsewhere.example.invalid/">')), false)
   // Text that only reads like such markup stays text (escaped), and the file still opens.
   const typed = await buildMeetingHtml(meetingOf({ pi: 'PI 26.4 <a href="x"> src=y data=z' }))
   assert.equal(await isMeetingHtml(typed), true)

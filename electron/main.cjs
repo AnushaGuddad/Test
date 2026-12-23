@@ -164,13 +164,13 @@ ipcMain.handle('windchill:sign-out', async (event) => {
   return { ok: true }
 })
 
-// KPT-02: the KPI tracker's Excel file in SharePoint, read only (GET). Its own persistent session: Windows single sign-on
-// is offered only to the file's SharePoint host, and the company's web sign-in, completed in the sign-in window, leaves
-// its cookies there. The app never sees a password and never writes to SharePoint.
+// KPT-02: the KPI tracker's Excel file in SharePoint Online, read only (GET). Its own persistent session: the company's web
+// sign-in, completed in the sign-in window, leaves its cookies there. Windows single sign-on (NTLM) is never offered: the
+// link can come from the shared Git data. The app never sees a password and never writes to SharePoint.
 const sharePointSession = () => session.fromPartition('persist:sharepoint')
 const sharePointFetch = (request) => {
+  sharePointFileUrl(request)
   const ses = sharePointSession()
-  ses.allowNTLMCredentialsForDomains(sharePointFileUrl(request).host.split(':')[0])
   return (url, options) => ses.fetch(url, options)
 }
 
@@ -318,7 +318,16 @@ function createWindow() {
   else window.loadFile(path.join(__dirname, '..', 'dist', 'index.html'))
 }
 
+// Browser permissions (camera, location, notifications, …) are granted by default in Electron: the app's window gets only
+// what it uses — the clipboard and a full-screen clip of the user guide — and the two sign-in sessions get none.
+const appPermissions = ['clipboard-read', 'clipboard-sanitized-write', 'fullscreen']
+function limitPermissions() {
+  session.defaultSession.setPermissionRequestHandler((_contents, permission, callback) => callback(appPermissions.includes(permission)))
+  for (const ses of [windchillSession(), sharePointSession()]) ses.setPermissionRequestHandler((_contents, _permission, callback) => callback(false))
+}
+
 app.whenReady().then(() => {
+  limitPermissions()
   createWindow()
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow() })
 })

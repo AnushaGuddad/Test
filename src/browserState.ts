@@ -25,6 +25,7 @@ export function validateBackup(value: unknown): AppState {
     if ((state[key] ?? []).some((item) => !item || typeof item !== 'object' || Array.isArray(item))) throw new Error(`Invalid ${key} records in backup.`)
   }
   if (state.azureWorkItems?.some((item) => !validAzureWorkItem(item))) throw new Error('Invalid Azure work items in backup.')
+  if (state.releaseSource?.items.some((item) => !validAzureWorkItem(item))) throw new Error('Invalid release data in backup.')
   // View data: each source names its connection, carries a fetch time and holds valid work items only.
   if (state.azureSources?.some((source) => !source || typeof source !== 'object' || typeof source.connectionId !== 'string' || !validFetchedAt(source.fetchedAt) || !Array.isArray(source.items) || source.items.some((item) => !validAzureWorkItem(item)))) throw new Error('Invalid Azure view data in backup.')
   return state
