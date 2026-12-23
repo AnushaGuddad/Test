@@ -57,7 +57,7 @@ The process is **incremental**: every change goes through the whole life cycle i
 
 Every change — feature, fix, dependency update, document correction — follows the same steps. The rules are enforced by CI and by the documents' own tests where they can be.
 
-1. **Requirement.** Add or change the requirement rows (user, system and detailed levels as needed) in REQUIREMENTS-SPECIFICATION.md; retire a row by prefixing `*(Retired — see …)*`, never delete it. State verification method, priority and the use-case trace.
+1. **Requirement.** Add or change the requirement rows (user, system and detailed levels as needed) in REQUIREMENTS-SPECIFICATION.md; retire a row by prefixing `*(Retired — see …)*` and moving it with its test cases and design to RETIRED-REQUIREMENTS.md, never delete it. State verification method, priority and the use-case trace.
 2. **Risk.** Review the DFMEA rows and the security threats the change touches; add a row when a new function or control appears; name the rows in the pull request.
 3. **Design and code.** Implement with a header comment per file that states the rule; keep the component inventory (SOFTWARE-COMPONENTS.md) current when a file is added, removed or repurposed.
 4. **Tests.** Add or change the L1 unit test, the TEST-PLAN.md §6 case (steps, expected results), the §7 coverage row and, where the case is a user scenario, the E2E scenario and the UAT day.

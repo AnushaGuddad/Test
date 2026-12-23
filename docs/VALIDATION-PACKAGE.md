@@ -16,6 +16,7 @@ Every document of the package lives in `docs/`, is versioned with the code, is b
 | # | Document | ID | Content | Standard clause |
 |---|---|---|---|---|
 | 1 | [REQUIREMENTS-SPECIFICATION.md](REQUIREMENTS-SPECIFICATION.md) | SRS-DPH-001 | Intended use and system boundary; stakeholders and use cases; **user requirements** (UR), **system requirements** (SR) and **detailed requirements** (verifiable "shall" rows with verification method, priority and trace); non-functional and interface requirements | ISO 13485 §7.3.3; IEC 62304 §5.2 |
+| 1a | [RETIRED-REQUIREMENTS.md](RETIRED-REQUIREMENTS.md) | RET-DPH-001 | Retired requirements with their test cases and design | ISO 13485 §7.3.10 |
 | 2 | [TRACEABILITY-MATRIX.md](TRACEABILITY-MATRIX.md) | generated | End-to-end trace: use case → UR → SR → detailed requirement → test case → UAT day → automated test → software component, with a gap list (empty in a valid build) | ISO 13485 §7.3.10; IEC 62304 §5.1.1(c), §5.7.4 |
 | 3 | [TEST-PLAN.md](TEST-PLAN.md) | TP-DPH-001 | Test levels, environments, test data, test cases with steps and expected results, coverage matrix, result record | ISO 13485 §7.3.6; IEC 62304 §5.5–5.7 |
 | 4 | [VERIFICATION-PLAN.md](VERIFICATION-PLAN.md) | — | What CI runs on every change, the manual verification, and the evidence to keep per build | ISO 13485 §7.3.6 |
@@ -48,6 +49,7 @@ The documents are arranged in numbered phases. Each phase names the ISO 13485 de
 | 1 Plan | DEVELOPMENT-PROCESS.md | Every change follows one controlled process | Design and development planning |
 | 1 Plan | CONFIGURATION-MANAGEMENT.md | Each build is identified and its changes are controlled | Design and development planning; design changes |
 | 2 Design inputs | REQUIREMENTS-SPECIFICATION.md | What the app must do: user (UR), system (SR) and detailed requirements | Design inputs |
+| 2 Design inputs | RETIRED-REQUIREMENTS.md | Retired requirements stay on record with their test cases and design; no ID is used again | Design inputs |
 | 2 Design inputs | UI-STANDARDS.md | One way to build each kind of screen element | Design inputs |
 | 3 Risk and security | DFMEA.md | Design failure modes are found and controlled | Risk management (security track) |
 | 3 Risk and security | SECURITY-ASSESSMENT.md | Threats are found and controlled; findings are tracked | Risk management (security track) |
