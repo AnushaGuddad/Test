@@ -21,6 +21,13 @@ policy.members = { 'admin@example.com': ['Admin'] }
 const until = async (check, what) => { for (const end = Date.now() + 60000; Date.now() < end;) { if (await check()) return; await new Promise((resolve) => setTimeout(resolve, 50)) } assert.fail(`timed out waiting for ${what}`) }
 const ids = (page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '[]').map((entry) => entry.id).sort(), profilesKey)
 
+// The fetch at start is refused (401) and its guide opens by itself: waited for and closed first, so that it cannot open
+// over the Profile menu and close it.
+async function closeGuide(page) {
+  const guide = page.getByRole('dialog').filter({ hasText: 'Could not fetch from Azure DevOps' })
+  await guide.getByRole('button', { name: 'Close', exact: true }).last().click()
+  await guide.waitFor({ state: 'detached' })
+}
 // A person with Git storage connected, their Time Writing connection (a server for the views) and a PAT for it.
 async function open(gh, email) {
   const tw = { id: `tw-${email.split('@')[0]}`, url: 'https://dev.azure.com/example/Project/_backlogs/backlog/Team%20A/Features', reason: 'Time Writing', token: 'x'.repeat(52), role: 'time-tracking', creatorEmail: email }
@@ -32,10 +39,8 @@ async function open(gh, email) {
   }, initArg: { profiles: [tw], who: email } })
   await context.route('https://api.github.com/**', gh.route)
   await context.route('https://dev.azure.com/**', (route) => route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }))
-  const guide = page.getByRole('dialog').filter({ hasText: 'Could not fetch from Azure DevOps' })
-  await page.addLocatorHandler(guide, () => guide.getByRole('button', { name: 'Close', exact: true }).last().click())
   await page.reload()
-  await page.locator('.sidebar nav').waitFor()
+  await closeGuide(page)
   return { page, context, errors }
 }
 // At 390 px the menu slides out of view first (waited for, not timed); `focus` is scrolled into view for the picture.
@@ -94,7 +99,7 @@ test('TC-SET-11: the admin sets up a starter view for Team Members — a Team Me
   await dialog.getByRole('button', { name: /^Delete/ }).last().click()
   await until(async () => !(await ids(member.page)).some((id) => id.startsWith('my-starter-')), 'the copy deleted')
   await member.page.reload()
-  await member.page.locator('.sidebar nav').waitFor()
+  await closeGuide(member.page)
   // The start-up copy step has run (it records the starter as applied) and copied nothing.
   await until(() => member.page.evaluate(() => (localStorage.getItem('demand-planning-starter-views-applied-v1') ?? '').includes('starter-')), 'the start-up step')
   await myViews(member.page)

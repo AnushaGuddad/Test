@@ -65,12 +65,13 @@ jobs:
             version=$(node scripts/release-changes.mjs --apply)
             node scripts/swbom.mjs
             node scripts/traceability.mjs
+            node scripts/release-changes.mjs --counts
             git add -A package.json docs
             if git diff --cached --quiet; then
               echo "::notice::No change notes and the generated documents are current: nothing to commit."
               break
             fi
-            if [ -n "$version" ]; then message="Release v$version"; else message="Regenerate SWBOM and traceability matrix"; fi
+            if [ -n "$version" ]; then message="Release v$version"; else message="Regenerate SWBOM, traceability matrix and counts"; fi
             git commit -q -m "$message [skip ci]"
             if git -c "http.extraheader=$auth" push -q origin HEAD:main; then
               echo "::notice::Pushed $message as $(git rev-parse HEAD)."
@@ -137,7 +138,8 @@ jobs:
 
       - name: Run unit tests
         env:
-          CHECK_GENERATED: ${{ github.event_name != 'pull_request' && '1' || '' }}
+          # Only main (its release commit) and a version tag hold the generated documents; a branch run by hand does not.
+          CHECK_GENERATED: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && '1' || '' }}
         run: pnpm test
 
       # MOV-06: the repository variable that lets Admin → App address change the desktop updater's source (off unless true).

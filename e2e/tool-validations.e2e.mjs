@@ -233,8 +233,8 @@ test('TC-TVL-07: the Tool Owner maps the Tool Validations query — its tools la
   await page.getByRole('button', { name: 'Set 45 days as team default' }).click()
   const fromExpiry = await until(() => savedList(writes, (entry) => entry.data.defaultDays === 45), 'the team default set on the Expiry list')
   assert.match(fromExpiry.message, /^Tool Validations: team default 45 days, 0 co-owners/)
-  await expiry.getByRole('button', { name: 'Use the team default (45)' }).waitFor() // TVL-64: the team default named on its button only
-  assert.ok(await page.getByRole('button', { name: 'Use the team default (45)' }).isDisabled(), 'the window is the team default now, not my own')
+  // TVL-64: the team default named on its button only. The new default shows at once; my own window ends when Git has answered.
+  await expiry.getByRole('button', { name: 'Use the team default (45)', disabled: true }).waitFor()
 
   // TVL-10, TVL-14: the Master list tab — only the master list: no tiles, no expiry table, no window N.
   await tabs.getByRole('tab', { name: 'Master list' }).click()

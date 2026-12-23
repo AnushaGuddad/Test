@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
+import { withDfmeaCount, withIssueCounts } from '../scripts/release-changes.mjs'
 import { idsIn, readKnownIssues, readRequirements, readTestCases } from '../scripts/traceability.mjs'
 
 // The Validation Package documents (DOC-09, DOC-11): each has its required sections, its own IDs are unique, and every
@@ -27,11 +28,13 @@ test('every package document has its required sections', () => {
   }
 })
 
-test('mitigations, DFMEA rows, findings, risks and issues have unique IDs and the summary counts match', () => {
+test('mitigations, DFMEA rows, findings, risks and issues have unique IDs; the counts are current on main (TC-CI-07)', () => {
   const security = doc('SECURITY-ASSESSMENT.md'), dfmea = doc('DFMEA.md'), issues = doc('KNOWN-ISSUES.md')
   unique(rowIds(security, 'PT'), 'finding'); unique(rowIds(security, 'R'), 'risk'); unique(rowIds(security, 'SM'), 'mitigation')
   unique(rowIds(dfmea, 'DF'), 'DFMEA'); unique([...rowIds(issues, 'KB'), ...rowIds(issues, 'OI'), ...rowIds(issues, 'LIM'), ...rowIds(issues, 'R')], 'issue')
-  assert.equal(rowIds(dfmea, 'DF').length, Number(/\| Failure modes analysed \| (\d+) \|/.exec(dfmea)[1]), 'DFMEA summary counts the rows')
+  // CI-11: the release commit writes the counts, so a pull request may leave them; the rows must still be countable.
+  const counted = [withDfmeaCount(dfmea), withIssueCounts(issues)]
+  if (process.env.CHECK_GENERATED === '1') assert.deepEqual(counted.map((text, i) => text === [dfmea, issues][i]), [true, true], 'the counts are current: run `node scripts/release-changes.mjs --counts`')
   assert.ok(rowIds(security, 'SM').length >= 20 && rowIds(security, 'R').length >= 15 && rowIds(security, 'PT').length >= 10)
 })
 
