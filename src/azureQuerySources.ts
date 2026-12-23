@@ -72,7 +72,7 @@ export function fieldTypeOf(ref: string, info: AzureFieldInfo | undefined, value
 
 // Identities by their display name, never an email: an identity's displayName; "Name <name@company.com>" → "Name"; an
 // email on its own → the part before @.
-const emailIn = /<[^<>\s@]+@[^<>\s@]+>/g, bareEmail = /\b([^\s@<>"',;]+)@[^\s@<>"',;]+\.[^\s@<>"',;]+\b/g
+const emailIn = /<[^<>\s@]+@[^<>\s@]+>/g, bareEmail = /\b([^\s@<>"',;]{1,64})@[^\s@<>"',;]+\.[^\s@<>"',;]+\b/g
 export const withoutEmails = (text: string) => text.replace(emailIn, '').replace(bareEmail, '$1').replace(/\s+/g, ' ').trim()
 export function personName(value: QueryValue): string {
   if (value && typeof value === 'object') {
