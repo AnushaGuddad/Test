@@ -18,7 +18,7 @@ Flag anything you are not sure of ("I am not certain …"); never invent field n
 
 - `docs/REQUIREMENTS-SPECIFICATION.md` — the requirement rows `| ID | text | Ver. | Pri. | Trace |`. A new area needs a
   user requirement (UR) and a system requirement (SR) whose "Refined by" names the area prefix. Retire a row with
-  `*(Retired — see …)*`, never delete it. IDs stay unique: check with `grep -n "^| AREA-" docs/REQUIREMENTS-SPECIFICATION.md`.
+  `*(Retired — see …)*` and move it with its test cases and design to `docs/RETIRED-REQUIREMENTS.md`, never delete it. IDs stay unique: check with `grep -n "^| AREA-" docs/REQUIREMENTS-SPECIFICATION.md`.
 - `README.md` — the user-facing description of the feature: what a person can do and where to find it.
 - `docs/TECHNICAL-DESIGN.md` — the detail of your requirement rows, under each row's ID in its area's section.
 - `docs/KNOWN-ISSUES.md` — bugs, open issues and limitations: a new row goes in §1 Open (its kind's table, next free ID);

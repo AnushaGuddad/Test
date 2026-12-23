@@ -52,7 +52,7 @@ test('TC-DOC-07: Documentation groups the document tabs under the V-model phases
   assert.deepEqual(phases, ['start here', '1 plan', '2 design inputs', '3 risk and security', '4 design outputs', '5 verification', '6 validation', '7 release and transfer', 'reference'])
   const tabsOf = async (phase) => (await tablist.locator('.docs-phase').filter({ has: page.locator('.docs-phase-label', { hasText: new RegExp(`^${phase}$`, 'i') }) }).getByRole('tab').allInnerTexts()).map((label) => label.trim())
   assert.deepEqual(await tabsOf('Start here'), ['User guide', 'Quick start'])
-  assert.deepEqual(await tabsOf('2 Design inputs'), ['Requirements', 'UI standards'])
+  assert.deepEqual(await tabsOf('2 Design inputs'), ['Requirements', 'Retired requirements', 'UI standards'])
   assert.deepEqual(await tabsOf('4 Design outputs'), ['Technical design', 'Software components', 'SWBOM', 'Azure DevOps setup'])
   assert.deepEqual(await tabsOf('7 Release and transfer'), ['Version history', 'Release notes', 'Known issues', 'Handover to a new owner'])
   // Every tab names its phase to assistive technology.
@@ -100,7 +100,7 @@ test('TC-DOC-05: Documentation → Version history — date, version and changes
 test('TC-DOC-02: a link to another document opens it at the linked section, and Download .md downloads the document', async () => {
   const { page, context, errors } = await openPage(app)
   await navigate(page, 'Documentation')
-  await page.getByRole('tab', { name: 'Requirements' }).click()
+  await page.getByRole('tab', { name: 'Requirements', exact: true }).click()
   await page.locator('.docs-panel a', { hasText: 'TEST-PLAN.md §7' }).first().click()
   assert.equal(await text(page.getByRole('tab', { selected: true })), 'Test plan')
   // Document headings are rendered one level down (the panel title is the h2), so a "##" section is an h3.
@@ -116,7 +116,7 @@ test('TC-DOC-04: the user guide is the first tab and the profile menu\'s User gu
   const { page, context, errors } = await openPage(app)
   await navigate(page, 'Documentation')
   // Another document is chosen first, so that the profile menu has to bring the guide back.
-  await page.getByRole('tab', { name: 'Requirements' }).click()
+  await page.getByRole('tab', { name: 'Requirements', exact: true }).click()
   await profileItem(page, 'User guide')
   const tabs = page.getByRole('tablist', { name: 'Documents' }).getByRole('tab')
   assert.equal(await text(tabs.first()), 'User guide', 'the first tab')

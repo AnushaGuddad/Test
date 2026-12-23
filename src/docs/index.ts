@@ -3,6 +3,7 @@
 import userGuide from '../../docs/USER-GUIDE.md?raw'
 import quickStart from '../../docs/QUICK-START.md?raw'
 import requirements from '../../docs/REQUIREMENTS-SPECIFICATION.md?raw'
+import retired from '../../docs/RETIRED-REQUIREMENTS.md?raw'
 import testPlan from '../../docs/TEST-PLAN.md?raw'
 import verification from '../../docs/VERIFICATION-PLAN.md?raw'
 import uat from '../../docs/UAT-PLAN.md?raw'
@@ -37,6 +38,7 @@ export const projectDocs: ProjectDoc[] = [
   { file: 'DEVELOPMENT-PROCESS.md', label: 'Development process', source: process, phase: '1 Plan' },
   { file: 'CONFIGURATION-MANAGEMENT.md', label: 'Configuration management', source: configuration, phase: '1 Plan' },
   { file: 'REQUIREMENTS-SPECIFICATION.md', label: 'Requirements', source: requirements, phase: '2 Design inputs' },
+  { file: 'RETIRED-REQUIREMENTS.md', label: 'Retired requirements', source: retired, phase: '2 Design inputs' },
   { file: 'UI-STANDARDS.md', label: 'UI standards', source: uiStandards, phase: '2 Design inputs' },
   { file: 'DFMEA.md', label: 'DFMEA', source: dfmea, phase: '3 Risk and security' },
   { file: 'SECURITY-ASSESSMENT.md', label: 'Security assessment', source: security, phase: '3 Risk and security' },
