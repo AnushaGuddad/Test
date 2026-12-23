@@ -16,6 +16,13 @@ const phrases: [RegExp, string][] = [
   [/\bdark (?:mode|colou?rs?)\b/g, 'dark theme'],
   [/\bwhat(?:s| is)? (?:changed|new)\b/g, 'version history changes'],
   [/\bfirst steps\b/g, 'get started'],
+  [/\bget rid of\b/g, 'remove'],
+  [/\bget (?:it |them |this |that )?back\b/g, 'restore'],
+  [/\b(?:without|no) (?:the )?(?:internet|network|connection)\b/g, 'offline'],
+  [/\bhalf days?\b/g, 'part time'],
+  [/\b(?:warn|tell|notify|inform) (?:everybody|everyone|the team|all people)\b/g, 'broadcast'],
+  [/\b(?:that |which )?(?:i|we) (?:no longer|dont|do not) (?:need|use|want)(?: any ?more)?\b/g, ''],
+  [/\bwho (?:has |have )?changed\b/g, 'change log'],
   [/\bmonth (?:is |gets |will be )?close[sd]?\b|\bclos(?:e|es|ed|ing) (?:a|the|this) month\b/g, 'month lock'],
   [/\b(?:has |have )?left (?:the |our )?(?:company|team|job)\b/g, 'mark as left'],
 ]
@@ -24,7 +31,7 @@ export const readPhrases = (normalized: string) => phrases.reduce((text, [said, 
 // Words that mean the same in this app: any word of a row finds the others (light stems, so one form is enough).
 const synonymRows = [
   'greyed disabled inactive', 'notice announcement broadcast', 'overloaded overbooked overworked', 'holiday vacation leave absence pto',
-  'refresh reload fetch', 'latest newest newer', 'token pat', 'error fail', 'role right permission access', 'person people colleague member',
+  'refresh reload fetch', 'split group', 'empty missing blank', 'accidentally mistake', 'undo revert restore', 'slow fast speed', 'connect connection', 'spreadsheet file', 'latest newest newer', 'token pat', 'error fail', 'role right permission access', 'person people colleague member',
   'formula calculate computed', 'excel csv spreadsheet', 'powerpoint slide presentation deck', 'publish send', 'remove delete',
   'create new', 'change edit modify update', 'upload import', 'lock close freeze', 'stored kept saved', 'chart graph diagram', 'choose select pick',
   'sample demo', 'several bulk multiple many', 'start begin', 'menu navigation sidebar', 'order sequence', 'left leaver',
@@ -54,12 +61,13 @@ export function distance(a: string, b: string, max: number): number {
   return Math.min(last[b.length], max + 1)
 }
 // The word of the documents a misspelled one means: one letter off, or two in a word of eight letters or more, with the
-// same first letter; the nearest, then the most used. Undefined when nothing is near.
+// same first letter (a word of four letters: only two letters swapped, "roel"); the nearest, then the most used. Undefined when nothing is near.
 export function nearest(word: string, vocabulary: Map<string, number>): string | undefined {
   const max = word.length >= 8 ? 2 : 1
   let best: { word: string; far: number; count: number; long: number } | undefined
   for (const [candidate, count] of vocabulary) {
     if (candidate[0] !== word[0] || candidate.length < 4 || Math.abs(candidate.length - word.length) > max) continue
+    if (word.length < 5 && [...candidate].sort().join('') !== [...word].sort().join('')) continue
     const far = distance(word, candidate, max)
     // A letter is more often left out than added.
     const long = Math.sign(candidate.length - word.length)

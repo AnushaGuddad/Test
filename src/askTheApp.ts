@@ -56,7 +56,7 @@ export const placeWeight = 1.4
 const stopWords = new Set(('a an the and or but of to in on at by for from with without into onto about as is are was were be been being am do does did done ' +
   'how what where when which who whom whose why can could may might shall should will would must i me my mine we us our you your yours it its this that these those ' +
   'they them their theirs he she his her him there here then than so if not no yes please tell show find found see get got need want app apps application let lets i\'m im one some any all each every just also ' +
-  'use using way ways thing things something anything help know way go going have has had make made take without company').split(/\s+/))
+  'use using way ways thing things something anything somebody someone help know way go going have has had make made take without company').split(/\s+/))
 
 // HLP-03: lower-case words of letters and digits (the full-width ＋ and → are not part of a word), light stemming.
 export function stem(word: string): string {
@@ -85,7 +85,7 @@ const boldLead = /^\*\*([^*]+?)\*\*/
 const requirementId = /^[A-Z][A-Z0-9]*-\d+/
 // HLP-21: a requirement or a section that is retired — "*(Retired — see …)*", "*Retired:*", "**Retired** (…)", a heading
 // "… *(retired, NAV-56)*" or "… *retired by BKL-66*" — is not part of the index, so it is never an answer.
-export const isRetired = (raw: string, title = '') => /^\s*[*_(]*retired\b/i.test(raw) || /\*retired by /i.test(raw) || /\(retired\b/i.test(title)
+export const isRetired = (raw: string, title = '') => /^\s*(?:\*\(retired\b|[*_]*retired(?=\s*[*_:)—–]))/i.test(raw) || /\*retired by /i.test(raw) || /\(retired\b/i.test(title)
 
 // HLP-02: a document → passages. A passage starts at a heading or at a paragraph that begins with a bold lead-in
 // (and, in the README, at each item of a list with bold-led items), and holds the paragraphs, lists and tables that follow; its anchor
@@ -317,7 +317,8 @@ function byName(concepts: Concept[], subject: string, names: (concept: Concept) 
   return undefined
 }
 const plainTitle = (title: string) => normalize(title.replace(/\s+\([^)]*\)/g, ''))
-const guideSection = (index: AskIndex, subject: string) => index.passages.find((entry) => entry.file === 'USER-GUIDE.md' && entry.weight === 1 && plainTitle(entry.title).replace(/^(?:the|a) /, '') === normalize(subject))
+const stemmed = (text: string) => words(text).filter((word) => !['the', 'a', 'an'].includes(word)).map(stem).join(' ')
+const guideSection = (index: AskIndex, subject: string) => index.passages.find((entry) => entry.file === 'USER-GUIDE.md' && entry.weight === 1 && stemmed(plainTitle(entry.title)) === stemmed(subject))
 const conceptHit = (index: AskIndex, concept: Concept): AskHit | undefined => {
   const passage = index.passages.find((entry) => entry.file === 'USER-GUIDE.md' && entry.anchor === concept.anchor)
   return passage && { passage, score: 1, text: shorten(passage.text), brief: brief(passage.text), targets: concept.targets, concept }
@@ -343,8 +344,9 @@ export function comparisonAnswer(index: AskIndex, question: string): Passages | 
   const left = known(asked.left) ?? known(`${asked.left} ${last}`), right = known(asked.right) ?? known(asked.right.replace(/ \S+$/, ''))
   if (left && right) return left.passage === right.passage ? withOthers(index, `${asked.left} ${asked.right}`, left) : { kind: 'passages', hits: [left, right], compared: true }
   if (!asked.certain) return undefined
-  const one = left ?? right, other = one && search(index, left ? asked.right : asked.left).find((hit) => hit.passage !== one.passage)
-  if (one && other) return { kind: 'passages', hits: left ? [one, other] : [other, one], compared: true }
+  // A side that is no known name: the best passage about it.
+  const one = left ?? search(index, asked.left)[0], other = right ?? search(index, asked.right).find((hit) => hit.passage !== one?.passage)
+  if (one && other && one.passage !== other.passage) return { kind: 'passages', hits: [one, other], compared: true }
   const hits = search(index, `${asked.left} ${asked.right}`)
   return hits.length ? { kind: 'passages', hits } : undefined
 }
@@ -368,13 +370,13 @@ export function relatedAreas(index: AskIndex, hits: AskHit[]): string[] {
 }
 
 // HLP-18: the question with its misspelled words replaced by the nearest words of the documents; undefined when every word
-// is known. A word with a digit, or of four letters or fewer, is left as typed.
+// is known. A word with a digit, or of three letters or fewer, is left as typed.
 export function corrected(index: AskIndex, question: string): string | undefined {
   const known = new Set([...index.vocabulary.keys()].map(stem))
   let changed = false
   const out = question.replace(/\p{L}+/gu, (word) => {
     const lower = word.toLowerCase()
-    if (lower.length < 5 || stopWords.has(lower) || known.has(stem(lower)) || synonymsOf.has(stem(lower)) || abbreviations[lower]) return word
+    if (lower.length < 4 || stopWords.has(lower) || known.has(stem(lower)) || synonymsOf.has(stem(lower)) || abbreviations[lower]) return word
     const right = nearest(lower, index.vocabulary)
     if (!right) return word
     changed = true
@@ -460,6 +462,8 @@ export function search(index: AskIndex, question: string, limit = maxHits): AskH
   const strict = destructive.test(read)
   if (strict && askedWords.length < 2) return []
   const slots = askedWords.map((word) => slotOf(index, word, idf))
+  // In a long question a word the documents do not have is a detail of the person's story; in a short one it is the subject.
+  if (slots.length > 4) for (const slot of slots) if (!slot.options.length) slot.weight *= 0.3
   const all = slots.reduce((sum, slot) => sum + slot.weight, 0)
   if (!slots.some((slot) => slot.options.length)) return []
   const sequence = terms(read), spoken = words(read).map(stem)
@@ -594,14 +598,19 @@ function direct(index: AskIndex, question: string, help: Guidance | undefined): 
   if (feature?.file === 'USER-GUIDE.md') return { kind: 'passages', hits: [passageHit(feature)] }
   if (feature) {
     // A feature known by its requirement: the User guide section its name says comes first, then the requirement.
-    const others = search(index, question).filter((hit) => hit.passage !== feature)
-    const guide = others.find((hit) => hit.passage.file === 'USER-GUIDE.md' && hit.passage.head.size > 0 && [...hit.passage.head].every((term) => terms(question).includes(term)))
+    const others = search(index, question).filter((hit) => hit.passage !== feature), asked = terms(question)
+    const guide = others.find((hit) => hit.passage.file === 'USER-GUIDE.md' && hit.passage.head.size > 0 && ([...hit.passage.head].every((term) => asked.includes(term)) || asked.every((term) => hit.passage.head.has(term) || hit.passage.trailTerms.has(term))))
     return { kind: 'passages', hits: [...(guide ? [guide] : []), passageHit(feature), ...others.filter((hit) => hit !== guide)].slice(0, maxHits) }
   }
   if (help) return undefined
   // A name alone that is no page and no section ("ad-hoc work"): its concept.
-  const named = guideSection(index, name) ? undefined : conceptAnswer(index, question, name)
-  return named
+  const named = guideSection(index, name) ? undefined : findConcept(index.concepts, name)
+  if (named) return conceptAnswer(index, question, name)
+  // "what does ad-hoc mean": the one concept whose name is the subject and one word more ("Ad-hoc work").
+  const subject = words(conceptSubject(question) ?? '').map(stem)
+  const longer = subject.length ? index.concepts.filter((concept) => concept.names.some((full) => full.length === subject.length + 1 && subject.every((term, at) => stem(full[at]) === term))) : []
+  const first = longer.length === 1 ? conceptHit(index, longer[0]) : undefined
+  return first && withOthers(index, question, first)
 }
 function searched(index: AskIndex, question: string): AskAnswer {
   const hits = search(index, question)

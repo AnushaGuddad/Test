@@ -257,6 +257,12 @@ In **Ask the app**, choose **Admin settings** and expand **Pages & reports**, or
 
 Ask “concept of Time Writing”, “what is Pulse Check”, “how does Tool Validations work” or “explain streams”. The answer is that area's concept from [Concepts](#concepts): a heading, one sentence, short bullets with a bold term each and a closing sentence. **Go to … →** opens a page it names, and **Open in the User guide →** opens the concept here. A page name alone, such as “Pulse Check”, still opens the page.
 
+**Compare, other words and related concepts** [HLP-18…HLP-20]
+
+- **Compare:** ask for the difference between two pages or terms, or type them with “vs” between them. Both answers show together.
+- **Other words:** common abbreviations, synonyms and small typing errors work. **Read as: …** above an answer shows how a misspelled question was read.
+- **Related concepts:** choose one under an answer to ask about it next.
+
 **Search the documents**
 
 **Ask the app** (top bar) answers questions such as "How do I add a broadcast?", "Where do I find Backlog Health?" or "What can the app do?" with the steps of this User guide, the README and the requirements of the version you use [HLP-01…HLP-10].

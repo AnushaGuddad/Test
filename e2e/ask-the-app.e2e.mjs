@@ -194,3 +194,28 @@ test('TC-HLP-17: "concept of time writing" answers with the Time Writing concept
     assert.deepEqual(errors, [])
   } finally { await context.close() }
 })
+
+// HLP-18…HLP-20 (TC-HLP-22, UAT): a comparison shows both sides at once, a misspelled question says how it was read, and a
+// related concept is asked with one click.
+test('TC-HLP-22: a comparison shows both concepts; a misspelled word is read as the right one; a related concept opens with one click', async () => {
+  const { page, context, errors } = await openPage(app, { roles: true })
+  const outside = []
+  page.on('request', (request) => { if (!request.url().startsWith(app.url)) outside.push(request.url()) })
+  try {
+    const drawer = await askPanel(page)
+    const both = await ask(drawer, 'difference between Team overview and Team Capacity')
+    assert.deepEqual(await both.getByRole('heading', { level: 3 }).allInnerTexts(), ['Team overview concept', 'Team Capacity concept'], 'HLP-19: both sides shown')
+    assert.equal(await both.getByRole('button', { name: /More answers/ }).count(), 0)
+    const typo = await ask(drawer, 'how do I add a brodcast')
+    await typo.getByText('Read as: how do I add a broadcast').waitFor()
+    assert.match(await typo.locator('.ask-source').first().innerText(), /^User guide › Admin › Broadcasts/)
+    const first = await ask(drawer, 'what is Pulse Check')
+    const next = first.getByRole('group', { name: 'Related concepts' }).getByRole('button').first()
+    const area = await next.innerText()
+    await next.click()
+    await drawer.locator('.ask-turn').nth(3).waitFor()
+    await drawer.locator('.ask-turn').first().getByRole('heading', { name: `${area} concept`, level: 3 }).waitFor()
+    assert.deepEqual(outside, [], 'HLP-09: no request leaves the app for an answer')
+    assert.deepEqual(errors, [])
+  } finally { await context.close() }
+})
