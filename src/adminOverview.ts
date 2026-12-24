@@ -98,7 +98,7 @@ export const settingsIndex: SettingsEntry[] = [
   { tab: 'storage', section: 'views', page: 'Data & history', label: 'Other views', words: 'connections queries backlog read-only sources by type starter views per role' },
   { tab: 'storage', section: 'shared', page: 'Data & history', label: 'Connections in Git', words: 'shared setup in git backup clean up connections' },
   { tab: 'storage', section: 'history', page: 'Data & history', label: 'Historical hours', words: 'import excel history workbook' },
-  { tab: 'storage', section: 'changes', page: 'Data & history', label: 'Changes', words: 'history audit changes who when' },
+  { tab: 'storage', section: 'githistory', page: 'Data & history', label: 'Git history', words: 'history audit changes who when owner email commits' },
   { tab: 'storage', section: 'sample', page: 'Data & history', label: 'Demo data', words: 'synthetic sample demo test data reset synthetic mvp data' },
 ]
 export function searchSettings(query: string, entries: SettingsEntry[] = settingsIndex): SettingsEntry[] {

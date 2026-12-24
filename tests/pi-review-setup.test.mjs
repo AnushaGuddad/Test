@@ -203,7 +203,7 @@ test('PIR-29, SET-26, SET-27, SET-42: the PI Review form is the tab Review form 
   assert.equal(shownSettingsTab('pireview', can('pireview.setup')), 'pireview')
   assert.equal(shownSettingsTab('pireview', can()), 'home', 'PI Review setup only with the right; the Overview for everyone else')
   assert.equal(shownSettingsTab('audit', can()), 'storage', 'the former History opens Data & history …')
-  assert.equal(sectionAllowed('storage', 'changes', can()), false, '… whose Changes need “Shared setup in Git” (SET-27)')
+  assert.equal(sectionAllowed('storage', 'githistory', can()), false, '… whose Git history needs “Shared setup in Git” (SET-27)')
   assert.equal(shownSettingsTab('my', can()), 'my')
   assert.deepEqual(resolveSettings('epics', 'pireview'), { tab: 'pireview', section: 'form' }, 'SET-42: the former section opens the tab Review form')
   assert.deepEqual(resolveSettings('epics', 'lists'), { tab: 'epics', section: 'lists' })

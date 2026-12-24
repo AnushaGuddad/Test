@@ -25,7 +25,7 @@ test('SET-26, SET-42, UI-52: ten Admin pages in order, each with its sections (T
   assert.deepEqual(labels('capacity'), ['Capacity', 'Calculation profiles', 'Hour classification', 'Thresholds', 'Month locks'])
   assert.deepEqual(labels('pages'), ['Menu groups & pages', 'Monthly pack', 'Broadcasts', 'App address', 'Risks, improvements, AI initiatives'], 'REC-08, BRD-02; UI-52: Design defaults is a page of its own')
   assert.deepEqual(labels('design'), ['Page layout', 'Panels', 'Forms', 'Pop-ups', 'Drawers', 'Tables', 'Buttons', 'Tabs & filters', 'Messages', 'KPI cards', 'Charts', 'Colours & type', 'Dates & numbers', 'UI defaults'], 'UI-52, UI-59: a tab per kind of component of UI-STANDARDS')
-  assert.deepEqual(labels('storage'), ['Other views', 'Connections in Git', 'Historical hours', 'Changes', 'Git history', 'Backup and restore', 'Demo data'], 'SET-55: Git storage is in My settings')
+  assert.deepEqual(labels('storage'), ['Other views', 'Connections in Git', 'Historical hours', 'Git history', 'Backup and restore', 'Demo data'], 'SET-55: Git storage is in My settings')
   assert.ok(!Object.values(adminSections).flat().some((section) => /Read-only sources|Period control|Capacity roles|History$/.test(section.label)), 'no section of the old names (Read-only sources removed)')
 })
 
@@ -87,7 +87,7 @@ test('SET-27: a page for the holders of a right of one of its sections; sections
   assert.equal(shownSettingsTab('capacity', can()), 'home', 'a page the viewer may not see opens the Overview (no longer Streams)')
   // Changes, Connections in Git and Historical hours need their rights; Backup and restore, Demo data and Git storage are everyone's.
   assert.deepEqual(sectionsFor('storage', can()).map((section) => section.key), ['views', 'backup', 'sample'])
-  assert.deepEqual(sectionsFor('storage', can('storage.shared')).map((section) => section.key), ['views', 'shared', 'changes', 'githistory', 'backup', 'sample'])
+  assert.deepEqual(sectionsFor('storage', can('storage.shared')).map((section) => section.key), ['views', 'shared', 'githistory', 'backup', 'sample'])
   assert.equal(sectionAllowed('my', 'bulk', can()), true, 'My settings is everyone’s')
   // The starting matrix: a Team Member sees Setup per Epic (their own version of the Feature setup) and, read only, Lists and User Story templates (SET-31).
   const policy = defaultPolicy(); policy.members = { 'tm@example.com': ['Team Member'], 'sm@example.com': ['Scrum Master'] }
@@ -110,7 +110,7 @@ test('SET-28: every former page and section opens where it lives now (TC-SET-15)
     [['capacity', 'history'], { tab: 'storage', section: 'history' }], [['history'], { tab: 'storage', section: 'history' }],
     [['pack'], { tab: 'pages', section: 'pack' }], [['pack', 'pack'], { tab: 'pages', section: 'pack' }], [['look', 'tables'], { tab: 'design', section: 'tables' }], [['tables'], { tab: 'design', section: 'tables' }], [['pages', 'tables'], { tab: 'design', section: 'tables' }], [['pack', 'tables'], { tab: 'design', section: 'tables' }],
     [['storage', 'sources'], { tab: 'storage', section: 'views' }], [['connections', 'sources'], { tab: 'storage', section: 'views' }],
-    [['storage', 'sample'], { tab: 'storage', section: 'sample' }], [['audit'], { tab: 'storage', section: 'changes' }],
+    [['storage', 'sample'], { tab: 'storage', section: 'sample' }], [['audit'], { tab: 'storage', section: 'githistory' }], [['storage', 'changes'], { tab: 'storage', section: 'githistory' }],
     [['resources', 'tree'], { tab: 'mappings', section: 'members' }],
   ]
   for (const [[tab, section], expected] of cases) assert.deepEqual(where(tab, section), expected, `${tab}${section ? `:${section}` : ''}`)

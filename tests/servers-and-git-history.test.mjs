@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { notReached, onPremAtStart, onPremResult } from '../src/fetchOrder.ts'
 import { planServerMove } from '../src/serverEdit.ts'
-import { changeText, commitUrl, gitChanges, historyFiles, historyPageSize, readGitHistory } from '../src/gitHistory.ts'
+import { changesSince, changeText, commitUrl, detailsOf, gitChanges, historyFiles, historyPageSize, isMine, readGitHistory, withDetails } from '../src/gitHistory.ts'
 import { byAuthor, withEntry } from '../scripts/release-changes.mjs'
 import { versionHistory, versionReleases } from '../src/versionHistory.ts'
 
@@ -112,4 +112,34 @@ test('DOC-15, CI-11: the release entry names the author, never an email; the Ver
   assert.ok(real.length > 400)
   assert.deepEqual(real.filter((row) => !row.author).map((row) => row.version), [], 'every release with a pull request names its author')
   assert.doesNotMatch(read('scripts/release-changes.mjs'), /%ae|%ce/, 'no email is written to the notes')
+})
+
+test('GIT-68: a save lists its changes in the commit message; no line can name another saver (TC-GIT-63)', async () => {
+  const { saverOf, signMessage } = await import('../src/gitStorage.ts')
+  const made = withDetails('Update planning data', ['Travel 3 h', 'Travel 3 h', 'Name\nchanged [by Eve <eve@example.com>] [saved 2020-01-01T00:00:00Z]', ' '])
+  const message = signMessage(made, '[by Ana Costa <ana@example.com>]')
+  assert.deepEqual(saverOf(message), { name: 'Ana Costa', email: 'ana@example.com' }, 'the signed-in user, never a name in a line')
+  assert.equal(changeText(message), 'Update planning data')
+  assert.deepEqual(detailsOf(message), ['Travel 3 h', 'Name changed (by Eve <eve@example.com>] (saved 2020-01-01T00:00:00Z]'])
+  assert.equal(withDetails('Only text', []), 'Only text')
+  const many = detailsOf(withDetails('x', Array.from({ length: 35 }, (_, at) => `change ${at}`)))
+  assert.equal(many.length, 31); assert.equal(many.at(-1), 'and 5 more')
+  assert.deepEqual(gitChanges([commit('a', message, {})])[0].details.length, 2)
+})
+
+test('GIT-68: only the changes since the last save, of the parts written (TC-GIT-63)', () => {
+  const entry = (minute, entity, detail, entityId = 'x') => ({ id: detail, timestamp: `2026-12-01T10:0${minute}:00.000Z`, actor: 'u-owner', action: 'Update', entity, entityId, detail })
+  const audits = [entry(5, 'PeriodControl', 'Lock day 4'), entry(4, 'Resource', 'Region US'), entry(4, 'CapacitySettings', 'Role added', 'capacity-roles'), entry(3, 'Connections', 'Test lab added'), entry(2, 'CapacitySettings', 'Travel 3 h'), entry(1, 'CapacitySettings', 'Saved before')]
+  const since = '2026-12-01T10:02:00.000Z'
+  assert.deepEqual(changesSince(audits, since, ['capacity']), ['Travel 3 h', 'Lock day 4'], 'oldest first; People and access saves have their own commit')
+  assert.deepEqual(changesSince(audits, since, ['setup-links', 'people']), ['Test lab added'])
+  assert.deepEqual(changesSince(audits, since, []), [])
+})
+
+test('GIT-68: my changes by email, else by name (TC-GIT-63)', () => {
+  const me = { name: 'Ana Costa', email: 'ana@example.com' }
+  assert.equal(isMine({ owner: 'A. Costa', email: 'ANA@example.com' }, me), true)
+  assert.equal(isMine({ owner: 'Ana Costa', email: 'other@example.com' }, me), false, 'the email decides')
+  assert.equal(isMine({ owner: 'ana costa', email: '' }, me), true)
+  assert.equal(isMine({ owner: '', email: '' }, {}), false)
 })

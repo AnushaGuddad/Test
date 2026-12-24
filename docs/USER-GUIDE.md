@@ -958,6 +958,8 @@ Git history lists every save to the team's Git storage (Admin → Data & history
 
 - **Change:** what was saved, newest first; **Commit** opens it on GitHub.
 - **Owner and Email:** the person who saved it in the app; for a change made outside the app, the author of the commit.
+- **Details:** each setting the save changed; — for older saves and saves of other files.
+- **Owner filter:** starts at My changes; Everyone shows all.
 - **File:** shows only one kind of data, for example the roles or the stream mapping.
 - **Read 100 older changes:** goes further back; the page reads 100 at a time.
 
@@ -970,7 +972,7 @@ Data & history is the Admin page for shared data that is not part of a stream or
 - **Other views:** your own read-only views of Azure DevOps queries, and the starter views per role.
 - **Connections in Git:** the shared connections and data in Git storage.
 - **Historical hours:** hours from before Time Writing, imported from Excel; they count for the months before the cut-off.
-- **Changes and Git history:** who changed the shared setup, and every save to Git storage (Admin → Data & history → Changes).
+- **Git history:** every save to Git storage, with what it changed and by whom (Admin → Data & history → Git history).
 - **Backup and restore:** the data of this browser as a file, and back.
 - **Demo data:** loads the synthetic sample.
 
@@ -1078,7 +1080,7 @@ Admin holds the setup the team shares; My settings holds your own.
 - **Whom it affects:** a chip on each section says so: you, this computer or everyone.
 - **My settings:** your work email, servers and PATs, Git storage and your own views, from your profile menu.
 
-So a shared setting is changed once, by the people allowed to; the changes are listed in Admin → Data & history → Changes.
+So a shared setting is changed once, by the people allowed to; the changes are listed in Admin → Data & history → Git history.
 
 ## Daily work
 
@@ -2571,7 +2573,7 @@ The **Historical hours** (hours from before Time Writing, from Excel) are in **A
 
 ### Data & history
 
-**Git storage** is in **My settings → Servers and PATs**. **Admin → Data & history** has **Other views**, **Connections in Git**, **Historical hours**, **Changes**, **Git history**, **Backup and restore** and **Demo data**.
+**Git storage** is in **My settings → Servers and PATs**. **Admin → Data & history** has **Other views**, **Connections in Git**, **Historical hours**, **Git history**, **Backup and restore** and **Demo data**.
 
 **Starter views for your role.** Your admin can set up views that everyone with your role starts with. At your next start each becomes a page of your own in **My Playground** (a Table (Query) page). It is yours: delete or keep it. You need your work email set and Git storage connected.
 
@@ -2626,18 +2628,13 @@ The team's shared design is the Admin page **Design defaults** (after Pages & re
 
 ![Look & feel](user-guide/images/look-and-feel.png)
 
-### Changes
-
-**Admin → Data & history → Changes** lists the changes to the shared setup; filter by area and text.
-
-![Admin → Data & history → Changes](user-guide/images/history.png)
-
 ### Git history
 
-**Admin → Data & history → Git history** lists every save to Git storage with its owner and email.
+**Admin → Data & history → Git history** lists every save to Git storage with its details, owner and email. It opens on your own changes; the ones not yet saved are on top.
 
-1. Choose a **File**, or type in the search.
-2. Choose the **Commit** to see the change on GitHub.
+1. For the changes of others, choose **Owner** → **Everyone** or a name.
+2. Choose a **File**, or type in the search.
+3. Choose the **Commit** to see the change on GitHub.
 
 ### Back up and restore your data
 
