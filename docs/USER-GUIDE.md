@@ -33,7 +33,7 @@ I&D Quality Demand Planning brings the team's demand, capacity and releases into
 
 ### Three things to know
 
-- **Your tokens stay with you.** Your Azure DevOps PAT and your GitHub token are kept only in your browser or desktop app. They are never saved to Git, to a backup or to SharePoint, and nobody else gets them.
+- **Your tokens stay with you.** Your Azure DevOps PAT and your GitHub token are kept only in your browser or desktop app. They are never saved to Git or to a backup, and nobody else gets them.
 - **Writes go to the cloud only.** The app writes work items only to Azure DevOps in the cloud (dev.azure.com). The on-premises Azure DevOps Server is always read only.
 - **What you see depends on your role.** Your roles decide which pages you see and which buttons work. A greyed-out button always says why.
 
@@ -168,7 +168,7 @@ It shows "Not read on this computer yet." until the app has started once with Gi
 - Nothing is measured while the guided tour runs, when you leave the page before it is on screen, or while the window is hidden.
 - Pages and Git storage have no class and no override.
 
-Everything in the three tables stays on this computer, in this browser or desktop app: IDs, times and numbers only (the ID of an On-Demand page is made from its name). It is never saved to Git, a backup, a snapshot or SharePoint, and never sent anywhere. The figures belong to this computer and its network: the same connection or page can be slow here and fast on another computer.
+Everything in the three tables stays on this computer, in this browser or desktop app: IDs, times and numbers only (the ID of an On-Demand page is made from its name). It is never saved to Git, a backup or a snapshot, and never sent anywhere. The figures belong to this computer and its network: the same connection or page can be slow here and fast on another computer.
 
 An admin changes the three thresholds in **Admin → Capacity & time → Thresholds → Connection speed**.
 
@@ -339,7 +339,7 @@ Your app roles are set in **Admin → People & access**. Someone with several ro
 | Scrum Master | My dashboard, team insights, My Work, the QMS-0025 backlog, Backlog Health, Release Details, Documentation, On-Demand | work items (also for others), export, the shared Feature setup, the PI Review setup, conducting the PI Review meeting, publish report pages as interactive HTML |
 | Team Member | My dashboard, My Work, the QMS-0025 backlog, Release Details, Documentation, On-Demand | their own work items, export |
 
-*Team insights* are Team overview, Team Capacity, Pulse Check, PI Review and the KPI tracker. The right *Publish report pages as interactive HTML* (Tool Owner, Admin, Product Owner and Scrum Master to start with) publishes Team Capacity, Team overview, the KPI tracker, the Release pages and Backlog Health as a file (see [Publish interactive HTML](#publish-interactive-html)).
+*Team insights* are Team overview, Team Capacity, Pulse Check and PI Review. The right *Publish report pages as interactive HTML* (Tool Owner, Admin, Product Owner and Scrum Master to start with) publishes Team Capacity, Team overview, the Release pages and Backlog Health as a file (see [Publish interactive HTML](#publish-interactive-html)).
 
 These are the starting rights. Your team may have changed them in **Role rights** (see [People & access](#people--access)).
 
@@ -1172,7 +1172,7 @@ For User Stories you write often, keep templates of your own — any role can, a
 2. **＋ New template…**: a title (placeholders such as {feature} allowed), a description (optional) and, if you like, the Epics and Release Classification values it is for. **Save**. **Edit…** changes one; **Remove…** asks first.
 3. In **New User Story** (＋ User Story on a Feature) or **Your own User Story** on New Feature, choose **Start from a template**: the shared templates come first, yours under **Mine**. The title ({feature} becomes the Feature's title) and description are filled in; change them as you need, then Save.
 
-Your templates are kept in **this browser** under your work email (My settings): only you see them, they are not in Git, a backup or SharePoint, and another browser or computer does not have them. A PAT or token typed into a template is refused. While viewing as someone else no personal templates are shown.
+Your templates are kept in **this browser** under your work email (My settings): only you see them, they are not in Git or a backup, and another browser or computer does not have them. A PAT or token typed into a template is refused. While viewing as someone else no personal templates are shown.
 
 ### Create a Feature
 
@@ -1263,14 +1263,14 @@ The data sources are what the app has already loaded:
 - **Completed releases per stream per month** — each stream's Completed releases in each month up to this one, as Pulse Check's Month tabs count them, with **Counted in Pulse Check** (Yes / No, from your own Streams not counted). A line chart by Month, split by Stream, with **Running total** is Pulse Check's Year chart.
 - **Pulse Check · Counted releases** — the rows of Pulse Check's **Counted releases** table, month by month over the dashboard's period. Over a quarter or a year it is the sum of the months: use **Distinct count** of **Release key** to count a release once. Also offered in PI Review → Summary's Insights.
 - **Capacity and utilization** — Team overview's figures per person and month.
-- **The On-Demand table pages**, the **Time Writing hours**, the **KPI tracker** values, the **historical hours** and each **Windchill export**.
+- **The On-Demand table pages**, the **Time Writing hours**, the **historical hours** and each **Windchill export**.
 - **Azure DevOps queries** — each Release Details stream's query, the Tool Validations Tool List and Validation Documents queries and your own My views, with all their columns, as last fetched.
 
 QE Mapping is no longer a source: a block you made over it earlier stays, says "This block’s data source (QE Mapping) was removed." and offers **Remove block…**.
 
 **Only your rows.** Every block on My dashboard shows only the rows **assigned to you**, matched by your work email or name. A source that names no person shows all its rows, with the line **Team-wide: this source has no Assigned To**.
 
-A source your role may not see is offered as "(not available)", and a block over it says "Not available for your role." A source whose data is not loaded yet offers the action that loads it (for example **Load the KPI tracker**).
+A source your role may not see is offered as "(not available)", and a block over it says "Not available for your role." A source whose data is not loaded yet offers the action that loads it (for example **Load the historical hours**).
 
 **Tabs of your own**
 
@@ -1638,10 +1638,6 @@ Once a kind's fields are saved, its file has a newer format: everyone needs this
 **Co-owners of a page** [REC-29…REC-31]. The Tool Owner names the co-owners of **Risks**, **Improvements** or **AI Initiatives**: on the page, open **⋯ → Page rights…**, tick the people under **Co-owners** and choose **Save to Git**. The pop-up is the one of an added page: the Owner is the Tool Owner, and everyone who sees the page contributes. A co-owner may open it too and name more co-owners [PGR-11]. A co-owner changes, closes, reopens, removes and moves **anyone's** entry on that page and sets up its Insights, as the people with the right in Role rights do. Everyone who sees the page still records their own entries.
 
 **An entry and its History** [REC-32…REC-35]. Click a row (or press Enter on it) to open the entry on the right: who recorded it and when, every field, and its **History** — each saved change with who made it, when, and each field's old and new value, newest first, as on an On-Demand page. **Edit** opens Change…; **Remove …** removes it. The History is kept in Git beside the entries (for example `risks/risks-history.json`); changes made before this version have none (LIM-791).
-
-### KPI tracker
-
-The **KPI tracker** (from the Team Insights tile on Home) shows the team's KPI workbook from SharePoint, read only. The desktop app reads it live; everyone else sees the copy kept in Git.
 
 ## Release Details
 
@@ -2337,7 +2333,7 @@ Every column of the query is a field. Each viewer reads a saved query with **the
 
 #### Publish a report page
 
-**Team Capacity**, **Team overview**, the **KPI tracker**, each stream's **Release page** and **Backlog Health** have **Publish interactive HTML…** in their page actions. You need the right *Publish report pages as interactive HTML* (Tool Owner, Admin, Product Owner and Scrum Master to start with) and the page itself.
+**Team Capacity**, **Team overview**, each stream's **Release page** and **Backlog Health** have **Publish interactive HTML…** in their page actions. You need the right *Publish report pages as interactive HTML* (Tool Owner, Admin, Product Owner and Scrum Master to start with) and the page itself.
 
 1. Set the page's filters. The file holds the KPI tiles and the tables as you see them, with their Total rows; charts are not redrawn.
 2. Choose **Publish interactive HTML…**.

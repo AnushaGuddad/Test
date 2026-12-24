@@ -27,7 +27,7 @@ You can do the same later in **My settings** (click your initial at the top righ
 
 ![My settings](user-guide/images/my-settings.png)
 
-- **Your tokens stay with you.** The PAT and the GitHub token are kept only in this browser or desktop app: never in Git, a backup or SharePoint.
+- **Your tokens stay with you.** The PAT and the GitHub token are kept only in this browser or desktop app: never in Git or a backup.
 - **Writes go to the cloud only.** The app writes work items to dev.azure.com; an on-premises server is read only.
 - **Just looking?** Press **Load synthetic sample** to try the app before you connect anything. Nothing is written while the sample is loaded; **↻ Refresh** in the top bar fetches your real data.
 

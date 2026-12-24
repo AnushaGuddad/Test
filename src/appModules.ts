@@ -42,7 +42,6 @@ export const PulseCheckPage = lazy(() => import('./pages/PulseCheckPage').then((
 export const PiReviewPage = lazy(() => import('./pages/PiReviewPage').then((module) => ({ default: module.PiReviewPage })))
 export const MyPiReviewPage = lazy(() => import('./pages/MyPiReviewPage').then((module) => ({ default: module.MyPiReviewPage })))
 export const BritePage = lazy(() => import('./pages/BritePage').then((module) => ({ default: module.BritePage })))
-export const KpiTrackerPage = lazy(() => import('./pages/KpiTrackerPage').then((module) => ({ default: module.KpiTrackerPage })))
 export const OnDemandPage = lazy(() => import('./pages/OnDemandPage').then((module) => ({ default: module.OnDemandPage })))
 // NAV-62: Home's Add-row pop-up of a page with a Home button, loaded with the click.
 export const HomeAddRow = lazy(() => import('./pages/OnDemandPage').then((module) => ({ default: module.HomeAddRow })))

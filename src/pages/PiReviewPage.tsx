@@ -230,7 +230,7 @@ export function PiReviewPage({ sees, azure, store, self, git, history, windchill
   const people = useContext(OwnerPeopleContext)
   const capacity = capacityContext(store.state)
   // PIS-14, PIS-17: the other data sources of the Summary dashboard — for its blocks and for those marked as slides.
-  const summarySite = usePiSummarySite(siteEnv, { sees, me: self?.me, state: store.state, profiles: azure.connectionProfiles, windchill, gitConnected: Boolean(git?.connected), readKpiTracker: git?.readKpiTracker, fetchAzure: azure.fetchCloud })
+  const summarySite = usePiSummarySite(siteEnv, { sees, me: self?.me, state: store.state, profiles: azure.connectionProfiles, windchill, gitConnected: Boolean(git?.connected), fetchAzure: azure.fetchCloud })
   const context: MeetingContext = { items, iterations: iterations.list, capacity, absenceEpicId, withStories, history: history ?? null, releaseState: store.state, profiles: azure.connectionProfiles, epicFile, team: config?.project ?? '', people, ...(sees ? { sees } : {}), ...(windchill ? { windchill } : {}), ...(summarySite.site ? { site: summarySite.site } : {}) }
   // PIR-181: whose slides Review shows — the whole deck for the holders of pireview.conduct or pireview.post, else the
   // Features assigned to me and those of the Epics I am the Product Owner of.

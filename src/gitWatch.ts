@@ -42,7 +42,6 @@ const fileNames: [RegExp, string][] = [
   [/(^|\/)personal-views\/[^/]+\.json$/, 'Your views'],
   [/(^|\/)history-hours\.json$/, 'Historical hours'],
   [/(^|\/)broadcasts\.json$/, 'Broadcasts'],
-  [/(^|\/)kpi-tracker\.json$/, 'KPI tracker'],
   [/(^|\/)tool-validations\.json$/, 'Tool Validations master list'],
   [/(^|\/)pi-review-form\.json$/, 'PI Review form'],
   [/(^|\/)shared-lists\.json$/, 'Built-in lists'],
@@ -144,7 +143,6 @@ export function pagesOfFile(path: string, planningPath: string, dashboardsReadin
   if (name === 'azure-views.json') return { pages: ['admin:connections', 'admin:storage'], loader: 'connections' }
   if (name === 'monthly-pack-setup.json' || /^monthly-pack\/\d{4}-\d{2}\.json$/.test(name)) return { pages: ['pulse', 'admin:pages'], loader: 'monthlyPack' }
   if (name === 'history-hours.json') return { pages: [...reportPages, 'admin:storage'], loader: 'history' }
-  if (name === 'kpi-tracker.json') return { pages: ['kpitracker'], loader: 'remount' }
   // TVL-02: the Tool Validations master list is shown on its Release page (a read-only view of the board page).
   if (name === 'tool-validations.json') return { pages: ['board'], loader: 'toolValidations' }
   // PIR-19: the PI Review form setup is loaded quietly on every page (the form, the comment and the split follow it);

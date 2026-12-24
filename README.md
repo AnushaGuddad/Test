@@ -361,8 +361,6 @@ The capacity view on **Pulse Check → Last month** and the Dashboard use the sa
 
 **Two people saving the same shared file both keep their change.** The app merges the saves.
 
-**KPI tracker** (hidden from the menu): shows the team's KPI tracker workbook from SharePoint, read only.
-
 **Regions, roles and regional holidays.** Give each person a region and a role; the region decides the public holidays.
 
 **Holidays and common activities.** Map an Epic or a Feature as Holidays (absence) or as a Common activity (reserved time).

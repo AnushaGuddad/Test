@@ -5,7 +5,7 @@ import { formatInteger } from './format.ts'
 
 // STT-04…STT-07: My User Story templates — each person's own templates, with the same fields as a shared one (title,
 // description, Epic and Release Classification tags), kept in this browser's local storage (like the other "My …"
-// settings: My bulk creation Epics, the work email), never in Git, a JSON backup, a snapshot or SharePoint. The file is
+// settings: My bulk creation Epics, the work email), never in Git or a JSON backup. The file is
 // keyed by the person's work email, so a second person on the same browser does not see them, and View as never shows
 // them. Everything read back is checked: the schema, the sizes, the ids, and no text that looks like a token or PAT.
 export const myStoryTemplatesKey = 'demand-planning-my-story-templates-v1'

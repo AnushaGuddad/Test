@@ -1549,7 +1549,7 @@ test('TC-GIT-08: while the app is open, newer planning data in Git loads by itse
   await context.close()
 })
 
-test('TC-KPT-01: the KPI tracker page is hidden from the menu (kept in the build)', async () => {
+test('TC-NAV-67: the KPI tracker page is gone; the menu and Customize menu do not name it', async () => {
   const { page, context, errors } = await openPage(app)
   await page.locator('.sidebar nav').waitFor()
   assert.equal(await page.locator('.sidebar nav button', { hasText: 'KPI tracker' }).count(), 0, 'not in the menu')

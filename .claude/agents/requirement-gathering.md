@@ -76,7 +76,7 @@ The main session runs the specialists from this brief (agents cannot start other
 
 ## Constraints (never break)
 
-- PATs stay in browser / desktop local storage; never in Git, backups or SharePoint. One PAT per server.
+- PATs stay in browser / desktop local storage; never in Git or backups. One PAT per server.
 - Writes go to dev.azure.com only; on-premises servers are read-only (web app and desktop proxy).
 - The desktop updater downloads only from the fixed `desktop-latest` release and verifies SHA-256.
 - Never print secret values. No model identifiers in commits, PRs or code.
