@@ -274,6 +274,25 @@ export function sitExportRead<T extends { viewId: string; name: string; query?: 
   const chosen = windchillLocationChoice(source.viewId)
   return { source, columns, ...(chosen && columns.includes(chosen) ? { locationColumn: chosen } : {}) }
 }
+// STR-43: a further source of a stream (releaseSourceSettings.streamSources) — a Windchill export by its name, read as
+// its own setup reads it (its columns, its logic: by release or by project, S&S IT without its model rows while the
+// folder filter is set, windchillOptionsForView), from the Windchill views set up in this browser, else from the
+// imported data by its name (a plain function, a test); an imported file first. undefined while it is not imported.
+// fileOnly (STR-45): only data imported from a file (a manual upload, query "file:<file name>").
+export function windchillExportNamed<T extends { viewId: string; name: string; query?: string; columns: string[] }>(name: string, sources: readonly T[] | undefined, views: readonly ExportView[] = setupViews, fileOnly = false): { source: T; columns: string[]; options: ReturnType<typeof windchillOptionsForView>; view?: ExportView } | undefined {
+  const view = views.find((entry) => entry.exportFile && sameStream(entry.name, name))
+  const own = (sources ?? []).filter((entry) => (view ? entry.viewId === view.id : sameStream(entry.name, name)) && (!fileOnly || (entry.query ?? '').startsWith('file:')))
+  const source = [...own].sort((a, b) => ((a.query ?? '').startsWith('file:') ? 0 : 1) - ((b.query ?? '').startsWith('file:') ? 0 : 1))[0]
+  if (!source) return undefined
+  return { source, columns: source.columns.length ? source.columns : view?.columns ?? [], options: windchillOptionsForView(view ?? { name: source.name }), ...(view ? { view } : {}) }
+}
+// STR-45: what a Windchill data set is, for the Source type of a counted row — a file uploaded by hand (Import Windchill
+// export, query "file:<file name>") or data fetched from Windchill.
+export const windchillKindOf = (source: { query?: string } | undefined): 'Windchill' | 'Manual upload' => (source?.query ?? '').startsWith('file:') ? 'Manual upload' : 'Windchill'
+// STR-43: a further source of a stream — an Azure DevOps connection by its view name or name (letter case and
+// punctuation ignored), never the Time Writing connection or one of a person's own views; the shared one first.
+export const profileNamed = <P extends AzureConnectionProfileSummary>(name: string, profiles: readonly P[]): P | undefined => sharedFirst(profiles.filter((profile) => profile.role !== 'time-tracking' && !profile.mine && [profile.viewName, profile.reason].some((entry) => sameStream(entry, name))))[0]
+
 // The Windchill exports of the streams, each on its own (CON-87): S&S IT's one export, then every ECP export under its
 // own name ("ECP - Type 1", "ECP - Type 2"), or one empty ECP entry while there is none; then the custom Windchill
 // streams the same way (STR-03): a stream "Like S&S IT" has its one export, a stream "Like ECP" every export named after
