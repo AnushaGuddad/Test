@@ -17,7 +17,7 @@ This plan says what is under configuration control, how each item is identified 
 | Shared team configuration | The private data repository (default `example-org/InD_DemandPlanningStorage`): `azure-views.json` (connections and stream mapping), `access.json` (roles), `feature-setup.json`, the Monthly pack setup and template, the planning data (one file per part in `setup/` next to the data file, GIT-41; `planning-data.json` kept unchanged as the copy apps older than v15 read until a later release removes it, LIM-380, OI-23), snapshots and analysis files, the On-Demand pages in `on-demand/` (one file or folder per page, named `<page name>--<page id>`, OND-120; `on-demand/app-update-required.json` names the oldest app version that reads them, OND-121) | Git commit history of that repository | The app, by users whose role allows it (Manage shared settings for the setup files); every save is a commit |
 | Per-user configuration | Browser or desktop local storage: PATs (one per server), connections, view preferences | Not identified; never shared | The user; PATs never leave the device (no Git or backups) |
 
-Not configuration items: local `node_modules`, `dist/` and `release/` build folders, and data in Azure DevOps, Windchill or SharePoint — the KPI tracker workbook — (owned by those systems).
+Not configuration items: local `node_modules`, `dist/` and `release/` build folders, and data in Azure DevOps or Windchill (owned by those systems).
 
 ## 2. Identification
 

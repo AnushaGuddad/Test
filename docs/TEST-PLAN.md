@@ -52,7 +52,7 @@ For every L3 test, start from a clean browser profile unless the case says other
 | TD-01 | Synthetic sample | "Load synthetic sample" (deterministic): 6 people, 9 Epics, 14 Features, absence Epic 37778, holidays for India, Netherlands and US, DHFI release documents, 5 release scopes |
 | TD-02 | Azure DevOps test project | A project with a team backlog containing the fixture items in TD-02a. Use a PAT with Work Items Read & Write. |
 | TD-03 | Git test repository | A private repository with an empty branch `main`, plus a fine-grained token with Contents: Read and write |
-| TD-04 | Git data repository for snapshots | A private test repository with a fine-grained token (Contents: Read and write) for the snapshot cases; a read-only token for the disabled case. *(The SharePoint test site is no longer needed: SharePoint is in the backlog.)* |
+| TD-04 | Git data repository for snapshots | A private test repository with a fine-grained token (Contents: Read and write) for the snapshot cases; a read-only token for the disabled case. |
 | TD-05 | Backup files | (a) a valid export; (b) `[]`; (c) schemaVersion 2; (d) `people` not an array; (e) an Azure item without `title`; (f) a file over 200 MB |
 | TD-06 | Desktop releases | Two consecutive `desktop-latest` builds (N installed, N+1 published) |
 
@@ -406,6 +406,8 @@ Cases marked **UAT** are also run in acceptance testing.
 **TC-NAV-64 Tool Validations sources under Release Details, not Other views** — Req NAV-63, NAV-32 — L1 `menu-order.test.mjs` ("NAV-63: the connections and Windchill exports that are Tool Validations sources are listed under Release Details, not Other views (TC-NAV-64)"); browser check: a connection added as a Tool Validations source (Another Azure DevOps query) is in the menu under Release Details after Tool Validations and no longer under Other views.
 
 **TC-NAV-68 Get started switched off for everyone** — Req NAV-102 — E2E `connections-table.e2e.mjs` ("TC-CON-166: a Tool Owner names, orders and explains the connections; Get started shows the same rows in the same order": the checkbox off, saved to Git, no pop-up at the next start although steps are open and the fetch fails; the Setup button opens it)
+
+**TC-NAV-67 SharePoint and the KPI tracker removed** — Req NAV-101, DSK-02, DSK-17, GIT-28, MYD-30 — L1 `desktop-security.test.mjs` ("NAV-101: the desktop app has no SharePoint sign-in, download or channel left (TC-NAV-67)", "DSK-02, DSK-17: Windows sign-on is offered to Windchill only, and browser permissions are denied unless the app uses them (TC-NAV-67)"), `dashboard-sources.test.mjs` (a stored block over the KPI tracker is kept and named), `retired-data.test.mjs` (`kpi-tracker.json` offered for deletion) ; E2E `shell.e2e.mjs` ("TC-NAV-67: the KPI tracker page is gone; the menu and Customize menu do not name it")
 
 **TC-NAV-66 Snapshots removed; Git history and backup in Admin** — Req NAV-100, GIT-67, STO-10 — L1 `retired-data.test.mjs` ("NAV-100: Snapshots is no longer a page or a menu area; an older pin, count or access.json naming it is read (TC-NAV-66)"), `admin-pages.test.mjs` ("SET-27: a page for the holders of a right of one of its sections; sections without the right hidden (TC-SET-14)"); E2E `servers-and-git-history.e2e.mjs` ("TC-NAV-66: no Snapshots or Git history page in the menu; a Team Member has Backup and restore, not Git history").
 - Expected: Data & governance holds Backlog Health and Documentation; an old Snapshots pin falls away without an error.
@@ -1642,12 +1644,12 @@ Expected (L3): an India holiday applies only to people mapped to India, and a pe
 
 **TC-GIT-09 Loading from Git asks before replacing unsaved changes** — Req GIT-16 — L1 `git-storage.test.mjs` ("GIT-16: loading from Git asks first only when there are unsaved changes, and names what is replaced"); browser check with a writable Git connection: change a person's region, then Load latest — the confirmation names what is replaced; Cancel keeps the change; OK loads the copy in Git.
 
-**TC-GIT-10 Saves to shared files are queued and merged, never written over** — Req GIT-17, HIS-04, MYD-09, KPT-03, CON-88, PCK-08 — L1 `git-save-queue.test.mjs` ("GIT-17: the save time is to the second and travels in the commit message"; "GIT-17: merging by key keeps both sides; the later time wins only for an entry both changed"; "GIT-17 / HIS-04: two history imports both survive; the later one wins for the same row and the import details"; "GIT-17: default views by page, the KPI tracker by sheet and backups by connection id"; "GIT-17: two saves with different times are both written, in the order of their time, each as its own commit"; "GIT-17: a conflict at write time reads the file again, merges and saves both changes"; "GIT-17: after the retries the save fails with a clear error and stays in the queue until Retry"; "GIT-17: the Monthly pack template is not merged: an older save never replaces a newer one"); browser check with two browsers A and B on the same writable repository:
+**TC-GIT-10 Saves to shared files are queued and merged, never written over** — Req GIT-17, HIS-04, MYD-09, CON-88, PCK-08 — L1 `git-save-queue.test.mjs` ("GIT-17: the save time is to the second and travels in the commit message"; "GIT-17: merging by key keeps both sides; the later time wins only for an entry both changed"; "GIT-17 / HIS-04: two history imports both survive; the later one wins for the same row and the import details"; "GIT-17: default views by page and backups by connection id"; "GIT-17: two saves with different times are both written, in the order of their time, each as its own commit"; "GIT-17: a conflict at write time reads the file again, merges and saves both changes"; "GIT-17: after the retries the save fails with a clear error and stays in the queue until Retry"; "GIT-17: the Monthly pack template is not merged: an older save never replaces a newer one"); browser check with two browsers A and B on the same writable repository:
 1. Open My dashboard → Customize in both. In A use as default with one section hidden; in B (without reloading) move another section and use as default: B says "Saved as the default for everyone — merged with a change by someone else", and `personal-views-defaults.json` in GitHub has both changes in two commits ending `[saved …]` in time order.
 2. Upload a template in A, then another in B: both are commits with their `[saved …]` times and B's (the later) is the template.
 Every save of People and access is such a queued, merged save too: one commit of `people.json` (merged by person and field), `capacity.json` (by key), `access.json` (refused over a newer version, CON-132) and the log (by entry id): TC-PAL-04 (PAL-04).
 
-**TC-GIT-11 Newer data in Git shown on the page that uses it** — Req GIT-18, GIT-20, KPT-05 — **UAT** — L1 `git-watch.test.mjs` ("GIT-18: each shared file is shown on the pages that use it; the menu and the views are loaded quietly"); E2E `page-notices.e2e.mjs` ("TC-GIT-11: newer data in Git shows on the page that uses it — never after your own save; on CoNQ only when someone else changed CoNQ; Load the newer data shows it without reloading the app"), `shell.e2e.mjs` ("TC-GIT-08 …": on Data & history no notice: the access roles load quietly (GIT-23), the Monthly pack setup waits for its pages); browser check with two browsers A and B (Tool Owner):
+**TC-GIT-11 Newer data in Git shown on the page that uses it** — Req GIT-18, GIT-20 — **UAT** — L1 `git-watch.test.mjs` ("GIT-18: each shared file is shown on the pages that use it; the menu and the views are loaded quietly"); E2E `page-notices.e2e.mjs` ("TC-GIT-11: newer data in Git shows on the page that uses it — never after your own save; on CoNQ only when someone else changed CoNQ; Load the newer data shows it without reloading the app"), `shell.e2e.mjs` ("TC-GIT-08 …": on Data & history no notice: the access roles load quietly (GIT-23), the Monthly pack setup waits for its pages); browser check with two browsers A and B (Tool Owner):
 1. B on Home; A adds a CoNQ row: within 5 minutes (or when B's window is brought back) nothing shows on Home, Admin → Data & history or another page.
 2. B opens CoNQ: "Newer data in Git for CoNQ: CoNQ — saved by {A's GitHub name} on {date time}", as a warning on the page (no pop-up, not in Background jobs). Load the newer data shows the row without a reload; the menu and the page's tab stay.
 3. In B open a CoNQ row, Edit and change a value while A saves CoNQ again. After the next check click Load the newer data: a pop-up names "the row … you are editing in CoNQ"; Cancel keeps the edit; Load the newer data drops it and shows A's change.
@@ -1674,7 +1676,7 @@ Every save of People and access is such a queued, merged save too: one commit of
 
 **TC-GIT-21 No answer or a server error: in plain words, tried once more by itself** — Req GIT-27, GIT-17 — L1 `git-save-queue.test.mjs` ("GIT-27: a network failure and a server error are said in plain words; any other error stays as it is (TC-GIT-21)", "GIT-27: a server error or no answer is tried once more by itself — written once; a write that did reach the repository is not written twice (TC-GIT-21)").
 
-**TC-GIT-47 A queued save that fails for any reason stays in the queue with Retry** — Req GIT-17, GIT-27 — L1 `git-save-queue.test.mjs` ("GIT-17 / GIT-27: a save that fails twice with HTTP 500 stays in its file's queue and Retry writes it (TC-GIT-47)", "GIT-17: any other failure of a queued save (a refused token, a merge that throws) is kept with Retry too; a failure that is retried again stays (TC-GIT-47)"; also: a save an On-Demand page keeps itself is taken out of the queue, never saved twice); E2E `pivot-table.e2e.mjs` ("TC-GIT-22: a save GitHub answers with HTTP 500 is tried once more by itself and saved; twice a 500: the change is kept with a plain message, and Retry saves it": the chart change stays on the page with the reason and Retry, written once); browser check: on KPI tracker (or Admin → Shared lists) with Git storage connected, block github.com in the browser's developer tools (Network request blocking) and save. After the automatic second try the message says "Your change is kept here — check the connection and press Retry" and "Not saved to Git: 1 change kept in the queue. Retry" shows. Retry while still blocked keeps it there. Unblock and Retry: the change is in Git and the line goes (M02-003, KB-273).
+**TC-GIT-47 A queued save that fails for any reason stays in the queue with Retry** — Req GIT-17, GIT-27 — L1 `git-save-queue.test.mjs` ("GIT-17 / GIT-27: a save that fails twice with HTTP 500 stays in its file's queue and Retry writes it (TC-GIT-47)", "GIT-17: any other failure of a queued save (a refused token, a merge that throws) is kept with Retry too; a failure that is retried again stays (TC-GIT-47)"; also: a save an On-Demand page keeps itself is taken out of the queue, never saved twice); E2E `pivot-table.e2e.mjs` ("TC-GIT-22: a save GitHub answers with HTTP 500 is tried once more by itself and saved; twice a 500: the change is kept with a plain message, and Retry saves it": the chart change stays on the page with the reason and Retry, written once); browser check: on Admin → Shared lists with Git storage connected, block github.com in the browser's developer tools (Network request blocking) and save. After the automatic second try the message says "Your change is kept here — check the connection and press Retry" and "Not saved to Git: 1 change kept in the queue. Retry" shows. Retry while still blocked keeps it there. Unblock and Retry: the change is in Git and the line goes (M02-003, KB-273).
 
 **TC-GIT-60 Stream mapping, Windchill exports and added streams load from Git by themselves** — Req GIT-60, GIT-61, GIT-62, GIT-29, GIT-30, GIT-36 — E2E `streams-auto-load.e2e.mjs` ("TC-GIT-60: Windchill exports load from Git at start, and a newer one loads by itself when Admin → Streams is opened"); E2E `own-other-views.e2e.mjs` (TC-GIT-25, TC-GIT-26, TC-GIT-28: the load starts without a click; the pop-up only after a failed load; the job also reads the Windchill exports).
 
@@ -2521,13 +2523,13 @@ browser check at 1440 and 1920 px: Risks, Improvements, AI Initiatives, an On-De
 - A reload keeps everything (entry `my-dashboard` of the personal views); another person, with Ana's file in Git, sees the default. A Team Member (no Team insights) with the same layout sees "Not available for your role." on the capacity block and no figures.
 - Reset to the default My dashboard brings the three sections back and removes the blocks.
 UAT:
-1. ＋ Add block…: the Data source list offers the table pages, Time Writing hours, Azure DevOps work, Releases per stream, Capacity and utilization, QE Mapping, KPI tracker values, Historical hours and each Windchill export; those your role may not see are marked "(not available)".
+1. ＋ Add block…: the Data source list offers the table pages, Time Writing hours, Azure DevOps work, Releases per stream, Capacity and utilization, QE Mapping, Historical hours and each Windchill export; those your role may not see are marked "(not available)".
 2. A KPI tile of Capacity and utilization (Sum of Available hours, period one month) equals your own capacity of that month on Team overview (only your rows, MYD-37).
 3. A summary table of Releases per stream by Stream, filtered to Completed, for one month: each stream equals Pulse Check's Completed releases of that month.
 4. Click a bar of Azure DevOps work: the rows behind it list each item's #ID as a link to Azure DevOps. Resize a block by its corner.
 5. A colleague sees their own My dashboard; an Admin's View as of you shows the default. Reset to the default My dashboard.
 
-**TC-MYD-08 The data sources of My dashboard** — Req MYD-15, MYD-16, MYD-17, MYD-18, MYD-19, MYD-20, MYD-21, MYD-22 — L1 `dashboard-sources.test.mjs` ("MYD-15: the registry — every kind declares its fields and the area it needs; keys follow one pattern; a role without the area gets “Not available for your role.” and no rows (TC-MYD-08)", "MYD-16: Azure DevOps work — Features, User Stories and Tasks with their fields, #ID links; only my own for a role with My Tasks but not the backlogs (TC-MYD-08)", "MYD-17: Releases per stream — a row per release Pulse Check counts; Completed and Supported per stream and month equal Pulse Check’s, entered counts included (TC-MYD-08)", "MYD-18: Capacity and utilization — Team overview’s figures per person and month; totals equal Team overview’s (TC-MYD-08)", "MYD-20…MYD-22: KPI tracker values, historical hours and Windchill exports as sources with their natural fields (TC-MYD-08)", "MYD-16: Azure DevOps work offers Description as plain text, including empty descriptions"); E2E `my-dashboard.e2e.mjs` ("MYD-16: Description is selectable in a Simple table of Azure DevOps work": ticks Description and checks the preview and saved table). Inspection (MYD-22): Pulse Check and the Monthly pack are covered by the release and capacity sources; browser check: with the KPI tracker copy in Git, a block over KPI tracker values shows "Load the KPI tracker to see this." with **Load the KPI tracker** until chosen, then the values; the same for the QE Mapping and the historical hours.
+**TC-MYD-08 The data sources of My dashboard** — Req MYD-15, MYD-16, MYD-17, MYD-18, MYD-21, MYD-22 — L1 `dashboard-sources.test.mjs` ("MYD-15: the registry — every kind declares its fields and the area it needs; keys follow one pattern; a role without the area gets “Not available for your role.” and no rows (TC-MYD-08)", "MYD-16: Azure DevOps work — Features, User Stories and Tasks with their fields, #ID links; only my own for a role with My Tasks but not the backlogs (TC-MYD-08)", "MYD-17: Releases per stream — a row per release Pulse Check counts; Completed and Supported per stream and month equal Pulse Check’s, entered counts included (TC-MYD-08)", "MYD-18: Capacity and utilization — Team overview’s figures per person and month; totals equal Team overview’s (TC-MYD-08)", "MYD-21, MYD-22: historical hours and Windchill exports as sources with their natural fields (TC-MYD-08)", "MYD-16: Azure DevOps work offers Description as plain text, including empty descriptions"); E2E `my-dashboard.e2e.mjs` ("MYD-16: Description is selectable in a Simple table of Azure DevOps work": ticks Description and checks the preview and saved table). Inspection (MYD-22): Pulse Check and the Monthly pack are covered by the release and capacity sources; browser check: with historical hours in Git, a block over them offers **Load the historical hours** until chosen, then shows the values.
 
 **TC-MYD-09 My dashboard's personal layout** — Req MYD-14, MYD-23 — L1 `my-dashboard.test.mjs` ("MYD-14: the default My dashboard is the built-in sections in their order; blocks of my own come after them, moved and hidden like sections (TC-MYD-09)", "MYD-23: the layout is kept as my own personal views entry, validated when read; unknown sources dropped; the shared defaults never carry it (TC-MYD-09)"); browser check (Git storage, work email, live data): after a change `personal-views/<email>.json` holds `filters.my-dashboard` with the blocks and no rows or figures; Use as default for everyone writes the sections' order and no block; View as a person shows the default My dashboard with the note that personal layouts are private and no Customize or ＋ Add block…
 
@@ -2869,16 +2871,6 @@ Also `shell.e2e.mjs` ("TC-ACT-02: …": Save and ＋ Add a new activity in the r
 ### 6.27 Capacity vs Actual
 
 *Retired with the Testing menu and the Capacity vs Actual page (NAV-56): its removal is tested by TC-NAV-56.*
-
-**TC-KPT-01 KPI tracker from the Git copy** — Req KPT-01, KPT-02, KPT-04, DSK-17 — E2E `shell.e2e.mjs` ("TC-KPT-01: the KPI tracker page is hidden from the menu (kept in the build)"); L1 `kpi-tracker.test.mjs` ("KPT-02: only SharePoint Online is read — a link planted in the Git copy cannot choose another host (TC-KPT-01)", "DSK-02: Windows sign-on is offered to Windchill only, and browser permissions are denied unless the app uses them (TC-KPT-01)", "KPT-04: a sheet shows as a table — the first row with text is the header; blank and repeated headings get names"); browser check: Data Insights has no KPI tracker entry and Customize menu does not offer it. Once shown again: with Git storage connected and kpi-tracker.json saved, the page shows the table, the Sheet choice and "Showing the copy saved in Git …".
-
-**TC-KPT-02 Read the KPI tracker live in the desktop app** — Req KPT-02, IF-05 — L1 `kpi-tracker.test.mjs` ("KPT-02: the SharePoint link is checked — https, a site, an .xlsx file, no credentials; a \"/:x:/r/\" link works too", "KPT-02: the desktop read is one GET; sign-in pages, refusals, a missing file and non-Excel answers are reported"); desktop check (needs SharePoint):
-1. Paste the tracker's link (Copy path), Read from SharePoint → a sign-in message.
-2. Sign in to SharePoint and complete the sign-in in the window → it closes; the table shows "Read live from SharePoint at …".
-3. Check the file's version history in SharePoint → no new version.
-4. Sign out, read again → asked to sign in.
-
-**TC-KPT-03 The read is saved to Git for everyone** — Req KPT-03, KPT-05 — L1 `kpi-tracker.test.mjs` ("KPT-03: the workbook is kept as text sheets within the limits; the Git copy is checked when read"); `git-watch.test.mjs` (labels); desktop check with Git: as an admin read the tracker — "Saved to Git"; kpi-tracker.json has one new commit; another browser with the app open shows "Newer data in Git: KPI tracker", Reload shows the new copy; as a Team member (or a read-only token) a read shows "not saved to Git"; with SharePoint unreachable (VPN off) the page still shows the Git copy.
 
 **TC-DPF-02 QE from the QE page** — Req DPF-02, DPF-04, DPF-06, EPS-09 — **UAT** — L1 `dp-bulk.test.mjs` ("DPF-02: the QE comes from the QE page row naming the product (PsName, else Program); the page and its columns chosen in the setup by id (TC-DPF-02)"); `bulk-epics.test.mjs` ("QV-59: IOCC releases in bulk — …"); E2E `qe-page.e2e.mjs` ("TC-DPF-02: the Tool Owner sets the DP bulk Epic’s QE page (Resource Mapping by default) and its columns; the DP table and DP bulk Create Features take each release’s QE from the page"). The tests also cover: product matched exactly and as whole words, hidden rows left out, a page or column not there, a renamed column; a name without an email and an unmapped product are skipped with the reason.
 
@@ -5504,7 +5496,7 @@ Browser check with the real team (UAT, day 11): create the QE list from the team
 - Opened from file:// with every request refused, it draws the tiles and tables.
 - By team member, with names, overwrites the same file with the names and the warning banner.
 - A People Manager's button is disabled with the reason.
-Browser check: Team Capacity, the KPI tracker, a stream's Release page and Backlog Health each offer the button and publish their own file.
+Browser check: Team Capacity, a stream's Release page and Backlog Health each offer the button and publish their own file.
 
 **TC-PUB-07 A report page's file target id** — Req PUB-11, OND-73 — L1 `publish-report.test.mjs` ("PUB-11, OND-73: a report page’s file target id is one the browser’s file picker and the desktop app accept, one per page and stream, never an On-Demand page’s (TC-PUB-07)": every report page and stream — e.g. "S&S IT", a long or accented name — gets an id the browser's file picker and the desktop app accept, one per page and stream, starting `report--` so never an On-Demand page's; KB-248) ; E2E `publish-report-page.e2e.mjs` (TC-PUB-06: the picker stub refuses an id the browser refuses, as Chromium does).
 
@@ -6769,9 +6761,9 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 
 **TC-PIS-22 The PI as the default period of the Summary dashboard** — Req PIS-15, PIS-13 — L1 `pi-summary-dashboard.test.mjs` ("PIS-13, PIS-15: the period of the Summary’s blocks is the PI by default — its months (and years, also over a year end); a choice of the viewer gives its months and is not the PI (TC-PIS-22)"); browser check: PI Review → Summary with a block over an On-Demand table page whose Date column has rows before, inside and after the PI. Expected: the line under Year / Quarter / Month says "Period: {PI}, {start} – {finish} — the period of the slides" and only the rows of the PI's days count; for a PI ending on 11 Dec, December is among the months; another Month shows that month's rows and the line says the slides keep the PI; Reset filters returns to the PI; nothing is written to Git.
 
-**TC-PIS-23 Every data source of the app, by role** — Req PIS-14 — L1 `pi-summary-dashboard.test.mjs` ("PIS-14: the Summary offers every source of My dashboard’s registry with its area rules — On-Demand table pages, hours, Azure DevOps work … — but not the six twice nor a personal My view; a source the role cannot see is “Not available for your role.”, never another source’s rows (TC-PIS-23)"); browser check: as the Tool Owner, PI Review → Summary → ＋ Add block… → Data source; then as a Team Member open a Summary block over an On-Demand table page. Expected: the list holds the six sources of PIS-01 and the On-Demand table pages, Time Writing hours, Azure DevOps work, capacity, KPI tracker, historical hours, Windchill exports and Azure DevOps queries, no personal My view; the Team Member sees "Not available for your role." and no row; a KPI tracker block not loaded offers Load the KPI tracker.
+**TC-PIS-23 Every data source of the app, by role** — Req PIS-14 — L1 `pi-summary-dashboard.test.mjs` ("PIS-14: the Summary offers every source of My dashboard’s registry with its area rules — On-Demand table pages, hours, Azure DevOps work … — but not the six twice nor a personal My view; a source the role cannot see is “Not available for your role.”, never another source’s rows (TC-PIS-23)"); browser check: as the Tool Owner, PI Review → Summary → ＋ Add block… → Data source; then as a Team Member open a Summary block over an On-Demand table page. Expected: the list holds the six sources of PIS-01 and the On-Demand table pages, Time Writing hours, Azure DevOps work, capacity, historical hours, Windchill exports and Azure DevOps queries, no personal My view; the Team Member sees "Not available for your role." and no row.
 
-**TC-PIS-24 Any block as a slide, with the builder’s rights** — Req PIS-16, PIS-17 — L1 `pi-summary-dashboard.test.mjs` ("PIS-16, PIS-17: a Summary block over an On-Demand table page marked as a slide becomes an Insight slide of the meeting, over the PI’s days, with the builder’s rights; the KPI tracker is read for it at the build (TC-PIS-24)"); browser check: a block over an On-Demand table page and one over the KPI tracker, both ticked as slides of the topic "Quality"; Conduct PI Meeting by the Tool Owner, then by a person without the On-Demand area. Expected: "Quality – Pg 1 / Pg 2" with the page's figures counted on the PI's days; for the second builder the page's Insight says "Not available: the person who built this meeting may not see this data." and holds no figure.
+**TC-PIS-24 Any block as a slide, with the builder’s rights** — Req PIS-16, PIS-17 — L1 `pi-summary-dashboard.test.mjs` ("PIS-16, PIS-17: a Summary block over an On-Demand table page marked as a slide becomes an Insight slide of the meeting, over the PI’s days, with the builder’s rights; a block over the removed KPI tracker says so (TC-PIS-24)"); browser check: a block over an On-Demand table page, ticked as a slide of the topic "Quality"; Conduct PI Meeting by the Tool Owner, then by a person without the On-Demand area. Expected: "Quality – Pg 1 / Pg 2" with the page's figures counted on the PI's days; for the second builder the page's Insight says "Not available: the person who built this meeting may not see this data." and holds no figure.
 
 **TC-PIS-25 Summary dashboard block as a slide, end to end** — Req PIS-14…PIS-18 — **UAT** (UC-56) — E2E `pi-summary-dashboard.e2e.mjs` ("TC-PIS-25: PI Review → Summary is a dashboard — the Tool Owner adds a chart block over an On-Demand table page with the PI as its period, marks it as a slide, and Conduct PI Meeting shows it as “Quality – Pg 1”"); UAT (day 6) on a copy of the team’s data repository with an On-Demand table page:
   1. The Tool Owner opens PI Review → Summary: the existing Insights are unchanged.
@@ -6859,7 +6851,7 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 
 **TC-HLP-03 Ranking, the User guide first** — Req HLP-04 — L1 `ask-the-app.test.mjs` ("HLP-04: ranking — the User guide first for "how do I add a broadcast"; at least half of the words; at most three; best first (TC-HLP-03)"). Expected: "Admin › Broadcasts" is first; never a "What's new" passage first for the sample questions, while one alone is still found; "where do I find Backlog Health", "what is View as" and "how do I connect Azure DevOps" give the guide's section of that name first (Backlog Health with its whole list); the same text in the README comes after the User guide; a passage with one word of three does not count; a feature known by its requirement shows its User guide section first.
 
-**TC-HLP-04 Places a passage names** — Req HLP-05 — L1 `ask-the-app.test.mjs` ("HLP-05: the places a passage names — Admin → Settings page → section and bold pages of the menu, in order, at most three, never a hidden page (TC-HLP-04)"). Expected: "Admin → Pages & reports → Broadcasts" gives the Settings page Pages & reports at its section Broadcasts; "Settings → People & access" the page alone; "**Data & governance → Backlog Health**" Backlog Health; a hidden page (KPI tracker), plain text and a second mention give nothing; at most three.
+**TC-HLP-04 Places a passage names** — Req HLP-05 — L1 `ask-the-app.test.mjs` ("HLP-05: the places a passage names — Admin → Settings page → section and bold pages of the menu, in order, at most three, never a hidden page (TC-HLP-04)"). Expected: "Admin → Pages & reports → Broadcasts" gives the Settings page Pages & reports at its section Broadcasts; "Settings → People & access" the page alone; "**Data & governance → Backlog Health**" Backlog Health; plain text and a second mention give nothing; at most three.
 
 **TC-HLP-05 Plain text, cut at 900 characters** — Req HLP-06 — L1 `ask-the-app.test.mjs` ("HLP-06: plain text — no Markdown marks, no HTML, at most 900 characters cut at a line or sentence; the source path (TC-HLP-05)"). Expected: bold, italic, code and links become their words, an image is left out, an HTML tag in a document stays visible text; a long passage is cut at a sentence end with " …"; no answer to three questions holds Markdown; the drawer renders a passage as one text child (no innerHTML, no Markdown renderer). Inspection: `src/components/AskTheApp.tsx`.
 
@@ -6949,6 +6941,7 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | NAV-62 | TC-NAV-60, TC-NAV-61 |
 | NAV-65 | TC-NAV-65 |
 | NAV-100 | TC-NAV-66 |
+| NAV-101 | TC-NAV-67 |
 | NAV-102 | TC-NAV-68 |
 | NAV-63 | TC-NAV-64 |
 | CON-01…03 | TC-CON-01 |
@@ -7273,7 +7266,7 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | GIT-13 | TC-GIT-06, TC-GIT-17 |
 | GIT-14 | TC-GIT-07, TC-GIT-38 |
 | GIT-16 | TC-GIT-09 |
-| GIT-17, HIS-04, MYD-09, KPT-03, CON-88, PCK-08 | TC-GIT-10, TC-GIT-47 |
+| GIT-17, HIS-04, MYD-09, CON-88, PCK-08 | TC-GIT-10, TC-GIT-47 |
 | GIT-18, GIT-20 | TC-GIT-11, TC-GIT-14, TC-GIT-15 |
 | GIT-21 | TC-GIT-13 |
 | GIT-22 | TC-GIT-14 |
@@ -7311,7 +7304,7 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | DSK-07…10 | TC-DSK-03 |
 | DSK-11 | TC-PIR-05 |
 | DSK-16 | TC-DSK-07 |
-| DSK-17 | TC-KPT-01 |
+| DSK-17 | TC-NAV-67 |
 | SMP-01…04 | TC-SMP-01 |
 | SMP-05 | TC-SMP-02 |
 | SMP-06 | TC-SMP-02 |
@@ -7435,7 +7428,6 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | MYD-16 | TC-MYD-07, TC-MYD-08 |
 | MYD-17 | TC-MYD-07, TC-MYD-08, TC-QV-82 |
 | MYD-18 | TC-MYD-07, TC-MYD-08 |
-| MYD-20 | TC-MYD-08 |
 | MYD-21 | TC-MYD-08 |
 | MYD-22 | TC-MYD-08 |
 | MYD-23 | TC-MYD-07, TC-MYD-09, TC-MYD-11 |
@@ -7521,11 +7513,6 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | ACT-51 | TC-ACT-45 |
 | ACT-52 | TC-ACT-46 |
 | ACT-53 | TC-ACT-47 |
-| KPT-01 | TC-KPT-01 |
-| KPT-02 | TC-KPT-02 |
-| KPT-03 | TC-KPT-03 |
-| KPT-04 | TC-KPT-01 |
-| KPT-05 | TC-KPT-03, TC-GIT-11 |
 | DPF-02 | TC-DPF-02 |
 | DPF-03 | TC-DPF-03 |
 | DPF-04 | TC-DPF-04, TC-QV-40, TC-NAV-59 |
@@ -8329,7 +8316,6 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | LST-13 | TC-LST-08, TC-LST-09, TC-LST-10 |
 | LST-14 | TC-LST-09 |
 | LST-15 | TC-LST-11, TC-LST-09 |
-| IF-05 | TC-KPT-02 |
 | NFR-02 | TC-STO-01 |
 | NFR-03…05 | TC-DSK-02, TC-INS-01 |
 | NFR-06 | TC-INS-02 |
@@ -8643,7 +8629,7 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 
 | Use case | Test cases |
 |---|---|
-| UC-01 | TC-CON-168, TC-NAV-68, TC-CON-166, TC-CON-167, TC-NAV-66, TC-NAV-01…06, TC-NAV-33, TC-NAV-37, TC-UI-01, TC-UI-02, TC-UI-03, TC-CON-36, TC-CON-38, TC-NAV-38, TC-NAV-39, TC-NAV-40, TC-NAV-41, TC-NAV-42, TC-NAV-45, TC-NAV-46, TC-NAV-47, TC-NAV-48, TC-UI-09, TC-UI-10, TC-UI-11, TC-UI-12, TC-NAV-50, TC-SET-08, TC-NAV-51, TC-NAV-52, TC-NAV-53, TC-NAV-54, TC-NAV-56, TC-NAV-57, TC-UI-37, TC-UI-38, TC-NAV-65, TC-UI-68 |
+| UC-01 | TC-NAV-67, TC-CON-168, TC-NAV-68, TC-CON-166, TC-CON-167, TC-NAV-66, TC-NAV-01…06, TC-NAV-33, TC-NAV-37, TC-UI-01, TC-UI-02, TC-UI-03, TC-CON-36, TC-CON-38, TC-NAV-38, TC-NAV-39, TC-NAV-40, TC-NAV-41, TC-NAV-42, TC-NAV-45, TC-NAV-46, TC-NAV-47, TC-NAV-48, TC-UI-09, TC-UI-10, TC-UI-11, TC-UI-12, TC-NAV-50, TC-SET-08, TC-NAV-51, TC-NAV-52, TC-NAV-53, TC-NAV-54, TC-NAV-56, TC-NAV-57, TC-UI-37, TC-UI-38, TC-NAV-65, TC-UI-68 |
 | UC-02 | TC-STR-47, TC-CON-165, TC-STR-18, TC-STR-19, TC-STR-21, TC-STR-22, TC-STR-23, TC-STR-24, TC-STR-25, TC-STR-26, TC-STR-27, TC-STR-28, TC-STR-32, TC-STR-33, TC-STR-34, TC-STR-35, TC-STR-36, TC-STR-37, TC-STR-38, TC-STR-39, TC-CON-01…07, TC-CON-160, TC-CON-162, TC-CON-17…19, TC-CON-44, TC-CON-28, TC-NAV-02, TC-NAV-34, TC-QV-14, TC-QV-16, TC-QV-23, TC-CON-46, TC-QV-25, TC-CON-47, TC-QV-38, TC-QV-39, TC-QV-40, TC-FET-11, TC-FET-13, TC-FET-14, TC-STR-02, TC-STR-03, TC-CON-75, TC-CON-76, TC-CON-77, TC-CON-78, TC-CON-79, TC-CON-80, TC-CON-100, TC-CON-101, TC-CON-103, TC-STR-12…14, TC-STR-16, TC-CON-128, TC-CON-124…127, TC-STR-42…46 |
 | UC-03 | TC-CON-03, TC-FET-01…06, TC-FET-09, TC-FET-12, TC-FET-15, TC-FET-16 |
 | UC-04 | TC-TWN-01, TC-TWN-02, TC-MON-01…06, TC-MON-09, TC-MON-10, TC-MON-11, TC-ATM-19, TC-BKL-18, TC-ACT-14, TC-ACT-15, TC-ACT-16, TC-ACT-17, TC-ACT-18…22, TC-ACT-23, TC-CAP-35, TC-BKL-29, TC-BKL-31, TC-BKL-33, TC-NAV-51, TC-SPD-07, TC-SPD-08, TC-MON-12, TC-MON-13, TC-BKL-55 |
@@ -8668,7 +8654,6 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | UC-26 | TC-CON-102, TC-MYD-01…05, TC-MYD-07, TC-MYD-08, TC-MYD-09, TC-MYD-10, TC-MYD-11, TC-MYD-15, TC-MYD-16, TC-MYD-17, TC-MYD-18, TC-MYD-19, TC-MYD-20, TC-MYD-21, TC-QV-31, TC-QV-32, TC-QV-33, TC-QV-34, TC-QV-35, TC-QV-36, TC-QV-37, TC-QV-47, TC-QV-48, TC-QV-57, TC-QV-58, TC-QV-59, TC-QV-65…69, TC-UI-17, TC-QV-82, TC-QV-86…90, TC-QV-91, TC-QV-92, TC-QV-95, TC-QV-98, TC-MYD-22, TC-MYD-23, TC-MYD-24, TC-MYD-25, TC-QV-100, TC-QV-101, TC-QV-102, TC-QV-103, TC-UI-66 |
 | UC-27 | TC-HIS-01…11, TC-PIR-158, TC-CAP-49 |
 | UC-28 | TC-ACT-01…12, TC-ACT-24, TC-ACT-25, TC-ACT-30, TC-ACT-31, TC-ACT-32…45, TC-BKL-16, TC-BKL-17, TC-BKL-18, TC-ATM-21, TC-BKL-49, TC-MON-13, TC-ACT-47, TC-NAV-59 |
-| UC-31 | TC-KPT-01…03 |
 | UC-32 | TC-DPF-01…04, TC-DPF-05, TC-DPF-06, TC-DPF-07, TC-DPF-08, TC-DPF-09, TC-DPF-10, TC-DPF-11, TC-DPF-12…16, TC-DPF-17, TC-DPF-18, TC-UI-26, TC-MON-12 |
 | UC-33 | TC-CNB-01, TC-CNB-02 |
 | UC-34 | TC-EPS-01, TC-EPS-02, TC-EPS-03, TC-EPS-04, TC-EPS-05, TC-EPS-07, TC-EPS-08, TC-EPS-09, TC-EPS-10 |

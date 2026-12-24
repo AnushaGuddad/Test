@@ -62,7 +62,7 @@ export function PagesMenuPage({ git, store, menu, viewer, onOpen, onAddPage, dup
   // PGB-20: deleting a page — the Tool Owner only (others hide it, PGB-19).
   const deleteBlock = gitReason || deleteReason(viewer)
   const convertReason = gitReason || (viewer.manager && !viewer.readOnly ? '' : 'Only a Tool Owner (“Manage pages and menu groups”) converts a page to row files.')
-  const timeoutReason = gitReason || (viewer.readOnly ? 'Read only: the access roles are not loaded yet, so nothing can be changed here.' : viewer.manager || viewer.can('storage.shared') ? '' : 'Only an Admin (“Shared setup in Git, master data, audit, KPI tracker”) or a Tool Owner changes the row lock timeout.')
+  const timeoutReason = gitReason || (viewer.readOnly ? 'Read only: the access roles are not loaded yet, so nothing can be changed here.' : viewer.manager || viewer.can('storage.shared') ? '' : 'Only an Admin (“Shared setup in Git, master data, audit”) or a Tool Owner changes the row lock timeout.')
   const addReason = gitReason || (addable.length || (viewer.manager && !viewer.readOnly) ? '' : viewer.readOnly ? addPageReason(viewer, layout, 'on-demand') : 'You co-own no group that accepts added pages. A Tool Owner adds pages anywhere and names the co-owners of each group.')
 
   async function saveLayout(next: MenuLayout, label: string, message: string) {

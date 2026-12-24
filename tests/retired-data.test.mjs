@@ -20,7 +20,7 @@ test('NAV-54: QE Mapping is no longer a page — not in the menu, Data & governa
 })
 
 test('GIT-28: only the retired files can be deleted this way; the notice, the copy and the commit name them (TC-GIT-23)', () => {
-  assert.deepEqual(retiredFiles, [{ name: 'qe-mapping.json', label: 'QE Mapping' }])
+  assert.deepEqual(retiredFiles, [{ name: 'qe-mapping.json', label: 'QE Mapping' }, { name: 'kpi-tracker.json', label: 'KPI tracker' }])
   assert.ok(isRetiredFile('qe-mapping.json'))
   for (const name of ['planning-data.json', 'access.json', '../qe-mapping.json', 'data/qe-mapping.json', 'QE-MAPPING.JSON']) assert.equal(isRetiredFile(name), false, name)
   assert.equal(retiredNotice(retiredFiles[0]), 'qe-mapping.json is no longer used by the app — Delete it from Git')

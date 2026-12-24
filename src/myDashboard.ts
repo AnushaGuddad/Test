@@ -1,6 +1,6 @@
 import { clampSize, type GridSize } from './chartSize.ts'
 import { blankBlock, parseDashboard, type BlockType, type DashboardBlock, type Dataset } from './dashboardPages.ts'
-import { capacitySource, completedSource, countedSource, historySource, kpiSource, mySourcePattern, personFieldOf, releasesSource, type SourceEntry } from './dashboardSources.ts'
+import { capacitySource, completedSource, countedSource, historySource, mySourcePattern, personFieldOf, releasesSource, type SourceEntry } from './dashboardSources.ts'
 import type { Me } from './myWork.ts'
 import { maxPageTabs, movePageTab, parsePageTabs, removePageTab, renamePageTab, tabNameProblem, type PageTab } from './pageTabs.ts'
 import { arrangeSections, type SectionLayout } from './personalViews.ts'
@@ -84,7 +84,6 @@ export function myBlankBlock(dataset: Dataset, id: string, type: BlockType = 'kp
   // QV-77: by Month (the month a row was counted in) — an entered row and some Windchill rows carry no Date.
   if (dataset.key === countedSource) return { ...block, period: period('cc-month') }
   if (dataset.key === historySource) return { ...block, measure: 'sum', value: 'hs-actual', period: period('hs-month') }
-  if (dataset.key === kpiSource) return { ...block, measure: 'sum', value: 'kp-value', period: '' }
   if (dataset.key === 'azure:work') return { ...block, period: '', ...(type !== 'kpi' && type !== 'line' && dataset.page.columns.some((column) => column.id === 'aw-state') ? { category: 'aw-state' } : {}) }
   return block
 }
