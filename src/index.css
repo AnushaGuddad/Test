@@ -48,6 +48,7 @@
 * { box-sizing:border-box; }
 body { margin:0; min-width:320px; min-height:100vh; }
 button,input,select,textarea { font:inherit; }
+select { text-overflow:ellipsis; }
 button { cursor:pointer; }
 h1,h2,h3,p { margin-top:0; }
 #root { min-height:100vh; }

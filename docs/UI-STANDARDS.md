@@ -349,7 +349,7 @@ both ⟳ and ↻, both ✕ and ×, both ＋ and +.
   a table's toolbar and its Group by line, the filter rows of People, PI Review, My PI Review, Tool Validations, Insights and
   the Release pages, the period and source bars, the page actions and a panel heading's actions — **every** text, number,
   search and date field, select, `MultiSelect` button, segmented control and button (ghost, text, primary) is
-  **`--control-height` (36 px)** tall, `box-sizing: border-box`, and on one line the **bottoms** line up: a label above a field
+  **`--control-height` (36 px)** tall, `box-sizing: border-box`, without padding above or below so that its text is never cut (UI-88), and on one line the **bottoms** line up: a label above a field
   (PI, Person …) and a label beside it ("Expiring in the next [10] days", "Group by [ ]") both give the same row, a checkbox
   such as Wrap text stands on it at the same height. A button's label **never wraps** (`white-space: nowrap`); the row wraps
   onto a further line only when it must. It is **one shared rule** in `src/fresh.css` (the list of rows beside the rule; a new row

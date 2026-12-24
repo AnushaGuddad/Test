@@ -71,7 +71,7 @@ A page's filter row (not a table's) is a `FilterBar` (UI-49) around those contro
 - [ ] `SectionTabs` / `ResultTabs` only; no tab styling of your own (UI-44) — the chosen tab is marked with `aria-selected`.
 - [ ] A new segmented control is `Segmented` (arrow keys, one Tab stop); a disabled option has its reason in visible text next to it.
 - [ ] Filter bar order: MultiSelect → segmented → search → Reset filters.
-- [ ] Every control of the row is 36 px (`--control-height`) from the shared rule — no `height`, `min-height`, `line-height` or padding tricks on a field or button of a row; the row is a `button-row` group (or a listed row class) so the rule reaches it.
+- [ ] Every control of the row is 36 px (`--control-height`) from the shared rule — no `height`, `min-height`, `line-height` or padding above / below on a field or button of a row (it would cut the text, UI-88); the row is a `button-row` group (or a listed row class) so the rule reaches it.
 - [ ] A table's filter bar is its `DataTable` `toolbar` (a `button-row` group), not a bar above the table; a page's filter row is a `FilterBar` (UI-49); the label of Reset filters is exactly "Reset filters" (the row keeps it in view).
 - [ ] Period defaults to the top-bar month; one period control at most.
 - [ ] An Epic filter is `MultiSelect` with `search` and "#id title" options.
