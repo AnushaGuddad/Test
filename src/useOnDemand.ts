@@ -7,7 +7,7 @@ import { defaultLockSettings, parseLockSettings, serializeLockSettings, type Loc
 import type { GitStorage } from './useGitStorage'
 import { attachLists, resolveLists, type CatalogEntry } from './sharedLists'
 import type { CopySet } from './pageFiles'
-import { lookupPagesOf } from './formulaLookups'
+import { lookupPagesOf, withLookups } from './formulaLookups'
 
 // OND-02, OND-08: the On-Demand pages from Git (one file each in on-demand/), read when Git is connected; the pages last
 // read are kept in this browser so the menu and the pages show while Git is not connected. While the folder holds no
@@ -124,7 +124,7 @@ export function useOnDemand(git: GitStorage, isSample: (id: string) => boolean =
   // OND-39: everyone gets the pages without their hidden rows (table, Insights, exports, dashboards); the table page
   // asks for the full page (full) to list them with Show hidden rows.
   const shown = (page: OnDemandPage) => isSample(page.id) ? samplePage(page) : page
-  const allPages = sortPages(saved.map(apply)).map(shown).map((page) => resolveLists(page, catalog))
+  const allPages = sortPages(saved.map(apply)).map(shown).map((page) => withLookups(resolveLists(page, catalog), lookups))
   const pages = allPages.map(withoutHidden)
   const refuse = (id: string) => { if (isSample(id)) throw new SampleWriteError(stored.current.find((page) => page.id === id)?.name ?? id) }
   const keepHere = (page: OnDemandPage) => {
@@ -213,7 +213,7 @@ export function useOnDemand(git: GitStorage, isSample: (id: string) => boolean =
     lockSettings, saveLockSettings: async (next: LockSettings, message: string) => { const result = await git.writeLockSettings(serializeLockSettings(next), message); setLockSettings(parseLockSettings(result.text)); return result },
     reloadLockSettings: async () => setLockSettings(parseLockSettings((await readLockSettings()).text)),
     full: (id: string) => allPages.find((page) => page.id === id) ?? null,
-    stored: (id: string) => { const found = saved.find((page) => page.id === id); return found ? attachLists(shown(found), catalog) : null },
+    stored: (id: string) => { const found = saved.find((page) => page.id === id); return found ? withLookups(attachLists(shown(found), catalog), lookups) : null },
     isSample, lookups,
     // OND-28: the pending changes of a page (saves that failed before they were queued), and Discard.
     pending: (id: string) => (kept[id] ?? []).filter((entry) => entry.state === 'failed').map(({ label, error }) => ({ label, error })),

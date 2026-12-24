@@ -4,6 +4,8 @@ import { GitConflictError, historyUrl, siblingConfig } from './gitStorage'
 import { kindLabel, playgroundGroup, viewAsPlaygroundReason, type MenuLayout, type Placement } from './menuLayout'
 import { emptyPage, serializeOnDemandPage, withoutHidden, type OnDemandPage } from './onDemand'
 import { defaultLockSettings } from './rowLocks'
+import { withLookups } from './formulaLookups'
+import type { LookupPages } from './onDemandFormula'
 import { emptyPlayground, migrateMyViews, parsePlayground, playgroundPath, privateDashboardReason, privateKinds, privatePageId, privatePagesInOrder, serializePlayground, withPage, withoutPage, type PlaygroundFile } from './playground'
 import type { AzureConnectionProfileSummary } from './azureCredentials'
 import type { GitStorage } from './useGitStorage'
@@ -26,8 +28,10 @@ export interface PlaygroundNeeds {
   git: GitStorage; email: string; viewingAs: boolean; layout: MenuLayout; sharedIds: string[]
   // PGB-94: the person's own views in this browser (SET-17) and their deletion once moved.
   views: AzureConnectionProfileSummary[]; removeView: (id: string) => void
+  // OND-201: the shared pages the formulas of the person's own pages look in.
+  lookups: LookupPages
 }
-export function usePlayground({ git, email: rawEmail, viewingAs, layout, sharedIds, views, removeView }: PlaygroundNeeds) {
+export function usePlayground({ git, email: rawEmail, viewingAs, layout, sharedIds, views, removeView, lookups }: PlaygroundNeeds) {
   const email = playgroundPath(rawEmail) && !viewingAs ? rawEmail.trim().toLowerCase() : ''
   const sample = git.isSample
   const [state, setState] = useState<{ key: string; file: PlaygroundFile; loaded: boolean; error: string; problems: string[] }>(() => ({ key: '', file: cached(email) ?? emptyPlayground(), loaded: false, error: '', problems: [] }))
@@ -113,7 +117,7 @@ export function usePlayground({ git, email: rawEmail, viewingAs, layout, sharedI
   }, [canMigrate, mineIds, email])
 
   const file = state.file
-  const pages = useMemo(() => privatePagesInOrder(file), [file])
+  const pages = useMemo(() => privatePagesInOrder(file).map((page) => withLookups(page, lookups)), [file, lookups])
   const owners = email ? [email] : []
   // The layout the page components read: the shared groups (My Playground's name and place) and the private placements.
   const privateLayout = useMemo<MenuLayout>(() => ({ ...layout, pages: Object.fromEntries(pages.map((page): [string, Placement] => { const placed = file.placements[page.id]; return [page.id, { type: placed?.type ?? 'table-insights', group: playgroundGroup, order: placed?.order ?? 0, icon: placed?.icon ?? '▦', owners }] })) }), [layout, pages, file, owners.join()])  // eslint-disable-line react-hooks/exhaustive-deps

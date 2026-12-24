@@ -232,7 +232,7 @@ export default function App() {
   const viewer: Viewer = { email: viewedEmail, can: access.can, readOnly: access.readOnly, manager: access.sampleOwner || canManagePages(access.policy, access.rights), viewingAs: Boolean(access.viewingAs) }
   // PGB-90…PGB-97 My Playground: the signed-in person's own private pages (never another person's, none in View as); the
   // page components get the private store, layout and rights while one of them is open (the person owns their pages).
-  const playground = usePlayground({ git, email: access.email, viewingAs: Boolean(access.viewingAs), layout: menu.layout, sharedIds: [...onDemand.pages.map((entry) => entry.id), ...Object.keys(menu.layout.pages)], views: azure.connectionProfiles, removeView: azure.removeConnection })
+  const playground = usePlayground({ git, email: access.email, viewingAs: Boolean(access.viewingAs), layout: menu.layout, sharedIds: [...onDemand.pages.map((entry) => entry.id), ...Object.keys(menu.layout.pages)], views: azure.connectionProfiles, removeView: azure.removeConnection, lookups: onDemand.lookups })
   const privatePage = playground.pages.find((entry) => entry.id === onDemandId)
   const onDemandPage = privatePage ?? sharedOnDemandPage
   const privateViewer: Viewer = { email: access.viewingAs ? '' : access.email.trim().toLowerCase(), can: access.can, readOnly: Boolean(access.viewingAs), manager: true, viewingAs: Boolean(access.viewingAs) }

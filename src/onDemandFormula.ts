@@ -10,8 +10,8 @@ import { formatInteger } from './format.ts'
 //     IF(condition, then, else), = <> < <= > >=, AND(…), OR(…), NOT(x); text joined with & and "text in quotes".
 //   - Date functions (OND-152): EDATE, EOMONTH, YEAR, MONTH, DAY, DATE, DATEDIF — a fixed list in this parser, whole-month
 //     arithmetic in UTC (the day is kept or cut to the month's last), decimals cut towards zero, as Excel does.
-//   - XLOOKUP / VLOOKUP (QFC-19): a value from an On-Demand page, only where the caller gives the pages (LookupPages) —
-//     the Formula columns of the Source data and Releases tables; the page and its columns are named as text in quotes.
+//   - XLOOKUP / VLOOKUP (QFC-19): a value from an On-Demand page, where the caller gives the pages (LookupPages): On-Demand
+//     tables (OND-201), the Source data and Releases tables; the page and its columns are named as text in quotes.
 //   - Column references: [Column name] while edited (any case), {column id} in the page file, so renaming a column keeps
 //     the formula working (formulaToStored / formulaFromStored).
 //   - Every formula is checked when it is saved (compileFormula: syntax, unknown column, wrong types, a cycle between
@@ -287,7 +287,7 @@ export type Compiled = { ok: true; ast: FormulaNode; refs: string[]; type: Resul
 type LookupColumn = LookupPage['columns'][number]
 const quoted = (names: string[]) => names.slice(0, 12).map((name) => `“${name}”`).join(', ') + (names.length > 12 ? ', …' : '')
 function lookupTarget(node: Extract<FormulaNode, { k: 'look' }>, lookups: LookupPages | undefined): { page: LookupPage; search: LookupColumn; give: LookupColumn } {
-  if (!lookups) return fail(`${node.name} works in the Formula columns of the Source data and Releases tables, not here.`)
+  if (!lookups) return fail(`${node.name} cannot look in an On-Demand page here.`)
   const literal = (arg: FormulaNode, what: string) => arg.k === 'str' && arg.v.trim() ? arg.v : fail(`${what} of ${node.name} is written in double quotes: ${lookupSyntax[node.name]}.`)
   const pageName = literal(node.args[1], 'The page'), found = lookups.pages.filter((page) => sameName(page.name, pageName))
   if (!found.length) return fail(lookups.ready ? `“${pageName}” is not an On-Demand page. ${lookups.pages.length ? `The pages are ${quoted(lookups.pages.map((page) => page.name))}.` : 'There is no On-Demand page.'}` : `The On-Demand page “${pageName}” is not loaded yet.`)
