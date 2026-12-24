@@ -21,9 +21,9 @@ const epicId = 15000
 const policy = () => { const value = defaultPolicy(); value.defaultRole = 'Team Member'; value.members = { [owner]: ['Tool Owner'] }; return serializeAccess(value) }
 // The QE page: made-up platforms and QEs (one QE given by email, so the pop-up can preselect the person).
 const resourceMapping = () => JSON.stringify({ schema: 1, kind: 'on-demand-page', id: 'resource-mapping', name: 'Resource Mapping', description: 'Which QE covers which platform', keyPrefix: 'RM', insights: [],
-  columns: [{ id: 'c1', name: 'Platform', type: 'text', options: [], required: true }, { id: 'c2', name: 'QE', type: 'text', options: [], required: false }],
+  columns: [{ id: 'c1', name: 'Platform', type: 'text', options: [], required: true }, { id: 'c2', name: 'QE', type: 'text', options: [], required: false }, { id: 'c3', name: 'Possible QE', type: 'text', options: [], required: false }],
   rows: [
-    { id: 'r1', key: 'RM-261120-A1B2', seq: 1, addedBy: owner, addedAt: '2026-11-20T08:00:00.000Z', cells: { c1: 'Dose Planning', c2: 'asha.example@example.com' } },
+    { id: 'r1', key: 'RM-261120-A1B2', seq: 1, addedBy: owner, addedAt: '2026-11-20T08:00:00.000Z', cells: { c1: 'Dose Planning', c2: 'asha.example@example.com', c3: 'Cara Example, Dev Example' } },
     { id: 'r2', key: 'RM-261120-C3D4', seq: 2, addedBy: owner, addedAt: '2026-11-20T08:05:00.000Z', cells: { c1: 'Treatment Planning System', c2: 'Ben Example' } },
   ] })
 const layout = () => JSON.stringify({ schema: 1, kind: 'menu-layout', groups: {}, pages: { 'resource-mapping': { type: 'table', group: 'on-demand', order: 1, icon: '▦', owners: [] } } })
@@ -78,12 +78,13 @@ test('TC-DPF-02: the Tool Owner sets the DP bulk Epic’s QE page (Resource Mapp
   assert.match(await text(fields), /Default: the page named “Resource Mapping”\. Choose its columns to use it\./)
   await fields.getByLabel('Column with the Platform / Product').selectOption({ label: 'Platform' })
   await fields.getByLabel('Column with the QE').selectOption({ label: 'QE' })
+  await fields.getByLabel('Column with the Possible QE').selectOption({ label: 'Possible QE' })
   await page.locator('.qe-page-fields small', { hasText: 'Default:' }).waitFor({ state: 'detached' })
   await shoot(page, 'epic-setup-qe-page', page.locator('.efe-main'))
   await page.getByRole('region', { name: 'Unsaved changes' }).getByRole('button', { name: 'Save to Git' }).click()
   await page.locator('.efe-main .notice', { hasText: 'Saved to Git.' }).waitFor()
   const saved = JSON.parse(gh.read('feature-setup.json')).epics.find((entry) => entry.epicId === epicId)
-  assert.deepEqual(saved.qePage, { pageId: 'resource-mapping', matchColumn: 'c1', qeColumn: 'c2' }, 'stored by id')
+  assert.deepEqual(saved.qePage, { pageId: 'resource-mapping', matchColumn: 'c1', qeColumn: 'c2', possibleColumn: 'c3' }, 'stored by id')
 
   // (2) Release Details → DP: the QE column from the page, then Create Features prefilled from it.
   await page.locator('.sidebar nav button').filter({ hasText: /(^|[^A-Za-z])Digital Platform$/ }).first().click()
@@ -98,6 +99,10 @@ test('TC-DPF-02: the Tool Owner sets the DP bulk Epic’s QE page (Resource Mapp
   assert.equal(await qeOf('Dose Planning'), 'asha.example@example.com')
   assert.equal(await qeOf('Planning System'), 'Ben Example', 'whole words inside the page’s name')
   assert.equal(await qeOf('Unmapped Tool'), '')
+  const possibleAt = headers.indexOf('Possible QEs')
+  const possibleOf = async (name) => (await releases.locator('tbody tr', { hasText: name }).first().locator('td').nth(possibleAt).innerText()).trim()
+  assert.equal(await possibleOf('Dose Planning'), 'Cara Example, Dev Example', 'DPF-03: from the page')
+  assert.equal(await possibleOf('Planning System'), '')
   await releases.getByRole('button', { name: 'Select all shown', exact: true }).click()
   await releases.getByRole('button', { name: /^Create Features \(\d+\)$/ }).click()
   const dialog = page.getByRole('dialog').filter({ hasText: /Create Features for \d+ Digital Platform release/ })

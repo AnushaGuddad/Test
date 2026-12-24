@@ -29,7 +29,7 @@ export interface TitleField { label: string; source: string }
 // them), no longer used. Used by Release Details → DP (QE, possible QEs, Create Features); built-in values when the setup has none.
 export interface ReleaseTypeSetup { featureDoD: string; stories: StoryTemplate[] }
 export interface QeMapColumns { matchColumn: string; qeColumn: string }
-export interface QePageSetting { pageId: string; matchColumn: string; qeColumn: string }
+export interface QePageSetting { pageId: string; matchColumn: string; qeColumn: string; possibleColumn?: string }
 export interface EpicSetup { epicId: number; epicTitle: string; inherits?: InheritField[]; featureDoD: string; stories: StoryTemplate[]; timeWritingStory: TimeWritingStoryTemplate; task: TaskTemplate; titleFields?: TitleField[]; qeColumns?: QeMapColumns; qePage?: QePageSetting; classSets?: Record<string, ReleaseTypeSetup>; completeChildren?: false }
 // CON-95: the shared file may hold defaults for all Epics; an Epic's setup (shared or mine) may leave fields to the
 // layer above (inherits): Built in → All Epics → Epic (shared) → Mine.
@@ -152,8 +152,8 @@ const idOf = (value: unknown) => typeof value === 'string' && /^[a-z0-9][a-z0-9-
 const columnIdOf = (value: unknown) => typeof value === 'string' && /^[A-Za-z0-9][\w-]{0,39}$/.test(value) ? value : ''
 function cleanQePage(input: unknown): QePageSetting | undefined {
   const value = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>
-  const pageId = idOf(value.pageId), matchColumn = columnIdOf(value.matchColumn), qeColumn = columnIdOf(value.qeColumn)
-  return pageId && matchColumn && qeColumn ? { pageId, matchColumn, qeColumn } : undefined
+  const pageId = idOf(value.pageId), matchColumn = columnIdOf(value.matchColumn), qeColumn = columnIdOf(value.qeColumn), possibleColumn = columnIdOf(value.possibleColumn)
+  return pageId && matchColumn && qeColumn ? { pageId, matchColumn, qeColumn, ...(possibleColumn ? { possibleColumn } : {}) } : undefined
 }
 export function cleanSetup(input: Partial<Record<keyof EpicSetup, unknown>>): EpicSetup | null {
   const epicId = Number(input.epicId)

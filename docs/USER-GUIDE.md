@@ -1693,11 +1693,12 @@ Every Release page looks the same, top to bottom:
 1. **QE from page** — the page named *Resource Mapping* is already chosen ("Default: …"); pick another page if needed.
 2. **Column with the Platform / Product** — the column that names the product (Digital Platform: the release's PsName, else its Program; Interoperability: the release name).
 3. **Column with the QE** — a Text or Dropdown column; with a built-in list, the person's name as the list shows it now.
-4. **Save to Git**.
+4. **Column with the Possible QE** (Digital Platform, optional) — fills the table's **Possible QEs** column. Not set: that column stays empty.
+5. **Save to Git**.
 
 The columns are remembered by their id, so renaming a column on the page keeps the setup. A row whose product is not on the page says *"no QE on the QE page for this product"*; pick the person in its drop-down and it is created. If the setup still shows *"The old QE Mapping columns (…) need choosing again on the QE page."*, it was set up for the removed QE Mapping: choose the page and its columns again.
 
-*DPF-02, EPS-09*
+*DPF-02, DPF-03, EPS-09*
 
 #### Digital Platform milestone Sprints
 
