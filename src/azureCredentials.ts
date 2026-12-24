@@ -62,6 +62,8 @@ const readServerPats = (storage: Pick<Storage, 'getItem'>): Record<string, strin
 // never carried to another server.
 export const tokenOnServer = (profile: Pick<AzureConnectionProfile, 'url' | 'baseUrl' | 'token'> | null | undefined, key: string) => profile && key && serverKey(profile).toLowerCase() === key.toLowerCase() ? profile.token : ''
 export function loadServerPat(key: string, storage: Pick<Storage, 'getItem'> = localStorage) { return readServerPats(storage)[key.toLowerCase()] ?? '' }
+// NAV-103: the dev.azure.com organizations a PAT is saved for here (names only), also before any connection is known.
+export const savedCloudOrganizations = (storage: Pick<Storage, 'getItem'> = localStorage) => Object.keys(readServerPats(storage)).flatMap((key) => { const name = /^https:\/\/dev\.azure\.com\/([^/]+)$/.exec(key)?.[1]; try { return name ? [decodeURIComponent(name)] : [] } catch { return [] } })
 export function saveServerPat(key: string, token: string, storage: Pick<Storage, 'getItem' | 'setItem'> = localStorage) {
   if (!key) return
   const pats = readServerPats(storage), clean = token.trim(), previous = pats[key.toLowerCase()] ?? ''

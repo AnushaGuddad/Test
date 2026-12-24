@@ -17,7 +17,7 @@ The first time you open the app, **Get started** lists what to set up, in order.
 ![The Get started pop-up](user-guide/images/get-started.png)
 
 1. **Connect Git storage.** Paste your GitHub token and press **Connect**. The team's connections, roles and setup are loaded.
-2. **Enter your Azure DevOps token (PAT)** and press **Save PAT**. You enter one PAT per server.
+2. **Enter your Azure DevOps token (PAT)** and press **Save PAT**. You enter one PAT per server. You can do this before step 1: type your organization as well.
 3. **Your work email** is read from that token by itself. The app uses it to find your work.
 4. **Fetch data** with **Fetch now**.
 

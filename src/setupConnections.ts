@@ -18,6 +18,13 @@ export function setupConnectionKey(row: Pick<SetupConnection, 'type' | 'serverUr
   if (row.type === 'git') return gitConnectionKey
   try { const base = collectionUrlFrom(row.serverUrl ?? '', row.organization ?? ''); return serverKey({ url: base, ...(isCloudBase(base) ? {} : { baseUrl: base }) }) } catch { return '' }
 }
+// NAV-103: the key of a dev.azure.com organization, from its name or its pasted address; '' when it is neither.
+export function cloudKey(value: string): string {
+  const text = value.trim(), pasted = /^(?:https:\/\/)?dev\.azure\.com\/([^/?#]+)/i.exec(text)
+  let organization = text
+  if (pasted) try { organization = decodeURIComponent(pasted[1]) } catch { return '' }
+  return /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test(organization) ? setupConnectionKey({ type: 'ado', organization }) : ''
+}
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
 
 // Read field by field: an unknown type, a server without a usable address and a second row of one place are dropped; so

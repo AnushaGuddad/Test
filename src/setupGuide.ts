@@ -11,6 +11,8 @@ export interface SetupFacts {
   fetched: boolean; sample: boolean
   region?: string; canManage: boolean
   fetchProblem?: FetchProblemKind
+  // NAV-103: the dev.azure.com organizations whose token is already saved here.
+  organizations?: string[]
 }
 export type StepState = 'done' | 'todo' | 'blocked'
 // NAV-41: why the Time Writing data could not be fetched — 'auth' (no, wrong or expired token), 'network' (no
@@ -25,7 +27,7 @@ export function fetchProblemKind(message: string): FetchProblemKind {
 // input (NAV-38): the token the step needs, entered in the pop-up itself. connection: its row of the shared list, whose
 // name is the title, whose instructions are shown as the help text and whose link opens the token page.
 export type SetupInput = 'git-token' | 'pat'
-export interface SetupStep { id: string; title: string; why: string; how: string[]; state: StepState; required: boolean; tab?: SettingsTab; section?: string; action?: 'fetch'; input?: SetupInput; connection?: SetupRow; needsEmail?: boolean }
+export interface SetupStep { id: string; title: string; why: string; how: string[]; state: StepState; required: boolean; tab?: SettingsTab; section?: string; action?: 'fetch'; input?: SetupInput; connection?: SetupRow; needsEmail?: boolean; askOrganization?: { saved: string[] } }
 
 export function setupSteps(facts: SetupFacts): SetupStep[] {
   const has = (row: SetupRow) => facts.tokens.includes(row.key)
@@ -53,11 +55,12 @@ export function setupSteps(facts: SetupFacts): SetupStep[] {
     }
   }
   const steps = facts.connections.map(step)
-  // Without a Time Writing connection there is no server to enter a token for: it comes with the Git storage.
+  // NAV-103: without a Time Writing connection (it comes with the Git storage) the step asks for the organization too, so
+  // the token can be saved or replaced at any time; the connection finds it under the same server.
   if (!timeWriting) steps.push({
-    id: 'pat', title: 'Azure DevOps · Time Writing', required: true, tab: 'my', section: 'servers', state: 'todo',
-    why: 'The Time Writing connection comes with the shared setup: connect the Git storage first.',
-    how: ['Without Git storage: Admin → Streams → Stream mapping, set up Time Writing (server https://dev.azure.com, your organization, project and team).'],
+    id: 'pat', title: 'Azure DevOps · Time Writing', required: true, tab: 'my', section: 'servers', state: 'todo', input: 'pat', askOrganization: { saved: facts.organizations ?? [] },
+    why: 'The project and team come with the shared setup in Git storage. You can save or replace your token before that; it stays in this browser only.',
+    how: ['Type the organization (the name after dev.azure.com/) and paste the token, scope Work Items: Read & write. Press Save PAT.', 'The step turns Done when the Git storage is connected.', 'Without Git storage: Admin → Streams → Stream mapping, set up Time Writing (server https://dev.azure.com, your organization, project and team).'],
   })
   return [
     ...steps,
