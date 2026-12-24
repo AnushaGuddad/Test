@@ -1,3 +1,4 @@
+import { useAskedTab } from '../askedTab'
 import { FilterBar } from '../components/FilterBar'
 import { streamLabel } from '../streams'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
@@ -136,7 +137,8 @@ export function DashboardPage({ month, azure, store, my, views, navigate, canSet
     return draft
   })
   const bands: Bands = { overloadedAt: settings.overloadedAt, availableBelow: settings.availableBelow, thresholds: thresholdsOf(settings) }
-  const [saved, setSaved] = useState(() => load(month, views?.filter('dashboard', (value) => value)))
+  const asked = useAskedTab('overview'), askedTab = tabs.find(([key]) => key === asked)?.[0]
+  const [saved, setSaved] = useState(() => { const value = load(month, views?.filter('dashboard', (entry) => entry)); return askedTab && !only ? { ...value, tab: askedTab } : value })
   const update = (next: Partial<Saved>) => setSaved((current) => { const value = { ...current, ...next }; try { localStorage.setItem(storageKey, JSON.stringify(value)) } catch { /* convenience only */ } views?.setFilter('dashboard', value); return value })
   const setFilter = (change: Partial<DashboardFilter>) => update({ filter: { ...saved.filter, ...change } })
   const today = utcToday()

@@ -44,7 +44,7 @@ test('MOV-08: the guide for the move names every step the app and the workflow n
   // An installed desktop app updates only to a higher build number, which starts again in a new repository.
   assert.match(read('electron/desktop-update.cjs'), /file\.buildNumber > current\.buildNumber/)
   assert.match(guide, /build numbers start\s+again at 1/)
-  assert.match(read('src/docs/index.ts'), /file: 'MOVE-GUIDE\.md'/, 'shown on the Documentation page')
+  assert.match(read('src/docs/list.ts'), /file: 'MOVE-GUIDE\.md'/, 'shown on the Documentation page')
   assert.equal(guide.includes(/builtInRepo\s*=\s*'([^']+)'/.exec(read('src/appLocation.ts'))[1]), false)
   assert.doesNotMatch(guide, /ghp_|github_pat_|-----BEGIN|password\s*[:=]/i)
 })

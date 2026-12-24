@@ -1,6 +1,6 @@
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
-import { actionRow, cachedRoles, closeColumnOptions, infoText, loadSample, sampleOnGitState, navigate, openColumnOptions, openGitStorage, openPage, openPerson, openSampleOnGit, openSection, peopleSource, profileItem, rolesFile, startApp, text, toggleFilter } from './helpers.mjs'
+import { actionRow, cachedRoles, closeColumnOptions, infoText, loadSample, sampleOnGitState, navigate, openColumnOptions, openGitStorage, openPage, openPerson, openSampleOnGit, openSection, peopleSource, profileItem, rolesFile, startApp, text, toggleFilter, openPiSetup } from './helpers.mjs'
 import { fakeGitHub } from './fakeGitHub.mjs'
 import { defaultGitRepository } from '../src/gitStorage.ts'
 // UI-84: the app's own confirmation pop-up (not the browser's box): wait for it by its question, click its action.
@@ -37,7 +37,7 @@ test('TC-NAV-48: the profile at the top right holds My settings, the view switch
   // NAV-48: the profile menu.
   await page.locator('header.topbar').getByRole('button', { name: /^Profile/ }).click()
   const menu = page.getByRole('menu', { name: 'Profile' })
-  assert.deepEqual((await menu.getByRole('menuitem').allInnerTexts()).map((entry) => entry.replace(/^\S+\s*/, '').trim()), ['My settings', 'Look & feel', 'Classic view', 'Search settings', 'Customize menu', 'Take the tour', 'User guide'])
+  assert.deepEqual((await menu.getByRole('menuitem').allInnerTexts()).map((entry) => entry.replace(/^\S+\s*/, '').trim()), ['My settings', 'Look & feel', 'Classic view', 'Search pages and settings', 'Customize menu', 'Take the tour', 'User guide'])
   await page.keyboard.press('Escape')
   assert.equal(await menu.count(), 0, 'Escape closes it')
   // NAV-49: the footer — version and build — at the end of the page; the page content ends where the footer starts.
@@ -927,9 +927,8 @@ test('TC-SET-06: Admin lists the shared setup pages, My settings opens from your
   // SET-42: the PI Review form is a tab of PI Review setup.
   await navigate(page, 'Feature setup')
   assert.deepEqual((await sections.getByRole('tab').allInnerTexts()).map((label) => label.trim()), ['Setup per Epic', 'Lists', 'User Story templates', 'Hours per User Story'])
-  await navigate(page, 'PI Review setup')
-  assert.equal(await text(page.locator('header.topbar h1')), 'PI Review setup')
-  assert.deepEqual((await sections.getByRole('tab').allInnerTexts()).map((label) => label.trim()), ['Dates and reminders', 'Review form', 'Meeting presentation', 'Teams', 'PowerPoint template'])
+  await openPiSetup(page)
+  assert.deepEqual((await page.getByRole('navigation', { name: 'Setup sections' }).getByRole('link').allInnerTexts()).map((label) => label.trim()), ['Dates and reminders', 'Review form', 'Meeting presentation', 'Teams', 'PowerPoint template'])
   assert.deepEqual(errors, [])
   await context.close()
 })
@@ -2032,10 +2031,10 @@ test('TC-ADM-02: Admin → Overview lists what to set up with links (and the bul
   assert.equal(await text(page.locator('header.topbar h1')), 'Streams')
   assert.equal(await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab', { name: 'Bulk creation' }).getAttribute('aria-selected'), 'true', 'the fix opens the section')
   await page.keyboard.press('Control+k')
-  const search = page.getByRole('dialog').filter({ hasText: 'Search settings' })
-  await search.getByLabel('Search settings').fill('pat')
+  const search = page.getByRole('dialog').filter({ hasText: 'Search pages and settings' })
+  await search.getByLabel('Search pages and settings').fill('pat')
   assert.match(await text(search.getByRole('listbox')), /^Connections/)
-  await search.getByLabel('Search settings').press('Enter')
+  await search.getByLabel('Search pages and settings').press('Enter')
   assert.equal(await text(page.locator('header.topbar h1')), 'My settings')
   assert.equal(await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab', { name: 'Connections' }).getAttribute('aria-selected'), 'true')
   // History needs its permission (CON-101): the roles file read earlier, kept in this browser.
@@ -2054,9 +2053,9 @@ test('TC-NAV-45: My page usage is off by default; turned on, it counts the pages
   const { page, context, errors } = await openPage(app)
   const openUsage = async () => {
     await page.keyboard.press('Control+k')
-    const search = page.getByRole('dialog').filter({ hasText: 'Search settings' })
-    await search.getByLabel('Search settings').fill('page usage')
-    await search.getByLabel('Search settings').press('Enter')
+    const search = page.getByRole('dialog').filter({ hasText: 'Search pages and settings' })
+    await search.getByLabel('Search pages and settings').fill('page usage')
+    await search.getByLabel('Search pages and settings').press('Enter')
     return page.locator('.usage-panel')
   }
   let panel = await openUsage()

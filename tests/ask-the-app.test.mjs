@@ -139,7 +139,7 @@ test('HLP-09: in the browser only — the answer code makes no request and holds
   assert.match(shell, /\{allowed\('docs'\) && <button type="button" className="ghost ask-button" onClick=\{\(\) => setAskOpen\(true\)\}>Ask the app<\/button>\}/)
   assert.match(read('src/components/AskTheApp.tsx'), /<Drawer eyebrow="HELP · DOCUMENTS OF THIS BUILD" title="Ask the app" onClose=\{onClose\} guard=\{false\}/)
   // HLP-05, HLP-06: only places the person may open; the Documentation link only with the Documentation page.
-  assert.match(shell, /canOpen: \(target: AskTarget\) => target\.kind === 'page' \? allowed\(target\.page\) : allowed\('admin'\) && settingsPagesFor\(access\.can\)/)
+  assert.match(shell, /canOpen: \(target: AskTarget\) => target\.kind === 'page' \? allowed\(target\.page\) : settingsPageAllowed\(target\.tab\)/)
   assert.match(shell, /\.\.\.\(allowed\('docs'\) \? \{ openDoc: openDocAt \} : \{\}\)/)
 })
 
@@ -201,7 +201,7 @@ test('HLP-13: every active requirement, menu page and settings section is indexe
     const hit = answer(index, id.toLowerCase()).hits?.[0]
     assert.ok(hit?.passage.text && hit.passage.title.split(' ')[0] === id, id)
   }
-  assert.deepEqual(index.destinations.filter(t => t.kind === 'page').map(t => t.page), pages.filter(p => !p.hidden).map(p => p.id))
+  assert.deepEqual(index.destinations.filter(t => t.kind === 'page' && !t.tab).map(t => t.page), pages.filter(p => !p.hidden).map(p => p.id))
   for (const { key } of settingsPages) {
     assert.deepEqual(index.destinations.filter(t => t.kind === 'settings' && t.tab === key).map(t => t.section), [undefined, ...adminSections[key].flatMap(s => [s.key, ...(s.children ?? []).map(c => c.key)])])
     assert.equal(settingsDestination(key, 'not-a-section', () => true), undefined)

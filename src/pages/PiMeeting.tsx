@@ -16,7 +16,7 @@ const PiMeetingConfirm = lazy(() => import('../components/PiMeetingConfirm'))
 const fileOf = (path: string) => path.slice(path.lastIndexOf('/') + 1)
 // PIR-40: the page action — shown to the PI Review leads and PI Review Setup holders only (like ⚙, UI-STANDARDS §6),
 // disabled with the reason next to it. PIR-112: Download .pptx next to it — the same meeting as a PowerPoint deck in the
-// team's template (Admin → PI Review setup → PowerPoint template), disabled for the same reason.
+// team's template (PI Review → Setup → PowerPoint template), disabled for the same reason.
 // PIR-234, PIR-237: both first open the confirmation (always the whole deck); Continue runs the clicked one.
 export function MeetingButton({ meeting, editors }: { meeting: PiMeeting; editors: ConfirmEditors }) {
   const [asking, setAsking] = useState<'html' | 'pptx' | null>(null)

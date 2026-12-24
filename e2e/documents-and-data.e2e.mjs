@@ -1,7 +1,7 @@
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
-import { actionRow, closeColumnOptions, fixture, loadSample, navigate, openColumnOptions, openPage, openSection, profileItem, startApp, text, toggleFilter } from './helpers.mjs'
+import { actionRow, closeColumnOptions, fixture, loadSample, navigate, openColumnOptions, openPage, openSection, profileItem, startApp, text, toggleFilter, indexItems, openIndexItem } from './helpers.mjs'
 // CMR-01: the menu shows Content as “Content / Model Releases” (its stored name stays “Content”; STR-11: ⋯, ⚙ and About show the name too).
 const shownName = (name) => ({ Content: 'Content \\/ Model Releases', DP: 'Digital Platform', CP: 'Clinical Platform', IOCC: 'Interoperability', 'S&S IT': 'Service Platform' })[name] ?? name
 // STR-11: the name as the page shows it (⋯, ⚙, About, the bulk creation rows).
@@ -16,13 +16,20 @@ let app
 before(async () => { app = await startApp() })
 after(async () => { await app.stop() })
 
+// UI-63: every closed group of the section index opened.
+const openGroups = async (nav) => { await nav.waitFor(); const closed = nav.locator('.section-index-group[aria-expanded="false"]'); while (await closed.count()) await closed.first().click() }
+
 test('TC-DOC-01: the Documentation page has one tab per document in docs/, each rendered without raw Markdown', async () => {
   const { page, context, errors } = await openPage(app)
   await navigate(page, 'Documentation')
   const files = readdirSync(new URL('../docs/', import.meta.url)).filter((file) => file.endsWith('.md'))
-  // DOC-15: one tab per document, and the Version history (a table read from the release notes, TC-DOC-05).
-  const allTabs = page.getByRole('tablist', { name: 'Documents' }).getByRole('tab')
-  assert.equal(await allTabs.count(), files.length + 1, `${files.length} tabs, one per document, and the Version history`)
+  // DOC-15, DOC-17: one entry per document, and the Version history (a table read from the release notes, TC-DOC-05). Above
+  // 20 entries only the group of the document shown is open (UI-63).
+  const nav = page.getByRole('navigation', { name: 'Documents', exact: true })
+  assert.deepEqual(await indexItems(page, 'Documents').allInnerTexts(), ['User guide', 'Quick start'], 'the other phases are closed')
+  await openGroups(nav)
+  const allTabs = indexItems(page, 'Documents')
+  assert.equal(await allTabs.count(), files.length + 1, `${files.length} entries, one per document, and the Version history`)
   const tabs = allTabs.filter({ hasNotText: /^Version history$/ })
   assert.equal(await tabs.count(), files.length)
   for (let index = 0; index < files.length; index += 1) {
@@ -45,19 +52,25 @@ test('TC-DOC-01: the Documentation page has one tab per document in docs/, each 
 test('TC-DOC-07: Documentation groups the document tabs under the V-model phases, in order', async () => {
   const { page, context, errors } = await openPage(app)
   await navigate(page, 'Documentation')
-  const tablist = page.getByRole('tablist', { name: 'Documents' })
-  await tablist.getByRole('tab').first().waitFor()
-  // DOC-17: the phase names above the tabs, in the order of VALIDATION-PACKAGE.md §1.1, with Start here first (DOC-12).
-  const phases = (await tablist.locator('.docs-phase-label').allInnerTexts()).map((label) => label.trim().toLowerCase())
+  const nav = page.getByRole('navigation', { name: 'Documents', exact: true })
+  await nav.waitFor()
+  await openGroups(nav)
+  // DOC-17: the phases as groups of the index, in the order of VALIDATION-PACKAGE.md §1.1, with Start here first (DOC-12).
+  const phases = (await nav.locator('.section-index-group').allInnerTexts()).map((label) => label.replace(/[▾▸]/g, '').trim().toLowerCase())
   assert.deepEqual(phases, ['start here', '1 plan', '2 design inputs', '3 risk and security', '4 design outputs', '5 verification', '6 validation', '7 release and transfer', 'reference'])
-  const tabsOf = async (phase) => (await tablist.locator('.docs-phase').filter({ has: page.locator('.docs-phase-label', { hasText: new RegExp(`^${phase}$`, 'i') }) }).getByRole('tab').allInnerTexts()).map((label) => label.trim())
+  const tabsOf = async (phase) => (await nav.locator('.section-index-section').filter({ has: page.locator('.section-index-group', { hasText: phase }) }).locator('.section-index-item').allInnerTexts()).map((label) => label.trim())
   assert.deepEqual(await tabsOf('Start here'), ['User guide', 'Quick start'])
   assert.deepEqual(await tabsOf('2 Design inputs'), ['Requirements', 'Retired requirements', 'UI standards'])
   assert.deepEqual(await tabsOf('4 Design outputs'), ['Technical design', 'Data flow', 'Software components', 'SWBOM', 'Azure DevOps setup'])
   assert.deepEqual(await tabsOf('7 Release and transfer'), ['Version history', 'Release notes', 'Known issues', 'Handover to a new owner', 'Moving the app'])
-  // Every tab names its phase to assistive technology.
-  const described = await tablist.getByRole('tab', { name: 'Technical design' }).getAttribute('aria-describedby')
-  assert.match(await text(page.locator(`[id="${described}"]`)), /4 Design outputs/i)
+  // UI-63: a closed group stays closed for the person after a reload; the filter finds a document in any group.
+  await nav.getByRole('button', { name: 'Reference' }).click()
+  await page.reload()
+  await navigate(page, 'Documentation')
+  await nav.getByRole('button', { name: 'Reference', expanded: false }).waitFor()
+  await nav.getByRole('button', { name: '5 Verification', expanded: true }).waitFor()
+  await nav.getByRole('searchbox').fill('known')
+  assert.deepEqual(await indexItems(page, 'Documents').allInnerTexts(), ['Known issues'])
   assert.deepEqual(errors, [])
   await context.close()
 })
@@ -65,7 +78,8 @@ test('TC-DOC-07: Documentation groups the document tabs under the V-model phases
 test('TC-DOC-05: Documentation → Version history — date, version and changes, one row per release, newest first; filter by kind and search', async () => {
   const { page, context, errors } = await openPage(app)
   await navigate(page, 'Documentation')
-  const tabs = page.getByRole('tablist', { name: 'Documents' }).getByRole('tab')
+  await openGroups(page.getByRole('navigation', { name: 'Documents', exact: true }))
+  const tabs = indexItems(page, 'Documents')
   const labels = (await tabs.allInnerTexts()).map((label) => label.trim())
   assert.equal(labels.indexOf('Version history') + 1, labels.indexOf('Release notes'), 'right before the Release notes')
   await tabs.filter({ hasText: /^Version history$/ }).click()
@@ -100,9 +114,9 @@ test('TC-DOC-05: Documentation → Version history — date, version and changes
 test('TC-DOC-02: a link to another document opens it at the linked section, and Download .md downloads the document', async () => {
   const { page, context, errors } = await openPage(app)
   await navigate(page, 'Documentation')
-  await page.getByRole('tab', { name: 'Requirements', exact: true }).click()
+  await openIndexItem(page, 'Documents', 'Requirements')
   await page.locator('.docs-panel a', { hasText: 'TEST-PLAN.md §7' }).first().click()
-  assert.equal(await text(page.getByRole('tab', { selected: true })), 'Test plan')
+  assert.equal(await text(page.locator('.section-index-item[aria-current]')), 'Test plan')
   // Document headings are rendered one level down (the panel title is the h2), so a "##" section is an h3.
   await page.locator('.docs-panel h3', { hasText: '7. Requirements coverage matrix' }).waitFor()
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download .md' }).click()])
@@ -115,7 +129,7 @@ test('TC-DOC-02: a link to another document opens it at the linked section, and 
 test('TC-DOC-14: the Data flow document shows its chart from the build', async () => {
   const { page, context, errors } = await openPage(app)
   await navigate(page, 'Documentation')
-  await page.getByRole('tab', { name: 'Data flow', exact: true }).click()
+  await openIndexItem(page, 'Documents', 'Data flow')
   const chart = page.locator('.docs-panel img.markdown-image')
   await chart.scrollIntoViewIfNeeded()
   await page.waitForFunction((element) => element.complete && element.naturalWidth > 0, await chart.elementHandle())
@@ -131,11 +145,11 @@ test('TC-DOC-04: the user guide is the first tab and the profile menu\'s User gu
   const { page, context, errors } = await openPage(app)
   await navigate(page, 'Documentation')
   // Another document is chosen first, so that the profile menu has to bring the guide back.
-  await page.getByRole('tab', { name: 'Requirements', exact: true }).click()
+  await openIndexItem(page, 'Documents', 'Requirements')
   await profileItem(page, 'User guide')
-  const tabs = page.getByRole('tablist', { name: 'Documents' }).getByRole('tab')
+  const tabs = indexItems(page, 'Documents')
   assert.equal(await text(tabs.first()), 'User guide', 'the first tab')
-  assert.equal(await text(page.getByRole('tab', { selected: true })), 'User guide', 'opened by the profile menu')
+  assert.equal(await text(page.locator('.section-index-item[aria-current]')), 'User guide', 'opened by the profile menu')
   const panel = page.locator('.docs-panel')
   await panel.locator('h2', { hasText: 'User guide' }).first().waitFor()
   // Every screenshot is a file of this build (same origin or data:) and loads; none is left as text.
@@ -394,7 +408,7 @@ test('TC-UI-04 / TC-UI-05: every table follows the table default — move, hide,
   assert.match(sheet.rows[1][2], /^\d{4}-\d{2}-\d{2}/, 'the date cell is a real date in the workbook (read back as a date)')
   // Admin → Design defaults → Tables (SET-18, UI-45, UI-52): Edit… → without CSV → Save; every Export offers Excel only.
   await navigate(page, 'Design defaults')
-  await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab', { name: 'Tables', exact: true }).click()
+  await openIndexItem(page, 'Design defaults', 'Tables')
   await page.locator('.panel', { has: page.getByRole('heading', { name: 'Tables' }) }).getByRole('button', { name: 'Edit…' }).click()
   const editor = page.getByRole('dialog', { name: 'Edit the table defaults' })
   await editor.getByRole('checkbox', { name: 'CSV (.csv)' }).uncheck()
@@ -411,7 +425,7 @@ test('TC-UI-04 / TC-UI-05: every table follows the table default — move, hide,
 // UI-52: Admin → Design defaults, on one of its tabs.
 const openDesign = async (page, tab) => {
   await navigate(page, 'Design defaults')
-  await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab', { name: tab, exact: true }).click()
+  await openIndexItem(page, 'Design defaults', tab)
   await page.locator('.panel', { has: page.getByRole('heading', { name: 'Fixed rules' }) }).waitFor()
 }
 

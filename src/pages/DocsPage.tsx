@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { Page, Panel } from '../components/ui'
 import { Markdown } from '../components/Markdown'
 import { parseMarkdown, plainText } from '../markdown'
-import { docPhases, mediaUrl, projectDocs } from '../docs'
+import { mediaUrl, projectDocs } from '../docs'
+import { docEntries, docPhases, historyTab } from '../docs/list'
+import { SectionIndex } from '../components/SectionIndex'
 import { downloadMarkdown } from '../download'
 import { VersionHistory } from '../components/VersionHistory'
 
@@ -10,8 +12,7 @@ import { VersionHistory } from '../components/VersionHistory'
 // document is remembered in this browser; links between documents and to sections stay in the page.
 const docKey = 'demand-planning-docs-tab-v1'
 const files = projectDocs.map((doc) => doc.file)
-// DOC-15: the Version history is a tab of its own (a table read from the release notes), right before them.
-const historyTab = 'version-history'
+const docGroups = docPhases.map((phase) => ({ label: phase, items: docEntries.filter((entry) => entry.phase === phase).map((entry) => ({ key: entry.file, label: entry.label })) })).filter((group) => group.items.length)
 const initialDoc = () => { try { const saved = localStorage.getItem(docKey); return saved && (files.includes(saved) || saved === historyTab) ? saved : files[0] } catch { return files[0] } }
 
 // at (HLP-06): the section to show first — Ask the app's "Open in Documentation →" (a heading's anchor).
@@ -29,21 +30,14 @@ export function DocsPage({ at = '' }: { at?: string }) {
   }
   useEffect(() => { if (at) requestAnimationFrame(() => document.getElementById(at)?.scrollIntoView({ block: 'start' })) }, [at])
   return <Page className="docs-page">
-    {/* DOC-17: one tab row, its tabs grouped under the phases of the V-model in their order; the phase names each tab's group. */}
-    <div className="overview-tabs docs-tabs" role="tablist" aria-label="Documents">{docPhases.map((phase, index) => {
-      const entries = projectDocs.filter((entry) => entry.phase === phase).flatMap((entry) => entry.file === 'RELEASE-NOTES.md' ? [{ file: historyTab, label: 'Version history' }, entry] : [entry])
-      if (!entries.length) return null
-      const labelId = `docs-phase-${index}`
-      return <div key={phase} className="docs-phase" role="presentation">
-        <span id={labelId} className="eyebrow docs-phase-label" aria-hidden="true">{phase}</span>
-        <div className="docs-phase-tabs" role="presentation">{entries.map((entry) => <button key={entry.file} type="button" role="tab" aria-selected={entry.file === file} aria-describedby={labelId} className={`backlog-tab ${entry.file === file ? 'backlog-tab-active' : ''}`} onClick={() => { open(entry.file); window.scrollTo({ top: 0 }) }}>{entry.label}</button>)}</div>
-      </div>
-    })}</div>
+    {/* DOC-17, UI-63: the documents in an index on the left, grouped under the phases of the V-model in their order. */}
+    <SectionIndex id="docs" label="Documents" groups={docGroups} chosen={file} onChoose={(next) => { open(next); window.scrollTo({ top: 0 }) }}>
     <div className="docs-layout">
       {sections.length > 1 && <nav className="docs-toc" aria-label="Sections"><p className="eyebrow">ON THIS PAGE</p><ul>{sections.map((section) => section.kind === 'heading' && <li key={section.id}><a href={`#${section.id}`} onClick={(event) => { event.preventDefault(); go(null, section.id) }}>{plainText(section.text)}</a></li>)}</ul></nav>}
       {history ? <VersionHistory source={doc.source} /> : <Panel className="docs-panel" action={<div className="button-row"><span className="muted">docs/{doc.file} · this build</span><button type="button" className="ghost" onClick={() => downloadMarkdown(doc.source, doc.file)}>Download .md</button></div>}>
         <Markdown blocks={blocks} docs={files} onLink={go} media={mediaUrl} />
       </Panel>}
     </div>
+    </SectionIndex>
   </Page>
 }

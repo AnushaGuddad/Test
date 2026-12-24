@@ -94,7 +94,7 @@ test('TC-HLP-08: "What can the app do?" lists the README areas; Open in Document
   assert.equal(await first.locator('a.ask-image').getAttribute('target'), '_blank')
   await first.getByRole('button', { name: 'Open in Documentation →' }).click()
   await drawer.waitFor({ state: 'detached' })
-  await page.getByRole('tablist', { name: 'Documents' }).getByRole('tab', { name: 'User guide', selected: true }).waitFor()
+  await page.locator('.section-index-item[aria-current]', { hasText: 'User guide' }).waitFor()
   // HLP-06: the section is scrolled into view (its heading in the window).
   await page.waitForFunction(() => { const heading = document.getElementById('backlog-health'); if (!heading) return false; const box = heading.getBoundingClientRect(); return box.top >= 0 && box.top < window.innerHeight })
   assert.deepEqual(errors, [])

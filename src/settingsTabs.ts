@@ -5,7 +5,7 @@ import { designTabs } from './designTabs.ts'
 // sections shown one at a time (SET-14). The last page and the last section of each page are remembered here.
 // SET-15: the group is headed Admin and holds the shared setup; My settings (what each person sets for themselves)
 // opens from the person's name in the sidebar.
-// SET-26, SET-37, SET-42, UI-52: Admin has ten pages — Overview, Streams, Feature setup, PO & Team mapping, PI Review setup,
+// SET-26, SET-37, SET-42, UI-52: Admin has nine pages — Overview, Streams, Feature setup, PO & Team mapping,
 // People & access, Capacity & time, Pages & reports, Design defaults, Data & history. Every older page key ('options', 'pack', 'audit',
 // 'access', 'masters', 'features', 'tables', 'history') and every moved section is still accepted (SET-28: `moved` below).
 export type AdminTab = 'home' | 'connections' | 'epics' | 'mappings' | 'pireview' | 'resources' | 'capacity' | 'pages' | 'design' | 'storage'
@@ -41,7 +41,7 @@ export const adminSections: Record<AdminTab, AdminSection[]> = {
     { key: 'storyhours', label: 'Hours per User Story', scope: 'everyone', actions: [{ label: 'Edit hours per User Story', needs: ['setup.feature'] }] },
   ],
   // SET-37…SET-41: the mappings and their rights (SET-27). Product Owners: read only without "Edit the Epic setup";
-  // Team members: "Edit people". SET-42: Groups is in PI Review setup.
+  // Team members: "Edit people". SET-42: Groups is in PI Review → Setup (SET-80).
   mappings: [
     { key: 'owners', label: 'Product Owners', scope: 'everyone', actions: [{ label: 'Edit Product Owners', needs: ['setup.epic'] }], needs: ['setup.feature', 'setup.epic', 'azure.write'] },
     { key: 'members', label: 'Team members', scope: 'everyone', actions: 'view', needs: ['people.edit'] },
@@ -108,8 +108,14 @@ const labels: Record<AdminTab, string> = { home: 'Overview', connections: 'Strea
 const unionOf = (sections: AdminSection[]): Action[] | undefined => !sections.length || sections.some((section) => !section.needs) ? undefined : [...new Set(sections.flatMap((section) => section.needs ?? []))]
 
 // The Admin pages in menu order; needs: shown only to people allowed at least one of these permissions (CON-94, SET-27).
-export const settingsPages: { key: AdminTab; label: string; needs?: Action[] }[] = (['home', 'connections', 'epics', 'mappings', 'pireview', 'resources', 'capacity', 'pages', 'design', 'storage'] as const)
-  .map((key) => { const needs = unionOf(adminSections[key]); return { key, label: labels[key], ...(needs ? { needs } : {}) } })
+// place: the page's name in answers and search — for PI Review setup its page and tab.
+interface SettingsPage { key: AdminTab; label: string; place: string; needs?: Action[] }
+function pageOf(key: AdminTab): SettingsPage { const needs = unionOf(adminSections[key]); return { key, label: labels[key], place: key === 'pireview' ? 'PI Review → Setup' : labels[key], ...(needs ? { needs } : {}) } }
+export const settingsPages: SettingsPage[] = (['home', 'connections', 'epics', 'mappings', 'resources', 'capacity', 'pages', 'design', 'storage'] as const).map(pageOf)
+// SET-80: PI Review setup is the last tab of the page PI Review, not a page of the Admin menu; its sections, search words
+// and links stay with the settings. settingsAreas: every page of settings by name, wherever it is shown.
+export const piSetupTab = 'pireview' satisfies AdminTab
+export const settingsAreas = [...settingsPages, pageOf(piSetupTab)]
 export const mySettingsLabel = 'My settings'
 // SET-18: Look & feel — the settings of how the app looks, one page with a tab each (opened from the profile menu).
 export const lookLabel = 'Look & feel'
@@ -147,9 +153,9 @@ export const shownSettingsTab = (tab: SettingsTab, can: (action: Action) => bool
   return asked === 'my' || asked === 'look' || settingsPagesFor(can).some((page) => page.key === asked) ? asked : 'home'
 }
 
-// SET-15, SET-28: where an older page or section now lives (links, the Get started steps, Search settings and remembered
+// SET-15, SET-28: where an older page or section now lives (links, the Get started steps, Search pages and settings and remembered
 // choices keep working). A section key is looked up first ('page:section'), then the page.
-// follow (SET-42): a page remembered with this section opens the page it moved to (readSettingsTab).
+// follow (UI-52): a page remembered with this section opens the page it moved to (readSettingsTab).
 const moved: Record<string, { tab: SettingsTab; section?: string; follow?: true }> = {
   // EPS-01: the Epic setup replaces Master data.
   masters: { tab: 'epics', section: 'setup' },
@@ -170,10 +176,10 @@ const moved: Record<string, { tab: SettingsTab; section?: string; follow?: true 
   options: { tab: 'connections', section: 'mapping' }, 'options:epics': { tab: 'connections', section: 'mapping' },
   // SET-70: the Release counts page is removed.
   'options:counts': { tab: 'connections', section: 'mapping' }, 'connections:counts': { tab: 'connections', section: 'mapping' }, 'my:bulk': { tab: 'connections', section: 'bulk' }, 'options:bulk': { tab: 'connections', section: 'bulk' },
-  // SET-42: the old section PI Review form of Feature setup opens the Review form tab of PI Review setup; the old
+  // SET-42: the old section PI Review form of Feature setup opens the Review form of PI Review → Setup; the old
   // Groups of PO & Team mapping opens its Groups tab.
-  'epics:pireview': { tab: 'pireview', section: 'form', follow: true },
-  'mappings:groups': { tab: 'pireview', section: 'groups', follow: true },
+  'epics:pireview': { tab: 'pireview', section: 'form' },
+  'mappings:groups': { tab: 'pireview', section: 'groups' },
   // SET-41: the Team tree of People & access is Team members of PO & Team mapping.
   'resources:tree': { tab: 'mappings', section: 'members' },
   // Capacity roles are in Capacity & time → Capacity.
@@ -199,9 +205,9 @@ export function resolveSettings(tab: SettingsTab, section?: string): { tab: Sett
 }
 export const settingsLabel = (key: SettingsTab) => { const tab = resolveSettings(key).tab; return tab === 'my' ? mySettingsLabel : tab === 'look' ? lookLabel : isAdminTab(tab) ? labels[tab] : 'Admin' }
 
-// SET-28, SET-42: a remembered page whose remembered section moved to PI Review setup (Feature & PI setup with PI Review
-// form, PO & Team mapping with Groups: `follow`) opens that page on that tab; the choice is remembered there from then
-// on. Other moved sections open the first section of the remembered page (SET-41).
+// SET-28: a remembered page whose remembered section moved with `follow` (Pages & reports → Design defaults) opens the page it
+// moved to; other moved sections open the first section of the remembered page (SET-41). PI Review setup, remembered as a
+// page of its own, is the last tab of PI Review now (SET-80): the Overview.
 export function readSettingsTab(): SettingsTab {
   try {
     const stored = localStorage.getItem(settingsTabKey) as SettingsTab | null, saved = stored ? resolveSettings(stored).tab : null

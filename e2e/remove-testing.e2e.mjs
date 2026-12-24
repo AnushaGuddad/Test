@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { navigate, openPage, profileItem, startApp, text } from './helpers.mjs'
 
 // The Testing menu and its two pages removed (NAV-56; TC-NAV-56): an Admin — the only role that saw the heading — has
-// no Testing heading and neither Planning Overview nor Capacity vs Actual in the menu, on Home, in Search settings
+// no Testing heading and neither Planning Overview nor Capacity vs Actual in the menu, on Home, in Search pages and settings
 // (Ctrl K) or in Customize menu; what an earlier version left in this browser (pins and a hidden entry of the two
 // pages, their page counts, a folded Testing heading) is left out without an error. Synthetic data only; every step
 // waits for what it needs, never for a time.
@@ -20,7 +20,7 @@ const stored = {
 }
 const labels = async (page, heading) => (await page.locator('.sidebar nav .nav-section', { has: page.locator('.nav-group', { hasText: heading }) }).locator('.nav-items button').allInnerTexts()).map((entry) => entry.replace(/^\s*\S+\s*/u, '').replace(/\s+/g, ' ').trim())
 
-test('TC-NAV-56: no Testing heading, Planning Overview or Capacity vs Actual in the menu, on Home, in Search settings or Customize menu; a stored pin of a removed page does not break the menu', async () => {
+test('TC-NAV-56: no Testing heading, Planning Overview or Capacity vs Actual in the menu, on Home, in Search pages and settings or Customize menu; a stored pin of a removed page does not break the menu', async () => {
   const { page, context, errors } = await openPage(app, { roles: 'Admin', width: 1440, init: (entries) => { for (const [key, value] of Object.entries(entries)) if (localStorage.getItem(key) == null) localStorage.setItem(key, value) }, initArg: stored })
   // Step 1: the menu — the stored pins of the two pages fall away, the other pin shows as before; no Testing heading.
   await page.locator('.sidebar .nav-pinned button', { hasText: 'Backlog Health' }).waitFor()
@@ -44,15 +44,15 @@ test('TC-NAV-56: no Testing heading, Planning Overview or Capacity vs Actual in 
   }
   await page.getByLabel('Search pages').fill('')
   await tile.waitFor()
-  // Step 3: Search settings (Ctrl K) finds neither page.
-  await profileItem(page, 'Search settings')
-  const search = page.getByRole('dialog').filter({ hasText: 'Search settings' })
+  // Step 3: Search pages and settings (Ctrl K) finds neither page.
+  await profileItem(page, 'Search pages and settings')
+  const search = page.getByRole('dialog').filter({ hasText: 'Search pages and settings' })
   for (const words of ['planning overview', 'capacity vs actual']) {
-    await search.getByLabel('Search settings').fill(words)
-    await search.getByText(`No setting matches “${words}”.`).waitFor()
+    await search.getByLabel('Search pages and settings').fill(words)
+    await search.getByText(`Nothing matches “${words}”.`).waitFor()
     assert.equal(await search.getByRole('option').count(), 0)
   }
-  await search.getByLabel('Search settings').fill('testing')
+  await search.getByLabel('Search pages and settings').fill('testing')
   await search.locator('.settings-search-results').waitFor({ state: 'attached' })
   assert.doesNotMatch(await text(search), removed)
   await search.getByRole('button', { name: 'Close' }).first().click()

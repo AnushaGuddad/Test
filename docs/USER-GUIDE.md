@@ -246,7 +246,7 @@ On a phone the menu is behind **☰** at the top left; it closes when you choose
 - The **month** for pages that show one month.
 - The **theme** button: **Auto → Light → Dark**.
 - **Ask the app**: ask how to do something, where to find it or what the app can do (below).
-- Your **profile** (your initial): My settings, Look & feel, Classic / Tile view, View as… (Admins), Search settings (**Ctrl K**, **⌘ K** on a Mac), Customize menu, **Take the tour** and **User guide**.
+- Your **profile** (your initial): My settings, Look & feel, Classic / Tile view, View as… (Admins), Search pages and settings (**Ctrl K**, **⌘ K** on a Mac), Customize menu, **Take the tour** and **User guide**.
 
 ### Ask the app
 
@@ -508,12 +508,23 @@ Your app roles decide which pages you see and which buttons work, and they are k
 
 So each person sees what their role needs, and the team changes the rights in one place.
 
+### People concept
+
+**People** lists the people of the team: the same list and editor as Admin → People & access → People.
+
+- **Region and role:** used in the capacity of each person.
+- **Reports to:** the reporting line, shown in the Team tree.
+- **Start and leave dates:** the months a person counts in.
+- **Access role:** what the person may see and change.
+
+So who holds *Edit people* keeps the team up to date without opening Admin.
+
 ### Home and menu concept
 
 **Home** is the start page: one tile per area of the app, and each tile opens its pages.
 
 - **Tiles:** you see only the areas and pages your roles may open.
-- **Search:** the box at the top filters tiles and pages as you type.
+- **Search:** the box at the top filters tiles, pages and their tabs as you type.
 - **Menu:** the pages in groups on the left; click a heading to fold it.
 - **Customize menu:** pins or hides pages in your own menu and can put a page's button on Home.
 - **Classic view:** opens the app on My dashboard instead of Home.
@@ -804,9 +815,9 @@ So a Product Owner finds the Features of their own Epics on **My PI Review**.
 
 ### PI Review setup concept
 
-PI Review setup is the Admin page for everything the PI reviews and their meeting share.
+PI Review setup is the last tab of **PI Review**, Setup: everything the PI reviews and their meeting share.
 
-- **Dates and reminders:** the meeting dates and when people are reminded (Admin → PI Review setup → Dates and reminders).
+- **Dates and reminders:** the meeting dates and when people are reminded (PI Review → Setup → Dates and reminders).
 - **Review form:** the fields of the review and their headings in the comment.
 - **Meeting presentation:** the flow and the slides of the meeting.
 - **Teams:** the order in which the teams present, and their Epics.
@@ -1052,7 +1063,7 @@ So on-premises data works there even when the browser is blocked; what changed p
 
 ### Documentation concept
 
-**Documentation** holds the project documents of the version you use, one tab per document.
+**Documentation** holds the project documents of the version you use, listed on the left in groups.
 
 - **User guide:** how to do each task, with pictures.
 - **Quick start:** the first steps on two pages.
@@ -1080,7 +1091,7 @@ Admin holds the setup the team shares; My settings holds your own.
 
 - **Overview:** what is left to set up and which shared changes are not in Git yet.
 - **Settings on a page:** the ⚙ of a page lists the settings it uses.
-- **Search settings:** finds any setting by name (Ctrl K).
+- **Search pages and settings:** finds any page, tab, document or setting by name (Ctrl K).
 - **Whom it affects:** a chip on each section says so: you, this computer or everyone.
 - **My settings:** your work email, servers and PATs, Git storage and your own views, from your profile menu.
 
@@ -1439,13 +1450,13 @@ The Feature then shows **Struggles** "the test rig arrived two Sprints late", **
 
 The Discussions are read with your own PAT (Work Items, Read) and kept only until you reload the page. Tagging struggles and learnings in the app, saving them to Git and recording the Move to next PI decision come in later releases.
 
-**PI Review starts from 21 September 2026.** PI Review and My PI Review offer only PIs that had not ended by that date, and ignore older comments. The Scrum Master or the Tool Owner can move the date on **Admin → PI Review setup → Review form** (see below).
+**PI Review starts from 21 September 2026.** PI Review and My PI Review offer only PIs that had not ended by that date, and ignore older comments. The Scrum Master or the Tool Owner can move the date on **PI Review → Setup → Review form** (see below).
 
-**The PI review reminder.** When a PI is about to close (by default 10 days before its end) and you still have Features **Not reviewed**, a pop-up says how many are left. **Later** closes it until you open the app again; **Open My PI Review** opens your Features. A notice stays at the top of every page until your last review is written. The Scrum Master or the Tool Owner sets the number of days on **Admin → PI Review setup → Dates and reminders**.
+**The PI review reminder.** When a PI is about to close (by default 10 days before its end) and you still have Features **Not reviewed**, a pop-up says how many are left. **Later** closes it until you open the app again; **Open My PI Review** opens your Features. A notice stays at the top of every page until your last review is written. The Scrum Master or the Tool Owner sets the number of days on **PI Review → Setup → Dates and reminders**.
 **The Summary tab.** **Summary** shows the review completion of the PI per person. Filter it by **Person** and **Review**, or use **Reset filters**. The table, the tiles and the charts follow the filters. The app does not remember the filters.
-**The PI review reminder.** When a PI is about to close (by default 10 days before its end) and you still have Features **Not reviewed**, a pop-up says how many are left. **Later** closes it until you open the app again; **Open My PI Review** opens your Features. A notice stays at the top of every page until your last review is written. The Scrum Master or the Tool Owner sets the number of days (1–60) on **Admin → PI Review setup → Review start → Review reminder**.
+**The PI review reminder.** When a PI is about to close (by default 10 days before its end) and you still have Features **Not reviewed**, a pop-up says how many are left. **Later** closes it until you open the app again; **Open My PI Review** opens your Features. A notice stays at the top of every page until your last review is written. The Scrum Master or the Tool Owner sets the number of days (1–60) on **PI Review → Setup → Review start → Review reminder**.
 
-**The PI Review meeting and moving Features to the next PI.** The Scrum Master or the Tool Owner enters each PI's meeting date on **Admin → PI Review setup → Dates and reminders** → **Edit meeting dates…** → **Save to Git**. The reminder then runs until the day before the meeting. From the day after the meeting, a pop-up **Move N Features to PI X** offers your Features whose review says **Move to next PI: Yes**. **Move N Features** moves each Feature and its open User Stories to that PI. Nothing moves until you click it. You need the right "Move to another Sprint or PI" and a connection on dev.azure.com.
+**The PI Review meeting and moving Features to the next PI.** The Scrum Master or the Tool Owner enters each PI's meeting date on **PI Review → Setup → Dates and reminders** → **Edit meeting dates…** → **Save to Git**. The reminder then runs until the day before the meeting. From the day after the meeting, a pop-up **Move N Features to PI X** offers your Features whose review says **Move to next PI: Yes**. **Move N Features** moves each Feature and its open User Stories to that PI. Nothing moves until you click it. You need the right "Move to another Sprint or PI" and a connection on dev.azure.com.
 
 **The review completion pop-up (Scrum Masters, Admins and Tool Owners).** On the last 3 working days before a PI's PI Review meeting, the pop-up shows the review completion, for example **Review completion for PI 26.4: 68%**, and who has not reviewed yet. **Open PI Review** opens PI Review → **Summary**; **Close** closes it until the next day. It comes once a day. When every Feature is reviewed, it says so once.
 
@@ -1509,7 +1520,7 @@ The slides, in this order: the **title**, the **Summary**, one slide per Feature
 
 **The executive slides** follow the Summary: **Executive summary**, **Review completion per Epic**, **PI-over-PI trend**, **Repeat carry-overs**, **Topics for discussion**, **Releases in the PI**, **Hours per Epic** with **Utilization**, **Trends, peaks and spikes** and **Long-running Features**. A value the app cannot work out shows **—** with the reason. While presenting, click a column header to sort a table.
 
-**Set up the presentation** (Scrum Master, Tool Owner): **Admin → PI Review setup → Meeting presentation → Edit meeting presentation…**. Set the title slide, the footer, the team name, the colour, the Epic order and the settings of the executive slides. Under **Releases per team** choose the streams of each team. Under **Per-Epic slides** add a slide for an Epic with **＋ Add Per-Epic slide…**. **Save to Git**: every meeting built afterwards uses it. The teams are set in **Admin → PI Review setup → Teams → Edit teams…**. IDs: PIR-284, PIR-285, PIR-290, PIR-291.
+**Set up the presentation** (Scrum Master, Tool Owner): **PI Review → Setup → Meeting presentation → Edit meeting presentation…**. Set the title slide, the footer, the team name, the colour, the Epic order and the settings of the executive slides. Under **Releases per team** choose the streams of each team. Under **Per-Epic slides** add a slide for an Epic with **＋ Add Per-Epic slide…**. **Save to Git**: every meeting built afterwards uses it. The teams are set in **PI Review → Setup → Teams → Edit teams…**. IDs: PIR-284, PIR-285, PIR-290, PIR-291.
 
 **The Feature slide of the team's PowerPoint template** (PIR-196, PIR-197). Slide 3 of the template is the Feature slide. It can use the placeholders of the **Template placeholders** table, such as **{FeatureDescription}**, **{DefinitionOfDone}**, **{ExpectedStatusAtPIClosure}** and **{ReasonForNotCompletingFeature}**. On the title slide, **{ScrumMaster}** names the people with the Scrum Master role. Upload the template, then use **PI Review → Download .pptx**.
 
@@ -1546,7 +1557,7 @@ The whole meeting has **question → action slides**, each right after its topic
 
 **The team's PowerPoint template** (Scrum Master, Tool Owner)
 
-1. Open **Admin → PI Review setup → PowerPoint template**.
+1. Open **PI Review → Setup → PowerPoint template**.
 2. Choose **Upload template…** and pick the .pptx. Its first three slides are the Title, the person divider and the Feature slide; with more than three slides, its last slide is the closing slide. **Download built-in template** gives the built-in layout as a start.
 3. Read the **Template check**. For each template slide it lists the text boxes, table cells, paragraphs with text, the **Placeholders recognised** and the **Unknown placeholders**. A slide without text is named in a warning.
 
@@ -1556,7 +1567,7 @@ The template is kept in the Git data repository, never in the app. **Replace tem
 
 The fields of the review form are a shared setup: when the review changes, the Scrum Master or the Tool Owner changes the form in the app, and everyone's next review uses it.
 
-1. **Open it.** **Admin → PI Review setup → Review form**, or the **⚙** button at the top right of **My PI Review** or **PI Review**. You need the right "PI Review: set up the review form" (Scrum Master and Tool Owner by default). You see each field of the form in use. Without a setup in Git it says *The built-in form*.
+1. **Open it.** **PI Review → Setup → Review form**, or the **⚙** button at the top right of **My PI Review** or **PI Review**. You need the right "PI Review: set up the review form" (Scrum Master and Tool Owner by default). You see each field of the form in use. Without a setup in Git it says *The built-in form*.
 2. **Edit form…** opens the editor. For each field set the **Name**, **Type**, **Required**, the **Heading in the comment**, the **Default**, a **Help text** and the options. **＋ Add field** adds one (at most 15). **Use the built-in form** starts again. The **Comment preview** shows the result.
 3. **Move to next PI** keeps its behaviour, so its name, type and options are locked. You can change its heading, default and help. **{REVIEWED PI}** in a heading is where the reviewed PI is written.
 4. **Save to Git.** The form is checked first: a heading that is empty, used twice, or already read as another field (for example "Issues" or "What went wrong" is read as Struggles, so older reviews would land in the wrong column) is refused, and a review written with every field must read back exactly. The result is in **Background jobs** ("PI Review form · Save to Git").
@@ -2355,9 +2366,9 @@ A report page is published now only: it has no schedule. The pop-up shows the es
 
 ## Admin
 
-The **Admin** group holds the shared setup in ten pages, in this order: **Overview**, **Streams**, **Feature setup**, **PO & Team mapping**, **PI Review setup**, **People & access**, **Capacity & time**, **Pages & reports**, **Design defaults** and **Data & history**. You see a page when your roles hold a right for one of its sections. Each section has a chip that says whom a change affects. Admin opens on the Overview.
+The **Admin** group holds the shared setup in nine pages, in this order: **Overview**, **Streams**, **Feature setup**, **PO & Team mapping**, **People & access**, **Capacity & time**, **Pages & reports**, **Design defaults** and **Data & history**. You see a page when your roles hold a right for one of its sections. Each section has a chip that says whom a change affects. Admin opens on the Overview.
 
-**Where the former pages went.** Search settings finds a setting by its former name too, and a page you had open before opens in its new place. The list of old and new places is in the Technical design. *SET-26…SET-29*
+**Where the former pages went.** Search pages and settings finds a setting by its former name too, and a page you had open before opens in its new place. The list of old and new places is in the Technical design. *SET-26…SET-29*
 
 **Confirmations.** Before the app removes, resets, discards or writes something on one click, it asks in its own pop-up, never in a browser box: the question, what will happen, then **Cancel** and the action named after what it does (for example **Remove server**, **Discard changes**). Cancel, × and Escape leave everything as it was; a click beside the pop-up does not close it; Enter takes the action. *UI-84*
 
@@ -2383,9 +2394,9 @@ The pages with settings also have a **⚙** at the top right, named *Settings fo
 
 You see only the settings you may change; a Team Member sees no ⚙. In View as, the pop-up is read only. The ⚙ is not printed or exported. *SET-46…SET-54*
 
-### Overview and Search settings
+### Overview and Search pages and settings
 
-**Admin → Overview** lists what is left to set up (with a link to each setting), the shared changes not yet saved to Git (with **Save to Git**) and, for those allowed *Shared setup in Git*, the latest changes. **Search settings** (**Ctrl K**) finds any setting by name.
+**Admin → Overview** lists what is left to set up (with a link to each setting), the shared changes not yet saved to Git (with **Save to Git**) and, for those allowed *Shared setup in Git*, the latest changes. **Search pages and settings** (**Ctrl K**) finds any setting by name.
 
 ![Admin → Overview](user-guide/images/admin-overview.png)
 

@@ -16,7 +16,7 @@ export function AdminOverview({ steps, facts, git, audits, showChanges, onOpenTa
   const items = adminHealth(steps, facts)
   const open = items.filter((item) => item.tone !== 'info')
   return <>
-    <Panel className="admin-section admin-overview" eyebrow="ADMIN" title="Setup health" action={<button type="button" className="ghost" onClick={onSearch}>Search settings… <kbd>Ctrl K</kbd></button>}>
+    <Panel className="admin-section admin-overview" eyebrow="ADMIN" title="Setup health" action={<button type="button" className="ghost" onClick={onSearch}>Search pages and settings… <kbd>Ctrl K</kbd></button>}>
       <p className={open.length ? 'warning-text' : 'muted'}>{open.length ? `${open.length} item${open.length === 1 ? '' : 's'} to look at.` : 'Nothing required is open.'}</p>
       <ul className="health-list">{items.map((item) => <li key={item.id} className={`health-${item.tone}`}>
         <Pill tone={pillTone[item.tone]}>{toneLabel[item.tone]}</Pill>

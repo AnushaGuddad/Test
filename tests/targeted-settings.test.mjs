@@ -213,7 +213,7 @@ test('SET-53: an item ⚙ only for the page’s own items — a name inherited f
 
 test('SET-53: in View as every editor of a ⚙ pop-up is read only — disabled, and its saves write nothing', () => {
   const admin = readFileSync(new URL('../src/pages/AdminPage.tsx', import.meta.url), 'utf8')
-  const popUp = admin.slice(admin.indexOf('  if (only) {'), admin.indexOf('  // SET-42: PI Review setup says in one sentence'))
+  const popUp = admin.slice(admin.indexOf('  if (only) {'), admin.indexOf('  // CAP-120: the page People'))
   assert.ok(popUp.includes('<fieldset disabled={Boolean(only.blocked)} className="plain-fieldset">'))
   // Every way out of the pop-up branch goes through the read-only wrapper; the capacity form takes `blocked` itself.
   const returns = popUp.split('\n').filter((line) => /\breturn\b/.test(line))

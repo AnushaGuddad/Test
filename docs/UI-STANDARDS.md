@@ -122,7 +122,7 @@ value yet: the first change that needs one adds it to `src/components` and to th
   bottom, only the list between them scrolling (its part marked `modal-scroll`); the whole screen at phone width.
   Keyboard and closing rules as every pop-up. Never hand-build a dialog for this.
 - **Widths** (approved 2026-12-18): the widths of the default, `wide` and the large editors (the New Feature form,
-  the insight editor, the PI Review setup, columns and meeting editors) come from **Admin → Design defaults → Pop-ups**
+  the insight editor, the PI Review → Setup, columns and meeting editors) come from **Admin → Design defaults → Pop-ups**
   as a **share of the window with an "at least" and an "at most"** (CSS variables `--popup-width`, `--popup-wide-width`,
   `--popup-large-width`, each `clamp(min px, share vw, max px)`; built in 50 % 480–620 px, 50 % 560–680 px, 90 %
   720–1180 px — 620, 680 and 1180 px on a 1440 px screen; UI-47, UI-53). Fonts and control heights stay fixed. Never
@@ -312,7 +312,8 @@ both ⟳ and ↻, both ✕ and ×, both ＋ and +.
   grouped into **sections** under headings, with a **filter box** at the top (typing shows only the matching items), and
   the item opens on the right. With **8–20 items** every section is **open**; the person may collapse any section and
   the app remembers it for them. With **more than 20 items** the sections start **collapsed**, except the one of the
-  item shown. The index is the page's third layer, not
+  item shown. It is the shared `SectionIndex` (`src/components/SectionIndex.tsx`),
+  used by Documentation and Design defaults. The index is the page's third layer, not
   a fourth. Every tab is
   **findable**: its name is listed in the menu search (Ctrl K), in Ask the app and in Home's jump links, and opens the
   page on that tab.

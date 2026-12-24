@@ -1647,7 +1647,6 @@ input[type=color].pir-colour{width:64px;height:36px;padding:2px !important;min-w
 .metric-grid[data-size="roomy"]{gap:20px}.metric-grid[data-size="roomy"] article{padding:22px 24px}
 /* UI-52: Design defaults — the page's actions, the fixed rules, the preview's screen choice and the page-layout sample. */
 .design-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
-.design-page .settings-sections{flex-wrap:wrap;overflow:visible;row-gap:6px}
 .design-width-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:560px){.design-width-row{grid-template-columns:1fr}}
 .design-rules{margin:0;padding-left:18px;display:grid;gap:6px;font-size:13px;color:var(--text-2)}
 .design-preview-window{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface-2);block-size:120px;display:flex;box-sizing:border-box}

@@ -192,7 +192,7 @@ const fresh = [
   q('how', 'how do I stop a broadcast early', 'broadcasts', 'c:Broadcasts', 'settings:pages:broadcasts'),
   q('how', 'How do I add a person to the team?', 'people--access', 'c:PO & Team mapping'),
   q('how', 'how do I plan leave for next month', 'leave-and-holidays', 'page:activities'),
-  q('how', 'How do I search for a setting?', 'overview-and-search-settings', 'c:Admin and My settings'),
+  q('how', 'How do I search for a setting?', 'overview-and-search-pages-and-settings', 'c:Admin and My settings'),
   q('how', 'how do I make a dashboard from my table', 'on-demand-dashboards', 'add-insights-to-a-page', 'c:On-Demand Dashboards'),
   q('how', 'How do I connect to GitHub?', 'connect-git-storage', 'c:Git storage and shared setup', 'c:PAT and GitHub token'),
   q('how', 'how do I plan the features of a stream for the coming PI in bulk', 'release-pages-per-stream', 'c:Feature setup and bulk creation'),

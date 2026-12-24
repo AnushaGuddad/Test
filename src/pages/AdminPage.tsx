@@ -66,7 +66,6 @@ import type { FeatureSetup } from '../useFeatureSetup'
 import type { Access } from '../useAccess'
 import type { PageProps } from './types'
 import { sectionsFor, shownSettingsTab, subSectionsFor, subSectionsKey, type AdminTab, type SettingsTab } from '../settingsTabs'
-import type { PiSetupPart } from './PiReviewSetupPage'
 import { SectionTabs, type Section } from '../components/SectionTabs'
 import { RecordsSetupPanel } from '../components/RecordsSetupPanel'
 // RCF-06: the field editor of a kind and the records' code, loaded when a kind's section or its ⚙ is opened (NFR-08).
@@ -97,7 +96,7 @@ const shortMonthName = (month: string) => new Intl.DateTimeFormat('en', { month:
 
 // The Windchill host and views setup is hidden (Windchill exports are imported under Release Details instead).
 // Everyone sets up their own connections and tokens here; the shared sections need the role right to manage them.
-export function AdminPage({ adminDraft, clearAdminDraft, store, month, azure, git, access, featureSetup, epicSetup, sharedLists, setupSteps = [], onSearch = () => undefined, monthlyPack, history, loadEverything, onOpenBoard, tab: requested, onOpenTab, look, piReview, piGroups, pagesMenu, listsOwner = false, only, pageNameOf, linkPages }: PageProps & { adminDraft?: import('../settingsTabs').AdminDraft; clearAdminDraft?: () => void; linkPages?: LinkPage[]; only?: PageSettingsOnly; pageNameOf?: (key: string) => string | null; piReview?: (part: PiSetupPart) => ReactNode; piGroups?: ReactNode; pagesMenu?: ReactNode; listsOwner?: boolean; look?: { startView: StartView; onStartView: (view: StartView) => void; onCustomizeMenu: () => void }; tab: SettingsTab; onOpenTab: (tab: SettingsTab, section?: string) => void; azure: AzureWorkspace; git: GitStorage; access: Access; featureSetup: FeatureSetup; epicSetup: EpicSetupStore; sharedLists?: SharedListsEnv; setupSteps?: SetupStep[]; onSearch?: () => void; monthlyPack: MonthlyPackStore; history: HistoryStore; loadEverything: () => Promise<{ loaded: string[]; failed: string[] }> | null; onOpenBoard: () => void }) {
+export function AdminPage({ adminDraft, clearAdminDraft, store, month, azure, git, access, featureSetup, epicSetup, sharedLists, setupSteps = [], onSearch = () => undefined, monthlyPack, history, loadEverything, onOpenBoard, tab: requested, onOpenTab, look, pagesMenu, listsOwner = false, only, alone, pageNameOf, linkPages }: PageProps & { adminDraft?: import('../settingsTabs').AdminDraft; clearAdminDraft?: () => void; linkPages?: LinkPage[]; only?: PageSettingsOnly; alone?: 'people'; pageNameOf?: (key: string) => string | null; pagesMenu?: ReactNode; listsOwner?: boolean; look?: { startView: StartView; onStartView: (view: StartView) => void; onCustomizeMenu: () => void }; tab: SettingsTab; onOpenTab: (tab: SettingsTab, section?: string) => void; azure: AzureWorkspace; git: GitStorage; access: Access; featureSetup: FeatureSetup; epicSetup: EpicSetupStore; sharedLists?: SharedListsEnv; setupSteps?: SetupStep[]; onSearch?: () => void; monthlyPack: MonthlyPackStore; history: HistoryStore; loadEverything: () => Promise<{ loaded: string[]; failed: string[] }> | null; onOpenBoard: () => void }) {
   const [everything, setEverything] = useState<{ busy: boolean; loaded?: string[]; failed?: string[] }>({ busy: false })
   // GIT-33, GIT-34: Load everything runs as the background job of the forced load (Jobs done); one at a time.
   const loadJobRunning = useSyncExternalStore(subscribeJobs, anyLoadRunning)
@@ -499,16 +498,6 @@ export function AdminPage({ adminDraft, clearAdminDraft, store, month, azure, gi
       // BKL-57: the Features that track hours per User Story.
       storyhours: storyHours ? <HoursPerStoryPanel store={storyHours} items={azure.items} me={azure.creatorEmail} /> : null,
     } as Record<string, ReactNode>,
-    // SET-42: PI Review setup — one tab each (PIR-33, PIR-251
-    // Dates and reminders, PIR-29 Review form, PIR-58…PIR-62 Meeting presentation, PIR-110 PowerPoint template), and the Groups
-    // of the meeting (SET-39).
-    pireview: {
-      start: piReview?.('start'),
-      form: piReview?.('form'),
-      meeting: piReview?.('meeting'),
-      groups: piGroups,
-      template: piReview?.('template'),
-    } as Record<string, ReactNode>,
   }
   // SET-46, SET-47, SET-52: a ⚙ pop-up of a page — ONE setting's editor: the same panel, save and Git bar as on the
   // Admin pages (a capacity setting: its own small form; Insight thresholds: the insights of the setting only).
@@ -532,9 +521,10 @@ export function AdminPage({ adminDraft, clearAdminDraft, store, month, azure, gi
     if (setting.sub && recordsEnv) return readOnly(<RecordsSetupPanel kind={setting.sub as RecordKindKey} env={only.blocked ? { ...recordsEnv, blocked: only.blocked } : recordsEnv} />)
     return readOnly(setting.tab === 'home' ? null : nodes[setting.tab as 'capacity'][setting.section])
   }
-  // SET-42: PI Review setup says in one sentence what its tabs hold.
+  // CAP-120: the page People — the People section alone, with the same list, editor and saves.
+  if (alone === 'people') return <Page>{nodes.resources.people}</Page>
   // UI-42: every second panel tinted on the pages of the Admin menu group — not on My settings or Look & feel.
-  return <Page alternatePanels={tab !== 'my' && tab !== 'look'} intro={tab === 'pireview' ? 'When PI Review starts, the fields of the PI review form and the headings each writes in the Feature’s Discussion, the PI Review Meeting presentation, its teams and its PowerPoint template — shared with everyone through Git.' : undefined}>
+  return <Page alternatePanels={tab !== 'my' && tab !== 'look'}>
     {tab === 'home' && <AdminOverview steps={setupSteps} facts={facts} git={git} audits={store.state.audits} showChanges={can('storage.shared')} onOpenTab={onOpenTab} onSearch={onSearch} />}
     {tab === 'my' && <SectionTabs page="my" sections={[
       { key: 'email', label: 'Your work email', scope: 'you', node: <AzureConnections section="email" azure={azure} store={store} git={git} onOpenBoard={onOpenBoard} canManage={can('streams.options')} canManageStreams={access.canManageStreams} /> },
@@ -560,7 +550,6 @@ export function AdminPage({ adminDraft, clearAdminDraft, store, month, azure, gi
     {tab === 'resources' && <SectionTabs page="resources" sections={sections('resources', nodes.resources)} />}
     {tab === 'epics' && <SectionTabs page="epics" sections={sections('epics', nodes.epics)} />}
     {tab === 'mappings' && <SectionTabs page="mappings" sections={sections('mappings', nodes.mappings)} />}
-    {tab === 'pireview' && <SectionTabs page="pireview" sections={sections('pireview', nodes.pireview)} />}
   </Page>
 }
 

@@ -47,8 +47,6 @@ export const OnDemandPage = lazy(() => import('./pages/OnDemandPage').then((modu
 export const HomeAddRow = lazy(() => import('./pages/OnDemandPage').then((module) => ({ default: module.HomeAddRow })))
 export const QueryTablePage = lazy(() => import('./pages/QueryTablePage').then((module) => ({ default: module.QueryTablePage })))
 export const CustomDashboardPage = lazy(() => import('./pages/CustomDashboardPage').then((module) => ({ default: module.CustomDashboardPage })))
-export const PiReviewSetupSection = lazy(() => import('./pages/PiReviewSetupPage').then((module) => ({ default: module.PiReviewSetupSection })))
-export const PiGroupsSection = lazy(() => import('./pages/PiReviewSetupPage').then((module) => ({ default: module.PiGroupsSection })))
 export const PagesMenuPage = lazy(() => import('./pages/PagesMenuPage').then((module) => ({ default: module.PagesMenuPage })))
 export const MyWorkPage = lazy(() => import('./pages/MyWorkPage').then((module) => ({ default: module.MyWorkPage })))
 export const WindchillPage = lazy(() => import('./components/WindchillViews').then((module) => ({ default: module.WindchillPage })))

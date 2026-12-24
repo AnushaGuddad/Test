@@ -47,7 +47,7 @@ test('UI-53, UI-54: every pop-up and drawer reads its width from the CSS variabl
 })
 
 test('UI-52: the Design defaults page — a summary with Edit… per settable tab, Save only after a change, one Reset that asks first, the person named (TC-UI-47)', () => {
-  assert.match(page, /<SectionTabs page="design"/, 'a tab per section')
+  assert.match(page, /<SectionIndex id="design"/, 'UI-63: its kinds in an index on the left')
   assert.match(page, /<SettingsSummary rows=\{editor\.summary\(current\)\} \/>/)
   assert.doesNotMatch(page.replace(/function EditTab[\s\S]*/, ''), /onChange=/, 'nothing on the page itself saves on a tick')
   assert.match(page, /disabled=\{Boolean\(blocked\)\}>Save</, 'Save only after a change (and with valid limits)')

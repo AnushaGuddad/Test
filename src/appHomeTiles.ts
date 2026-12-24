@@ -1,3 +1,4 @@
+import { pageTabList, type PageTabEntry } from './pageTabList'
 import { menuLabel, pageMeta, type Page } from './pages/registry'
 import { resourceMappingPage } from './qePage'
 import { visibleTiles, type HomeLink, type HomeTile } from './homeTiles'
@@ -14,15 +15,16 @@ import type { MenuLayoutStore } from './useMenuLayout'
 
 // The Home tiles of the app shell (split from App.tsx): what the viewer may open, with the shell's own ways of opening it.
 export interface HomeTilesInput {
+  openPageTab: (page: Page, tab: string) => void; tabAllowed: (entry: PageTabEntry) => boolean
   allowed: (id: Page) => boolean; setPage: (next: Page) => void; access: Access; azure: AzureWorkspace; my: MyWork; onDemand: OnDemandStore; menu: MenuLayoutStore
   windchillViews: WindchillWorkspace['views']; views: BacklogView[]; timeWriting: BacklogView; customGroups: ReturnType<typeof menuGroups>
   openView: (id: string) => void; openConnection: () => void; openWindchill: (id: string, stream?: string) => void; openSettings: (asked: SettingsTab, askedSection?: string) => void
   addedLinks: (groupId: string) => HomeLink[]
 }
 
-export function homeTilesOf({ allowed, setPage, access, azure, my, onDemand, menu, windchillViews, views, timeWriting, customGroups, openView, openConnection, openWindchill, openSettings, addedLinks }: HomeTilesInput) {
+export function homeTilesOf({ allowed, setPage, access, azure, my, onDemand, menu, windchillViews, views, timeWriting, customGroups, openView, openConnection, openWindchill, openSettings, addedLinks, openPageTab, tabAllowed }: HomeTilesInput) {
   // NAV-43: the Home tiles — one per area, each with links to its pages; only what the viewer may open.
-  const pageLink = (id: Page, note?: string): HomeLink[] => allowed(id) && !pageMeta(id).hidden ? [{ key: id, label: menuLabel(id), icon: pageMeta(id).icon, open: () => setPage(id), ...(note ? { note } : {}) }] : []
+  const pageLink = (id: Page, note?: string): HomeLink[] => allowed(id) && !pageMeta(id).hidden ? [{ key: id, label: menuLabel(id), icon: pageMeta(id).icon, open: () => setPage(id), ...(note ? { note } : {}), tabs: pageTabList.filter((entry) => entry.page === id && tabAllowed(entry)).map((entry) => ({ key: `${id}:${entry.tab}`, label: `${menuLabel(id)} → ${entry.label}`, icon: '→', open: () => openPageTab(id, entry.tab) })) }] : []
   const tileOf = (tile: Omit<HomeTile, 'open'> & { open?: () => void }): HomeTile | null => tile.open ? { ...tile, open: tile.open } : tile.links.length ? { ...tile, open: tile.links[0].open } : null
   const firstAllowed = (...ids: Page[]) => { const id = ids.find((entry) => allowed(entry)); return id ? () => setPage(id) : undefined }
   const streamLinks: HomeLink[] = access.sees('release') ? [
@@ -60,7 +62,7 @@ export function homeTilesOf({ allowed, setPage, access, azure, my, onDemand, men
     ...customGroups.map((group) => tileOf({ key: `group:${group.id}`, title: group.name, detail: `Pages added to ${group.name}.`, tone: 'lilac', links: [...groupLinks(group.id), ...addedLinks(group.id)] })),
     // NAV-53: Backlog Health is linked here, before Documentation (its menu group is Data & governance).
     tileOf({ key: 'records', title: 'Data & Documents', detail: 'Backlog Health and the project documents of this build.', tone: 'sand', links: [...groupLinks('data-governance'), ...addedLinks('data-governance')] }),
-    tileOf({ key: 'admin', title: 'Admin', detail: 'Streams, Feature setup, PO and team mapping, PI Review setup, people and roles, capacity, pages and reports, data and history.', tone: 'sky', open: () => openSettings('home'), links: settingsLinks }),
+    tileOf({ key: 'admin', title: 'Admin', detail: 'Streams, Feature setup, PO and team mapping, people and roles, capacity, pages and reports, data and history.', tone: 'sky', open: () => openSettings('home'), links: settingsLinks }),
     tileOf({ key: 'my', title: mySettingsLabel, detail: 'Your work email, servers and tokens, your views, bulk creation Epics and naming patterns.', tone: 'mint', open: () => openSettings('my'), links: [] }),
   ]
   // PGB-44: once the Tool Owner has set the order of the menu groups, the area tiles follow it (each tile by its menu
