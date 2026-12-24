@@ -449,7 +449,7 @@ export function utilizationSlides(meeting: Meeting): Slide[] {
     ...(figures.missingWhy && !figures.why ? [missingBlock(figures.missingWhy)] : []),
     barsBesideTable({ label: 'Utilization per month (%)', axis: 'Utilization (%)', rows: figures.byMonth.map((entry) => ({ label: monthLabel(entry.month), parts: [entry.percent ?? 0], total: percent(entry.percent) })), series: [{ name: 'Utilization %', colour: chartColours.bar }] },
       sortableSpec('Utilization per month', [{ label: 'Month', width: 28 }, { label: 'Actual hours', width: 24, num: true }, { label: 'Available capacity', width: 24, num: true }, { label: 'Utilization', width: 24, num: true }], figures.byMonth.map((entry) => [monthCell(entry), entry.missing ? cellOf('—', -1) : cellOf(hours(entry.actual), entry.actual), cellOf(hours(entry.capacity), entry.capacity), cellOf(percent(entry.percent), entry.percent ?? -1)])),
-      note(`${historyLead(figures.history?.cutoff, past)}The Dashboard’s formula: actual (utilized) hours ÷ available capacity (contractual hours less absence) for the PI’s months, the team as a whole.`))])
+      note(`${historyLead(figures.history?.cutoff, past)}The Dashboard’s formula: actual (utilized) hours ÷ available capacity (Funded Hours less absence) for the PI’s months, the team as a whole.`))])
 }
 
 // PIR-56: Trends, peaks and spikes — one slide per measure: the line, the peak labelled, the spikes marked and listed.

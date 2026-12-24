@@ -606,7 +606,7 @@ export const monthsLabel = (months: number) => `${months} month${months === 1 ? 
 export const oldPiLimitsNote = 'The long-running limits are now in months (default 6): the limits saved in PIs by an earlier version are not used — set them again here if they were set.'
 // PIR-272, PIR-280: the tick's label and help, one text for Edit meeting presentation… and the Conduct PI Meeting pop-up.
 export const groupDividerCountsLabel = 'Show the counts on team dividers'
-export const groupDividerCountsHelp = 'The four counts of the team (In the PI, Created during the PI, Closed, Carried forward) on each team divider, instead of the one count In the PI.'
+export const groupDividerCountsHelp = 'The four counts of the team (In the PI, Created during the PI, Closed, Carried forward) on each team divider, instead of In the PI and Still open.'
 // The values of Edit meeting presentation… as it opens them: the notes about what the file could not use are left out
 // (they are written as shown at the save) and the slide order and hidden slides are complete.
 export function meetingDraftOf(settings: MeetingSettings): MeetingSettings {

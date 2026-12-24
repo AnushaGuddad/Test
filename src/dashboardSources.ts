@@ -259,7 +259,7 @@ export const capacitySource = 'capacity:people'
 export const capacityFields: SourceField[] = [
   { id: 'cp-person', name: 'Team member', type: 'category' }, { id: 'cp-region', name: 'Region', type: 'category' }, { id: 'cp-role', name: 'Role', type: 'category' },
   { id: 'cp-month', name: 'Month', type: 'date' }, { id: 'cp-status', name: 'Month status', type: 'category' },
-  { id: 'cp-available', name: 'Available (capacity) hours', type: 'number' }, { id: 'cp-contractual', name: 'Contractual hours', type: 'number' }, { id: 'cp-absence', name: 'Absence hours', type: 'number' },
+  { id: 'cp-available', name: 'Available (capacity) hours', type: 'number' }, { id: 'cp-contractual', name: 'Funded Hours', type: 'number' }, { id: 'cp-absence', name: 'Absence hours', type: 'number' },
   { id: 'cp-planned', name: 'Planned hours', type: 'number' }, { id: 'cp-actual', name: 'Recorded hours', type: 'number' },
   { id: 'cp-planutil', name: 'Planned utilization %', type: 'number' }, { id: 'cp-util', name: 'Utilization %', type: 'number' },
 ]
@@ -421,7 +421,7 @@ export const sourceKinds: SourceKind[] = [
     entries: (input, wanted) => {
       const name = 'Capacity and utilization', kind = 'as in Team overview'
       if (!input.sees('insights')) return [entry(blocked(capacitySource, name, kind, notAvailable), name)]
-      return [entry(fieldsDataset(capacitySource, name, kind, 'Team overview’s available, contractual, absence, planned and recorded hours per team member and month; a group’s utilization is the Sum of Recorded hours ÷ the Sum of Available hours (an Average of Utilization % is the average of the people’s)', capacityFields, wanted(capacitySource) ? capacityRows(input.items, input.months, input.today, input.settings) : []), name)]
+      return [entry(fieldsDataset(capacitySource, name, kind, 'Team overview’s available, funded, absence, planned and recorded hours per team member and month; a group’s utilization is the Sum of Recorded hours ÷ the Sum of Available hours (an Average of Utilization % is the average of the people’s)', capacityFields, wanted(capacitySource) ? capacityRows(input.items, input.months, input.today, input.settings) : []), name)]
     } },
   { id: 'kpi', label: 'KPI tracker', areas: ['insights'], describe: 'Every number of the KPI tracker’s Git copy, by sheet, KPI and column.',
     entries: (input, wanted) => {
