@@ -2,6 +2,15 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v22.38.1 — 2026-12-24
+
+**Fixed**
+- **Test cases match the app again** — 144 cases of the test plan corrected: old page and tab names, misplaced steps, "group" now "team" in PI Review, the file names of new pages, the milestone job that runs once a day, and cases that contradicted each other (DOC-28). Requirements BKL-11 and QV-12 now say what the app does.
+
+OI-54 fixed; OI-55 opened.
+
+PR #352 by ponkritz.
+
 ## v22.38.0 — 2026-12-24
 
 **Added**
