@@ -1,7 +1,6 @@
 import { Suspense } from 'react'
 import type { Page, pageMeta } from './pages/registry'
 import { allStreams, profileForStream, windchillStreamExports } from './streams'
-import { normalizeReleaseSourceSettings } from './releaseSettings'
 import { writeBlockedReason, type Action, type Area } from './access'
 import { settingsDestination } from './settingsTabs'
 import { PageSettingsButton, SettingGear } from './components/PageSettings'
@@ -58,6 +57,6 @@ export function pageSettingsOf({ page, view, windchillView, windchillViews, azur
   const settingsStream = fromAdmin ? settingsOpen?.stream : settingsOpen?.stream ?? releaseStream
   const settingShown = settingsOpen?.setting && canChangeSetting(settingsOpen.setting, canChange, fromAdmin ? undefined : settingsPage ?? undefined, settingsStream) ? settingOf(settingsOpen.setting) : null
   const settingsMonth = settingsOpen?.month ?? month
-  const settingsValueContext = { settings: capacityContext(store.state), month: settingsMonth, stream: settingsStream, counts: normalizeReleaseSourceSettings(store.state.releaseSourceSettings).countOverrides, records: recordsSetup.setup }
+  const settingsValueContext = { settings: capacityContext(store.state), month: settingsMonth, stream: settingsStream, records: recordsSetup.setup }
   return { releaseStream, settingsPage, pageSettings, settingsGears, publishButton, publishNotice, settingsOpen, settingsStream, settingShown, settingsMonth, settingsValueContext }
 }

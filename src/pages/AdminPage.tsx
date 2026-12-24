@@ -89,10 +89,9 @@ import { applyCapacityPart, capacityParts, settingValueText } from '../settingSa
 import { CapacitySettingEditor } from '../components/CapacitySettingEditors'
 
 // SET-46, SET-47, SET-52: ONE setting's editor for a ⚙ pop-up of a page (the person may change it) — the same editor and
-// save as on the Admin page. stream: the stream of a Release Details page or of a row; countsMonth: the month whose
-// Release counts are edited (fixed with the stream); blocked: why nothing is saved here (View as); onCancel: Cancel of
+// save as on the Admin page. stream: the stream of a Release Details page or of a row;  blocked: why nothing is saved here (View as); onCancel: Cancel of
 // an editor with its own Cancel / Save.
-export interface PageSettingsOnly { setting: SettingId; stream?: string; countsMonth?: string; blocked?: string; onCancel: () => void }
+export interface PageSettingsOnly { setting: SettingId; stream?: string; blocked?: string; onCancel: () => void }
 
 const shortMonthName = (month: string) => new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric' }).format(new Date(`${month}-01T00:00:00`))
 
@@ -372,7 +371,7 @@ export function AdminPage({ adminDraft, clearAdminDraft, store, month, azure, gi
       ? <SectionTabs page={subSectionsKey(page, section.key)} label={`${section.label} sections`} sections={children.map((child) => ({ key: child.key, label: child.label, node: nodes[`${section.key}:${child.key}`] }))} />
       : nodes[section.key] }
   })
-  const connection = (part: 'mapping' | 'counts' | 'bulk' | 'views' | 'sample' | 'mybulk', extra: Partial<Parameters<typeof AzureConnections>[0]> = {}) => <AzureConnections section={part} azure={azure} store={store} git={git} onOpenBoard={onOpenBoard} canManage={can('streams.options')} canEnterCounts={can('release.counts')} canManageStreams={access.canManageStreams} {...extra} />
+  const connection = (part: 'mapping' | 'bulk' | 'views' | 'sample', extra: Partial<Parameters<typeof AzureConnections>[0]> = {}) => <AzureConnections section={part} azure={azure} store={store} git={git} onOpenBoard={onOpenBoard} canManage={can('streams.options')} canManageStreams={access.canManageStreams} {...extra} />
   const gitBar = <div className="shared-time-panel"><GitSyncBar git={git} /></div>
   // SET-47: the editors of the settings that share an Admin section with others, each on its own for a ⚙ pop-up.
   const bucketRulesPanel = <BucketRulesPanel settings={capacity} items={azure.items} month={month} canEdit={can('capacity.rules')} onSave={saveBucketRules} />
@@ -390,10 +389,9 @@ export function AdminPage({ adminDraft, clearAdminDraft, store, month, azure, gi
   const nodes = {
     connections: {
       // SET-29: Stream mapping, with the Epics to match Features in on each stream's row.
-      // SET-34: in a Release Details page's settings, the row of its stream only and its Release counts.
+      // SET-34: in a Release Details page's settings, the row of its stream only.
       // CON-155: a stream's connection is removed for everyone from its Stream mapping row (the right of CON-109, as under Other views).
       mapping: connection('mapping', { canRemoveForEveryone: access.canManageStreams, viewingAs: Boolean(access.viewingAs), ...(only?.stream ? { stream: only.stream } : {}) }),
-      counts: connection('counts', only?.stream ? { stream: only.stream, countsMonth: only.countsMonth } : {}),
       bulk: connection('bulk'),
     } as Record<string, ReactNode>,
     storage: {
@@ -537,7 +535,7 @@ export function AdminPage({ adminDraft, clearAdminDraft, store, month, azure, gi
   // SET-42: PI Review setup says in one sentence what its tabs hold.
   // UI-42: every second panel tinted on the pages of the Admin menu group — not on My settings or Look & feel.
   return <Page alternatePanels={tab !== 'my' && tab !== 'look'} intro={tab === 'pireview' ? 'When PI Review starts, the fields of the PI review form and the headings each writes in the Feature’s Discussion, the PI Review Meeting presentation, its teams and its PowerPoint template — shared with everyone through Git.' : undefined}>
-    {tab === 'home' && <AdminOverview steps={setupSteps} facts={facts} git={git} audits={store.state.audits} showChanges={can('storage.shared')} onOpenTab={(page, section) => page === 'connections' && section === 'bulk' && !can('streams.options') ? onOpenTab('my', 'bulk') : onOpenTab(page, section)} onSearch={onSearch} />}
+    {tab === 'home' && <AdminOverview steps={setupSteps} facts={facts} git={git} audits={store.state.audits} showChanges={can('storage.shared')} onOpenTab={onOpenTab} onSearch={onSearch} />}
     {tab === 'my' && <SectionTabs page="my" sections={[
       { key: 'email', label: 'Your work email', scope: 'you', node: <AzureConnections section="email" azure={azure} store={store} git={git} onOpenBoard={onOpenBoard} canManage={can('streams.options')} canManageStreams={access.canManageStreams} /> },
       { key: 'servers', label: 'Connections', scope: can('layout.defaults') ? 'both' : 'you', node: <><AzureConnections section="servers" azure={azure} store={store} git={git} viewingAs={Boolean(access.viewingAs)} onOpenBoard={onOpenBoard} canManage={can('streams.options')} canManageStreams={access.canManageStreams} />{gitStorage}</> },
@@ -545,8 +543,6 @@ export function AdminPage({ adminDraft, clearAdminDraft, store, month, azure, gi
       { key: 'speed', label: 'Connection speed', scope: 'you', node: <ConnectionSpeedPanel profiles={azure.connectionProfiles} thresholds={speedThresholdsOf(store.state.capacitySettings)} viewingAs={Boolean(access.viewingAs)} failures={azure.fetchFailures} pageNameOf={pageNameOf} /> },
       // PGB-95: My views moved to My Playground — the section is shown only while views of your own wait to move.
       ...(azure.connectionProfiles.some((profile) => profile.mine) ? [{ key: 'myviews', label: 'My views', scope: 'you' as const, node: <MyViewsPanel azure={azure} waitReason={!git.connected ? 'connect Git storage (Connections) — they are kept in your own file in Git' : git.readOnly ? 'your Git token can read but not save' : git.isSample || azure.isSample ? 'synthetic sample data is loaded' : access.viewingAs ? 'you are viewing the app as someone else' : !azure.creatorEmail.trim() ? 'read your work email from your token (My settings)' : 'they move at the next start'} startersBlocked={startersBlocked({ email: azure.creatorEmail, connected: git.connected, isSample: azure.isSample || git.isSample, viewingAs: Boolean(access.viewingAs) })} /> }] : []),
-      // SET-29, AR-114: each person's own bulk creation Epics.
-      { key: 'bulk', label: 'My bulk creation Epics', scope: 'you', node: connection('mybulk') },
       { key: 'patterns', label: 'My naming patterns', scope: 'you', node: <NamingPatternsPanel store={store} canManage mode="mine" /> },
       { key: 'usage', label: 'My page usage', scope: 'you', node: <UsagePanel /> },
     ]} />}

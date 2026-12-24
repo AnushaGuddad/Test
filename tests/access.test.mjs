@@ -156,7 +156,7 @@ test('CON-94: every permission is Allow, Deny or Not set per role; the highest a
     'Team Member': { areas: ['overview'], actions: [] },
   }, members: { 'lead@example.com': ['Admin'] } }))
   const admin = rightsFor(old, 'lead@example.com'), member = rightsFor(old, 'x@example.com')
-  for (const key of ['capacity.periods', 'people.edit', 'release.counts', 'streams.options', 'layout.defaults', 'pack.setup', 'access.viewAs', 'work.state', 'work.bulk']) assert.ok(admin.actions.has(key), `Admin keeps ${key}`)
+  for (const key of ['capacity.periods', 'people.edit', 'streams.options', 'layout.defaults', 'pack.setup', 'access.viewAs', 'work.state', 'work.bulk']) assert.ok(admin.actions.has(key), `Admin keeps ${key}`)
   assert.ok(!admin.actions.has('streams.manage'), 'the stream mapping stays with the Tool Owner')
   assert.ok(!member.actions.has('work.edit') && !member.actions.has('capacity.settings'), 'no Azure changes before: none now')
   assert.ok(member.actions.has('data.export') && member.actions.has('setup.feature'), 'what had no check stays allowed')

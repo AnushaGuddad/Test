@@ -254,8 +254,8 @@ function ReadOnlyView({ id, name, role, azure, store, month, gitNote, otherView,
   const can = useCan(), bulkWhy = useWriteBlock().why('work.bulk')
   // QV-59: no DP bulk creation Epic is built in — without one mapped, Create Features is disabled and links to the setting.
   const dpBulkEpic = useBulkEpic(dpName).epicId
-  // SET-29: the shared Epics (Admin → Streams → Bulk creation) for those allowed to set them, else My bulk creation Epics.
-  const openBulkEpics = onOpenSettings ? () => can('streams.options') ? onOpenSettings('connections', 'bulk') : onOpenSettings('my', 'bulk') : undefined
+  // SET-29: the shared Epics (Admin → Streams → Bulk creation) and one's own.
+  const openBulkEpics = onOpenSettings ? () => onOpenSettings('connections', 'bulk') : undefined
   const dpSetup = useMemo(() => chooseSetup(featureSetup, dpBulkEpic, true).setup, [featureSetup, dpBulkEpic])
   // DPF-02: the QE page of the DP bulk Epic's setup.
   const qeSource = useQeSource(dpSetup)
