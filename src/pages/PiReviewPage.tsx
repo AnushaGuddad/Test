@@ -42,6 +42,7 @@ import { ConvertButton, OldFormatFlag } from './OldFormatParts'
 import { DiscussionSearch } from './DiscussionSearch'
 import { oldsOf, piReviewReadWhere, reviewColumns, suggestedHint, type Latest, type Row, type Split } from './piReviewColumns'
 import { backfillText, combinedComments, cutNote, storeStatusLine, usePiReviewStore, type StoredComment } from '../piReviewStore'
+import { pageMemory } from '../pageMemory'
 
 // PI Review (PIR-01…PIR-16): choose a PI, see its Features, and read each Feature's Discussion (all pages, newest
 // first, as plain text) in a drawer, or every Discussion at once as a background job; the latest review of each read
@@ -57,8 +58,8 @@ const piKey = 'demand-planning-pi-review-pi-v1'
 const PiReviewSetup = lazy(() => import('./PiReviewSetupPage').then((module) => ({ default: module.PiReviewSetup })))
 const PiReviewSummary = lazy(() => import('./PiReviewSummary').then((module) => ({ default: module.PiReviewSummary })))
 const tabKey = 'demand-planning-pi-review-tab-v1'
-const readTab = () => { try { return localStorage.getItem(tabKey) !== null && ['summary', 'setup'].includes(localStorage.getItem(tabKey)!) ? localStorage.getItem(tabKey)! : 'features' } catch { return 'features' } }
-const saveTab = (tab: string) => { try { localStorage.setItem(tabKey, tab) } catch { /* this visit only */ } }
+const readTab = () => { try { return pageMemory.getItem(tabKey) !== null && ['summary', 'setup'].includes(pageMemory.getItem(tabKey)!) ? pageMemory.getItem(tabKey)! : 'features' } catch { return 'features' } }
+const saveTab = (tab: string) => { try { pageMemory.setItem(tabKey, tab) } catch { /* this visit only */ } }
 const jobKey = 'pireview:read-all'
 const plural = (count: number, word: string, many = `${word}s`) => `${formatInteger(count)} ${count === 1 ? word : many}`
 // PIR-77: olds — the Old format filter (temporary, LIM-235).

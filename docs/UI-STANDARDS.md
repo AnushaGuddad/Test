@@ -306,7 +306,8 @@ both ⟳ and ↻, both ✕ and ×, both ＋ and +.
 ## 7. Tabs and filters
 
 - **Sections of a page**: `SectionTabs`; **views of one result** (Releases / Source data): `ResultTabs`. One look for
-  both, with the chosen tab clearly highlighted; the choice is remembered per page.
+  both, with the chosen tab clearly highlighted; the choice is remembered per page, always through
+  `pageMemory` (`src/pageMemory.ts`), so that the person's **Remember my tabs and filters** (UI-87) counts everywhere.
 - **Three navigation layers, no more** (approved 21 Dec 2026, UI-63): the app is reached in at most three steps — **menu
   group → page → tab**. Each step leads to *different* content (another area, another page, another list). A fourth
   step is never a row of tabs: a page's setup is its **last tab, Setup**, not a page of its own elsewhere.
@@ -589,7 +590,7 @@ wrong for a real case as an Improvement to the standard.
 
 | Date | Change | Approved by |
 |---|---|---|
-| 2026-12-24 | §4d **Split screens** added, as built for Setup per Epic (CON-163); §3 the one **Epic picker** in use everywhere (UI-85); §5 one shared **Rows drawn at most** and row count (UI-86). | Product owner ("Finish all pending work"), 2026-12-24 |
+| 2026-12-24 | §4d **Split screens** added, as built for Setup per Epic (CON-163); §3 the one **Epic picker** in use everywhere (UI-85); §5 one shared **Rows drawn at most** and row count (UI-86); §7 tabs and filters remembered in one way, with one switch (UI-87). | Product owner ("Finish all pending work"), 2026-12-24 |
 | 2026-12-21 | §5 Tables: **Column options** — one column settings design on every table (`ColumnOptions`): the board's Column Options pop-up becomes the default and replaces the inline Columns panel of `DataTable`; one label "Column options", Apply / Cancel, Show all, ↑ ↓ and drag, the view for everyone inside it ("There are 2 Different Column Settings across the App - 1 is Column Options and other one is Columns .. I want to make the Design of Column Options as the Default.", "All tables at once", UI-76). | Product owner, 2026-12-19 / 2026-12-21 |
 | 2026-12-21 | §12 UI defaults: **one on-screen date and number format** — every date and number on screen through the helpers of `src/format.ts` (also time of day, numbers, percentages and amounts), the **number style** 1,234.5 / 1.234,5 / 1 234,5 in Admin → Design defaults → Dates & numbers, set by the Tool Owner for everyone (no person's own), exports in their machine form, and a static test against formatting by hand (UI-80, UI-81). ("One on-screen date and number format, chosen by the Tool Owner") | Product owner, 2026-12-21 |
 | 2026-12-21 | §5 Tables: **Wrap text uses the table's full width** — with Wrap text on the table fills its box and no text block in a cell keeps its own width cap ("it has to take the width of the element's size", UI-78, KB-369). | Product owner, 2026-12-21 |

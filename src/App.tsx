@@ -116,6 +116,7 @@ import { usePageGitChanges } from './usePageGitChanges'
 import { AppSidebar } from './AppSidebar'
 import { AppPages } from './AppPages'
 import { AppPageDialogs } from './AppPageDialogs'
+import { pageMemory } from './pageMemory'
 
 
 // STR-28: the milestone Sprints of one copy of Digital Platform (its own switch, releases, Epics and job); renders
@@ -312,10 +313,10 @@ export default function App() {
   const openView = (id: string) => guarded(() => { setViewId(id); saveBacklogTab(id); setPageNow('board') }, 'page')
   // DOC-12: the profile menu's User guide opens the Documentation page on the user guide (a new mount picks the tab).
   const [docsVisit, setDocsVisit] = useState(0)
-  const openUserGuide = () => guarded(() => { try { localStorage.setItem('demand-planning-docs-tab-v1', 'USER-GUIDE.md') } catch { /* the guide is the first tab anyway */ } setDocsVisit((visit) => visit + 1); setPageNow('docs') }, 'page')
+  const openUserGuide = () => guarded(() => { try { pageMemory.setItem('demand-planning-docs-tab-v1', 'USER-GUIDE.md') } catch { /* the guide is the first tab anyway */ } setDocsVisit((visit) => visit + 1); setPageNow('docs') }, 'page')
   // HLP-06: Ask the app's "Open in Documentation →" opens a document at its section (the heading's anchor), for that visit only.
   const [docsAt, setDocsAt] = useState({ visit: 0, anchor: '' })
-  const openDocAt = (file: string, anchor: string) => guarded(() => { try { localStorage.setItem('demand-planning-docs-tab-v1', file) } catch { /* this visit only */ } setDocsAt({ visit: docsVisit + 1, anchor }); setDocsVisit((visit) => visit + 1); setPageNow('docs') }, 'page')
+  const openDocAt = (file: string, anchor: string) => guarded(() => { try { pageMemory.setItem('demand-planning-docs-tab-v1', file) } catch { /* this visit only */ } setDocsAt({ visit: docsVisit + 1, anchor }); setDocsVisit((visit) => visit + 1); setPageNow('docs') }, 'page')
   // HLP-01: the Ask the app drawer, loaded with its first opening (NFR-08).
   const [askOpen, setAskOpen] = useState(false)
   const [askedRow, setAskedRow] = useState<string | null>(null)

@@ -29,7 +29,7 @@ import { groupOf } from '../history'
 import { fetchTeamMembers } from '../azureDevOps'
 import { HistoryPanel } from '../components/HistoryPanel'
 import type { HistoryStore } from '../useHistory'
-import { PageLayoutPanel, StartViewPanel, ThemePanel } from '../components/LookAndFeel'
+import { PageLayoutPanel, RememberPanel, StartViewPanel, ThemePanel } from '../components/LookAndFeel'
 import type { StartView } from '../homeTiles'
 import { EmptyState, Info, Modal, Notice, Page, Panel, Pill, SettingsSummary } from '../components/ui'
 import { formatDate, formatHours, monthName } from '../format'
@@ -542,6 +542,7 @@ export function AdminPage({ adminDraft, clearAdminDraft, store, month, azure, gi
       { key: 'layout', label: 'Page layout', scope: 'you', node: <PageLayoutPanel /> },
       { key: 'theme', label: 'Theme and zoom', scope: 'you', node: <ThemePanel desktop={Boolean(window.desktopZoom)} /> },
       ...(look ? [{ key: 'start', label: 'Start view and menu', scope: 'you' as const, node: <StartViewPanel startView={look.startView} onStartView={look.onStartView} onCustomizeMenu={look.onCustomizeMenu} /> }] : []),
+      { key: 'remember', label: 'Tabs and filters', scope: 'you', node: <RememberPanel /> },
     ]} />}
     {tab === 'pages' && <SectionTabs page="pages" sections={sections('pages', nodes.pages)} />}
     {tab === 'design' && <Suspense fallback={<p className="muted" role="status">Loading the design defaults…</p>}><DesignDefaultsPage store={store} git={git} canEdit={can('layout.defaults')} by={nameOf(azure.items, azure.creatorEmail)} can={sees} /></Suspense>}

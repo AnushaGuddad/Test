@@ -41,6 +41,7 @@ import { ConvertButton, OldFormatFlag } from './OldFormatParts'
 import { backfillText, checkBlock, checkFeatures, checkJobKey, checkJobLabel, lastCheckedText, cutNote, storeStatusLine, usePiReviewStore, type StoredComment } from '../piReviewStore'
 import { rateLimitWait } from '../azureDevOps'
 import { isRunning, runInBackground } from '../backgroundJobs'
+import { pageMemory } from '../pageMemory'
 
 // My PI Review (PIR-17, My Work group): the Features assigned to me in a PI (the current PI first, a PI picker), each
 // with my review status — my latest review comment (a comment I wrote with the review headings) and its date, its Move
@@ -57,8 +58,8 @@ const piKey = myPiReviewPiKey
 // PIR-71: which Features — assigned to me, or those of the Epics I am the Product Owner of; remembered in this browser.
 type Show = 'assigned' | 'epics'
 const showKey = myPiReviewShowKey
-const readShow = (): Show => { try { return localStorage.getItem(showKey) === 'epics' ? 'epics' : 'assigned' } catch { return 'assigned' } }
-const writeShow = (value: Show) => { try { localStorage.setItem(showKey, value) } catch { /* this visit only */ } }
+const readShow = (): Show => { try { return pageMemory.getItem(showKey) === 'epics' ? 'epics' : 'assigned' } catch { return 'assigned' } }
+const writeShow = (value: Show) => { try { pageMemory.setItem(showKey, value) } catch { /* this visit only */ } }
 // PIR-216: the status of a Feature — the one function the PI review reminder counts with (piReviewReminder.ts).
 type Status = ReviewStatus
 const statusOf = (item: AzureWorkItem, name: string | undefined, period: ReviewPeriod, setup?: PiFormSetup, now = Date.now(), stored?: StoredComment[]): Status => reviewStatusOf(discussionOf(item.key), name, period, setup, now, stored)

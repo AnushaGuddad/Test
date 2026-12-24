@@ -1,6 +1,7 @@
 import type { Action } from './access.ts'
 import type { Scope } from './components/ScopeChip'
 import { designTabs } from './designTabs.ts'
+import { pageMemory } from './pageMemory.ts'
 // Settings is a menu group of its own: one page per area, each split into
 // sections shown one at a time (SET-14). The last page and the last section of each page are remembered here.
 // SET-15: the group is headed Admin and holds the shared setup; My settings (what each person sets for themselves)
@@ -210,22 +211,22 @@ export const settingsLabel = (key: SettingsTab) => { const tab = resolveSettings
 // page of its own, is the last tab of PI Review now (SET-80): the Overview.
 export function readSettingsTab(): SettingsTab {
   try {
-    const stored = localStorage.getItem(settingsTabKey) as SettingsTab | null, saved = stored ? resolveSettings(stored).tab : null
+    const stored = pageMemory.getItem(settingsTabKey) as SettingsTab | null, saved = stored ? resolveSettings(stored).tab : null
     if (!(saved === 'my' || saved === 'look' || settingsPages.some((page) => page.key === saved))) return 'home'
     const own = readSettingsSections()[saved!], now = own ? moved[`${saved}:${own}`] : undefined
     if (!now?.follow || !now.section) return saved!
     const { [saved!]: _left, ...others } = readSettingsSections()
-    localStorage.setItem(settingsSectionKey, JSON.stringify({ ...others, [now.tab]: now.section }))
+    pageMemory.setItem(settingsSectionKey, JSON.stringify({ ...others, [now.tab]: now.section }))
     saveSettingsTab(now.tab)
     return now.tab
   } catch { return 'home' }
 }
-export function saveSettingsTab(key: SettingsTab) { try { localStorage.setItem(settingsTabKey, key) } catch { /* not remembered */ } }
+export function saveSettingsTab(key: SettingsTab) { try { pageMemory.setItem(settingsTabKey, key) } catch { /* not remembered */ } }
 
 // The section last shown on each page ({ page: section }).
 // SET-43: a section's sub-section row is remembered under 'page:section'.
 export function readSettingsSections(): Partial<Record<SettingsTab | SubSectionsKey, string>> {
-  try { const raw = JSON.parse(localStorage.getItem(settingsSectionKey) ?? '{}') as unknown; return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw as Partial<Record<SettingsTab | SubSectionsKey, string>> : {} } catch { return {} }
+  try { const raw = JSON.parse(pageMemory.getItem(settingsSectionKey) ?? '{}') as unknown; return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw as Partial<Record<SettingsTab | SubSectionsKey, string>> : {} } catch { return {} }
 }
 // SET-28: a section remembered before it moved opens where it lives now when that is still on this page.
 export function rememberedSection(page: SettingsTab | SubSectionsKey): string | undefined {
@@ -236,7 +237,7 @@ export function rememberedSection(page: SettingsTab | SubSectionsKey): string | 
   return now.tab === page ? now.section : undefined
 }
 export function saveSettingsSection(page: SettingsTab | SubSectionsKey, section: string) {
-  try { localStorage.setItem(settingsSectionKey, JSON.stringify({ ...readSettingsSections(), [page]: section })) } catch { /* not remembered */ }
+  try { pageMemory.setItem(settingsSectionKey, JSON.stringify({ ...readSettingsSections(), [page]: section })) } catch { /* not remembered */ }
 }
 // The section shown: the one asked for when it exists, else the one remembered, else the first.
 export function pickSection(sections: string[], wanted?: string) {

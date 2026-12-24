@@ -112,7 +112,7 @@ test('TC-SET-13: Admin has nine pages in order, opening on the Overview; old key
   assert.equal(await page.getByRole('tab', { name: /bulk creation/i }).count(), 0, 'SET-71: Bulk creation is only in Admin → Streams')
   // Look & feel no longer holds Table and chart defaults (SET-30).
   await profileItem(page, 'Look & feel')
-  assert.deepEqual(await tabs(page), ['Page layout', 'Theme and zoom', 'Start view and menu'])
+  assert.deepEqual(await tabs(page), ['Page layout', 'Theme and zoom', 'Start view and menu', 'Tabs and filters'])
   assert.deepEqual(errors, [])
   await context.close()
 

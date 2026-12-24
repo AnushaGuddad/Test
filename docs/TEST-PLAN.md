@@ -2399,6 +2399,8 @@ browser check: the forms in light and dark mode at 1440 and 390 px.
 
 **TC-UI-71 Rows drawn at most and the row count** — Req UI-86, UI-12 — L1 `table-defaults.test.mjs` ("UI-86: Rows drawn at most is one shared default of every table; unknown values fall back to 1,000 (TC-UI-71)"); E2E `design-defaults-page.e2e.mjs`; browser check: Design defaults → Tables → Edit…, Rows drawn at most 200, Save; a table with more rows says "Showing the first 200 of …", its Export has every row; E2E `dp-copy-page-switch.e2e.mjs` (TC-PERF-04: a large query table stays under 2 seconds).
 
+**TC-UI-72 Remember my tabs and filters** — Req UI-87, SET-18, MYD-08 — L1 `page-memory.test.mjs` ("UI-87: tabs and filters are remembered in the browser, or for the visit only when switched off (TC-UI-72)", "UI-87: only filters and periods follow the switch, never what a person made; no page remembers its tab on its own (TC-UI-72)"); E2E `shell.e2e.mjs` (TC-UI-72: on, Pulse Check opens on the tab used last; off, a refresh keeps it and a new visit starts on Releases).
+
 **TC-UI-60 One Column options on every table** — Req UI-76, UI-08, UI-20, BKL-47 — **UAT** (UC-08, UC-14) — L1 `column-options.test.mjs` ("UI-76: the board's saved column list and a DataTable view open unchanged in Column options and come back the same (TC-UI-60)", "UI-76: DataTable and the QMS-0025 board use the one Column options pop-up; no Columns panel or second pop-up is left (TC-UI-60)", "UI-76: UI-STANDARDS §5 and the tables skill name Column options as the one building block (TC-UI-60)"; columns that no longer exist are dropped and new ones come last); E2E `column-options.e2e.mjs` ("TC-UI-60: the QMS-0025 board and the People list open the same Column options pop-up; a column hidden or shown there is kept after a reload").
 - Pre: the synthetic sample, the Tool Owner's rights.
 - Steps, each with its expected result:
@@ -7410,6 +7412,7 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | UI-84 | TC-UI-68 |
 | UI-85 | TC-UI-70 |
 | UI-86 | TC-UI-71 |
+| UI-87 | TC-UI-72 |
 | UI-82 | TC-UI-66 |
 | UI-83 | TC-UI-67 |
 | CI-01…04 | TC-INS-04, TC-CI-01 |

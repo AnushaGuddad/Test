@@ -499,6 +499,7 @@ This document lists every software component of the system: the in-house source 
 | namingPatterns | `src/namingPatterns.ts` | Release naming patterns: compile a wildcard pattern safely, match a Title, built-in Content and IOCC patterns, read from the shared settings. | QV |
 | desktopZoom | `src/desktopZoom.ts` | Desktop zoom: Auto fit, steps and limits, the setting kept per computer. | UI |
 | pageLayout | `src/pageLayout.ts` | Page margins (top, right, bottom, left) and border: defaults, limits, the person's own kept per computer, else the team default of Design defaults (UI-58), applied as CSS variables (NAV-50). | NAV, UI |
+| pageMemory | `src/pageMemory.ts` | Where the app remembers a page's tab, period and filters: this browser, or the visit only when the person switched it off (UI-87). | UI |
 | designTabs | `src/designTabs.ts` | The entries of Admin → Design defaults and their two groups, one per kind of component of UI-STANDARDS, with their section heading, whether they are settable and their fixed rules (UI-52, UI-59). | UI, SET |
 | docsLink | `src/docsLink.ts` | A link that opens the Documentation page on a document and section through the leave guard (UI-59). | UI, DOC |
 | queryView | `src/queryView.ts` | Query-view layout from WIQL SELECT/ORDER BY (flat and tree / links queries), field resolution, cell formatting, sorting, summary, CSV, column order. | QV |
@@ -915,6 +916,7 @@ This document lists every software component of the system: the in-house source 
 | pulse-workbook.test | `tests/pulse-workbook.test.mjs` | Pulse Check → Download (Excel): one sheet per period whose rows add up to the Summary per stream, its formulas evaluated over the rows and from the allowed templates, a deleted row and an exact label match, the line chart's parts and order, names differing in case, the tiles without the streams not counted, the work items to the tiles and the per-Epic table; dates as dates, text never a formula, no period compared with, the file name (TC-QV-95). | QV |
 | release-pins.test | `tests/release-pins.test.mjs` | Release Details pins: pin id helper, ids kept by parseViews, resolution for set-up, not-set-up and not-allowed entries. | MYD |
 | personal-views.test | `tests/personal-views.test.mjs` | Personal views: file path per person, validated parse, defaults merge, section order and moves. | MYD |
+| page-memory.test | `tests/page-memory.test.mjs` | Tabs and filters remembered, or for the visit only (TC-UI-72). | UI |
 | history.test | `tests/history.test.mjs` | Historical hours: sheet and rows, skipped reasons, name matching, Git file shapes, cut-off and merge into the reports. | HIS |
 | view-as.test | `tests/view-as.test.mjs` | View as: Admin only, rights of a person or role, people list, writes refused while on. | CON |
 | resources.test | `tests/resources.test.mjs` | Resources: everyone listed (Time Writing, assignees, history, team, added), team members read from Azure DevOps (browser and desktop proxy). | CAP |

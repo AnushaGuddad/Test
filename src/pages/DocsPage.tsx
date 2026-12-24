@@ -7,13 +7,14 @@ import { docEntries, docPhases, historyTab } from '../docs/list'
 import { SectionIndex } from '../components/SectionIndex'
 import { downloadMarkdown } from '../download'
 import { VersionHistory } from '../components/VersionHistory'
+import { pageMemory } from '../pageMemory'
 
 // Documentation: the requirements, test plan and other project documents of this build, read in the app. The chosen
 // document is remembered in this browser; links between documents and to sections stay in the page.
 const docKey = 'demand-planning-docs-tab-v1'
 const files = projectDocs.map((doc) => doc.file)
 const docGroups = docPhases.map((phase) => ({ label: phase, items: docEntries.filter((entry) => entry.phase === phase).map((entry) => ({ key: entry.file, label: entry.label })) })).filter((group) => group.items.length)
-const initialDoc = () => { try { const saved = localStorage.getItem(docKey); return saved && (files.includes(saved) || saved === historyTab) ? saved : files[0] } catch { return files[0] } }
+const initialDoc = () => { try { const saved = pageMemory.getItem(docKey); return saved && (files.includes(saved) || saved === historyTab) ? saved : files[0] } catch { return files[0] } }
 
 // at (HLP-06): the section to show first — Ask the app's "Open in Documentation →" (a heading's anchor).
 export function DocsPage({ at = '' }: { at?: string }) {
@@ -22,7 +23,7 @@ export function DocsPage({ at = '' }: { at?: string }) {
   const doc = projectDocs.find((entry) => entry.file === (history ? 'RELEASE-NOTES.md' : file)) ?? projectDocs[0]
   const blocks = useMemo(() => parseMarkdown(doc.source), [doc])
   const sections = history ? [] : blocks.filter((block) => block.kind === 'heading' && block.level === 2)
-  const open = (next: string) => { setFileState(next); try { localStorage.setItem(docKey, next) } catch { /* convenience only */ } }
+  const open = (next: string) => { setFileState(next); try { pageMemory.setItem(docKey, next) } catch { /* convenience only */ } }
   // Scroll after the chosen document has rendered, so links into another document land on the section.
   const go = (next: string | null, target: string) => {
     if (next && next !== file) open(next)

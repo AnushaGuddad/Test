@@ -2642,7 +2642,7 @@ The notice is then gone. Someone still on an older app version that shows QE Map
 
 ### Look & feel
 
-**Look & feel** (profile menu) has the tabs **Page layout**, **Theme and zoom** and **Start view and menu**; they are yours, on this computer. Until you change a margin or the border, Page layout shows **Team default**: the margins an Admin set in **Admin → Design defaults → Page layout**. Change a value and it becomes **Your own layout**; **Use the team default** goes back.
+**Look & feel** (profile menu) has the tabs **Page layout**, **Theme and zoom**, **Start view and menu** and **Tabs and filters**; they are yours, on this computer. **Remember my tabs and filters** (on at first) opens a page on the tab, period and filters you used last; switched off, every visit starts fresh. Until you change a margin or the border, Page layout shows **Team default**: the margins an Admin set in **Admin → Design defaults → Page layout**. Change a value and it becomes **Your own layout**; **Use the team default** goes back.
 
 The team's shared design is the Admin page **Design defaults** (after Pages & reports). It has a tab for each kind of component, from Page layout to UI defaults. A tab with values shows them as a summary. **Edit…** opens them with a preview; **Save** shares them with everyone. **How it looks** shows the saved values on samples. Each tab also lists its **Fixed rules**, and **Read § n in Documentation →** opens the UI standards. **Alternating row colours** (Tables → Edit…) tints every second row. **Reset to the built-in defaults…** asks first. What you change for yourself still wins.
 

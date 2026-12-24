@@ -154,7 +154,7 @@ test('ACT-46, ACT-47, ACT-51: App opens a page, changes the month and the person
   assert.match(app, /const openPageTab = [^\n]*openDocAt\(tab, ''\) : guarded\(\(\) => \{[^\n]*setPageNow\(target\) \}, 'page'\)/, 'openPageTab asks first (NAV-105)')
   // The user guide: the stored Documentation tab is written inside the guarded action too, so Keep editing changes nothing (DF-836).
   const guide = lineWith(app, 'const openUserGuide = ')
-  assert.match(guide, /^\s*const openUserGuide = \(\) => guarded\(\(\) => \{ try \{ localStorage\.setItem\('demand-planning-docs-tab-v1', 'USER-GUIDE\.md'\) \} catch \{[^}]*\} setDocsVisit\(\(visit\) => visit \+ 1\); setPageNow\('docs'\) \}, 'page'\)$/)
+  assert.match(guide, /^\s*const openUserGuide = \(\) => guarded\(\(\) => \{ try \{ pageMemory\.setItem\('demand-planning-docs-tab-v1', 'USER-GUIDE\.md'\) \} catch \{[^}]*\} setDocsVisit\(\(visit\) => visit \+ 1\); setPageNow\('docs'\) \}, 'page'\)$/)
   assert.match(app, /<ViewAsDialog [^\n]*onStart=\{\(next\) => guarded\(\(\) => \{ setViewAs\(next\); setViewAsOpen\(false\); setPageNow\(startPageOf\(startView\)\) \}, 'page'\)\}/)
   // Exit View as for a person changes the person shown: asked as a change of the person; for a role nothing is typed for anyone else.
   assert.match(app, /onClick=\{\(\) => viewAs\?\.kind === 'person' \? guarded\(\(\) => setViewAs\(null\), 'person'\) : setViewAs\(null\)\}>Exit View as</)
