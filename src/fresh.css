@@ -200,7 +200,7 @@ td small{color:var(--text-3)}
   .data-notices{padding:0 12px}
   .panel{padding:14px 12px;margin-bottom:12px;overflow-x:auto}
   .panel-heading{flex-wrap:wrap;gap:8px}
-  .metric-grid,.metric-grid:has(> article:nth-child(5)),.metric-grid:not(.od-kpi-cards,.od-kpi):has(> article:nth-child(7):nth-last-child(-n+2)){grid-template-columns:repeat(2,1fr);gap:8px}
+  .metric-grid,.metric-grid:has(> article:nth-child(5)),.metric-grid:not(.od-kpi-cards,.od-kpi):has(> article:nth-child(7):nth-last-child(-n+2)),.metric-grid:not(.od-kpi-cards,.od-kpi):has(> article:nth-child(6):last-child){grid-template-columns:repeat(2,1fr);gap:8px}
   .dash-cards,.dash-cards-4,.dash-grid-2,.dash-grid-wide,.release-quadrants,.dashboard-grid,.connection-form,.form-row{grid-template-columns:1fr}
   .dash-filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .dash-filters>button{grid-column:1/-1}
@@ -221,7 +221,7 @@ td small{color:var(--text-3)}
   .update-toast{left:12px;right:12px}
 }
 @media(max-width:420px){
-  .metric-grid,.metric-grid:has(> article:nth-child(5)),.metric-grid:not(.od-kpi-cards,.od-kpi):has(> article:nth-child(7):nth-last-child(-n+2)),.dash-filters{grid-template-columns:1fr}
+  .metric-grid,.metric-grid:has(> article:nth-child(5)),.metric-grid:not(.od-kpi-cards,.od-kpi):has(> article:nth-child(7):nth-last-child(-n+2)),.metric-grid:not(.od-kpi-cards,.od-kpi):has(> article:nth-child(6):last-child),.dash-filters{grid-template-columns:1fr}
   .topbar h1{font-size:17px}
 }
 /* Tablets (761–1000px): the narrow icon rail shows icons only — no clipped brand text, group headings or labels; the

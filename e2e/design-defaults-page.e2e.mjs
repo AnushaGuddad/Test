@@ -46,6 +46,7 @@ test('TC-UI-55: Design defaults — a tab per component, Pop-ups as a share of t
   await openTab(page, 'KPI cards')
   assert.deepEqual(await summary(page, 'KPI cards'), { 'Tiles per row': 'Auto (by the number of tiles)', 'Room inside a tile': 'Compact' })
   assert.equal(await panel(page, 'How it looks').locator('.metric-grid article').count(), 6, 'sample tiles')
+  assert.equal(await panel(page, 'How it looks').locator('.metric-grid').evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length), 3, 'UI-55: six tiles in two rows of three')
   await openTab(page, 'Tabs & filters')
   assert.equal((await summary(page, 'Tabs & filters'))['Filter by column row'], 'Starts hidden')
   await openTab(page, 'Dates & numbers')

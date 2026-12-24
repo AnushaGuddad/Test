@@ -89,6 +89,8 @@ test('UI-55: KPI cards — tiles per row and room from the Design defaults, Auto
   assert.match(ui, /data-per-row=\{kpiPerRow === 'auto' \? undefined : kpiPerRow\}/)
   for (const n of [4, 5, 6]) assert.ok(css.includes(`html body .metric-grid[data-per-row="${n}"]:not(.od-kpi-cards):not(.od-kpi){grid-template-columns:repeat(${n},minmax(0,1fr))}`), `${n} per row`)
   assert.match(css, /@media\(min-width:1000px\)\{html body \.metric-grid\[data-per-row="4"\]/, 'only on a wide screen')
+  // LIM-395: with Auto six tiles stand in two even rows of three.
+  assert.ok(read('src/App.css').includes('.metric-grid:not(.od-kpi-cards,.od-kpi):has(> article:nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}'))
 })
 
 test('UI-56: the Filter by column row starts as the Design default says (TC-UI-51)', () => {

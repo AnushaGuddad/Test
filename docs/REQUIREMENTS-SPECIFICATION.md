@@ -1128,7 +1128,7 @@ OVR-01 to OVR-08 ([retired](RETIRED-REQUIREMENTS.md)) describe the earlier Overv
 | UI-52 | The app shall show the design defaults on an Admin page of their own, with an index of the 14 kinds of component in UI-STANDARDS, in the groups Layout and Content (UI-63). | T | S | UC-14 |
 | UI-53 | The app shall size each pop-up as a share of the window (30 to 100 %) that stays between a lower limit (320 to 800 px) and an upper limit (520 to 1600 px) set in the design defaults. | T | S | UC-14 |
 | UI-54 | The app shall size every drawer by the same rule as a pop-up, with its own share and limits in the design defaults. | T | C | UC-14 |
-| UI-55 | The app shall show 4, 5 or 6 KPI tiles per row on a screen 1000 px or wider when the design defaults set that number. | T | C | UC-14 |
+| UI-55 | The app shall show 4, 5 or 6 KPI tiles per row on a screen 1000 px or wider when the design defaults set that number; with Auto: up to four tiles, or five, in one row, six in two rows of three, seven or eight in two rows of four, nine or more in rows of five. | T | C | UC-14 |
 | UI-56 | The app shall start every filter row folded or open, and every Filter by column row shown or hidden, as the design defaults set, unless the person changed that row. | T | C | UC-14 |
 | UI-57 | The app shall show on-screen dates and numbers in the design defaults' date format, hour decimals (0–2), thousands separator and number style (1,234.5, 1.234,5 or 1 234,5, UI-80), all through the one formatter (UI-81). | T | C | UC-14 |
 | UI-58 | The app shall use the team page layout of the design defaults for every person who has not set their own page layout. | T | S | UC-01, UC-14 |

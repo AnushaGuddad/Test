@@ -51,16 +51,16 @@ export function GitHistoryPanel({ git }: { git: GitStorage }) {
     { id: 'saved', label: 'Saved', value: (row) => !row.sha ? 'Not yet' : row.inApp ? 'In the app' : 'By the Git account', hint: 'In the app: the app wrote who saved it (the name and work email of My settings; not verified). By the Git account: made outside the app, or before the app wrote it, so the commit’s own author is shown.' },
     { id: 'commit', label: 'Commit', value: (row) => row.sha.slice(0, 7), render: (row) => row.sha ? <a href={commitUrl(config, row.sha)} target="_blank" rel="noreferrer">{row.sha.slice(0, 7)}</a> : '—', groupable: false },
   ]
+  const toolbar = <div className="button-row" role="group" aria-label="Git history filters">
+    <label>Owner <select aria-label="Owner" value={chosen} onChange={(event) => setOwner(event.target.value)}>{known && <option value="me">My changes</option>}<option value="">Everyone</option>{owners.map((name) => <option key={name} value={`by:${name}`}>{name}</option>)}</select></label>
+    <label>File <select aria-label="File" value={file} onChange={(event) => setFile(event.target.value)}>{historyFiles.map(([path, label]) => <option key={path} value={path}>{label}</option>)}</select></label>
+    <input type="search" placeholder="Search…" aria-label="Search the Git history" value={search} onChange={(event) => setSearch(event.target.value)} />
+    <button type="button" className="ghost" onClick={() => { setFile(''); setSearch(''); setOwner('me') }}>Reset filters</button>
+  </div>
   return <TablePanel title="Git history" info="Every save to the Git data repository, newest first: when, what, who and the email. It opens on your own changes; choose Owner → Everyone for all. Changes you made here and did not save yet are on top. Read from GitHub when this section opens; nothing is changed or kept here." count={`${shown.length} of ${all.length} changes read`}
     action={<button type="button" className="ghost" disabled={busy} onClick={() => void read(file, 1)}>↻ Refresh</button>}>
-    <div className="button-row" role="group" aria-label="Git history filters">
-      <label>Owner <select aria-label="Owner" value={chosen} onChange={(event) => setOwner(event.target.value)}>{known && <option value="me">My changes</option>}<option value="">Everyone</option>{owners.map((name) => <option key={name} value={`by:${name}`}>{name}</option>)}</select></label>
-      <label>File <select aria-label="File" value={file} onChange={(event) => setFile(event.target.value)}>{historyFiles.map(([path, label]) => <option key={path} value={path}>{label}</option>)}</select></label>
-      <input type="search" placeholder="Search…" aria-label="Search the Git history" value={search} onChange={(event) => setSearch(event.target.value)} />
-      <button type="button" className="ghost" onClick={() => { setFile(''); setSearch(''); setOwner('me') }}>Reset filters</button>
-    </div>
     {error && <Notice tone="error">{error}</Notice>}
-    <DataTable id="git-history" columns={columns} rows={shown} rowKey={(row) => row.sha || 'unsaved'} exportName="Git history" defaultSort={{ id: 'date', desc: true }} empty={busy ? 'Reading the Git history…' : rows.length ? chosen === 'me' && !words.length ? `None of the ${rows.length} newest changes is yours. Choose Owner → Everyone${more ? ', or read older changes' : ''}.` : 'No change matches the filters.' : 'No changes found.'} />
+    <DataTable id="git-history" columns={columns} rows={shown} toolbar={toolbar} rowKey={(row) => row.sha || 'unsaved'} exportName="Git history" defaultSort={{ id: 'date', desc: true }} empty={busy ? 'Reading the Git history…' : rows.length ? chosen === 'me' && !words.length ? `None of the ${rows.length} newest changes is yours. Choose Owner → Everyone${more ? ', or read older changes' : ''}.` : 'No change matches the filters.' : 'No changes found.'} />
     {(more || (busy && pages > 0)) && <div className="button-row"><button type="button" className="ghost" disabled={busy} onClick={() => void read(file, pages + 1)}>{busy ? 'Reading…' : 'Read 100 older changes'}</button></div>}
   </TablePanel>
 }
