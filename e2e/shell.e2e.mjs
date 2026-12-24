@@ -484,7 +484,7 @@ test('TC-CAP-09: Capacity & time shows who counts in the month\'s capacity; Not 
   await capacityPage()
   const before = await count()
   assert.ok(before > 0, 'the month counts people')
-  assert.match(await text(summary), /h available = .*h contractual − .*h absence/, 'CAP-38: only absence comes off the contractual hours')
+  assert.match(await text(summary), /h available = .*h Funded Hours − .*h absence/, 'CAP-38: only absence comes off the contractual hours')
   // CAP-59: Not part of the team, from the person's drawer, after a pop-up naming what changes.
   await navigate(page, 'People & access')
   const drawer = await openPerson(page, 'Chen Wei')

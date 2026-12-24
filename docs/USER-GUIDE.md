@@ -646,7 +646,7 @@ So a number nobody expects can be checked release by release.
 
 ### Feature matching concept
 
-Feature matching finds the Feature on the QMS-0025 board that belongs to a release; the column QMS-0025 match shows it.
+Feature matching finds the Feature on the QMS-0025 board (our backlog) that belongs to a release, for example a Digital Platform release; the column QMS-0025 match shows which releases are matched and how sure the match is.
 
 - **Match %:** the release name counts for 60 % and its version for 40 %.
 - **Threshold:** a match counts from 80 % by default; below it the closest item is only shown.

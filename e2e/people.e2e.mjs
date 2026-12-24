@@ -211,7 +211,7 @@ test('TC-CAP-33 / TC-CAP-34: fewer boxes — one warning line, Default Time trac
   // CAP-61: the capacity of the month and the regional holidays are on Capacity & time → Capacity.
   await navigate(page, 'Capacity & time')
   await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab', { name: 'Capacity', exact: true }).click()
-  assert.match(await text(page.locator('.notice', { hasText: /^Capacity in / })), /^Capacity in .+: \d+ (?:people|person), .*h available = .*h contractual − .*h absence/)
+  assert.match(await text(page.locator('.notice', { hasText: /^Capacity in / })), /^Capacity in .+: \d+ (?:people|person), .*h available = .*h Funded Hours − .*h absence/)
   assert.match(await text(page.locator('.notice', { hasText: /Regional holidays in|No regional holidays in/ })), /egional holidays in /)
   assert.deepEqual(errors, [])
   await context.close()

@@ -185,7 +185,7 @@ function ToolExpiry({ env, status: monthStatus }: { env: ToolValidationsEnv; sta
           <input className="search" type="search" aria-label="Search tools" placeholder="Search tool, version or notes" value={search} onChange={(event) => setSearch(event.target.value)} />
           <button type="button" className="ghost" disabled={status === 'overdue' && !search} onClick={reset}>Reset filters</button>
         </>}
-        empty={<EmptyState title={all.length ? (status === 'overdue' && !search ? 'No tool is overdue.' : 'No tools match the filters.') : file.tools.length ? `No tool is overdue, due within ${days} days or without a due date.` : 'The master list has no tools yet.'} detail={all.length ? (status === 'overdue' && !search ? 'Choose All, Due soon or No due date to see the others.' : 'Reset filters to see the overdue tools; choose All to see every tool listed here.') : file.tools.length ? 'Widen the window, or see every tool on the Master list tab.' : 'Fetch the Tool Validations query (↻), or add a tool on the Master list tab.'} />} />
+        empty={<EmptyState title={all.length ? (status === 'overdue' && !search ? 'No tool is overdue.' : 'No tools match the filters.') : file.tools.length ? `No tool is overdue, due within ${days} days or without a due date.` : 'The master list has no tools yet.'} detail={all.length ? (status === 'overdue' && !search ? 'Choose All, Due soon or No due date to see the others.' : 'Reset filters to see the overdue tools; choose All to see every tool listed here.') : file.tools.length ? 'Widen the window, or see every tool on the Master list tab.' : 'Fetch the sources of the tools (↻).'} />} />
     </TablePanel>
   </>
 }
