@@ -6711,6 +6711,8 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 
 **TC-QFC-16 No e-mail address, PAT or token in a Formula column** — Req QFC-18 — L1 `table-formulas.test.mjs` ("QFC-18 / DF-1336 a name, description or formula that is an e-mail address or looks like a PAT or token is refused at save, without showing it"; "QFC-18 a file that already holds such text is read with that column dropped and named (as STT-06 drops it); the rest is kept"); browser check: in Formula columns… type a PAT-like text (52 characters a–z, 2–7) or `name@example.com` as the name, then as the description, then inside a formula, and choose Save to Git each time. Expected: the pop-up stays open and names the part and what was found, without repeating the text; nothing is written to Git; the notice for a `table-formulas.json` that holds such a column (STT-06) names the table and the column's id.
 
+**TC-QFC-17 Look up a value in an On-Demand page** — Req QFC-19, QFC-14, QFC-15 — L1 `formula-lookup.test.mjs` ("QFC-19: XLOOKUP gives the value of the first row that names the value — any case and spaces, each value of a Multi-select, hidden rows left out; else the text for not found, else “—” with the reason (TC-QFC-17)"; "QFC-19: VLOOKUP searches the page’s first column and gives a column by its number or name; FALSE, 0 or nothing at the end — TRUE is refused (TC-QFC-17)"; "QFC-19: a lookup that names nothing there, two things, a Formula column or a wrong kind is refused with what there is; not on an On-Demand page (TC-QFC-17)"; "QFC-19, QFC-14: 5,000 rows looked up in a page of 5,000 rows take under 2 seconds — the searched column is indexed once (TC-QFC-17)"); E2E `qe-page.e2e.mjs` ("TC-QFC-17: a Formula column with XLOOKUP and VLOOKUP on the Digital Platform table reads the QE and Possible QE of the Resource Mapping page").
+
 **TC-QFC-15 Formula columns in a view's table and a Release page, end to end** — Req QFC-01…QFC-18 — **UAT** (UC-55) — E2E `query-formula-columns.e2e.mjs` ("TC-QFC-UAT: as Tool Owner add Formula columns to the Source data table of a Release page — preview, a wrong formula refused, saved to Git as formulas only, shown with the ƒx mark, sorted by their result, exported formula-safe; a viewer sees them read only"); UAT (day 6) on a copy of the team's data repository:
   1. The Tool Owner opens a stream's Release page → Source data, Column options → Formula columns…, adds "Hours x2" = `[Hours] * 2` (the preview shows the first 3 rows) and a column `[Title] * 2` (refused under the field and on Save to Git), corrects it and saves: GitHub shows one commit "Formula columns: …" with `table-formulas.json` holding formulas and no value.
   2. The columns are after the table's own with the ƒx mark; sorting by "Hours x2" orders by number; Export CSV has no cell starting with =.
@@ -8554,6 +8556,7 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | QFC-16 | TC-QFC-13 |
 | QFC-17 | TC-QFC-01, TC-QFC-15 |
 | QFC-18 | TC-QFC-16, TC-QFC-15 |
+| QFC-19 | TC-QFC-17 |
 | PIS-01 | TC-PIS-01, TC-PIS-02, TC-PIS-20 |
 | PIS-02 | TC-PIS-03, TC-PIS-04, TC-PIS-19, TC-PIS-20 |
 | PIS-03 | TC-PIS-05, TC-PIS-06, TC-PIS-19, TC-PIS-20 |
@@ -8684,7 +8687,7 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | UC-51 | TC-RCF-01…19, TC-REC-01 |
 | UC-52 | TC-RFE-01…07 |
 | UC-54 | TC-PAL-01…14, TC-CAP-31, TC-CAP-32, TC-CAP-37 |
-| UC-55 | TC-QFC-01…16 |
+| UC-55 | TC-QFC-01…17 |
 | UC-56 | TC-PIS-01…20, TC-PIS-22…27, TC-CHT-77 |
 | UC-57 | TC-BRD-01…09, TC-BRD-10, TC-BRD-11, TC-BRD-12, TC-BRD-13, TC-SET-13, TC-BRD-14, TC-BRD-25 |
 | UC-58 | TC-PGR-01, TC-PGR-02, TC-PGR-03, TC-PGR-04, TC-PGR-06, TC-PGR-07 |

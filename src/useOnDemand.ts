@@ -7,6 +7,7 @@ import { defaultLockSettings, parseLockSettings, serializeLockSettings, type Loc
 import type { GitStorage } from './useGitStorage'
 import { attachLists, resolveLists, type CatalogEntry } from './sharedLists'
 import type { CopySet } from './pageFiles'
+import { lookupPagesOf } from './formulaLookups'
 
 // OND-02, OND-08: the On-Demand pages from Git (one file each in on-demand/), read when Git is connected; the pages last
 // read are kept in this browser so the menu and the pages show while Git is not connected. While the folder holds no
@@ -110,6 +111,9 @@ export function useOnDemand(git: GitStorage, isSample: (id: string) => boolean =
   const gitLoading = git.status === 'loading'
   useEffect(() => { if (scope && !gitLoading) void Promise.resolve().then(load) }, [scope, gitLoading, load])
   const fresh = state.scope === scope
+  // QFC-19: the pages the Formula columns of other tables look in — the same object until a page or a list changes.
+  const lookupsReady = fresh && state.loaded
+  const lookups = useMemo(() => lookupPagesOf(state.pages.map((page) => attachLists(page, catalog)), lookupsReady), [state.pages, catalog, lookupsReady])
 
   // CoNQ while there is no page yet (in Git, or last read here); every page with its pending changes applied.
   const saved = state.pages.length ? state.pages : [conqPage()]
@@ -210,7 +214,7 @@ export function useOnDemand(git: GitStorage, isSample: (id: string) => boolean =
     reloadLockSettings: async () => setLockSettings(parseLockSettings((await readLockSettings()).text)),
     full: (id: string) => allPages.find((page) => page.id === id) ?? null,
     stored: (id: string) => { const found = saved.find((page) => page.id === id); return found ? attachLists(shown(found), catalog) : null },
-    isSample,
+    isSample, lookups,
     // OND-28: the pending changes of a page (saves that failed before they were queued), and Discard.
     pending: (id: string) => (kept[id] ?? []).filter((entry) => entry.state === 'failed').map(({ label, error }) => ({ label, error })),
     discard: (id: string) => setKept((current) => { const list = (current[id] ?? []).filter((entry) => entry.state !== 'failed'); return list.length ? { ...current, [id]: list } : without(current, id) }),

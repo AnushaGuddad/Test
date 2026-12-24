@@ -892,6 +892,7 @@ A formula column is computed for each row from its other columns, as in Excel; n
 
 - **Formula:** a column is written as [Column name], for example a date plus a number of days.
 - **Where:** On-Demand tables, and the Source data and Releases tables.
+- **Look up:** in the Source data and Releases tables, XLOOKUP or VLOOKUP takes a value from an On-Demand page.
 - **No value:** a row that cannot be computed shows — and says why.
 - **Never written back:** it does not change Azure DevOps or the query.
 
@@ -1755,6 +1756,13 @@ What a formula can use:
 | Releases | Documents, Planned (h), Booked (h) | Approved | Release name, Release, Type of Release, Time Writing Feature, QMS-0025 match |
 
 Examples: `=[Closed Date] - [Created Date]` (days from creation to closing), `=IF([State] = "Closed", "Done", "Open")`, `=[Booked (h)] - [Planned (h)]` on Releases, `=EDATE([Approved], 12)`.
+
+**Look up a value in an On-Demand page** (QFC-19), such as the QE in *Resource Mapping*:
+
+- `=XLOOKUP([PsName], "Resource Mapping", "Platform", "QE", "")` — finds PsName in the page's column *Platform* and gives *QE*; the last part is shown when it is not found (leave it out for **—**).
+- `=VLOOKUP([PsName], "Resource Mapping", 2, FALSE)` — finds PsName in the page's **first** column and gives its column 2 (or `"QE"` instead of the number).
+
+Write the page and its columns in double quotes, as they are named. The whole value must be the same; upper and lower case and extra spaces do not matter. With several rows, the first one counts. After a rename, correct the formula: a warning names what is missing. These functions work in these two tables, not in the formulas of On-Demand pages.
 
 A row that cannot be computed shows **—**; point at it to see why. An invalid formula or a duplicate name is refused. A formula whose column was removed shows a warning.
 

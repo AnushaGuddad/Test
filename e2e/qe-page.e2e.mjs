@@ -1,7 +1,7 @@
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
-import { navigate, openPage, startApp, text } from './helpers.mjs'
+import { closeColumnOptions, navigate, openColumnOptions, openPage, startApp, text } from './helpers.mjs'
 import { fakeGitHub } from './fakeGitHub.mjs'
 import { defaultPolicy, serializeAccess } from '../src/access.ts'
 
@@ -30,7 +30,7 @@ const layout = () => JSON.stringify({ schema: 1, kind: 'menu-layout', groups: {}
 const featureSetup = () => `${JSON.stringify({ schema: 1, kind: 'feature-setup', epics: [{ epicId, epicTitle: 'Example DP releases', featureDoD: 'Done when reviewed.', stories: [] }] }, null, 2)}\n`
 // An on-prem DP view whose fetched data is in Git (the web app shows it): three made-up DP releases.
 const base = 'https://tfs.example.invalid/Coll'
-const dpView = { id: 'dp-view', reason: 'DP', viewName: 'DP', role: 'release-source', showInMenu: true, url: `${base}/DP`, baseUrl: base, token: 'e2e-token-0123456789', query: "SELECT [System.Id] FROM WorkItems WHERE [System.TeamProject] = @project AND [System.State] = 'Approved'" }
+const dpView = { id: 'dp-view', reason: 'DP', viewName: 'DP', role: 'release-source', showInMenu: true, url: `${base}/DP`, baseUrl: base, token: 'e2e-token-0123456789', query: "SELECT [System.Id], [Custom.PsName] FROM WorkItems WHERE [System.TeamProject] = @project AND [System.State] = 'Approved'" }
 const release = (id, name, version) => ({ key: `coll/dp/${id}`, id, organization: 'Coll', project: 'DP', title: `${name} ${version}`, workItemType: 'Release', state: 'Approved', assignedTo: '', areaPath: 'DP', iterationPath: 'DP', tags: '', url: '', syncedAt: '2026-11-24T08:00:00.000Z',
   fields: { 'Custom.PsName': name, 'Custom.Release': version, 'Custom.SourceProgram': 'DP', 'Custom.DDTDate': '2026-11-10T00:00:00Z' } })
 const snapshot = () => JSON.stringify({ schema: 1, kind: 'azure-view-snapshot', connection: dpView, source: { connectionId: dpView.id, name: 'DP', role: 'release-source', organization: 'Coll', project: 'DP', query: dpView.query, fetchedAt: '2026-11-24T08:00:00.000Z',
@@ -115,6 +115,63 @@ test('TC-DPF-02: the Tool Owner sets the DP bulk Epic’s QE page (Resource Mapp
   assert.match(await text(row('Planning System')), /no email found for Ben Example/, 'a name with no email on QMS-0025 is still skipped until a person is picked')
   assert.match(await text(row('Unmapped Tool')), /no QE on the QE page for this product/)
   await shoot(page, 'bulk-create-prefilled', dialog)
+  assert.deepEqual(errors.filter((entry) => !/401|Unauthorized/.test(entry)), [])
+  await context.close()
+})
+
+test('TC-QFC-17: a Formula column with XLOOKUP and VLOOKUP on the Digital Platform table reads the QE and Possible QE of the Resource Mapping page', async () => {
+  const gh = repository()
+  const { page, context, errors } = await openPage(app, { width: 1440, height: 1000, ...(shots ? { scale: 2 } : {}), init: ({ who, view }) => {
+    localStorage.setItem('demand-planning-git-storage-v1', JSON.stringify({ owner: 'example', repo: 'storage', branch: 'main', path: 'planning-data.json' }))
+    localStorage.setItem('demand-planning-git-token-v1', 'test-token')
+    localStorage.setItem('demand-planning-work-email-v1', who)
+    localStorage.setItem('demand-planning-bulk-epics-v1', JSON.stringify({ DP: 15000 }))
+    localStorage.setItem('demand-planning-azure-connection-profiles-v1', JSON.stringify([view]))
+  }, initArg: { who: owner, view: dpView } })
+  // The raw read of a file (the on-prem view data, like GitHub's raw media type) is answered here; the rest by the fake.
+  await context.route('https://api.github.com/**', (route) => {
+    const request = route.request(), file = /\/contents\/(.+)$/.exec(new URL(request.url()).pathname)?.[1]
+    if (request.method() === 'GET' && /raw/.test(request.headers().accept ?? '') && file) { const body = gh.read(decodeURIComponent(file)); return body == null ? route.fulfill({ status: 404, body: '{}' }) : route.fulfill({ status: 200, contentType: 'text/plain', body }) }
+    return gh.route(route)
+  })
+  await context.route(/dev\.azure\.com|tfs\.example\.invalid/, (route) => route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }))
+  for (const title of ['Get started', 'Could not fetch from Azure DevOps']) {
+    const dialog = page.getByRole('dialog').filter({ hasText: title })
+    await page.addLocatorHandler(dialog, () => dialog.getByRole('button', { name: 'Close', exact: true }).last().click())
+  }
+  await page.reload()
+  await page.locator('.sidebar nav').waitFor()
+
+  await page.locator('.sidebar nav button').filter({ hasText: /(^|[^A-Za-z])Digital Platform$/ }).first().click()
+  await page.locator('.page-loading').waitFor({ state: 'detached' })
+  await page.getByRole('radiogroup', { name: 'Show' }).getByRole('radio', { name: 'All months' }).click()
+  const releases = page.locator('.panel', { has: page.locator('h2', { hasText: /^Releases/ }) }).first()
+  await releases.locator('tbody tr', { hasText: 'Dose Planning' }).first().waitFor()
+  const panel = await openColumnOptions(releases)
+  await panel.getByRole('button', { name: 'Formula columns…' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Formula columns' })
+  await dialog.getByRole('button', { name: '＋ Add formula column' }).click()
+  const insert = await dialog.locator('.od-formula-columns button').allTextContents()
+  const product = insert.find((name) => /ps ?name/i.test(name))
+  assert.ok(product, `the product is a column to insert: ${insert.join(' ')}`)
+  const formula = dialog.getByLabel('Formula column 1 formula')
+  await dialog.getByLabel('Formula column 1 name').fill('Mapped possible QE')
+  await formula.fill(`XLOOKUP(${product}, "Resource Mappin", "Platform", "Possible QE", "none")`)
+  await dialog.locator('.od-formula-error').getByText(/“Resource Mappin” is not an On-Demand page\. The pages are “Resource Mapping”/).waitFor()
+  await formula.fill(`XLOOKUP(${product}, "Resource Mapping", "Platform", "Possible QE", "none")`)
+  await dialog.locator('.od-formula-preview').getByText('Cara Example, Dev Example').waitFor()
+  await dialog.getByRole('button', { name: '＋ Add formula column' }).click()
+  await dialog.getByLabel('Formula column 2 name').fill('Mapped QE')
+  await dialog.getByLabel('Formula column 2 formula').fill(`VLOOKUP(${product}, "Resource Mapping", 2, FALSE)`)
+  await dialog.getByRole('button', { name: 'Save to Git' }).click()
+  await dialog.waitFor({ state: 'detached' })
+  await closeColumnOptions(panel, 'Cancel')
+  await releases.locator('thead th', { hasText: 'Mapped possible QE' }).waitFor()
+  const row = async (name) => text(releases.locator('tbody tr', { hasText: name }).first())
+  assert.match(await row('Dose Planning'), /Cara Example, Dev Example\s+asha\.example@example\.com/)
+  assert.match(await row('Unmapped Tool'), /none\s+—/, 'the text for not found; without one “—”')
+  assert.match(gh.read('table-formulas.json'), /XLOOKUP\(\{Custom\.PsName\}, \\"Resource Mapping\\", \\"Platform\\"/)
+  assert.ok(!/Cara Example|asha\.example/.test(gh.read('table-formulas.json')), 'only the formula is saved, no value')
   assert.deepEqual(errors.filter((entry) => !/401|Unauthorized/.test(entry)), [])
   await context.close()
 })
