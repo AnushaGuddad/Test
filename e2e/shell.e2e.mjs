@@ -52,7 +52,7 @@ test('TC-NAV-48: the profile at the top right holds My settings, the view switch
   await profileItem(page, 'My settings')
   await page.locator('.settings-sections').waitFor()
   const widths = []
-  for (const name of ['Your work email', 'Servers and PATs', 'Connection speed', 'My views', 'My bulk creation Epics', 'My naming patterns', 'My page usage']) {
+  for (const name of ['Your work email', 'Servers and PATs', 'Connection speed', 'My bulk creation Epics', 'My naming patterns', 'My page usage']) {
     await page.getByRole('tab', { name }).click()
     widths.push(await page.evaluate(() => { const tabs = document.querySelector('.settings-sections').getBoundingClientRect(), block = document.querySelector('.settings-sections').parentElement.lastElementChild.getBoundingClientRect(), content = document.querySelector('main > .content').getBoundingClientRect(); return [Math.round(tabs.width), Math.round(block.width), Math.round(content.top)] }))
   }
@@ -893,7 +893,7 @@ test('TC-SET-06: Admin lists the shared setup pages, My settings opens from your
   // My settings: from the profile at the top right (NAV-48), everything that is only yours.
   await profileItem(page, 'My settings')
   assert.equal(await text(page.locator('header.topbar h1')), 'My settings')
-  assert.deepEqual((await sections.getByRole('tab').allInnerTexts()).map((label) => label.trim()), ['Your work email', 'Servers and PATs', 'Connection speed', 'My views', 'My bulk creation Epics', 'My naming patterns', 'My page usage'])
+  assert.deepEqual((await sections.getByRole('tab').allInnerTexts()).map((label) => label.trim()), ['Your work email', 'Servers and PATs', 'Connection speed', 'My bulk creation Epics', 'My naming patterns', 'My page usage'])
   assert.match(await text(page.locator('.scope-line')), /Only you · This computer/)
   // EPS-08: Epic setup and Feature setup are one page, starting from the list of all Epic setups; SET-26: with the Lists;
   // SET-42: the PI Review form is a tab of PI Review setup.
@@ -1819,37 +1819,6 @@ test('TC-CON-58: Role rights is a matrix of Allow, Deny and Not set per permissi
   if (process.env.CON_SHOTS) await page.locator('.access-check').screenshot({ path: `${process.env.CON_SHOTS}/check-access.png` })
   await page.getByLabel('Check permission').selectOption('work.hours')
   assert.match(await text(page.locator('.access-answer')), /Allowed\s*Allowed by Team Member/)
-  assert.deepEqual(errors, [])
-  await context.close()
-})
-
-test('TC-SET-07: My views — a view of your own on a server you have a PAT for, under Other views in the menu, never a stream and never in the shared setup', async () => {
-  const profile = { id: 'tw-mine', url: 'https://dev.azure.com/example/Project/_backlogs/backlog/Team%20A/Features', reason: 'Time Writing', token: 'x'.repeat(52), role: 'time-tracking', creatorEmail: 'person@example.com' }
-  const { page, context, errors } = await openPage(app, { init: (connection) => { localStorage.setItem('demand-planning-azure-connection-profiles-v1', JSON.stringify([connection])) }, initArg: profile })
-  // Nothing is read from Azure DevOps in the test.
-  await context.route('https://dev.azure.com/**', (route) => route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }))
-  const guide = page.getByRole('dialog').filter({ hasText: 'Could not fetch from Azure DevOps' })
-  await guide.waitFor({ timeout: 3000 }).then(() => guide.getByRole('button', { name: 'Close', exact: true }).last().click()).catch(() => undefined)
-  await profileItem(page, 'My settings')
-  await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab', { name: 'My views' }).click()
-  const form = page.getByRole('form', { name: 'Add my view' })
-  await form.getByLabel('Name').fill('DP')
-  await form.getByLabel('Server (with your PAT)').selectOption({ index: 1 })
-  await form.getByLabel('Project').fill('Project')
-  await form.getByLabel('Query (WIQL)').fill('SELECT [System.Id] FROM WorkItems WHERE [System.State] = \'Active\'')
-  await form.getByRole('button', { name: 'Add my view' }).click()
-  assert.match(await text(page.locator('.my-views')), /names the stream Digital Platform: My views never replace a stream/)
-  await form.getByLabel('Name').fill('My active items')
-  await form.getByRole('button', { name: 'Add my view' }).click()
-  await page.locator('.my-views table', { hasText: 'My active items' }).waitFor()
-  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('demand-planning-azure-connection-profiles-v1')).find((entry) => entry.reason === 'My active items'))
-  assert.equal(stored.mine, true)
-  assert.equal(stored.showInMenu, true)
-  await page.locator('.sidebar nav button', { hasText: 'My active items' }).first().waitFor()
-  // Not in the shared Other views list (Data & history), so it is never part of the setup saved to Git.
-  await navigate(page, 'Data & history')
-  await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab', { name: 'Other views' }).click()
-  assert.ok(!/My active items/.test(await text(page.locator('.content'))))
   assert.deepEqual(errors, [])
   await context.close()
 })

@@ -267,15 +267,19 @@ export function compileFormula(text: string, columns: FormulaColumn[], self?: st
   try {
     const ast = parseFormula(text)
     const refs: string[] = []
+    // The type of each formula column already checked: without it the time multiplies with every level of columns (PT-22).
+    const known = new Map<string, FormulaType>()
     const nameOf = (id: string) => columns.find((entry) => entry.id === id)?.name ?? id
     // path: the formula columns being checked, the outermost first (this one's own column when known).
     const typeOfColumn = (column: FormulaColumn, path: string[]): FormulaType => {
       if (column.type !== 'formula') return kindOfColumn(column.type)
+      const checked = known.get(column.id)
+      if (checked) return checked
       if (path.includes(column.id)) {
         const loop = path.slice(path.indexOf(column.id))
         return fail(loop.length === 1 ? (path.length === 1 ? 'A formula cannot use its own column.' : `The formula of “${column.name}” uses its own column.`) : `The formula columns ${loop.map((id) => `“${nameOf(id)}”`).join(' and ')} use each other (a cycle): a formula cannot use itself, directly or through another formula column.`)
       }
-      try { return check(parseFormula(column.formula ?? ''), [...path, column.id], column.formula ?? '', false) } catch (failure) {
+      try { const type = check(parseFormula(column.formula ?? ''), [...path, column.id], column.formula ?? '', false); known.set(column.id, type); return type } catch (failure) {
         if (failure instanceof FormulaError && !/use each other|its own column|is not valid:/.test(failure.message)) fail(`The formula of “${column.name}” is not valid: ${failure.message}`)
         throw failure
       }

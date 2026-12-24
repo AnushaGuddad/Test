@@ -12,9 +12,10 @@ import { useTableFormulasEnv } from '../useTableFormulas'
 import { tableKey } from '../tableFormulas'
 import { epicMatchStreams, modelFilterSummary, normalizeReleaseSourceSettings, withToolValidationsSettings } from '../releaseSource'
 import { ModelReleaseSettingsDialog } from './ModelReleases'
+import { sourceStatus, sourceStatusText, StreamSourcesDialog } from './StreamSources'
 import { IenPulseSourceDialog } from './IenPulseSource'
 import { ienSourceSummary, ienStreamDef } from '../ienEpics'
-import { ienPulseSetting } from '../releaseSettings'
+import { ienPulseSetting, streamSourceKinds, streamSourceRules, streamSourcesOf } from '../releaseSettings'
 import { collectionUrlFrom, composeAzureUrl, forgetKnownServer, listKnownServers, loadServerPat, saveKnownServer, saveServerPat, serverKey, defaultShowInMenu, listAzureConnectionProfiles, loadAzureConnectionProfile, showsInMenu, splitAzureUrl, viewNameOf, splitCollectionUrl, tokenOnServer, type AzureConnectionProfileSummary, type AzureConnectionRole } from '../azureCredentials'
 import { defaultReleaseQuery, projectQuery } from '../releaseQuery'
 import type { AzureWorkspace, ConnectionInput } from '../useAzureWorkspace'
@@ -81,6 +82,8 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
   const [epicsFor, setEpicsFor] = useState<string | null>(null)
   // CMR-03: the Model releases from Windchill editor (Tool Owner).
   const [modelEdit, setModelEdit] = useState(false)
+  // STR-42: the stream whose further sources are being edited (Stream mapping → ⋯ → Further sources…).
+  const [sourcesFor, setSourcesFor] = useState<string | null>(null)
   // STR-32: the Pulse Check source of IEN (Capabilities) editor (Tool Owner).
   const [ienEdit, setIenEdit] = useState(false)
   // STR-16: the streams whose sources are folded in the Stream mapping (per visit; every stream starts open).
@@ -167,7 +170,7 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
   const roles = streamRoles(connectionProfiles, roleOptions)
   // CON-156: every connection of the stream mapping is Used or Not used (a copy of another one, or one its stream does not
   // read); the Not used ones are offered by Clean up duplicates… (CON-157).
-  const candidates = cleanupCandidates(connectionProfiles, roles, Boolean(cpNames))
+  const candidates = cleanupCandidates(connectionProfiles, roles, Boolean(cpNames), Object.values(normalizeReleaseSourceSettings(store.state.releaseSourceSettings).streamSources ?? {}).flat().filter((ref) => ref.kind === 'azure').map((ref) => ref.name))
   const usage = (profile?: AzureConnectionProfileSummary): [Tone, string, string] | null => { if (!profile) return null; const found = candidates.find((entry) => entry.profile.id === profile.id); return found ? ['warning', 'Not used', found.reason === 'copy' ? `A copy of “${found.of}”: the same server, project and query` : 'No stream reads it: see Rule'] : ['open', 'Used', 'A stream reads this connection'] }
   const [cleaning, setCleaning] = useState(false)
   const mapping = [
@@ -208,6 +211,23 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
   const addAsOf = (row: Row) => 'addAs' in row && typeof row.addAs === 'string' ? row.addAs : undefined
   const expectedName = (row: Row) => row.preset ? row.preset.viewName || row.preset.name : addAsOf(row) ?? ('toolDocuments' in row && row.toolDocuments ? 'Tool Validations Signed documents' : row.windchill ? `Windchill export “${row.name}”` : row.name)
   const groupStatus = (rows: Row[]): [Tone, string] => { const counted = rows.filter((row) => !row.windchill && !('modelReleases' in row && row.modelReleases) && !('ienPulse' in row && row.ienPulse)); const done = counted.filter((row) => row.profile).length; return !counted.length ? ['neutral', 'Windchill export'] : done === counted.length ? ['open', 'Mapped'] : done ? ['warning', `${done} of ${counted.length} mapped`] : ['warning', 'Not mapped'] }
+  // STR-42, STR-43: a row per further source of a stream, under its own rows — kind, name, rule and whether it is found
+  // (a source that is gone counts nothing: Not found, DF-1686), with Edit… for the Tool Owner.
+  const furtherRows = (stream: StreamDef, label: string) => stream.source !== 'azure' ? [] : streamSourcesOf(store.state.releaseSourceSettings, stream.name).map((ref, index) => {
+    const status = sourceStatus(ref, stream, connectionProfiles, store.state.windchillSources)
+    const kind = streamSourceKinds.find(([value]) => value === ref.kind)?.[1] ?? ref.kind
+    return <tr key={`source:${stream.name}:${index}`} className="stream-source further-source-row" data-stream={stream.name} data-source={`further:${ref.kind}:${ref.name}`}>
+      <td><small>{ref.name}</small></td>
+      <td><small className="plain stream-role">Further source {index + 2} · {kind}</small></td>
+      <td><span className="muted">—</span></td>
+      <td><small className="plain">{ref.kind === 'azure' ? 'Azure DevOps connection' : ref.kind === 'upload' ? 'Manual upload (Import Windchill export, CSV)' : 'Windchill export'}</small></td>
+      <td>—</td>
+      <td><small className="plain">{ref.kind === 'azure' ? (streamSourceRules.find(([value]) => value === (ref.rule ?? 'path')) ?? streamSourceRules[0])[1] : 'As the export is set up'}</small></td>
+      <td><span className="muted">—</span></td>
+      <td><Pill tone={status.found ? status.also ? 'warning' : 'open' : 'warning'}>{status.found ? 'Found' : 'Not found'}</Pill><small>{sourceStatusText(status, ref)}</small></td>
+      <td><div className="button-row nowrap">{canManageStreams ? <button type="button" className="ghost" aria-label={`Edit the sources of ${label}`} onClick={() => setSourcesFor(stream.name)}>Edit…</button> : <small className="muted">Set by the Tool Owner</small>}</div></td>
+    </tr>
+  })
   // My views (SET-17) are listed in My settings only.
   const others = connectionProfiles.filter((profile) => !mapped.has(profile.id) && !profile.mine)
   const otherPresets = presets.filter((preset) => preset.role !== 'time-tracking' && !streamOfProfile({ viewName: preset.viewName, reason: preset.name, role: preset.role }))
@@ -429,7 +449,7 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
             <td>{copy && added && group.stream ? <><small className="plain">{epicsText(group.stream.epics ?? [])}</small> <button type="button" className="ghost" aria-label={`Epics to match ${group.label} Features in`} disabled={Boolean(streamEditor.why)} title={streamEditor.why || undefined} onClick={() => streamEditor.edit(added)}>{canManageStreams ? 'Choose…' : 'View'}</button></> : group.stream ? epicsCell(group.key, group.stream.custom ? group.stream.epics ?? [] : undefined) : <span className="muted">—</span>}</td>
             <td><Pill tone={groupTone}>{groupLabel}</Pill></td>
             <td><div className="button-row nowrap">{added && !copy && <><button type="button" className="ghost" disabled={Boolean(streamEditor.why)} title={streamEditor.why || `Change or rename ${added.name}`} onClick={() => streamEditor.edit(added)}>Edit</button><button type="button" className="text-button danger-text" disabled={Boolean(streamEditor.why)} title={streamEditor.why || `Remove ${added.name}`} onClick={() => streamEditor.remove(added)}>Remove</button></>}
-              {group.stream && (() => { const source = group.stream, blocked = streamEditor.duplicateWhy(source); return <ViewActions label={group.label} items={[...(copy && added ? [{ key: 'edit', label: 'Edit…', disabled: Boolean(streamEditor.why), title: streamEditor.why || `Change or rename ${added.name}`, onClick: () => streamEditor.edit(added) }, { key: 'remove', label: 'Remove…', danger: true, disabled: Boolean(streamEditor.why), title: streamEditor.why || `Remove ${added.name}`, onClick: () => streamEditor.remove(added) }] : []), { key: 'duplicate', label: 'Duplicate stream…', disabled: Boolean(blocked), title: blocked || `A new stream with the rules and settings of ${group.label}`, onClick: () => streamEditor.duplicate(source) }]} /> })()}</div></td>
+              {group.stream && (() => { const source = group.stream, blocked = streamEditor.duplicateWhy(source); return <ViewActions label={group.label} items={[...(copy && added ? [{ key: 'edit', label: 'Edit…', disabled: Boolean(streamEditor.why), title: streamEditor.why || `Change or rename ${added.name}`, onClick: () => streamEditor.edit(added) }, { key: 'remove', label: 'Remove…', danger: true, disabled: Boolean(streamEditor.why), title: streamEditor.why || `Remove ${added.name}`, onClick: () => streamEditor.remove(added) }] : []), ...(source.source === 'azure' ? [{ key: 'sources', label: 'Further sources…', disabled: !canManageStreams, title: canManageStreams ? `Add an Azure DevOps connection, a Windchill export or a manual upload to ${group.label}'s counts` : 'Only a Tool Owner (“Change the stream mapping”) changes the sources of a stream', onClick: () => setSourcesFor(source.name) }] : []), { key: 'duplicate', label: 'Duplicate stream…', disabled: Boolean(blocked), title: blocked || `A new stream with the rules and settings of ${group.label}`, onClick: () => streamEditor.duplicate(source) }]} /> })()}</div></td>
           </tr>
           return [parent, ...(open ? group.rows.map((row) => { const [tone, label] = row.profile ? statusTone(row.profile) : ['warning' as Tone, row.windchill ? 'Windchill export' : 'Not mapped']; const status = row.profile ? connectionStatus[row.profile.id] : undefined
           // CMR-03: the folder filter row — a summary and Edit… for the Tool Owner (streams.manage), read only for everyone else.
@@ -476,7 +496,7 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
               { key: 'delete', label: 'Delete for everyone…', danger: true, disabled: Boolean(removeBlocked), title: removeBlocked || 'Remove this connection of the stream for everyone and delete its data files in Git', onClick: () => setRemoving({ view: row.profile!, mode: 'delete' }) },
             ]} />}
           </div></td>
-        </tr> }) : [])]
+        </tr> }) : []), ...(open && group.stream ? furtherRows(group.stream, group.label) : [])]
         })}
       </tbody></table></div>
       {removeBlocked && roles.length > 0 && <WriteBlocked reason={`Remove / Delete for everyone (⋯ of a stream’s connection): ${removeBlocked}`} />}
@@ -484,6 +504,7 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
     {show('mapping') && streamEditor.dialogs}
     {/* SET-29, AR-051: the Epics to match Features in of one stream, from its row. */}
     {modelEdit && <ModelReleaseSettingsDialog store={store} onClose={() => setModelEdit(false)} />}
+    {sourcesFor && (() => { const def = allStreams().find((entry) => entry.name === sourcesFor); return def ? <StreamSourcesDialog store={store} stream={def} profiles={connectionProfiles} windchill={store.state.windchillSources} onClose={() => setSourcesFor(null)} /> : null })()}
     {ienEdit && <IenPulseSourceDialog store={store} items={azure.items} onClose={() => setIenEdit(false)} />}
     {epicsFor && <Modal title={`Epics to match ${streamLabel(epicsFor)} Features in`} eyebrow="STREAMS · STREAM MAPPING" form={false} onClose={() => setEpicsFor(null)}>
       <FeatureEpicsPanel store={store} items={azure.items} canManage={canManage} fixed={epicsFor} />

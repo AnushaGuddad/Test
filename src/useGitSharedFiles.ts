@@ -8,6 +8,7 @@ import { historyPath } from './history'
 import { isRetiredFile } from './retiredData'
 import { personalSetupPath } from './featureSetup'
 import { personalViewsPath, viewsDefaultsPath } from './personalViews'
+import { playgroundPath } from './playground'
 import { roleStartersPath } from './roleStarters'
 import { kpiTrackerFile } from './kpiTracker'
 import { customStreamsFile } from './customStreams'
@@ -310,6 +311,21 @@ export function useGitSharedFiles({ isSample, config, token, readOnly, trackRead
     if (!path) throw new Error('Set your work email to keep your own views.')
     return trackWrite(siblingConfig(config, path), token, text, sha, commitMessage)
   }
+  // PGB-91: each person's My Playground (my-playground/<email>.json): only the signed-in person's own file, version-checked.
+  const readPlayground = useCallback(async (email: string) => {
+    if (!config || !token) throw new Error('Connect Git storage first.')
+    const path = playgroundPath(email)
+    if (!path) throw new Error('Set your work email to keep pages of your own.')
+    return trackRead(siblingConfig(config, path), token)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [config, token])
+  async function writePlayground(email: string, text: string, sha: string | null, commitMessage: string) {
+    if (!config || !token) throw new Error('Connect Git storage first.')
+    if (isSample) throw new Error('Synthetic sample data is loaded. Saving to Git is disabled.')
+    const path = playgroundPath(email)
+    if (!path) throw new Error('Set your work email to keep pages of your own.')
+    return trackWrite(siblingConfig(config, path), token, text, sha, commitMessage)
+  }
   const readViewsDefaults = useCallback(async () => {
     if (!config || !token) throw new Error('Connect Git storage first.')
     return trackRead(siblingConfig(config, viewsDefaultsPath), token)
@@ -326,5 +342,5 @@ export function useGitSharedFiles({ isSample, config, token, readOnly, trackRead
     if (!path) throw new Error('Set your email on the Time Writing connection to keep your own Feature setup.')
     return trackWrite(siblingConfig(config, path), token, text, sha, commitMessage)
   }
-  return { readAppLocation, writeAppLocation, readFeatureSetup, writeFeatureSetup, readEpicSetup, writeEpicSetup, retiredFileSha, readRetiredFile, deleteRetiredFile, readCustomStreams, readConnectionPresets, writeConnectionPresets, writeCustomStreams, readKpiTracker, writeKpiTracker, readToolValidations, writeToolValidations, readPiForm, writePiForm, readSharedLists, writeSharedLists, readTableFormulas, writeTableFormulas, readStoryHours, writeStoryHours, readBroadcasts, writeBroadcasts, markBroadcastDone, readMenuLayout, writeMenuLayout, readBuiltinTabs, writeBuiltinTabs, builtinTabsPath: builtinTabsFile, readHistory, writeHistory, listWorkbooks, readWorkbook, removeHistory, readMonthlyPack, writeMonthlyPack, readPersonalFeatureSetup, readRoleStarters, writeRoleStarters, readPersonalViews, writePersonalViews, readViewsDefaults, writeViewsDefaults, writePersonalFeatureSetup }
+  return { readAppLocation, writeAppLocation, readFeatureSetup, writeFeatureSetup, readEpicSetup, writeEpicSetup, retiredFileSha, readRetiredFile, deleteRetiredFile, readCustomStreams, readConnectionPresets, writeConnectionPresets, writeCustomStreams, readKpiTracker, writeKpiTracker, readToolValidations, writeToolValidations, readPiForm, writePiForm, readSharedLists, writeSharedLists, readTableFormulas, writeTableFormulas, readStoryHours, writeStoryHours, readBroadcasts, writeBroadcasts, markBroadcastDone, readMenuLayout, writeMenuLayout, readBuiltinTabs, writeBuiltinTabs, builtinTabsPath: builtinTabsFile, readHistory, writeHistory, listWorkbooks, readWorkbook, removeHistory, readMonthlyPack, writeMonthlyPack, readPersonalFeatureSetup, readRoleStarters, writeRoleStarters, readPersonalViews, writePersonalViews, readPlayground, writePlayground, readViewsDefaults, writeViewsDefaults, writePersonalFeatureSetup }
 }

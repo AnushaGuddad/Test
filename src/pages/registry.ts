@@ -1,6 +1,6 @@
 // Single source for navigation labels, header text and grouping so the sidebar and page header always agree.
 export type Page = 'home' | 'mydash' | 'activities' | 'teamcapacity' | 'overview' | 'pulse' | 'pireview' | 'risks' | 'improvements' | 'initiatives' | 'mywork' | 'bulk' | 'mypireview' | 'board' | 'health' | 'windchill' | 'brite' | 'snapshots' | 'kpitracker' | 'ondemand' | 'admin' | 'docs'
-export type PageGroup = 'Home' | 'Data Insights' | 'My Work' | 'I&D Board' | 'Release Details' | 'Other views' | 'On-Demand' | 'Data & governance' | 'Settings'
+export type PageGroup = 'Home' | 'Data Insights' | 'My Work' | 'I&D Board' | 'Release Details' | 'Other views' | 'On-Demand' | 'Data & governance' | 'My Playground' | 'Settings'
 
 // hidden: kept in the build but not offered in the menu.
 export interface PageMeta { id: Page; label: string; icon: string; group: PageGroup; detail: string; usesMonth: boolean; hidden?: boolean }
@@ -48,7 +48,8 @@ export const pages: PageMeta[] = [
 // PI Review Testing (PIR-261): the preview page is removed (its actions are in the PI Review Meeting); a pin, hidden entry
 // or count of it names no page any more and is skipped where it is read, and a key of it asked for opens PI Review (pageFor).
 // On-Demand (OND-01): the pages the team sets up itself, each listed by its name.
-export const pageGroups: PageGroup[] = ['Data Insights', 'My Work', 'I&D Board', 'Release Details', 'Other views', 'On-Demand', 'Data & governance', 'Settings']
+// PGB-90: My Playground (each person's own private pages, src/playground.ts) is last before Admin.
+export const pageGroups: PageGroup[] = ['Data Insights', 'My Work', 'I&D Board', 'Release Details', 'Other views', 'On-Demand', 'Data & governance', 'My Playground', 'Settings']
 export const pageMeta = (id: Page) => pages.find((page) => page.id === id)!
 // PGB-50: the names in the menu the Tool Owner gave the pages of the tool (menu-layout.json builtInPages), set by the app
 // from the layout it shows; the menu, Home and the top bar use menuLabel. Empty: the page's own label.

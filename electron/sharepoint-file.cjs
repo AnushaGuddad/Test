@@ -4,14 +4,17 @@
 // app registration (tenant / client ID) and no password in the app. Nothing is ever written to SharePoint.
 
 const maxBytes = 20 * 1024 * 1024
+const sharePointHost = /^[a-z0-9-]+\.sharepoint\.com$/i
 
 // The file's link as SharePoint gives it ("Copy path", or a "/:x:/r/" link): https only, no user name or password, a
-// site under /sites/ or /teams/, an .xlsx file. The query (?d=…&web=1) is dropped.
+// site under /sites/ or /teams/, an .xlsx file. The query (?d=…&web=1) is dropped. Only SharePoint Online
+// (<tenant>.sharepoint.com, no port): the link can come from the shared Git data, so it must never choose another host.
 function sharePointFileUrl(request) {
   let url
   try { url = new URL(String(request?.fileUrl ?? '').trim()) } catch { throw new Error('Paste the link of the Excel file in SharePoint (Copy path or Copy link).') }
   if (url.protocol !== 'https:') throw new Error('The SharePoint link must start with https://.')
   if (url.username || url.password) throw new Error('The SharePoint link must not contain a user name or password.')
+  if (!sharePointHost.test(url.hostname) || url.port) throw new Error('The link must be on SharePoint Online (https://<company>.sharepoint.com).')
   let path = url.pathname.replace(/^\/:[a-z]:\/[a-z]\//i, '/')
   try { path = decodeURIComponent(path) } catch { throw new Error('The SharePoint link is not a valid address.') }
   const parts = path.split('/').filter(Boolean)

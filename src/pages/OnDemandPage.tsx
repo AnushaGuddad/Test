@@ -13,10 +13,10 @@ import { Drawer, EmptyState, Info, Modal, Notice, Page, Pill, RequiredLegend, Re
 import { outcomeText, type QueuedOutcome } from '../gitSaveQueue'
 import { formatDateTime, formatInteger, machineNumbers } from '../format'
 import { applyColumns, draftColumns, formulaProblem, hasTable, isRowHidden, withoutHidden, hasRowKeys, setKeyPrefix, cellProblem, cellSortValue, cellText, columnDrafts, columnEffects, columnsError, currencyCodes, defaultCurrency, displayText, filterRows, hasOptions, lastUpdate, maxLog, maxLongValue, moneyOf, newId, onDemandPath, pageFileBytes, suggestRowFiles, renamePage, rowError, rowId, rowSave, valuesOf, type ColumnDraft, type OnDemandColumn, type OnDemandPage as PageFile, type OnDemandRow, type OnDemandValue } from '../onDemand'
-import { useWriteBlock } from '../useCan'
+import { useCan, useWriteBlock } from '../useCan'
 import type { GitStorage } from '../useGitStorage'
 import type { OnDemandStore } from '../useOnDemand'
-import { contributeOf, deleteReason, findGroup, hideReason, isHidden, ownRow, pageMenuReason, pageRights, placementOf, removePlacement, setHidden, type PageKind, type Viewer } from '../menuLayout'
+import { contributeOf, deleteReason, findGroup, hideReason, isHidden, ownRow, pageMenuReason, pageRights, placementOf, playgroundGroup, removePlacement, setHidden, type PageKind, type Viewer } from '../menuLayout'
 import type { MenuLayoutStore } from '../useMenuLayout'
 import { InsightsTab } from './OnDemandInsights'
 import { usePageTabs } from '../usePageTabs'
@@ -94,7 +94,7 @@ export function OnDemandPage({ git, store, pageId, me, onOpen, kind = 'table-ins
   const handedOver = useRef(false)
   useEffect(() => { if (startFile && !handedOver.current) { handedOver.current = true; onStartFileUsed?.() } }, [startFile, onStartFileUsed])
   const schedule = useSchedules()[pageId]
-  const block = useWriteBlock()
+  const block = useWriteBlock(), can = useCan()
   // OND-07: what may be changed — the rights of the viewer's roles, a Git token that can save, no synthetic sample.
   const gitReason = !git.connected ? 'Connect Git storage (My settings → Servers and PATs) to change the On-Demand pages; they are shared through Git.' : git.readOnly ? 'View only: your Git token can read but not save.' : git.isSample ? 'Synthetic sample data is loaded. Saving to Git is disabled.' : ''
   // OND-66: in Sample nothing of the page is saved — rows, columns, charts, its name, converting or deleting it.
@@ -330,7 +330,7 @@ export function OnDemandPage({ git, store, pageId, me, onOpen, kind = 'table-ins
     <div className="segmented">{(['live', 'sample'] as const).map((value) => <button key={value} type="button" aria-pressed={mode === value} onClick={() => { if (value !== mode) { setDrawer(null); dataMode.setMode(page.id, value) } }}>{value === 'live' ? 'Live' : 'Sample'}</button>)}</div>
   </div>
 
-  return <ExportNoteContext.Provider value={sample ? sampleExportNote : null}><Page className="on-demand-page" embedded={embedded} intro={embedded ? undefined : 'A table the team sets up itself, shared with everyone through Git.'}
+  return <ExportNoteContext.Provider value={sample ? sampleExportNote : null}><Page className="on-demand-page" embedded={embedded} intro={embedded ? undefined : placementOf(menu.layout, pageId).group === playgroundGroup ? 'A page of your own in My Playground: only you see it; it is kept in your own file in Git.' : 'A table the team sets up itself, shared with everyone through Git.'}
     // OND-61: one main action (＋ Add page… for those who may add pages), the others in the page's ⋯ menu — each
     // disabled item with its reason as its tooltip, Delete page… in the danger colour.
     actions={<>{modeToggle}<ViewActions label={`page ${page.name}`} primary={embedded || gitReason || addPageReason ? undefined : <button type="button" className="ghost" onClick={onAddPage}>＋ Add page…</button>} items={[
@@ -411,7 +411,7 @@ export function OnDemandPage({ git, store, pageId, me, onOpen, kind = 'table-ins
       check={(id, find, to) => replaceError(page.columns.find((entry) => entry.id === id), find, to)}
       note={<p className="muted">Hidden rows are not changed. Each changed row gets an entry in its History; saved to Git at once{rowFiles ? ', every changed row file in one commit' : ''}.</p>}
       onReplace={replaceNow} onCancel={() => setReplacing(false)} />}
-    {bulk === 'template' && <TemplateDialog eyebrow={eyebrowOf(page)} page={page} shown={rows} onCancel={() => setBulk(null)} />}
+    {bulk === 'template' && <TemplateDialog eyebrow={eyebrowOf(page)} page={page} shown={rows} mayExport={can('data.export')} onCancel={() => setBulk(null)} />}
     {bulk === 'upload' && <UploadDialog eyebrow={eyebrowOf(page)} page={page} locked={lockedKeys} rowFiles={rowFiles} setupReason={setupReason} onSave={uploadNow} onCancel={() => setBulk(null)} />}
     {starting && <StartFromFileDialog eyebrow={eyebrowOf(page)} page={page} file={starting.file} reason={startReason || (page.columns.length ? `${page.name} has columns already: add rows with ⋯ → Upload Excel….` : '')} rowFiles={rowFiles} onSave={startNow} onCancel={() => setStarting(null)} />}
     {/* OND-91: Publish now cuts the rows with the publisher's Insights filter row as it is now. */}

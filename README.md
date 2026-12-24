@@ -47,6 +47,7 @@ Implemented in the MVP UI:
 - **Streams and their sources**: Admin → Streams → Stream mapping shows each stream with its sources under it, each with its role. IDs: LIM-735, STR-16, STR-20.
 - **＋ Add stream…** is always on the Stream mapping. The Tool Owner adds a stream there and picks its Epics from a list. An added stream works like the other streams. IDs: STR-17, STR-18.
 - **Duplicate stream…**: ⋯ on a stream's row of the Stream mapping makes a copy of the stream with its rule, matching, Epics and query. Both read the same data until you change the copy's query. IDs: LIM-736, LIM-737, STR-21…STR-23.
+- **Several sources under one stream**: ⋯ on an Azure DevOps stream's row of the Stream mapping → **Further sources…** adds Azure DevOps connections, Windchill exports and manual uploads (a CSV file imported through Import Windchill export) to the stream. Its counts are added up everywhere (Pulse Check, Download (Excel), Monthly pack, My dashboard, PI Review); a release found in two of its sources counts once. The stream's menu entry opens its own (first) source. Download (Excel) names each row's **Source** and **Source type** (Azure DevOps, Windchill, Manual upload). IDs: STR-42…STR-46, LIM-795…LIM-797.
 - **Save the connection presets from the app**: Admin → Streams → Connection presets → **Save connections as presets…** writes the Stream mapping's connections to `connection-presets.json` in Git storage, without any PAT. IDs: CON-162.
 - **A copy of Digital Platform has its own Epics** (STR-25): its QMS-0025 match searches the Epics set in its **Edit**, and **Admin → Streams → Bulk creation** has a row for its own bulk creation Epic. It also has its own bulk creation dates and milestone Sprints (Off until turned on, STR-28).
 - **Streams load from Git by themselves** (GIT-60…GIT-62): the Stream mapping, the Windchill exports and added streams load at start, every 5 minutes and when you open a stream page — no pop-up unless the load fails. After a new release the app shows **Loading the new version…** and loads it (UPD-10).
@@ -243,7 +244,7 @@ The capacity view on **Pulse Check → Last month** and the Dashboard use the sa
 
 **Reviews written in the old format** do not count. The app offers to rewrite them with the new heading. IDs: PIR-75…PIR-78, PIR-81.
 
-**Who changes a page — set on the page** (PGR-01…PGR-05). The person who adds an On-Demand page is its owner. The owners choose **who contributes**: everyone, the people named, or only the owners. A contributor changes only the rows they added. Change it in ⋯ → **Page rights…**.
+**Who changes a page — set on the page** (PGR-01…PGR-05). The person who adds an On-Demand page is its Owner (or picks someone else; PGR-10), with the Co-owners they name. The owners choose **who contributes**: everyone, the people named, or only the owners. A contributor changes only the rows they added. Change it in ⋯ → **Page rights…**.
 
 **Tabs on Team Capacity** (PGB-41…PGB-43): the Tool Owner and the co-owners of Team Capacity add their own tabs with **⋯ → ＋ Add tab…**. **Tabs…** renames, orders and removes them. Everyone else sees them read only.
 
@@ -317,7 +318,7 @@ The capacity view on **Pulse Check → Last month** and the Dashboard use the sa
 
 **Order, columns and Insights on the records pages.** Each records page has the tabs **Data** and **Insights**. IDs: LIM-493, REC-10…REC-17, UI-40.
 
-**Co-owners and History on the records pages.** The Tool Owner names the co-owners of Risks, Improvements or AI Initiatives (⋯ → Co-owners…); they manage everyone's entries there. A row opens the entry in a drawer with its History: who changed what, and when. IDs: LIM-791, LIM-792, REC-29…REC-35.
+**Co-owners and History on the records pages.** The Tool Owner names the co-owners of Risks, Improvements or AI Initiatives (⋯ → Page rights…, the same pop-up as an added page's); they manage everyone's entries there and may name more co-owners. A row opens the entry in a drawer with its History: who changed what, and when. IDs: LIM-791, LIM-792, REC-29…REC-35.
 
 **Who adds Insights on the records pages.** Each page has its own right to add and change Insights. IDs: LIM-713, RIN-01…RIN-03.
 
@@ -512,7 +513,9 @@ Every section shows a **scope chip** that says whom a change affects.
 
 **My page usage** (My settings, off by default): counts how often you open each page. The counts stay in this browser.
 
-**My views** (My settings): your own read-only views. They appear under **Other views**.
+**My Playground** (menu): pages of your own that only you see — not the Tool Owner, not someone viewing the app as you. Everyone has it: choose **＋ Add page** in the group and pick a Table or Table + Insights, of your own rows or of an Azure DevOps query. They are saved to your own file in Git (`my-playground/<your work email>.json`), so they follow you to every computer; you need Git storage that can be written and your work email. The Tool Owner can move and rename the group in Admin → Pages & reports → Menu groups & pages but not remove it. IDs: PGB-90…PGB-97, LIM-800…LIM-802.
+
+**My views moved to My Playground**: on your first start of this version, each of your own views (My settings → My views) becomes a Table (Query) page in My Playground with the same name and query, and the My views section is gone. Views that cannot move yet (no Git storage, no work email) wait in My settings → My views, which says why; nothing is lost. IDs: PGB-94, PGB-95.
 
 **Delete a view of your own from its page**: **⋯** → **Delete this view…**. IDs: SET-19.
 
@@ -576,7 +579,9 @@ Choose **Admin settings** in Ask the app to open permitted sections and editors.
 
 Choose a page-specific question or search by task, feature name or requirement ID. Spelling suggestions and checks for missing data or disabled saves run locally (HLP-11…13).
 
-**Concept answers** (HLP-17): ask "concept of Time Writing", "what is Pulse Check", "how does Tool Validations work" or "explain streams" and Ask the app shows that area's concept from the User guide's **Concepts** chapter — a heading, one sentence, short bullets with a bold term each and why it works that way — with links to the pages it names and **Open in the User guide →**. The concepts are written texts of the build: nothing is generated, sent or stored (LIM-782).
+**Concept answers** (HLP-17): ask "concept of Time Writing", "what is Pulse Check", "how does Tool Validations work" or "explain streams" and Ask the app shows that area's concept from the User guide's **Concepts** chapter — a heading, one sentence, short bullets with a bold term each and why it works that way — with links to the pages it names and **Open in the User guide →**. Every page of the menu and every core term has one. The concepts are written texts of the build: nothing is generated, sent or stored (LIM-782).
+**Other words, comparisons and related concepts** (HLP-18…HLP-20): abbreviations, synonyms and misspelled words find the same answers ("Read as: …" says how a question was read), "X vs Y" shows both sides, and **Related concepts** under an answer are asked with one click. Retired requirements are never an answer (HLP-21).
+
 **Ask the app** (HLP-01…HLP-10): a button in the top bar opens a panel that answers "how do I…", "where do I find…" and "what can the app do?" from the app's own documents. It searches in your browser; nothing leaves the computer (LIM-717).
 
 ### Sharing through Git

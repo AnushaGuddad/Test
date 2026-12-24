@@ -38,10 +38,10 @@ A **baseline** is a tagged version: the source, documents, lockfile and workflow
 Every change is a pull request to `main`:
 
 1. Start from the request: requirement rows, test cases and document changes are identified first (CLAUDE.md; DEVELOPMENT-PROCESS.md §4).
-2. In the same pull request: the code, the tests, the documents (requirements, test plan, UAT, README, known issues, DFMEA, security assessment, software components, and the SWBOM when the lockfile changed, as they apply) and **one change note** `docs/changes/<name>.md` with the bump type (§2) and the release-notes text ([changes/README.md](changes/README.md)). The pull request does not change the version, the top of RELEASE-NOTES.md or the traceability matrix: CI writes them after the merge (CI-09, CI-11), so open pull requests do not conflict on them.
+2. In the same pull request: the code, the tests, the documents (requirements, test plan, UAT, README, known issues, DFMEA, security assessment, software components, and the SWBOM when the lockfile changed, as they apply) and **one change note** `docs/changes/<name>.md` with the bump type (§2) and the release-notes text ([changes/README.md](changes/README.md)). The pull request does not change the version, the top of RELEASE-NOTES.md, the traceability matrix or the row counts of DFMEA.md §7 and KNOWN-ISSUES.md: CI writes them after the merge (CI-09, CI-11), so open pull requests do not conflict on them.
 3. Before pushing: `npx tsc -b`, `pnpm lint`, `pnpm test` (includes the traceability, SWBOM, change-note and release-notes checks), `pnpm build:web`, `pnpm test:e2e` when the UI changed.
 4. CI runs on the pull request (Windows packaging, unit tests, E2E); the pull request is merged (squash) only when CI is green, with the expected head revision.
-5. After the merge: the job *Write release commit* turns the change notes into the version, its release-notes entry and the regenerated SWBOM and traceability matrix, and pushes them as one release commit; CI builds and publishes that commit, tags it `vX.Y.Z` and publishes its release (§5). Nobody tags or bumps by hand.
+5. After the merge: the job *Write release commit* turns the change notes into the version, its release-notes entry and the regenerated SWBOM, traceability matrix and row counts, and pushes them as one release commit; CI builds and publishes that commit, tags it `vX.Y.Z` and publishes its release (§5). Nobody tags or bumps by hand.
 
 Emergency fixes follow the same steps; there is no path to `main` that skips CI.
 
@@ -72,6 +72,7 @@ Automatic, on every pull request and merge (`pnpm test`, CI):
 - `tests/release-notes.test.mjs` (TC-CI-06): the release job runs on main after the Windows, macOS and end-to-end jobs, takes its notes from the version's entry and leaves an existing release alone.
 - `tests/release-notes.test.mjs`: the newest version in RELEASE-NOTES.md is the version in `package.json`, versions are unique and in descending order, and every version has an entry.
 - `scripts/traceability.mjs --check`: the traceability matrix is current and complete.
+- `tests/validation-package.test.mjs`: IDs are unique; on main the counts of DFMEA.md and KNOWN-ISSUES.md are current (`scripts/release-changes.mjs --counts` writes them).
 - `scripts/swbom.mjs --check` (in `tests/swbom.test.mjs`): the SWBOM lists exactly the lockfile's components.
 - `pnpm install --frozen-lockfile`: the build uses exactly the locked components.
 
