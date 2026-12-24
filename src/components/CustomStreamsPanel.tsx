@@ -42,7 +42,7 @@ export function useStreamEditor({ git, canManageStreams, isSample, taken = [], i
   const why = !canManageStreams ? writeBlockedReason(readOnly, ['streams.manage'], 'in the shared stream mapping')
     : !store ? 'Adding streams is not available here.'
       : isSample ? 'Synthetic sample data is loaded: added streams are not saved to Git.'
-        : !git?.connected ? 'Connect Git storage (My settings → Servers and PATs): added streams are kept in the shared setup in Git.'
+        : !git?.connected ? 'Connect Git storage (My settings → Connections): added streams are kept in the shared setup in Git.'
           : git.readOnly ? 'Your Git token is read-only: added streams are saved to the shared setup in Git.'
             : !store.loaded ? (store.error ? `${customStreamsFile} could not be read: ${store.error}` : `Reading ${customStreamsFile} from Git…`) : ''
   const open = (entry?: CustomStreamEntry) => { setError(''); setEditing(entry ? { name: entry.name, draft: draftOf(entry) } : { draft: blank }) }

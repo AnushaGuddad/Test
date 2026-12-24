@@ -211,7 +211,7 @@ export function patForServer(server: string, profiles: AzureConnectionProfileSum
 // Why a (b) source is not read for this viewer ('' when it is).
 export function queryReadReason(ref: Pick<AzureQueryRef, 'server'>, pat: string, viewingAs = false): string {
   if (viewingAs) return 'Not read while viewing as someone else: an Azure query is read with each viewer’s own PAT.'
-  if (!pat.trim()) return `Add your PAT for ${serverLabel(ref.server)} in My settings → Servers and PATs to see this: an Azure query is read with each viewer’s own PAT, and you have none for that server here.`
+  if (!pat.trim()) return `Add your PAT for ${serverLabel(ref.server)} in My settings → Connections to see this: an Azure query is read with each viewer’s own PAT, and you have none for that server here.`
   return ''
 }
 // The reason shown when Azure DevOps refused or could not answer: its message, never the PAT.

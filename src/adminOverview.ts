@@ -44,7 +44,7 @@ export interface SettingsEntry { tab: SettingsTab; section?: string; label: stri
 export const settingsIndex: SettingsEntry[] = [
   { tab: 'home', page: 'Overview', label: 'Overview', words: 'health to-do setup problems unsaved publish latest changes' },
   { tab: 'my', section: 'email', page: 'My settings', label: 'Your work email', words: 'me identity assigned' },
-  { tab: 'my', section: 'servers', page: 'My settings', label: 'Servers and PATs', words: 'token pat azure devops server password git storage github repository load everything from git' },
+  { tab: 'my', section: 'servers', page: 'My settings', label: 'Connections', words: 'token pat servers and pats azure devops server password git storage github repository load everything from git ado name order link instructions help text get started setup screen' },
   { tab: 'my', section: 'speed', page: 'My settings', label: 'Connection speed', words: 'slow fast heavy normal duration items requests freeze measured network override cache performance' },
   { tab: 'my', section: 'myviews', page: 'My settings', label: 'My views', words: 'personal query wiql other views starter views' },
   { tab: 'my', section: 'bulk', page: 'My settings', label: 'My bulk creation Epics', words: 'mine my own create features bulk epic dp iocc content' },
@@ -52,7 +52,6 @@ export const settingsIndex: SettingsEntry[] = [
   { tab: 'my', section: 'usage', page: 'My settings', label: 'My page usage', words: 'usage statistics counts visits analytics pages opened' },
   { tab: 'connections', section: 'mapping', page: 'Streams', label: 'Stream mapping', words: 'dp cp iocc content tool validations query server project data sets naming patterns tool owner epics to match features in feature matching board epics stream options' },
   { tab: 'connections', section: 'counts', page: 'Streams', label: 'Release counts', words: 'completed supported placeholders entered counts stream options' },
-  { tab: 'connections', section: 'connections', page: 'Streams', label: 'Connections', words: 'ado git azure devops github server name order token link instructions help text get started setup screen' },
   { tab: 'connections', section: 'bulk', page: 'Streams', label: 'Bulk creation', words: 'bulk creation epics shared create features bulk epic dp iocc content start date target date drpe ddt stream options' },
   { tab: 'epics', section: 'setup', page: 'Feature setup', label: 'Setup per Epic', words: 'feature setup user stories dod estimate all epics inherit new feature task time writing list every epic defaults overview feature fields per epic program platform title pattern master data fields copy to epics epic & feature setup feature & pi setup' },
   { tab: 'epics', section: 'lists', page: 'Feature setup', label: 'Lists', words: 'value lists drop-down dropdown master data values team lists from azure devops built-in list team members qe list people refresh on-demand column' },
@@ -104,6 +103,6 @@ export const settingsIndex: SettingsEntry[] = [
 export function searchSettings(query: string, entries: SettingsEntry[] = settingsIndex): SettingsEntry[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
   if (!words.length) return entries
-  const scored = entries.map((entry) => { const label = entry.label.toLowerCase(), all = `${label} ${entry.page.toLowerCase()} ${entry.words}`; return { entry, ok: words.every((word) => all.includes(word)), score: words.filter((word) => label.includes(word)).length } })
+  const scored = entries.map((entry) => { const label = entry.label.toLowerCase(), all = `${label} ${entry.page.toLowerCase()} ${entry.words}`; return { entry, ok: words.every((word) => all.includes(word)), score: words.filter((word) => label.includes(word)).length * 2 + words.filter((word) => ` ${all} `.includes(` ${word} `)).length * 2 } })
   return scored.filter((item) => item.ok).sort((a, b) => b.score - a.score).map((item) => item.entry)
 }

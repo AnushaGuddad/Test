@@ -20,7 +20,7 @@ const shot = async (page, name) => { if (!shots) return; mkdirSync(shots, { recu
 const setup = () => {
   localStorage.setItem('demand-planning-git-storage-v1', JSON.stringify({ owner: 'example', repo: 'storage', branch: 'main', path: 'planning-data.json' }))
   localStorage.setItem('demand-planning-git-token-v1', 'test-token')
-  // A cloud server with its PAT (My settings → Servers and PATs), so a stream's query can be set up on it.
+  // A cloud server with its PAT (My settings → Connections), so a stream's query can be set up on it.
   localStorage.setItem('demand-planning-servers-v1', JSON.stringify([{ serverUrl: '', organization: 'example' }]))
   localStorage.setItem('demand-planning-server-pats-v1', JSON.stringify({ 'https://dev.azure.com/example': 'test-pat' }))
 }

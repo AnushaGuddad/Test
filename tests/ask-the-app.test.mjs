@@ -174,7 +174,7 @@ test('HLP-11: tasks, corrections and safe fallback (TC-HLP-11)', () => {
     ['How many hours did I log last week?', /weekly/], ['Show me open risks', /status/],
     ['Who is overloaded this month?', /Team overview/], ['How do I reset my password?', /account provider/],
     ['How can I export to Excel?', /toolbar/], ['What does NPRA mean?', /non-project/],
-    ['What is my capacity?', /My dashboard/], ['How do I change my PAT?', /Servers and PATs/],
+    ['What is my capacity?', /My dashboard/], ['How do I change my PAT?', /Connections/],
   ]) assert.match(answer(index, q).text, expected, q)
   assert.deepEqual(answer(index, 'capcity').choices, ['capacity'])
   assert.equal(answer(index, 'capacity').choices.length, 3)

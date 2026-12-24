@@ -74,7 +74,7 @@ yellow line disappears at each person's next start. No data has to be restored.
 
 ## 6. Try it first
 
-Do steps 9 to 11 with a private test data repository connected under **My settings → Servers and PATs**, in a private
+Do steps 9 to 11 with a private test data repository connected under **My settings → Connections**, in a private
 browser window. In the team's real data repository everyone sees the notice.
 
 ## 7. Checklist

@@ -64,7 +64,7 @@ test('TC-PGB-48: My views move into My Playground; a page of your own is added, 
   // The My views section is gone from My settings.
   await profileItem(page, 'My settings')
   const sections = page.getByRole('tablist', { name: 'Sections' })
-  await sections.getByRole('tab', { name: 'Servers and PATs' }).waitFor()
+  await sections.getByRole('tab', { name: 'Connections' }).waitFor()
   assert.equal(await sections.getByRole('tab', { name: 'My views' }).count(), 0)
 
   // 2. ＋ Add page in My Playground: a Table of her own rows.

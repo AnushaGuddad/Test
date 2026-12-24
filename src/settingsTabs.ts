@@ -27,8 +27,6 @@ export const adminSections: Record<AdminTab, AdminSection[]> = {
   connections: [
     // AR-051: one row per stream, with its Epics to match Features in.
     { key: 'mapping', label: 'Stream mapping', scope: 'tool-owner', actions: 'catalogue' },
-    // CON-258: the places that need a token, as Get started shows them.
-    { key: 'connections', label: 'Connections', scope: 'everyone', actions: [{ label: 'Edit connections', needs: ['layout.defaults'] }] },
     { key: 'counts', label: 'Release counts', scope: 'everyone', actions: 'catalogue' },
     // AR-114: the shared Epics only; each person's own ("Mine") is in My settings → My bulk creation Epics.
     { key: 'bulk', label: 'Bulk creation', scope: 'everyone', actions: [{ label: 'Edit bulk creation', needs: ['streams.options'] }], needs: ['streams.options'] },
@@ -94,7 +92,7 @@ export const adminSections: Record<AdminTab, AdminSection[]> = {
   // with what an Admin may set (sizes, formats, counts) and the fixed rules; all with "Table, chart and page defaults".
   design: designTabs.map((tab) => ({ key: tab.key, label: tab.label, scope: 'everyone' as const, actions: tab.settable ? [{ label: 'Edit design defaults', needs: ['layout.defaults'] as Action[] }] : 'view' as const, needs: ['layout.defaults'] as Action[] })),
   storage: [
-    // SET-55: Git storage (repository and Git token, this computer) is in My settings → Servers and PATs.
+    // SET-55: Git storage (repository and Git token, this computer) is in My settings → Connections.
     { key: 'views', label: 'Other views', scope: 'both', actions: [{ label: 'Manage other views', needs: ['storage.shared'] }] },
     { key: 'shared', label: 'Connections in Git', scope: 'tool-owner', actions: [{ label: 'Manage connections in Git', needs: ['storage.shared'] }], needs: ['storage.shared'] },
     { key: 'history', label: 'Historical hours', scope: 'everyone', actions: [{ label: 'Manage historical hours', needs: ['capacity.history'] }], needs: ['capacity.history'] },
@@ -162,9 +160,11 @@ const moved: Record<string, { tab: SettingsTab; section?: string; follow?: true 
   'epics:all': { tab: 'epics', section: 'setup' }, 'epics:fields': { tab: 'epics', section: 'setup' }, 'epics:feature': { tab: 'epics', section: 'setup' },
   access: { tab: 'resources', section: 'rights' },
   'connections:email': { tab: 'my', section: 'email' }, 'connections:servers': { tab: 'my', section: 'servers' },
+  // CON-260: the shared list of Streams and the tokens are one table.
+  'connections:connections': { tab: 'my', section: 'servers' },
   // GIT-37: the Load from Git section is part of Git storage.
   'storage:load': { tab: 'my', section: 'servers' },
-  // SET-55: Git storage is in My settings → Servers and PATs, next to the Azure DevOps PATs.
+  // SET-55: Git storage is in My settings → Connections, next to the Azure DevOps PATs.
   'storage:git': { tab: 'my', section: 'servers' },
   'connections:views': { tab: 'storage', section: 'views' }, 'connections:sources': { tab: 'storage', section: 'views' }, 'connections:sample': { tab: 'storage', section: 'sample' },
   // SET-28 (11 pages → 7): Stream options is part of Streams.

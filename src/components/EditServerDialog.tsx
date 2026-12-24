@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { ServerPlace } from '../serverEdit'
 import { Modal, Notice, RequiredLegend, RequiredMark } from './ui'
 
-// CON-257: Edit server (My settings → Servers and PATs) — the address of one server, changed once for every connection
+// CON-257: Edit server (My settings → Connections) — the address of one server, changed once for every connection
 // on it. The PAT is asked for again: the one of the old address is never sent to a new one.
 export function EditServerDialog({ label, place, uses, shared, onSave, onClose }: { label: string; place: ServerPlace; uses: string[]; shared: boolean; onSave: (to: ServerPlace, pat: string) => void; onClose: () => void }) {
   const [serverUrl, setServerUrl] = useState(place.serverUrl)
@@ -10,7 +10,7 @@ export function EditServerDialog({ label, place, uses, shared, onSave, onClose }
   const [pat, setPat] = useState('')
   const [error, setError] = useState('')
   const changed = serverUrl.trim() !== place.serverUrl || organization.trim() !== place.organization
-  return <Modal eyebrow="AZURE DEVOPS · SERVERS AND PATS" title={`Edit ${label}`} onClose={onClose}><form className="connection-editor" onSubmit={(event) => {
+  return <Modal eyebrow="AZURE DEVOPS · CONNECTIONS" title={`Edit ${label}`} onClose={onClose}><form className="connection-editor" onSubmit={(event) => {
     event.preventDefault()
     try { onSave({ serverUrl: serverUrl.trim(), organization: organization.trim() }, pat) } catch (failure) { setError(failure instanceof Error ? failure.message : String(failure)) }
   }}>

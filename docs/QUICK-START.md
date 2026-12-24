@@ -23,7 +23,7 @@ The first time you open the app, **Get started** lists what to set up, in order.
 
 Each step has **ⓘ Info** with more help, and the optional steps below them (such as your region and role) can wait.
 
-You can do the same later in **My settings** (click your initial at the top right): **Your work email** and **Servers and PATs**.
+You can do the same later in **My settings** (click your initial at the top right): **Your work email** and **Connections**.
 
 ![My settings](user-guide/images/my-settings.png)
 

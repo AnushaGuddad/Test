@@ -34,7 +34,7 @@ export function GitHistoryPanel({ git }: { git: GitStorage }) {
     finally { if (mine === run.current) setBusy(false) }
   }, [readGitHistory])
   useEffect(() => { if (connected) void read(file, 1) }, [connected, file, read])
-  if (!connected || !config) return <Panel title="Git history"><EmptyState title="No Git history to show." detail={git.isSample ? 'The synthetic sample is loaded: Git storage is not read.' : 'Connect Git storage in My settings → Servers and PATs.'} /></Panel>
+  if (!connected || !config) return <Panel title="Git history"><EmptyState title="No Git history to show." detail={git.isSample ? 'The synthetic sample is loaded: Git storage is not read.' : 'Connect Git storage in My settings → Connections.'} /></Panel>
   const words = search.trim().toLowerCase().split(/\s+/).filter(Boolean)
   // Without a name or email there is no "me" to compare with: everyone's changes are shown.
   const me = commitSaver(), known = Boolean(me.name || me.email), chosen = owner === 'me' && !known ? '' : owner

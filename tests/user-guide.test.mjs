@@ -94,7 +94,7 @@ const quickParts = quickBlocks.flatMap(inlineOf).flatMap((text) => parseInline(t
 test('DOC-16: the Quick start has its three sections, shows only pictures and the clip of the user guide\'s folders, and every link lands on a heading of the user guide', () => {
   const sections = quickBlocks.filter((block) => block.kind === 'heading' && block.level === 2).map((block) => block.text)
   assert.deepEqual(sections.slice(0, 3), ['1. Connect and set up', '2. Find your way around', '3. Daily work'])
-  for (const words of ['Get started', 'Your work email', 'Servers and PATs', 'Load synthetic sample', 'dev.azure.com', 'Background jobs', 'Time Writing', 'My Tasks [Board]', 'My dashboard']) assert.ok(quick.includes(words), `names ${words}`)
+  for (const words of ['Get started', 'Your work email', 'Connections', 'Load synthetic sample', 'dev.azure.com', 'Background jobs', 'Time Writing', 'My Tasks [Board]', 'My dashboard']) assert.ok(quick.includes(words), `names ${words}`)
   const pictures = quickParts.filter((part) => part.kind === 'image')
   assert.ok(pictures.length >= 5, `has its screenshots (${pictures.length})`)
   for (const picture of pictures) {

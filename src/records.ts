@@ -607,7 +607,7 @@ function build<E extends RecordItem, F extends object>(spec: RecordSpec) {
   function blocked(env: RecordEnv): string {
     if (env.viewingAs) return `Viewing as someone else: read only — no ${one} is recorded or changed. Exit View as to record your own.`
     if (env.isSample) return `Synthetic sample data is loaded: ${many} are not saved to Git.`
-    if (!env.connected) return `Connect Git storage (My settings → Servers and PATs) to record ${many}: they are kept in Git storage for everyone.`
+    if (!env.connected) return `Connect Git storage (My settings → Connections) to record ${many}: they are kept in Git storage for everyone.`
     if (env.readOnly) return `View only: your Git token can read but not save, so ${many} cannot be recorded with it.`
     if (env.fileError) return `The ${many} file in Git storage cannot be used (${env.fileError}): nothing is saved over it. Ask a Tool Owner to repair ${spec.file}.`
     if (!env.loaded) return `Reading the ${many} from Git storage…`
@@ -617,7 +617,7 @@ function build<E extends RecordItem, F extends object>(spec: RecordSpec) {
   // Why the list cannot be shown ('' = it can).
   function listNote(env: Pick<RecordEnv, 'isSample' | 'connected' | 'loaded' | 'fileError'>): string {
     if (env.isSample) return `Synthetic sample data is loaded: the ${many} in Git storage are not read.`
-    if (!env.connected) return `The ${many} are kept in Git storage, which is not connected (My settings → Servers and PATs).`
+    if (!env.connected) return `The ${many} are kept in Git storage, which is not connected (My settings → Connections).`
     if (env.fileError) return `The ${many} file in Git storage cannot be used (${env.fileError}).`
     return env.loaded ? '' : `Reading the ${many} from Git storage…`
   }

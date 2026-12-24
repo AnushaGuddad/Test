@@ -7,7 +7,7 @@ import { secretIn } from './secretText.ts'
 // is shared in Git with the setup links (setup-links.json); Get started shows the same rows in the same order. A row
 // never holds a token: a text that looks like one is refused, and dropped when read.
 export type ConnectionType = 'git' | 'ado'
-export interface SetupConnection { type: ConnectionType; name: string; serverUrl?: string; organization?: string; link?: string; help?: string }
+export interface SetupConnection { type: ConnectionType; name: string; serverUrl?: string; organization?: string; link?: string; help?: string; required?: boolean }
 export const typeLabel: Record<ConnectionType, string> = { git: 'GIT', ado: 'ADO' }
 export const connectionLimits = { rows: 50, name: 60, help: 1000 } as const
 export const gitConnectionKey = 'git'
@@ -35,7 +35,7 @@ export function normalizeSetupConnections(value: unknown): SetupConnection[] | u
     const key = setupConnectionKey(row).toLowerCase()
     if (!key || keys.has(key)) continue
     const link = httpsLink(text('link', 2000)), help = text('help', connectionLimits.help)
-    keys.add(key); rows.push({ ...row, ...(link ? { link } : {}), ...(help ? { help } : {}) })
+    keys.add(key); rows.push({ ...row, ...(link ? { link } : {}), ...(help ? { help } : {}), ...(raw.required === true && row.type === 'ado' ? { required: true } : {}) })
   }
   return rows.length ? rows : undefined
 }
@@ -77,8 +77,12 @@ export function setupRows(saved: SetupConnection[] | undefined, servers: UsedSer
   for (const server of [...servers].sort((a, b) => Number(b.timeWriting) - Number(a.timeWriting))) add({ type: 'ado', name: '', serverUrl: server.serverUrl, organization: server.organization })
   return rows
 }
+// CON-261: whether Get started asks for the row's token as a mandatory step. The Git storage and the Time Writing server
+// always are (the app does not work without them); any other server as the Tool Owner set it, Optional by default.
+export const alwaysRequired = (row: Pick<SetupRow, 'type' | 'timeWriting'>) => row.type === 'git' || row.timeWriting
+export const isRequired = (row: Pick<SetupRow, 'type' | 'timeWriting' | 'required'>) => alwaysRequired(row) || row.required === true
 // The rows written back as the shared list.
-export const rowsToSave = (rows: SetupRow[]): SetupConnection[] => rows.map(({ type, name, serverUrl, organization, link, help }) => ({ type, name: name.trim(), ...(type === 'ado' ? { serverUrl: (serverUrl ?? '').trim(), organization: (organization ?? '').trim() } : {}), ...(link?.trim() ? { link: link.trim() } : {}), ...(help?.trim() ? { help: help.trim() } : {}) }))
+export const rowsToSave = (rows: SetupRow[]): SetupConnection[] => rows.map(({ type, name, serverUrl, organization, link, help, required }) => ({ type, name: name.trim(), ...(type === 'ado' ? { serverUrl: (serverUrl ?? '').trim(), organization: (organization ?? '').trim() } : {}), ...(link?.trim() ? { link: link.trim() } : {}), ...(help?.trim() ? { help: help.trim() } : {}), ...(required && type === 'ado' ? { required: true } : {}) }))
 export function moveRow<T>(rows: T[], from: number, by: -1 | 1): T[] {
   const to = from + by
   if (from < 0 || to < 0 || from >= rows.length || to >= rows.length) return rows

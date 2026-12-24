@@ -170,7 +170,7 @@ export function useGitSnapshots({ store, isSample, config, token, writeCheck, re
   // replaced only by newer ones, and an export not set up here is added.
   // The Location analysis of an export (windchillLocationsFile) to windchill-analysis/<export>-locations.json.
   async function pushWindchillAnalysis(viewId: string, text: string, message: string): Promise<string> {
-    if (!config || !token) throw new Error('Connect Git storage (My settings → Servers and PATs) first.')
+    if (!config || !token) throw new Error('Connect Git storage (My settings → Connections) first.')
     if (isSample) throw new Error('Not saved while the sample data is shown.')
     const target = siblingConfig(config, `${windchillAnalysisFolder}/${viewId}-locations.json`)
     const sha = await fileSha(target, token)
