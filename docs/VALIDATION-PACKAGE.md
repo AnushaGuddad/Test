@@ -36,6 +36,7 @@ Every document of the package lives in `docs/`, is versioned with the code, is b
 | 13 | [README.md](https://github.com/ponkritz/Test/blob/main/README.md) (repository root) | — | User-facing description of every feature, storage model and roles | User documentation |
 | 14 | [TECHNICAL-DESIGN.md](TECHNICAL-DESIGN.md) | TDS-DPH-001 | How the app does what the requirements say: the architecture overview, then the detail of each requirement area (labels, texts, layout, formats, algorithms, code names) under the requirement's ID | Design outputs |
 | 14a | [HANDOVER.md](HANDOVER.md) | HO-DPH-001 | What moves with the repository, what a new owner sets up again, and how a coding agent keeps the app and its UI the same (CI-17) | Design transfer |
+| 14b | [MOVE-GUIDE.md](MOVE-GUIDE.md) | MG-DPH-001 | The steps to move the app to a new repository, owner or web address, with undo and checklist (MOV-08) | Design transfer |
 | 15 | [CP_Release_Reporting_Implementation.md](CP_Release_Reporting_Implementation.md) | — | Reference: the brief for the CP release reporting | Reference |
 
 ### 1.1 V-model map
@@ -65,6 +66,7 @@ The documents are arranged in numbered phases. Each phase names the ISO 13485 de
 | 7 Release and transfer | RELEASE-NOTES.md | What changed in each version | Design transfer; design changes |
 | 7 Release and transfer | KNOWN-ISSUES.md | Open bugs, issues and accepted limits of the release | Design transfer |
 | 7 Release and transfer | HANDOVER.md | A new owner can take over the repository and keep the app the same | Design transfer |
+| 7 Release and transfer | MOVE-GUIDE.md | The app can move to a new address without losing its users | Design transfer |
 | 7 Release and transfer | QUICK-START.md, USER-GUIDE.md, README.md | Users can learn and use the app | Design transfer |
 | Reference | CP_Release_Reporting_Implementation.md | Background brief for one feature | — |
 

@@ -54,7 +54,7 @@ test('TC-DOC-07: Documentation groups the document tabs under the V-model phases
   assert.deepEqual(await tabsOf('Start here'), ['User guide', 'Quick start'])
   assert.deepEqual(await tabsOf('2 Design inputs'), ['Requirements', 'Retired requirements', 'UI standards'])
   assert.deepEqual(await tabsOf('4 Design outputs'), ['Technical design', 'Software components', 'SWBOM', 'Azure DevOps setup'])
-  assert.deepEqual(await tabsOf('7 Release and transfer'), ['Version history', 'Release notes', 'Known issues', 'Handover to a new owner'])
+  assert.deepEqual(await tabsOf('7 Release and transfer'), ['Version history', 'Release notes', 'Known issues', 'Handover to a new owner', 'Moving the app'])
   // Every tab names its phase to assistive technology.
   const described = await tablist.getByRole('tab', { name: 'Technical design' }).getAttribute('aria-describedby')
   assert.match(await text(page.locator(`[id="${described}"]`)), /4 Design outputs/i)
