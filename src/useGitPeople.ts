@@ -83,4 +83,3 @@ export function useGitPeople({ config, token, isSample, rememberSaved, seenText,
 
   return { savePeople, readPeopleLog, onLogEntries, planPeopleBackfill, runPeopleBackfill, peopleLogFolder: logFolder }
 }
-export type GitPeople = ReturnType<typeof useGitPeople>

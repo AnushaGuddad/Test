@@ -319,8 +319,6 @@ export const maxColumns = 60, maxOptions = 200, maxRows = 5000, maxValue = 2000
 export const maxLongValue = 10_000, maxLog = 100, maxLogText = 500, maxComment = 500, maxDescription = 300
 const idPattern = /^[A-Za-z0-9][\w-]{0,39}$/
 export const pageIdPattern = /^[a-z0-9][a-z0-9-]{0,39}$/
-// Only files named like a page id are pages: nothing outside the folder, no other file in it.
-export const pageIdOfFile = (name: string) => { const match = /^([a-z0-9][a-z0-9-]{0,39})\.json$/.exec(name); return match ? match[1] : null }
 
 // OND-02: CoNQ is there from the start — shown (not yet in Git) while the folder has no page; the first save creates it.
 export const conqId = 'conq'

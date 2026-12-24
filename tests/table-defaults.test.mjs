@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { asDate, csvDate, exportCell, moveId, moveIdTo, normalizeTableDefaults, orderedIds, readLayout, tableCsv, tableDefaults, compareCells } from '../src/tableDefaults.ts'
+import { asDate, csvDate, exportCell, moveIdTo, normalizeTableDefaults, orderedIds, readLayout, tableCsv, tableDefaults, compareCells } from '../src/tableDefaults.ts'
 import { excelSerial, writeXlsx, readXlsx } from '../src/xlsx.ts'
 import { windchillDateValue } from '../src/windchillReleases.ts'
 
@@ -14,8 +14,6 @@ test('table defaults: unknown values dropped, missing ones from the built-in def
 test('column layout: saved order first, new columns where they stand; ↑ ↓ and drag moves (TC-UI-04)', () => {
   assert.deepEqual(orderedIds(['a', 'b', 'c'], ['c', 'a']), ['c', 'a', 'b'])
   assert.deepEqual(orderedIds(['a', 'b', 'c', 'd'], ['c', 'a', 'gone']), ['c', 'a', 'b', 'd'], 'a removed column is ignored, new ones come at the end')
-  assert.deepEqual(moveId(['a', 'b', 'c'], 'c', -1), ['a', 'c', 'b'])
-  assert.deepEqual(moveId(['a', 'b', 'c'], 'a', -1), ['a', 'b', 'c'], 'the first stays first')
   assert.deepEqual(moveIdTo(['a', 'b', 'c'], 'a', 'c'), ['b', 'c', 'a'], '1, 2, 3 → 2, 3, 1')
   const store = new Map([['demand-planning-table-layout-v1:x', JSON.stringify({ order: ['b', 1], hidden: 'a', density: 'tiny' })]])
   assert.deepEqual(readLayout('x', { getItem: (key) => store.get(key) ?? null }), { order: ['b'], hidden: undefined, density: undefined }, 'a broken layout is cleaned')
@@ -43,4 +41,8 @@ test('export: dates become real date-times in Excel and CSV; numbers stay number
   assert.ok(xml.includes('<v>4.5</v>'), 'a number as a number')
   const [sheet] = await readXlsx(bytes)
   assert.deepEqual(sheet.rows[0], ['Name', 'Changed', 'Hours'])
+})
+
+test('CON-69: the CSV export neutralises formulas in the heading row as well as in cells, and quotes headings (PT-01, TC-CON-37)', () => {
+  assert.equal(tableCsv(["=cmd|' /C calc'!A0", 'Name, full', 'Number'], [['x', '=1+1', -3]]), "'=cmd|' /C calc'!A0,\"Name, full\",Number\r\nx,'=1+1,-3")
 })

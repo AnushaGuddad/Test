@@ -75,7 +75,6 @@ export interface RecordSuggestion { title: string; count: number }
 export type RecordField = 'description' | 'features' | 'benefit'
 export type FieldMode = 'optional' | 'required' | 'hidden'
 export type RecordFields = Partial<Record<RecordField, FieldMode>>
-export const modeOf = (fields: RecordFields | undefined, field: RecordField): FieldMode => fields?.[field] ?? 'optional'
 // RCF-02: what a caller gives as the fields of a kind — the modes of records-setup.json (schema 1, REC-07) or a whole
 // field setup (RCF-01).
 export type Fields = RecordFields | FieldSetup

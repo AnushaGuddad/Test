@@ -22,7 +22,6 @@
     "build:web": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "start:desktop": "electron .",
     "build:mac": "pnpm build:web && electron-builder --mac dmg --universal"
   },
   "dependencies": {
