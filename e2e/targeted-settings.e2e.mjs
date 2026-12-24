@@ -89,9 +89,9 @@ async function lockDays(page) {
   return { plan: await page.getByLabel('Last day to update the plan').inputValue(), actuals: await page.getByLabel('Last day to update actuals').inputValue(), state: await text(page.locator('.control-card').first()) + ' / ' + await text(page.locator('.control-card').nth(1)) }
 }
 async function changes(page) {
-  await openSection(page, 'Data & history', 'Changes')
-  await page.locator('.audit-row').first().waitFor()
-  return (await page.locator('.audit-row').evaluateAll((rows) => rows.map((row) => `${row.querySelector('span').textContent} · ${row.querySelector('small').textContent}`)))
+  await navigate(page, /^\W*Overview/)
+  await page.locator('.audit-mini li').first().waitFor()
+  return page.locator('.audit-mini li').evaluateAll((rows) => rows.map((row) => row.textContent.replace(row.querySelector('time').textContent, '').trim()))
 }
 const deductionsRow = 'Standard deductions per person per month (taken off by the v3 profile, pro-rated)'
 
@@ -151,7 +151,7 @@ test('TC-SET-33: a Tool Owner changes Standard deductions from the ⚙ of Time W
   assert.deepEqual(Object.keys(after), ['Team Holidays and Training Epic', 'Funded hours per day', 'Utilization bands', 'NPRA maximum', deductionsRow])
   assert.deepEqual(await lockDays(page), locksBefore, 'the Month locks are kept')
   const entries = (await changes(page)).filter((entry) => /Standard deductions/.test(entry))
-  assert.deepEqual(entries, ['Update · Standard deductions per person per month: travel 3h, breaks 0h, meetings 0h'], 'one Changes entry, naming the setting only')
+  assert.deepEqual(entries, ['CapacitySettings Standard deductions per person per month: travel 3h, breaks 0h, meetings 0h'], 'one entry in Latest changes, naming the setting only')
   // Step 6: Open in Admin → closes the pop-up and opens Admin → Capacity & time on the tab Capacity.
   await navigate(page, 'Time Writing')
   const third = await openSetting(page, change(tile(page, 'Capacity'), 'Standard deductions'), 'Standard deductions', 'Time Writing')
@@ -537,7 +537,7 @@ async function viewAs(page, role) {
 
 test('TC-SET-39: View as a Team Member shows no ⚙; View as a role with the right opens the pop-up read only and nothing is saved', async () => {
   const { page, context, errors } = await open({ streams: true })
-  // Pre: the saved values and the Changes list.
+  // Pre: the saved values and Latest changes.
   const before = await capacitySummary(page), locksBefore = await lockDays(page), changesBefore = await changes(page)
   await navigate(page, 'Time Writing')
   await change(tile(page, 'Capacity'), 'Standard deductions').waitFor()
@@ -588,7 +588,7 @@ test('TC-SET-39: View as a Team Member shows no ⚙; View as a role with the rig
   await page.locator('.view-as-banner').waitFor({ state: 'detached' })
   assert.deepEqual(await capacitySummary(page), before, 'the capacity settings are as before')
   assert.deepEqual(await lockDays(page), locksBefore, 'the Month locks are as before: no day changed, no month locked')
-  assert.deepEqual(await changes(page), changesBefore, 'Changes has no new entry')
+  assert.deepEqual(await changes(page), changesBefore, 'Latest changes has no new entry')
   assert.deepEqual(errors, [])
   await context.close()
 })

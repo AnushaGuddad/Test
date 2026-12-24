@@ -32,7 +32,7 @@ import type { HistoryStore } from '../useHistory'
 import { PageLayoutPanel, StartViewPanel, ThemePanel } from '../components/LookAndFeel'
 import type { StartView } from '../homeTiles'
 import { EmptyState, Info, Modal, Notice, Page, Panel, Pill, SettingsSummary } from '../components/ui'
-import { formatDate, formatDateTime, formatHours, monthName } from '../format'
+import { formatDate, formatHours, monthName } from '../format'
 import { utcToday } from '../businessTime'
 import { azureResources, capacityContext, capacityModel, profileKeyOf, profileOf, type CapacityRoles, normalizeCapacitySettings, normalizeProfiles, resourceRows, type CapacitySettings, type MonthLock, type ResourceProfile, type SharedTimeRule } from '../capacity'
 import type { AzureWorkspace } from '../useAzureWorkspace'
@@ -362,10 +362,6 @@ export function AdminPage({ adminDraft, clearAdminDraft, store, month, azure, gi
   const releaseEpic = (only?.setting !== 'releaseClass' ? 0 : only.stream === 'DP' ? dpBulk : only.stream === 'IOCC' ? ioccBulk : only.stream === 'Content' ? contentBulk : 0) || 0
   const facts = { policy: Boolean(access.policy), toolOwner: toolOwnerExists(access.policy), epicSetups: epicSetup.file?.epics.filter((entry) => entry.fields.length).length ?? 0, sharedFeatureSetups: featureSetup.shared?.epics.length ?? 0, bulkEpicsUnset: ([['DP', dpBulk], ['IOCC', ioccBulk], ['Content', contentBulk]] as const).filter(([, epicId]) => !epicId).map(([stream]) => stream), unsaved: git.dirty, gitConnected: git.connected, gitReadOnly: git.readOnly,
     ...setupGaps(featureSetup.shared, [{ stream: 'DP', epicId: dpBulk }, { stream: 'IOCC', epicId: ioccBulk }]) }
-  // ADM-04: the Changes, filtered by area and text.
-  const [auditFilter, setAuditFilter] = useState({ entity: '', text: '' })
-  const auditEntities = [...new Set(store.state.audits.map((item) => item.entity))].sort()
-  const auditShown = store.state.audits.filter((item) => (!auditFilter.entity || item.entity === auditFilter.entity) && (!auditFilter.text.trim() || `${item.entity} ${item.detail} ${item.action}`.toLowerCase().includes(auditFilter.text.trim().toLowerCase())))
   // SET-26, SET-27: the sections of an Admin page in the order of adminSections, only those the viewer may see.
   // LST-12: a co-owner of an On-Demand page creates and refreshes the built-in lists, so Lists is shown to them too.
   const sees = (action: Action) => can(action) || (action === 'lists.manage' && listsOwner)
@@ -409,12 +405,7 @@ export function AdminPage({ adminDraft, clearAdminDraft, store, month, azure, gi
       shared: <><RetiredFilesPanel git={git} viewingAs={Boolean(access.viewingAs)} toolOwner={access.rights.roles.includes('Tool Owner')} staleQeEpics={([['DP', dpBulk], ['IOCC', ioccBulk]] as const).flatMap(([stream, id]) => id && needsQePage(chooseSetup(featureSetup.setups, id, true).setup) ? [`Epic #${id} (${streamLabel(stream)})`] : [])} /><AzureViewsGitPanel git={git} azure={azure} /></>,
       // HIS-01: Historical hours.
       history: <HistoryPanel history={history} git={git} items={azure.items} profileNames={Object.keys(capacityContext(store.state).profiles ?? {})} editable={git.connected && !git.readOnly && !git.isSample} importedBy={access.email} />,
-      // ADM-04: the Changes.
-      changes: <Panel eyebrow="CHANGES" title="Changes" info="The changes made to the shared planning data, newest first, with who and what. Filter by area or text.">
-        <div className="query-toolbar"><select aria-label="Area" value={auditFilter.entity} onChange={(event) => setAuditFilter({ ...auditFilter, entity: event.target.value })}><option value="">All areas</option>{auditEntities.map((entity) => <option key={entity}>{entity}</option>)}</select><input className="search" aria-label="Search changes" placeholder="Search changes" value={auditFilter.text} onChange={(event) => setAuditFilter({ ...auditFilter, text: event.target.value })} /><small className="muted">{auditShown.length} of {store.state.audits.length}</small></div>
-        {auditShown.slice(0, 200).map((item) => <div className="audit-row" key={item.id}><span>{item.action}</span><div><strong>{item.entity}</strong><small>{item.detail}</small></div><time>{formatDateTime(item.timestamp)}</time></div>)}
-        {!store.state.audits.length && <EmptyState title="No changes recorded yet." detail="Changes made in the app will appear here." />}
-      </Panel>,
+      // GIT-67, GIT-68: the Git history.
       githistory: <Suspense fallback={<p className="muted" role="status">Loading the Git history…</p>}><GitHistoryPanel git={git} /></Suspense>,
       backup: <Suspense fallback={<p className="muted" role="status">Loading the backup…</p>}><BackupPanel store={store} /></Suspense>,
       // Demo data: the synthetic sample, and Reset synthetic MVP data for the holders of storage.shared (as on History before).

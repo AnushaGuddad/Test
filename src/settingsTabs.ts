@@ -98,8 +98,7 @@ export const adminSections: Record<AdminTab, AdminSection[]> = {
     { key: 'views', label: 'Other views', scope: 'both', actions: [{ label: 'Manage other views', needs: ['storage.shared'] }] },
     { key: 'shared', label: 'Connections in Git', scope: 'tool-owner', actions: [{ label: 'Manage connections in Git', needs: ['storage.shared'] }], needs: ['storage.shared'] },
     { key: 'history', label: 'Historical hours', scope: 'everyone', actions: [{ label: 'Manage historical hours', needs: ['capacity.history'] }], needs: ['capacity.history'] },
-    { key: 'changes', label: 'Changes', scope: 'everyone', actions: 'view', needs: ['storage.shared'] },
-    // GIT-67: who changed what in Git storage; it names people and their emails, so the right of Changes.
+    // GIT-67: who changed what in Git storage; it names people and their emails, so with Shared setup in Git.
     { key: 'githistory', label: 'Git history', scope: 'everyone', actions: 'view', needs: ['storage.shared'] },
     // STO-06: each person's own browser data, so for everyone.
     { key: 'backup', label: 'Backup and restore', viewLabel: 'Export or restore a backup', scope: 'computer', actions: 'view' },
@@ -191,8 +190,8 @@ const moved: Record<string, { tab: SettingsTab; section?: string; follow?: true 
   'pages:tables': { tab: 'design', section: 'tables', follow: true },
   // Data & sharing → Read-only sources is gone (its By type is in the Other views row); Synthetic sample is Demo data.
   'storage:sources': { tab: 'storage', section: 'views' },
-  // History is the section Changes of Data & history; its Reset is in Demo data.
-  audit: { tab: 'storage', section: 'changes' },
+  // GIT-68: History, later Changes, is part of Git history; its Reset is in Demo data.
+  audit: { tab: 'storage', section: 'githistory' }, 'storage:changes': { tab: 'storage', section: 'githistory' },
 }
 export function resolveSettings(tab: SettingsTab, section?: string): { tab: SettingsTab; section?: string } {
   const to = (section ? moved[`${tab}:${section}`] : undefined) ?? moved[tab]

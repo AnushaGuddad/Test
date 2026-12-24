@@ -96,7 +96,7 @@ test('TC-SET-13: Admin has ten pages in order, opening on the Overview; old keys
   await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab', { name: 'Page layout' }).waitFor()
   assert.deepEqual(await tabs(page), ['Page layout', 'Panels', 'Forms', 'Pop-ups', 'Drawers', 'Tables', 'Buttons', 'Tabs & filters', 'Messages', 'KPI cards', 'Charts', 'Colours & type', 'Dates & numbers', 'UI defaults'])
   await openAdmin(page, 'Data & history')
-  assert.deepEqual(await tabs(page), ['Other views', 'Connections in Git', 'Historical hours', 'Changes', 'Git history', 'Backup and restore', 'Demo data'])
+  assert.deepEqual(await tabs(page), ['Other views', 'Connections in Git', 'Historical hours', 'Git history', 'Backup and restore', 'Demo data'])
   await page.getByRole('tab', { name: 'Demo data' }).click()
   await page.getByRole('button', { name: 'Load synthetic sample dataset' }).waitFor()
   await page.getByRole('button', { name: 'Reset synthetic MVP data' }).waitFor()
@@ -123,7 +123,7 @@ test('TC-SET-13: Admin has ten pages in order, opening on the Overview; old keys
   await openAdmin(opened.page, 'Data & history')
   await opened.page.getByRole('tab', { name: 'Other views', selected: true }).waitFor()
   // The old names still find the new place in Search settings (Ctrl K), which opens it.
-  for (const [words, header, section] of [['stream options', 'Streams', 'Stream mapping'], ['pi review setup', 'PI Review setup', 'Review form'], ['review start', 'PI Review setup', 'Dates and reminders'], ['history audit', 'Data & history', 'Changes'], ['synthetic sample', 'Data & history', 'Demo data'], ['period control', 'Capacity & time', 'Month locks']]) {
+  for (const [words, header, section] of [['stream options', 'Streams', 'Stream mapping'], ['pi review setup', 'PI Review setup', 'Review form'], ['review start', 'PI Review setup', 'Dates and reminders'], ['history audit', 'Data & history', 'Git history'], ['synthetic sample', 'Data & history', 'Demo data'], ['period control', 'Capacity & time', 'Month locks']]) {
     await opened.page.keyboard.press('Control+k')
     const search = opened.page.getByRole('dialog').filter({ hasText: 'Search settings' })
     await search.getByLabel('Search settings').fill(words)
