@@ -1292,6 +1292,16 @@ A source your role may not see is offered as "(not available)", and a block over
 
 You can have 8 tabs of your own, each with up to 20 blocks. My dashboard opens on the tab you used last, on any computer. Only you see your tabs: they are kept with your personal views, never in a default for everyone. **Reset to the default My dashboard** resets Overview only. An older version of the app does not show the tabs but keeps them.
 
+**Completed work on a tab (for example for PPM)**
+
+1. Press **＋ Add tab…**, name the tab and tick **Start with Completed work**. On a tab you already have: **⋯ → Show Completed work**.
+2. Choose the period: **Year**, **PI** or **Date range**. Your blocks on this tab follow it by month.
+3. **Summary per Epic** counts your closed Features and User Stories. **Completed work** lists them with their descriptions: press **+** or **Expand all** for the User Stories of a Feature.
+4. **Export** (Excel or CSV) writes each Feature followed by its User Stories.
+5. **＋ Add block…** puts figures of other sources beside it, for example documents from a Windchill export or an Azure DevOps query.
+
+"Yours" is Assigned to you, with a closed State and a Closed date in the period. A row marked **Not counted** is there for context: another person's Feature above your User Story, or a User Story of your Feature that is not yours or not closed in the period.
+
 **Arrange it**
 
 1. Press **Customize**. It lists every section and block.

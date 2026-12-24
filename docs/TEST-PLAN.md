@@ -2592,6 +2592,18 @@ UAT:
 
 **TC-MYD-25 Tabs are never shared and survive an older version** — Req MYD-43, MYD-44 — L1 `my-dashboard-tabs.test.mjs` ("MYD-42, MYD-44: …": a default entry of tabs never shows for me, only my own entries are read, an older version's save of `my-dashboard` keeps the tab entries) ; E2E `my-dashboard-mine.e2e.mjs` ("TC-MYD-24, TC-MYD-25: …": another person does not see the tab; the shared defaults are never written); browser check: as an Admin choose Customize → Use as default for everyone with a tab of your own — another person gets the sections' order but no tab.
 
+**TC-MYD-38 Completed work: what is listed and counted** — Req MYD-67, MYD-68 — L1 `completed-work.test.mjs` ("MYD-67: my closed Features with their User Stories, my closed User Stories under another Feature or alone; nothing else (TC-MYD-38)", "MYD-67: a role that sees only its own items gets no other person’s User Story or description (TC-MYD-38)").
+
+**TC-MYD-39 Completed work: the period and how it is kept** — Req MYD-66, MYD-69 — L1 `completed-work.test.mjs` ("MYD-66: the period — a year, a PI or a date range; its days and the months the tab’s blocks count; read back strictly (TC-MYD-39)") ; browser check: choose PI — the PIs with their dates are offered and the figures follow the PI’s dates.
+
+**TC-MYD-40 A Completed work tab for PPM** — Req MYD-65, MYD-66, MYD-67, MYD-68, MYD-69 — **UAT** — E2E `my-dashboard-mine.e2e.mjs` ("TC-MYD-40: a tab with Completed work — my closed Features with their User Stories and descriptions, a summary, the period, the export, and a block of my own on the same period"). Steps:
+
+1. My dashboard → ＋ Add tab…, name it PPM, tick **Start with Completed work** and press **Add tab**. The tiles, Summary per Epic and Completed work show this year.
+2. Press **Expand all**: each Feature shows its User Stories with their descriptions. Compare a few with Azure DevOps.
+3. Choose a PI, then a Date range: the figures follow.
+4. Press **Export** → Excel: each Feature is followed by its User Stories.
+5. **＋ Add block…**: add a tile over a Windchill export or another source. It counts the tab's period.
+
 **TC-HIS-01 Historical hours page** — Req HIS-01 — E2E `shell.e2e.mjs` ("TC-HIS-01: Settings → Historical hours explains the import and needs Git storage to upload"); browser check with Git storage and the real planning workbook: Upload Excel… reads TransformedData; the counts (rows May–Sep 2026, people, recorded hours, rows not imported with their reasons) match the workbook; Save to Git writes `history-hours.json` to the data repository (not to the app's repository); the page shows the source, cut-off and the Azure DevOps Tasks left out; Remove history removes the file.
 
 **TC-HIS-02 Reading the workbook** — Req HIS-02, HIS-03 — L1 `history.test.mjs` ("historical hours: the TransformedData sheet read before the cut-off; every other row listed with its reason (HIS-02, HIS-03)").
@@ -7483,6 +7495,11 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | MYD-42 | TC-MYD-24 |
 | MYD-43 | TC-MYD-24, TC-MYD-25 |
 | MYD-44 | TC-MYD-25 |
+| MYD-65 | TC-MYD-40 |
+| MYD-66 | TC-MYD-39, TC-MYD-40 |
+| MYD-67 | TC-MYD-38, TC-MYD-40 |
+| MYD-68 | TC-MYD-38, TC-MYD-40 |
+| MYD-69 | TC-MYD-39, TC-MYD-40 |
 | HIS-01 | TC-HIS-01 |
 | HIS-02 | TC-HIS-02, TC-PIR-158 |
 | HIS-03 | TC-HIS-02 |
@@ -8688,7 +8705,7 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | UC-22 | TC-ACC-01, TC-ACC-02, TC-CON-57, TC-CON-58, TC-CON-63, TC-CON-64, TC-CON-65, TC-CON-66, TC-PGB-06, TC-GIT-15, TC-MYD-07, TC-CON-70, TC-CON-71, TC-LST-07, TC-CON-73, TC-CON-90, TC-CON-91, TC-CON-92, TC-CON-93, TC-CON-94, TC-CON-95, TC-CON-110, TC-CON-113, TC-CON-124, TC-CON-127, TC-CON-129 |
 | UC-24 | TC-PCK-01…10 |
 | UC-25 | TC-WSP-01…07 |
-| UC-26 | TC-CON-102, TC-MYD-01…05, TC-MYD-07, TC-MYD-08, TC-MYD-09, TC-MYD-10, TC-MYD-11, TC-MYD-15, TC-MYD-16, TC-MYD-17, TC-MYD-18, TC-MYD-19, TC-MYD-20, TC-MYD-21, TC-QV-31, TC-QV-32, TC-QV-33, TC-QV-34, TC-QV-35, TC-QV-36, TC-QV-37, TC-QV-47, TC-QV-48, TC-QV-57, TC-QV-58, TC-QV-59, TC-QV-65…69, TC-UI-17, TC-QV-82, TC-QV-86…90, TC-QV-91, TC-QV-92, TC-QV-95, TC-QV-98, TC-MYD-22, TC-MYD-23, TC-MYD-24, TC-MYD-25, TC-QV-100, TC-QV-101, TC-QV-102, TC-QV-103, TC-UI-66 |
+| UC-26 | TC-CON-102, TC-MYD-01…05, TC-MYD-38, TC-MYD-39, TC-MYD-40, TC-MYD-07, TC-MYD-08, TC-MYD-09, TC-MYD-10, TC-MYD-11, TC-MYD-15, TC-MYD-16, TC-MYD-17, TC-MYD-18, TC-MYD-19, TC-MYD-20, TC-MYD-21, TC-QV-31, TC-QV-32, TC-QV-33, TC-QV-34, TC-QV-35, TC-QV-36, TC-QV-37, TC-QV-47, TC-QV-48, TC-QV-57, TC-QV-58, TC-QV-59, TC-QV-65…69, TC-UI-17, TC-QV-82, TC-QV-86…90, TC-QV-91, TC-QV-92, TC-QV-95, TC-QV-98, TC-MYD-22, TC-MYD-23, TC-MYD-24, TC-MYD-25, TC-QV-100, TC-QV-101, TC-QV-102, TC-QV-103, TC-UI-66 |
 | UC-27 | TC-HIS-01…11, TC-PIR-158, TC-CAP-49 |
 | UC-28 | TC-ACT-01…12, TC-ACT-24, TC-ACT-25, TC-ACT-30, TC-ACT-31, TC-ACT-32…45, TC-BKL-16, TC-BKL-17, TC-BKL-18, TC-ATM-21, TC-BKL-49, TC-MON-13, TC-ACT-47, TC-NAV-59 |
 | UC-32 | TC-DPF-01…04, TC-DPF-05, TC-DPF-06, TC-DPF-07, TC-DPF-08, TC-DPF-09, TC-DPF-10, TC-DPF-11, TC-DPF-12…16, TC-DPF-17, TC-DPF-18, TC-UI-26, TC-MON-12 |

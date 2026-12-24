@@ -217,7 +217,7 @@ The capacity view on **Pulse Check → Last month** and the Dashboard use the sa
 
 **Edit a server.** **Edit…** in My settings → Connections changes a server's address once for all its connections. IDs: CON-257, CON-261.
 
-**My dashboard and team insights.** The app opens on **My dashboard**. It shows your hours against your capacity, your open work and your streams. IDs: MYD-37…MYD-40, MYD-41…MYD-44. The Azure DevOps work source offers Description as a text field (MYD-16).
+**My dashboard and team insights.** The app opens on **My dashboard**. It shows your hours against your capacity, your open work and your streams. IDs: MYD-37…MYD-40, MYD-41…MYD-44. A tab can show **Completed work** for a year, a PI or a date range: your closed Features with their User Stories and descriptions, a summary per Epic and an export (MYD-65…MYD-69). The Azure DevOps work source offers Description as a text field (MYD-16).
 
 **People** (Data Insights). The people of the team as a page of its own: the list and editor of Admin → People & access → People. IDs: CAP-120.
 
