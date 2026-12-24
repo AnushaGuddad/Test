@@ -2152,7 +2152,7 @@ test('TC-NAV-50: every page fills the width beside the menu inside a border, wit
   await profileItem(page, 'Look & feel')
   await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab', { name: 'Page layout' }).waitFor()
   assert.equal(await text(page.locator('header.topbar h1')), 'Look & feel')
-  assert.deepEqual((await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab').allInnerTexts()).map((label) => label.trim()), ['Page layout', 'Theme and zoom', 'Start view and menu'], 'SET-30: one page, a tab each (the team\'s design defaults are the Admin page Design defaults, UI-52)')
+  assert.deepEqual((await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab').allInnerTexts()).map((label) => label.trim()), ['Page layout', 'Theme and zoom', 'Start view and menu', 'Tabs and filters'], 'SET-30: one page, a tab each (the team\'s design defaults are the Admin page Design defaults, UI-52)')
   // UI-58: nothing of their own yet — the team default applies and is named.
   await page.locator('.page-layout-source[data-source="team"]', { hasText: 'Team default' }).waitFor()
   assert.equal(await page.getByRole('button', { name: 'Use the team default' }).isDisabled(), true)
@@ -2189,6 +2189,29 @@ test('TC-SET-08: Look & feel switches the theme with the top-bar button in step,
   assert.equal(await page.getByRole('radio', { name: 'Follow the computer' }).getAttribute('aria-checked'), 'true', 'and the page follows the button')
   await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab', { name: 'Start view and menu' }).click()
   assert.equal(await page.getByRole('button', { name: 'Customize menu…' }).count(), 1)
+  assert.deepEqual(errors, [])
+  await context.close()
+})
+
+test('TC-UI-72: Look & feel → Tabs and filters — on, a page opens on the tab used last; off, a new visit starts on the first tab', async () => {
+  const { page, context, errors } = await openPage(app)
+  const pulseTab = async (name) => { await navigate(page, 'Pulse Check'); await page.getByRole('tab', { name, selected: true }).waitFor() }
+  const newVisit = async () => { await page.evaluate(() => sessionStorage.clear()); await page.reload(); await page.locator('.app-shell > main > .content').waitFor() }
+  await navigate(page, 'Pulse Check')
+  await page.getByRole('tab', { name: /^Last month/ }).click()
+  await newVisit()
+  await pulseTab(/^Last month/)
+  // Off: the tab lasts for the visit, also through a refresh, and is gone at the next one.
+  await profileItem(page, 'Look & feel')
+  await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab', { name: 'Tabs and filters' }).click()
+  await page.getByRole('checkbox', { name: 'Remember my tabs and filters' }).uncheck()
+  await pulseTab(/^Releases/)
+  await page.getByRole('tab', { name: /^Ongoing activities/ }).click()
+  await page.reload()
+  await page.locator('.app-shell > main > .content').waitFor()
+  await pulseTab(/^Ongoing activities/)
+  await newVisit()
+  await pulseTab(/^Releases/)
   assert.deepEqual(errors, [])
   await context.close()
 })

@@ -37,6 +37,7 @@ import { activeFigureLock, defaultProfile, groupUtilization, defaultTerms, locke
 import { ProfilePicker } from '../components/CalculationProfilesPanel'
 import { usePageSettingsGear, useSettingGear } from '../usePageSettingsGear'
 import { askConfirm } from '../confirm'
+import { pageMemory } from '../pageMemory'
 
 // Dashboard: demand (planned hours), recorded hours and capacity per person and month, over a period, with one
 // utilization model everywhere — the bands from Admin → Capacity & time (overloaded strictly above overloadedAt %, spare
@@ -61,7 +62,7 @@ const samePeriod = (a: Period, b: Period) => JSON.stringify(a) === JSON.stringif
 const load = (month: string, stored?: unknown): Saved => {
   const fallback: Saved = { tab: 'overview', period: defaultPeriod(month), filter: noFilter }
   try {
-    const saved = (stored && typeof stored === 'object' ? stored : JSON.parse(localStorage.getItem(storageKey) ?? 'null')) as Partial<Saved> | null
+    const saved = (stored && typeof stored === 'object' ? stored : JSON.parse(pageMemory.getItem(storageKey) ?? 'null')) as Partial<Saved> | null
     if (!saved) return fallback
     return {
       tab: tabs.some(([key]) => key === saved.tab) ? saved.tab! : 'overview',
@@ -139,7 +140,7 @@ export function DashboardPage({ month, azure, store, my, views, navigate, canSet
   const bands: Bands = { overloadedAt: settings.overloadedAt, availableBelow: settings.availableBelow, thresholds: thresholdsOf(settings) }
   const asked = useAskedTab('overview'), askedTab = tabs.find(([key]) => key === asked)?.[0]
   const [saved, setSaved] = useState(() => { const value = load(month, views?.filter('dashboard', (entry) => entry)); return askedTab && !only ? { ...value, tab: askedTab } : value })
-  const update = (next: Partial<Saved>) => setSaved((current) => { const value = { ...current, ...next }; try { localStorage.setItem(storageKey, JSON.stringify(value)) } catch { /* convenience only */ } views?.setFilter('dashboard', value); return value })
+  const update = (next: Partial<Saved>) => setSaved((current) => { const value = { ...current, ...next }; try { pageMemory.setItem(storageKey, JSON.stringify(value)) } catch { /* convenience only */ } views?.setFilter('dashboard', value); return value })
   const setFilter = (change: Partial<DashboardFilter>) => update({ filter: { ...saved.filter, ...change } })
   const today = utcToday()
   // OV-15: the years offered are those in the Time Writing data, this year, the header month's year and any chosen.

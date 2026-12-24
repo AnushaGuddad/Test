@@ -64,6 +64,7 @@ A page's filter row (not a table's) is a `FilterBar` (UI-49) around those contro
 
 ## Checklist
 
+- [ ] A remembered tab, period or filter is read and saved with `pageMemory` (UI-87), never with localStorage directly.
 - [ ] Three layers at most (group → page → tab); views of one thing are a `Segmented` switch, never a nested tab row (UI-63).
 - [ ] No tabs on a one-view page; 7 tabs at most as a row, above 7 a left section index with a filter box (open up to 20 items, collapsed above 20); a new tab is findable in Ctrl K, Ask the app and Home (UI-63).
 

@@ -382,7 +382,7 @@ Each Azure DevOps connection has a **role**: *Time tracking (Read & Write)* or *
 
 **Work email.** The app reads your work email from your Azure DevOps token as you save it; it is shown under **My settings → Your work email**. IDs: CON-259.
 
-**Look & feel** (profile menu): page layout, theme, menu and clock settings, one tab each. Until you change the page layout, the team default of Admin → Design defaults applies. IDs: NAV-50, SET-18, UI-58.
+**Look & feel** (profile menu): page layout, theme, menu, and whether the app remembers your tabs and filters, one tab each. Until you change the page layout, the team default of Admin → Design defaults applies. IDs: NAV-50, SET-18, UI-58, UI-87.
 
 **Pop-ups.** In Settings, adding or editing opens a pop-up over the page. IDs: UI-48.
 
