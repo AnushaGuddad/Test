@@ -80,7 +80,7 @@ test('TC-NAV-65: no Baselines in the menu, on Home, in the page search or Role r
   // Step 1: the pins come from the personal views in Git: Snapshots shows, the Baselines pin falls away.
   await page.locator('.sidebar .nav-pinned button', { hasText: 'Snapshots' }).waitFor()
   assert.deepEqual(await labels(page, 'PINNED'), ['Snapshots'], 'the Baselines pin falls away')
-  assert.deepEqual(await labels(page, 'DATA & GOVERNANCE'), ['Snapshots', 'Backlog Health', 'Documentation'])
+  assert.deepEqual(await labels(page, 'DATA & GOVERNANCE'), ['Snapshots', 'Git history', 'Backlog Health', 'Documentation'])
   assert.equal(await page.locator('.sidebar nav button', { hasText: 'Baselines' }).count(), 0)
   await shoot(page, 'menu-without-baselines')
   // An old broadcast link to Baselines does not open anything: it says the page is no longer in the app.

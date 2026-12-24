@@ -1,5 +1,5 @@
 // Single source for navigation labels, header text and grouping so the sidebar and page header always agree.
-export type Page = 'home' | 'mydash' | 'activities' | 'teamcapacity' | 'overview' | 'pulse' | 'pireview' | 'risks' | 'improvements' | 'initiatives' | 'mywork' | 'bulk' | 'mypireview' | 'board' | 'health' | 'windchill' | 'brite' | 'snapshots' | 'kpitracker' | 'ondemand' | 'admin' | 'docs'
+export type Page = 'home' | 'mydash' | 'activities' | 'teamcapacity' | 'overview' | 'pulse' | 'pireview' | 'risks' | 'improvements' | 'initiatives' | 'mywork' | 'bulk' | 'mypireview' | 'board' | 'health' | 'windchill' | 'brite' | 'snapshots' | 'githistory' | 'kpitracker' | 'ondemand' | 'admin' | 'docs'
 export type PageGroup = 'Home' | 'Data Insights' | 'My Work' | 'I&D Board' | 'Release Details' | 'Other views' | 'On-Demand' | 'Data & governance' | 'My Playground' | 'Settings'
 
 // hidden: kept in the build but not offered in the menu.
@@ -31,6 +31,8 @@ export const pages: PageMeta[] = [
   // OND-01: one entry for every On-Demand page (CoNQ first); the menu lists each page by its name under On-Demand.
   { id: 'ondemand', label: 'On-Demand', icon: '▦', group: 'On-Demand', detail: 'Blank tables the team sets up itself — CoNQ (Cost of Non-Quality) and the pages added there: columns of text, numbers, dates, drop-downs and multi-selects, rows added and edited here, shared through Git.', usesMonth: false },
   { id: 'snapshots', label: 'Snapshots', icon: '▣', group: 'Data & governance', detail: 'Save point-in-time app data to Git for LTE and PI Review; manage browser backups.', usesMonth: true },
+  // GIT-67: seen by whoever sees Snapshots (it names people and their emails).
+  { id: 'githistory', label: 'Git history', icon: '↺', group: 'Data & governance', detail: 'Every save to Git storage: when, what changed, its owner and email.', usesMonth: false },
   // NAV-53: Backlog Health is in Data & governance, before Documentation.
   { id: 'health', label: 'Backlog Health', icon: '◎', group: 'Data & governance', detail: 'What the Scrum Master needs from the backlog, for everyone in Time Writing: open work in Sprints that have ended, Features without DoD, unassigned work; each list as CSV.', usesMonth: false },
   { id: 'admin', label: 'Settings', icon: '⚙', group: 'Settings', detail: 'Azure DevOps connections, Git storage, capacity, periods, resources, master data and audit.', usesMonth: true },

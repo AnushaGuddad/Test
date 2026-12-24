@@ -11,7 +11,7 @@ import { fakeGitHub } from '../e2e/fakeGitHub.mjs'
 
 test('NAV-54: QE Mapping is no longer a page — not in the menu, Data & governance or Ctrl K; a remembered visit to it is not counted (TC-NAV-54)', () => {
   assert.equal(pages.some((page) => page.id === 'qemapping' || /qe mapping/i.test(page.label)), false, 'not in the registry the menu, Home, pins and Ctrl K are built from')
-  assert.deepEqual(pages.filter((page) => page.group === 'Data & governance').map((page) => page.label), ['Snapshots', 'Backlog Health', 'Documentation'])
+  assert.deepEqual(pages.filter((page) => page.group === 'Data & governance').map((page) => page.label), ['Snapshots', 'Git history', 'Backlog Health', 'Documentation'])
   assert.ok(pageGroups.includes('Data & governance'))
   const stored = { [usageKey]: JSON.stringify({ enabled: true, counts: { qemapping: 4, board: 2 } }) }
   const usage = loadUsage({ getItem: (key) => stored[key] ?? null })
@@ -68,7 +68,7 @@ test('GIT-28: the file is deleted in one commit at the version downloaded; a fil
 // NAV-65: Baselines removed (product owner, 18 Dec 2026) — the page and its Home tile are gone; its data stays in Git.
 test('NAV-65: Baselines is no longer a page — not in the menu, Data & governance or the page search; a remembered visit or a key of it names no page (TC-NAV-65)', () => {
   assert.equal(pages.some((page) => page.id === 'baselines' || /baseline/i.test(page.label)), false, 'not in the registry the menu, Home, pins and Ctrl K are built from')
-  assert.deepEqual(pages.filter((page) => page.group === 'Data & governance').map((page) => page.id), ['snapshots', 'health', 'docs'])
+  assert.deepEqual(pages.filter((page) => page.group === 'Data & governance').map((page) => page.id), ['snapshots', 'githistory', 'health', 'docs'])
   assert.equal(pageFor('baselines'), null, 'an old link or remembered page of it opens Home')
   const stored = { [usageKey]: JSON.stringify({ enabled: true, counts: { baselines: 9, snapshots: 2 } }) }
   assert.deepEqual(loadUsage({ getItem: (key) => stored[key] ?? null }).counts, { snapshots: 2 }, 'a count kept for the removed page is dropped')

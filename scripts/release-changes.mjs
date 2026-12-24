@@ -3,7 +3,7 @@
 // (front matter `bump: major | minor | patch`, then its release-notes text) instead of editing the version in
 // package.json and the top of docs/RELEASE-NOTES.md, so two open pull requests never conflict on them. After a merge to
 // main the job "Write release commit" runs `--apply`: the highest bump of the notes waiting gives the next version, their
-// texts (each with "PR #N." taken from the squash commit that added it) become that version's entry at the top of
+// texts (each with "PR #N by <author>." taken from the squash commit that added it) become that version's entry at the top of
 // RELEASE-NOTES.md, package.json takes the version and the notes are removed; the job then regenerates the SWBOM and the
 // traceability matrix and pushes one release commit. It runs only this repository's scripts with Node.js; nothing is
 // installed (CI-07).
@@ -46,9 +46,14 @@ export function nextVersion(version, kinds) {
 
 export const prOf = (subject) => /\(#(\d+)\)\s*$/.exec(subject ?? '')?.[1]
 
+// DOC-15: the author's name of that commit (never an email); without markdown signs, so the entry stays one line of text.
+export const byAuthor = (name) => { const clean = (name ?? '').replace(/[^\p{L}\p{N} .'’-]/gu, ' ').replace(/\s+/g, ' ').trim().replace(/\.+$/, '').slice(0, 80); return clean ? ` by ${clean}` : '' }
+
 // The new entry goes above the newest "## vX.Y.Z — date" heading; each note ends with its PR unless it names it.
 export function withEntry(notes, version, date, changes) {
-  const body = changes.map((change) => change.pr && !new RegExp(`#${change.pr}\\b`).test(change.body) ? `${change.body}\n\nPR #${change.pr}.` : change.body).join('\n\n')
+  // A change pushed without a pull request still names its author.
+  const signed = (change) => byAuthor(change.author) ? `${change.body}\n\nAuthor: ${byAuthor(change.author).slice(4)}.` : change.body
+  const body = changes.map((change) => change.pr && !new RegExp(`#${change.pr}\\b`).test(change.body) ? `${change.body}\n\nPR #${change.pr}${byAuthor(change.author)}.` : change.pr ? change.body : signed(change)).join('\n\n')
   const at = notes.search(/^## v\d+\.\d+\.\d+ — /m)
   const entry = `## v${version} — ${date}\n\n${body}\n\n`
   return at < 0 ? `${notes.trimEnd()}\n\n${entry}` : `${notes.slice(0, at)}${entry}${notes.slice(at)}`
@@ -102,7 +107,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       const notes = readNotes()
       if (!notes.length) process.exit(0)
       // The pull request of a note: the squash commit "Title (#N)" that added it.
-      const changes = notes.map((note) => ({ ...note, pr: prOf(git('log', '--diff-filter=A', '-1', '--format=%s', '--', note.file)) }))
+      const changes = notes.map((note) => { const [author = '', subject = ''] = git('log', '--diff-filter=A', '-1', '--format=%an%x09%s', '--', note.file).split('\t'); return { ...note, pr: prOf(subject), author } })
       const pkgText = readFileSync(path('package.json'), 'utf8')
       const version = nextVersion(JSON.parse(pkgText).version, changes.map((change) => change.bump))
       writeFileSync(path('package.json'), setVersion(pkgText, version))

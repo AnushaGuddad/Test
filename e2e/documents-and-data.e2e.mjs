@@ -71,7 +71,7 @@ test('TC-DOC-05: Documentation → Version history — date, version and changes
   await tabs.filter({ hasText: /^Version history$/ }).click()
   const table = page.locator('.content table').first()
   await table.locator('tbody tr').first().waitFor()
-  assert.deepEqual((await table.locator('thead th').allInnerTexts()).map((label) => label.replace(/[▾▴]/g, '').trim().toLowerCase()).slice(0, 5), ['date', 'version', 'kind', 'changes', 'pr'])
+  assert.deepEqual((await table.locator('thead th').allInnerTexts()).map((label) => label.replace(/[▾▴]/g, '').trim().toLowerCase()).slice(0, 6), ['date', 'version', 'kind', 'changes', 'author', 'pr'])
   // The newest version of this build first, as in package.json and the release notes.
   const version = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version
   const first = table.locator('tbody tr').first()
@@ -82,7 +82,7 @@ test('TC-DOC-05: Documentation → Version history — date, version and changes
   // #49 brought v15.5.0, one row with its two changes (Added and Changed); the Kind filter keeps it for Added, not for Fixed.
   await page.getByRole('searchbox', { name: 'Search the version history' }).fill('#49')
   await count.filter({ hasText: /^1 of / }).waitFor()
-  assert.match(await text(table.locator('tbody tr').first()), /v15\.5\.0\s+Added, Changed\s+Calculation v3 with standard deductions; Calculation versions\s+#49$/)
+  assert.match(await text(table.locator('tbody tr').first()), /v15\.5\.0\s+Added, Changed\s+Calculation v3 with standard deductions; Calculation versions\s+ponkritz\s+#49$/)
   await toggleFilter(page, 'Kind', 'Added')
   await count.filter({ hasText: /^1 of / }).waitFor()
   await toggleFilter(page, 'Kind', 'Added')

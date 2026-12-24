@@ -103,7 +103,7 @@ test('TC-NAV-42: Home is the start page — a tile per area with links to its pa
   assert.deepEqual((await page.locator('article[aria-label="Admin"]').locator('.home-link-label').allInnerTexts()), ['People & access'], 'only the matching link')
   await page.getByLabel('Search pages').fill('backlog health')
   assert.deepEqual((await tiles.locator('.home-tile-title').allInnerTexts()).map((entry) => entry.trim()), ['Snapshots & Documents'], 'a tile whose description matches keeps all its links')
-  assert.deepEqual(await page.locator('article[aria-label="Snapshots & Documents"]').locator('.home-link-label').allInnerTexts(), ['Snapshots', 'Backlog Health', 'Documentation'], 'NAV-53: Backlog Health before Documentation')
+  assert.deepEqual(await page.locator('article[aria-label="Snapshots & Documents"]').locator('.home-link-label').allInnerTexts(), ['Snapshots', 'Git history', 'Backlog Health', 'Documentation'], 'NAV-53: Backlog Health before Documentation')
   await page.getByLabel('Search pages').fill('nothing like this')
   assert.match(await text(page.locator('.home')), /Nothing matches “nothing like this”/)
   await page.getByLabel('Search pages').fill('')
@@ -127,7 +127,7 @@ test('TC-NAV-53, TC-NAV-58: QMS-0025 right under Home in no group, My dashboard 
   assert.deepEqual((await home.locator('button').allInnerTexts()).map((entry) => entry.replace(/^\s*\S+\s*/u, '').trim()), ['Home', 'QMS-0025'], 'NAV-58: QMS-0025 right under Home')
   assert.deepEqual(await labels('My work'), ['My dashboard', 'Time Writing', 'My Tasks [Board]', 'Sprint check', 'My PI Review'], 'NAV-58: My dashboard leads My Work')
   assert.deepEqual(await page.locator('.sidebar nav button.nav-group').evaluateAll((buttons) => buttons.map((button) => button.textContent.replace(/[▾▸]/g, '').trim()).slice(0, 2)), ['Data insights', 'My work'], 'NAV-58: the headings in sentence case')
-  assert.deepEqual(await labels('DATA & GOVERNANCE'), ['Snapshots', 'Backlog Health', 'Documentation'], 'Backlog Health right before Documentation')
+  assert.deepEqual(await labels('DATA & GOVERNANCE'), ['Snapshots', 'Git history', 'Backlog Health', 'Documentation'], 'Backlog Health right before Documentation')
   assert.equal(await page.locator('.sidebar nav button.nav-group', { hasText: 'I&D BOARD' }).count(), 0, 'no I&D Board heading')
   assert.ok(await page.getByRole('button', { name: 'Expand all', exact: true }).isDisabled(), 'the old I&D Board key does not count')
   // The open page's heading: QMS-0025 is in My Work, Backlog Health in Data & governance (a collapsed heading is highlighted).
@@ -141,7 +141,7 @@ test('TC-NAV-53, TC-NAV-58: QMS-0025 right under Home in no group, My dashboard 
   await page.locator('.sidebar nav button', { hasText: 'Home' }).first().click()
   assert.deepEqual(await page.locator('article[aria-label="My Work"]').locator('.home-link-label').allInnerTexts(), ['My dashboard', 'Time Writing', 'My Tasks [Board]', 'Sprint check', 'My PI Review'])
   assert.equal(await page.locator('article[aria-label="QMS-0025"]').count(), 1)
-  assert.deepEqual(await page.locator('article[aria-label="Snapshots & Documents"]').locator('.home-link-label').allInnerTexts(), ['Snapshots', 'Backlog Health', 'Documentation'])
+  assert.deepEqual(await page.locator('article[aria-label="Snapshots & Documents"]').locator('.home-link-label').allInnerTexts(), ['Snapshots', 'Git history', 'Backlog Health', 'Documentation'])
   assert.equal(await page.locator('article[aria-label="I&D Board"]').count(), 0)
   await context.close()
   // Rights follow the page, not the group: a Team Member sees QMS-0025 in My Work but still no Backlog Health.

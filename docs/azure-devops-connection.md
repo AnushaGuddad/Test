@@ -63,7 +63,9 @@ With Git storage connected (Settings → Storage), **Settings → Views in Git �
 
 Since CON-119 `azure-views.json` (the Streams file) holds the **Stream mapping only** (Time Writing, the streams, DP's data sets). Each person's **Other views** are kept in their own file, `other-views/<work email>.json` (never a PAT), and only that person's app loads them; the Other views of an older shared setup wait in `other-views/unassigned.json` until an admin assigns them (Admin → Data & history → Other views → Unassigned Other views). When the Streams file changes, every app asks once to **Load everything from Git** (GIT-29).
 
-Every fresh fetch of an on-prem view is saved automatically to `azure-data/<connection>.json` (also when the data is unchanged — the fetch time is new; needs a Git token that can write). The web app loads it at start; each on-prem view has **Load from Git**, and a fetch that fails or has no PAT falls back to it.
+Every fresh fetch of an on-prem view is saved automatically to `azure-data/<connection>.json` (also when the data is unchanged — the fetch time is new; needs a Git token that can write). The web app loads it at start and then fetches the on-prem streams itself when a PAT is saved in that browser and the server answers (FET-29); each on-prem view has **Load from Git**, and a fetch that fails or has no PAT falls back to it.
+
+A server that moved: **My settings → Servers and PATs → Edit…** changes its address for every connection on it (CON-257). A server that refuses requests from other websites (CORS) can be read only with the desktop app.
 
 ## Saved queries as dashboard data sources
 

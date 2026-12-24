@@ -55,6 +55,7 @@ export const pageTasks: Record<Page, Task[]> = {
     ['Edit work items', 'work.edit'], ['Add a comment', 'work.comment'], exportTable],
   windchill: [['Import Windchill export', 'windchill.import']], brite: [publish],
   snapshots: [['Create snapshot'], ['Export backup'], ['Restore backup'], publish],
+  githistory: [['See who changed what in Git storage'], exportTable],
   health: [['Review backlog health'], publish, exportTable],
   ondemand: [],
 }

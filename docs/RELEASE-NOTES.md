@@ -7,7 +7,7 @@ Version history of the I&D Quality Demand Planning app, newest first. Every merg
 - **Shorter, corrected test plan** (DOC-28) — the long test cases are shorter and easier to run. Every automated test and requirement is still named. Cases that may not match the app any more are listed as OI-54.
 - **Test data with invented product names only** — two names that looked like real products are replaced.
 
-PR #335.
+PR #335 by ponkritz.
 
 ## v22.23.1 — 2026-12-24
 
@@ -16,7 +16,7 @@ PR #335.
 - **One name for Funded Hours** (CAP-45) — the last texts that still said "contractual" now say Funded Hours.
 - **Corrected help texts** (TVL-40, PIR-292, PIR-295) — an empty Tool Validations list, the PI Review setup and the team counts of the meeting describe the app as it is.
 
-PR #334.
+PR #334 by ponkritz.
 
 ## v22.23.0 — 2026-12-24
 
@@ -26,7 +26,7 @@ PR #334.
 - **Related concepts under an answer** (HLP-20) — ask about the next concept with one click.
 - **No answers from retired requirements** (HLP-21) — Ask the app leaves retired text out.
 
-PR #333.
+PR #333 by ponkritz.
 
 **Fixed**
 - **Menu groups & pages** (PGB-44, PGB-45) — every ↑ or ↓ counts, also when clicked before the save of the click before has finished (KB-390).
@@ -35,7 +35,7 @@ PR #333.
 - **Row counts** (CI-11) — the release commit writes the counts of the DFMEA and Known issues; pull requests no longer edit or fail on them (KB-391).
 - **End-to-end tests** (CI-06, CI-12) — TC-TVL-07 waits for the save (KB-392); TC-TVL-65 and TC-PGB-34 hold it to catch the fault every time; the set-up of TC-QFC-UAT and TC-SET-11 is hardened (KB-393, open).
 
-PR #333.
+PR #333 by ponkritz.
 
 **Dependencies**
 - Daily package update (22 and 23 December): Vite 8.4.4 → 8.4.5, @vitejs/plugin-react 6.3.1 → 6.4.0, oxlint 1.98.0 → 1.99.0 (build and lint tools, development only), axios 1.22.0 → 1.23.0 (through wait-on, development only). tar 8.2.0 is held back by pnpm's release-age policy.
@@ -44,7 +44,7 @@ PR #333.
 - Majors not taken: Electron 45, TypeScript 7, @types/node 26. Playwright stays at 1.56.1.
 - `actions/upload-pages-artifact` 5.0.0 → 5.0.1 (CI only).
 
-PR #333.
+PR #333 by ponkritz.
 
 **Added**
 - **Several sources under one stream** (STR-42) — Admin → Streams → Stream mapping → ⋯ → Further sources… adds Azure DevOps connections, Windchill exports and manual uploads to an Azure DevOps stream; each source keeps its own release rule and shows Found / Not found on its row.
@@ -55,7 +55,7 @@ PR #333.
 
 LIM-795, LIM-796, LIM-797; DF-1686, DF-1678, SM-845; TC-STR-42…TC-STR-46.
 
-PR #333.
+PR #333 by ponkritz.
 
 **Added**
 - **My Playground** — a built-in menu group where every person adds pages of their own that only they see (Table or Table + Insights, of their own rows or of an Azure DevOps query), with ＋ Add page in the group; kept in their own file in Git, `my-playground/<work email>.json`, never in the shared menu, and never shown to anyone else, including a Tool Owner and View as (PGB-90, PGB-91, PGB-92, PGB-96, PGB-97).
@@ -66,18 +66,18 @@ PR #333.
 
 DF-1740, DF-1741, DF-1742, SM-860, LIM-800, LIM-801, LIM-802; TC-PGB-45, TC-PGB-46, TC-PGB-47, TC-PGB-48, TC-SET-11.
 
-PR #333.
+PR #333 by ponkritz.
 
 - **Owner and Co-owners of a page** (PGR-10) — ＋ Add page…, Edit the page and ⋯ → Page rights… name who owns an added page in two fields. **Owner** is filled in with the person adding the page; they can pick someone else and then stay a co-owner. **Co-owners** have the same rights as the owner. Then comes **Who contributes**, which is everyone by default. The page's owners stay one list in menu-layout.json, owner first.
 - **Page rights on Risks, Improvements and AI Initiatives** (PGR-11, REC-31) — these pages now have the same ⋯ → **Page rights…** pop-up as an added page. The Owner is the Tool Owner. You can name Co-owners there, and everyone who sees the page contributes. The Tool Owner and the page's co-owners can open it. Known limitation LIM-793: a records page has no Named or Owners-only contributor choice.
 
-PR #333.
+PR #333 by ponkritz.
 
 **Documentation**
 - The 199 retired requirements moved, with their 109 test cases and design, to one document: Retired requirements (DOC-28).
 - The UAT plan has one short row per day; repeated rows are merged and no live test case is lost.
 
-PR #333.
+PR #333 by ponkritz.
 
 **Security**
 - The KPI tracker reads only SharePoint Online links. A link stored in the shared Git data can no longer make the desktop app offer your Windows sign-in to another host (KPT-02).
@@ -87,7 +87,7 @@ PR #333.
 - Very long texts and long chains of formula columns no longer freeze a page (NFR-13).
 - Without the right Export tables, Download Excel template gives only the empty template (OND-103).
 
-PR #333.
+PR #333 by ponkritz.
 
 ## v22.22.0 — 2026-12-23
 
@@ -109,7 +109,7 @@ PR #333.
 
 DF-1670, DF-1677, DF-1690, DF-1691, DF-1692, SM-830, SM-842, SM-843, KB-367, KB-368, LIM-66, LIM-780; TC-QV-92, TC-QV-101, TC-QV-102, TC-QV-103, TC-QV-114, TC-QV-115, TC-QV-116, TC-QV-117, TC-DOC-03.
 
-PR #314.
+PR #314 by ponkritz.
 
 ## v22.20.3 — 2026-12-22
 
@@ -118,7 +118,7 @@ PR #314.
 
 TC-GIT-61.
 
-PR #328.
+PR #328 by ponkritz.
 
 ## v22.20.2 — 2026-12-22
 
@@ -127,7 +127,7 @@ PR #328.
 
 TC-UI-67.
 
-PR #321.
+PR #321 by ponkritz.
 
 ## v22.20.1 — 2026-12-22
 
@@ -137,7 +137,7 @@ PR #321.
 
 DF-1730, SM-850, LIM-803; TC-UI-68.
 
-PR #325.
+PR #325 by ponkritz.
 
 ## v22.20.0 — 2026-12-22
 
@@ -148,7 +148,7 @@ PR #325.
 
 DF-1685; TC-UI-60.
 
-PR #322.
+PR #322 by ponkritz.
 
 ## v22.19.3 — 2026-12-22
 
@@ -157,7 +157,7 @@ PR #322.
 
 TC-UPD-03.
 
-PR #327.
+PR #327 by ponkritz.
 
 ## v22.19.2 — 2026-12-22
 
@@ -166,7 +166,7 @@ PR #327.
 
 TC-UI-61.
 
-PR #317.
+PR #317 by ponkritz.
 
 ## v22.19.1 — 2026-12-22
 
@@ -175,7 +175,7 @@ PR #317.
 
 TC-UI-39.
 
-PR #326.
+PR #326 by ponkritz.
 
 ## v22.19.0 — 2026-12-22
 
@@ -184,7 +184,7 @@ PR #326.
 
 TC-UI-64, TC-UI-65.
 
-PR #318.
+PR #318 by ponkritz.
 
 ## v22.18.1 — 2026-12-21
 
@@ -193,7 +193,7 @@ PR #318.
 
 TC-GIT-61.
 
-PR #323.
+PR #323 by ponkritz.
 
 ## v22.18.0 — 2026-12-21
 
@@ -203,7 +203,7 @@ PR #323.
 
 DF-1684, DF-1688, SM-846, SM-847; TC-REC-27…30.
 
-PR #316.
+PR #316 by ponkritz.
 
 ## v22.17.0 — 2026-12-21
 
@@ -213,7 +213,7 @@ PR #316.
 
 TC-TVL-90, TC-TVL-91.
 
-PR #320.
+PR #320 by ponkritz.
 
 ## v22.16.0 — 2026-12-21
 
@@ -222,7 +222,7 @@ PR #320.
 
 TC-UI-66.
 
-PR #319.
+PR #319 by ponkritz.
 
 ## v22.15.0 — 2026-12-21
 
@@ -232,7 +232,7 @@ PR #319.
 
 DF-1681, DF-1682, SM-834; TC-PGB-40, TC-PGB-41.
 
-PR #312.
+PR #312 by ponkritz.
 
 ## v22.14.0 — 2026-12-21
 
@@ -241,7 +241,7 @@ PR #312.
 
 TC-BRD-25.
 
-PR #313.
+PR #313 by ponkritz.
 
 ## v22.13.0 — 2026-12-21
 
@@ -256,7 +256,7 @@ PR #313.
 
 DF-1679, DF-1680, SM-833; TC-SET-44, TC-SMP-03, TC-TVL-76, TC-CON-163, TC-PGB-39.
 
-PR #309.
+PR #309 by ponkritz.
 
 ## v22.12.0 — 2026-12-21
 
@@ -268,7 +268,7 @@ PR #309.
 
 DF-268 (retired), DF-1677, DF-1670, SM-150, LIM-66; TC-QV-49 (retired), TC-QV-101, TC-QV-102, TC-QV-103.
 
-PR #310.
+PR #310 by ponkritz.
 
 ## v22.11.0 — 2026-12-21
 
@@ -276,7 +276,7 @@ PR #310.
 
 DF-1672, SM-831, LIM-782; TC-HLP-17.
 
-PR #307.
+PR #307 by ponkritz.
 
 **Added**
 - **Team Capacity by PI and Date range** (CAP-91) — Team members has the Release pages' control Show: Selected month / PI / Date range; Selected month (the top-bar month) stays the default and counts as before; remembered per person.
@@ -288,7 +288,7 @@ PR #307.
 
 DF-1671; LIM-781; TC-CAP-61, TC-CAP-62.
 
-PR #307.
+PR #307 by ponkritz.
 
 **Added**
 - **IEN Pulse Check source** (STR-32) — Admin → Streams → Stream mapping → IEN (Capabilities) · Pulse Check source → Edit… (Tool Owner): count IEN on Pulse Check from its Windchill exports (default, unchanged), from Epics, or from Epics and Windchill; the Epics are chosen with the Epic picker and saved to Git with the shared setup.
@@ -300,24 +300,24 @@ PR #307.
 
 DF-1673, DF-1674, SM-832, LIM-783, LIM-784; TC-STR-32…TC-STR-39.
 
-PR #307.
+PR #307 by ponkritz.
 
 **Changed**
 - Documents: the company's organisation name is replaced with a placeholder (example-org) in every document, past release notes and review reports included; the end-to-end test of the Git storage move reads the team's default repository from the app instead of naming it.
 
-PR #307.
+PR #307 by ponkritz.
 
 **Fixed**
 - **Faster Digital Platform pages** — a copy of Digital Platform no longer re-renders without end (the freeze that kept the menu from switching pages), and Digital Platform and every stream read like it keep their board match (NFR-12): coming back to the page or switching to another page and back no longer searches the board again. Saving other data no longer copies the board, the fetched views and the Windchill exports. The first opening after new data still takes a few seconds with a large board (KB-361, LIM-785).
 
 TC-PERF-04.
 
-PR #307.
+PR #307 by ponkritz.
 
 **Changed**
 - UI standard: **at most three navigation layers** (UI-63) — menu group → page → tab, three as the most (one-view pages have no tabs; 7 tabs at most as a row, above 7 a left section index with a filter box, its sections open up to 20 items and collapsed above 20 except the current one; every tab findable in search, Ask the app and Home); a page's setup is its last tab; views of the same content (Data · Insights, Table · Source, Table · Chart) are a switch on the panel, not a tab row under a tab. `pnpm test` fails on a new nested tab row; Tool Validations' two are converted with the menu redesign.
 
-PR #307.
+PR #307 by ponkritz.
 
 ## v22.10.0 — 2026-12-21
 
@@ -329,7 +329,7 @@ PR #307.
 
 DF-1663, DF-1666, SM-823, SM-826; TC-QV-95, TC-QV-98.
 
-PR #303.
+PR #303 by ponkritz.
 
 **Added**
 - **Pulse Check → Year against last year** (QV-110) — with Period set to Year, a line chart "Completed releases per month · {year} vs {last year}" is shown at once after the period table: this year's and last year's Completed releases per month, each release once in its latest month (as the Month column of Download (Excel)), so the months add up to the table's Total. Its Table view lists Month, both years and the Change.
@@ -337,7 +337,7 @@ PR #303.
 
 DF-1670, SM-830, LIM-780; TC-QV-100, TC-QV-101, TC-QV-102.
 
-PR #303.
+PR #303 by ponkritz.
 
 ## v22.9.0 — 2026-12-21
 
@@ -347,25 +347,25 @@ PR #303.
 - `pnpm audit`: unchanged — one moderate advisory, GHSA-c6wh-w8c3-cv3g (glob 7.2.3, build-time only, through electron-builder → @electron/asar), still without a fix the asar package accepts (KB-16).
 - Not updated (new majors): electron 45, TypeScript 7, @types/node 26; playwright stays at 1.56.1 to match the preinstalled browser.
 
-PR #300.
+PR #300 by ponkritz.
 
 **Added**
 - **Pulse Check → Download (Excel)** (QV-105) — in a Quarter, Half-year, Year, PI or Date range view, Download (Excel) saves one editable workbook: the Summary (the period and its dates, the tiles, the period table and Work closed and opened, as shown) and the rows behind every count — each release of both periods with the date it was counted on and when its data was fetched, and each Feature and User Story opened or closed with its dates. The rows add up to the Summary; dates are Excel dates; text is written as text cells, never as formulas (CON-69), so values open in Excel exactly as shown. LIM-773.
 
 DF-1663, SM-823; TC-QV-95.
 
-PR #300.
+PR #300 by ponkritz.
 
 **Changed**
 - **The expiry list opens on the overdue tools** (TVL-65) — on Tool Validations → Expiry list the Status filter starts on Overdue, and Reset filters comes back to it; choose All to see every tool.
 
-PR #300.
+PR #300 by ponkritz.
 
 **Fixed**
 - **A removed export stays removed** (GIT-63) — a Windchill export removed with Remove this export… is no longer added back by the read from Git; importing it again brings it back (KB-359).
 - **Large Windchill exports no longer freeze the app** (NFR-11) — the dates of an export are read with patterns compiled once, so a 40,000-row export is read in about 0.5 s instead of 1.7 s; the Import Windchill export page and Refresh no longer stop responding (KB-360).
 
-PR #300.
+PR #300 by ponkritz.
 
 ## v22.8.0 — 2026-12-19
 
@@ -375,7 +375,7 @@ PR #300.
 
 TC-CI-13, TC-CI-14.
 
-PR #296.
+PR #296 by ponkritz.
 
 ## v22.7.1 — 2026-12-19
 
@@ -383,7 +383,7 @@ PR #296.
 - **Agent instructions** — the agent and UI skill files name the files and components that exist today (`SearchSelect`, the Feature setup editor), the lead lists the UI uniformity specialist, the UI/UX reviewer may build the app to look at it, and the "still to convert" lists match the code.
 - **Agent team** — the full team runs for changes to requirements, write paths, trust boundaries or formats; a smaller change may be done by one session, with the Security review kept where it applies (DEVELOPMENT-PROCESS §4).
 
-PR #295.
+PR #295 by ponkritz.
 
 ## v22.7.0 — 2026-12-19
 
@@ -391,19 +391,19 @@ PR #295.
 - **No company-internal server names in the app** (CON-161) — the code, tests and documents name only example servers; a first-time user no longer gets the Time Writing project filled in.
 - **Save the connection presets from the app** (CON-162) — a Tool Owner saves the connections of the Stream mapping as `connection-presets.json` in Git storage with **Save connections as presets…** in Admin → Streams → Connection presets; the file never holds a PAT, token or password, and a file changed in Git meanwhile is refused. **Download presets** saves them as a file.
 
-PR #294.
+PR #294 by ponkritz.
 
 ## v22.6.0 — 2026-12-19
 
 - **A copy of Digital Platform has its own bulk dates and milestone Sprints** (STR-28) — Admin → Streams → Bulk creation shows, for each copy, its own bulk creation dates and its own milestone Sprints; the copy's milestone Sprints start Off (a preview only) until a Tool Owner turns them on, and use only the copy's own releases and Epics. Digital Platform's own settings and job do not change. Update every computer first (LIM-741).
 
-PR #292.
+PR #292 by ponkritz.
 
 ## v22.5.1 — 2026-12-19
 
 - **Ruflo removed** — the Ruflo agent tooling set up in v22.4.1 is removed from the repository again (its agents, skills, commands, helper scripts, hooks, `.claude-flow/` and the MCP server); the project's own agents and skills are unchanged (DEVELOPMENT-PROCESS §4.1, SM-818 retired, LIM-739 closed). Nothing in the app changes.
 
-PR #291.
+PR #291 by ponkritz.
 
 ## v22.5.0 — 2026-12-19
 
@@ -414,19 +414,19 @@ PR #291.
 - **A copy of a built-in stream looks like it** (STR-26) — in the Stream mapping a copy of Digital Platform has no badge, Choose… for its Epics, Edit… and Remove… in ⋯, and Digital Platform's rule text.
 - **A copy of Digital Platform counts like it** (STR-27) — its Release page shows Releases, Completed, Supported and What was counted (KB-357).
 
-PR #288.
+PR #288 by ponkritz.
 
 ## v22.4.1 — 2026-12-19
 
 - **Ruflo agent tooling** — ruflo 3.88.0 is set up for Claude Code in the repository (agents, skills, commands, hooks and an MCP server); its plugins stay off and the project rules take precedence (DEVELOPMENT-PROCESS §4.1, SM-818, LIM-739). Nothing in the app changes.
 
-PR #289.
+PR #289 by ponkritz.
 
 ## v22.4.0 — 2026-12-19
 
 - **A copy of Digital Platform has its own Epics** (STR-25) — a stream made with Duplicate stream… from Digital Platform matches its releases in the Epics set in its Edit (QMS-0025 match column, Select, Create Feature), and Admin → Streams → Bulk creation and My bulk creation Epics have a row for it: its Create Features and Create Feature work under its own Epic, never Digital Platform's. Saving the copy's Edit keeps it a copy of Digital Platform (KB-355). Update every computer first: an older version drops the copy's bulk Epic when it saves (LIM-738).
 
-PR #287.
+PR #287 by ponkritz.
 
 ## v22.3.0 — 2026-12-19
 
@@ -435,7 +435,7 @@ PR #287.
 - **Broadcast actions** — browse permitted Admin settings in Ask the app, list broadcasts or start a draft (HLP-14).
 - **Offline help** in Ask the app suggests spelling corrections, checks the current page for common problems and finds features by name or requirement ID (HLP-11, HLP-12, HLP-13).
 
-PR #286.
+PR #286 by ponkritz.
 
 **Changed**
 - **Stream mapping as a hierarchy** — Admin → Streams → Stream mapping shows every stream as a row with its sources under it, each with its role: Digital Platform (Stream query: its Release query), Clinical Platform (Release tree, Names), Content / Model Releases (Stream query, Model releases (Windchill)), Tool Validations (Tool List, Validation Documents), Service Platform and IEN (Capabilities) (Windchill export); ▾ / ▸ folds a stream's sources (STR-16).
@@ -451,7 +451,7 @@ PR #286.
 
 DF-1611…DF-1616; SM-815; LIM-735, LIM-736, LIM-737; TC-STR-18…TC-STR-24.
 
-PR #286.
+PR #286 by ponkritz.
 
 **Changed**
 - **Team overview's tabs on Team Capacity** — Team Capacity is unchanged as its first tab, **Team members**. After it come Team overview's tabs **Workload** (Capacity and workload), **Streams**, **Plan quality**, **Old Calculation** and **Definitions**, each Team overview's own tab with its Year / Quarter / Month and filters inside the tab, then the added tabs (CAP-87, CAP-89).
@@ -460,13 +460,13 @@ PR #286.
 
 DF-1630, DF-1631, DF-1632, DF-1633; LIM-750, OI-52; TC-CAP-60 (TC-CAP-58, TC-CAP-59 retired with CAP-88).
 
-PR #286.
+PR #286 by ponkritz.
 
 ## v22.2.0 — 2026-12-19
 
 - **The ChatGPT panel is removed** (DSK-16; DSK-12…DSK-15 retired): the desktop app no longer has the ChatGPT button or panel, and the build no longer has the `ALLOW_CHATGPT_PANEL` switch. The product owner wanted ChatGPT to analyse the app's data, which the isolated panel could not do; that is a separate decision.
 
-PR #283.
+PR #283 by ponkritz.
 
 ## v22.1.0 — 2026-12-19
 
@@ -475,13 +475,13 @@ PR #283.
 
 DF-1660, R-80, SM-810; TC-DSK-04, TC-DSK-05, TC-DSK-06.
 
-PR #281.
+PR #281 by ponkritz.
 
 ## v22.0.0 — 2026-12-19
 
 - **CI: more time for the slow-machine end-to-end tests** (CI-12, KB-354): the job may now run 45 minutes instead of 30, as the whole suite on a 4x slower CPU outgrew the old limit.
 
-PR #282.
+PR #282 by ponkritz.
 
 **Changed**
 - **Design defaults is an Admin page of its own** — Admin → **Design defaults**, right after Pages & reports, with a tab for every kind of component of the UI standards: Page layout, Panels, Forms, Pop-ups, Drawers, Tables, Buttons, Tabs & filters, Messages, KPI cards, Charts, Colours & type, Dates & numbers and UI defaults. A tab with values to set has its summary with Edit…, its live preview and its fixed rules; the other tabs show their fixed rules, each with a link to its section in Documentation. One Reset to the built-in defaults… for the whole page asks first. Pages & reports no longer has the section; old links open the new page (UI-52, UI-59, SET-26, SET-28).
@@ -496,7 +496,7 @@ PR #282.
 
 DF-1589, SM-768 (re-assessed), LIM-719; TC-UI-47…TC-UI-55.
 
-PR #282.
+PR #282 by ponkritz.
 
 **Changed**
 - **Group by on every table** — Every table now has **Group by** in its filter row. It comes after **Reset filters**. A table without filters gets a small row of its own. Group by folds with the row. It lists the columns whose values repeat, not IDs, keys or figures. Filter by column stays only where it was. Tables that had Group by keep what they had. Views saved before still load. Matrices, tables in pop-ups and tables with their own groups have no Group by (UI-61; UI-25, UI-37 changed).
@@ -504,7 +504,7 @@ PR #282.
 
 DF-1591, LIM-720; TC-UI-56, TC-UI-57, TC-UI-58.
 
-PR #282.
+PR #282 by ponkritz.
 
 **Added**
 - **Order of the menu groups** — in Admin → Pages & reports → Menu groups & pages the Tool Owner moves every group with ↑ ↓, built-in groups too; the order is kept in `menu-layout.json` for everyone and the sidebar, Customize menu, the Home buttons and Home's tiles follow it; Admin stays last; **Restore the default order** puts it back (PGB-44).
@@ -519,7 +519,7 @@ PR #282.
 
 DF-1601, DF-1602, DF-1603; LIM-731; TC-PGB-34…38, TC-NAV-64.
 
-PR #282.
+PR #282 by ponkritz.
 
 **Changed**
 - **My PI Review: the columns of PI Review** — Columns offers every column of PI Review's Features table, in the same order, with My review and Date of my review in place of Date and Time of Comment; the columns shown before stay shown, also in a column choice saved in this browser (PIR-408).
@@ -528,7 +528,7 @@ PR #282.
 
 DF-1620, SM-790, LIM-740; TC-PIR-408, TC-PIR-409, TC-PIR-410.
 
-PR #282.
+PR #282 by ponkritz.
 
 **Removed**
 - **Baselines page** — at the product owner's request ("Clean up baselines.. Delete the page..") the Baselines page is gone: no menu entry under Data & governance, no Planning & Baselines tile on Home, nothing in the page search and no area or Edit baselines right in Role rights. A pin, page count or old link kept from an earlier version is left out without an error (NAV-65). An older `access.json` that lists the Baselines area or its right is still read; the keys are ignored (CON-159). The release baselines table, the estimation rules editor and the **Task plan check · this month** go with the page (BAS-01…BAS-11 retired). This is a major change because it removes a page and a right that people used.
@@ -537,44 +537,44 @@ PR #282.
 
 DF-1640 (DF-16 retired); SM-800; LIM-760 (OI-07 closed, OI-12 updated); TC-NAV-65, TC-CON-129 (TC-BAS-01…04 retired).
 
-PR #282.
+PR #282 by ponkritz.
 
 **Changed**
 - **README in Simple English** — the README says in short sentences what each feature does, with its requirement IDs. The detail moved to Technical design, under "Moved from the README" in each requirement area (DEVELOPMENT-PROCESS.md §12).
 - **User guide in Simple English** — shorter sentences and steps; the screenshots, clips and links stay.
 
-PR #282.
+PR #282 by ponkritz.
 
 **Fixed**
 - **Alternating row colours now show in the light theme** — the tint of every second row was so light (#f3f4f6 on white) that many screens showed it as white. Striped tables and Team Capacity now use a tint of their own, `--row-stripe` (light #eceff3; dark unchanged) (UI-51, KB-351).
 
 TC-UI-46.
 
-PR #282.
+PR #282 by ponkritz.
 
 **Added**
 - **Tabs on Team Capacity** — the Tool Owner and the co-owners of Team Capacity add their own tabs with ⋯ → ＋ Add tab… (a table, Insights or a dashboard). The tabs show after Team Capacity's own content and are changed with Tabs…. The Tool Owner names the co-owners with ⋯ → Co-owners…. The list is kept in `builtin-page-tabs.json` in Git (PGB-41, PGB-42, PGB-43).
 
-PR #282.
+PR #282 by ponkritz.
 
 ## v21.40.0 — 2026-12-18
 
 - **Edit selected rows on On-Demand pages** (OND-160…OND-163): tick rows in any On-Demand table and set one value in the fields you choose — for example the Release Manager or QE Name of a few releases in Resource Mapping — in one save to Git, each changed row with a History entry. Owners change any row, contributors the rows they added; rows skipped at the save are named in Background jobs.
 - **Contributors can change every row** (PGR-07): the owners of a page can let every contributor change every row, in ⋯ → Page rights…. Off by default.
 
-PR #274.
+PR #274 by ponkritz.
 
 **Changed**
 - **Filter rows on one line, and you can fold them** — every table's filters and the Dashboard, On-Demand Dashboard, My dashboard and Insights filter rows now stand on one line: the filters that do not fit wait behind **▾ More filters (n)**, and **Reset filters** always stays in view. **▾** (*Fold the filters*) folds the whole row to one button that says how many filters are in use; your choice is remembered per row on this computer. Every button of the row is the same height as the fields, as wide as its text (UI-49).
 
 DF-1582, LIM-714; TC-UI-44.
 
-PR #274.
+PR #274 by ponkritz.
 
 **Changed**
 - **Known issues in two parts: Open and Fixed** — the Known issues register (Documentation page) now starts with a count line and **§1 Open**: the known bugs not yet fixed or accepted, the open issues, the accepted residual risks and the accepted limitations; every fixed, closed, retired or resolved entry is kept, unchanged, in **§2 Fixed**, one table per kind. No entry is deleted. Four limitations that no longer apply (LIM-99, LIM-172, LIM-543, LIM-548) move to Fixed. 34 notes on what a function does not do are marked **Scope note** and listed apart under the accepted limitations. A new limitation is added only when a user can hit it. A new entry goes into §1; a fix moves its row to §2 with the fixing pull request (CLAUDE.md, DEVELOPMENT-PROCESS.md §4 and §9) (DOC-09, DOC-11).
 
-PR #274.
+PR #274 by ponkritz.
 
 ## v21.39.0 — 2026-12-18
 
@@ -584,7 +584,7 @@ PR #274.
 
 DF-1587, SM-771, LIM-717; TC-HLP-01…10.
 
-PR #266.
+PR #266 by ponkritz.
 
 ## v21.38.0 — 2026-12-18
 
@@ -600,7 +600,7 @@ PR #266.
 
 DF-1596; TC-DOC-07.
 
-PR #270.
+PR #270 by ponkritz.
 
 ## v21.37.0 — 2026-12-18
 
@@ -609,7 +609,7 @@ PR #270.
 
 DF-1586, SM-770, LIM-716; TC-PGR-01, TC-PGR-02, TC-PGR-03.
 
-PR #265.
+PR #265 by ponkritz.
 
 ## v21.36.0 — 2026-12-18
 
@@ -618,7 +618,7 @@ PR #265.
 
 DF-1588, SM-772, LIM-718; TC-MOV-01, TC-MOV-02, TC-MOV-03.
 
-PR #267.
+PR #267 by ponkritz.
 
 ## v21.35.0 — 2026-12-18
 
@@ -627,7 +627,7 @@ PR #267.
 
 TC-UI-46.
 
-PR #268.
+PR #268 by ponkritz.
 
 ## v21.34.0 — 2026-12-18
 
@@ -636,7 +636,7 @@ PR #268.
 
 DF-1585, SM-769, LIM-715; TC-BRD-14.
 
-PR #264.
+PR #264 by ponkritz.
 
 ## v21.33.0 — 2026-12-18
 
@@ -645,7 +645,7 @@ PR #264.
 
 DF-1584; TC-REC-19.
 
-PR #263.
+PR #263 by ponkritz.
 
 ## v21.32.0 — 2026-12-18
 
@@ -654,7 +654,7 @@ PR #263.
 
 DF-1583; TC-UI-45.
 
-PR #262.
+PR #262 by ponkritz.
 
 ## v21.31.1 — 2026-12-18
 
@@ -663,7 +663,7 @@ PR #262.
 
 TC-NAV-61.
 
-PR #261.
+PR #261 by ponkritz.
 
 ## v21.31.0 — 2026-12-18
 
@@ -672,7 +672,7 @@ PR #261.
 
 DF-1581; TC-UI-43.
 
-PR #259.
+PR #259 by ponkritz.
 
 ## v21.30.0 — 2026-12-18
 
@@ -683,7 +683,7 @@ PR #259.
 
 DF-1580, SM-768; TC-UI-41, TC-UI-42.
 
-PR #258.
+PR #258 by ponkritz.
 
 ## v21.29.1 — 2026-12-18
 
@@ -691,7 +691,7 @@ PR #258.
 - The release register and matching (`releaseSource.ts`) and the DP release code (`dpReleases.ts`) no longer load with the first screen. They load when a Release Details page, Pulse Check or another page that counts releases is opened. The settings and query helpers the first screen needs moved to `releaseSettings.ts`, `releaseQuery.ts` and `fieldOf.ts`, and the old modules re-export them.
 - Nothing changes in what the app shows or saves. The main script goes from 257.6 KB to 255.7 KB compressed.
 
-PR #256.
+PR #256 by ponkritz.
 
 ## v21.29.0 — 2026-12-18
 
@@ -700,7 +700,7 @@ PR #256.
 - **Clean up duplicates… (n)** lists the Not used connections, each with its server · project, last fetch and query. None is ticked. **Download backup (JSON)** saves the ticked ones' definitions, never a PAT. **Remove … for everyone** removes them the way ⋯ → Remove for everyone does, keeping a backup in Git that Removed connections can restore.
 - New: TC-CON-128 (UAT), DF-1579, SM-767.
 
-PR #257.
+PR #257 by ponkritz.
 
 ## v21.28.0 — 2026-12-18
 
@@ -709,7 +709,7 @@ PR #257.
 - For a table page, the button opens the page's own **New row** form on Home, with the page's rights, checks and Save to Git. Home stays open after the save. A Dashboard or query page's button opens the page.
 - Amended: NAV-60, TC-NAV-60. New: TC-NAV-61, DF-1578, SM-766.
 
-PR #255.
+PR #255 by ponkritz.
 
 ## v21.27.1 — 2026-12-18
 
@@ -718,7 +718,7 @@ PR #255.
 - In Admin → Streams, a connection whose fetch failed shows the Status **Failed**, not Fetched, also when the data saved to Git was loaded instead. TC-FET-15.
 - The app's first script is smaller: the Tool Validations readers (`toolValidations.ts`) now load with their first use instead of with the first screen. The main script goes from about 300,300 to 257,600 bytes compressed, under the NFR-08 limit of 300,000 again.
 
-PR #254.
+PR #254 by ponkritz.
 
 ## v21.27.0 — 2026-12-18
 
@@ -727,7 +727,7 @@ PR #254.
 - An Admin or the Tool Owner can also give it to named people, whatever their role: Admin → People & access → the person → Edit → Add Insights. This is saved in access.json by their work e-mail, and Check access explains it.
 - New: UR-55, SR-62, TC-RIN-01…TC-RIN-04 (TC-RIN-04 UAT), DF-1576, DF-1577, SM-765, LIM-713. Amended: REC-05, REC-13, TC-REC-13.
 
-PR #253.
+PR #253 by ponkritz.
 
 ## v21.26.0 — 2026-12-18
 
@@ -737,7 +737,7 @@ PR #253.
 - Mark as done saves the person's own name and time to Git; it needs no right and changes nothing else. The Done column shows who is done. Once everyone is done, the broadcast is Completed and gone.
 - BRD-05, BRD-07, BRD-08, BRD-10 and BRD-11 are amended. New: TC-BRD-10…TC-BRD-13 (TC-BRD-13 UAT), DF-1573…DF-1575, SM-763, SM-764, LIM-712.
 
-PR #252.
+PR #252 by ponkritz.
 
 ## v21.25.0 — 2026-12-18
 
@@ -746,7 +746,7 @@ PR #252.
 - The IOCC release tree is removed: its Releases view, the QA/QE-signature rule, the lowest (versioned) Release or Folder rule, the container naming and the Compliance Certification and Artifact Review exclusions (QV-90…QV-96, QV-98…QV-100 and QV-103 retired; TC-QV-75, TC-QV-77…TC-QV-81, TC-QV-83…TC-QV-85 and TC-QV-93 retired, TC-QV-94 added; DF-1572, SM-762, LIM-711).
 - Clinical Platform keeps its release tree unchanged.
 
-PR #251.
+PR #251 by ponkritz.
 
 ## v21.24.1 — 2026-12-18
 
@@ -754,7 +754,7 @@ PR #251.
 - Updated within the existing ranges: electron 44.13.0 → 44.13.2, sax 1.6.2 → 1.8.1.
 - Still not fixed upstream: glob 7.2.3 (GHSA-c6wh-w8c3-cv3g, moderate), used only by the desktop installer tooling (electron-builder 26.18.0 → @electron/asar 3.4.1, rimraf 2.6.3); electron-builder's latest release still pins @electron/asar 3. Build-time only; not in the web app or the installed desktop app.
 
-PR #250.
+PR #250 by ponkritz.
 
 ## v21.24.0 — 2026-12-17
 
@@ -763,7 +763,7 @@ PR #250.
 
 DF-1560…DF-1563, SM-760, SM-761 (R-04, R-13, R-16); TC-BRD-01…TC-BRD-09.
 
-PR #249.
+PR #249 by ponkritz.
 
 ## v21.23.1 — 2026-12-17
 
@@ -772,7 +772,7 @@ PR #249.
 
 DF-1549; KB-346, LIM-699; TC-QV-93.
 
-PR #248.
+PR #248 by ponkritz.
 
 ## v21.23.0 — 2026-12-17
 
@@ -781,7 +781,7 @@ PR #248.
 
 DF-1570, DF-1571; TC-PGB-31, TC-NAV-60.
 
-PR #247.
+PR #247 by ponkritz.
 
 ## v21.22.0 — 2026-12-17
 
@@ -794,7 +794,7 @@ PR #247.
 
 DF-1545, DF-1546, DF-1547, DF-1548, SM-752, SM-753, LIM-696, LIM-697, LIM-698; TC-MYD-22…TC-MYD-25.
 
-PR #246.
+PR #246 by ponkritz.
 
 ## v21.21.0 — 2026-12-17
 
@@ -803,7 +803,7 @@ PR #246.
 
 DF-1543, DF-1544, SM-751, LIM-695; TC-QV-91, TC-QV-92.
 
-PR #245.
+PR #245 by ponkritz.
 
 ## v21.20.1 — 2026-12-17
 
@@ -812,7 +812,7 @@ PR #245.
 
 DF-1533; LIM-680; TC-QV-21, TC-QV-83.
 
-PR #244.
+PR #244 by ponkritz.
 
 ## v21.20.0 — 2026-12-17
 
@@ -827,7 +827,7 @@ PR #244.
 
 DF-1539, DF-1540, DF-1541, DF-1542, SM-749, SM-750; TC-QV-86, TC-QV-87, TC-QV-88, TC-QV-89, TC-QV-90.
 
-PR #243.
+PR #243 by ponkritz.
 
 ## v21.19.1 — 2026-12-17
 
@@ -835,7 +835,7 @@ PR #243.
 - Updated within the existing ranges: electron 44.12.2 → 44.13.0, vite 8.4.3 → 8.4.4 (rolldown 1.4.0 → 1.5.1), sax 1.6.1 → 1.6.2, yargs-parser 22.0.0 → 22.0.1.
 - Not fixed upstream: glob 7.2.3 (GHSA-c6wh-w8c3-cv3g, moderate — an absolute `ignore` pattern is bypassed when the root path contains braces) is used only by the desktop installer tooling (electron-builder 26.18.0 → @electron/asar 3.4.1, rimraf 2.6.3); no patched 7.x exists and electron-builder's latest release still pins @electron/asar 3, so it stays until electron-builder moves to @electron/asar 4. Build-time only; not in the web app or the installed desktop app.
 
-PR #242.
+PR #242 by ponkritz.
 
 ## v21.19.0 — 2026-12-17
 
@@ -844,7 +844,7 @@ PR #242.
 
 DF-1538, SM-748; TC-CHT-73…TC-CHT-79.
 
-PR #241.
+PR #241 by ponkritz.
 
 ## v21.18.1 — 2026-12-17
 
@@ -853,7 +853,7 @@ PR #241.
 
 DF-1537; KB-345, LIM-680; TC-QV-85.
 
-PR #240.
+PR #240 by ponkritz.
 
 ## v21.18.0 — 2026-12-17
 
@@ -865,7 +865,7 @@ PR #240.
 
 DF-1536; KB-344, LIM-691; TC-QV-84.
 
-PR #239.
+PR #239 by ponkritz.
 
 ## v21.17.0 — 2026-12-17
 
@@ -874,7 +874,7 @@ PR #239.
 
 DF-1534; TC-PIS-27.
 
-PR #237.
+PR #237 by ponkritz.
 
 ## v21.16.0 — 2026-12-17
 
@@ -883,7 +883,7 @@ PR #237.
 
 DF-1535, DF-1266; LIM-690; TC-PIR-407.
 
-PR #238.
+PR #238 by ponkritz.
 
 ## v21.15.0 — 2026-12-17
 
@@ -892,7 +892,7 @@ PR #238.
 
 DF-1530, DF-1531, DF-1532; R-76, SM-746, SM-747; TC-PIS-22…TC-PIS-26.
 
-PR #235.
+PR #235 by ponkritz.
 
 ## v21.14.0 — 2026-12-17
 
@@ -901,7 +901,7 @@ PR #235.
 
 DF-1526; LIM-682; TC-QV-82 (new), TC-QV-61 (changed).
 
-PR #231.
+PR #231 by ponkritz.
 
 ## v21.13.4 — 2026-12-17
 
@@ -910,7 +910,7 @@ PR #231.
 
 DF-1528; TC-PIS-21.
 
-PR #234.
+PR #234 by ponkritz.
 
 ## v21.13.3 — 2026-12-17
 
@@ -919,14 +919,14 @@ PR #234.
 
 DF-1520, DF-1521, DF-1525, DF-1533; LIM-680; TC-QV-75, TC-QV-79, TC-QV-81, TC-QV-83 (TC-QV-76 retired).
 
-PR #236.
+PR #236 by ponkritz.
 
 ## v21.13.2 — 2026-12-17
 
 **Fixed**
 - **CI: the End-to-end jobs no longer stop before the tests** — the runner's Microsoft package repository answered 403, so installing Chromium failed on every pull request; both End-to-end jobs now drop that apt source first (KB-342, CI-12).
 
-PR #233.
+PR #233 by ponkritz.
 
 ## v21.13.1 — 2026-12-17
 
@@ -936,7 +936,7 @@ PR #233.
 
 DF-1527, SM-744, LIM-683; TC-STR-17, TC-STR-16.
 
-PR #232.
+PR #232 by ponkritz.
 
 ## v21.13.0 — 2026-12-17
 
@@ -947,7 +947,7 @@ PR #232.
 
 DF-1520, DF-1521, DF-1522; LIM-680; TC-QV-75…TC-QV-81; DF-1525.
 
-PR #229.
+PR #229 by ponkritz.
 
 ## v21.12.0 — 2026-12-17
 
@@ -958,14 +958,14 @@ PR #229.
 
 DF-1523, DF-1524; TC-TVL-71…73 (TC-TVL-41, 43…46, 69, 70 amended); LIM-681 (LIM-660 amended).
 
-PR #230.
+PR #230 by ponkritz.
 
 **Changed**
 - **Tool Validations: a compact page** — the month's counts are compact tiles (**Validations in {Month}**, **Completed**, **Supported** — the number and a short label) in the page's header row beside ↻, ⋯ and Publish, on every tab; the sentence under each tile and What was counted are in one **ⓘ What was counted** next to them. On the **Master list** the note "Tools from Azure DevOps are changed there…" and the due date highlight legend moved into the panel's ⓘ Info (the legend also for the Validation expiry table), and the table's controls — All / In source, search, Reset filters, Filter by column, Group by, Columns, Wrap text, Export — share one wrapping line. The **Expiry list** tab is tidied the same way: no tiles above the table — the counts are on its Status filter (Overdue (n), Due soon (n), No due date (n)) and, with their meaning and the window's last day, in the table's ⓘ — and the window "Expiring in the next N days", the filter, search and the table's controls share its line. Counts, filters and permissions are unchanged (TVL-64; TVL-08, TVL-14, TVL-23 amended).
 
 TC-TVL-74 (TC-TVL-03, 07, 09, 19 amended). UI exception: KPI tiles in the header row and their hints in ⓘ (UI-STANDARDS §1, §9), named in TVL-64.
 
-PR #230.
+PR #230 by ponkritz.
 
 ## v21.11.0 — 2026-12-17
 
@@ -974,7 +974,7 @@ PR #230.
 
 DF-1275; TC-TVL-70, TC-TVL-45, TC-TVL-69.
 
-PR #228.
+PR #228 by ponkritz.
 
 ## v21.10.0 — 2026-12-17
 
@@ -983,13 +983,13 @@ PR #228.
 
 DF-1480…DF-1489, SM-740…SM-744; TC-QV-65…TC-QV-69.
 
-PR #227.
+PR #227 by ponkritz.
 
 ## v21.9.1 — 2026-12-17
 
 - **Content / Model Releases: a month without a Windchill release is one quiet line** (CMR): "No Windchill release in {month}." with the steps, the most common folders and the months with releases behind ⓘ Why no release; a folder setup problem still shows the warning with its steps.
 
-PR #226.
+PR #226 by ponkritz.
 
 ## v21.9.0 — 2026-12-17
 
@@ -998,14 +998,14 @@ PR #226.
 
 DF-1460, SM-720 (re-assessed); LIM-661; TC-QV-60, TC-QV-61.
 
-PR #224.
+PR #224 by ponkritz.
 
 ## v21.8.0 — 2026-12-17
 
 **Added**
 - **Release pages: which releases make up Completed and Supported** — on Digital Platform, Clinical Platform, Interoperability and custom "Like IOCC" streams the Releases table has a **Counted as** column (Completed, Supported, or Listed only — not counted with a short reason), worked out from the same counting as the tiles, so its Completed rows equal the Completed tile and its Completed and Supported rows the Supported tile; it is exported with the table. Clicking the **Completed** or **Supported** tile shows only those rows ("Showing: Completed · Clear"); a counted release without a row of its own in the list is named under the table. Requirements, test cases and the guide follow in their own change (backlog).
 
-PR #225.
+PR #225 by ponkritz.
 
 ## v21.7.0 — 2026-12-17
 
@@ -1014,13 +1014,13 @@ PR #225.
 
 DF-1450, DF-1272, DF-1275; TC-TVL-69, TC-TVL-41…45.
 
-PR #223.
+PR #223 by ponkritz.
 
 ## v21.6.1 — 2026-12-17
 
 - **Tool List [TFS] in the Master list's Source column** (TVL-57): the column, its Export and the sources named in a tool's details now show the built-in source as Tool List [TFS], as the tabs and slides already do; nothing stored changes.
 
-PR #222.
+PR #222 by ponkritz.
 
 ## v21.6.0 — 2026-12-17
 
@@ -1030,7 +1030,7 @@ PR #222.
 
 LIM-659 (the guard knows the connection by its id, not its query; an older app is not guarded; Add query, Clone and Add connection are not asked about; connections are still tied to streams by name).
 
-PR #216.
+PR #216 by ponkritz.
 
 ## v21.5.0 — 2026-12-17
 
@@ -1039,7 +1039,7 @@ PR #216.
 
 DF-1440 (new), DF-1300, DF-1301, DF-1302, DF-1304, DF-1305, DF-1306 (dated notes); TC-TVL-68 (new, UAT, replaces TC-TVL-48); TC-TVL-09, TC-TVL-49, TC-TVL-51, TC-TVL-52, TC-TVL-53 amended.
 
-PR #220.
+PR #220 by ponkritz.
 
 ## v21.4.0 — 2026-12-17
 
@@ -1048,7 +1048,7 @@ PR #220.
 
 DF-299, DF-652, DF-1132, DF-1355; TC-PIR-406.
 
-PR #221.
+PR #221 by ponkritz.
 
 ## v21.3.0 — 2026-12-17
 
@@ -1060,7 +1060,7 @@ PR #221.
 
 LIM-600, LIM-601.
 
-PR #215.
+PR #215 by ponkritz.
 
 ## v21.2.0 — 2026-12-17
 
@@ -1069,7 +1069,7 @@ PR #215.
 
 LIM-617, LIM-618; OI-51.
 
-PR #217.
+PR #217 by ponkritz.
 
 ## v21.1.0 — 2026-12-17
 
@@ -1078,7 +1078,7 @@ PR #217.
 - **The Epics on a team divider as a bulleted list** (PIR-283), one Epic per line, instead of one comma-separated line.
 - **Per-Epic slides list every Feature of the Epic that was in the PI** (PIR-291): closed and moved ones included, also for an Epic outside the teams (General / Misc), with a **Created** column, sorted oldest to newest.
 
-PR #219.
+PR #219 by ponkritz.
 
 ## v21.0.0 — 2026-12-17
 
@@ -1098,14 +1098,14 @@ PR #219.
 
 Limits: LIM-596…LIM-599. DF-1353…DF-1364, SM-698…SM-703; TC-PIR-385…TC-PIR-393, TC-PIR-395…TC-PIR-404.
 
-PR #218.
+PR #218 by ponkritz.
 
 ## v20.7.0 — 2026-12-16
 
 **Added**
 - **Group dividers: the tick in the Conduct PI Meeting pop-up** — the pop-up "Check the Agenda and the groups of {PI}" now has the tick **Show the counts on group dividers** under the Groups table, so it no longer has to be looked for in Edit meeting presentation…. It is the same shared setting; **Continue** saves it for everyone before the meeting is built (Cancel changes nothing), and it is disabled with the reason without the right to set up the review form. When Sections per person are hidden in the Slides list, the pop-up says that the deck has no group dividers (PIR-280, PIR-237, PIR-272).
 
-PR #214.
+PR #214 by ponkritz.
 
 ## v20.6.0 — 2026-12-16
 
@@ -1114,7 +1114,7 @@ PR #214.
 
 DF-613, DF-614, DF-1350; TC-PIR-381, TC-PIR-382.
 
-PR #213.
+PR #213 by ponkritz.
 
 ## v20.5.1 — 2026-12-16
 
@@ -1124,7 +1124,7 @@ PR #213.
 - Security: added `pnpm` overrides for `semver` 5, 6 and 7 (build-time packages of `electron-builder`) to the patched versions 5.7.3, 6.3.2 and 7.8.6 (GHSA-rfgr-cjwv-66j6, moderate, regular-expression denial of service).
 - Still open and not fixable by an override: `glob` 7 through `@electron/asar` (moderate, build time only).
 
-PR #212.
+PR #212 by ponkritz.
 
 ## v20.5.0 — 2026-12-15
 
@@ -1134,7 +1134,7 @@ PR #212.
 
 UR-53, SR-60, UC-56; PIS-01…PIS-12.
 
-PR #211.
+PR #211 by ponkritz.
 
 ## v20.4.0 — 2026-12-15
 
@@ -1143,21 +1143,21 @@ PR #211.
 
 OI-29, LIM-587, LIM-588, LIM-590, LIM-591.
 
-PR #209.
+PR #209 by ponkritz.
 
 ## v20.3.2 — 2026-12-15
 
 **Changed**
 - **QMS-0025 column colour approved** — the product owner approved the soft tint of the four QMS-0025 columns (`--qms-soft`, `--qms-line`) in UI-STANDARDS §10 / §11; the change-log row no longer reads "Pending" (QV-74).
 
-PR #210.
+PR #210 by ponkritz.
 
 ## v20.3.1 — 2026-12-15
 
 **Fixed**
 - **Release Details entries can be pinned** — Customize menu now lists each stream's entry (DP, CP, IOCC, Content, Tool Validations, S&S IT, ECP exports) and the Other views with a **Pinned** box; a pinned one shows under **Pinned** with the same label and icon and opens the same page. A stream that is not set up is listed as "not set up"; its pin shows once it is. These entries cannot be hidden (MYD-36, MYD-07, NAV-52).
 
-PR #206.
+PR #206 by ponkritz.
 
 ## v20.3.0 — 2026-12-15
 
@@ -1165,21 +1165,21 @@ PR #206.
 - **My hours has exactly the columns of Team Capacity** — the table of My hours on My dashboard shows every column of Team Capacity's table except Team member (Role, Region, Counted from, the capacity and plan figures, Plan status, the ad-hoc plan, the actual figures, Actual free, Actual status and the ad-hoc actual) in the same order, with the same names, units, colours and tooltips, one row per month (this month on top, then the six months before it). The rows come from the same function and the columns from the same definition as Team Capacity, so the two cannot differ. The tiles Overrun and Ad-hoc planned · recorded stay; the tiles Planned, Recorded and Utilization are replaced by the table (MYD-33, MYD-34, MYD-35, MYD-02, MYD-32; LIM-585).
 - **My hours on a narrow screen and for two names** (MYD-33, MYD-34) — the table scrolls sideways inside its panel with the Month column kept in view; a person whose work sits under two Assigned To spellings that Team Capacity keeps apart sees a row for each, the name beside the month; the information text says the Overrun and Ad-hoc tiles count training and NPRA hours that the table leaves out.
 
-PR #208.
+PR #208 by ponkritz.
 
 ## v20.2.0 — 2026-12-15
 
 **Changed**
 - **Tool Validations: Tool List [Other Source] with sub tabs** — the one tab per other source gives way to one tab, **Tool List [Other Source]** (shown only when there is another source), with a sub tab for each source — also one of the category Validation Documents — named after it, in the order added. Inside each source the **Table** (its rows as mapped, opens first) and the **Source** (what it reads from, its category, mapping Guessed / Confirmed, merge state, **Edit mapping…**, **Merge into master list…**, **Remove…**) are two sub tabs; **Tool List [TFS]** and **Validation Documents [TFS]** have the same **Table** and **Source** sub tabs. A table page that is also one of the team's own tabs keeps its entry page under the rows of its Table. A tab remembered from before opens the source's Table. Setup → Sources is unchanged. No data changes (TVL-14, TVL-31, TVL-37, TVL-51…TVL-54).
 
-PR #207.
+PR #207 by ponkritz.
 
 ## v20.1.0 — 2026-12-15
 
 **Changed**
 - **The columns that come from the QMS-0025 board share one soft colour** — in the Releases table of every Release page (DP, CP, IOCC, Content, Tool Validations, S&S IT, ECP, the other Windchill pages and custom streams) the **Time Writing Feature**, **Planned (h)**, **Booked (h)** and **QMS-0025 match** columns have one soft tint on their headings and cells (light and dark theme), and each heading explains it with ⓘ "From QMS-0025 (the Time Writing board)". Row colours, Export, the published pages and the Monthly pack are unchanged; the new colours are the tokens `--qms-soft` and `--qms-line` (QV-74, UI-STANDARDS §10 and §11; LIM-589).
 
-PR #205.
+PR #205 by ponkritz.
 
 ## v20.0.0 — 2026-12-15
 
@@ -1189,7 +1189,7 @@ PR #205.
 **Changed**
 - **Breaking:** `tool-validations.json` becomes **schema 2** at the first save by this version (an automatic append or merge by an owner included): `columns`, `values`, `mapping.columns` (TVL-46). A schema 1 file is read as before and upgraded then. An older app version **cannot read the list any more** — it shows the list it read last and cannot save it, so it never overwrites the columns. Update every installed app first; one that read the file before the upgrade can still write the old format over it (LIM-583). The master list's saved table views (Version is now hidden) start again from the new columns.
 
-PR #204.
+PR #204 by ponkritz.
 
 ## v19.15.0 — 2026-12-15
 
@@ -1198,7 +1198,7 @@ PR #204.
 
 DF and SM rows and TC-PIR cases follow in the same pull request.
 
-PR #203.
+PR #203 by ponkritz.
 
 ## v19.14.1 — 2026-12-15
 
@@ -1214,7 +1214,7 @@ PR #203.
 - **Files:** the report is `docs/reviews/2026-12-14-ui-ux-review.md`, and the 12 slice reports with the full evidence are in `docs/reviews/2026-12-14-ui-ux-reports/`.
 - No code is changed.
 
-PR #202.
+PR #202 by ponkritz.
 
 ## v19.14.0 — 2026-12-14
 
@@ -1226,7 +1226,7 @@ PR #202.
 
 LIM-575, LIM-576; LIM-547 closed; LIM-542, LIM-543, LIM-548 changed. Test cases TC-PIR-359…TC-PIR-369 and TC-PIR-375 (TC-PRT-01…17 retired into them); DFMEA and security rows: see the PR.
 
-PR #198.
+PR #198 by ponkritz.
 
 ## v19.13.0 — 2026-12-14
 
@@ -1237,14 +1237,14 @@ PR #198.
 **Fixed**
 - **The PI Review filters are one height on one row** — the PI picker, Person, Review and Reset filters of the Summary (and the Features tab) are 36 px high with their label above and their bottoms aligned, instead of a ragged row with Reset filters on two lines (PIR-250; KB-298; TC-PIR-346).
 
-PR #201.
+PR #201 by ponkritz.
 
 ## v19.12.0 — 2026-12-14
 
 **Changed**
 - **The other sources of the Tool Validations master list merge by themselves** — another Azure DevOps query, a Windchill export or a manual list has its new and changed tools added to the master list as soon as its data changes (a row added, changed or hidden, an export imported, the query fetched, **Edit mapping…** saved), by whoever may change the list; if someone without the right changed it, the next Tool Owner or co-owner who opens Tool Validations merges it. Tools gone from a source are never marked or removed automatically — that stays with **Merge into master list…**. Saved to Git as a background job (Retry after a failure), one merge at a time. A source whose mapping is still **Guessed** waits ("Not merged yet: confirm the mapping"); its tab shows "Merged automatically …" afterwards. **Merge into master list…** stays for on-demand use (TVL-41, TVL-42, TVL-43; TVL-05 and TVL-12 changed; LIM-581). Tests TC-TVL-38…40; DFMEA and security rows: see the PR.
 
-PR #200.
+PR #200 by ponkritz.
 
 ## v19.11.0 — 2026-12-14
 
@@ -1256,7 +1256,7 @@ PR #200.
   reason, and an empty input shows "—" (OND-152; OND-146 changed: `[Date] + n` still adds days). An older app version
   does not know the functions and refuses such a formula (LIM-555). Tests TC-OND-156…158; DFMEA and security rows: see the PR.
 
-PR #199.
+PR #199 by ponkritz.
 
 ## v19.10.0 — 2026-12-14
 
@@ -1265,7 +1265,7 @@ PR #199.
 - **Show the counts on group dividers** — a new tick box in Admin → PI Review setup → Meeting presentation, off by default, adds the four numbers of Features per group (In the PI, Created during the PI, Closed, Carried forward) to each group divider (PIR-272; changes PIR-58).
 - In the .pptx and in the team template's look the group dividers are the deck's own slides on the Feature slide's layout; slide 2 stays the person divider, and there are no new placeholders (PIR-273; changes PIR-159, PIR-171). The dividers move and hide with the person section they stand in front of, show and hide with Sections per person, and are not in a scoped Review (PIR-274; LIM-580). TC-PIR-370…374 (UAT 370; the changed cases); DFMEA and security rows: see the PR; LIM-580.
 
-PR #197.
+PR #197 by ponkritz.
 
 ## v19.9.0 — 2026-12-14
 
@@ -1283,7 +1283,7 @@ PR #197.
 
 TC-PIR-355…TC-PIR-357 (TC-PIR-357 UAT; TC-PIR-06, TC-PIR-289, TC-PIR-293 changed); DF-1150…DF-1153; KB-296 (open, left for later); LIM-574; no security rows (no trust boundary, write path or format changed).
 
-PR #196.
+PR #196 by ponkritz.
 
 ## v19.8.0 — 2026-12-14
 
@@ -1292,14 +1292,14 @@ PR #196.
 - **The PI Review start date is locked** — shown read-only with "Locked"; nobody has Edit start date… any more; the saved date (21 Sep 2026 by default) is still used (PIR-33, PIR-29, PIR-251; LIM-573).
 - **Alternating section highlight on Admin pages** — every second panel of an Admin page or tab with two or more panels has a light tint, in light and dark mode — not on My settings or Look & feel (UI-42; UI-STANDARDS §2, §11). Test cases: TC-SET-42, TC-PIR-347, TC-PIR-348, TC-UI-38 (new); TC-SET-13, TC-SET-27, TC-PIR-34, TC-PIR-298, TC-PIR-306 (changed). DFMEA and security rows: see the PR.
 
-PR #195.
+PR #195 by ponkritz.
 
 ## v19.7.1 — 2026-12-14
 
 **Fixed**
 - **The Risks slide of the PI Review Meeting no longer cuts a risk's text** — the Description, the Features and the set-up fields wrap to their full text, up to 12 lines a cell (until now 4, then "…"); only longer text is cut, with the full text as its tooltip (PIR-204; KB-297; TC-PIR-358).
 
-PR #194.
+PR #194 by ponkritz.
 
 ## v19.7.0 — 2026-12-14
 
@@ -1309,7 +1309,7 @@ PR #194.
 
 TC-PIR-344…TC-PIR-346; DF-1145; no security rows (read-only filters on data already shown: nothing read, written or stored for them).
 
-PR #193.
+PR #193 by ponkritz.
 
 ## v19.6.0 — 2026-12-14
 
@@ -1326,7 +1326,7 @@ TC-NAV-59 (UAT; TC-BKL-49, TC-BKL-50 changed); DF-1133 ff.; SM-659…SM-661; KB-
 **Changed**
 - **The review completion pop-up also goes to the Admin and the Tool Owner** — on the last 3 working days before a PI's PI Review meeting, the pop-up with the review completion and who has not reviewed yet (until now for the Scrum Master only) is shown to anyone with the Scrum Master, Admin or Tool Owner role who may open PI Review; Product Owners, People Managers and Team Members still do not get it (PIR-230; TC-PIR-321; SM-650).
 
-PR #191.
+PR #191 by ponkritz.
 
 ## v19.4.0 — 2026-12-13
 
@@ -1337,7 +1337,7 @@ PR #191.
 
 LIM-566…LIM-571; OI-27; DF-1124…DF-1132, SM-657, SM-658; TC-PIR-333…TC-PIR-343 (TC-PIR-52, TC-PIR-57, TC-PIR-61, TC-PIR-102, TC-PIR-108, TC-PIR-221, TC-PIR-243, TC-PIR-263, TC-PIR-285, TC-PIR-287, TC-PIR-288 changed).
 
-PR #190.
+PR #190 by ponkritz.
 
 ## v19.3.0 — 2026-12-13
 
@@ -1346,7 +1346,7 @@ PR #190.
 
 TC-PIR-327…TC-PIR-332; DF-1113…DF-1123; R-69; SM-653…SM-656; LIM-564, LIM-565.
 
-PR #189.
+PR #189 by ponkritz.
 
 ## v19.2.0 — 2026-12-13
 
@@ -1356,7 +1356,7 @@ PR #189.
 
 TC-PIR-320…TC-PIR-326 (TC-PIR-324 UAT); DF-1109…DF-1112; R-68, SM-650…SM-652; LIM-558 (accepted by the product owner, 13 Dec 2026), LIM-559, LIM-563.
 
-PR #188.
+PR #188 by ponkritz.
 
 ## v19.1.0 — 2026-12-13
 
@@ -1370,7 +1370,7 @@ PR #188.
 
 Test cases TC-PAL-01…TC-PAL-14 (TC-PAL-14 UAT, day 7); updated TC-CAP-05, TC-CAP-09, TC-CAP-22, TC-CAP-30…TC-CAP-33, TC-CAP-37, TC-CAP-39, TC-CON-63, TC-CON-91, TC-GIT-10, TC-GIT-42, TC-NAV-57, TC-SET-05. DFMEA DF-1096…DF-1108. Security R-65, R-66, R-67; SM-643…SM-649. OI-26 (closed: a full year file goes on in `<YYYY>-2.json`); LIM-560, LIM-561, LIM-562 (accepted by the product owner, 13 Dec 2026).
 
-PR #187.
+PR #187 by ponkritz.
 
 ## v19.0.0 — 2026-12-13
 
@@ -1382,14 +1382,14 @@ PR #187.
 
 DF-1090…DF-1093 (new); DF-08, DF-35, DF-37, DF-119, DF-372, DF-832, DF-1072 revisited; SM-640 (new), SM-06, SM-39, SM-621; TC-MON-12, TC-MON-13, TC-CAP-57, TC-MYD-17, TC-ACT-47.
 
-PR #186.
+PR #186 by ponkritz.
 
 **Changed**
 - **Every mandatory field is marked** — in every form (pop-ups, drawer edits, inline forms, settings editors) the label of a required field ends with a red **\***, and a form with a required field shows **"\* Required"** once at its top; the "(optional)" tag on labels is gone (a field without \* is optional), as are "— required" and "(required)". A required box is tinted until it has a value (`--required-soft`, light and dark) and, left empty after use, gets a red border and "Required: fill this in."; screen readers announce the field as required, the \* is not read out. What a form checks, saves and refuses is unchanged. UI-STANDARDS §3 "Required and optional" is replaced by **Required fields**, approved by the product owner on 2026-12-12; new shared blocks `RequiredMark` and `RequiredLegend`; the Backlog column choice says "Title (always shown)" (UI-41).
 
 TC-UI-37.
 
-PR #186.
+PR #186 by ponkritz.
 
 **Changed**
 - **New Feature on one page, Epic first** — New Feature opens with only the **Parent Epic**; once it is chosen the sections **Feature**, **Acceptance Criteria (Feature DoD)**, **User Stories** and **Time Writing** appear below it on the same page. There are no steps or Continue buttons any more; the footer has Cancel and **Create Feature**, and while it is greyed out one line says what is missing. Enter in a field never creates the Feature; choosing another Epic starts its fields again. Complete Feature children keeps its form (BKL-63; changes BKL-13, BKL-23, NAV-36, QV-31; retires BKL-16, BKL-29, BKL-30).
@@ -1401,35 +1401,35 @@ PR #186.
 
 DF-1094 (new); DF-82, DF-119, DF-64, DF-61, DF-390, DF-372, DF-08 revisited; SM-641 (new), R-01, R-02, SM-02, SM-36, SM-40, SM-232, SM-640 reviewed; TC-BKL-52…TC-BKL-56 (new), TC-BKL-07, TC-BKL-19, TC-BKL-37 retired.
 
-PR #186.
+PR #186 by ponkritz.
 
 **Added**
 - **Formula columns on On-Demand tables** — a new column type **Formula** in Set up columns… of the Table and Table with Insights pages: a value computed for each row from other columns of the row, typed like in Excel — `+ − * /` (also `×`, `÷`) and brackets on Number and Currency columns, dates (`[Date A] - [Date B]` days between, `[Date] + n`, `TODAY()`), conditions (`IF`, `= <> < <= > >=`, `AND`, `OR`, `NOT`) and `&` to join texts (OND-145, OND-146). Those who may set up the page's columns type the formula, click the table's columns into it and see a live preview on the first 3 rows (OND-147); a formula that is not valid — syntax, unknown column, wrong types, a cycle between formula columns — is refused with a plain reason (OND-148). A row without a value shows "—" with why (empty input, division by zero) (OND-149). The values show in the table only — sorted, filtered, exported (CSV / Excel) and in the published interactive HTML page, not in Insights or Dashboards (OND-150). Only the formula is saved to Git, with the columns by id; a malformed formula read from a file is named with its reason (OND-151). Update every app before using Formula columns: an older version drops the formula when it saves the page (LIM-555, LIM-556).
 
 DF-1075…DF-1080, SM-622; TC-OND-146…TC-OND-155.
 
-PR #186.
+PR #186 by ponkritz.
 
 **Fixed**
 - **Slides on screen sanitised before they are shown** — the PI Review Meeting deck and PI Review Testing's deck now run every slide through one sanitiser before it is shown in the app: only the elements and attributes the slides are made of are kept, and anything that could run or load (scripts, frames, forms, pictures, links, `on…` handlers, URLs other than the template's own pictures) is removed, even if a Feature title, a typed note or a text of the team template held such markup. The slides look exactly as before (PIR-189, PRT-15; independent review finding M10-036; KB-294).
 
 DF-1095, SM-642, R-64; TC-PIR-319, TC-PRT-17.
 
-PR #186.
+PR #186 by ponkritz.
 
 **Changed**
 - **Tests only: the low-severity gaps of the M10 review** — new unit tests for the PI review store (entryFromComment's refusals and the form setup, the strict reads of a person's file and `checked.json`, the limits of the record merge and `mergeStoreText`'s dispatch of `checked.json`, the exact texts of the check's result, the request de-duplication and scope guards of the reads, and the `usePiReviewStore` hook's problems; DSC-02, DSC-03, DSC-04, DSC-07, DSC-08, DSC-09), for the shared records (a merge over an unreadable base, an id drawn again, a Feature or Epic without a usable ID, the list while it is read, the failure text and time stamp of a save; REC-02, RSK-02, RSK-06, RSK-07, RFE-02) and for their fields (the built-in Features, Tool and Benefit removed, a merge with one side without a setup, a move meeting an added field, changedAt without changedBy; RCF-07, RCF-09, RCF-10). M10-043 to M10-049. No change to the app.
 
 TC-DSC-46…TC-DSC-50, TC-REC-18, TC-RCF-22.
 
-PR #186.
+PR #186 by ponkritz.
 
 **Changed**
 - **Tests only: three test-design findings of the M10 review** — TC-PRT-02 fixes the browser's clock and runs both outcomes in known states: the sample's meeting opens with Save to Git refused (PRT-12), and a role without the conduct / post rights sees the disabled Open PI Meeting with its reason (PRT-15; M10-031). TC-DSC-14 scans every `.ts` / `.tsx` file under `src/` for static imports of the PI review store, follows the static import graph from the main script and holds the known list of static importers, naming `piReviewReminder.ts` and `piReviewMove.ts` as exceptions still to be decided (DSC-14; M10-032, M10-067). TC-PRT-01 seeds the last weekly check and asserts every write to Git, not only two folders (PRT-21, DSC-13; M10-037). No change to the app.
 
 TC-PRT-01, TC-PRT-02, TC-DSC-14.
 
-PR #186.
+PR #186 by ponkritz.
 
 ## v18.13.18 — 2026-12-13
 
@@ -1438,7 +1438,7 @@ PR #186.
 
 TC-PRT-16.
 
-PR #177.
+PR #177 by ponkritz.
 
 ## v18.13.17 — 2026-12-13
 
@@ -1449,7 +1449,7 @@ PR #177.
 
 DF-993, DF-953, DF-895; TC-RCF-20, TC-RCF-21, TC-RSK-13.
 
-PR #176.
+PR #176 by ponkritz.
 
 ## v18.13.16 — 2026-12-13
 
@@ -1458,14 +1458,14 @@ PR #176.
 
 TC-DSC-44.
 
-PR #175.
+PR #175 by ponkritz.
 
 **Fixed**
 - **A Feature title with many emoji no longer makes a PI review file unusable** — titles (300), review texts (20,000) and form-setup field names (100) are cut the way the strict read counts them (UTF-16 units), never inside an emoji, and the check reads each person's file back strictly before its commit: a file the read would refuse is not written, and its Features are named in the result and checked again next time (KB-288, independent review M10-034; DSC-02, DSC-03, DSC-09).
 
 TC-DSC-45.
 
-PR #175.
+PR #175 by ponkritz.
 
 ## v18.13.15 — 2026-12-13
 
@@ -1474,7 +1474,7 @@ PR #175.
 
 TC-DSC-05.
 
-PR #173.
+PR #173 by ponkritz.
 
 ## v18.13.14 — 2026-12-13
 
@@ -1483,7 +1483,7 @@ PR #173.
 
 TC-DSC-39…TC-DSC-42.
 
-PR #172.
+PR #172 by ponkritz.
 
 ## v18.13.13 — 2026-12-13
 
@@ -1491,7 +1491,7 @@ PR #172.
 - postcss 8.5.34 → 8.5.35 (patch update within range).
 - Not fixed: glob 7.2.3 (moderate, GHSA-c6wh-w8c3-cv3g), used only at build time by @electron/asar through electron-builder. The patched glob (14.0.6+) drops the callback API that @electron/asar 3.4.1 calls, so an override would break desktop packaging. It goes away when electron-builder moves to @electron/asar 4.
 
-PR #181.
+PR #181 by ponkritz.
 
 ## v18.13.12 — 2026-12-13
 
@@ -1500,7 +1500,7 @@ PR #181.
 
 TC-DSC-34…TC-DSC-37.
 
-PR #171.
+PR #171 by ponkritz.
 
 ## v18.13.11 — 2026-12-13
 
@@ -1509,7 +1509,7 @@ PR #171.
 
 TC-DSC-29…TC-DSC-33.
 
-PR #170.
+PR #170 by ponkritz.
 
 ## v18.13.10 — 2026-12-13
 
@@ -1518,7 +1518,7 @@ PR #170.
 
 TC-PIR-256.
 
-PR #180.
+PR #180 by ponkritz.
 
 ## v18.13.9 — 2026-12-12
 
@@ -1527,7 +1527,7 @@ PR #180.
 
 TC-DSC-23…TC-DSC-28.
 
-PR #169.
+PR #169 by ponkritz.
 
 ## v18.13.8 — 2026-12-12
 
@@ -1536,7 +1536,7 @@ PR #169.
 
 TC-DSC-20, TC-DSC-21, TC-DSC-22.
 
-PR #167.
+PR #167 by ponkritz.
 
 ## v18.13.7 — 2026-12-12
 
@@ -1545,7 +1545,7 @@ PR #167.
 
 TC-PRT-15.
 
-PR #166.
+PR #166 by ponkritz.
 
 ## v18.13.6 — 2026-12-12
 
@@ -1556,7 +1556,7 @@ PR #166.
 
 TC-RCF-12, TC-OND-144.
 
-PR #174.
+PR #174 by ponkritz.
 
 ## v18.13.5 — 2026-12-12
 
@@ -1565,7 +1565,7 @@ PR #174.
 
 TC-PRT-14.
 
-PR #165.
+PR #165 by ponkritz.
 
 ## v18.13.4 — 2026-12-12
 
@@ -1574,7 +1574,7 @@ PR #165.
 
 TC-RCF-03.
 
-PR #163.
+PR #163 by ponkritz.
 
 ## v18.13.3 — 2026-12-12
 
@@ -1583,7 +1583,7 @@ PR #163.
 
 TC-DSC-19.
 
-PR #164.
+PR #164 by ponkritz.
 
 ## v18.13.2 — 2026-12-12
 
@@ -1592,7 +1592,7 @@ PR #164.
 
 TC-DSC-18.
 
-PR #162.
+PR #162 by ponkritz.
 
 ## v18.13.1 — 2026-12-12
 
@@ -1601,7 +1601,7 @@ PR #162.
 
 TC-DSC-17.
 
-PR #161.
+PR #161 by ponkritz.
 
 ## v18.13.0 — 2026-12-12
 
@@ -1610,14 +1610,14 @@ PR #161.
 
 TC-NAV-58.
 
-PR #160.
+PR #160 by ponkritz.
 
 ## v18.12.9 — 2026-12-12
 
 **Documentation**
 - **Independent review of the four modules of M10-001** — all six reviewer roles on `piReviewStore.ts`, `records.ts`, `PiReviewTestingPage.tsx` and `recordFields.ts` (89 findings, M10-002…M10-090: 2 Critical, 3 High, 31 Medium, 53 Low), with a proposed split per file; linked from the 12 Dec review (§14) and the reviews README. Documentation only; no code changed.
 
-PR #157.
+PR #157 by ponkritz.
 
 ## v18.12.8 — 2026-12-12
 
@@ -1626,7 +1626,7 @@ PR #157.
 
 DF-1074; TC-DSC-16.
 
-PR #159.
+PR #159 by ponkritz.
 
 ## v18.12.7 — 2026-12-12
 
@@ -1635,7 +1635,7 @@ PR #159.
 
 DF-1073; TC-PRT-13.
 
-PR #156.
+PR #156 by ponkritz.
 
 ## v18.12.6 — 2026-12-12
 
@@ -1644,7 +1644,7 @@ PR #156.
 
 TC-CI-12.
 
-PR #158.
+PR #158 by ponkritz.
 
 ## v18.12.5 — 2026-12-12
 
@@ -1653,7 +1653,7 @@ PR #158.
 
 DF-141, DF-328; TC-GIT-47.
 
-PR #154.
+PR #154 by ponkritz.
 
 ## v18.12.4 — 2026-12-12
 
@@ -1662,7 +1662,7 @@ PR #154.
 
 DF-1072, DF-08, SM-621; TC-MON-11.
 
-PR #153.
+PR #153 by ponkritz.
 
 ## v18.12.3 — 2026-12-12
 
@@ -1671,14 +1671,14 @@ PR #153.
 
 KB-272, DF-1070, SM-619, PT-18; TC-CON-113, TC-CON-58, TC-CON-66.
 
-PR #152.
+PR #152 by ponkritz.
 
 ## v18.12.2 — 2026-12-12
 
 **Documentation**
 - **Independent review: file-size findings re-checked on later `main`** — the 2026-12-12 review read commit `92d34d4` while about 40 pull requests merged. Its 28 file-size findings are re-checked against `5f8802f` in a new §14: 2 partly fixed by the `useGitStorage` and `App` splits, 2 moved by the splits and not re-traced, and 24 still open. 11 of the files or chunks are larger than at the review, including the Documentation chunk at 6.0 MB. One new finding (M10-001) covers four large modules added since the review. The report no longer states that no finding can be out of date. No code is changed.
 
-PR #155.
+PR #155 by ponkritz.
 
 ## v18.12.1 — 2026-12-12
 
@@ -1688,7 +1688,7 @@ PR #155.
 
 DF-710, SM-430; TC-PIR-200.
 
-PR #151.
+PR #151 by ponkritz.
 
 ## v18.12.0 — 2026-12-12
 
@@ -1697,14 +1697,14 @@ PR #151.
 
 DF-1069, DF-1067, SM-618; TC-TVL-37, TC-TVL-06, TC-TVL-07, TC-TVL-27, TC-TVL-36.
 
-PR #148.
+PR #148 by ponkritz.
 
 ## v18.11.3 — 2026-12-12
 
 **Documentation**
 - **Independent review of the whole code base** — all six reviewer roles read every source, script, CI and test file in full (23 slices, 488 files; 141 reports, 2,947 findings merged into 2,361: 53 Critical, 222 High, 973 Medium, 1,113 Low). The report gives verdicts on the three CLAUDE.md constraints, 22 cross-cutting themes, the known issues and backlog items re-checked, decisions needed from the product owner and ordered recommendations; the complete findings table is a separate file, and the 141 reviewers' full reports with the evidence for every finding are kept beside them (`docs/reviews/2026-12-12-independent-review.md`, `docs/reviews/2026-12-12-independent-review-findings.md`, `docs/reviews/2026-12-12-reports/`). No code is changed.
 
-PR #150.
+PR #150 by ponkritz.
 
 ## v18.11.2 — 2026-12-12
 
@@ -1712,7 +1712,7 @@ PR #150.
 - Daily update within the current ranges: @types/node 24.19.4 → 24.19.5.
 - Still accepted, no fix available: GHSA-c6wh-w8c3-cv3g (glob 7.x, moderate) in the build-time packager electron-builder (KB-16).
 
-PR #149.
+PR #149 by ponkritz.
 
 ## v18.11.1 — 2026-12-12
 
@@ -1721,7 +1721,7 @@ PR #149.
 
 TC-PERF-01.
 
-PR #145.
+PR #145 by ponkritz.
 
 ## v18.11.0 — 2026-12-12
 
@@ -1730,7 +1730,7 @@ PR #145.
 
 DF-1068; TC-PIR-316, TC-PIR-317, TC-PIR-318.
 
-PR #147.
+PR #147 by ponkritz.
 
 ## v18.10.1 — 2026-12-12
 
@@ -1739,7 +1739,7 @@ PR #147.
 
 TC-GIT-46, TC-SPD-12, TC-CON-93, TC-STR-10.
 
-PR #146.
+PR #146 by ponkritz.
 
 ## v18.10.0 — 2026-12-11
 
@@ -1748,7 +1748,7 @@ PR #146.
 
 DF-1067; TC-TVL-36.
 
-PR #144.
+PR #144 by ponkritz.
 
 ## v18.9.0 — 2026-12-11
 
@@ -1760,7 +1760,7 @@ PR #144.
 
 DF-1065, DF-1066; TC-TVL-34, TC-TVL-35.
 
-PR #143.
+PR #143 by ponkritz.
 
 ## v18.8.2 — 2026-12-11
 
@@ -1769,7 +1769,7 @@ PR #143.
 
 DF-1058; TC-PERF-02.
 
-PR #142.
+PR #142 by ponkritz.
 
 ## v18.8.1 — 2026-12-11
 
@@ -1780,7 +1780,7 @@ PR #142.
 
 DF-1058…DF-1064, SM-615…SM-617, R-63, LIM-549, LIM-550; TC-PERF-02, TC-CON-11.
 
-PR #140.
+PR #140 by ponkritz.
 
 ## v18.8.0 — 2026-12-11
 
@@ -1789,7 +1789,7 @@ PR #140.
 
 TC-CI-10, DF-883.
 
-PR #141.
+PR #141 by ponkritz.
 
 ## v18.7.1 — 2026-12-11
 
@@ -1797,7 +1797,7 @@ PR #141.
 - Daily update within the current ranges: @rolldown/pluginutils 1.1.1 → 1.1.2 (from vite), form-data 4.0.6 → 4.0.7 (one copy instead of two).
 - Accepted, no fix available: GHSA-c6wh-w8c3-cv3g (glob 7.x, moderate) in the build-time packager electron-builder, added to KB-16.
 
-PR #139.
+PR #139 by ponkritz.
 
 ## v18.7.0 — 2026-12-10
 
@@ -1809,7 +1809,7 @@ PR #139.
 
 DF-1050…DF-1052, DF-1056, DF-1057, R-62, SM-610…SM-612, SM-614; LIM-540…LIM-544, LIM-547, LIM-548; TC-PRT-01…TC-PRT-12.
 
-PR #138.
+PR #138 by ponkritz.
 
 ## v18.6.0 — 2026-12-10
 
@@ -1819,7 +1819,7 @@ PR #138.
 
 DF-1053, DF-1054, DF-1055, SM-613, LIM-545, LIM-546; TC-PIR-310…TC-PIR-315.
 
-PR #137.
+PR #137 by ponkritz.
 
 ## v18.5.0 — 2026-12-10
 
@@ -1829,7 +1829,7 @@ PR #137.
 
 DF-1050, DF-1051, DF-1052, R-62, SM-610, SM-611, SM-612; LIM-540…LIM-544; TC-PRT-01…TC-PRT-11.
 
-PR #136.
+PR #136 by ponkritz.
 
 ## v18.4.2 — 2026-12-10
 
@@ -1838,7 +1838,7 @@ PR #136.
 
 DF-315; TC-PIR-309.
 
-PR #135.
+PR #135 by ponkritz.
 
 ## v18.4.1 — 2026-12-10
 
@@ -1848,7 +1848,7 @@ PR #135.
 - form-data 4.0.7 added for axios (wait-on, a test tool); electron-builder keeps 4.0.6.
 - `pnpm audit`: unchanged — one moderate advisory, GHSA-c6wh-w8c3-cv3g (glob, build tool only, through electron-builder → @electron/asar), still without a fix that the asar package accepts.
 
-PR #134.
+PR #134 by ponkritz.
 
 ## v18.4.0 — 2026-12-09
 
@@ -1859,7 +1859,7 @@ PR #134.
 
 DF-1040, DF-1041, DF-1042, DF-1043; R-61, SM-600, SM-601; LIM-530, LIM-531, LIM-532; TC-PIR-299…TC-PIR-308.
 
-PR #133.
+PR #133 by ponkritz.
 
 ## v18.3.1 — 2026-12-09
 
@@ -1869,7 +1869,7 @@ PR #133.
   review of each of your Features … until your reviews are written") is removed, as the product owner asked. The
   notice on every page is unchanged (TC-PIR-296).
 
-PR #132.
+PR #132 by ponkritz.
 
 ## v18.3.0 — 2026-12-09
 
@@ -1879,7 +1879,7 @@ PR #132.
 
 DF-1030, DF-1031, DF-1032, SM-590; LIM-520, LIM-521, LIM-522; TC-PIR-292…TC-PIR-298.
 
-PR #131.
+PR #131 by ponkritz.
 
 ## v18.2.1 — 2026-12-09
 
@@ -1890,7 +1890,7 @@ PR #131.
   is still checked to be a plain ISO time. Test-only change (TC-SPD-11, SPD-32, CI-12). The release run of v18.2.0 failed
   on it, so v18.2.0's web app was deployed but its tag and release were skipped.
 
-PR #130.
+PR #130 by ponkritz.
 
 ## v18.2.0 — 2026-12-09
 
@@ -1900,7 +1900,7 @@ PR #130.
 
 DF-1020, DF-1021, SM-580, KB-260; TC-CMR-19, TC-CMR-20 (UAT), TC-CMR-21.
 
-PR #129.
+PR #129 by ponkritz.
 
 ## v18.1.0 — 2026-12-09
 
@@ -1911,7 +1911,7 @@ PR #129.
 
 DF-1000, DF-112; R-60, SM-570, SM-76, SM-502; LIM-510; TC-CON-58, TC-CON-90.
 
-PR #128.
+PR #128 by ponkritz.
 
 ## v18.0.0 — 2026-12-09
 
@@ -1927,7 +1927,7 @@ PR #128.
 
 DF-990…DF-994, SM-560, R-51, LIM-504; TC-RCF-16 (UAT), TC-RCF-17, TC-RCF-18, TC-RCF-19.
 
-PR #125.
+PR #125 by ponkritz.
 
 **Added**
 - **Create Feature from an improvement or an AI initiative** — the managers of improvements and of AI initiatives who may create work items set the **Epic for created Features** once per kind (the item ⚙ on the page, or Admin → Pages & reports → Risks, improvements, AI initiatives, with the Epic picker) and then use **Create Feature…** on an entry: the Feature under that Epic, titled like the entry, assigned to the person chosen, its Description the **Feature DoD** typed, the entry's description and "Created from Improvement <id> in the Demand Planning app", with one User Story per **action item** typed in the pop-up (the field **Action items (optional)**, the button **Create Feature and 3 action items**); Create Feature… is offered on open entries only — a closed improvement or a Stopped AI initiative is reopened first; writes go to dev.azure.com only (RFE-01…RFE-05).
@@ -1938,7 +1938,7 @@ PR #125.
 
 UC-52, UR-49, SR-56, UI-40; DF-980…985, R-55, SM-550…553, LIM-500…503; TC-RFE-01…07.
 
-PR #125.
+PR #125 by ponkritz.
 
 ## v17.4.0 — 2026-12-09
 
@@ -1952,7 +1952,7 @@ PR #125.
 
 DF-971, DF-972, DF-973, SM-546; KB-255; TC-CMR-14…18.
 
-PR #127.
+PR #127 by ponkritz.
 
 ## v17.3.3 — 2026-12-09
 
@@ -1960,7 +1960,7 @@ PR #127.
 - Updated within the current ranges: oxlint 1.96.0 → 1.97.0 (with its platform bindings).
 - Open, not fixable here: GHSA-c6wh-w8c3-cv3g (glob ≤ 14.0.5, moderate) through electron-builder → @electron/asar 3.4.1, which calls glob 7's callback API (`promisify(glob.glob)`) that glob 14 no longer has. Build-time only, for the desktop packager.
 
-PR #126.
+PR #126 by ponkritz.
 
 ## v17.3.2 — 2026-12-09
 
@@ -1972,7 +1972,7 @@ PR #126.
   window that must hold only Stream-mapping reads. The assertion (GIT-36: the load never reads `azure-data`) is
   unchanged; test-only change (TC-GIT-28, CI-12).
 
-PR #124.
+PR #124 by ponkritz.
 
 ## v17.3.1 — 2026-12-08
 
@@ -1981,7 +1981,7 @@ PR #124.
 
 TC-UI-36.
 
-PR #123.
+PR #123 by ponkritz.
 
 ## v17.3.0 — 2026-12-08
 
@@ -1993,7 +1993,7 @@ PR #123.
 
 TC-PIR-290, TC-PIR-291.
 
-PR #121.
+PR #121 by ponkritz.
 
 ## v17.2.0 — 2026-12-08
 
@@ -2002,7 +2002,7 @@ PR #121.
 
 DF-970, SM-545, LIM-496; TC-DMS-16, TC-DMS-17.
 
-PR #119.
+PR #119 by ponkritz.
 
 ## v17.1.0 — 2026-12-08
 
@@ -2015,7 +2015,7 @@ PR #119.
 
 DF-969; TC-CMR-13.
 
-PR #122.
+PR #122 by ponkritz.
 
 ## v17.0.0 — 2026-12-08
 
@@ -2031,7 +2031,7 @@ PR #122.
 
 DF-958, DF-959, DF-960, SM-541, R-51, LIM-492; TC-RCF-12, TC-RCF-13, TC-RCF-14, TC-RCF-15.
 
-PR #120.
+PR #120 by ponkritz.
 
 **Added**
 - **Data and Insights tabs on Risks, Improvements and AI Initiatives** — each records page now has the tabs **Data** and **Insights (n)** (REC-10, REC-13).
@@ -2049,7 +2049,7 @@ PR #120.
 
 DF-961…DF-968, SM-542, SM-543, SM-544, R-52, LIM-493, LIM-494, LIM-495; TC-REC-10…TC-REC-17 (TC-REC-11, TC-REC-13 UAT).
 
-PR #120.
+PR #120 by ponkritz.
 
 ## v16.1.0 — 2026-12-08
 
@@ -2058,7 +2058,7 @@ PR #120.
 
 TC-PIR-289.
 
-PR #117.
+PR #117 by ponkritz.
 
 ## v16.0.0 — 2026-12-08
 
@@ -2069,7 +2069,7 @@ PR #117.
 
 DF-950…DF-957; R-51, SM-536…SM-540; LIM-486…LIM-491; TC-RCF-01…TC-RCF-12 (TC-RCF-12 UAT); changed TC-REC-01.
 
-PR #116.
+PR #116 by ponkritz.
 
 ## v15.47.1 — 2026-12-08
 
@@ -2080,7 +2080,7 @@ PR #116.
 
 DF-948, DF-949; SM-535; LIM-485 (LIM-216, LIM-311 updated); TC-PIR-285…TC-PIR-288 (E2E `pi-meeting-executive.e2e.mjs`).
 
-PR #115.
+PR #115 by ponkritz.
 
 ## v15.47.0 — 2026-12-08
 
@@ -2090,7 +2090,7 @@ PR #115.
 
 DF-946, DF-947; SM-534; LIM-484; TC-PIR-283, TC-PIR-284.
 
-PR #114.
+PR #114 by ponkritz.
 
 ## v15.46.0 — 2026-12-08
 
@@ -2102,7 +2102,7 @@ PR #114.
 
 Test cases TC-CMR-01…TC-CMR-12 (TC-CMR-06 UAT, E2E `content-model-releases.e2e.mjs`); DFMEA DF-940…DF-945; security SM-530…SM-533 (R-03, R-04, R-05).
 
-PR #110.
+PR #110 by ponkritz.
 
 **Added**
 - **Record Improvement and Record AI Initiative** — next to **Record Risk**, Home has the buttons **Record Improvement** and **Record AI Initiative** (in the classic view: the profile menu, in the same order). Both open the Record pop-up of the risks for their kind: one block per entry with a **title** that suggests what was recorded before or takes your own words, a **description** and the **Features** it applies to, **＋ Add another …**, then **Save to Git** (IMP-01, IMP-02, AII-01, RSK-01).
@@ -2120,7 +2120,7 @@ PR #110.
 
 DF-897, DF-902…DF-909, DF-911, DF-912…DF-918; R-47, SM-496, SM-498, SM-499, SM-500, SM-501…SM-506; LIM-448, LIM-449, LIM-450, LIM-467, LIM-468, LIM-469, LIM-470; TC-IMP-01…TC-IMP-06, TC-AII-01…TC-AII-07, TC-REC-01…TC-REC-09; re-checked TC-RSK-01, TC-RSK-02, TC-RSK-08, TC-RSK-09, TC-RSK-10, TC-PIR-279.
 
-PR #110.
+PR #110 by ponkritz.
 
 ## v15.45.0 — 2026-12-08
 
@@ -2129,14 +2129,14 @@ PR #110.
 
 DF-930…DF-939, R-50, SM-520…SM-524; TC-DSC-01…TC-DSC-15 (TC-DSC-15 UAT); changed TC-PIR-06, TC-PIR-07, TC-PIR-42, TC-PIR-34, TC-PIR-46, TC-PIR-62.
 
-PR #112.
+PR #112 by ponkritz.
 
 ## v15.44.1 — 2026-12-08
 
 **Fixed**
 - **Reading the Discussions is faster** — a Feature or User Story that has no comments (as the last fetch says) is no longer requested from Azure DevOps, and the others are read 6 at a time instead of 3; when Azure DevOps asks the app to slow down, the progress line now says how long it waits. This speeds up Read all Discussions, My PI Review and Conduct / Open PI Meeting (PIR-205, PIR-06; TC-PIR-282, TC-PIR-04; LIM-460; DF-910).
 
-PR #111.
+PR #111 by ponkritz.
 
 ## v15.44.0 — 2026-12-07
 
@@ -2148,42 +2148,42 @@ PR #111.
 **Changed**
 - **PI Review Meeting: the slides per Feature are hidden by default** — the per-person tables take their place; a team that saved its Meeting presentation keeps what it saved, and Sections per person can be shown again in the setup (PIR-203; TC-PIR-278).
 
-PR #109.
+PR #109 by ponkritz.
 
 ## v15.43.0 — 2026-12-07
 
 **Changed**
 - **PI Review Meeting: saved presentation settings are stored in full** — when the Meeting presentation is saved, `pi-review-form.json` now holds every value (footer, title, subtitle, colours, slide order, title page and the rest), not only those that differ from the defaults. A default changed in a later version therefore no longer changes the deck of a team that saved its settings. Files saved before load as before and are written in full at their next save; a team that never saved its Meeting presentation still follows the defaults of the version in use. Two saves made at about the same time still merge key by key (PIR-200, PIR-58; decision D7; TC-PIR-275; LIM-340; DF-884).
 
-PR #108.
+PR #108 by ponkritz.
 
 ## v15.42.0 — 2026-12-07
 
 **Changed**
 - **Desktop installers are built only where asked for** — CI builds and publishes the Windows installer and the macOS disk image only in a repository whose Actions variable `BUILD_INSTALLERS` is `true`. This repository does not set it: every pull request and merge is still validated and now also **checks the desktop app without an installer** (packaged as a folder, then started: the window opens, the app renders, the page cannot reach Node.js — CI-15, TC-CI-11), tested end to end, tagged, released (without installer files) and deployed as the web app, while the `desktop-latest` release keeps the last installers published here, so a desktop app installed from this repository finds no newer build. A copy of the repository that sets the variable builds its own installers and must point its desktop app at its own `desktop-latest` release (CI-14, CI-01…03, CI-10; TC-CI-10; LIM-439; DF-883).
 
-PR #106.
+PR #106 by ponkritz.
 
 ## v15.41.3 — 2026-12-07
 
 **Changed**
 - **Smaller first download, second step** — the main script is 899 KB (282 KB compressed) instead of 950 KB (297 KB): the code that writes to Azure DevOps (saving hours, creating and closing items), the one-file-per-row pages and row locks in Git, the Month Task jobs, the guided tour and the values shown in the ⚙ pop-ups load at their first use instead of with the first screen; what the app reads at start is unchanged. A write whose code cannot be loaded fails with its ordinary error (NFR-08; TC-PERF-01; DF-882).
 
-PR #105.
+PR #105 by ponkritz.
 
 ## v15.41.2 — 2026-12-07
 
 **Changed**
 - **Smaller first download** — the main script is 950 KB (297 KB compressed) instead of 1,532 KB (about 485 KB), which was over the 1 MB limit: My dashboard (with its charts and block editor) and the pop-ups opened by a click (Setup guide, Settings search, Add page, My menu, View as, page settings) load when first opened, so a start view of My dashboard shows "Loading the page…" for a moment first; the shared logic the first screen does not need (Tool Validations, the dashboards' data sets, the Monthly pack, the DP milestone plan, the publish scheduler, the synthetic sample, page files in Git, the PI Review form setup) loads just after it or at its first use; nothing else changes. A build check fails above 1,000,000 bytes (300,000 compressed) (NFR-08; TC-PERF-01; DF-404, DF-882).
 
-PR #60.
+PR #60 by ponkritz.
 
 ## v15.41.1 — 2026-12-07
 
 **Changed**
 - **CI actions updated** (Dependabot): `actions/checkout` v7.0.1, `actions/setup-node` v7.1.0, `pnpm/action-setup` v6.1.1, `actions/upload-artifact` v7.0.2, `actions/download-artifact` v8.0.2, `actions/configure-pages` v6.0.0 and `actions/upload-pages-artifact` v5.0.0, each still pinned to its commit SHA. No change to the app (CI-09…CI-12).
 
-PR #103.
+PR #103 by ponkritz.
 
 ## v15.41.0 — 2026-12-07
 
@@ -2192,7 +2192,7 @@ PR #103.
 
 DF-881; TC-GIT-46.
 
-PR #102.
+PR #102 by ponkritz.
 
 ## v15.40.0 — 2026-12-07
 
@@ -2201,7 +2201,7 @@ PR #102.
 
 DF-880, SM-492; TC-DMS-15, TC-DMS-14.
 
-PR #101.
+PR #101 by ponkritz.
 
 ## v15.39.0 — 2026-12-07
 
@@ -2210,7 +2210,7 @@ PR #101.
 
 DF-858, DF-860; TC-DMS-02, TC-DMS-04.
 
-PR #100.
+PR #100 by ponkritz.
 
 ## v15.38.1 — 2026-12-07
 
@@ -2219,7 +2219,7 @@ PR #100.
 
 DF-879; TC-DMS-14.
 
-PR #99.
+PR #99 by ponkritz.
 
 ## v15.38.0 — 2026-12-07
 
@@ -2237,7 +2237,7 @@ PR #99.
 
 DF-856…DF-878, DF-391; R-45, R-02, R-03; SM-486…SM-491, SM-280; LIM-431…LIM-436; TC-DMS-01…TC-DMS-13, TC-EPS-08
 
-PR #98.
+PR #98 by ponkritz.
 
 ## v15.37.0 — 2026-12-07
 
@@ -2254,7 +2254,7 @@ PR #98.
 
 Limitations LIM-424…LIM-430. DF-843…DF-855; R-44, SM-479…SM-485; TC-SPD-09…TC-SPD-16, TC-FET-13, TC-FET-14.
 
-PR #97.
+PR #97 by ponkritz.
 
 ## v15.36.0 — 2026-12-07
 
@@ -2262,7 +2262,7 @@ PR #97.
 
 - **The desktop app asks before its window is left** (ACT-52, ACT-49): closing, reloading or updating the desktop app while Time Writing has unsaved hours, a save is still pending or a background job is running now shows a box **Leave Demand Planning Hub?** with **Stay** (the default) and **Leave**. Before, unsaved Time Writing hours were dropped without a question (LIM-420, closed). TC-ACT-43, TC-ACT-46; DF-841.
 
-PR #96.
+PR #96 by ponkritz.
 
 ## v15.35.0 — 2026-12-07
 
@@ -2279,7 +2279,7 @@ PR #96.
 
 LIM-416, LIM-418, LIM-419, LIM-420…LIM-423 (LIM-417 closed); TC-ACT-32…TC-ACT-45 (TC-ACT-32 and TC-ACT-38 are UAT).
 
-PR #95.
+PR #95 by ponkritz.
 
 ## v15.34.1 — 2026-12-07
 
@@ -2288,7 +2288,7 @@ PR #95.
 - Open, not fixable here: GHSA-c6wh-w8c3-cv3g (glob ≤ 14.0.5, moderate) through electron-builder → @electron/asar 3.4.1, which pins glob 7 (asar 4 is ESM-only). Build-time only, for the desktop packager.
 - Test set-up: the end-to-end suite starts its preview servers with vite's `--bypass-lock`; from vite 8.4 a second preview process for the same project is refused, and the suite serves the build once per test file.
 
-PR #94.
+PR #94 by ponkritz.
 
 ## v15.34.0 — 2026-12-06
 
@@ -2300,7 +2300,7 @@ PR #94.
 
 LIM-409…LIM-415.
 
-PR #93.
+PR #93 by ponkritz.
 
 ## v15.33.1 — 2026-12-06
 
@@ -2309,7 +2309,7 @@ PR #93.
 
 SOFTWARE-COMPONENTS.md lists the files as they are now; no new test case, DF, R or SM row.
 
-PR #92.
+PR #92 by ponkritz.
 
 ## v15.33.0 — 2026-12-06
 
@@ -2319,14 +2319,14 @@ PR #92.
 
 DF-819; TC-TOUR-03, TC-TOUR-06, TC-DOC-06.
 
-PR #91.
+PR #91 by ponkritz.
 
 ## v15.32.0 — 2026-12-06
 
 **Added**
 - **Guided tour** — a short tour of the app for first-time users: on the very first open of the app in a browser or the desktop app, before setup, it starts by itself once, before Get started (which opens right after it while a setup step is open); **Take the tour** in the profile menu runs it again at any time. Nine steps, as in the Quick start — Home, the menu, the top bar, Background jobs, your profile and My settings, the reason line of a greyed-out button, Time Writing, My Tasks [Board] and My dashboard — each opening its page and highlighting the real element with a pop-up (Step n of 9, Back, Next / Finish, Skip tour; Escape skips). A step not available to your role or data is shown in the middle of the screen. Works with no data, the synthetic sample and real data, at phone width, with keyboard and screen reader. When it ends you are back on the page you started from. The tour writes nothing; it only remembers in local storage that it has been shown (UR-40, SR-47, TOUR-01…TOUR-09; LIM-408; UI-STANDARDS §4c).
 
-PR #90.
+PR #90 by ponkritz.
 
 ## v15.31.1 — 2026-12-06
 
@@ -2335,7 +2335,7 @@ PR #90.
 
 TC-DOC-04.
 
-PR #89.
+PR #89 by ponkritz.
 
 ## v15.31.0 — 2026-12-06
 
@@ -2344,7 +2344,7 @@ PR #89.
 
 TC-DOC-06.
 
-PR #88.
+PR #88 by ponkritz.
 
 ## v15.30.0 — 2026-12-06
 
@@ -2353,7 +2353,7 @@ PR #88.
 
 DF-806…DF-811, R-42, SM-477; TC-PUB-10…TC-PUB-13.
 
-PR #87.
+PR #87 by ponkritz.
 
 ## v15.29.0 — 2026-12-06
 
@@ -2362,7 +2362,7 @@ PR #87.
 
 TC-SET-41, TC-SET-13.
 
-PR #86.
+PR #86 by ponkritz.
 
 ## v15.28.0 — 2026-12-06
 
@@ -2374,7 +2374,7 @@ PR #86.
 
 DF-805, SM-476; TC-BKL-51, TC-UI-35.
 
-PR #84.
+PR #84 by ponkritz.
 
 ## v15.27.1 — 2026-12-06
 
@@ -2383,7 +2383,7 @@ PR #84.
 - Open, not fixable here: GHSA-c6wh-w8c3-cv3g (glob ≤ 14.0.5, moderate) through electron-builder → @electron/asar 3.4.1, which pins glob 7 (electron-builder 26.18.x pins asar 3.4.1; asar 4 is ESM-only). Build-time only, for the desktop packager.
 - Test fix: TC-ACT-28 checks the contrast of the editable hour field; from the 6th of a month the plan of the month is locked (default plan lock day 5) and its disabled Planned field failed the check on every branch.
 
-PR #85.
+PR #85 by ponkritz.
 
 ## v15.27.0 — 2026-12-05
 
@@ -2393,14 +2393,14 @@ PR #85.
 
 DF-804, SM-474, SM-475; TC-PUB-08, TC-PUB-09, TC-PUB-06.
 
-PR #83.
+PR #83 by ponkritz.
 
 ## v15.26.1 — 2026-12-05
 
 **Fixed**
 - **Publish now on a report page** (Team Capacity, Team overview, the KPI tracker, the Release pages, Snapshots, Backlog Health) no longer fails with "The file could not be chosen: … contains invalid characters." — the page's file target now has an id the browser's file picker and the desktop app accept (PUB-11, OND-73; KB-248, TC-PUB-07).
 
-PR #82.
+PR #82 by ponkritz.
 
 ## v15.26.0 — 2026-12-05
 
@@ -2415,35 +2415,35 @@ PR #82.
 
 Validation: TC-PUB-01…06 (TC-PUB-06 UAT, E2E `publish-report-page.e2e.mjs`); DFMEA DF-800…DF-803; security SM-473; known issues LIM-401…LIM-404.
 
-PR #81.
+PR #81 by ponkritz.
 
 ## v15.25.0 — 2026-12-04
 
 **Team Capacity**
 - **One "not completed" bucket for plan and actuals.** A member whose own planned work is below 50 % of their available hours — no planned work included — has the Plan status **Planning not completed** (highlighted row); *Planning not updated* is no longer a separate status. The Actual status below 50 % of the planned work in its window is now **Actuals not completed**. The tile is **Not completed (people)**, counting both: Planning and Actuals. The shares stay in Utilization bands; saved settings are kept (CAP-85, changes CAP-72, CAP-82, CAP-83, CAP-84).
 
-PR #80.
+PR #80 by ponkritz.
 
 ## v15.24.1 — 2026-12-04
 
 **Time Writing**
 - Each public holiday is shown **once**: as its row of the **Leave and holidays** block. The separate card "Holidays already added for you" is gone; the block's heading row now gives your region, the total holiday hours and "do not add them as leave", with the ⚙ to Holidays and common activities (ACT-38, changes CAP-73 and SET-48).
 
-PR #79.
+PR #79 by ponkritz.
 
 ## v15.24.0 — 2026-12-04
 
 **Time Writing**
 - Every holiday of your month and region is now a row of the **Leave and holidays** block, also when its Task is assigned to someone else or to nobody, with **Edit hours…** on the row (the same pop-up and rights as under Holidays). These rows are shown only: never saved, closed or counted as your work (ACT-37, extends ACT-31 and CAP-76).
 
-PR #77.
+PR #77 by ponkritz.
 
 ## v15.23.2 — 2026-12-04
 
 **Tables and filters**
 - An open filter list (such as **Status** on Team Capacity), person list or view actions menu is no longer cut off at the bottom of its panel when the table is short or empty; it shows whole, over what follows (UI-38).
 
-PR #78.
+PR #78 by ponkritz.
 
 ## v15.23.1 — 2026-12-04
 
@@ -2451,7 +2451,7 @@ PR #78.
 - The **Leave and holidays** block of Your activities has one outline on all four sides — the right side was missing — with rounded corners, instead of a thick left edge and lines above and below (ACT-35, changes ACT-33).
 - The Leave and holidays block is **teal instead of purple**, so it contrasts with the work rows and with every band and status colour; in the **dark theme** it is lighter than the page. All its text stays at 4.5:1 or more in both themes; Tool Validations' purple is unchanged (ACT-36).
 
-PR #76.
+PR #76 by ponkritz.
 
 ## v15.23.0 — 2026-12-04
 
@@ -2460,7 +2460,7 @@ PR #76.
 - New setting **Planning not completed below (% of available)** in the Utilization bands (Admin → Capacity & time, or the ⚙ on the Actual work tile); a whole number 1–100, 50 by default and for settings saved before.
 - One **Status** filter with Plan and Actual options; Group by offers Plan status and Actual status (a saved grouping by Status groups by the Plan status); Export and the page's Insights carry both (CAP-80, CAP-81, CAP-82, PGB-39).
 
-PR #75.
+PR #75 by ponkritz.
 
 ## v15.22.1 — 2026-12-04
 
@@ -2468,7 +2468,7 @@ PR #75.
 - Build-time packages updated within their ranges: @vitejs/plugin-react 6.3.0 → 6.3.1, concurrently 10.0.7 → 10.1.0. `pnpm audit`: no known vulnerabilities before or after.
 - The SWBOM is regenerated. vite stays at 8.3.8 (8.4.x breaks `vite preview` when several start at once), oxlint stays at 1.95.0 (1.96.0 adds React rules with new warnings), playwright stays at 1.56.1 (matches the installed browser).
 
-PR #74.
+PR #74 by ponkritz.
 
 ## v15.22.0 — 2026-12-03
 
@@ -2479,7 +2479,7 @@ PR #74.
 
 DF-783; TC-UI-33, TC-CAP-37, TC-CAP-50, TC-CAP-51; UI-STANDARDS §5, §7, §12 (product owner, 3 Dec 2026).
 
-PR #73.
+PR #73 by ponkritz.
 
 ## v15.21.2 — 2026-12-03
 
@@ -2490,7 +2490,7 @@ PR #73.
 
 ACT-33, ATM-24, ACT-31; DF-795, DF-787; TC-ACT-29, TC-ACT-28, TC-ACT-26.
 
-PR #72.
+PR #72 by ponkritz.
 
 ## v15.21.1 — 2026-12-03
 
@@ -2500,7 +2500,7 @@ PR #72.
 
 TC-FET-12, TC-FET-10, TC-FET-02.
 
-PR #71.
+PR #71 by ponkritz.
 
 ## v15.21.0 — 2026-12-03
 
@@ -2514,7 +2514,7 @@ PR #71.
 
 DF-788…DF-793, SM-470…SM-472; TC-PGB-24…TC-PGB-30, TC-GIT-45.
 
-PR #70.
+PR #70 by ponkritz.
 
 ## v15.20.0 — 2026-12-03
 
@@ -2529,7 +2529,7 @@ PR #70.
 
 DF-783, DF-794; TC-CAP-51, TC-CAP-52, TC-CAP-53, TC-UI-31, TC-UI-32.
 
-PR #69.
+PR #69 by ponkritz.
 
 ## v15.19.0 — 2026-12-03
 
@@ -2542,7 +2542,7 @@ PR #69.
 
 DF-784, DF-785, DF-787; TC-ACT-26, TC-ACT-27, TC-ACT-28.
 
-PR #66.
+PR #66 by ponkritz.
 
 ## v15.18.1 — 2026-12-03
 
@@ -2552,7 +2552,7 @@ PR #66.
 
 TC-QV-55, TC-UI-29.
 
-PR #68.
+PR #68 by ponkritz.
 
 ## v15.18.0 — 2026-12-03
 
@@ -2561,7 +2561,7 @@ PR #68.
 
 SM-141, SM-464, R-41, DF-786, LIM-60; TC-OND-145.
 
-PR #67.
+PR #67 by ponkritz.
 
 ## v15.17.1 — 2026-12-03
 
@@ -2571,7 +2571,7 @@ PR #67.
 
 TC-CAP-50.
 
-PR #64.
+PR #64 by ponkritz.
 
 ## v15.17.0 — 2026-12-03
 
@@ -2580,7 +2580,7 @@ PR #64.
 
 DF-782; TC-NAV-57.
 
-PR #65.
+PR #65 by ponkritz.
 
 ## v15.16.0 — 2026-12-03
 
@@ -2591,7 +2591,7 @@ PR #65.
 
 DF-781, SM-141, SM-464, R-41, LIM-60; TC-OND-144.
 
-PR #63.
+PR #63 by ponkritz.
 
 ## v15.15.0 — 2026-12-03
 
@@ -2600,14 +2600,14 @@ PR #63.
 
 DF-780; TC-CAP-49.
 
-PR #62.
+PR #62 by ponkritz.
 
 ## v15.14.0 — 2026-12-03
 
 **Removed**
 - **The Testing menu, Planning Overview and Capacity vs Actual** — at the product owner's request (3 Dec 2026: "Delete the menu Testing and both the pages under it.") the **Testing** heading, shown to the Admin role only, and its two trial pages are gone: not in the menu, on Home, in the search, in Customize menu or among the pages with a ⚙. A pin, a hidden-page entry or a page count kept for them from an earlier version is left out without an error. Nothing is deleted from the Git data repository and no shared setting changes: Utilization bands, Standard deductions, Funded hours per day and Holidays and common activities stay as they are for the pages that still use them (NAV-56; ACT-01, OVW-01…OVW-08, CVA-01…CVA-06, UC-29, UC-30, UR-26, UR-27, SR-30 and SR-31 retired; SET-50, SET-52, FET-23, CAP-68, CAP-74, UC-28, UR-25 and SR-29 changed). The built-in menu group Testing is removed as well: an older shared menu layout that still names it is read without an error, its group entry is dropped and a page placed in it is listed under On-Demand (PGB-02, PGB-04 changed). Test case TC-NAV-56; TC-OVW-01…03 and TC-CVA-01…03 retired; DFMEA DF-779 (DF-55, DF-56 retired; DF-54, DF-62, DF-138 changed); security SM-463 (SM-34, SM-35 retired; SM-33 changed).
 
-PR #61.
+PR #61 by ponkritz.
 
 ## v15.13.0 — 2026-12-03
 
@@ -2615,7 +2615,7 @@ PR #61.
 - **Training on My Tasks [Board]** (product owner, 3 Dec 2026: "Training is not showing up in My Tasks Board - the whole Feature is not showing up") — your training under the Team Holidays and Training Epic is now listed like your other work: your training User Stories, your Tasks and Bugs under them, and your own Feature there while it holds pending training of yours; opened with ▸, that Feature shows its training stories only. On the board that Feature offers no Close Feature, Complete children or ＋ Time Writing Task, and a training User Story under it closes alone, so your leave is never closed or written to from the board. PTO, Sick Leave and Unplanned Leave stay off the board (ATM-34; ATM-04 reworded).
 - **Unchanged**: leave and training are still not counted in "tasks missing", not moved by Sprint check and not judged by its State checks; My dashboard's My open work still leaves out all work under that Epic (MYD-03), so its counts can be lower than the board's.
 
-PR #59.
+PR #59 by ponkritz.
 
 ## v15.12.0 — 2026-12-03
 
@@ -2624,7 +2624,7 @@ PR #59.
 
 UI-STANDARDS §6 and §11 (approved by the product owner, 3 Dec 2026). DF-775; TC-SET-40.
 
-PR #58.
+PR #58 by ponkritz.
 
 ## v15.11.1 — 2026-12-03
 
@@ -2633,7 +2633,7 @@ PR #58.
 
 TC-ACT-25.
 
-PR #57.
+PR #57 by ponkritz.
 
 ## v15.11.0 — 2026-12-03
 
@@ -2646,7 +2646,7 @@ PR #57.
 
 DF-515…DF-518, DF-771…DF-776; SM-310, SM-461, SM-462; TC-SET-31…TC-SET-40 (TC-SET-17…TC-SET-20 retired); LIM-394, LIM-205, LIM-206, OI-05, OI-22.
 
-PR #56.
+PR #56 by ponkritz.
 
 ## v15.10.0 — 2026-12-03
 
@@ -2659,7 +2659,7 @@ PR #56.
 
 DF-765, DF-766, SM-458; TC-BKL-49, TC-BKL-50, TC-ATM-26, TC-CON-112.
 
-PR #54.
+PR #54 by ponkritz.
 
 ## v15.9.0 — 2026-12-03
 
@@ -2668,7 +2668,7 @@ PR #54.
 
 DF-767; TC-DOC-05.
 
-PR #53.
+PR #53 by ponkritz.
 
 ## v15.8.0 — 2026-12-03
 
@@ -2680,7 +2680,7 @@ PR #53.
 
 DF-768 (DF-106 retired); TC-MYD-16 (TC-MYD-06 retired), TC-MYD-01, TC-MYD-04, TC-MYD-07, TC-QV-39.
 
-PR #55.
+PR #55 by ponkritz.
 
 ## v15.7.0 — 2026-12-03
 
@@ -2689,7 +2689,7 @@ PR #55.
 
 DF-763; TC-CAP-47, TC-CAP-48.
 
-PR #52.
+PR #52 by ponkritz.
 
 ## v15.6.0 — 2026-12-02
 
@@ -2698,7 +2698,7 @@ PR #52.
 
 DF-764, SM-457; TC-CAP-46.
 
-PR #51.
+PR #51 by ponkritz.
 
 ## v15.5.0 — 2026-12-02
 
@@ -2710,7 +2710,7 @@ PR #51.
 
 DF-763; TC-CAP-44, TC-CAP-45.
 
-PR #49.
+PR #49 by ponkritz.
 
 ## v15.4.0 — 2026-12-02
 
@@ -2720,7 +2720,7 @@ PR #49.
 
 DF-762, SM-456; TC-SET-27, TC-SET-28.
 
-PR #50.
+PR #50 by ponkritz.
 
 ## v15.3.0 — 2026-12-02
 
@@ -2731,19 +2731,19 @@ PR #50.
 
 DF-760, DF-761, SM-455; TC-BKL-47, TC-BKL-48, TC-CAP-43.
 
-PR #48.
+PR #48 by ponkritz.
 
 ## v15.2.0 — 2026-12-02
 
 - **Hours per User Story** (BKL-55…BKL-57; TC-BKL-44…TC-BKL-46; DF-759; SM-454). A Feature can be switched to track hours per User Story — in the New Feature form ("Track hours per User Story") or later in Admin → Feature & PI setup → Hours per User Story (Tool Owner, Admin and Scrum Master by default, the right "Edit the shared Feature setup"); kept in Git as story-hours.json. On such a Feature, ＋ Time Writing Task on a User Story row puts the person's month Task "{Month} | {Story}" under that story, reused, never a second one; Feature totals, capacity and utilization are unchanged.
 
-PR #47.
+PR #47 by ponkritz.
 
 ## v15.1.0 — 2026-12-02
 
 - **PI Review Meeting: Learnings and Struggles per person** (PIR-199; TC-PIR-274). The meeting (HTML deck and .pptx) has a new slide kind after the Struggles: one slide per Assigned To with their Learnings and Struggles side by side; the same point written for several Features is shown once with all their Feature IDs; at most two slides per person, the rest counted in a last point. The existing Learnings and Struggles slides are unchanged and can be hidden in the meeting presentation setup.
 
-PR #46.
+PR #46 by ponkritz.
 
 ## v15.0.1 — 2026-12-02
 
@@ -2752,7 +2752,7 @@ PR #46.
 - The SWBOM is regenerated. oxlint stays at 1.95.0: 1.96.0 adds React rules that report 12 new warnings in the app, to be handled on their own.
 - vite stays at 8.3.8 (8.4.0 breaks `vite preview` when several start at once).
 
-PR #45.
+PR #45 by ponkritz.
 
 ## v15.0.0 — 2026-12-01
 
@@ -2763,7 +2763,7 @@ PR #45.
 
 DF-757, DF-758, SM-453; TC-GIT-39…TC-GIT-44 (TC-GIT-42 UAT); LIM-380, OI-23.
 
-PR #44.
+PR #44 by ponkritz.
 
 ## v14.34.0 — 2026-12-01
 
@@ -2773,21 +2773,21 @@ PR #44.
 
 DF-755; TC-CAP-42, TC-CAP-37.
 
-PR #43.
+PR #43 by ponkritz.
 
 ## v14.33.3 — 2026-12-01
 
 **Fixed**
 - Team Capacity counts a new joiner from their own Time tracking started when the team list keeps the person under another spelling without a date ("Surname , First") and People hold the date under "Surname, First" (or the same work e-mail): the dates are taken from that other entry, region and role stay, and the person is one row (CAP-68, KB-238).
 
-PR #42.
+PR #42 by ponkritz.
 
 ## v14.33.2 — 2026-12-01
 
 **Fixed**
 - Team Capacity and every capacity figure find a person's Time tracking started when Azure DevOps gives the name with a space before the comma ("Surname , First") and People saved it as "Surname, First": a new joiner is no longer counted from the default start date before they joined (CAP-68, KB-237). The same holds for any two spellings that Azure DevOps gives the same work e-mail (the team list and the Assigned To of the hours).
 
-PR #41.
+PR #41 by ponkritz.
 
 ## v14.33.1 — 2026-12-01
 
@@ -2796,56 +2796,56 @@ PR #41.
 
 DF-754, SM-452; TC-CAP-37, TC-CAP-39.
 
-PR #40.
+PR #40 by ponkritz.
 
 **Changed**
 - **Time Writing: one percentage, of the capacity** — the Actual hours tile no longer adds "· n% of plan" next to its share of the capacity; its hint reads "Completed Work without leave and holidays · % of capacity", like Planned hours (ACT-11).
 
 TC-ACT-06, TC-CAP-35.
 
-PR #40.
+PR #40 by ponkritz.
 
 ## v14.33.0 — 2026-12-01
 
 **Fixed**
 - **Browser tests on any runner** — the E2E pages open in the en-US locale, so date assertions read the same on every computer, and fixture files are found on Windows too; the page builder's co-owner scenario closes the co-owner list before Cancel (CI-12; TC-PGB-16).
 
-PR #39.
+PR #39 by ponkritz.
 
 **Fixed**
 - **New joiners counted before their Time tracking started** — a person's profile (Time tracking started, Left on, region, role) is now found also when it is saved with other letter case or spaces, or under another name with the person's Azure DevOps e-mail; two matching profiles use the defaults. A joiner from 1 Dec 2026 has no capacity in October and November, and Team Capacity shows one row per person (CAP-68; KB-235).
 
 DF-13; TC-CAP-37, TC-CAP-38.
 
-PR #39.
+PR #39 by ponkritz.
 
 **Changed**
 - **Scrum Masters on the PI Review Meeting's title slide** — {ScrumMaster} on the Title of the team's template (and the built-in Title) names the people with the Scrum Master role in Admin → People & access: active people only, by display name, in alphabetical order, never an e-mail address. Without any it stays the Author of the title page (PIR-198; PIR-165 changed).
 
 DF-753, SM-404; TC-PIR-119, TC-PIR-272, TC-PIR-273.
 
-PR #39.
+PR #39 by ponkritz.
 
 **Changed**
 - **PI Review slide fields from the data** — on the Feature slide of the team's PowerPoint template, {ExpectedStatusAtPIClosure} is now worked out from the Feature: Done when it is Closed, On Hold with the tag "On Hold" or "[On-Hold]" in its title, Not completed when it is open and moving to a later PI (Move to next PI = Yes in its review, or moved in Azure DevOps), otherwise empty; {ReasonForNotCompletingFeature} is the optional reason written with Move to next PI = Yes in the Feature's review for this PI. No review-form field is needed any more (fields of those labels stay available as {Field:…}). The built-in layout shows a Feature description and a Definition of Done box on a Feature slide when a Feature has them (PIR-196, PIR-197 changed; LIM-371 resolved).
 
 DF-752, SM-404, SM-451; TC-PIR-119, TC-PIR-267, TC-PIR-270, TC-PIR-271.
 
-PR #39.
+PR #39 by ponkritz.
 
 **Changed**
 - **Team Capacity rows shaded alternately** — the Team workload and member Time Writing tables alternate white and light grey rows (the two dark surfaces in the dark theme); the Total row keeps its own shade (CAP-66).
 
 TC-CAP-37.
 
-PR #39.
+PR #39 by ponkritz.
 
 **Added**
 - **Team Capacity** — a new Data Insights page with each member's full and available capacity in the top-bar month (after PTO, the regional holidays and monthly standard deductions for travel, breaks and meetings), their planned and actual work and utilization, filters by region, role, member, stream and Product Owner, and one member's Time Writing Tasks. A recorded zero PTO counts as none taken; a missing actual uses the plan. The standard deductions are set in Admin → Capacity & time → Capacity (CAP-65…CAP-67; CAP-63 changed).
 
 DF-13, SM-50; TC-CAP-36, TC-CAP-37.
 
-PR #39.
+PR #39 by ponkritz.
 
 ## v14.32.1 — 2026-12-01
 
@@ -2856,7 +2856,7 @@ PR #39.
 **Fixes**
 - The end-to-end test of Pulse Check → Year (TC-QV-49, QV-68) no longer expects December 2026 to be empty once December has begun (KB-234); the app was right.
 
-PR #38.
+PR #38 by ponkritz.
 
 ## v14.32.0 — 2026-11-30
 
@@ -2870,7 +2870,7 @@ PR #38.
 
 DF-750, DF-751, DF-752, SM-450, SM-451; LIM-370, LIM-371, LIM-372; TC-PIR-260…TC-PIR-269.
 
-PR #37.
+PR #37 by ponkritz.
 
 ## v14.31.0 — 2026-11-30
 
@@ -2883,21 +2883,21 @@ PR #37.
 
 DF-732, DF-733, SM-443; KB-232, KB-233; TC-PIR-249…TC-PIR-257.
 
-PR #36.
+PR #36 by ponkritz.
 
 ## v14.30.5 — 2026-11-30
 
 **Fixed**
 - **PI Review Meeting: a hidden person with a long name stays hidden** — in Conduct, a person's section hidden and saved came back after a reload when the display name was longer than about 193 characters. Slide ids of up to 400 characters are now kept, and the same limits apply when the arrangement is written (PIR-183, KB-231).
 
-PR #35.
+PR #35 by ponkritz.
 
 ## v14.30.4 — 2026-11-30
 
 **Repository**
 - The team's PowerPoint template committed to the root of the app repository by mistake is removed; the meeting template belongs in the Storage repository (Admin → Feature & PI setup → PI Review form → Meeting template), not in the app code.
 
-PR #34.
+PR #34 by ponkritz.
 
 ## v14.30.3 — 2026-11-30
 
@@ -2911,7 +2911,7 @@ PR #34.
 TC-PIR-240…TC-PIR-248.
 - **Found, not fixed:** a hidden person whose name is longer than about 193 characters shows again after a reload (KB-231, open).
 
-PR #33.
+PR #33 by ponkritz.
 
 ## v14.30.2 — 2026-11-30
 
@@ -2930,7 +2930,7 @@ PR #33.
 
 KB-230 (a Windchill view's upload button, open); TC-PIR-230…TC-PIR-238.
 
-PR #32.
+PR #32 by ponkritz.
 
 ## v14.30.1 — 2026-11-30
 
@@ -2943,7 +2943,7 @@ PR #32.
 
 DF-730, DF-731, SM-271; TC-PIR-220…226; KB-210…216, LIM-350, LIM-351.
 
-PR #31.
+PR #31 by ponkritz.
 
 ## v14.30.0 — 2026-11-30
 
@@ -2960,7 +2960,7 @@ PR #31.
 DF-650, DF-710…DF-713; SM-272, SM-273, SM-405, SM-411, SM-416, SM-430…SM-433; LIM-330…LIM-332; TC-PIR-200…TC-PIR-209.
 - **CI: the pull-request version check after a fresh release** — a pull request that took in a release commit made just after its base was recorded no longer fails "leave the version alone" (CI-09, KB-209).
 
-PR #30.
+PR #30 by ponkritz.
 
 ## v14.29.0 — 2026-11-30
 
@@ -2977,7 +2977,7 @@ PR #30.
 
 DF-720…723, SM-440…442; TC-CON-110, TC-CON-111, TC-PIR-210…214; KB-200…208, LIM-340…343.
 
-PR #29.
+PR #29 by ponkritz.
 
 ## v14.28.0 — 2026-11-30
 
@@ -2992,14 +2992,14 @@ PR #29.
 
 DF-702, DF-707; SM-420; KB-179…KB-182; LIM-322…LIM-324; TC-PIR-183, TC-PIR-184, TC-PIR-187, TC-PIR-192…TC-PIR-195.
 
-PR #28.
+PR #28 by ponkritz.
 
 ## v14.27.1 — 2026-11-30
 
 **Changed**
 - **PI review form: "No Learnings" / "No Struggles" beside the label** — product owner, 30 Nov 2026: "Move the Check Box next to Learnings". The tick box now sits on the Learnings and Struggles label line, right of the label, instead of a loose row under the text box (PIR-131).
 
-PR #27.
+PR #27 by ponkritz.
 
 ## v14.27.0 — 2026-11-30
 
@@ -3012,7 +3012,7 @@ PR #27.
 
 DF-705, SM-424, KB-168; TC-BKL-25, TC-BKL-43, TC-CON-105.
 
-PR #25.
+PR #25 by ponkritz.
 
 ## v14.26.1 — 2026-11-30
 
@@ -3025,7 +3025,7 @@ PR #25.
 
 DF-706; TC-PIR-170, TC-PIR-188…TC-PIR-191.
 
-PR #26.
+PR #26 by ponkritz.
 
 ## v14.26.0 — 2026-11-30
 
@@ -3037,7 +3037,7 @@ PR #26.
 
 TC-ACT-24.
 
-PR #24.
+PR #24 by ponkritz.
 
 ## v14.25.0 — 2026-11-30
 
@@ -3049,7 +3049,7 @@ PR #24.
 
 DF-700…DF-704; SM-420…SM-423; LIM-320…LIM-323; TC-PIR-42, TC-PIR-180…TC-PIR-187.
 
-PR #23.
+PR #23 by ponkritz.
 
 ## v14.24.0 — 2026-11-30
 
@@ -3058,7 +3058,7 @@ PR #23.
 
 DF-695…DF-698, SM-415…SM-418, LIM-313…LIM-318; TC-PIR-169…TC-PIR-175 (TC-PIR-175 UAT).
 
-PR #22.
+PR #22 by ponkritz.
 
 ## v14.23.1 — 2026-11-30
 
@@ -3073,7 +3073,7 @@ PR #22.
 
 DF-116, DF-155, DF-156, DF-420, DF-692, DF-693, DF-694, SM-414; KB-160…KB-166; TC-QV-53, TC-QV-54, TC-STR-08, TC-STR-09, TC-STR-10, TC-GIT-38, TC-CON-104.
 
-PR #21.
+PR #21 by ponkritz.
 
 ## v14.23.0 — 2026-11-30
 
@@ -3082,7 +3082,7 @@ PR #21.
 
 DF-686, DF-691; LIM-309; TC-PIR-43, TC-PIR-46, TC-PIR-61, TC-PIR-91, TC-PIR-107, TC-PIR-111, TC-PIR-117, TC-PIR-161, TC-PIR-165, TC-PIR-168.
 
-PR #20.
+PR #20 by ponkritz.
 
 ## v14.22.1 — 2026-11-30
 
@@ -3091,7 +3091,7 @@ PR #20.
 
 OI-22; independent review findings `SE-51`, `SE-57`; TC-CI-09.
 
-PR #19.
+PR #19 by ponkritz.
 
 ## v14.22.0 — 2026-11-30
 
@@ -3105,7 +3105,7 @@ PR #19.
 
 DF-686…DF-690, SM-411, SM-412; LIM-309…LIM-312; TC-PIR-160…TC-PIR-167.
 
-PR #18.
+PR #18 by ponkritz.
 
 ## v14.21.1 — 2026-11-30
 
@@ -3113,7 +3113,7 @@ PR #18.
 - oxlint 1.94.0 → 1.95.0 and @types/react 19.3.1 → 19.3.3, within their ranges; the SWBOM is regenerated. `pnpm audit`: no known vulnerabilities before or after.
 - vite stays at 8.3.8: with vite 8.4.0, `vite preview` often did not start when several start at once (6 of 8 timed out after 30 s), which broke the end-to-end suite.
 
-PR #17.
+PR #17 by ponkritz.
 
 ## v14.21.0 — 2026-11-30
 
@@ -3124,14 +3124,14 @@ PR #17.
 
 DF-680…DF-685, LIM-305…LIM-308; TC-PIR-150…TC-PIR-159.
 
-PR #16.
+PR #16 by ponkritz.
 
 ## v14.20.1 — 2026-11-29
 
 **Documentation**
 - **Independent review of streams and Epics** — `docs/reviews/2026-11-29-streams-epics-independent-review.md`: 108 merged findings (21 High), the as-built mapping table (one row per stream: source of truth, how it is read, Release page, Pulse Check rule, its Epics and where they are set), the settings-location register, the defaults register and the options for the Capabilities Epics; no code changed.
 
-PR #15.
+PR #15 by ponkritz.
 
 ## v14.20.0 — 2026-11-29
 
@@ -3142,7 +3142,7 @@ PR #15.
 
 DF-650…DF-657, SM-400…SM-405, LIM-290…LIM-294; TC-PIR-115…TC-PIR-119.
 
-PR #14.
+PR #14 by ponkritz.
 
 ## v14.19.0 — 2026-11-29
 
@@ -3153,7 +3153,7 @@ PR #14.
 
 DF-670…DF-674 (DF-560 changed), SM-410; LIM-300…LIM-302; TC-PIR-140…TC-PIR-145 (TC-PIR-145 UAT, day 4).
 
-PR #13.
+PR #13 by ponkritz.
 
 ## v14.18.0 — 2026-11-29
 
@@ -3168,7 +3168,7 @@ PR #13.
 
 DF-640…DF-644, SM-395, LIM-285, LIM-286; TC-PIR-109…TC-PIR-114.
 
-PR #12.
+PR #12 by ponkritz.
 
 ## v14.17.0 — 2026-11-29
 
@@ -3182,7 +3182,7 @@ PR #12.
 
 DF-630…DF-632, LIM-280; TC-SET-21…TC-SET-26.
 
-PR #11.
+PR #11 by ponkritz.
 
 ## v14.16.0 — 2026-11-29
 
@@ -3199,7 +3199,7 @@ PR #11.
 
 DF-610…DF-619, SM-380…SM-383; TC-PIR-99…TC-PIR-108.
 
-PR #10.
+PR #10 by ponkritz.
 
 ## v14.15.1 — 2026-11-29
 
@@ -3208,7 +3208,7 @@ PR #10.
 
 TC-UI-28.
 
-PR #9.
+PR #9 by ponkritz.
 
 ## v14.15.0 — 2026-11-29
 
@@ -3220,7 +3220,7 @@ PR #9.
 
 DF-594…DF-599, SM-371; TC-PIR-93…TC-PIR-98.
 
-PR #7.
+PR #7 by ponkritz.
 
 ## v14.14.0 — 2026-11-29
 
@@ -3232,7 +3232,7 @@ PR #7.
 
 DF-600…DF-605, SM-375…SM-379; TC-PGB-21…TC-PGB-23.
 
-PR #8.
+PR #8 by ponkritz.
 
 ## v14.13.0 — 2026-11-27
 
@@ -3245,7 +3245,7 @@ PR #8.
 
 DF-575…DF-582, SM-360…SM-364; LIM-255…LIM-257; TC-OND-138…TC-OND-143.
 
-PR #6.
+PR #6 by ponkritz.
 
 ## v14.12.0 — 2026-11-27
 
@@ -3257,7 +3257,7 @@ PR #6.
 
 DF-590…DF-593, SM-370; TC-PIR-87…TC-PIR-92.
 
-PR #5.
+PR #5 by ponkritz.
 
 ## v14.11.0 — 2026-11-27
 
@@ -3268,7 +3268,7 @@ PR #5.
 
 DF-567…DF-570, SM-356…SM-358; TC-PGB-17…TC-PGB-20.
 
-PR #4.
+PR #4 by ponkritz.
 
 ## v14.10.0 — 2026-11-27
 
@@ -3277,7 +3277,7 @@ PR #4.
 
 TC-CI-09.
 
-PR #3.
+PR #3 by ponkritz.
 
 ## v14.9.0 — 2026-11-27
 
@@ -3300,7 +3300,7 @@ UI-STANDARDS §5 exception: the grid is a hand-built editable table in the full-
 
 PIR-82, PIR-83, PIR-84; PIR-36, PIR-37 changed; TC-PIR-82…84 (TC-PIR-84 UAT); DF-560…564; LIM-245…248; SM-350, SM-351.
 
-PR #465.
+PR #465 by ponkritz.
 
 ## v14.7.1 — 2026-11-26
 
@@ -3309,7 +3309,7 @@ PR #465.
 
 KB-155; DF-555; TC-PIR-80.
 
-PR #464.
+PR #464 by ponkritz.
 
 ## v14.7.0 — 2026-11-26
 
@@ -3319,13 +3319,13 @@ PR #464.
 DF-550…DF-554, SM-340, SM-341, LIM-235, LIM-236; TC-PIR-75…TC-PIR-79.
 - **Move sentences** (PIR-81): a line such as "Feature needs to be shifted to PI.27.1" (or "to be moved to the next PI", "carried forward to PI 27.1"; "will not be shifted" for No) is read as the Move to next PI answer with its reason, also without a "Moving to next PI" heading — so "Struggles: … / Learnings: … / Feature needs to be shifted to PI.27.1" is flagged and Convert… prefills Move = Yes.
 
-PR #463.
+PR #463 by ponkritz.
 
 ## v14.6.0 — 2026-11-26
 
 - **Time Writing: ⚙ opens the Month locks only, from the "last day" tile** (SET-36). On Time Writing the ⚙ Settings moved from the top right into the **Plan / Actuals: last day** tile, next to the date it sets, and opens only the **Month locks** of the month. Hour classification, Capacity, Setup per Epic and User Story templates stay on My Tasks [Board]'s ⚙ and in Admin. TC-SET-17, TC-SET-18.
 
-PR #462.
+PR #462 by ponkritz.
 
 ## v14.5.0 — 2026-11-26
 
@@ -3337,7 +3337,7 @@ PR #462.
 
 DF-545…DF-549, SM-335…SM-337, LIM-230…LIM-233; TC-EPS-10, TC-PIR-65…TC-PIR-68.
 
-PR #461.
+PR #461 by ponkritz.
 
 ## v14.4.0 — 2026-11-26
 
@@ -3346,7 +3346,7 @@ PR #461.
 
 DF-540, DF-541, SM-330, LIM-225, LIM-226; TC-PIR-64.
 
-PR #460.
+PR #460 by ponkritz.
 
 ## v14.3.1 — 2026-11-26
 
@@ -3355,7 +3355,7 @@ PR #460.
 
 DF-535, DF-536, LIM-220; TC-PIR-62, TC-PIR-63.
 
-PR #459.
+PR #459 by ponkritz.
 
 ## v14.3.0 — 2026-11-26
 
@@ -3365,7 +3365,7 @@ PR #459.
 
 DF-525…DF-530, SM-320…SM-322, LIM-215…LIM-219; TC-PIR-52…TC-PIR-61.
 
-PR #458.
+PR #458 by ponkritz.
 
 ## v14.2.0 — 2026-11-26
 
@@ -3376,7 +3376,7 @@ PR #458.
 
 DF-520, DF-521, LIM-210; TC-CAP-35, TC-ACT-23.
 
-PR #457.
+PR #457 by ponkritz.
 
 ## v14.1.0 — 2026-11-26
 
@@ -3385,7 +3385,7 @@ PR #457.
 
 DF-515…518, SM-310, LIM-205, LIM-206; TC-SET-17…20.
 
-PR #456.
+PR #456 by ponkritz.
 
 ## v14.0.0 — 2026-11-26
 
@@ -3396,7 +3396,7 @@ PR #456.
 
 DF-510, DF-511, DF-512, DF-318; SM-305, SM-306; LIM-200, LIM-201, LIM-202, LIM-99, LIM-172; TC-PIR-48, TC-PIR-49, TC-PIR-50, TC-PIR-51, TC-PIR-27; PIR-07, PIR-09, PIR-10, PIR-14, PIR-17, PIR-18, PIR-26, PIR-28, PIR-34, PIR-36, PIR-42.
 
-PR #455.
+PR #455 by ponkritz.
 
 ## v13.2.0 — 2026-11-26
 
@@ -3407,7 +3407,7 @@ PR #455.
 
 DF-505, DF-506, DF-507, DF-508, SM-300, SM-301, LIM-195, LIM-196; TC-STT-04, TC-STT-05, TC-STT-06.
 
-PR #454.
+PR #454 by ponkritz.
 
 ## v13.1.0 — 2026-11-26
 
@@ -3416,7 +3416,7 @@ PR #454.
 
 DF-500, SM-295, LIM-180, LIM-190; TC-BKL-42.
 
-PR #453.
+PR #453 by ponkritz.
 
 ## v13.0.0 — 2026-11-26
 
@@ -3429,7 +3429,7 @@ PR #453.
 
 DF-450, DF-451, DF-452, SM-260, KB-135, LIM-160, LIM-161, LIM-162; TC-SET-13, TC-SET-14, TC-SET-15, TC-SET-16; SET-31.
 
-PR #452.
+PR #452 by ponkritz.
 
 ## v12.9.0 — 2026-11-26
 
@@ -3438,7 +3438,7 @@ PR #452.
 
 DF-470…DF-477, SM-270…SM-273, LIM-170…LIM-173; TC-PIR-42…TC-PIR-47.
 
-PR #451.
+PR #451 by ponkritz.
 
 ## v12.8.0 — 2026-11-26
 
@@ -3452,7 +3452,7 @@ PR #451.
 
 DF-480, DF-481, DF-482, DF-483, SM-280, SM-281, LIM-175, LIM-176; TC-ACT-18…TC-ACT-22, TC-BKL-30.
 
-PR #450.
+PR #450 by ponkritz.
 
 ## v12.7.0 — 2026-11-26
 
@@ -3464,7 +3464,7 @@ PR #450.
 
 DF-490, DF-491, SM-285, LIM-180, LIM-181; TC-BKL-40, TC-BKL-41.
 
-PR #449.
+PR #449 by ponkritz.
 
 ## v12.6.0 — 2026-11-26
 
@@ -3474,7 +3474,7 @@ PR #449.
 
 DF-495, LIM-185; TC-ATM-24, TC-ATM-25.
 
-PR #448.
+PR #448 by ponkritz.
 
 ## v12.5.0 — 2026-11-26
 
@@ -3483,7 +3483,7 @@ PR #448.
 
 DF-405, DF-406; SM-243; LIM-158; TC-SET-11, TC-SET-12.
 
-PR #447.
+PR #447 by ponkritz.
 
 ## v12.4.0 — 2026-11-26
 
@@ -3493,7 +3493,7 @@ PR #447.
 
 DF-440, DF-441; TC-GIT-28, TC-GIT-29, TC-GIT-31.
 
-PR #446.
+PR #446 by ponkritz.
 
 ## v12.3.1 — 2026-11-26
 
@@ -3507,7 +3507,7 @@ PR #446.
 
 DF-420…DF-424, SM-250; TC-CON-90…TC-CON-95.
 
-PR #445.
+PR #445 by ponkritz.
 
 **Fixed**
 - **The PAT typed for Restore from Git goes to one server only** — Admin → Data & sharing → Shared setup in Git → Views in Git has **Server of this PAT** next to the PAT field; the PAT is used and saved only for that server, and restored connections on other servers stay without a PAT and are named (CON-141, CON-24; KB-131, review AR-005).
@@ -3517,12 +3517,12 @@ PR #445.
 
 DF-430…DF-433, SM-255…SM-258 (SM-05, SM-69, SM-79, R-02 updated); TC-CON-100…TC-CON-103, TC-GIT-35…TC-GIT-37.
 
-PR #445.
+PR #445 by ponkritz.
 
 **Documentation**
 - **Day-to-day demo deck** — `Demand-Planning-Demo-Day-to-Day.html` (repository root): one standalone, offline HTML presentation (26 slides, screenshots of synthetic sample data) for a live hands-on session: setup on each computer, the pages used every week, what a new app version or a new setup in Git looks like, and a hands-on checklist. Open it in a browser; arrow keys to move, F full screen, O overview, N speaker notes.
 
-PR #445.
+PR #445 by ponkritz.
 
 ## v12.3.0 — 2026-11-26
 
@@ -3531,14 +3531,14 @@ PR #445.
 
 TC-BKL-39.
 
-PR #444.
+PR #444 by ponkritz.
 
 **Added**
 - **Resource Mapping tile on Home** — when the On-Demand page named Resource Mapping exists and you may open it, Home shows a tile that opens it (NAV-55).
 
 TC-NAV-55.
 
-PR #444.
+PR #444 by ponkritz.
 
 ## v12.2.3 — 2026-11-26
 
@@ -3547,7 +3547,7 @@ PR #444.
 
 DF-404; TC-UPD-03.
 
-PR #443.
+PR #443 by ponkritz.
 
 ## v12.2.2 — 2026-11-26
 
@@ -3557,7 +3557,7 @@ PR #443.
 
 TC-PIR-38, TC-PIR-41.
 
-PR #442.
+PR #442 by ponkritz.
 
 ## v12.2.1 — 2026-11-26
 
@@ -3566,7 +3566,7 @@ PR #442.
 
 TC-PIR-40.
 
-PR #441.
+PR #441 by ponkritz.
 
 ## v12.2.0 — 2026-11-26
 
@@ -3576,7 +3576,7 @@ PR #441.
 
 DF-400…DF-403, SM-242; TC-PIR-38, TC-PIR-39, TC-UI-27.
 
-PR #440.
+PR #440 by ponkritz.
 
 ## v12.1.0 — 2026-11-26
 
@@ -3585,14 +3585,14 @@ PR #440.
 
 DF-397, DF-398, DF-399; TC-GIT-28, TC-GIT-29, TC-GIT-30.
 
-PR #439.
+PR #439 by ponkritz.
 
 ## v12.0.1 — 2026-11-26
 
 **Dependencies**
 - Updated within the current ranges: @types/react 19.3.0 → 19.3.1 and Electron 44.11.5 → 44.11.6 (with @electron-internal/extract-zip 1.0.9). `pnpm audit`: no known vulnerabilities before or after. oxlint stays at 1.94.0: 1.95.0 adds React rules that flag 11 places in existing code, to be taken up as their own change.
 
-PR #438.
+PR #438 by ponkritz.
 
 ## v12.0.0 — 2026-11-26
 
@@ -3605,7 +3605,7 @@ PR #438.
 
 DF-392, DF-393, DF-394, DF-395, DF-396; SM-240, SM-241; LIM-153…LIM-157; TC-CON-75…TC-CON-80, TC-GIT-24…TC-GIT-27, TC-SET-10.
 
-PR #437.
+PR #437 by ponkritz.
 
 ## v11.4.0 — 2026-11-25
 
@@ -3615,7 +3615,7 @@ PR #437.
 
 TC-BKL-37, TC-BKL-38.
 
-PR #436.
+PR #436 by ponkritz.
 
 ## v11.3.0 — 2026-11-25
 
@@ -3631,7 +3631,7 @@ PR #436.
 
 DF-390, DF-391, SM-232, LIM-152; TC-DPF-17, TC-DPF-18, TC-EPS-08, TC-EPS-09.
 
-PR #435.
+PR #435 by ponkritz.
 
 ## v11.2.0 — 2026-11-25
 
@@ -3640,7 +3640,7 @@ PR #435.
 
 DF-380, DF-381, SM-230, SM-231, LIM-150, LIM-151; TC-SET-09 (UAT), TC-CON-72, TC-CON-74.
 
-PR #434.
+PR #434 by ponkritz.
 
 ## v11.1.0 — 2026-11-25
 
@@ -3653,7 +3653,7 @@ PR #434.
 
 DF-370, DF-371, DF-372, DF-373, SM-220, LIM-140, LIM-141; TC-DPF-12…TC-DPF-16, TC-UI-26.
 
-PR #433.
+PR #433 by ponkritz.
 
 ## v11.0.0 — 2026-11-25
 
@@ -3670,7 +3670,7 @@ PR #433.
 
 DF-360, DF-361, DF-362 (DF-25, DF-95, DF-96, DF-110, DF-260, DF-301 updated); R-40, SM-210, SM-211; LIM-130; TC-NAV-54, TC-CON-73, TC-GIT-23, TC-MYD-15, TC-DPF-02, TC-EPS-07.
 
-PR #432.
+PR #432 by ponkritz.
 
 ## v10.48.0 — 2026-11-25
 
@@ -3682,7 +3682,7 @@ PR #432.
 
 DF-350…DF-353, SM-200…SM-202, R-33, LIM-120, LIM-121; TC-DSH-17…TC-DSH-23, TC-MYD-11.
 
-PR #431.
+PR #431 by ponkritz.
 
 ## v10.47.0 — 2026-11-25
 
@@ -3697,7 +3697,7 @@ PR #431.
 
 DF-340…DF-346, R-31, R-32, SM-195…SM-197, LIM-115, LIM-116; TC-OND-120…TC-OND-126, TC-OND-128, TC-OND-129, TC-OND-131…TC-OND-137.
 
-PR #430.
+PR #430 by ponkritz.
 
 ## v10.46.0 — 2026-11-25
 
@@ -3706,7 +3706,7 @@ PR #430.
 
 DF-337; SM-194; LIM-113; TC-PIR-37.
 
-PR #429.
+PR #429 by ponkritz.
 
 ## v10.45.0 — 2026-11-25
 
@@ -3717,7 +3717,7 @@ PR #429.
 
 DF-329, DF-330, DF-331, SM-188, SM-189, R-24, LIM-105, LIM-106; TC-LST-01…TC-LST-11.
 
-PR #427.
+PR #427 by ponkritz.
 
 ## v10.44.0 — 2026-11-25
 
@@ -3730,7 +3730,7 @@ PR #427.
 
 DF-335, DF-336; SM-192, SM-193, R-22, R-23; LIM-94, LIM-112; TC-PIR-34, TC-PIR-35 (UAT), TC-PIR-36, TC-PIR-06, TC-PIR-27.
 
-PR #426.
+PR #426 by ponkritz.
 
 ## v10.43.0 — 2026-11-25
 
@@ -3739,7 +3739,7 @@ PR #426.
 
 DF-324; TC-UI-25, TC-OND-103.
 
-PR #425.
+PR #425 by ponkritz.
 
 ## v10.42.0 — 2026-11-25
 
@@ -3755,7 +3755,7 @@ PR #425.
 
 DF-325, DF-326, DF-327, DF-328, SM-187; TC-CHT-60…TC-CHT-72, TC-GIT-21, TC-GIT-22.
 
-PR #424.
+PR #424 by ponkritz.
 
 ## v10.41.0 — 2026-11-25
 
@@ -3765,7 +3765,7 @@ PR #424.
 
 DF-323, DF-324, SM-186, LIM-103; TC-UI-20…TC-UI-24, TC-OND-103.
 
-PR #423.
+PR #423 by ponkritz.
 
 ## v10.40.0 — 2026-11-25
 
@@ -3774,7 +3774,7 @@ PR #423.
 
 DF-321, LIM-102; TC-UI-18, TC-UI-19.
 
-PR #422.
+PR #422 by ponkritz.
 
 ## v10.39.0 — 2026-11-25
 
@@ -3793,7 +3793,7 @@ PR #422.
 
 DF-315, DF-320, SM-185; KB-97, KB-98, KB-99, LIM-100, LIM-101, OI-19; TC-PIR-12, TC-PIR-14, TC-PIR-16, TC-PIR-18, TC-PIR-25, TC-PIR-28, TC-PIR-32, TC-PIR-33.
 
-PR #421.
+PR #421 by ponkritz.
 
 ## v10.38.0 — 2026-11-25
 
@@ -3802,7 +3802,7 @@ PR #421.
 
 DF-319, SM-184; TC-NAV-53.
 
-PR #420.
+PR #420 by ponkritz.
 
 ## v10.37.1 — 2026-11-25
 
@@ -3811,7 +3811,7 @@ PR #420.
 
 DF-315; KB-96, LIM-100; TC-PIR-13, TC-PIR-25, TC-PIR-32.
 
-PR #419.
+PR #419 by ponkritz.
 
 ## v10.37.0 — 2026-11-25
 
@@ -3824,7 +3824,7 @@ PR #419.
 
 TC-PIR-30, TC-PIR-31 (UAT), TC-PIR-22, TC-PIR-23, TC-PIR-24, TC-CON-71, TC-SET-06.
 
-PR #418.
+PR #418 by ponkritz.
 
 ## v10.36.0 — 2026-11-25
 
@@ -3838,7 +3838,7 @@ PR #418.
 
 DF-317, DF-318, SM-183, R-22; LIM-98, LIM-99; TC-PIR-13, TC-PIR-16, TC-PIR-27, TC-PIR-28, TC-PIR-29.
 
-PR #417.
+PR #417 by ponkritz.
 
 ## v10.35.0 — 2026-11-25
 
@@ -3850,7 +3850,7 @@ PR #417.
 
 DF-315, DF-316, SM-182, LIM-97; TC-PIR-25, TC-PIR-26 (UAT), TC-PIR-17.
 
-PR #416.
+PR #416 by ponkritz.
 
 ## v10.34.0 — 2026-11-25
 
@@ -3865,7 +3865,7 @@ PR #416.
 
 DF-313, DF-314, R-23, SM-181, LIM-96; TC-PIR-19…TC-PIR-24, TC-CON-71.
 
-PR #415.
+PR #415 by ponkritz.
 
 ## v10.33.0 — 2026-11-25
 
@@ -3883,7 +3883,7 @@ PR #415.
 
 DF-310, DF-311, DF-312, R-22, SM-180, LIM-94, LIM-95; TC-PIR-13…TC-PIR-18, TC-CON-70.
 
-PR #414.
+PR #414 by ponkritz.
 
 ## v10.32.0 — 2026-11-25
 
@@ -3895,13 +3895,13 @@ PR #414.
 
 DF-307, DF-308; SM-179; LIM-92; TC-OND-99, TC-OND-100, TC-OND-101, TC-OND-102.
 
-PR #413.
+PR #413 by ponkritz.
 
 ## v10.31.0 — 2026-11-25
 
 - **PI Review reads the team's two review formats** (PIR-12). "Learnings : / Struggles :" and "Learnings of the Feature / Struggles of the Feature" are split, with sub-points as bullets, numbers or one per line. The question "Whether the feature needs to be shifted to PI 26.4" is the Move heading for any PI number, and its answer (next line, after a colon or dash, or after a space when it starts with Yes / No / Partly) is shown with the PI, e.g. "Yes — two stories left · to PI 26.4".
 
-PR #412.
+PR #412 by ponkritz.
 
 ## v10.30.0 — 2026-11-25
 
@@ -3912,7 +3912,7 @@ PR #412.
 
 DF-303, DF-306; SM-177; LIM-89, LIM-91; TC-PIR-08, TC-PIR-10, TC-PIR-11 (UAT).
 
-PR #411.
+PR #411 by ponkritz.
 
 ## v10.29.0 — 2026-11-25
 
@@ -3926,7 +3926,7 @@ PR #411.
 
 DF-304, DF-305, R-21, SM-178, LIM-90; TC-CON-68 (UAT), TC-CON-69.
 
-PR #410.
+PR #410 by ponkritz.
 
 ## v10.28.0 — 2026-11-25
 
@@ -3938,7 +3938,7 @@ PR #410.
 
 DF-303; SM-177, R-05; LIM-89; TC-PIR-07…09.
 
-PR #409.
+PR #409 by ponkritz.
 
 ## v10.27.0 — 2026-11-25
 
@@ -3949,7 +3949,7 @@ PR #409.
 
 DF-301, DF-302; LIM-88; TC-QEM-10, TC-OND-98.
 
-PR #408.
+PR #408 by ponkritz.
 
 ## v10.26.0 — 2026-11-24
 
@@ -3962,24 +3962,24 @@ PR #408.
 
 DF-298, DF-299, DF-300; R-20, SM-175, SM-176; LIM-83, LIM-87; TC-PIR-01…06.
 
-PR #407.
+PR #407 by ponkritz.
 
 ## v10.25.1 — 2026-11-24
 
 **Documentation**
 - **User guide: What's new — 24 November 2026** — `docs/USER-GUIDE.md` has a new chapter after Contents that explains the changes of v10.18.1 to v10.25.0 for users, by area (Tool Validations, Release pages, Bulk creation Epics and Admin, Windchill export pages, CP): what each does, where to find it, the steps and any one-time setup. Shown on the Documentation page. Nothing in the app changes (DOC-12).
 
-PR #406.
+PR #406 by ponkritz.
 
 ## v10.25.0 — 2026-11-24
 
 - **CP: Selected month / All months** (QV-72). The CP Release page has the same toggle as the other Release pages: All months lists every release container with a QA/QE signature in any month; the counts, Pulse Check and the Monthly pack stay the header month's.
 
-PR #405.
+PR #405 by ponkritz.
 
 - **Windchill export pages: ⋯ → Upload latest export…** (CON-108). An existing Windchill export page (S&S IT, ECP, …) takes a newer CSV export from its ⋯ menu; the page, its name and its setup stay, and the import is listed in Background jobs. The ↻ button still does the same.
 
-PR #405.
+PR #405 by ponkritz.
 
 ## v10.24.0 — 2026-11-24
 
@@ -3993,13 +3993,13 @@ PR #405.
 
 DF-296, DF-297, SM-174, LIM-81, LIM-82; TC-TVL-32, TC-TVL-33, TC-TVL-09, TC-TVL-18, TC-TVL-28, TC-QV-43. A deliberate exception to UI-STANDARDS §10 (1) and (3): the Tool Validations page has no Releases table and no Show.
 
-PR #404.
+PR #404 by ponkritz.
 
 ## v10.23.0 — 2026-11-24
 
 - **Release pages: a Selected month / All months toggle** (QV-71). DP, IOCC, Content, Tool Validations, S&S IT, ECP, the Windchill pages and custom streams show the period as a toggle **Selected month | All months** instead of a drop-down that repeated the month already shown in the top bar.
 
-PR #403.
+PR #403 by ponkritz.
 
 ## v10.22.0 — 2026-11-24
 
@@ -4009,7 +4009,7 @@ PR #403.
 
 DF-292, SM-170, LIM-77; TC-TVL-26, TC-TVL-27 (UAT).
 
-PR #402.
+PR #402 by ponkritz.
 
 **Added**
 - **Tool Validations: the category of a source** (TVL-32) — **Setup → Sources → ＋ Add source…** asks a required **Category**: **Tool List** or **Validation Documents**. Only a Tool List source feeds the master list (Merge into master list…). A Validation Documents source keeps its own tab, listing its rows with every column of the source (no field mapping needed), and never adds to or changes the master list. The category is shown in Setup → Sources and changed in the source's **Edit mapping…**: changed to Validation Documents, the source stops feeding the master list and the tools it fed stay, marked **Not in source now** (nothing is deleted). Stored as `category` on the source in `tool-validations.json`; a source without it reads as a Tool List, so the sources added before behave as before. Read from the product owner's "when a user adds a tab – ask them if it's validation documents or Tools List. And only if they categorize it as Tools List use it for Master List" ("Add source + queries").
@@ -4017,7 +4017,7 @@ PR #402.
 
 DF-295, SM-173, LIM-80; TC-TVL-29, TC-TVL-30, TC-TVL-31 (UAT).
 
-PR #402.
+PR #402 by ponkritz.
 
 **Changed**
 - **Tool Validations, Azure tab: Validation Documents** (TVL-31, TVL-22, TVL-21) — the Signed documents query's table is now **Validation Documents**: one row per document, **including the documents whose Parent is not a tool of the Tools query** (e.g. a retired tool), which used to sit in a separate "Not linked to a tool" table (removed). It starts with **Tool** — the Parent's name: the tool's name and version from the Tools query, else the Parent's title read from Azure DevOps by its ID —, **Parent ID** and **Tool List (Azure)** (*Listed* or **Not in Tool List (Azure)**). Those documents are listed, **not counted** and not added to the master list; ⓘ What was counted and the table's ⓘ say so. Read from the product owner's "Name it as Validation Documents. And it should take the name of the parent Name" and "keep them in the Validation Docs, but don't do anything to the master list".
@@ -4026,7 +4026,7 @@ PR #402.
 
 DF-294, SM-172, LIM-79; TC-TVL-28, TC-TVL-18 (UAT).
 
-PR #402.
+PR #402 by ponkritz.
 
 ## v10.21.0 — 2026-11-24
 
@@ -4038,7 +4038,7 @@ PR #402.
 DF-264; TC-TVL-03, TC-TVL-20.
 - **Tool Validations two queries: every signed document counts** (TVL-21, LIM-72). Confirmed by the product owner: every document the Signed documents query returns is counted, whatever its work item type. Unlike CP, which counts only Artifacts and Documents.
 
-PR #401.
+PR #401 by ponkritz.
 
 **Added**
 - **Tool Validations: highlight tools by due date** — the **Master list** and the **Expiry list** tint each tool's row in the colour of its due date band, with the band named in the Due date cell ("≤ 30 days", "Overdue / today") and a legend above the table, so it is not shown by colour alone; an overdue tool is in the band with the fewest days, the narrowest band wins, a tool whose due date is the 24-month default (validation date + 24 months) is highlighted by that date, a tool without a due date is not (TVL-28, TVL-06).
@@ -4046,7 +4046,7 @@ PR #401.
 
 DF-291, SM-169, LIM-76; TC-TVL-24, TC-TVL-25.
 
-PR #401.
+PR #401 by ponkritz.
 
 **Added**
 - **Tool Validations — add an existing page as a tab** — Setup → Tabs → **＋ Add existing page as tab…** lists the On-Demand pages (Table, Table + Insights, On-Demand Dashboard) that are hidden from the menu and not a tab yet — a page kept hidden when its tab was removed, or left behind when an older app version dropped the tabs (LIM-70) — and makes the chosen one a tab again, with its data; once a tab it leaves the list. Same rights as ＋ Add tab… (TVL-24).
@@ -4055,20 +4055,20 @@ PR #401.
 
 TVL-16, TVL-17, TVL-18, TVL-24, TVL-25, TVL-26, PGB-03; DF-288, DF-289, DF-290; SM-164, SM-168; LIM-70, LIM-71, LIM-75; TC-TVL-11 (UAT), TC-TVL-21, TC-TVL-22, TC-TVL-23.
 
-PR #401.
+PR #401 by ponkritz.
 
 ## v10.20.0 — 2026-11-24
 
 - **Tool Validations: the count cards are on the Master list tab only, as Validations** (TVL-23). The month's cards no longer sit above every tab of the Tool Validations page; they show on the **Master list** tab, named **Validations in {Month}**, **Completed validations** and **Supported validations**, with ⓘ What was counted. The other Release pages are unchanged.
 
-PR #400.
+PR #400 by ponkritz.
 
 **Changed**
 - **Tool Validations counts from two queries** — the counting of Tool Validations changes when a second query is set up: the stream reads a **Tools** query (one row per tool: the master list and **Completed**) and a **Signed documents** query (one row per document, its Parent the tool, with approver slots: **Supported**) as two connections of the stream. A tool is a **Completed tool validation** in a month when its **completion date** falls in it — **Changed Date** (the last updated date) by default, or another date column of the Tools query chosen under Admin → Streams → Stream mapping → **Tool Validations queries** (saved in the shared settings in Git; Changed Date moves on any edit). A tool is a **Supported tool validation** when any document under it has a qualifying Quality-role signature dated in the month — CP's rule (role allowlist, a name and a date in the same approver slot, UTC). Documents whose Parent is no tool are listed as **Not linked to a tool** and not counted. The Stream mapping has a **Tool Validations · Signed documents** row with **Add query**; the panel shows which connection is which (chosen, or found by its name or columns). The Azure tab shows the month's Releases with Completed and Supported, Source data of both queries and the unlinked documents; Pulse Check, the Monthly pack and the cumulative chart use the new counts. **With one Tool Validations connection the counts stay as before** (TVL-19, TVL-20, TVL-21, TVL-22, QV-64, TVL-04, TVL-13, TVL-14).
 
 Older app versions read one connection only (LIM-73); Changed Date moves on any edit (LIM-72). DF-285, DF-286; SM-165; TC-TVL-14…TC-TVL-18.
 
-PR #400.
+PR #400 by ponkritz.
 
 ## v10.19.0 — 2026-11-24
 
@@ -4077,14 +4077,14 @@ PR #400.
 
 DF-144; TC-QV-43, TC-QV-50.
 
-PR #399.
+PR #399 by ponkritz.
 
 ## v10.18.1 — 2026-11-24
 
 - **Bulk creation Epics: a shared Epic is saved straight to Git** (QV-59). In Admin → Stream options → Bulk creation Epics, **Save to Git** on a shared Epic commits it to the shared planning data in Git at once, with no separate Save to Git step. It shows Saved or why it failed. Without a writable Git connection (not connected, read-only token, synthetic sample loaded) the shared field is disabled and says why. Your own Epic works as before.
 - **A missing bulk creation Epic needs attention** (ADM-05). Admin → Overview lists *{stream} bulk creation Epic is not set* under **Attention** instead of Optional, because that stream's Create Features stays disabled until it is mapped.
 
-PR #398.
+PR #398 by ponkritz.
 
 ## v10.18.0 — 2026-11-24
 
@@ -4094,7 +4094,7 @@ PR #398.
 
 Older app versions drop the tabs and such dashboard blocks when they save (LIM-70); the dashboards' Status uses the team default window (LIM-71). DF-283, DF-284; SM-164; TC-TVL-10…TC-TVL-13.
 
-PR #397.
+PR #397 by ponkritz.
 
 ## v10.17.0 — 2026-11-24
 
@@ -4106,7 +4106,7 @@ PR #397.
 
 DF-275; TC-TVL-03, TC-TVL-05, TC-TVL-07, TC-TVL-09, TC-QV-43.
 
-PR #396.
+PR #396 by ponkritz.
 
 ## v10.16.1 — 2026-11-24
 
@@ -4115,7 +4115,7 @@ PR #396.
 
 TC-CAP-01.
 
-PR #395.
+PR #395 by ponkritz.
 
 ## v10.16.0 — 2026-11-24
 
@@ -4128,7 +4128,7 @@ PR #395.
 
 DF-282, SM-163, LIM-69; TC-DPF-09, TC-DPF-10, TC-DPF-11.
 
-PR #394.
+PR #394 by ponkritz.
 
 **Changed**
 - **Tool Validations: Setup tab** — the Master list tab keeps the expiry tiles, the window "Expiring in the next N days", the Validation expiry table and the master list (＋ Add tool…); **Sources** (＋ Add source…, Edit mapping…, Merge into master list…, Remove) and **Team settings** (Edit…) move to a new **Setup** tab, the last one, after Azure and the source tabs. Everyone sees Setup; those who may not change it see the buttons disabled with the reason, as before. A source added there gets its tab at once; texts now point to Setup → Sources. Remembered tabs open as before (TVL-14, TVL-01, TVL-09, TVL-11).
@@ -4138,7 +4138,7 @@ PR #394.
 
 DF-275; TC-TVL-09, TC-TVL-07, TC-TVL-06, TC-TVL-05, TC-QV-43.
 
-PR #394.
+PR #394 by ponkritz.
 
 ## v10.15.1 — 2026-11-24
 
@@ -4148,7 +4148,7 @@ PR #394.
 
 DF-270, DF-271, SM-151, LIM-67; TC-GIT-18, TC-GIT-19, TC-GIT-20.
 
-PR #393.
+PR #393 by ponkritz.
 
 ## v10.15.0 — 2026-11-24
 
@@ -4158,7 +4158,7 @@ PR #393.
 
 DF-110, DF-280, SM-161; TC-QV-40, TC-ADM-03, TC-DPF-04, TC-CNB-01.
 
-PR #392.
+PR #392 by ponkritz.
 
 ## v10.14.0 — 2026-11-24
 
@@ -4168,7 +4168,7 @@ PR #392.
 
 DF-275; TC-TVL-09, TC-TVL-07 (UAT), TC-TVL-03, TC-QV-43, TC-QV-27.
 
-PR #391.
+PR #391 by ponkritz.
 
 ## v10.13.0 — 2026-11-24
 
@@ -4177,7 +4177,7 @@ PR #391.
 
 TC-TVL-07.
 
-PR #390.
+PR #390 by ponkritz.
 
 **Added**
 - **Pulse Check → Year: Completed releases, cumulative** — with Period = Year, a panel after the period table with one chart: a line per stream adding up its Completed releases from January, an All streams line and a column per month with the month's sum, switched with Per stream, All streams and Month sum (kept per person in the personal views, entry `pulse-cumulative`). Each month counts exactly as its Month tab does (DP's Completed Releases, IOCC's and CP's Completed, Content's releases, Tool Validations' tools, custom streams, the Windchill exports' releases dated in the month and the counts an Admin entered), so December's running total of a stream is the sum of its Month tabs; the Year row counts each release once, and ⓘ says why December can be higher. Months after the current one are empty. Below the chart, each month's count per stream with the Month total and the Cumulative total, with Export; streams not counted (QV-66) have no line and are not in the sums (QV-68, QV-69).
@@ -4186,7 +4186,7 @@ PR #390.
 
 DF-268, DF-269, SM-150, LIM-66; TC-QV-49 (UAT), TC-MYD-10.
 
-PR #390.
+PR #390 by ponkritz.
 
 ## v10.12.0 — 2026-11-24
 
@@ -4197,7 +4197,7 @@ PR #390.
 
 DF-267, SM-149, LIM-65; TC-QV-47 (UAT), TC-QV-48.
 
-PR #389.
+PR #389 by ponkritz.
 
 ## v10.11.0 — 2026-11-24
 
@@ -4206,7 +4206,7 @@ PR #389.
 
 TC-NAV-52.
 
-PR #388.
+PR #388 by ponkritz.
 
 **Added**
 - **Tool Validations master list** — the Tool Validations page gets the tabs **Validation expiry** and **Master list**. The master list is kept in the Git data repository (`tool-validations.json`, schema 1, validated strictly when read, saved queued and merged with the save time and user, GIT-17) and keeps every validated tool once it is listed: the tools of the Tool Validations query are appended whenever its data is fetched; another Azure DevOps query, an imported Windchill export or a Table page kept by hand are added as sources and brought in with **Merge into master list…** after a preview. The same tool from two sources is one entry (name — case, spaces and punctuation ignored — and version); a tool that leaves its source stays, marked "Not in source now" (TVL-01…TVL-05).
@@ -4215,7 +4215,7 @@ PR #388.
 
 DF-263…DF-266, SM-148, LIM-64; TC-TVL-01…TC-TVL-08.
 
-PR #388.
+PR #388 by ponkritz.
 
 ## v10.10.1 — 2026-11-24
 
@@ -4224,7 +4224,7 @@ PR #388.
 
 TC-GIT-17.
 
-PR #387.
+PR #387 by ponkritz.
 
 ## v10.10.0 — 2026-11-24
 
@@ -4236,7 +4236,7 @@ PR #387.
 
 DF-262, SM-147; TC-GIT-16, TC-GIT-06.
 
-PR #386.
+PR #386 by ponkritz.
 
 ## v10.9.0 — 2026-11-24
 
@@ -4251,7 +4251,7 @@ PR #386.
 
 DF-261, SM-146, LIM-51; TC-DOC-04, TC-DOC-01, TC-NAV-48, TC-CSP-01.
 
-PR #385.
+PR #385 by ponkritz.
 
 ## v10.8.0 — 2026-11-24
 
@@ -4262,7 +4262,7 @@ PR #385.
 
 DF-257…DF-260, SM-144, SM-145, LIM-63; TC-MYD-07 (UAT), TC-MYD-08, TC-MYD-09.
 
-PR #384.
+PR #384 by ponkritz.
 
 ## v10.7.0 — 2026-11-24
 
@@ -4276,7 +4276,7 @@ PR #384.
 
 DF-255, DF-256, SM-143, LIM-62; TC-UI-13…TC-UI-17, TC-BKL-36.
 
-PR #383.
+PR #383 by ponkritz.
 
 ## v10.6.0 — 2026-11-24
 
@@ -4291,7 +4291,7 @@ PR #383.
 
 DF-254, LIM-61; TC-CHT-58, TC-CHT-59.
 
-PR #382.
+PR #382 by ponkritz.
 
 ## v10.5.0 — 2026-11-24
 
@@ -4307,7 +4307,7 @@ PR #382.
 
 OND-73, OND-75, OND-78…OND-80 changed or retired (OND-74, OND-77, OND-80 retired); DF-220, DF-221, DF-250…DF-253; SM-120, SM-121, SM-140…SM-142; LIM-44, LIM-60; TC-OND-60 and TC-OND-63 retired, TC-OND-90…TC-OND-97.
 
-PR #381.
+PR #381 by ponkritz.
 
 **Added**
 - **Resizable KPI cards** — the KPI cards of an Insights tab sit on the 12-column chart grid, 3 × 3 each in a row above the charts as before; the owners size them with Size… or in Arrange charts (saved to Git) and move them among the charts, every viewer resizes them for themselves, and the number grows with the card (CHT-51, CHT-52, CHT-54).
@@ -4322,7 +4322,7 @@ PR #381.
 
 DF-226, DF-227, SM-125, LIM-46, LIM-47; TC-CHT-38…TC-CHT-42.
 
-PR #381.
+PR #381 by ponkritz.
 
 **Added**
 - **Narratives** — a new chart type **Narrative (text)** on the Insights tab and block type on On-Demand Dashboards: sentences in plain text about a measure (Count, Sum, Average … of a column, one currency at a time), over the same rows as the charts (the filter row or the dashboard's period, then its own filters), deterministic, without AI or any request (CHT-60, CHT-69).
@@ -4332,7 +4332,7 @@ PR #381.
 
 DF-240…DF-243, SM-130, LIM-50; TC-CHT-50…TC-CHT-57.
 
-PR #381.
+PR #381 by ponkritz.
 
 ## v10.4.0 — 2026-11-24
 
@@ -4351,7 +4351,7 @@ PR #381.
 DF-224, DF-225, SM-124, LIM-45, KB-87; TC-CAP-30, TC-CAP-31, TC-CAP-32, TC-CAP-33, TC-CAP-34.
 - A person with a leaving date still to come stays **Active** until that date ("Active since … · leaves on …") (CAP-58).
 
-PR #380.
+PR #380 by ponkritz.
 
 ## v10.3.0 — 2026-11-23
 
@@ -4361,7 +4361,7 @@ PR #380.
 
 DF-214, SM-116, LIM-40; TC-CHT-32, TC-CHT-33.
 
-PR #379.
+PR #379 by ponkritz.
 
 **Added**
 - **Chart grid: resize and drag to move** — charts on the Insights tab, On-Demand Dashboards and Team overview → Streams now sit on a 12-column grid with rows of about 40 px instead of the ⅓ / ½ / ⅔ / Full snapping: a chart is 2…12 columns wide and any number of rows high (at least 3 × 5; a summary table 4 × 4), its size shown as "8 × 6"; the others move out of the way and gaps close upward. The page's owners (a dashboard's builders) click **Arrange charts** (Dashboard: ⋯ → **Arrange on the page**): the grid's lines show and they drag a chart by ⠿ to another place or by its corner to another size — or use the keyboard (arrows on ⠿ move, arrows on the corner resize, Shift + arrows on the corner move) — and the layout is saved to Git for everyone. Everyone can still resize a chart for themselves (now by columns and rows) but not move it; on a phone every chart is full width. The sizes of before map exactly onto the grid, so nothing changes until someone arranges (CHT-43…CHT-50).
@@ -4371,7 +4371,7 @@ PR #379.
 
 DF-215, SM-117, LIM-41; TC-CHT-34…TC-CHT-37.
 
-PR #379.
+PR #379 by ponkritz.
 
 **Added**
 - **Export PDF… of the Insights and of On-Demand Dashboards** — in the ⋯ of the Insights heading and in a dashboard's page ⋯ (OND-68). The pop-up picks the charts (all, or a selection, KPI cards included), whether the active filters apply (stated under the title), A4 or Letter, portrait or landscape, and the footer's date and / or time of the export; the footer always shows the page name and "Page n of m" (OND-69, OND-71). The charts are the ones on screen, as vector graphics at their size, on white paper and never split over two pages; the date and time are in your own time zone, e.g. "24 Nov 2026, 14:32 CET"; "Sample data" in Sample (OND-70, OND-71, OND-67).
@@ -4379,7 +4379,7 @@ PR #379.
 
 DF-218, DF-219, SM-119, LIM-43; TC-OND-55…TC-OND-59.
 
-PR #379.
+PR #379 by ponkritz.
 
 **Added**
 - **Live | Sample on table pages** — every table page (Table and Table + Insights, CoNQ included) has **Data: Live | Sample** first in its page actions, per person and remembered (personal views, else this browser), Live by default. **Sample** shows 50 made-up rows generated from the page's own columns (Dropdown / Multi-select options, realistic numbers, amounts in the column's currency, dates of the last 12 months, short phrases; IDs SAMPLE-0001…), the same for the same column setup and new when a column or its options change (OND-63, OND-64).
@@ -4387,7 +4387,7 @@ PR #379.
 
 DF-216, DF-217, SM-118, LIM-42; TC-OND-51…TC-OND-54.
 
-PR #379.
+PR #379 by ponkritz.
 
 **Added**
 - **Publish standalone HTML…** — the Tool Owner and a page's co-owners can publish any table page (CoNQ included) as one self-contained, offline `.html` file: "Published by {name} on {date, time, zone}", the filters of the charts, the Insights charts and KPI cards, and every row that is not hidden with sort and search (OND-73, OND-74, OND-80). A pop-up first warns that the file contains every row of the page. Never from Sample (OND-75).
@@ -4396,7 +4396,7 @@ PR #379.
 
 DF-220…DF-223, SM-120…SM-123, LIM-44; TC-OND-60…TC-OND-65.
 
-PR #379.
+PR #379 by ponkritz.
 
 ## v10.2.0 — 2026-11-23
 
@@ -4414,7 +4414,7 @@ PR #379.
 
 DF-207…DF-210, SM-114, LIM-38, KB-84…KB-86; TC-CHT-22…TC-CHT-31.
 
-PR #378.
+PR #378 by ponkritz.
 
 **Added**
 - **Build On-Demand Dashboards** — a permission of its own in Role rights (On-Demand group; Allow, Deny or Not set; Tool Owner by default) that builds every On-Demand Dashboard: blocks, tabs and filters. "Set up On-Demand pages" no longer builds dashboards (it keeps the table pages); the page's and its group's co-owners still build theirs. The roles file is now permissions 6: an older file gives the new right to a listed Tool Owner only (CON-107, DSH-09).
@@ -4426,7 +4426,7 @@ PR #378.
 
 DF-211, DF-212, DF-213, SM-115, LIM-39; TC-DSH-13, TC-DSH-14, TC-DSH-15, TC-DSH-16.
 
-PR #378.
+PR #378 by ponkritz.
 
 **Changed**
 - **Co-owners from the Azure DevOps team** — the page and group co-owner lists also offer the members of the Time Writing team, read once when the app starts (after the start fetch) and kept for the session, so a colleague without fetched work can be picked without opening People & roles first; a refused read offers the others silently (PGB-21, PGB-18, CAP-30).
@@ -4436,7 +4436,7 @@ PR #378.
 
 DF-203…DF-206, SM-113, LIM-37; TC-GIT-14, TC-GIT-15, TC-PGB-16, TC-OND-50.
 
-PR #378.
+PR #378 by ponkritz.
 
 ## v10.1.0 — 2026-11-23
 
@@ -4450,7 +4450,7 @@ PR #378.
 
 DF-196…DF-202, SM-112, LIM-36, KB-83; TC-CHT-13…TC-CHT-21, TC-OND-49, TC-DSH-12.
 
-PR #377.
+PR #377 by ponkritz.
 
 ## v10.0.0 — 2026-11-23
 
@@ -4459,7 +4459,7 @@ PR #377.
 
 DF-193, DF-194, DF-195, SM-111, LIM-35; TC-OND-46…48.
 
-PR #376.
+PR #376 by ponkritz.
 
 **What to do:** update the app on every computer (web and desktop) first; then a Tool Owner converts each table page that several people fill at the same time with **Convert to row files…** (on the page, or **Convert…** in Admin → Pages & menu). App versions before this one cannot open a converted page.
 
@@ -4475,7 +4475,7 @@ PR #376.
 
 DF-178…DF-183, SM-106…SM-109, LIM-24, LIM-25, LIM-27, LIM-28, LIM-29; TC-OND-26…TC-OND-34, TC-PGB-15, TC-GIT-13.
 
-PR #376.
+PR #376 by ponkritz.
 
 ## v9.16.0 — 2026-11-23
 
@@ -4484,7 +4484,7 @@ PR #376.
 
 DF-190, DF-191, DF-192, SM-110, LIM-35, OI-18; TC-OND-40…45.
 
-PR #375.
+PR #375 by ponkritz.
 
 ## v9.15.0 — 2026-11-23
 
@@ -4499,7 +4499,7 @@ PR #375.
 
 DF-173…DF-177, SM-105, LIM-25, LIM-26; TC-GIT-11, TC-GIT-12, TC-PGB-12, TC-PGB-13, TC-PGB-14.
 
-PR #374.
+PR #374 by ponkritz.
 
 ## v9.14.0 — 2026-11-23
 
@@ -4511,7 +4511,7 @@ PR #374.
 
 DF-163, DF-164, DF-165, SM-102, LIM-23; TC-CHT-01…12.
 
-PR #373.
+PR #373 by ponkritz.
 
 **Changed — how you work on the On-Demand pages: every save now goes straight to Git**
 - **A row opens in a drawer** — on CoNQ and every Table / Table + Insights page, a click on a row (or Enter / Space on it) opens the row on the right: its ID, key, who added it and when, every value with its column's description, and its History; ‹ › move to the previous / next row in the table's order; Escape, × or a click beside it close it and the focus goes back to the row. On a phone it takes the full width (OND-27).
@@ -4523,7 +4523,7 @@ PR #373.
 
 DF-166, DF-167, DF-168; KB-80, KB-81, LIM-24; TC-OND-21…25. UI-STANDARDS: the Drawer is a new component type (deliberate exception, to be added to the standard).
 
-PR #373.
+PR #373 by ponkritz.
 
 ## v9.13.0 — 2026-11-23
 
@@ -4537,12 +4537,12 @@ DF-160, DF-161, DF-162, SM-101, LIM-22; TC-DSH-01…11.
 **Backlog**
 - Six follow-ups for custom streams are recorded as OI-17 (parked by the product owner).
 
-PR #372.
+PR #372 by ponkritz.
 
 **Changed**
 - **Space between charts** — the charts and tables on an On-Demand page's Insights tab, and the blocks of an On-Demand Dashboard, now have the same 18 px gap above and below as beside each other, instead of touching (OND-11).
 
-PR #372.
+PR #372 by ponkritz.
 
 ## v9.12.0 — 2026-11-23
 
@@ -4556,7 +4556,7 @@ PR #372.
 
 DF-158, DF-159, SM-100, LIM-21; TC-PGB-01…11.
 
-PR #371.
+PR #371 by ponkritz.
 
 ## v9.11.0 — 2026-11-23
 
@@ -4567,7 +4567,7 @@ PR #371.
 
 DF-155, DF-156, DF-157, SM-99, LIM-20; TC-STR-01…07.
 
-PR #370.
+PR #370 by ponkritz.
 
 ## v9.10.1 — 2026-11-23
 
@@ -4576,7 +4576,7 @@ PR #370.
 
 TC-CON-66.
 
-PR #369.
+PR #369 by ponkritz.
 
 ## v9.10.0 — 2026-11-23
 
@@ -4591,7 +4591,7 @@ PR #369.
 
 DF-152, DF-153, DF-154, SM-98, LIM-19; TC-OND-16…20.
 
-PR #368.
+PR #368 by ponkritz.
 
 ## v9.9.0 — 2026-11-23
 
@@ -4600,7 +4600,7 @@ PR #368.
 
 TC-CON-65.
 
-PR #367.
+PR #367 by ponkritz.
 
 ## v9.8.0 — 2026-11-23
 
@@ -4609,7 +4609,7 @@ PR #367.
 
 DF-151; TC-OND-15.
 
-PR #366.
+PR #366 by ponkritz.
 
 ## v9.7.0 — 2026-11-23
 
@@ -4621,7 +4621,7 @@ PR #366.
 
 DF-148, DF-149, DF-150; LIM-18; TC-OND-09…14.
 
-PR #365.
+PR #365 by ponkritz.
 
 ## v9.6.0 — 2026-11-23
 
@@ -4634,7 +4634,7 @@ PR #365.
 
 DF-145, DF-146, DF-147, SM-96, SM-97; TC-OND-01…08.
 
-PR #364.
+PR #364 by ponkritz.
 
 ## v9.5.0 — 2026-11-23
 
@@ -4651,21 +4651,21 @@ PR #364.
 
 DF-142, DF-143, DF-144; TC-QV-43, TC-QV-44, TC-QV-45, TC-QV-46.
 
-PR #363.
+PR #363 by ponkritz.
 
 ## v9.4.0 — 2026-11-23
 
 **Fixed**
 - **"Add Epics" drop-downs no longer overflow** — in the User Story template pop-up and the Monthly pack setup, a long Epic title no longer pushes the drop-down (and the table) past its box (KB-75, STT-03, PCK-02).
 
-PR #362.
+PR #362 by ponkritz.
 
 **Changed**
 - **User Story templates as a list** — Admin → Epic & Feature setup → User Story templates shows the templates as a table (Title, Description, Epics, Release Classification, Linked in, Actions) instead of cards; **Edit** and **＋ New template** open a template in a pop-up (STT-03).
 
 TC-STT-03.
 
-PR #362.
+PR #362 by ponkritz.
 
 ## v9.3.0 — 2026-11-23
 
@@ -4681,7 +4681,7 @@ PR #362.
 
 TC-QV-43, TC-QV-10, TC-QV-11, TC-QV-25, TC-QV-27, TC-QV-28, TC-QV-33, TC-CNB-01; TC-CON-54 retired.
 
-PR #361.
+PR #361 by ponkritz.
 
 ## v9.2.1 — 2026-11-23
 
@@ -4690,7 +4690,7 @@ PR #361.
 
 TC-BKL-34.
 
-PR #360.
+PR #360 by ponkritz.
 
 ## v9.2.0 — 2026-11-23
 
@@ -4699,7 +4699,7 @@ PR #360.
 
 DF-139, SM-93; TC-CON-64.
 
-PR #359.
+PR #359 by ponkritz.
 
 ## v9.1.0 — 2026-11-23
 
@@ -4709,7 +4709,7 @@ PR #359.
 
 TC-OV-15.
 
-PR #358.
+PR #358 by ponkritz.
 
 ## v9.0.0 — 2026-11-23
 
@@ -4721,7 +4721,7 @@ PR #358.
 
 DF-139, SM-93; TC-CON-63.
 
-PR #357.
+PR #357 by ponkritz.
 
 ## v8.0.0 — 2026-11-23
 
@@ -4730,21 +4730,21 @@ PR #357.
 
 TC-BKL-36.
 
-PR #356.
+PR #356 by ponkritz.
 
 **Changed**
 - **Two people saving the same shared file both keep their change** — saves to the historical hours, the default views, the KPI tracker copy, the connection backups and the Monthly pack template are queued in the order of their time (to the second) and saved as their own commits (`[saved <time>]` in the message). Before each save the file is read again from Git and the change is merged into the latest version by row, page, sheet or connection; where both changed the same entry, the later save wins. "Saved to Git — merged with a change by someone else" and "Waiting to save (N in queue)" show where the save happens; after 3 conflicting tries the change stays in the queue with Retry. The PowerPoint template cannot be merged: the later save wins and an older one is never written. Access, Epic / Feature setup, QE Mapping, the Monthly pack setup and the planning data still refuse a conflict (GIT-17, HIS-04, MYD-09, KPT-03, CON-88, PCK-08; design defaults review, decision 8).
 
 KB-73, DF-141, SM-95; TC-GIT-10.
 
-PR #356.
+PR #356 by ponkritz.
 
 **Changed**
 - **Team overview period** — Year, Quarter and Month are now multi-select drop-downs at the start of the one filter row, before Region, Role, Team member and Stream; the second period row with its chips and Whole year is gone. Several years can be chosen (none ticked = every year offered). Month depends on Quarter: it offers only the months of the chosen quarters and drops months that are no longer offered; the period is, for each year, the chosen months, else the chosen quarters, else the whole year. Reset filters also returns the period to the header month's year and quarter. A period saved earlier still opens with the same months (OV-11, OV-15, MYD-08).
 
 TC-OV-11, TC-OV-15.
 
-PR #356.
+PR #356 by ponkritz.
 
 **Changed**
 - **Business time is UTC** (owner decision 1 of the design defaults review) — UTC now decides, for everyone wherever
@@ -4768,7 +4768,7 @@ PR #356.
 
 DF-140; TC-NAV-51.
 
-PR #356.
+PR #356 by ponkritz.
 
 ## v7.62.0 — 2026-11-23
 
@@ -4777,12 +4777,12 @@ PR #356.
 
 TC-BKL-12, TC-BKL-35.
 
-PR #355.
+PR #355 by ponkritz.
 
 **Documentation**
 - **UI standard, Messages (§8)** — owner decision: the results of actions go to the top-bar **Notifications** panel, next to the running and finished background jobs, instead of into the page; warnings about the data shown, help, empty and loading states stay on the page.
 
-PR #355.
+PR #355 by ponkritz.
 
 ## v7.61.0 — 2026-11-23
 
@@ -4792,7 +4792,7 @@ PR #355.
 
 TC-BKL-01, TC-BKL-34.
 
-PR #354.
+PR #354 by ponkritz.
 
 ## v7.60.0 — 2026-11-23
 
@@ -4801,7 +4801,7 @@ PR #354.
 
 TC-SNP-02.
 
-PR #353.
+PR #353 by ponkritz.
 
 ## v7.59.0 — 2026-11-23
 
@@ -4811,7 +4811,7 @@ PR #353.
 
 DF-138; SM-92; TC-FET-11.
 
-PR #352.
+PR #352 by ponkritz.
 
 ## v7.58.0 — 2026-11-23
 
@@ -4823,7 +4823,7 @@ PR #352.
 
 TC-CON-62, TC-PCK-06.
 
-PR #351.
+PR #351 by ponkritz.
 
 ## v7.57.0 — 2026-11-23
 
@@ -4833,7 +4833,7 @@ PR #351.
 
 TC-NAV-50, TC-SET-08.
 
-PR #350.
+PR #350 by ponkritz.
 
 ## v7.56.3 — 2026-11-23
 
@@ -4843,12 +4843,12 @@ PR #350.
 **Documentation**
 - The owner's answers to the design defaults decisions 5, 7 and 10 are recorded; baseline rules and text dates in imports are in the backlog.
 
-PR #349.
+PR #349 by ponkritz.
 
 **Fixed**
 - **Person list hidden behind the Time Writing cards** — the list of the top-bar Person picker now opens over the page's sticky KPI cards instead of behind them (KB-67; NAV-48, ACT-22).
 
-PR #349.
+PR #349 by ponkritz.
 
 ## v7.56.2 — 2026-11-23
 
@@ -4856,7 +4856,7 @@ PR #349.
 - **UI uniformity agent** — a new change-team agent, `ui-uniformity`, brings pages and components in line with the UI standards (`docs/UI-STANDARDS.md`), one area at a time, without changing what they do; the read-only `review-uiux` checks the result.
 - **Design defaults review** — the product owner's answers to the review's decisions are recorded in the report (UTC throughout, access fails closed, Monthly pack status "Not set", Edit form assignee starts blank, Overloaded strictly above, read-only for a connection without a role, …); each is built as its own change.
 
-PR #348.
+PR #348 by ponkritz.
 
 ## v7.56.1 — 2026-11-23
 
@@ -4864,7 +4864,7 @@ PR #348.
 - **UI standards (draft, for approval)** — `docs/UI-STANDARDS.md` sets one way for each component type: page layout, panels, forms, pop-ups, tables, buttons, tabs and filters, messages, KPI tiles and charts, the Release pages of every stream, colours and type, and the UI defaults. Each section lists where the app differs today. Nothing in the app changes yet.
 - **UI/UX reviewer** — the independent UI/UX review now also lists every UI default (pre-ticked, pre-filled, pre-selected, first tab, default sort and filters) and checks each page against the UI standards.
 
-PR #347.
+PR #347 by ponkritz.
 
 ## v7.56.0 — 2026-11-23
 
@@ -4875,14 +4875,14 @@ PR #347.
 
 LIM-16; SM-19; DF-22; PT-13 closed; CR-P1-05, CR-P1-06 no longer apply; TC-SNP-01…03.
 
-PR #346.
+PR #346 by ponkritz.
 
 ## v7.55.1 — 2026-11-23
 
 **Documentation**
 - **Independent design defaults review** — the second report of the independent review team (`docs/reviews/2026-11-23-design-defaults-review.md`): every default value and default behaviour in the code, scripts, CI and build settings, judged for safety and against the documents — 85 findings (2 Critical, 6 High, 24 Medium, 53 Low), a full defaults register and the decisions the product owner must make. OI-11 is closed (fixed by GIT-16). Nothing in the app changes.
 
-PR #345.
+PR #345 by ponkritz.
 
 ## v7.55.0 — 2026-11-23
 
@@ -4893,7 +4893,7 @@ PR #345.
 
 DF-136, DF-137; SM-91; TC-BKL-30, TC-BKL-31, TC-BKL-32.
 
-PR #344.
+PR #344 by ponkritz.
 
 ## v7.54.4 — 2026-11-23
 
@@ -4905,28 +4905,28 @@ PR #344.
 
 KB-62…65; DF-134, DF-135; TC-UI-11, TC-UI-12, TC-GIT-09, TC-BKL-29.
 
-PR #343.
+PR #343 by ponkritz.
 
 ## v7.54.3 — 2026-11-23
 
 **Documentation**
 - **Independent UI/UX review** — the first report of the independent review team (`docs/reviews/2026-11-23-ui-ux-review.md`): the UI/UX role read every component, page and style sheet in four slices, checked them in the running app (sample data, light and dark mode, 1440px and 390px) and listed 106 findings (3 High, 43 Medium, 60 Low), ranked, with the code locations. KB-53 is reopened: some texts still point to settings pages that do not exist. Nothing in the app changes; the findings are planned as later changes.
 
-PR #342.
+PR #342 by ponkritz.
 
 ## v7.54.2 — 2026-11-22
 
 **Process**
 - **Independent review team** — seven read-only Claude Code agents for an unbiased, line-by-line review of the code: `review-lead` (plans module slices, merges and ranks the findings) and six discrete reviewers — Developer, Tester, Peer review, Code review, UI/UX and Design defaults. Every finding is a Bug, Open Item, Future Item, Improvement or Weak Design with its location and evidence; the report goes to `docs/reviews/`. Method and rules: `docs/reviews/README.md`; DEVELOPMENT-PROCESS §4.
 
-PR #341.
+PR #341 by ponkritz.
 
 ## v7.54.1 — 2026-11-22
 
 **Documentation**
 - **Code Review Backlog** — imported from `ponkritz/DemandPlanning` (`docs/CODE-REVIEW-BACKLOG.md`): 8 P1 fixes (CR-P1-01…08) and 13 Potential Bugs (CR-PB-01…13), linked from the Project Plan's Backlog; each to be confirmed against this repository before it is fixed or closed.
 
-PR #340.
+PR #340 by ponkritz.
 
 ## v7.54.0 — 2026-11-22
 
@@ -4942,7 +4942,7 @@ DF-133, SM-90; TC-BKL-28.
 
 TC-NAV-48, TC-UPD-02.
 
-PR #338.
+PR #338 by ponkritz.
 
 ## v7.53.0 — 2026-11-22
 
@@ -4952,7 +4952,7 @@ PR #338.
 
 TC-ACT-17.
 
-PR #337.
+PR #337 by ponkritz.
 
 ## v7.52.1 — 2026-11-22
 
@@ -4961,7 +4961,7 @@ PR #337.
 
 TC-NAV-48.
 
-PR #336.
+PR #336 by ponkritz.
 
 ## v7.52.0 — 2026-11-22
 
@@ -4979,7 +4979,7 @@ PR #336.
 
 TC-NAV-47, TC-NAV-48, TC-FET-10; KB-60, OI-16.
 
-PR #335.
+PR #335 by ponkritz.
 
 ## v7.51.0 — 2026-11-22
 
@@ -4989,7 +4989,7 @@ PR #335.
 
 DF-132; TC-BKL-27.
 
-PR #334.
+PR #334 by ponkritz.
 
 ## v7.50.0 — 2026-11-22
 
@@ -5002,7 +5002,7 @@ PR #334.
 
 DF-122; TC-NAV-42, TC-NAV-46.
 
-PR #318.
+PR #318 by ponkritz.
 
 ## v7.49.0 — 2026-11-21
 
@@ -5011,7 +5011,7 @@ PR #318.
 
 TC-BKL-26; DF-125.
 
-PR #333.
+PR #333 by ponkritz.
 
 ## v7.48.0 — 2026-11-21
 
@@ -5020,7 +5020,7 @@ PR #333.
 
 TC-ACT-16.
 
-PR #332.
+PR #332 by ponkritz.
 
 ## v7.47.0 — 2026-11-21
 
@@ -5029,7 +5029,7 @@ PR #332.
 
 DF-131, SM-89; TC-BKL-25.
 
-PR #331.
+PR #331 by ponkritz.
 
 ## v7.46.0 — 2026-11-21
 
@@ -5039,7 +5039,7 @@ PR #331.
 
 DF-130, SM-88; TC-BKL-24.
 
-PR #330.
+PR #330 by ponkritz.
 
 ## v7.45.1 — 2026-11-21
 
@@ -5048,7 +5048,7 @@ PR #330.
 
 TC-CI-08.
 
-PR #329.
+PR #329 by ponkritz.
 
 ## v7.45.0 — 2026-11-21
 
@@ -5057,14 +5057,14 @@ PR #329.
 
 DF-129, SM-87; TC-NAV-45.
 
-PR #328.
+PR #328 by ponkritz.
 
 ## v7.44.1 — 2026-11-21
 
 **Changed (code structure)**
 - `src/azureDevOps.ts` (1,037 lines) is split in three: `azureClient.ts` (connection settings, the transport, api-version negotiation, the write guards and the request bodies), `azureRead.ts` (iterations, the backlog fetch and its mapping, field names, team members) and `azureDevOps.ts` (the writes), which re-exports the other two so every import stays as it was. No behaviour changes; the same unit and end-to-end tests pass.
 
-PR #327.
+PR #327 by ponkritz.
 
 ## v7.44.0 — 2026-11-21
 
@@ -5073,7 +5073,7 @@ PR #327.
 
 TC-ADM-03.
 
-PR #326.
+PR #326 by ponkritz.
 
 ## v7.43.0 — 2026-11-21
 
@@ -5082,21 +5082,21 @@ PR #326.
 
 DF-128, SM-86; TC-CI-05, TC-CI-07.
 
-PR #325.
+PR #325 by ponkritz.
 
 ## v7.42.4 — 2026-11-21
 
 **Dependencies**
 - Daily package update: `source-map-js` 1.2.3 → 1.2.4 (build-time, through Vite). `pnpm audit`: no known vulnerabilities before and after. Majors not taken: Electron 45, TypeScript 7, @types/node 26; Playwright stays at 1.56.1.
 
-PR #324.
+PR #324 by ponkritz.
 
 ## v7.42.3 — 2026-11-20
 
 **Security**
 - **Content-Security-Policy** on the built app: scripts only from the app itself, no inline or evaluated scripts, no plugins or foreign form posts, frames only for the Microsoft sign-in, requests only to https hosts. It narrows script injection as a way to the PATs and Git token kept in the browser. Checked on every menu page in the browser; the desktop app is still to be opened once with it (NFR-09, KB-59).
 
-DF-127, SM-85, KB-59; TC-CSP-01. PR #323.
+DF-127, SM-85, KB-59; TC-CSP-01. PR #323 by ponkritz.
 
 ## v7.42.2 — 2026-11-20
 
@@ -5104,14 +5104,14 @@ DF-127, SM-85, KB-59; TC-CSP-01. PR #323.
 - **Sample mode writes nothing** — with the synthetic sample loaded, every write to Azure DevOps is refused before anything is sent, from any page (before, only My Tasks [Board] blocked it) (SMP-05, OI-10).
 - **Reset synthetic MVP data** asks first, names what is replaced, is recorded in History and is not offered while the planning data is stored in SharePoint (SMP-06, OI-09).
 
-DF-126, SM-84; TC-SMP-02. PR #322.
+DF-126, SM-84; TC-SMP-02. PR #322 by ponkritz.
 
 ## v7.42.1 — 2026-11-20
 
 **Changed**
 - **Faster start** — pages now load when first opened instead of all at start, and the project documents only with the Documentation page: the first download is 814 KB (237 KB compressed) instead of 2.85 MB (830 KB), about 70 % less; a page shows "Loading the page…" for a moment the first time (NFR-08).
 
-TC-PERF-01. PR #321.
+TC-PERF-01. PR #321 by ponkritz.
 
 ## v7.42.0 — 2026-11-20
 
@@ -5122,7 +5122,7 @@ TC-PERF-01. PR #321.
 **Tests**
 - E2E: a page reload with the synthetic sample now loads the sample again when the reload beat its background save (slow CI runners left New Feature disabled in TC-EPS-01).
 
-DF-125; TC-BKL-23. PR #320.
+DF-125; TC-BKL-23. PR #320 by ponkritz.
 
 ## v7.41.0 — 2026-11-20
 
@@ -5135,14 +5135,14 @@ DF-125; TC-BKL-23. PR #320.
 - **Shared connections no longer lost** — saving the stream mapping or the connections to Git merges with the shared setup instead of overwriting it with one computer's list, which had dropped connections other computers added (e.g. a second CP query) for everyone (CON-98, KB-58).
 - **Removed connections** — Settings → Streams finds connections dropped from the shared setup in the Git history and restores them, here and for everyone (CON-99).
 
-DF-123, DF-124, SM-83, KB-58; TC-BKL-22, TC-DPF-08, TC-CON-61. PR #319.
+DF-123, DF-124, SM-83, KB-58; TC-BKL-22, TC-DPF-08, TC-CON-61. PR #319 by ponkritz.
 
 ## v7.40.1 — 2026-11-20
 
 **Documentation**
 - **AGENTS.md** — instructions for coding agents other than Claude Code (e.g. Codex): follow CLAUDE.md, the checks before every push, the constraints, the roles in `.claude/agents/` as checklists, and one agent per branch and pull request (DEVELOPMENT-PROCESS.md §4, CONFIGURATION-MANAGEMENT.md).
 
-PR #317.
+PR #317 by ponkritz.
 
 ## v7.40.0 — 2026-11-20
 
@@ -5153,7 +5153,7 @@ PR #317.
 **Changed**
 - The role right *Edit Epic setup value lists* is now *Edit Epic setup value lists and User Story templates*.
 
-DF-121, SM-82; TC-STT-01, TC-STT-02. PR #316.
+DF-121, SM-82; TC-STT-01, TC-STT-02. PR #316 by ponkritz.
 
 ## v7.39.0 — 2026-11-20
 
@@ -5168,7 +5168,7 @@ DF-121, SM-82; TC-STT-01, TC-STT-02. PR #316.
 **Fixed**
 - Setup per Epic: the Epic list is at most 600px (or the window) tall with its own scroll bar, its search box stays on top and the list stays in view while the setup scrolls; on a narrow screen it is at most 320px (CON-97, KB-57).
 
-DF-120, SM-81, KB-56, KB-57; TC-DPF-06, TC-DPF-07. PR #315.
+DF-120, SM-81, KB-56, KB-57; TC-DPF-06, TC-DPF-07. PR #315 by ponkritz.
 
 ## v7.38.0 — 2026-11-20
 
@@ -5180,7 +5180,7 @@ DF-120, SM-81, KB-56, KB-57; TC-DPF-06, TC-DPF-07. PR #315.
 **Fixed**
 - **Continue** in New Feature now moves the keyboard focus to the next section only after it is shown; before, the focus could be lost when the page was slow, and section 4 could not take the focus at all (BKL-30, KB-55).
 
-DF-119, SM-80, KB-54, KB-55; TC-BKL-20, TC-BKL-21. PR #314.
+DF-119, SM-80, KB-54, KB-55; TC-BKL-20, TC-BKL-21. PR #314 by ponkritz.
 
 ## v7.37.0 — 2026-11-20
 
@@ -5188,7 +5188,7 @@ DF-119, SM-80, KB-54, KB-55; TC-BKL-20, TC-BKL-21. PR #314.
 - **Setup per Epic** — the Feature setup is redesigned as one screen per Epic (Admin → Epic & Feature setup): the Epic list with *All Epics (defaults)* first and each Epic marked *Uses defaults* or *n of 4 customized*; a preview of a new Feature; and four sections — Fields & title, Definition of Done, User Stories (Release / PU tabs for DP and IOCC), Month Task — each with one **Customize for this Epic** switch. *Use my own version* edits your own copy; one **Save to Git** saves everything. The pop-up editor, the Feature fields and Feature setup tabs and All Epic setups are replaced; old links open the new screen (CON-97; CON-96, EPS-08 retired).
 - An Epic without a setup of its own now uses **All Epics** when All Epics has anything set; with All Epics empty, New Feature still offers the built-in PU / Full Release choice (CON-95).
 
-DF-118; TC-CON-60. PR #313.
+DF-118; TC-CON-60. PR #313 by ponkritz.
 
 ## v7.36.2 — 2026-11-20
 
@@ -5196,14 +5196,14 @@ DF-118; TC-CON-60. PR #313.
 - **Feature setup** — the "All shared setups" table is removed: it showed only what each Epic set itself (an inherited DoD read as Missing) and repeated **All Epic setups** (CON-61, CON-62 retired; KB-53).
 - **Page names** — texts across the app now name the current pages: My settings, Admin → Streams, Stream options, Epic & Feature setup, People & roles, Capacity & time, Reports, Data & sharing (KB-53).
 
-PR #312.
+PR #312 by ponkritz.
 
 ## v7.36.1 — 2026-11-20
 
 **Dependencies**
 - Daily package update: @azure/msal-browser 5.29.1 → 5.30.0, electron 44.11.4 → 44.11.5. `pnpm audit`: no known vulnerabilities before or after; the minimatch overrides are still needed (without them the audit reports a moderate finding in electron-builder's dependencies). Skipped majors: Electron 45, TypeScript 7, @types/node 26; Playwright stays at 1.56.1.
 
-PR #311.
+PR #311 by ponkritz.
 
 ## v7.36.0 — 2026-11-19
 
@@ -5211,21 +5211,21 @@ PR #311.
 - **IOCC bulk Create Features uses the IOCC Feature setup** — without Release / PU sets of its own, the IOCC bulk Epic's Feature setup (its DoD and User Stories) is used, no longer DP's built-in sets; the pop-up says which it uses (QV-61, KB-52).
 - **New Feature sections** — the next section no longer waits for a click outside the box: the Definition of Done and User Stories sections end with a **Continue** button that shows the next section and moves the focus to it, as stepped forms usually do (BKL-30, KB-51).
 
-TC-BKL-19, TC-QV-42. PR #310.
+TC-BKL-19, TC-QV-42. PR #310 by ponkritz.
 
 ## v7.35.0 — 2026-11-19
 
 **Added**
 - **Choose the QE in the bulk pop-up** — in every bulk Create Features (DP, IOCC, Content) each release has a person drop-down, prefilled from the QE Mapping (Content: from Assign all), changeable per row; a release without a QE in the mapping is created once you pick one (DPF-06).
 
-TC-DPF-05. PR #309.
+TC-DPF-05. PR #309 by ponkritz.
 
 ## v7.34.0 — 2026-11-19
 
 **Changed**
 - **Epic & Feature setup** — Epic setup and Feature setup are one Admin page, starting with **All Epic setups**: every Epic with Feature fields or a Feature setup, its fields, title pattern and Feature setup at a glance, searchable, with Fields and Feature setup buttons opening that Epic. Old links open the right section (EPS-08).
 
-TC-EPS-06. PR #308.
+TC-EPS-06. PR #308 by ponkritz.
 
 ## v7.33.0 — 2026-11-19
 
@@ -5233,7 +5233,7 @@ TC-EPS-06. PR #308.
 - **On-prem fields are drop-downs** — an Epic setup field that names an on-prem field (e.g. Custom.Program) offers, in New Feature, the values of that field found in the fetched on-prem data (EPS-06).
 - **The old title fields are gone** — Feature fields are set only in Admin → Epic setup; the Feature setup no longer reads, shows or saves its title fields, and **Remove the old title fields from Git** cleans the stored files. With a Release Classification field in the Epic setup, the built-in Release Classification picker is hidden so it is not asked twice (EPS-07; CON-75, BKL-18 retired).
 
-TC-EPS-05. PR #307.
+TC-EPS-05. PR #307 by ponkritz.
 
 ## v7.32.0 — 2026-11-19
 
@@ -5243,21 +5243,21 @@ TC-EPS-05. PR #307.
 - **Search settings** — Ctrl K (⌘ K) or Search settings in the sidebar finds any setting by name or topic and opens it (ADM-03).
 - **History** — filter the changes by area and text (ADM-04). Undo is not there yet (OI-15).
 
-DF-117; OI-15; TC-ADM-01, TC-ADM-02. PR #306.
+DF-117; OI-15; TC-ADM-01, TC-ADM-02. PR #306 by ponkritz.
 
 ## v7.31.0 — 2026-11-19
 
 **Added**
 - **My naming patterns** (My settings) — your own release naming patterns for IOCC, Content and Tool Validations (never DP or CP), kept on this computer. Where you set them they replace the shared ones for you — release names, counts and figures — and **Use the shared patterns** goes back (QV-60).
 
-DF-116; SM-79; TC-QV-41. PR #305.
+DF-116; SM-79; TC-QV-41. PR #305 by ponkritz.
 
 ## v7.30.0 — 2026-11-19
 
 **Added**
 - **Feature setup in layers** — Built in → **All Epics** → the Epic's shared setup → Mine, field by field: the Feature DoD, the optional User Stories and the default estimate of the month Task can each be set on an Epic's setup or inherited from the layer above. **All Epics** (Admin → Feature setup) holds the defaults. The editor shows each field as *Set here* or *Inherited from …*, with **Override here** and **Revert to inherited**. Existing setups are unchanged (every field set) (CON-95, CON-96).
 
-DF-115; TC-CON-59, TC-CON-60. PR #304.
+DF-115; TC-CON-59, TC-CON-60. PR #304 by ponkritz.
 
 ## v7.29.0 — 2026-11-19
 
@@ -5267,7 +5267,7 @@ DF-115; TC-CON-59, TC-CON-60. PR #304.
 - **Bulk creation** (DP, IOCC, Content) applies the bulk Epic's setup: an empty Block field skips the release, an empty Warn field creates it and is listed (EPS-03).
 - Two new permissions in Role rights: **Edit the Epic setup** (Tool Owner, Admin, Scrum Master) and **Edit Epic setup value lists** (Tool Owner, Admin); an access file saved by v7.27–7.28 gets them as by default (EPS-04).
 
-DF-114; SM-78; OI-06; TC-EPS-01…04. PR #303.
+DF-114; SM-78; OI-06; TC-EPS-01…04. PR #303 by ponkritz.
 
 ## v7.28.0 — 2026-11-19
 
@@ -5278,14 +5278,14 @@ DF-114; SM-78; OI-06; TC-EPS-01…04. PR #303.
 **Added**
 - **My views** — your own read-only views on a server you already have a PAT for, under Other views in your menu; kept on this computer only (never in Git, backups or SharePoint) and never a stream, so the release figures do not change (SET-17).
 
-DF-113; SM-77; TC-SET-06, TC-SET-07. PR #302.
+DF-113; SM-77; TC-SET-06, TC-SET-07. PR #302 by ponkritz.
 
 ## v7.27.0 — 2026-11-19
 
 **Changed**
 - **Role rights as a permission matrix** — every menu area and every action is now a permission of its own, in groups (Work items in Azure DevOps, Release data, Streams, Setup, Capacity and time, People and access, Reports and sharing), and each cell is **Allow**, **Deny** or **Not set** per role. A denial wins over any other role's allow. "Change work items" is split into create, edit fields, change state / close Features, move to a Sprint or PI, enter hours, comment and bulk create, each checked before anything is sent to Azure DevOps; "Manage shared settings" is split per Settings section (capacity, rules, holidays, period control, historical hours, people, capacity roles, Monthly pack setup, table defaults, shared setup, release counts, stream options). New permissions for QE Mapping edits, table export, Monthly pack text, the shared Feature setup and View as. The matrix can be searched, and **Check access** shows for a person and a permission whether it is allowed and which roles allow or deny it. An access.json saved before this version keeps every person's rights (CON-94).
 
-DF-112; SM-76; TC-CON-58. PR #301.
+DF-112; SM-76; TC-CON-58. PR #301 by ponkritz.
 
 ## v7.26.0 — 2026-11-19
 
@@ -5295,7 +5295,7 @@ DF-112; SM-76; TC-CON-58. PR #301.
 **Fixed**
 - Monthly pack: a new bullet always takes the focus, so the first letters typed are no longer lost (KB-50).
 
-DF-111; SM-75; KB-49, KB-50; TC-CON-57. PR #300.
+DF-111; SM-75; KB-49, KB-50; TC-CON-57. PR #300 by ponkritz.
 
 ## v7.25.0 — 2026-11-19
 
@@ -5303,21 +5303,21 @@ DF-111; SM-75; KB-49, KB-50; TC-CON-57. PR #300.
 - **IOCC bulk Feature creation** — Select and Create Features on the IOCC release table, by the DP rules: release type from the release number, DoD and User Stories from the Feature setup of the IOCC bulk Epic, assigned to the QE from the QE Mapping by the release name; 100% matches cannot be selected (QV-59).
 - **Bulk creation Epics** (Settings → Stream mapping) — for DP, IOCC and Content, a shared default Epic (saved to Git) and each person's own choice (this browser), which wins; built in DP #13946, Content #22919 (QV-59).
 
-DF-110; SM-74; TC-QV-40. PR #299.
+DF-110; SM-74; TC-QV-40. PR #299 by ponkritz.
 
 ## v7.24.0 — 2026-11-19
 
 **Added**
 - **Release counts for CP, DP and IOCC** — Completed and Supported releases of the month on My dashboard, the CP / DP / IOCC pages, Pulse Check and the Monthly pack; a stream without data for the month uses the counts an Admin entered (Settings → Stream mapping → Release counts), marked as entered, else a placeholder with the reason (QV-58).
 
-DF-109; TC-QV-39. PR #298.
+DF-109; TC-QV-39. PR #298 by ponkritz.
 
 ## v7.23.0 — 2026-11-19
 
 **Added**
 - **Epics to match Features in** (Settings → Azure DevOps → Stream mapping): for DP, CP, IOCC and Content, the QMS-0025 Epics whose Features and User Stories their releases are matched to — the Board column, the DP view, the CP report and the existing-Feature check of Create Feature / bulk create; none chosen = the whole board; shared in Git (QV-57).
 
-DF-108; TC-QV-38. PR #297.
+DF-108; TC-QV-38. PR #297 by ponkritz.
 
 ## v7.22.0 — 2026-11-19
 
@@ -5328,28 +5328,28 @@ DF-108; TC-QV-38. PR #297.
 - **Time Writing: ＋ Add a new activity** is a button at the top next to Activities of and opens the form as a pop-up; the activities list keeps the full width (ACT-20; ACT-19 retired).
 - **My dashboard → My hours** says why you are not counted in the month (removed, team role not counted, Joined on / Left on, or no month Task yet) instead of showing 0h (CAP-56).
 
-DF-103, DF-107; SM-73; TC-ATM-23, TC-ACT-15, TC-CAP-28. PR #296.
+DF-103, DF-107; SM-73; TC-ATM-23, TC-ACT-15, TC-CAP-28. PR #296 by ponkritz.
 
 ## v7.21.1 — 2026-11-19
 
 **Fixed**
 - **Capacity by team Role only**: whether a person counts for capacity is decided only by their team Role in People & access (Lead and Manager not counted by default) — no longer by their app access role (Admin, People Manager, …) or the People manager tick. Capacity roles shows the team roles only (CAP-57, KB-48).
 
-TC-CAP-29. PR #295.
+TC-CAP-29. PR #295 by ponkritz.
 
 ## v7.21.0 — 2026-11-19
 
 **Added**
 - **My dashboard → Signed by me**: the releases and documents you signed as Author, Reviewer or Approver, per stream (DP, CP, IOCC, Content, Tool Validations, S&S IT, ECP) and in total, for a from–to period you choose (this month, this quarter, this year, last 12 months); your own signature date where the field has one, else the document's approval date; a release counts once you signed any one of its documents; streams without such fields are named; the documents behind the figures are listed (MYD-13).
 
-DF-106; TC-MYD-06. PR #294.
+DF-106; TC-MYD-06. PR #294 by ponkritz.
 
 ## v7.20.2 — 2026-11-19
 
 **Fixed**
 - **Time Writing: Capacity 0h for yourself** — your capacity (and My dashboard's hours) is now found under every name your work email carries on the board, not one display name; when you are not counted, the Capacity tile says why (removed, role not counted, Joined on / Left on, or no month Task yet) instead of 0h (CAP-56, KB-47).
 
-TC-CAP-28. PR #293.
+TC-CAP-28. PR #293 by ponkritz.
 
 ## v7.20.1 — 2026-11-19
 
@@ -5360,21 +5360,21 @@ TC-CAP-28. PR #293.
 - `pnpm audit`: no known vulnerabilities (the picomatch ≤ 4.0.7 advisory open in v7.15.1 is no longer reported; picomatch stays 4.0.7, reached only through the build tools).
 - This release also carries v7.20.0, whose versioned release was not published because its macOS packaging job got no runner.
 
-PR #292.
+PR #292 by ponkritz.
 
 ## v7.20.0 — 2026-11-18
 
 **Changed**
 - **Sprint check**: the Move to current PI + Sprint panel spans the page; **State checks** look like the backlog tree — each row expands to its User Stories or Tasks, and your own New User Stories can be set **Active** there (their New Feature follows) (ATM-29).
 
-DF-105; SM-72; TC-ATM-22. PR #291.
+DF-105; SM-72; TC-ATM-22. PR #291 by ponkritz.
 
 ## v7.19.0 — 2026-11-18
 
 **Added**
 - **Charts: axis names and Data labels** — every chart names its X and Y axes; a Data labels box beside each chart writes the values on it (kept per chart on this computer); Settings → Table defaults → Charts turns them on for all charts (UI-17).
 
-DF-104; TC-UI-10. PR #290.
+DF-104; TC-UI-10. PR #290 by ponkritz.
 
 ## v7.18.0 — 2026-11-18
 
@@ -5383,21 +5383,21 @@ DF-104; TC-UI-10. PR #290.
 - **Add a new activity folds** to its heading, folded until opened; the activities list then takes the full width (ACT-19).
 - **The side menu folds to icons** with « / » in its header; names on hover; kept per computer (UI-16).
 
-DF-102, DF-103; SM-71; KB-46; TC-ACT-14, TC-ACT-15, TC-UI-09. PR #289.
+DF-102, DF-103; SM-71; KB-46; TC-ACT-14, TC-ACT-15, TC-UI-09. PR #289 by ponkritz.
 
 ## v7.17.0 — 2026-11-18
 
 **Changed**
 - **My Activities is now Time Writing and Assigned to Me is now My Tasks [Board]** — in the menu, the page headings, links, help texts, access rights and documents; the pages work as before and saved settings are kept (UI-15).
 
-TC-UI-08. PR #288.
+TC-UI-08. PR #288 by ponkritz.
 
 ## v7.16.0 — 2026-11-18
 
 **Added**
 - **Zoom in the desktop app**: − / % / + in the sidebar and Ctrl − / Ctrl + / Ctrl 0 / Ctrl + wheel; **Auto** (on by default) fits the page into the window and follows resizing; a hand-set zoom turns Auto off; kept per computer (UI-14).
 
-DF-101; SM-70; TC-UI-07. PR #287.
+DF-101; SM-70; TC-UI-07. PR #287 by ponkritz.
 
 ## v7.15.1 — 2026-11-18
 
@@ -5407,7 +5407,7 @@ DF-101; SM-70; TC-UI-07. PR #287.
 **Open**
 - picomatch ≤ 4.0.7 (high, ReDoS, GHSA-fc5q-39xc-vjpf), reached only through the build tools (Vite, tinyglobby): the patched 4.0.8 is not published yet, so no override can pin it; not part of the app at run time. Checked daily.
 
-PR #286.
+PR #286 by ponkritz.
 
 ## v7.15.0 — 2026-11-17
 
@@ -5417,7 +5417,7 @@ PR #286.
 **Fixed**
 - **DP Supported Releases** counts only the releases listed for the month (each once), so it is never more than the list (QV-56).
 
-DF-99, DF-100; SM-69; TC-QV-36, TC-QV-37. PR #285.
+DF-99, DF-100; SM-69; TC-QV-36, TC-QV-37. PR #285 by ponkritz.
 
 ## v7.14.0 — 2026-11-17
 
@@ -5425,49 +5425,49 @@ DF-99, DF-100; SM-69; TC-QV-36, TC-QV-37. PR #285.
 - **Content Create Features**: tick Content releases and create their Features in one go under Epic 22919 — Release Classification NA, DoD "All Documents are approved", one "Review of Deliverables - <title>" story in the current Sprint, the Time Writing story and a 4 h month Task — all assigned to one person chosen in a pop-up (CNB-01, CNB-02, UR-30, SR-34).
 - **No duplicates in bulk creation**: in DP and Content Create Features, a release whose QMS-0025 Feature matches it 100 % cannot be selected; a similar Feature below 100 % is named in the pop-up and the release is still created (DPF-05).
 
-DF-98; SM-68; TC-CNB-01, TC-CNB-02. PR #284.
+DF-98; SM-68; TC-CNB-01, TC-CNB-02. PR #284 by ponkritz.
 
 ## v7.13.0 — 2026-11-17
 
 **Added**
 - **Type the formula (fx)** in the calculation-profile editor: the utilization formula typed as in Excel (figures in [brackets], + − * / ( ), MAX, MIN, ROUND, IF), starting from the ticks, with insert buttons and a check as you type. It drives Utilization and Planned utilization for each person, and the team figure as the formula on everyone's figures added up (CAP-55).
 
-DF-97; SM-67; TC-CAP-27. PR #283.
+DF-97; SM-67; TC-CAP-27. PR #283 by ponkritz.
 
 ## v7.12.0 — 2026-11-17
 
 **Added**
 - **DP QE and bulk Features**: the DP table shows the Release type (Major, Minor, MLD, PU from x.y.z.a), the QE from the QE Mapping and the Possible QEs from the earlier releases of the product; tick releases and Create Features makes each Feature under Epic 13946 with its type’s DoD and User Stories, the Time Writing story and Task, assigned to the QE. The Release and PU sets and the QE Mapping columns are set in Feature setup → Epic 13946 (DPF-01…04, UR-29, SR-33).
 
-DF-95, DF-96; SM-66; TC-DPF-01…04. PR #282.
+DF-95, DF-96; SM-66; TC-DPF-01…04. PR #282 by ponkritz.
 
 ## v7.11.0 — 2026-11-17
 
 **Changed**
 - **KPI tracker hidden**: the KPI tracker page is no longer in the menu or Customize menu; it stays in the build (the copy in Git is kept) until it is shown again (KPT-01).
 
-TC-KPT-01. PR #281.
+TC-KPT-01. PR #281 by ponkritz.
 
 ## v7.10.0 — 2026-11-17
 
 **Changed**
 - **DP planned releases**: a DP release without a DDT Date is now listed in the months of its Planned / ToBePlanned milestones (SFV, PRD, RPE with a date), marked "planned, not counted" in Month & Year; it is not counted as a Supported or Completed Release (QV-54).
 
-TC-QV-35. PR #280.
+TC-QV-35. PR #280 by ponkritz.
 
 ## v7.9.0 — 2026-11-17
 
 **Added**
 - **DP Month & Year**: the DP table (Release Details → DP) shows **Month & Year** — the month of each release's DDT Date, which the list filters on, or "No DDT Date" (listed only with All months) — and **Milestones** — each milestone's month and status, ✓ when Done with a date and so counted as Supported in that month — to trace releases missing from a month or a count (QV-53).
 
-TC-QV-34. PR #279.
+TC-QV-34. PR #279 by ponkritz.
 
 ## v7.8.0 — 2026-11-17
 
 **Added**
 - **KPI tracker** page (Data Insights): the team's KPI tracker Excel from SharePoint, read only, sheet by sheet. The desktop app reads it live with the company sign-in (a sign-in window; no tenant or client ID; GET only, nothing written to SharePoint); an admin's read is saved to Git as kpi-tracker.json, which everyone sees — in the browser and when SharePoint cannot be reached (KPT-01…05, IF-05, UR-28, SR-32).
 
-DF-93, DF-94; SM-65; TC-KPT-01…03. PR #278.
+DF-93, DF-94; SM-65; TC-KPT-01…03. PR #278 by ponkritz.
 
 ## v7.7.0 — 2026-11-16
 
@@ -5475,56 +5475,56 @@ DF-93, DF-94; SM-65; TC-KPT-01…03. PR #278.
 - **Changes saved to Git now reach everyone while the app is open**: the app checks Git every 5 minutes and when you come back to its window. Newer planning data (capacity, calculation profiles, resources, table defaults …) loads by itself unless you have unsaved changes; any other newer shared file (Monthly pack, QE Mapping, Access, Feature setup, connection setup …) is named in a "Newer data in Git" banner with Reload. Before, others saw your changes only after a reload or restart (GIT-15, KB-45).
 - **Table defaults and the fuzzy match threshold are shared**: they are now saved in the planning file in Git; before, they stayed in the browser where they were changed (GIT-14, UI-12, KB-45).
 
-DF-91, DF-92; SM-64; TC-GIT-07, TC-GIT-08. PR #276.
+DF-91, DF-92; SM-64; TC-GIT-07, TC-GIT-08. PR #276 by ponkritz.
 
 ## v7.6.0 — 2026-11-16
 
 **Added**
 - **Key takeaways** in the Monthly pack shows the Capabilities count in its Supported line: "Supported: … ; Capabilities (Projects & Services) = n" — the number of Features in the Capabilities bullet (PCK-12).
 
-DF-90; SM-63; TC-PCK-10. PR #275.
+DF-90; SM-63; TC-PCK-10. PR #275 by ponkritz.
 
 ## v7.5.0 — 2026-11-16
 
 **Changed**
 - **Utilization formula builder** in the calculation-profile editor: the formula is shown as Top ÷ Bottom in the profile's own names and changed by ticking terms — Top (counts as utilized, with the planned-hours source) and Bottom (taken off Funded Hours, and Standard Hours); a figure is never in both. The profiles table shows the sentence (CAP-54).
 
-DF-89; SM-62; TC-CAP-26. PR #274.
+DF-89; SM-62; TC-CAP-26. PR #274 by ponkritz.
 
 ## v7.4.0 — 2026-11-16
 
 **Added**
 - **Capabilities (Projects & Services)** bullet in the Monthly pack (Actions/Deliverables Realized): "Capabilities (Projects & Services) [n]: Feature, …" — the unique Features under the Epics chosen in Settings → Monthly pack (new Capabilities bullet: label and Epics) with actual hours (Completed Work on a month Time Writing Task) in the month, from anyone (PCK-11).
 
-DF-88; TC-PCK-09. PR #273.
+DF-88; TC-PCK-09. PR #273 by ponkritz.
 
 ## v7.3.0 — 2026-11-16
 
 **Changed**
 - **Content releases are named by the Title**: the Content page, Pulse Check (Releases, the Content quadrant, period totals), the Monthly pack and every other count use the document Title instead of a release name and number from the paths — one release per unique Title. The Content Releases table shows a Title column and no Release column; a Feature whose title holds the Title is its Time Writing Feature (QV-52).
 
-DF-87; TC-QV-33. PR #272.
+DF-87; TC-QV-33. PR #272 by ponkritz.
 
 ## v7.2.1 — 2026-11-16
 
 **Fixed**
 - Monthly pack: a long typed bullet now wraps, and its field grows to show all of it; Enter still adds the next bullet (KB-44, PCK-10).
 
-TC-PCK-08. PR #271.
+TC-PCK-08. PR #271 by ponkritz.
 
 ## v7.2.0 — 2026-11-16
 
 **Changed**
 - **Calculation profiles are all editable**: the built-in Current (v4) and Old Calculation get **Edit** like custom profiles (buckets, capacity base, Absence kinds, NPRA parts, …). A changed built-in profile keeps its place and stays the default, shows "Built-in, changed", and has **Reset to built-in** (CAP-53).
 
-DF-86; SM-60; TC-CAP-25. PR #270.
+DF-86; SM-60; TC-CAP-25. PR #270 by ponkritz.
 
 ## v7.1.1 — 2026-11-15
 
 **Changed**
 - Daily package update within the current ranges (transitive, dev): @rolldown/pluginutils 1.1.0 → 1.1.1, postcss 8.5.32 → 8.5.33; graceful-fs 4.2.11 dropped (4.2.12 only). `pnpm audit`: no known vulnerabilities before or after; the minimatch overrides stay. Not updated (new majors): Electron 45, TypeScript 7, @types/node 26; Playwright stays pinned at 1.56.1 (the pre-installed browser).
 
-PR #269.
+PR #269 by ponkritz.
 
 ## v7.1.0 — 2026-11-14
 
@@ -5533,7 +5533,7 @@ PR #269.
 - **Terms per calculation profile**: a profile now also chooses which leave kinds make up its **Absence** (unticked leave is ignored, not deducted) and whether its **NPRA Hours** include NPRA-tagged hours and/or Training; **Names** gives every profile, built-in ones included, its own names for Utilization, Funded Hours, Absence, NPRA Hours, Available hours and Project work, used by the cards, columns, charts and formula. Built-in profiles include everything: no figure changes (CAP-52, CAP-45).
 - "Contractual hours" is now **Funded Hours** and the setting "Working hours per day" is **Funded hours per day** (CAP-45).
 
-DF-85; SM-59; TC-CAP-24. PR #268.
+DF-85; SM-59; TC-CAP-24. PR #268 by ponkritz.
 
 ## v7.0.0 — 2026-11-14
 
@@ -5541,7 +5541,7 @@ DF-85; SM-59; TC-CAP-24. PR #268.
 - **People & access takes names and work emails from Azure DevOps**: the members of the Time Writing connection's team (read automatically when the page opens and after every refresh; ↻ Read the team again) and everyone Assigned To a fetched work item. Names and emails are shown read-only and are no longer typed; **Add a person** and **Add team members from Azure DevOps** are gone — add someone to the team in Azure DevOps and refresh. A person without an email in Azure DevOps is flagged; an email saved before is used until Azure has one. The app access role and the capacity roles link people by the Azure email (CAP-51, CAP-30, CAP-29, CAP-49; CAP-31 retired).
 - The People table shows only setup (name, email, app access role, region, role, reports to, employment, Remove); the month figures (status, utilization, hours, available, streams) are on the Team overview and Pulse Check. People with settings who are not in Azure DevOps (historical hours, added by name earlier) are listed apart under "Not in Azure DevOps", their settings kept.
 
-Major version: adding people moves from the app to Azure DevOps (the way users work changes); no data is changed. DF-84; SM-58; LIM-15; TC-CAP-22, TC-CAP-23 (UAT day 9). PR #267.
+Major version: adding people moves from the app to Azure DevOps (the way users work changes); no data is changed. DF-84; SM-58; LIM-15; TC-CAP-22, TC-CAP-23 (UAT day 9). PR #267 by ponkritz.
 
 ## v6.3.1 — 2026-11-14
 
@@ -5551,42 +5551,42 @@ Major version: adding people moves from the app to Azure DevOps (the way users w
 **Fixed**
 - Monthly pack: the new bullet now takes the focus without an extra render (a lint warning from v6.3.0, react set-state-in-effect; no change in behaviour, TC-PCK-08).
 
-PR #266.
+PR #266 by ponkritz.
 
 ## v6.3.0 — 2026-11-13
 
 **Changed**
 - **Monthly pack bullets with +**: the text boxes of the 2x2 and the Performance Pulse are replaced by bullets. Every bullet has a **+** that adds a new bullet right below it, and **+ Add bullet** adds one at the end of the box — Actions/Deliverables Realized now takes typed bullets too. Type in place, Enter adds the next one, ✕ removes one. The slides (.pptx, Copy) show each bullet where it was added. Save to Git saves the month's bullets and their place (`anchors` in monthly-pack/<month>.json); files saved before keep their typed lines at the end of each box (PCK-10).
 
-DF-83; SM-57; KB-43; TC-PCK-08. PR #265.
+DF-83; SM-57; KB-43; TC-PCK-08. PR #265 by ponkritz.
 
 ## v6.2.1 — 2026-11-13
 
 **Changed**
 - Daily package update within the current ranges: rolldown 1.2.18 → 1.2.19 (transitive, the bundler of vite; dev). Its WebAssembly fallback binding now resolves @napi-rs/wasm-runtime 1.2.6 with @emnapi 2.0.0-beta.2 (installed only on platforms without a native binding; not on Windows, macOS or Linux x64/arm64). `pnpm audit`: no known vulnerabilities before or after; the minimatch overrides stay. Not updated (new majors): Electron 45, TypeScript 7, @types/node 26; Playwright stays pinned at 1.56.1 (the pre-installed browser). SWBOM regenerated; the new platform-specific rolldown 1.2.19 bindings, @napi-rs/wasm-runtime 1.2.6, @emnapi 2.0.0-beta.2 / 2.2.0 and @tybys/wasm-util 0.10.4 are MIT (read with `npm view`).
 
-PR #264.
+PR #264 by ponkritz.
 
 ## v6.2.0 — 2026-11-12
 
 **Changed**
 - **New Feature on one page, section by section** instead of Next / Back pages: only section 1 (Feature) shows at first, and each section appears when the one before it is done: Definition of Done once section 1 is filled, User Stories once the DoD was checked (clicked into and left), Estimates for the month once the User Stories were chosen and left. The section to fill now is highlighted with what is missing or how to go on; done sections are ticked. Save is at the bottom; Enter in a field no longer creates the Feature (BKL-29).
 
-DF-82; TC-BKL-19. PR #263.
+DF-82; TC-BKL-19. PR #263 by ponkritz.
 
 ## v6.1.0 — 2026-11-12
 
 **Changed**
 - **New Feature in four steps**: 1 Feature (Parent Epic, title, Assigned to, PI → Sprint, Release Classification, Target date), 2 Definition of Done, 3 User Stories, 4 Estimates for the month (Original Estimate, Completed Work, and a summary). Next opens the following step only when this one is filled and names what is missing; Back and the step buttons keep what was entered; Save is only on the last step, and Enter on an earlier step moves on instead of creating the Feature. Complete Feature children is unchanged (BKL-29).
 
-DF-82; TC-BKL-19. PR #262.
+DF-82; TC-BKL-19. PR #262 by ponkritz.
 
 ## v6.0.1 — 2026-11-12
 
 **Changed**
 - Daily package update within the current ranges: electron 44.11.0 → 44.11.1, vite 8.3.7 → 8.3.8 (both dev). `pnpm audit`: no known vulnerabilities before or after; the minimatch overrides stay. Not updated (new majors): Electron 45, TypeScript 7, @types/node 26; Playwright stays pinned at 1.56.1 (the pre-installed browser).
 
-PR #261.
+PR #261 by ponkritz.
 
 ## v6.0.0 — 2026-11-11
 
@@ -5595,42 +5595,42 @@ PR #261.
 - **Remove** asks whether the person **left the team** (on a date; earlier months unchanged) or is **not part of the team** (left out of every month, restorable), and offers to remove their app access too (CAP-48).
 - **Capacity roles**: which team roles and app access roles count for capacity. **Lead, Manager and People Manager are no longer counted by default** — they get no capacity and their hours leave the utilization figures; Pulse Check and People & access name them. Everyone else employed in the month and not removed counts (CAP-50).
 
-Major version: who counts for capacity changes on install (team figures of past months change too unless they are locked — lock presented months before updating) and the Settings pages change. DF-80, DF-81; SM-56; TC-CAP-22 (UAT day 9). PR #260.
+Major version: who counts for capacity changes on install (team figures of past months change too unless they are locked — lock presented months before updating) and the Settings pages change. DF-80, DF-81; SM-56; TC-CAP-22 (UAT day 9). PR #260 by ponkritz.
 
 ## v5.3.2 — 2026-11-11
 
 **Changed**
 - Daily package update within the current ranges: @vitejs/plugin-react 6.2.1 → 6.3.0, electron 44.10.2 → 44.11.0, fake-indexeddb 6.2.7 → 6.2.8, oxlint 1.92.0 → 1.93.0, vite 8.3.6 → 8.3.7 (all dev). `pnpm audit`: no known vulnerabilities before or after; the minimatch overrides stay. Not updated (new majors): Electron 45, TypeScript 7, @types/node 26; Playwright stays pinned at 1.56.1 (the pre-installed browser). SWBOM regenerated; the new platform-specific oxlint 1.93.0 and rolldown 1.2.18 bindings are MIT (read with `npm view`).
 
-PR #259.
+PR #259 by ponkritz.
 
 ## v5.3.1 — 2026-11-09
 
 **Fixed**
 - Settings → Capacity & periods → Insight thresholds: each insight is named once (no longer repeated on every threshold row) and the separate Built-in column, which repeated the values, is gone; the built-in value shows under a value only while editing or where it differs (CAP-47).
 
-PR #258.
+PR #258 by ponkritz.
 
 ## v5.3.0 — 2026-11-09
 
 **Added**
 - **Insight thresholds** (Settings → Capacity & periods → Insight thresholds): the limits behind the Team overview insights — month-end forecast (±10%), plan accuracy (15% error, ±20% bias), stream momentum (3-month windows, ±20%, 8 h), resilience (80% / 90%), unusual months (±50%, 8 h, 3 months), plan health colours (75 / 50), persistent overload (3 months) and concentration (top 20%) — are set by roles that manage shared settings, shared in Git and audited, with ranges and the built-in value beside each. The insight texts and Definitions show the values in use. The built-in values are the ones used so far, so nothing changes until they are edited (CAP-47).
 
-DF-79; SM-55; TC-CAP-21 (UAT day 9). PR #257.
+DF-79; SM-55; TC-CAP-21 (UAT day 9). PR #257 by ponkritz.
 
 ## v5.2.0 — 2026-11-09
 
 **Added**
 - **Bucket rules** (Settings → Capacity & periods → Bucket rules): the title words for Unplanned Leave, Sick Leave and PTO, the title words for Training under the absence Epic, and the Training and Other NPRA tags are now set by roles that manage shared settings, shared in Git and audited. A draft shows its effect on the month (Absence hours, Training, Other NPRA, Project work: saved vs draft) before saving; *Use built-in words* restores the defaults. The built-in rules are the words used so far, so no figure changes until the rules are edited. Locked months keep their figures (CAP-46).
 
-KB-42 (accepted): My Activities still recognises a person's leave and training stories by the built-in words. DF-78; SM-54; TC-CAP-20 (UAT day 9). PR #255.
+KB-42 (accepted): My Activities still recognises a person's leave and training stories by the built-in words. DF-78; SM-54; TC-CAP-20 (UAT day 9). PR #255 by ponkritz.
 
 ## v5.1.1 — 2026-11-09
 
 **Changed**
 - Clearer names for the utilization figures on every page (Pulse Check, Team overview, Settings → Resources, the profile editor and the formulas): Contractual hours, Absence hours, Available hours, **Project work** (was Work), **Training** (was Trainings), Other NPRA, Common activities, **Total planned** (was Planned / Plan h), **Total actual** (was Utilized), **Actual utilization** (was Utilization) and Planned utilization. "Actual" always means Completed Work, "planned" Original Estimate. No figure changes; the Old Calculation tab keeps its names (CAP-45, CAP-38, CAP-39).
 
-TC-CAP-19. PR #254.
+TC-CAP-19. PR #254 by ponkritz.
 
 ## v5.1.0 — 2026-11-09
 
@@ -5640,7 +5640,7 @@ TC-CAP-19. PR #254.
 **Changed**
 - Settings → Capacity & periods: *Funded hours per day* is now called **Working hours per day**; the formulas say "working days employed × Working hours per day (8h)" (CAP-02).
 
-DF-77; SM-53; TC-CAP-18 (UAT day 9). PR #253.
+DF-77; SM-53; TC-CAP-18 (UAT day 9). PR #253 by ponkritz.
 
 ## v5.0.0 — 2026-11-09
 
@@ -5652,7 +5652,7 @@ DF-77; SM-53; TC-CAP-18 (UAT day 9). PR #253.
 **Fixed**
 - Saving *Edit capacity settings* no longer drops the period control's lock days and month locks (KB-41).
 
-Major version: the capacity settings shared in Git gain the profiles and locked figures. An older version ignores them and drops them if it saves the capacity settings, so everyone who changes shared settings should update first. DF-75, DF-76; SM-52; TC-CAP-16, TC-CAP-17 (UAT day 9). PR #252.
+Major version: the capacity settings shared in Git gain the profiles and locked figures. An older version ignores them and drops them if it saves the capacity settings, so everyone who changes shared settings should update first. DF-75, DF-76; SM-52; TC-CAP-16, TC-CAP-17 (UAT day 9). PR #252 by ponkritz.
 
 ## v4.2.1 — 2026-11-09
 

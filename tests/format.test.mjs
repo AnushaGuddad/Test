@@ -37,7 +37,7 @@ test('NAV-53, NAV-58: QMS-0025 under Home (in no group), My dashboard in My Work
   assert.ok(!pageGroups.includes('Home'))
   assert.equal(pageMeta('mydash').group, 'My Work', 'NAV-58: My dashboard is in My Work')
   assert.equal(pageMeta('health').group, 'Data & governance')
-  assert.deepEqual(pages.filter((page) => page.group === 'Data & governance').map((page) => page.id), ['snapshots', 'health', 'docs'], 'Backlog Health right before Documentation')
+  assert.deepEqual(pages.filter((page) => page.group === 'Data & governance').map((page) => page.id), ['snapshots', 'githistory', 'health', 'docs'], 'Backlog Health right before Documentation')
   assert.deepEqual(pages.filter((page) => page.group === 'I&D Board'), [], 'no built-in page in I&D Board')
   assert.ok(pageGroups.includes('I&D Board'), 'the group stays for the pages added to it (PGB-02)')
   // The collapsed state: I&D Board's old key and the old Release Details sub-lists are dropped; the others are kept, once each.

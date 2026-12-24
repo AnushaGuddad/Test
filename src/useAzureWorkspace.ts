@@ -5,11 +5,13 @@ import { countedTransport, guardSampleWrites, isCloudBase, type AzureConfig, typ
 import { dependencyFields, fetchAzureWorkItems, mapAzureWorkItem, mergeAzureWorkItems, parseAzureProjectUrl, readFieldNames, savedBoard, sameAzureScope, type AzureFetchResult } from './azureRead'
 import type { PageProps } from './pages/types'
 import type { AppState, AzureWorkItem } from './domain'
-import { loadAzurePat, saveAzurePat, forgetAzurePat, listAzureConnectionProfiles, loadAzureConnectionProfile, saveAzureConnectionProfile, forgetAzureConnectionProfile, composeAzureUrl, collectionUrlFrom, type AzureConnectionProfile, type AzureConnectionProfileSummary, type AzureConnectionRole, loadServerPat, serverKey, tokenOnServer } from './azureCredentials'
+import { loadAzurePat, saveAzurePat, forgetAzurePat, listAzureConnectionProfiles, loadAzureConnectionProfile, saveAzureConnectionProfile, forgetAzureConnectionProfile, composeAzureUrl, collectionUrlFrom, type AzureConnectionProfile, type AzureConnectionProfileSummary, type AzureConnectionRole, loadServerPat, saveKnownServer, saveServerPat, serverKey, tokenOnServer } from './azureCredentials'
 import { normalizeReleaseSourceSettings } from './releaseSettings'
 import { approvalDateFrom, checkWorkItemQuery, defaultReleaseQuery, fetchReleaseSource, projectQuery, runWorkItemQuery, withAncestors } from './releaseQuery'
 import { utcMonthKey } from './businessTime'
-import { fetchAllOrder, fetchAllResult } from './fetchOrder'
+import { fetchAllOrder, fetchAllResult, notReached, onPremAtStart, onPremResult } from './fetchOrder'
+import { planServerMove, type ServerPlace } from './serverEdit'
+import { streamOfProfile } from './streams'
 import { columnName, pickFields, queryLayout } from './queryView'
 import { duplicateOf, markResetApplied, promoteToTimeWriting, removeAllConnections } from './viewDefinitions'
 import { recordJob } from './backgroundJobs'
@@ -318,7 +320,7 @@ export function useAzureWorkspace(store: PageProps['store'], onFetched?: { curre
     if (!profile.token.trim()) {
       if (role === 'time-tracking') setFetchProblem('No PAT in this browser for the Time Writing connection.')
       if (await fallBackToGit(id, 'No PAT in this browser')) return false
-      statusFor(id, { state: 'error', message: 'No PAT in this browser: this view shows the data the desktop app saved to Git. Add the PAT in Settings to fetch here.' }); return false
+      statusFor(id, { state: 'error', message: 'No PAT in this browser: this view shows the data saved to Git. Add the PAT in Settings to fetch here.' }); return false
     }
     statusFor(id, { state: 'busy', message: 'Fetching…' })
     // SPD-01, SPD-02: this fetch is measured — its own request counter (in its transport) and the long tasks from here
@@ -491,6 +493,46 @@ export function useAzureWorkspace(store: PageProps['store'], onFetched?: { curre
     return { targets: targets.length, ok, skipped, notFetched }
   }
 
+  // FET-29: at start, after the cloud fetch and the data saved in Git, the on-premises stream connections with a PAT here
+  // are fetched too. Each server is asked first with one small read: a server that does not answer (no VPN) is left
+  // out quietly and the data already here stays.
+  function onPremPlan() {
+    const onPrem = listAzureConnectionProfiles().filter((profile) => profile.baseUrl && !isCloudBase(profile.baseUrl) && profile.role !== 'time-tracking')
+    const groups = onPremAtStart(onPrem.map((profile) => ({ id: profile.id, server: serverKey(profile), stream: Boolean(streamOfProfile(profile)), hasPat: Boolean(loadAzureConnectionProfile(profile.id)?.token.trim()), fetchedAt: store.state.azureSources?.find((source) => source.connectionId === profile.id)?.fetchedAt })), Date.now())
+    return { onPrem, groups }
+  }
+  const onPremStreamsDue = () => onPremPlan().groups.length > 0
+  async function fetchOnPremStreams(progress?: (text: string) => void) {
+    const { onPrem, groups } = onPremPlan()
+    let ok = 0, total = 0
+    const notFetched: string[] = [], unreached: string[] = []
+    for (const { server, ids } of groups) {
+      const first = loadAzureConnectionProfile(ids[0])!
+      try { await runWorkItemQuery(connectionConfig(first), first.token, 'SELECT [System.Id] FROM WorkItems WHERE [System.TeamProject] = @project AND [System.Id] < 1') }
+      catch (failure) { if (notReached(failure instanceof Error ? failure.message : String(failure))) { unreached.push(new URL(server).hostname); continue } }
+      for (const id of ids) {
+        const profile = onPrem.find((entry) => entry.id === id)!
+        total += 1; progress?.(`Fetching ${profile.viewName || profile.reason}…`)
+        if (await fetchConnection(id)) ok += 1; else notFetched.push(profile.viewName || profile.reason)
+      }
+    }
+    return onPremResult(ok, total, notFetched, unreached)
+  }
+
+  // CON-257: Edit server — every connection on the server gets the new address; the PAT typed for it is saved for the new
+  // server and never taken from the old one. All or nothing: the plan throws before anything is saved.
+  function moveServer(oldKey: string, to: ServerPlace, newPat: string) {
+    const plan = planServerMove(oldKey, to, listAzureConnectionProfiles())
+    if (!plan.same && !newPat.trim()) throw new Error('Enter the PAT for the new address. The PAT of the old address is never sent there.')
+    for (const profile of plan.profiles) saveAzureConnectionProfile({ ...profile, token: tokenOnServer(loadAzureConnectionProfile(profile.id), plan.key) })
+    saveKnownServer(to)
+    if (newPat.trim()) saveServerPat(plan.key, newPat)
+    const active = plan.profiles.find((profile) => profile.id === activeConnectionProfileId)
+    setConnectionProfiles(listAzureConnectionProfiles())
+    if (active) selectConnectionProfile(active.id)
+    return plan
+  }
+
   // Writes a fetched Time Writing result to the app cache, replacing the previous Azure cache for that scope.
   function storeFetched(result: AzureFetchResult, how: string) {
     store.update((draft) => {
@@ -546,7 +588,7 @@ export function useAzureWorkspace(store: PageProps['store'], onFetched?: { curre
     return replaced
   }
 
-  return { fetchProblem, clearFetchProblem: () => setFetchProblem(null), removeAllConnectionsHere, reloadConnectionProfiles, makeTimeWriting, projectUrl, changeProjectUrl, team, setTeam, pat, setPat, creatorEmail, setCreatorEmail, role, setRole, connectionStatus, saveConnection, removeConnection, fetchConnection, loadFromGit: (id: string) => loadFromGit(id), canLoadFromGit, fetchFailures, connectionResult: (id: string): ConnectionStatus | undefined => lastStatus.current[id], fetchAll, fetchTimeWriting, fetchCloud, testConnection, applyWorkItems, isSample, loadSampleData, connectionProfiles, activeConnectionProfileId, selectConnectionProfile, saveConnectionProfile, forgetConnectionProfile, busy, error, setError, message, setMessage, preview, setPreview, discardPreview, saved, items, config, needsScopedRefresh, fetchPreview, refresh, lastRefreshed, rememberPat, forgetPat, featureCreated, savePreview, saveTimeWritingEffort }
+  return { fetchProblem, clearFetchProblem: () => setFetchProblem(null), removeAllConnectionsHere, reloadConnectionProfiles, makeTimeWriting, projectUrl, changeProjectUrl, team, setTeam, pat, setPat, creatorEmail, setCreatorEmail, role, setRole, connectionStatus, saveConnection, removeConnection, fetchConnection, loadFromGit: (id: string) => loadFromGit(id), canLoadFromGit, fetchFailures, connectionResult: (id: string): ConnectionStatus | undefined => lastStatus.current[id], fetchAll, fetchTimeWriting, fetchCloud, onPremStreamsDue, fetchOnPremStreams, moveServer, testConnection, applyWorkItems, isSample, loadSampleData, connectionProfiles, activeConnectionProfileId, selectConnectionProfile, saveConnectionProfile, forgetConnectionProfile, busy, error, setError, message, setMessage, preview, setPreview, discardPreview, saved, items, config, needsScopedRefresh, fetchPreview, refresh, lastRefreshed, rememberPat, forgetPat, featureCreated, savePreview, saveTimeWritingEffort }
 }
 
 export type AzureWorkspace = ReturnType<typeof useAzureWorkspace>
