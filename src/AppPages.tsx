@@ -37,7 +37,7 @@ import type { HistoryStore } from './useHistory'
 import type { RecordsSetupStore } from './useRecordsSetup'
 import type { useLoadJobs } from './useLoadJobs'
 import type { useToolValidationsEnv } from './useToolValidationsEnv'
-import { AdminPage, BacklogHealthPage, BoardPage, BritePage, CustomDashboardPage, DashboardPage, HomeAddRow, DocsPage, KpiTrackerPage, MyActivitiesPage, MyDashboardPage, MyPiReviewPage, MyWorkPage, OnDemandPage, PagesMenuPage, PiGroupsSection, PiReviewPage, PiReviewSetupSection, PulseCheckPage, QueryTablePage, RecordsPage, SprintCheckPage, TeamCapacityPage, WindchillExportImport, WindchillPage, isRecordsPage } from './appModules'
+import { AdminPage, BacklogHealthPage, BoardPage, BritePage, CustomDashboardPage, DashboardPage, HomeAddRow, DocsPage, MyActivitiesPage, MyDashboardPage, MyPiReviewPage, MyWorkPage, OnDemandPage, PagesMenuPage, PiGroupsSection, PiReviewPage, PiReviewSetupSection, PulseCheckPage, QueryTablePage, RecordsPage, SprintCheckPage, TeamCapacityPage, WindchillExportImport, WindchillPage, isRecordsPage } from './appModules'
 
 type WindchillView = WindchillWorkspace['views'][number]
 type RecordKind = 'risks' | 'improvements' | 'initiatives'
@@ -86,7 +86,6 @@ export function AppPages({ askedRow, closeAskedRow, linkPages, page, pageReads, 
     {page === 'brite' && <BritePage />}
     {isRecordsPage(page) && <RecordsPage kind={page} git={git} name={saverName} email={saverEmail} viewingAs={Boolean(access.viewingAs)} isSample={azure.isSample || git.isSample} manage={manageOf[page]} fields={recordsOn[page].fields} people={my.people} items={azure.items} version={recordsVersion} views={personalViews} azure={azure}
       onRecord={() => page === 'risks' ? setRiskOpen(true) : setRecordOpen(page)} />}
-    {page === 'kpitracker' && <KpiTrackerPage git={git} canManage={access.can('storage.shared')} who={my.me.name || 'Admin'} />}
     {page === 'ondemand' && onDemandPage && kindOf(menu.layout, onDemandPage.id) === 'dashboard' && <CustomDashboardPage key={onDemandPage.id} git={git} store={onDemand} pageId={onDemandPage.id} menu={menu} viewer={viewer} views={personalViews} onOpen={openOnDemand} addPageReason={addPageReason(viewer, menu.layout, placementOf(menu.layout, onDemandPage.id).group)} onAddPage={() => setAddPageFor(placementOf(menu.layout, onDemandPage.id).group)} hours={{ items: reportAzure.items, settings: dashboardHoursSettings, allowed: access.sees('insights'), sample: reportAzure.isSample }} publisherName={publisherName} tools={toolDatasetList} azure={dashboardAzure} />}
     {/* PGB-24: a Table (Query) page — its rows read from a saved Azure DevOps query with the viewer's own PAT, read only. */}
     {page === 'ondemand' && onDemandPage && kindOf(menu.layout, onDemandPage.id) !== 'dashboard' && onDemandPage.source && <QueryTablePage key={onDemandPage.id} git={git} store={onDemand} pageId={onDemandPage.id} onOpen={openOnDemand} kind={kindOf(menu.layout, onDemandPage.id)} menu={menu} viewer={viewer} addPageReason={addPageReason(viewer, menu.layout, placementOf(menu.layout, onDemandPage.id).group)} onAddPage={() => setAddPageFor(placementOf(menu.layout, onDemandPage.id).group)} views={personalViews} azure={dashboardAzure} />}

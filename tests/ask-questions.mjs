@@ -122,7 +122,6 @@ const second = [
   q('how', 'how do I add a comment to a review of my feature', 'write-the-pi-review-in-the-app-from-pi-264', 'c:My PI Review'),
   q('where', 'Where do I type my email address?', 'your-work-email'),
   q('where', 'where can I see who changed a setting', 'change-log', 'git-history', 'c:Git history', 'c:Data & history', 'data--history'),
-  q('where', 'where is the KPI tracker', 'kpi-tracker'),
   q('where', 'Where do I download the data behind a chart?', 'see-the-rows-behind-a-chart', 'chart-options'),
   q('where', 'where do admins change the colours of the app', 'look--feel', 'c:Design defaults', 'settings:design'),
   q('why', 'Why is the app so slow to load?', 'see-how-fast-connections-git-storage-and-pages-are', 'troubleshooting-and-faq'),

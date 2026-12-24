@@ -40,7 +40,7 @@ const recordTasks = (page: 'risks' | 'improvements' | 'initiatives'): Task[] => 
   ['Manage team records', `${page}.manage`], ['Edit insights', `${page}.insights`], exportTable,
 ]
 export const pageTasks: Record<Page, Task[]> = {
-  home: [], admin: [], docs: [['Search documents']], kpitracker: [],
+  home: [], admin: [], docs: [['Search documents']],
   mydash: [['Set the default layout', 'layout.defaults']],
   teamcapacity: [['Compare planned and actual hours'], publish, exportTable],
   overview: [['Review workload'], publish, exportTable],

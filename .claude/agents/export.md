@@ -1,6 +1,6 @@
 ---
 name: export
-description: Owns the app's export features of the Demand Planning app — CSV exports (formula neutralising), JSON backups, Git and SharePoint snapshots of view data, Windchill export handling and the Monthly pack .pptx — their formats, schemas, round trips and safety. Use when a change adds, removes or alters anything the app writes to a file, Git or SharePoint, or reads back from one.
+description: Owns the app's export features of the Demand Planning app — CSV exports (formula neutralising), JSON backups, Git snapshots of view data, Windchill export handling and the Monthly pack .pptx — their formats, schemas, round trips and safety. Use when a change adds, removes or alters anything the app writes to a file or Git, or reads back from one.
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
 
@@ -24,7 +24,7 @@ You are the **Export** specialist of the I&D Quality Demand Planning agent team.
   dropped). A changed format reads the previous version or says clearly that it cannot.
 - Never write a PAT, Git token or connection secret into any export, backup, snapshot or Git file; check with a test.
 - CSV cells starting with `= + - @` (and tab / CR) stay neutralised.
-- Data read back from Git or SharePoint must not silently replace newer or differently-fetched local data (e.g. a
+- Data read back from Git must not silently replace newer or differently-fetched local data (e.g. a
   snapshot fetched with another query is not applied — CON-77).
 - Analysis files go to the Git data repository (Storage), never to this source repository.
 - Name the format change for `security` (R-04, R-05, R-13, R-14, R-15, R-18) and `dfmea` in your report.

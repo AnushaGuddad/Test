@@ -79,7 +79,7 @@ export const actions = [
   // it lists and also to every role that holds "PI Review: post the review of a Feature" or "PI Review: set up the review
   // form" there (who could conduct before keeps it).
   { key: 'pireview.conduct', group: 'Reports and sharing', label: 'PI Review Meeting: conduct (build, download, arrange and hide slides)', legacy: 'pireview.conduct', since: 10 },
-  // PUB-03 (permissions 12): publish a report page (Team Capacity, Team overview, the KPI tracker, a stream's Release page,
+  // PUB-03 (permissions 12): publish a report page (Team Capacity, Team overview, a stream's Release page,
   // Backlog Health) as an interactive HTML file — on the pages whose menu area the person sees (PUB-02). The
   // starting matrix: Tool Owner, Admin, Product Owner and Scrum Master. A file older than permissions 12 gives it as the
   // starting matrix does to the roles it lists.
@@ -101,7 +101,7 @@ export const actions = [
   { key: 'pack.text', group: 'Reports and sharing', label: 'Monthly pack: edit the text', legacy: '*' },
   { key: 'pack.setup', group: 'Reports and sharing', label: 'Monthly pack: setup (lines, KPIs)', legacy: 'settings.manage' },
   { key: 'layout.defaults', group: 'Reports and sharing', label: 'Table, chart and page defaults, Get started links', legacy: 'settings.manage' },
-  { key: 'storage.shared', group: 'Reports and sharing', label: 'Shared setup in Git, master data, audit, KPI tracker', legacy: 'settings.manage' },
+  { key: 'storage.shared', group: 'Reports and sharing', label: 'Shared setup in Git, master data, audit', legacy: 'settings.manage' },
   // BRD-02 (permissions 16): add, end and remove the team's broadcasts (broadcasts.json in Git). The starting matrix: Tool
   // Owner and Admin. A file older than permissions 16 gives it as the starting matrix does to the roles it lists.
   { key: 'broadcast.manage', group: 'Reports and sharing', label: 'Broadcasts: add, end and remove notices shown to the team', legacy: 'broadcast.manage', since: 16 },

@@ -122,7 +122,7 @@ test('TC-DOC-14: the Data flow document shows its chart from the build', async (
   const facts = await chart.evaluate((element) => ({ src: element.currentSrc, fits: element.getBoundingClientRect().width <= element.parentElement.getBoundingClientRect().width + 1 }))
   assert.ok(facts.src.startsWith(new URL(app.url).origin) || facts.src.startsWith('data:image/svg+xml'), 'a file of the build')
   assert.equal(facts.fits, true, 'inside the page')
-  assert.equal(await page.locator('.docs-panel table').first().locator('tbody tr').count(), 11, 'one row per number')
+  assert.equal(await page.locator('.docs-panel table').first().locator('tbody tr').count(), 10, 'one row per number')
   assert.deepEqual(errors, [])
   await context.close()
 })

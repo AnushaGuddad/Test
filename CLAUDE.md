@@ -33,7 +33,7 @@ pnpm test:e2e:changed   # after build:web: the scenarios of what changed (CI-24)
 
 ## Constraints
 
-- PATs stay in browser / desktop local storage; never in Git, backups or SharePoint. One PAT per server.
+- PATs stay in browser / desktop local storage; never in Git or backups. One PAT per server.
 - Writes go to dev.azure.com only; on-premises servers are read-only (web app and desktop proxy).
 - The desktop updater downloads only from the fixed `desktop-latest` release and verifies SHA-256 — of the built-in repository, or (MOV-05, MOV-06) of the repository Admin → App address names, only in a build with the repository variable `ALLOW_UPDATE_SOURCE_CHANGE=true` and after the person confirms it in the desktop app's own dialog.
 
@@ -41,14 +41,14 @@ pnpm test:e2e:changed   # after build:web: the scenarios of what changed (CI-24)
 
 Eight Claude Code agents in `.claude/agents/` share the work of a change (see `docs/DEVELOPMENT-PROCESS.md` §4):
 `requirement-gathering` (lead: requirement rows, README, KNOWN-ISSUES, hand-off brief, final checklist), `settings`
-(the app's Settings area), `export` (CSV, backups, Git / SharePoint snapshots, Monthly pack .pptx), `test-protocol`
+(the app's Settings area), `export` (CSV, backups, Git snapshots, Monthly pack .pptx), `test-protocol`
 (TEST-PLAN, UAT-PLAN, VERIFICATION-PLAN), `automation-testing` (unit and E2E tests, running the checks), `dfmea`
 (DFMEA.md), `security` (review and SECURITY-ASSESSMENT.md) and `ui-uniformity` (brings pages in line with
 `docs/UI-STANDARDS.md`, one area at a time). Start with `requirement-gathering` when a change adds or changes requirement rows, a
 write path, a trust boundary or an import / export format; run the specialists its brief names (agents do not start
 other agents); finish with the lead's checklist. A smaller change (a fix inside one function, a document correction)
 may skip the team: do each role's part yourself, as `AGENTS.md` describes, and still run `security` when it touches a
-write, credentials, Git or SharePoint storage, a format or a trust boundary. Open questions go to
+write, credentials or Git storage, a format or a trust boundary. Open questions go to
 the user before any specialist starts.
 
 A separate **independent review team** of seven read-only agents (`review-lead`, `review-developer`, `review-tester`,
