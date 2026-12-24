@@ -106,9 +106,8 @@ a Notice as intro); the Windchill pages (S&S IT, ECP) have no `Page` wrapper.
 
 **Today:** the required fields of the forms carry the \* and each form its legend (UI-41); a title typed in the
 form's header box without a label (New Feature, New User Story, Edit) is tinted but has no \*. Most settings edit inline; three save on every change; five places put the primary first; more than eight
-verbs for the main action; ~9 hand-built error boxes; 154 of 174 disabled buttons do not say why. Eleven Epic pickers
-in eight files differ from the Epic picker rule (KNOWN-ISSUES OI-22), and there is no shared searchable select for one
-value yet: the first change that needs one adds it to `src/components` and to the forms skill.
+verbs for the main action; ~9 hand-built error boxes; 154 of 174 disabled buttons do not say why. Every Epic is chosen with the one picker (UI-85): `EpicSelect` or `EpicsSelect`
+(`src/components/EpicPicker.tsx`).
 
 ## 4. Pop-ups
 
@@ -153,6 +152,10 @@ Approved by the product owner on 2026-11-23.
 ## 4c. Guided tour
 
 **§4c Guided tour** (approved 2026-12-06). A tour of the app on its real pages (TOUR-01…TOUR-09) uses `GuidedTour` (`components/GuidedTour.tsx`) — never a `Modal` and never hand-built. Each step opens its page the way a click in the menu does, **highlights** one element (the rest of the screen dimmed with `--overlay`, the element outlined with `--accent`) and shows a small **pop-up next to it** — below it, else above it, kept inside the window, at most 360 px wide and the screen width less 16 px on a phone; when the element is not shown, the pop-up is **centred** over the dimmed screen. The pop-up: eyebrow **"Step n of m"**, the step's title (sentence case), one or two sentences that name the highlighted element, then **Skip tour** (`text-button`) on the left and **Back** (`ghost`, not on step 1) and **Next** — **Finish** on the last step — (`primary`) on the right. A layer under the pop-up takes every click, so the page behind cannot be used during a tour. **Finish, Skip tour and Escape end the tour at once — nothing asks first** (a tour changes nothing, so there is nothing to lose). Keyboard and screen reader as §4: `role="dialog"`, `aria-modal`, the name "Guided tour, step n of m: {title}" and the text as its description; focus on Next / Finish on every step, Tab stays inside, and the focus returns to what had it before. The highlight's and the pop-up's **position** are the one inline `style` allowed (they follow the element, §11); no movement when the system asks for reduced motion. A tour writes nothing; it stores only that it has been shown. **A step points at the exact button or field it names** (TOUR-10, product owner 2026-12-06) — never a whole page or the whole top bar — found by `findTourTarget` (its selector, plus the start of the element's name where several match), and its text says what clicking it does; the tour itself clicks nothing.
+
+## 4d. Split screens
+
+**§4d Split screens.** A page with a list on the left and its item on the right has a **divider** between them that the person drags. It is a focusable vertical `role="separator"` with a name ("Width of the …"), `aria-valuenow` and its limits; ← → move it, Shift moves it further, Home / End go to the limits, a double-click restores the default. The width is kept in this browser, not shared. Below 900 px the parts stand under each other without a divider. Use it for one list and its editor (Setup per Epic, CON-163); one record of a table is a drawer (§4a), the sections of a page are the section index (§7).
 
 ## 5. Tables
 
@@ -586,6 +589,7 @@ wrong for a real case as an Improvement to the standard.
 
 | Date | Change | Approved by |
 |---|---|---|
+| 2026-12-24 | §4d **Split screens** added, as built for Setup per Epic (CON-163); §3 the one **Epic picker** in use everywhere (UI-85); §5 one shared **Rows drawn at most** and row count (UI-86). | Product owner ("Finish all pending work"), 2026-12-24 |
 | 2026-12-21 | §5 Tables: **Column options** — one column settings design on every table (`ColumnOptions`): the board's Column Options pop-up becomes the default and replaces the inline Columns panel of `DataTable`; one label "Column options", Apply / Cancel, Show all, ↑ ↓ and drag, the view for everyone inside it ("There are 2 Different Column Settings across the App - 1 is Column Options and other one is Columns .. I want to make the Design of Column Options as the Default.", "All tables at once", UI-76). | Product owner, 2026-12-19 / 2026-12-21 |
 | 2026-12-21 | §12 UI defaults: **one on-screen date and number format** — every date and number on screen through the helpers of `src/format.ts` (also time of day, numbers, percentages and amounts), the **number style** 1,234.5 / 1.234,5 / 1 234,5 in Admin → Design defaults → Dates & numbers, set by the Tool Owner for everyone (no person's own), exports in their machine form, and a static test against formatting by hand (UI-80, UI-81). ("One on-screen date and number format, chosen by the Tool Owner") | Product owner, 2026-12-21 |
 | 2026-12-21 | §5 Tables: **Wrap text uses the table's full width** — with Wrap text on the table fills its box and no text block in a cell keeps its own width cap ("it has to take the width of the element's size", UI-78, KB-369). | Product owner, 2026-12-21 |

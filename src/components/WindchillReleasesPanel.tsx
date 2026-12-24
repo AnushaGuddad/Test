@@ -118,7 +118,7 @@ export function WindchillReleasesPanel({ view, rows, columns, git, month, scope 
       sort={{ id: sort.key, desc: sort.desc }} onSort={(next) => setSort({ key: next.id as SortKey, desc: next.desc })}
       expand={(entry) => open === entry.key ? <><ul>{entry.documents.map((doc, index) => <li key={index}>{doc.name}</li>)}</ul>{entry.locations.length > 0 && <ul className="muted">{entry.locations.map((location) => <li key={location}>{location}</li>)}</ul>}</> : null} />}
     {fromLocation && result.locations.length > 0 && <details className="dp-counted" open={showLocations} onToggle={(event) => setShowLocations((event.target as HTMLDetailsElement).open)}><summary>{result.locations.length} unique location{result.locations.length === 1 ? '' : 's'}</summary>
-      <DataTable id={`windchill-locations:${view.id}`} columns={locationColumns} rows={result.locations} rowKey={(entry) => entry.location} exportName={`${fileName}-locations`} limit={500} /></details>}
+      <DataTable id={`windchill-locations:${view.id}`} columns={locationColumns} rows={result.locations} rowKey={(entry) => entry.location} exportName={`${fileName}-locations`} /></details>}
     {result.unmatched.length > 0 && <details className="dp-counted"><summary>{result.unmatched.length} document{result.unmatched.length === 1 ? '' : 's'} without a release {fromLocation ? 'in the Location' : 'number in the name'}</summary><ul>{[...new Set(result.unmatched)].slice(0, 200).map((text, index) => <li key={index}>{text}</li>)}</ul>{result.unmatched.length > 200 && <p className="muted">First 200 shown.</p>}</details>}
   </TablePanel>
 }

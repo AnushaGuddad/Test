@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { AzureWorkItem } from '../domain'
 import { completeFeatureFromSetup, createFeatureWithMonthHours, addUserStory, typedHoursProblem, utcMonthLabel, HierarchyCreationError, withFeatureDoD, readAzureIterations, storyPriorities, todaysIterationPairs, futureIterationPairs, writableSprint, betweenSuffix, type AzureIteration, type IterationPair, type AzureConfig, type FeatureInput, type MonthHours } from '../azureDevOps'
+import { SearchSelect } from './SearchSelect'
 import { Modal, Info, Notice, RequiredLegend, RequiredMark } from './ui'
 import { PersonPicker } from './PersonPicker'
 import { assignablePeople } from '../myWork'
@@ -328,7 +329,7 @@ export function FeatureEditor({ mode, items, config, savedPat = '', me, canChoos
       <section className="nf-section">
         {parent && <h3>Feature</h3>}
         {!parent && <p className="muted nf-hint">Start with the Parent Epic: it decides the title fields, the Acceptance Criteria and the User Stories offered.</p>}
-        <label><span className="field-label">Parent Epic<RequiredMark /></span><select required aria-label="Parent Epic" disabled={creating} value={parent?.key ?? ''} onChange={(event) => chooseEpic(epicOptions.find((item) => item.key === event.target.value) ?? null)} autoFocus={!parent}><option value="">Choose the parent Epic…</option>{epicOptions.map((epic) => <option value={epic.key} key={epic.key}>#{epic.id} · {epic.title}</option>)}</select>{dp && parentChoice === undefined && (dp.epic ? <small className="muted">The Digital Platform bulk creation Epic, as Create Features uses it.</small> : <small className="warning-text">{dp.epicNote}</small>)}</label>
+        <label><span className="field-label">Parent Epic<RequiredMark /></span><SearchSelect required label="Parent Epic" listLabel="Epics" disabled={creating} value={parent?.key ?? ''} options={epicOptions.map((epic) => ({ value: epic.key, label: `#${epic.id} ${epic.title}` }))} placeholder="Choose the parent Epic…" empty="No Epic matches" onChange={(key) => chooseEpic(epicOptions.find((item) => item.key === key) ?? null)} />{dp && parentChoice === undefined && (dp.epic ? <small className="muted">The Digital Platform bulk creation Epic, as Create Features uses it.</small> : <small className="warning-text">{dp.epicNote}</small>)}</label>
         {parent && <>
           {dp?.warning && <Notice tone="warning">{dp.warning}</Notice>}
           {fieldsElsewhere && <p className="muted">The {setupSource === 'personal' ? 'shared' : 'your own'} setup of this Epic has title fields ({otherSetup!.titleFields!.map((field) => field.label).join(', ')}); this form uses {setupSource === 'personal' ? 'your own' : 'the shared'} setup. <button type="button" className="text-button" disabled={creating} onClick={switchSetup}>{setupSource === 'personal' ? 'Use the shared setup' : 'Use my own setup'}</button></p>}

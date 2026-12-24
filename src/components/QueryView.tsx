@@ -75,7 +75,7 @@ export function QueryView({ name, items, columns, orderBy = [], unresolved = [],
     {unresolved.length > 0 && <Notice tone="warning">{columns?.length ? "Not shown" : "Showing the default columns"}: {unresolved.map((entry) => `“${entry}”`).join(", ")} {unresolved.length === 1 ? "is" : "are"} not a field of this project. Check the spelling in the query (reference name such as System.Title, or the field name such as Assigned To), then refresh.</Notice>}
     {formulas.notices}
     {/* UI-07…12: the table follows the shared design default (resize, move, choose columns, wrap, density, Export). */}
-    <DataTable id={`query:${name}`} columns={tableColumns} rows={shown} rowKey={(item) => item.key} exportName={name} limit={500} oneLine columnsExtra={formulas.columnsExtra}
+    <DataTable id={`query:${name}`} columns={tableColumns} rows={shown} rowKey={(item) => item.key} exportName={name} oneLine columnsExtra={formulas.columnsExtra}
       sort={sort[0] ? { id: sort[0].ref, desc: Boolean(sort[0].desc) } : null} onSort={(next) => setSort([{ ref: next.id, desc: next.desc }])}
       toolbar={<div className="button-row" role="group" aria-label={`${name} filters`}>
         {withSummary && <>

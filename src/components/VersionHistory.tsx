@@ -30,6 +30,6 @@ export function VersionHistory({ source }: { source: string }) {
       <input type="search" placeholder="Search…" aria-label="Search the version history" value={text} onChange={(event) => setText(event.target.value)} />
       <button type="button" className="ghost" onClick={() => { setChosen([]); setText('') }}>Reset filters</button>
     </div>
-    <DataTable id="version-history" columns={columns} rows={shown} rowKey={(row) => row.version} exportName="Version history" defaultSort={{ id: 'version', desc: true }} limit={300} empty={rows.length ? 'No version matches the filters.' : 'No release notes in this build.'} />
+    <DataTable id="version-history" columns={columns} rows={shown} rowKey={(row) => row.version} exportName="Version history" defaultSort={{ id: 'version', desc: true }} empty={rows.length ? 'No version matches the filters.' : 'No release notes in this build.'} />
   </TablePanel>
 }

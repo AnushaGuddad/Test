@@ -137,7 +137,7 @@ export function PiReviewPage({ sees, azure, store, self, git, history, windchill
 
   // PIR-03: the PI's Features, with their Epic.
   const rows: Row[] = useMemo(() => { const byId = new Map(items.map((item) => [item.id, item])); return piFeatures(items, pi, { absenceEpicId, withStories }).map((item) => ({ item, epic: epicOf(items, item, byId) })) }, [items, pi, absenceEpicId, withStories])
-  const epicOptions: [string, string][] = [...new Map(rows.map((row) => [row.epic ? String(row.epic.id) : '', row.epic ? row.epic.title || `#${row.epic.id}` : 'No Epic'])).entries()].sort((a, b) => a[1].localeCompare(b[1]))
+  const epicOptions: [string, string][] = [...new Map(rows.map((row) => [row.epic ? String(row.epic.id) : '', row.epic ? `#${row.epic.id} ${row.epic.title}`.trim() : 'No Epic'])).entries()].sort((a, b) => a[1].localeCompare(b[1]))
   const stateOptions = stateOptionsOf(rows.map((row) => row.item))
   // PIR-16: the Assigned to filter, from the Features' Assigned To ('' for nobody).
   const personOptions: [string, string][] = [...new Set(rows.map((row) => row.item.assignedTo.trim()))].sort((a, b) => a.localeCompare(b)).map((name) => [name, name || 'Unassigned'])
@@ -205,7 +205,7 @@ export function PiReviewPage({ sees, azure, store, self, git, history, windchill
   </>
   const toolbar = <span className="people-filters pir-filters">
     {piPicker}
-    <MultiSelect label="Epic" options={epicOptions} value={filters.epics} onChange={(value) => setFilters({ ...filters, epics: value })} />
+    <MultiSelect label="Epic" search options={epicOptions} value={filters.epics} onChange={(value) => setFilters({ ...filters, epics: value })} />
     <ProductOwnerFilter filter={owners} />
     <MultiSelect label="State" options={stateOptions} value={filters.states} onChange={(value) => setFilters({ ...filters, states: value })} />
     <MultiSelect label="Assigned to" options={personOptions} value={filters.people} onChange={(value) => setFilters({ ...filters, people: value })} />

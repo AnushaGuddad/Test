@@ -5,6 +5,8 @@ import { bulkEpicFor, bulkEpicMissing, bulkSharedBlocked, bulkStreamNames, loadM
 import { normalizeReleaseSourceSettings } from '../releaseSettings'
 import type { PageProps } from '../pages/types'
 import type { GitStorage } from '../useGitStorage'
+import { boardEpics } from '../epicChoices'
+import { EpicSelect } from './EpicPicker'
 import { Notice, Panel, WriteBlocked } from './ui'
 
 // QV-59: Per stream (DP, IOCC, Content), the Epic its Create Features works under: a shared default (managers; saved to
@@ -28,7 +30,7 @@ export function BulkEpicsPanel({ store, items, canManage, git }: { store: PagePr
   const [mine, setMine] = useState(() => loadMyBulkEpics())
   const [drafts, setDrafts] = useState<Record<string, string>>({})
   const title = (id?: number) => { const epic = id ? items.find((item) => item.id === id && item.workItemType === 'Epic') : undefined; return epic ? `#${epic.id} ${epic.title}` : id ? `#${id} (not on the loaded board)` : '—' }
-  const valid = (text: string) => text.trim() === '' || /^\d{1,9}$/.test(text.trim())
+  const epics = boardEpics(items)
   const draftOf = (key: string, value?: number) => drafts[key] ?? (value ? String(value) : '')
   const saveShared = (stream: BulkStream, text: string) => store.update((state) => {
     const settings = normalizeReleaseSourceSettings(state.releaseSourceSettings)
@@ -46,8 +48,8 @@ export function BulkEpicsPanel({ store, items, canManage, git }: { store: PagePr
         const sharedKey = `shared:${stream}`, mineKey = `mine:${stream}`
         const sharedText = draftOf(sharedKey, shared[stream]), mineText = draftOf(mineKey, mine[stream])
         return <tr key={stream}><td><strong>{streamLabel(stream)}</strong></td>
-          <td><input aria-label={`${streamLabel(stream)} shared bulk Epic`} inputMode="numeric" placeholder="Epic ID" disabled={!canManage || !!blocked} value={sharedText} onChange={(event) => setDrafts({ ...drafts, [sharedKey]: event.target.value })} />{canManage && !blocked && drafts[sharedKey] != null && <button type="button" className="ghost" disabled={!valid(sharedText) || git?.status === 'saving'} onClick={() => { saveShared(stream, sharedText); setPending({ stream, id: sharedText.trim() ? Number(sharedText) : undefined }); setDrafts(({ [sharedKey]: _drop, ...rest }) => rest) }}>Save to Git</button>}</td>
-          <td><input aria-label={`${streamLabel(stream)} my bulk Epic`} inputMode="numeric" placeholder="Epic ID" value={mineText} onChange={(event) => setDrafts({ ...drafts, [mineKey]: event.target.value })} />{drafts[mineKey] != null && <button type="button" className="ghost" disabled={!valid(mineText)} onClick={() => { saveMine(stream, mineText); setDrafts(({ [mineKey]: _drop, ...rest }) => rest) }}>Save</button>}</td>
+          <td><EpicSelect label={`${streamLabel(stream)} shared bulk Epic`} epics={epics} clear="Not set" anyId disabled={!canManage || !!blocked} value={Number(sharedText) || undefined} onChange={(id) => setDrafts({ ...drafts, [sharedKey]: id ? String(id) : '' })} />{canManage && !blocked && drafts[sharedKey] != null && <button type="button" className="ghost" disabled={git?.status === 'saving'} onClick={() => { saveShared(stream, sharedText); setPending({ stream, id: sharedText.trim() ? Number(sharedText) : undefined }); setDrafts(({ [sharedKey]: _drop, ...rest }) => rest) }}>Save to Git</button>}</td>
+          <td><EpicSelect label={`${streamLabel(stream)} my bulk Epic`} epics={epics} clear="Not set" anyId value={Number(mineText) || undefined} onChange={(id) => setDrafts({ ...drafts, [mineKey]: id ? String(id) : '' })} />{drafts[mineKey] != null && <button type="button" className="ghost" onClick={() => { saveMine(stream, mineText); setDrafts(({ [mineKey]: _drop, ...rest }) => rest) }}>Save</button>}</td>
           <td>{title(used.epicId)}<small className="muted"> · {used.source === 'mine' ? 'mine' : used.source === 'shared' ? 'shared' : 'not set'}</small></td></tr>
       })}
     </tbody></table></div>

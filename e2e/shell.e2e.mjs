@@ -1,6 +1,6 @@
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
-import { actionRow, cachedRoles, closeColumnOptions, infoText, loadSample, sampleOnGitState, navigate, openColumnOptions, openGitStorage, openPage, openPerson, openSampleOnGit, openSection, peopleSource, profileItem, rolesFile, startApp, text, toggleFilter, openPiSetup } from './helpers.mjs'
+import { actionRow, cachedRoles, closeColumnOptions, infoText, loadSample, sampleOnGitState, navigate, openColumnOptions, openGitStorage, openPage, openPerson, openSampleOnGit, openSection, peopleSource, profileItem, rolesFile, startApp, text, toggleFilter, openPiSetup, chooseEpic } from './helpers.mjs'
 import { fakeGitHub } from './fakeGitHub.mjs'
 import { defaultGitRepository } from '../src/gitStorage.ts'
 // UI-84: the app's own confirmation pop-up (not the browser's box): wait for it by its question, click its action.
@@ -1701,13 +1701,16 @@ test('TC-QV-38: Stream mapping → Epics to match Features in — per stream, ch
   const panel = dialog.locator('.feature-epics')
   await panel.waitFor()
   assert.match(await text(panel), /Whole board \(no Epic chosen\)/)
-  await panel.locator('.feature-epics-list input[type=checkbox]').first().check()
+  await panel.getByRole('button', { name: /^Epics to match Features in:/ }).click()
+  await panel.locator('.multi-option input').first().check()
+  await panel.getByRole('button', { name: /^Epics to match Features in:/ }).click()
   assert.match(await text(panel), /1 Epic chosen/)
   await dialog.getByRole('button', { name: 'Done' }).click()
   await dialog.waitFor({ state: 'detached' })
   assert.match(await text(dpRow), /1 Epic\b/, 'the row shows the Epics chosen')
   await dpRow.getByRole('button', { name: 'Epics to match Digital Platform Features in' }).click()
-  await panel.getByRole('button', { name: 'Clear: whole board' }).click()
+  await panel.getByRole('button', { name: /^Epics to match Features in:/ }).click()
+  await panel.getByRole('button', { name: 'Whole board', exact: true }).click()
   assert.match(await text(panel), /Whole board \(no Epic chosen\)/)
   assert.deepEqual(errors, [])
   await context.close()
@@ -1728,7 +1731,7 @@ test('TC-QV-40: Streams → Bulk creation — shared and my own Epic per stream 
   assert.equal(await panel.getByLabel('Interoperability shared bulk Epic').isDisabled(), true, 'shared: disabled without a writable Git')
   assert.equal(await text(panel.getByRole('note')), 'Connect Git storage first: the shared Epic is saved straight to Git.')
   // SET-71: my own Epic is a column of the same table.
-  await panel.getByLabel('Interoperability my bulk Epic').fill('21001')
+  await chooseEpic(panel, 'Interoperability my bulk Epic', '21001')
   await row('Interoperability').getByRole('button', { name: 'Save' }).click()
   await row('Interoperability').filter({ hasText: /#21001.*mine/ }).waitFor()
   assert.equal(await page.evaluate(() => localStorage.getItem('demand-planning-bulk-epics-v1')), '{"IOCC":21001}', 'mine stays in this browser')
@@ -1759,7 +1762,7 @@ test('TC-QV-40: Admin → Overview flags a stream without a bulk creation Epic f
   const panel = page.locator('.bulk-epics')
   await panel.waitFor()
   const row = (stream) => panel.getByRole('row', { name: new RegExp(`^${stream}`) })
-  await panel.getByLabel('Digital Platform shared bulk Epic').fill('21000')
+  await chooseEpic(panel, 'Digital Platform shared bulk Epic', '21000')
   await row('Digital Platform').getByRole('button', { name: 'Save to Git' }).click()
   // GIT-43: the first save of the planning data writes its part files (setup/) in one commit.
   await panel.locator('.notice', { hasText: 'Saved to example/storage · 7 files in setup/' }).waitFor()

@@ -430,7 +430,7 @@ const shots = {
     await page.getByRole('button', { name: '＋ New Feature' }).first().click()
     const form = page.locator('form.nf-form')
     await form.waitFor()
-    await form.getByLabel('Parent Epic').selectOption({ index: 1 })
+    await form.getByRole('combobox', { name: 'Parent Epic' }).click(); await form.getByRole('option').first().click()
     await shot(page, 'new-feature', { target: page.getByRole('dialog').filter({ has: form }) })
     await context.close()
   },
