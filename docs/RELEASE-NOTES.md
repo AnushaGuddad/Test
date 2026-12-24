@@ -2,6 +2,15 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v22.31.0 — 2026-12-24
+
+- **One place for connections and tokens** (CON-260): My settings → **Connections** replaces "Servers and PATs", the Git storage box and Admin → Streams → Connections. Each row has your token field.
+- **The Tool Owner edits the address** (CON-261, CON-257): Server URL and organization are in **Edit…**; everything on the server follows, for everyone.
+- **Mandatory or Optional** (CON-261): set per server; a mandatory one is a required step of Get started.
+- **Get started can be switched off for everyone** (NAV-102): a checkbox below the table. The Setup button still opens it.
+
+PR #343 by ponkritz.
+
 ## v22.30.0 — 2026-12-24
 
 **Changed**
