@@ -746,11 +746,10 @@ const shots = {
   },
   async admin(app) {
     const { page, context } = await open(app)
-    const admin = async (label, file, tab) => { await navigate(page, label); if (tab) await page.getByRole('tab', { name: tab }).click(); await shot(page, file) }
+    const admin = async (label, file) => { await navigate(page, label); await shot(page, file) }
     await admin('Overview', 'admin-overview')
     await admin('Streams', 'streams')
     await admin('Capacity & time', 'capacity-time')
-    await admin('Data & history', 'history', 'Changes')
     await profileItem(page, 'Look & feel')
     await page.locator('header.topbar h1').waitFor()
     await shot(page, 'look-and-feel')

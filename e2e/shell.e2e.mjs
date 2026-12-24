@@ -898,7 +898,7 @@ test('TC-SET-06: Admin lists the shared setup pages, My settings opens from your
   await navigate(page, 'Data & history')
   assert.equal(await text(page.locator('header.topbar h1')), 'Data & history')
   const sections = page.getByRole('tablist', { name: 'Sections' })
-  assert.deepEqual((await sections.getByRole('tab').allInnerTexts()).map((label) => label.trim()), ['Other views', 'Connections in Git', 'Historical hours', 'Changes', 'Git history', 'Backup and restore', 'Demo data'])
+  assert.deepEqual((await sections.getByRole('tab').allInnerTexts()).map((label) => label.trim()), ['Other views', 'Connections in Git', 'Historical hours', 'Git history', 'Backup and restore', 'Demo data'])
   await sections.getByRole('tab', { name: 'Other views' }).click()
   assert.match(await text(page.locator('.scope-line')), /Yours or everyone’s/)
   // Another page and back: the section shown last is remembered.
@@ -1998,7 +1998,7 @@ test('TC-CON-64: before the roles load, the buttons that write to Azure DevOps a
   await allowed.context.close()
 })
 
-test('TC-SMP-02: Reset synthetic MVP data (Data & history → Demo data) asks first and is recorded in History', async () => {
+test('TC-SMP-02: Reset synthetic MVP data (Data & history → Demo data) asks first and is recorded in Latest changes', async () => {
   const { page, context, errors } = await openPage(app, { roles: true })
   await openSection(page, 'Data & history', 'Demo data')
   const reset = page.getByRole('button', { name: 'Reset synthetic MVP data' })
@@ -2006,12 +2006,12 @@ test('TC-SMP-02: Reset synthetic MVP data (Data & history → Demo data) asks fi
   const ask = page.getByRole('dialog', { name: 'Reset to the synthetic MVP data?' })
   await ask.getByRole('button', { name: 'Cancel' }).click()
   await ask.waitFor({ state: 'detached' })
-  assert.equal(await page.locator('.audit-row', { hasText: 'Planning data reset' }).count(), 0, 'Cancel changes nothing')
   await reset.click()
   assert.match(await confirmInApp(page, 'Reset to the synthetic MVP data?', 'Reset synthetic MVP data'), /fetched Azure DevOps data is cleared.*connections and PATs are kept/s)
-  // SET-26: the reset is listed in Data & history → Changes.
-  await page.getByRole('tab', { name: 'Changes', exact: true }).click()
-  await page.locator('.audit-row', { hasText: 'Planning data reset to the synthetic MVP data' }).waitFor()
+  // The reset — once, Cancel recorded nothing — is in Overview → Latest changes on this computer.
+  await navigate(page, /^\W*Overview/)
+  await page.locator('.audit-mini li', { hasText: 'Planning data reset to the synthetic MVP data' }).waitFor()
+  assert.equal(await page.locator('.audit-mini li', { hasText: 'Planning data reset' }).count(), 1)
   assert.deepEqual(errors, [])
   await context.close()
 })
@@ -2036,7 +2036,7 @@ test('TC-QV-41: My settings → My naming patterns — your own patterns for IOC
   await context.close()
 })
 
-test('TC-ADM-02: Admin → Overview lists what to set up with links (and the bulk streams without an Epic, TC-ADM-03); Ctrl K finds a setting and opens it; History filters the changes', async () => {
+test('TC-ADM-02: Admin → Overview lists what to set up with links (and the bulk streams without an Epic, TC-ADM-03); Ctrl K finds a setting and opens it; Latest changes leads to the Git history', async () => {
   const { page, context, errors } = await openPage(app)
   await navigate(page, /Overview$/)
   assert.equal(await text(page.locator('header.topbar h1')), 'Overview')
@@ -2061,12 +2061,9 @@ test('TC-ADM-02: Admin → Overview lists what to set up with links (and the bul
   await page.reload()
   await page.locator('.sidebar nav').waitFor()
   await loadSample(page)
-  await openSection(page, 'Data & history', 'Changes')
-  const before = await page.locator('.audit-row').count()
-  await page.getByLabel('Search changes').fill('no such change anywhere')
-  assert.equal(await page.locator('.audit-row').count(), 0)
-  await page.getByLabel('Search changes').fill('')
-  assert.equal(await page.locator('.audit-row').count(), before)
+  await navigate(page, /^\W*Overview/)
+  await page.getByRole('button', { name: 'Git history →' }).click()
+  await page.getByRole('tab', { name: 'Git history', selected: true }).waitFor()
   assert.deepEqual(errors, [])
   await context.close()
 })

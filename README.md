@@ -597,7 +597,7 @@ The files in the data repository, what each holds, and who writes and reads it, 
 - **Default connection setup.** At start, the app adds the shared connections you do not have yet. IDs: CON-141, CON-142.
 - **Load everything from Git** is also in **My settings → Servers and PATs (Git storage)**.
 - **Default connection setup**: connections you did not change follow Git; connections you changed stay as they are.
-- **Git history** (Admin → Data & history) lists every save to Git storage with its owner and email. IDs: GIT-67.
+- **Git history** (Admin → Data & history) lists every save to Git storage with its details, owner and email, your own changes first. IDs: GIT-67, GIT-68.
 - **A repository the token cannot read is not empty.** The app says when the token cannot see the repository. IDs: GIT-25.
 - **After changing the repository**, the first sync only adds connections. It removes or replaces none. IDs: GIT-26.
 - **Removed in Git, removed here.** A shared connection removed in Git is removed at the next start for everyone who did not change it.
