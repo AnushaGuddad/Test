@@ -24,12 +24,12 @@ export function VersionHistory({ source }: { source: string }) {
   const [text, setText] = useState('')
   const words = text.trim().toLowerCase().split(/\s+/).filter(Boolean)
   const shown = rows.filter((row) => (!chosen.length || row.kinds.some((kind) => chosen.includes(kind))) && words.every((word) => `v${row.version} ${row.date} ${row.kinds.join(' ')} ${row.changes.map(changeText).join(' ')} ${row.author ?? ''} ${row.pr ? `#${row.pr}` : ''}`.toLowerCase().includes(word)))
+  const toolbar = <div className="button-row" role="group" aria-label="Version history filters">
+    <MultiSelect label="Kind" options={kinds.map((kind) => [kind, kind])} value={chosen} onChange={setChosen} />
+    <input type="search" placeholder="Search…" aria-label="Search the version history" value={text} onChange={(event) => setText(event.target.value)} />
+    <button type="button" className="ghost" onClick={() => { setChosen([]); setText('') }}>Reset filters</button>
+  </div>
   return <TablePanel title="Version history" info="Every version of this build's app, newest first: one row per release with its date, the kinds of its changes, the changes (their titles; search and Export use the full text), its author and its pull request. Read from docs/RELEASE-NOTES.md (Release notes), written by CI for each merged change." count={`${shown.length} of ${rows.length} versions`}>
-    <div className="button-row" role="group" aria-label="Version history filters">
-      <MultiSelect label="Kind" options={kinds.map((kind) => [kind, kind])} value={chosen} onChange={setChosen} />
-      <input type="search" placeholder="Search…" aria-label="Search the version history" value={text} onChange={(event) => setText(event.target.value)} />
-      <button type="button" className="ghost" onClick={() => { setChosen([]); setText('') }}>Reset filters</button>
-    </div>
-    <DataTable id="version-history" columns={columns} rows={shown} rowKey={(row) => row.version} exportName="Version history" defaultSort={{ id: 'version', desc: true }} empty={rows.length ? 'No version matches the filters.' : 'No release notes in this build.'} />
+    <DataTable id="version-history" columns={columns} rows={shown} toolbar={toolbar} rowKey={(row) => row.version} exportName="Version history" defaultSort={{ id: 'version', desc: true }} empty={rows.length ? 'No version matches the filters.' : 'No release notes in this build.'} />
   </TablePanel>
 }

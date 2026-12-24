@@ -2365,7 +2365,7 @@ browser check: the forms in light and dark mode at 1440 and 390 px.
 - Pre: L1 none.
 - Expected: the drawer is 520 px on a 1440 px screen with the built-in values, follows `--drawer-width`, and uses the whole width on a phone.
 
-**TC-UI-50 KPI cards per row and room** — Req UI-55 — L1 `design-defaults.test.mjs` ("UI-55: KPI cards — tiles per row and room from the Design defaults, Auto keeps the count rule, the narrow screens keep theirs (TC-UI-50)"); E2E `design-defaults-page.e2e.mjs` (TC-UI-55: the KPI cards summary and six sample tiles) ; browser check (set 6 per row, open Team overview).
+**TC-UI-50 KPI cards per row and room** — Req UI-55 — L1 `design-defaults.test.mjs` ("UI-55: KPI cards — tiles per row and room from the Design defaults, Auto keeps the count rule, the narrow screens keep theirs (TC-UI-50)"); E2E `design-defaults-page.e2e.mjs` (TC-UI-55: the KPI cards summary and six sample tiles) ; browser check (set 6 per row, open Team overview; with Auto six tiles stand in two rows of three).
 - Pre: L1 none.
 - Expected: Auto and Compact built in; unlisted values fall back; `Metrics` reads the values from the shared defaults (the preview its own); 4, 5 or 6 columns only from 1000 px.
 

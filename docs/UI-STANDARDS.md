@@ -360,9 +360,6 @@ both ⟳ and ↻, both ✕ and ×, both ＋ and +.
   Column options / Wrap text / density / Export, wrapping onto a further line when it does not fit — never a separate bar
   between the panel heading and the table. Its fields filter the rows given to the table, so the table's count, the
   page's tiles and a Total row follow them. Filter by column (§5) is extra, for a table without such a bar.
-  **To convert** (each in its own change): **Version history** (a filter bar above the table; Team Capacity's **Team
-  workload** converted 2026-12-03, with Group by on its line, §5); People, PI Review, My PI Review and Tool Validations already pass theirs as `toolbar` but in their
-  own wrappers (`people-filters`, `pir-filters`) instead of the `button-row` group; the wrappers are rows of the shared control height above.
 - **Start of the filter rows** (2026-12-18, UI-56): **Admin → Design defaults → Tabs & filters** sets whether every
   filter row (`FilterBar`) starts folded (built in: open) and whether the Filter by column row starts shown (built in:
   hidden). A row the person folded or opened keeps their choice.
@@ -408,12 +405,11 @@ preview, Discard; FET-25); the other pages still show their results in the page.
   `value`), under that number. Team overview's cards take the same `delta`; inline in a sentence use `DeltaValue`.
   Never ▲ / ▼, a sign added by hand or "against …" written in a tile's value or hint: a static test fails on it.
 - **Tiles per row** (approved 2026-12-03): the shared grid of `Metrics` decides, never the page: up to **four** tiles
-  in one row of four columns; **five or six** in rows of five; **seven or eight** in **two even rows of four** (not
+  in one row of four columns; **five** in one row; **six** in two rows of three; **seven or eight** in **two even rows of four** (not
   5 + 3); **nine or more** in rows of five. Every tile in a row is as wide as the others. Under 1000 px two columns,
   on a phone one. **Admin → Design defaults → KPI cards** (2026-12-18, UI-55) may set **4, 5 or 6 per row** on a wide
   screen instead of this count rule (Auto, built in) and the room inside a tile (Compact, built in, or Roomy); the
-  narrow-screen rule stays. **Today:** six tiles stand as 5 + 1 — a page with six tiles is brought to two rows of three in its
-  own change.
+  narrow-screen rule stays.
 - **Utilization** (approved 2026-12-03): every utilization in % — a tile's value or hint, a table cell, a Total or
   group row — is drawn with the shared **`Util`** (`components/Util.tsx`) in the **Utilization bands** of the capacity
   settings (Admin → Capacity & time: *Overloaded above*, *Has capacity below*): **↑ over** in `--danger`, **balanced**
@@ -590,6 +586,8 @@ wrong for a real case as an Improvement to the standard.
 
 | Date | Change | Approved by |
 |---|---|---|
+| 2026-12-24 | §7 and §9: nothing left to convert — the filters of **Version history** and **Git history** stand on their table's line, and **six tiles** stand in two rows of three (LIM-395). |
+| 2026-12-24 | §4d **Split screens** added, as built for Setup per Epic (CON-163); §3 the one **Epic picker** in use everywhere (UI-85); §5 one shared **Rows drawn at most** and row count (UI-86). | Product owner ("Finish all pending work"), 2026-12-24 |
 | 2026-12-24 | §4d **Split screens** added, as built for Setup per Epic (CON-163); §3 the one **Epic picker** in use everywhere (UI-85); §5 one shared **Rows drawn at most** and row count (UI-86); §7 tabs and filters remembered in one way, with one switch (UI-87). | Product owner ("Finish all pending work"), 2026-12-24 |
 | 2026-12-21 | §5 Tables: **Column options** — one column settings design on every table (`ColumnOptions`): the board's Column Options pop-up becomes the default and replaces the inline Columns panel of `DataTable`; one label "Column options", Apply / Cancel, Show all, ↑ ↓ and drag, the view for everyone inside it ("There are 2 Different Column Settings across the App - 1 is Column Options and other one is Columns .. I want to make the Design of Column Options as the Default.", "All tables at once", UI-76). | Product owner, 2026-12-19 / 2026-12-21 |
 | 2026-12-21 | §12 UI defaults: **one on-screen date and number format** — every date and number on screen through the helpers of `src/format.ts` (also time of day, numbers, percentages and amounts), the **number style** 1,234.5 / 1.234,5 / 1 234,5 in Admin → Design defaults → Dates & numbers, set by the Tool Owner for everyone (no person's own), exports in their machine form, and a static test against formatting by hand (UI-80, UI-81). ("One on-screen date and number format, chosen by the Tool Owner") | Product owner, 2026-12-21 |
