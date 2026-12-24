@@ -892,7 +892,7 @@ A formula column is computed for each row from its other columns, as in Excel; n
 
 - **Formula:** a column is written as [Column name], for example a date plus a number of days.
 - **Where:** On-Demand tables, and the Source data and Releases tables.
-- **Look up:** in the Source data and Releases tables, XLOOKUP or VLOOKUP takes a value from an On-Demand page.
+- **Look up:** XLOOKUP or VLOOKUP takes a value from an On-Demand page.
 - **No value:** a row that cannot be computed shows — and says why.
 - **Never written back:** it does not change Azure DevOps or the query.
 
@@ -1762,7 +1762,7 @@ Examples: `=[Closed Date] - [Created Date]` (days from creation to closing), `=I
 - `=XLOOKUP([PsName], "Resource Mapping", "Platform", "QE", "")` — finds PsName in the page's column *Platform* and gives *QE*; the last part is shown when it is not found (leave it out for **—**).
 - `=VLOOKUP([PsName], "Resource Mapping", 2, FALSE)` — finds PsName in the page's **first** column and gives its column 2 (or `"QE"` instead of the number).
 
-Write the page and its columns in double quotes, as they are named. The whole value must be the same; upper and lower case and extra spaces do not matter. With several rows, the first one counts. After a rename, correct the formula: a warning names what is missing. These functions work in these two tables, not in the formulas of On-Demand pages.
+Write the page and its columns in double quotes, as they are named. The whole value must be the same; upper and lower case and extra spaces do not matter. With several rows, the first one counts. After a rename, correct the formula: a warning names what is missing. They work the same in the Formula columns of On-Demand pages.
 
 A row that cannot be computed shows **—**; point at it to see why. An invalid formula or a duplicate name is refused. A formula whose column was removed shows a warning.
 
@@ -1944,6 +1944,7 @@ A column of the type **Formula** (in **Set up columns…**, OND-145) is computed
 | Year, month, day of a date | `=YEAR([Due])`, `=MONTH([Due])`, `=DAY([Due])` | numbers |
 | A date from three numbers | `=DATE([Year], [Month], 1)` | a date |
 | Whole months, years or days between | `=DATEDIF([Start], [End], "M")` (also `"Y"`, `"D"`) | a number |
+| A value from another page | `=XLOOKUP([Product], "Resource Mapping", "Platform", "QE", "")` | what that column holds (OND-201) |
 | Overdue? | `=IF(EDATE([Validation date], [Frequency (months)]) < TODAY(), "Overdue", "OK")` | text |
 
 Like Excel, `EDATE` keeps a month-end inside the month, and `DATE` refuses an impossible date. A row with an empty date or number shows **"—"**; point at it to see why. The months and numbers must be Number or Currency columns (OND-152).

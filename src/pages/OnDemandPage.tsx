@@ -12,7 +12,7 @@ import { ResultTabs } from '../components/ResultTabs'
 import { Drawer, EmptyState, Info, Modal, Notice, Page, Pill, RequiredLegend, RequiredMark, SaveQueueStatus, TablePanel, WriteBlocked } from '../components/ui'
 import { outcomeText, type QueuedOutcome } from '../gitSaveQueue'
 import { formatDateTime, formatInteger, machineNumbers } from '../format'
-import { applyColumns, draftColumns, formulaProblem, hasTable, isRowHidden, withoutHidden, hasRowKeys, setKeyPrefix, cellProblem, cellSortValue, cellText, columnDrafts, columnEffects, columnsError, currencyCodes, defaultCurrency, displayText, filterRows, hasOptions, lastUpdate, maxLog, maxLongValue, moneyOf, newId, onDemandPath, pageFileBytes, suggestRowFiles, renamePage, rowError, rowId, rowSave, valuesOf, type ColumnDraft, type OnDemandColumn, type OnDemandPage as PageFile, type OnDemandRow, type OnDemandValue } from '../onDemand'
+import { applyColumns, draftColumns, formulaProblem, hasTable, isRowHidden, withoutHidden, hasRowKeys, setKeyPrefix, cellProblem, cellSortValue, cellText, columnDrafts, columnEffects, columnsError, currencyCodes, defaultCurrency, displayText, filterRows, hasOptions, lastUpdate, maxLog, maxLongValue, moneyOf, newId, onDemandPath, pageFileBytes, pageLookups, suggestRowFiles, renamePage, rowError, rowId, rowSave, valuesOf, type ColumnDraft, type OnDemandColumn, type OnDemandPage as PageFile, type OnDemandRow, type OnDemandValue } from '../onDemand'
 import { useCan, useWriteBlock } from '../useCan'
 import type { GitStorage } from '../useGitStorage'
 import type { OnDemandStore } from '../useOnDemand'
@@ -149,8 +149,8 @@ export function OnDemandPage({ git, store, pageId, me, onOpen, kind = 'table-ins
   const tabsUi = usePageTabs({ page, embedded, onOpen })
   // OND-150: the Formula columns computed for the rows shown — TODAY() is the viewer's date (checked every 30 seconds).
   const today = localToday(clock)
-  const pageColumns = page?.columns
-  const formulas = useMemo(() => formulaContext(pageColumns ?? [], today), [pageColumns, today])
+  const pageColumns = page?.columns, lookups = page?.[pageLookups]
+  const formulas = useMemo(() => formulaContext(pageColumns ?? [], today, lookups), [pageColumns, today, lookups])
   if (!page) return <Page><EmptyState title="No On-Demand page yet." /></Page>
   const placement = placementOf(menu.layout, page.id)
   const groupName = findGroup(menu.layout, placement.group)?.name ?? 'On-Demand'
@@ -501,7 +501,7 @@ function RowDrawer({ page, row, isNew, startEditing, canEdit, editReason, queueF
   const [restored, setRestored] = useState(0)
   const bodyStart = useRef<HTMLDivElement>(null)
   // OND-149: a Formula column is computed from the row's values — while editing, from the values in the fields.
-  const computed = (column: OnDemandColumn, cells: OnDemandRow['cells']) => formulaCell(column, { cells }, formulaContext(page.columns, localToday()))
+  const computed = (column: OnDemandColumn, cells: OnDemandRow['cells']) => formulaCell(column, { cells }, formulaContext(page.columns, localToday(), page[pageLookups]))
   const editing = form.editing && canEdit
   const dirty = editing && !sameCells(page.columns, form.cells, isNew ? {} : row.cells)
   // GIT-18: a row being edited is dropped by Load the newer data, which asks first.
@@ -818,7 +818,7 @@ function ColumnsDialog({ page, onCancel, onSave }: { page: PageFile; onCancel: (
   const lists = useMemo(() => catalog.map((entry) => ({ ref: entry.ref, name: entry.name, detail: entry.detail, values: [...new Set(entry.items.map((item) => item.name))] })), [catalog])
   const submit = async (event: React.FormEvent) => {
     event.preventDefault()
-    const problem = columnsError(drafts)
+    const problem = columnsError(drafts, 'column', page[pageLookups])
     if (problem) { setError(problem); return }
     try { setKeyPrefix(page, prefix) } catch (failure) { setError(failure instanceof Error ? failure.message : String(failure)); return }
     const lines = columnEffects(page, drafts)
@@ -842,7 +842,7 @@ function ColumnsDialog({ page, onCancel, onSave }: { page: PageFile; onCancel: (
           newDraft={() => ({ id: newId('c'), name: '', type: 'text', required: false, options: [], isNew: true })}
           lock={(draft) => draft.type === 'formula' ? { required: true, why: 'A Formula column is computed: it is never typed, so it is never required.' } : undefined}
           extra={(draft, index, edit) => draft.type === 'currency' ? <CurrencyDefault index={index} value={draft.currency ?? defaultCurrency} onChange={(currency) => edit({ currency })} />
-            : draft.type === 'formula' ? <FormulaEditor index={index} draft={draft} drafts={drafts} rows={page.rows.filter((row) => !row.hidden).slice(0, 3)} label={(row) => rowId(page, row) || row.key || rowLabel(page, row)} onChange={(formula) => edit({ formula })} /> : null}
+            : draft.type === 'formula' ? <FormulaEditor lookups={page[pageLookups]} index={index} draft={draft} drafts={drafts} rows={page.rows.filter((row) => !row.hidden).slice(0, 3)} label={(row) => rowId(page, row) || row.key || rowLabel(page, row)} onChange={(formula) => edit({ formula })} /> : null}
           addNote={<Info label="Types">Text: any text on one line (up to 2,000 characters). Long text: a paragraph (up to 10,000 characters), shown in 3 lines in the table, in full in the row drawer and in the export. Number: a number (right-aligned, sorted as a number). Currency: an amount and its currency, the column’s default currency to start with (shown “1,200.00 EUR”; Insights never add up different currencies). Date: a date. Dropdown (one value): one option of its list. Multi-select: any number of options of its list. Dropdown (built-in list) and Multi-select (built-in list): one or more values of a shared list — the members of an Azure DevOps team or a Value list (Admin → Feature setup → Lists) — as the list is now; a person keeps their rows when renamed, and a value the list no longer has is kept and marked. Formula: a value computed for each row from other columns of the row, typed like in Excel — e.g. [Cost] * [Quantity], [Closed on] - [Opened on] (days), IF([Cost] &gt; 1000, "High", "Low"); it cannot be typed into, and only the formula is saved (the values are computed when the page is shown). Changing a type keeps the values: one that does not fit is marked until changed.</Info>} />
       </>}
       {error && <Notice tone="error">{error}</Notice>}
@@ -864,10 +864,10 @@ function followNames(before: ColumnDraft[], next: ColumnDraft[]): ColumnDraft[] 
 // OND-147, OND-148: the formula of a Formula column — typed like Excel, the table's columns listed to click into it (at
 // the cursor) and a live preview of the result on the first 3 rows; a formula that is not valid says why at once (and is
 // refused on Save, columnsError).
-function FormulaEditor({ index, draft, drafts, rows, label, onChange }: { index: number; draft: ColumnDraft; drafts: ColumnDraft[]; rows: OnDemandRow[]; label: (row: OnDemandRow) => string; onChange: (formula: string) => void }) {
+function FormulaEditor({ index, draft, drafts, rows, label, lookups, onChange }: { lookups: PageFile[typeof pageLookups]; index: number; draft: ColumnDraft; drafts: ColumnDraft[]; rows: OnDemandRow[]; label: (row: OnDemandRow) => string; onChange: (formula: string) => void }) {
   // QFC-02: the field itself is the shared FormulaField (also the Formula columns pop-up of a view's table).
   return <FormulaField ariaLabel={`Column ${index + 1} formula`} groupLabel={`Columns to insert into the formula of ${draft.name.trim() || `column ${index + 1}`}`}
-    columns={draftColumns(drafts)} self={draft.id} text={draft.formula ?? ''} onChange={onChange} noRows="the page has no rows yet to preview."
+    columns={draftColumns(drafts)} self={draft.id} text={draft.formula ?? ''} lookups={lookups} onChange={onChange} noRows="the page has no rows yet to preview."
     insertable={drafts.filter((entry) => entry.id !== draft.id && entry.name.trim())} rows={rows.map((row) => ({ key: row.id, label: label(row), row }))} />
 }
 

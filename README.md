@@ -58,7 +58,7 @@ Implemented in the MVP UI:
 - **Tool Validations**: each other Tool List source is one tab with the views **Preview before merge · Source Mapping** — the rows as mapped with **Merge into master list…**, and the mapping. A manual list has its table page there too, as the first view **Working Page**. IDs: TVL-87, TVL-88.
 - **Every Release page looks the same**: the source bar, up to three count tiles, then the tabs Releases and Source data. IDs: QV-70, QV-72, QV-73, QV-74, QV-84, TVL-23, UI-33.
 - **Interoperability** is counted by its document titles, whatever its query returns. IDs: LIM-711, QV-36, QV-90…QV-103, QV-104.
-- **Formula columns**: add a column that is worked out from other columns to the Source data and Releases tables, also with a value looked up in an On-Demand page (XLOOKUP, VLOOKUP). IDs: LIM-587, LIM-588, LIM-807, OND-145…OND-152, QFC-01…QFC-19.
+- **Formula columns**: add a column that is worked out from other columns to the Source data and Releases tables and to On-Demand pages, also with a value looked up in an On-Demand page (XLOOKUP, VLOOKUP). IDs: LIM-587, LIM-588, LIM-807, OND-145…OND-152, OND-201, QFC-01…QFC-19.
 - **Tool Validations master list**: the tools, their validations and when each expires, with an Expiry list, the master list, sources and setup. IDs: GIT-17, LIM-583, LIM-660, TVL-01…TVL-18, TVL-24…TVL-30, TVL-32, TVL-34…TVL-54, TVL-57…TVL-64.
 - **Tool Validations from two queries**: the stream can read the Tool List query and the Validation Documents query together. IDs: TVL-19…TVL-22, TVL-31, TVL-33.
 - **Stream mapping** shows every connection. A renamed connection can no longer empty the master list. IDs: CON-153…CON-155, KB-339, KB-340, LIM-659, TVL-55, TVL-56.

@@ -1,4 +1,4 @@
-import { currentValue, valuesOf, type OnDemandPage } from './onDemand.ts'
+import { currentValue, pageLookups, valuesOf, type OnDemandPage } from './onDemand.ts'
 import type { LookupPages } from './onDemandFormula.ts'
 
 // QFC-19: the shared On-Demand pages as the formula engine looks in them (XLOOKUP, VLOOKUP): each page as last read from
@@ -15,3 +15,13 @@ export const lookupPagesOf = (pages: OnDemandPage[], ready: boolean): LookupPage
 })
 // Whether a formula looks in another page: only then a table follows the pages.
 export const usesLookup = (formula: string) => /\b[xv]lookup\s*\(/i.test(formula)
+// OND-201: a page with the pages its formulas look in. The same page and pages give the same copy, so a table built from
+// it is not computed again without a change.
+const given = new WeakMap<OnDemandPage, OnDemandPage>()
+export function withLookups(page: OnDemandPage, lookups: LookupPages): OnDemandPage {
+  const known = given.get(page)
+  if (known?.[pageLookups] === lookups) return known
+  const made = { ...page, [pageLookups]: lookups }
+  given.set(page, made)
+  return made
+}
