@@ -321,11 +321,11 @@ Your app roles are set in **Admin → People & access**. Someone with several ro
 | Tool Owner | everything | everything, including the stream mapping, the menu groups (Pages & reports) and building On-Demand Dashboards |
 | Admin | everything | everything except the stream mapping, the menu groups and building dashboards |
 | Product Owner | My dashboard, the QMS-0025 backlog, Backlog Health, Release Details, Documentation, On-Demand | work items (also bulk create and for others), export, Monthly pack text, publish report pages as interactive HTML |
-| People Manager | My dashboard, team insights, My Work, the QMS-0025 backlog, Release Details, Snapshots, Documentation, On-Demand | the same as Product Owner except publishing report pages, plus posting PI reviews and conducting the PI Review meeting |
+| People Manager | My dashboard, team insights, My Work, the QMS-0025 backlog, Release Details, Documentation, On-Demand | the same as Product Owner except publishing report pages, plus posting PI reviews and conducting the PI Review meeting |
 | Scrum Master | My dashboard, team insights, My Work, the QMS-0025 backlog, Backlog Health, Release Details, Documentation, On-Demand | work items (also for others), export, the shared Feature setup, the PI Review setup, conducting the PI Review meeting, publish report pages as interactive HTML |
 | Team Member | My dashboard, My Work, the QMS-0025 backlog, Release Details, Documentation, On-Demand | their own work items, export |
 
-*Team insights* are Team overview, Team Capacity, Pulse Check, PI Review and the KPI tracker. The right *Publish report pages as interactive HTML* (Tool Owner, Admin, Product Owner and Scrum Master to start with) publishes Team Capacity, Team overview, the KPI tracker, the Release pages, Snapshots and Backlog Health as a file (see [Publish interactive HTML](#publish-interactive-html)).
+*Team insights* are Team overview, Team Capacity, Pulse Check, PI Review and the KPI tracker. The right *Publish report pages as interactive HTML* (Tool Owner, Admin, Product Owner and Scrum Master to start with) publishes Team Capacity, Team overview, the KPI tracker, the Release pages and Backlog Health as a file (see [Publish interactive HTML](#publish-interactive-html)).
 
 These are the starting rights. Your team may have changed them in **Role rights** (see [People & access](#people--access)).
 
@@ -930,27 +930,27 @@ These are the two ways to share a page with someone who does not have the app.
 
 So a colleague can read the figures of **Team Capacity** or a dashboard without an account.
 
-### Snapshots concept
+### Backup and restore concept
 
-**Snapshots** saves a copy of the app's data at one moment to Git.
+Backup and restore saves the data of this browser to a file, and brings it back (Admin → Data & history → Backup and restore).
 
-- **Snapshot:** a new file in Git for LTE, the PI review or the Monthly pack; it is never replaced.
-- **Backup:** a JSON file of the data in this browser, which you download yourself; it never holds a PAT.
+- **Export current JSON backup:** downloads the data; it never holds a PAT.
 - **Restore:** replaces the data in this browser with a backup; Azure DevOps is not changed.
-- **Shared or yours:** everyone with the repository sees a snapshot; a backup is only where you save it.
+- **Retry browser save:** saves again when the browser could not.
+- **Yours only:** a backup is only where you save it.
 
-So a snapshot shows what the numbers were at that moment, and a backup brings back this browser's data.
+So a backup brings back this browser's data; to keep a page as it is today, publish it as interactive HTML.
 
 ### Git history concept
 
-**Git history** (Data & governance) lists every save to the team's Git storage.
+Git history lists every save to the team's Git storage (Admin → Data & history → Git history).
 
 - **Change:** what was saved, newest first; **Commit** opens it on GitHub.
 - **Owner and Email:** the person who saved it in the app; for a change made outside the app, the author of the commit.
 - **File:** shows only one kind of data, for example the roles or the stream mapping.
 - **Read 100 older changes:** goes further back; the page reads 100 at a time.
 
-So you can see who changed what, and when; nothing is changed on this page.
+So you can see who changed what, and when; nothing is changed there. You need the right Shared setup in Git.
 
 ### Data & history concept
 
@@ -959,7 +959,8 @@ Data & history is the Admin page for shared data that is not part of a stream or
 - **Other views:** your own read-only views of Azure DevOps queries, and the starter views per role.
 - **Connections in Git:** the shared connections and data in Git storage.
 - **Historical hours:** hours from before Time Writing, imported from Excel; they count for the months before the cut-off.
-- **Changes:** who changed the shared setup, and when (Admin → Data & history → Changes).
+- **Changes and Git history:** who changed the shared setup, and every save to Git storage (Admin → Data & history → Changes).
+- **Backup and restore:** the data of this browser as a file, and back.
 - **Demo data:** loads the synthetic sample.
 
 So older data stays usable, and every change to the setup can be traced.
@@ -2320,7 +2321,7 @@ Every column of the query is a field. Each viewer reads a saved query with **the
 
 #### Publish a report page
 
-**Team Capacity**, **Team overview**, the **KPI tracker**, each stream's **Release page**, **Snapshots** and **Backlog Health** have **Publish interactive HTML…** in their page actions. You need the right *Publish report pages as interactive HTML* (Tool Owner, Admin, Product Owner and Scrum Master to start with) and the page itself.
+**Team Capacity**, **Team overview**, the **KPI tracker**, each stream's **Release page** and **Backlog Health** have **Publish interactive HTML…** in their page actions. You need the right *Publish report pages as interactive HTML* (Tool Owner, Admin, Product Owner and Scrum Master to start with) and the page itself.
 
 1. Set the page's filters. The file holds the KPI tiles and the tables as you see them, with their Total rows; charts are not redrawn.
 2. Choose **Publish interactive HTML…**.
@@ -2559,7 +2560,7 @@ The **Historical hours** (hours from before Time Writing, from Excel) are in **A
 
 ### Data & history
 
-**Git storage** is in **My settings → Servers and PATs**. **Admin → Data & history** has **Other views**, **Connections in Git**, **Historical hours**, **Changes** and **Demo data**.
+**Git storage** is in **My settings → Servers and PATs**. **Admin → Data & history** has **Other views**, **Connections in Git**, **Historical hours**, **Changes**, **Git history**, **Backup and restore** and **Demo data**.
 
 **Starter views for your role.** Your admin can set up views that everyone with your role starts with. At your next start each becomes a page of your own in **My Playground** (a Table (Query) page). It is yours: delete or keep it. You need your work email set and Git storage connected.
 
@@ -2619,6 +2620,19 @@ The team's shared design is the Admin page **Design defaults** (after Pages & re
 **Admin → Data & history → Changes** lists the changes to the shared setup; filter by area and text.
 
 ![Admin → Data & history → Changes](user-guide/images/history.png)
+
+### Git history
+
+**Admin → Data & history → Git history** lists every save to Git storage with its owner and email.
+
+1. Choose a **File**, or type in the search.
+2. Choose the **Commit** to see the change on GitHub.
+
+### Back up and restore your data
+
+1. Open **Admin → Data & history → Backup and restore**.
+2. Choose **Export current JSON backup** and keep the file.
+3. To restore, choose the file, tick the box and choose **Restore this backup**.
 
 ### Save view for everyone (tables)
 

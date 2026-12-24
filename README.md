@@ -86,7 +86,7 @@ Implemented in the MVP UI:
 - **Business time is UTC**: the app decides which month a date falls in by UTC. IDs: NAV-51.
 - **Between Sprints**: when no Sprint holds today, the app uses the Sprint that ended last. IDs: NAV-59, PIR-25.
 - TFS/Windchill/manual release staging model
-- LTE/PI Review snapshots plus CSV/JSON export
+- JSON backup and restore of the browser data (Admin → Data & history)
 - Owner, Admin, Process Owner, Contributor and Viewer role model
 - Resource list read from Azure (Assigned To), with region, role and reporting line kept in the shared app data; admin-controlled master data
 
@@ -596,7 +596,7 @@ The files in the data repository, what each holds, and who writes and reads it, 
 - **Default connection setup.** At start, the app adds the shared connections you do not have yet. IDs: CON-141, CON-142.
 - **Load everything from Git** is also in **My settings → Servers and PATs (Git storage)**.
 - **Default connection setup**: connections you did not change follow Git; connections you changed stay as they are.
-- **Git history** (Data & governance) lists every save to Git storage with its owner and email. IDs: GIT-67.
+- **Git history** (Admin → Data & history) lists every save to Git storage with its owner and email. IDs: GIT-67.
 - **A repository the token cannot read is not empty.** The app says when the token cannot see the repository. IDs: GIT-25.
 - **After changing the repository**, the first sync only adds connections. It removes or replaces none. IDs: GIT-26.
 - **Removed in Git, removed here.** A shared connection removed in Git is removed at the next start for everyone who did not change it.
@@ -852,12 +852,6 @@ Feature closure counts need a finished state (Closed, Resolved, Completed or Don
 
 Refresh Azure once after an update to fill the new fields. `pnpm test:azure` runs the Azure mapping tests.
 
-### Snapshots in Git
-
-LTE and PI Review snapshots are JSON files in the private Git data repository, in the folder `lte-snapshots/`. IDs: SNP-04…08.
-
-Each snapshot freezes all the app data present at that moment (SNP-05).
-
 ### Backlogs, columns, refresh and current iterations
 
 The Azure fetch reads only the selected team's Epic backlog.
@@ -884,7 +878,7 @@ App data is kept in **IndexedDB**. PATs, connection settings and column choices 
 
 The app saves automatically. When a save fails, it keeps the last good data, shows a warning and offers a JSON backup.
 
-If an old version shows a storage-full warning, first export a JSON backup from **Snapshots → Portable data**, then restore it in the new version.
+If an old version shows a storage-full warning, first export a JSON backup with the button of the warning, then restore it in the new version (Admin → Data & history → Backup and restore). IDs: STO-10.
 
 `pnpm test:azure` runs the Azure and storage tests, including a 14,000-item backlog.
 

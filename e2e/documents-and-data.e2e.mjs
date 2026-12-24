@@ -1,7 +1,7 @@
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
-import { actionRow, closeColumnOptions, fixture, loadSample, navigate, openColumnOptions, openPage, profileItem, startApp, text, toggleFilter } from './helpers.mjs'
+import { actionRow, closeColumnOptions, fixture, loadSample, navigate, openColumnOptions, openPage, openSection, profileItem, startApp, text, toggleFilter } from './helpers.mjs'
 // CMR-01: the menu shows Content as “Content / Model Releases” (its stored name stays “Content”; STR-11: ⋯, ⚙ and About show the name too).
 const shownName = (name) => ({ Content: 'Content \\/ Model Releases', DP: 'Digital Platform', CP: 'Clinical Platform', IOCC: 'Interoperability', 'S&S IT': 'Service Platform' })[name] ?? name
 // STR-11: the name as the page shows it (⋯, ⚙, About, the bulk creation rows).
@@ -193,7 +193,7 @@ test('TC-STO-04 / TC-INS-01: a JSON backup contains the app state but no PAT, co
   const guide = page.getByRole('dialog').filter({ hasText: 'Could not fetch from Azure DevOps' })
   await guide.waitFor({ timeout: 20000 })
   await guide.getByRole('button', { name: 'Close', exact: true }).last().click()
-  await navigate(page, 'Snapshots')
+  await openSection(page, 'Data & history', 'Backup and restore')
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Export current JSON backup/ }).click()])
   assert.match(download.suggestedFilename(), /^demand-planning-backup-\d{4}-\d{2}-\d{2}\.json$/)
   const backup = readFileSync(await download.path(), 'utf8')
@@ -201,6 +201,18 @@ test('TC-STO-04 / TC-INS-01: a JSON backup contains the app state but no PAT, co
   assert.ok(typeof state === 'object' && state !== null && 'schemaVersion' in state)
   assert.equal(backup.includes(secret), false, 'no PAT in the backup (STO-09)')
   assert.equal(backup.includes('e2e-secret-git-token'), false, 'no Git token in the backup (STO-09)')
+  // STO-07, STO-08: the same file is restored only after the tick; a file that is no backup is refused.
+  const panel = page.locator('.panel', { hasText: 'Backup and restore' })
+  await panel.locator('input[type=file]').setInputFiles({ name: 'other.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') })
+  await panel.locator('.notice').waitFor()
+  assert.equal(await panel.getByRole('button', { name: 'Restore this backup' }).count(), 0, 'not a backup')
+  await panel.locator('input[type=file]').setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(backup) })
+  const restore = panel.getByRole('button', { name: 'Restore this backup' })
+  await restore.waitFor()
+  assert.equal(await restore.isDisabled(), true)
+  await panel.getByRole('checkbox').check()
+  await restore.click()
+  await panel.getByText('Backup loaded into the app.').waitFor()
   assert.deepEqual(errors, [])
   await context.close()
 })

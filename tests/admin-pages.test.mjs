@@ -25,7 +25,7 @@ test('SET-26, SET-42, UI-52: ten Admin pages in order, each with its sections (T
   assert.deepEqual(labels('capacity'), ['Capacity', 'Calculation profiles', 'Hour classification', 'Thresholds', 'Month locks'])
   assert.deepEqual(labels('pages'), ['Menu groups & pages', 'Monthly pack', 'Broadcasts', 'App address', 'Risks, improvements, AI initiatives'], 'REC-08, BRD-02; UI-52: Design defaults is a page of its own')
   assert.deepEqual(labels('design'), ['Page layout', 'Panels', 'Forms', 'Pop-ups', 'Drawers', 'Tables', 'Buttons', 'Tabs & filters', 'Messages', 'KPI cards', 'Charts', 'Colours & type', 'Dates & numbers', 'UI defaults'], 'UI-52, UI-59: a tab per kind of component of UI-STANDARDS')
-  assert.deepEqual(labels('storage'), ['Other views', 'Connections in Git', 'Historical hours', 'Changes', 'Demo data'], 'SET-55: Git storage is in My settings')
+  assert.deepEqual(labels('storage'), ['Other views', 'Connections in Git', 'Historical hours', 'Changes', 'Git history', 'Backup and restore', 'Demo data'], 'SET-55: Git storage is in My settings')
   assert.ok(!Object.values(adminSections).flat().some((section) => /Read-only sources|Period control|Capacity roles|History$/.test(section.label)), 'no section of the old names (Read-only sources removed)')
 })
 
@@ -85,9 +85,9 @@ test('SET-27: a page for the holders of a right of one of its sections; sections
   assert.deepEqual(sectionsFor('capacity', can('people.capacityRoles')).map((section) => section.key), ['capacity'])
   assert.deepEqual(sectionsFor('capacity', can('capacity.time')).map((section) => section.key), ['classification'])
   assert.equal(shownSettingsTab('capacity', can()), 'home', 'a page the viewer may not see opens the Overview (no longer Streams)')
-  // Changes, Connections in Git and Historical hours need their rights; Demo data and Git storage are everyone's.
-  assert.deepEqual(sectionsFor('storage', can()).map((section) => section.key), ['views', 'sample'])
-  assert.deepEqual(sectionsFor('storage', can('storage.shared')).map((section) => section.key), ['views', 'shared', 'changes', 'sample'])
+  // Changes, Connections in Git and Historical hours need their rights; Backup and restore, Demo data and Git storage are everyone's.
+  assert.deepEqual(sectionsFor('storage', can()).map((section) => section.key), ['views', 'backup', 'sample'])
+  assert.deepEqual(sectionsFor('storage', can('storage.shared')).map((section) => section.key), ['views', 'shared', 'changes', 'githistory', 'backup', 'sample'])
   assert.equal(sectionAllowed('my', 'bulk', can()), true, 'My settings is everyone’s')
   // The starting matrix: a Team Member sees Setup per Epic (their own version of the Feature setup) and, read only, Lists and User Story templates (SET-31).
   const policy = defaultPolicy(); policy.members = { 'tm@example.com': ['Team Member'], 'sm@example.com': ['Scrum Master'] }

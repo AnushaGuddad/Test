@@ -95,7 +95,6 @@ test('GIT-67: read only, 100 at a time, everything or one file beside the planni
   await assert.rejects(readGitHistory(config, 't', '', 1, async () => new Response('{}', { status: 401 })))
   assert.equal(new Set(historyFiles.map(([path]) => path)).size, historyFiles.length)
   assert.equal(commitUrl(config, sha('a')), `https://github.com/example/storage/commit/${sha('a')}`)
-  assert.match(read('src/App.tsx'), /id === 'githistory' \? 'snapshots'/, 'seen by whoever sees Snapshots')
 })
 
 test('DOC-15, CI-11: the release entry names the author, never an email; the Version history reads it (TC-DOC-13)', () => {

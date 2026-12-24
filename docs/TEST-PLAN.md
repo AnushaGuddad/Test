@@ -120,7 +120,7 @@ Cases marked **UAT** are also run in acceptance testing.
 - Expected:
   - The groups read "Overview", "My Work", "Azure DevOps", "Data & governance", in that order.
   - "My Work" holds "My Tasks [Board]", "Bulk actions", then "Monthly Time Writing".
-  - "Data & governance" holds "Baselines", "Snapshots", "Settings", "Documentation".
+  - "Data & governance" holds "Settings", "Documentation".
   - No "Work items", "Feature milestones" or "Migration" entry exists.
   - Azure DevOps views are separate entries, with no tab row on their pages.
 
@@ -144,7 +144,7 @@ Cases marked **UAT** are also run in acceptance testing.
   2. Note the header items.
   3. On Overview, type `2026-13` and then `2026-09` in the month picker.
 - Expected:
-  - The header shows only the title, the Team/Individual switch (Overview and Monthly only), the data chip with ↻, the month picker (Overview, Monthly, Snapshots and Settings only; not Documentation) and the theme toggle.
+  - The header shows only the title, the Team/Individual switch (Overview and Monthly only), the data chip with ↻, the month picker (Overview, Monthly and Settings only; not Documentation) and the theme toggle.
   - Hovering the title shows the page description.
   - No page repeats a header inside its content.
   - `2026-13` is not accepted. `2026-09` updates the page.
@@ -325,7 +325,7 @@ Cases marked **UAT** are also run in acceptance testing.
 
 **TC-NAV-41 Get started opens when the fetch fails** — Req NAV-41 — L1 `setup-guide.test.mjs` ("NAV-41: a failed fetch reopens the token step (token problems) and the Fetch step (any problem)"); E2E `shell.e2e.mjs` ("TC-NAV-41: a fetch that fails shows the reason in Get started and opens the token step again": Azure DevOps answers 401) — **UAT**; browser check: with an expired or revoked PAT, open the app: Get started opens with Could not fetch from Azure DevOps and the token step. Save a new PAT and Fetch now: the steps turn Done. With the network off (or VPN for on-prem) the reason says Azure DevOps could not be reached.
 
-**TC-NAV-42 Home: tiles per area, links and search** — Req NAV-42, NAV-43, NAV-44 — **UAT** — L1 `home-tiles.test.mjs` ("NAV-43: a search keeps a matching tile whole, else only its matching links; nothing left out without a match (TC-NAV-42)", "NAV-42: Home is a page of its own, open to everyone, without a month"); E2E `shell.e2e.mjs` ("TC-NAV-42: Home is the start page — a tile per area with links to its pages, a search, and Home first in the menu": tiles in order; six links and “+n more” showing the rest; searching "backlog health" keeps the whole Snapshots & Documents tile — Snapshots, Backlog Health, Documentation; a search that finds nothing; a tile opens its area, a link its page; "TC-NAV-01 / TC-NAV-17": the app opens on Home); browser check: dark mode and phone width; a role without Release Details sees no Release Details tile.
+**TC-NAV-42 Home: tiles per area, links and search** — Req NAV-42, NAV-43, NAV-44 — **UAT** — L1 `home-tiles.test.mjs` ("NAV-43: a search keeps a matching tile whole, else only its matching links; nothing left out without a match (TC-NAV-42)", "NAV-42: Home is a page of its own, open to everyone, without a month"); E2E `shell.e2e.mjs` ("TC-NAV-42: Home is the start page — a tile per area with links to its pages, a search, and Home first in the menu": tiles in order; six links and “+n more” showing the rest; searching "backlog health" keeps the whole Data & Documents tile — Backlog Health, Documentation; a search that finds nothing; a tile opens its area, a link its page; "TC-NAV-01 / TC-NAV-17": the app opens on Home); browser check: dark mode and phone width; a role without Release Details sees no Release Details tile.
 
 **TC-NAV-46 Tile view or classic view** — Req NAV-46, NAV-42 — L1 `home-tiles.test.mjs` ("NAV-46: the tile view opens on Home, the classic view on My dashboard; the choice is kept in this browser (TC-NAV-46)"); E2E `shell.e2e.mjs` ("TC-NAV-46: the menu switches between the tile view (opens on Home) and the classic view (opens on My dashboard, no Home); the choice is kept"); browser check: Classic view opens My dashboard and Home leaves the menu; a reload keeps it; Tile view brings Home back.
 
@@ -339,12 +339,12 @@ Cases marked **UAT** are also run in acceptance testing.
 
 **TC-NAV-53 QMS-0025 in My Work, Backlog Health in Data & governance** — Req NAV-53, NAV-17, NAV-37, NAV-42, NAV-43, CON-40, CON-42 — L1 `format.test.mjs` ("NAV-53: QMS-0025 ends My Work, Backlog Health sits before Documentation in Data & governance, I&D Board holds no page and its remembered collapsed state is forgotten (TC-NAV-53)"); E2E `shell.e2e.mjs` ("TC-NAV-53: QMS-0025 is the last entry of My Work and Backlog Health sits before Documentation in Data & governance; no I&D Board heading, its old collapsed state forgotten; who sees them is unchanged": a stored I&D Board collapse is not counted by Expand all; the collapsed heading of the open page is highlighted; the Home tiles; a Team Member has no Backlog Health; a Product Owner has QMS-0025 alone in My Work; "TC-NAV-01 / TC-NAV-17": the headings without I&D Board); browser check at 1440 px, light and dark: the menu and Home as above. Add a page to I&D Board in Admin → Pages & reports → Menu groups & pages (its group accepting pages): the I&D BOARD heading and tile come back with that page, and its co-owners keep their rights on it. **UAT**
 
-**TC-NAV-54 QE Mapping removed from the app** — Req NAV-54 — L1 `retired-data.test.mjs` ("NAV-54: QE Mapping is no longer a page — not in the menu, Data & governance or Ctrl K; a remembered visit to it is not counted (TC-NAV-54)"), `format.test.mjs` ("NAV-53: …": Data & governance is Snapshots, Backlog Health, Documentation; NAV-65), `page-builder.test.mjs` ("PGB-15, PGB-16: …"); E2E `remove-qe-mapping.e2e.mjs` ("TC-NAV-54: no QE Mapping in the menu, on Home or among the pins — a pin kept from an earlier version is left out": stored personal views pin QE Mapping and Snapshots; only Snapshots is pinned; the Home search finds nothing), `shell.e2e.mjs` ("TC-NAV-42", "TC-NAV-53", "TC-CON-63": the Home tiles and the menu without QE Mapping).
+**TC-NAV-54 QE Mapping removed from the app** — Req NAV-54 — L1 `retired-data.test.mjs` ("NAV-54: QE Mapping is no longer a page — not in the menu, Data & governance or Ctrl K; a remembered visit to it is not counted (TC-NAV-54)"), `format.test.mjs` ("NAV-53: …": Data & governance is Backlog Health, Documentation; NAV-65), `page-builder.test.mjs` ("PGB-15, PGB-16: …"); E2E `remove-qe-mapping.e2e.mjs` ("TC-NAV-54: no QE Mapping in the menu, on Home or among the pins — a pin kept from an earlier version is left out": stored personal views pin QE Mapping and Backlog Health; only Backlog Health is pinned; the Home search finds nothing), `shell.e2e.mjs` ("TC-NAV-42", "TC-NAV-53", "TC-CON-63": the Home tiles and the menu without QE Mapping).
 
 **TC-NAV-55 Resource Mapping tile on Home** — Req NAV-55, NAV-43 — E2E `home-resource-mapping.e2e.mjs` ("TC-NAV-55: Home shows a Resource Mapping tile when the page exists, and it opens the page; no page, no tile"); browser check: with the Resource Mapping page in Git, Home shows its tile next to On-Demand and it opens the page.
 
 **TC-NAV-56 The Testing menu, Planning Overview and Capacity vs Actual removed** — Req NAV-56 — L1 `remove-testing.test.mjs` ("TC-NAV-56: the registry has no Testing group and neither Planning Overview nor Capacity vs Actual (NAV-56)", "TC-NAV-56: a stale pin, hidden entry or usage count of a removed page is left out without an error (NAV-56)", "TC-NAV-56: an older menu layout naming the testing group is read — the group is dropped and its page falls back to On-Demand (NAV-56, PGB-04)") ; E2E `remove-testing.e2e.mjs` ("TC-NAV-56: no Testing heading, Planning Overview or Capacity vs Actual in the menu, on Home, in Search settings or Customize menu; a stored pin of a removed page does not break the menu").
-- Pre: synthetic sample with an access policy and a known person of the sample in the **Admin** role (ACT-01 retired). Stored personal views: Planning Overview (`planover`) and Snapshots pinned, Capacity vs Actual (`capactual`) hidden, My page usage on with a count for `planover`. For step 6 (L1): an older `menu-layout.json` that names the group `testing` with one added page in it. Note the values of Utilization bands, Standard deductions, Funded hours per day and Holidays and common activities in Admin → Capacity & time.
+- Pre: synthetic sample with an access policy and a known person of the sample in the **Admin** role (ACT-01 retired). Stored personal views: Planning Overview (`planover`) and Backlog Health pinned, Capacity vs Actual (`capactual`) hidden, My page usage on with a count for `planover`. For step 6 (L1): an older `menu-layout.json` that names the group `testing` with one added page in it. Note the values of Utilization bands, Standard deductions, Funded hours per day and Holidays and common activities in Admin → Capacity & time.
 - Steps:
   1. Open the app as the Admin; read the headings and entries of the menu, PINNED included.
   2. Open Home: read the tiles and links; type "Planning Overview", then "Capacity vs Actual" in its page search.
@@ -353,12 +353,12 @@ Cases marked **UAT** are also run in acceptance testing.
   5. Open the page ⚙ "Settings for Team Capacity" and, on Time Writing, the ⚙ of the Capacity tile (Standard deductions); then Admin → Capacity & time.
   6. L1: read the older `menu-layout.json` and the stored personal views; list the page registry and its groups.
 - Expected:
-  - Step 1: no heading **TESTING** and no entry Planning Overview or Capacity vs Actual. PINNED shows Snapshots only. The other headings and pages are unchanged, no error message is shown and the start page opens.
+  - Step 1: no heading **TESTING** and no entry Planning Overview or Capacity vs Actual. PINNED shows Backlog Health only. The other headings and pages are unchanged, no error message is shown and the start page opens.
   - Step 2: no tile links to either page; the search finds nothing for either name.
   - Step 3: no result names either page or a Testing menu group.
   - Step 4: Customize menu offers neither page and no Testing group; My page usage has no row for Planning Overview.
   - Step 5: no settings list is offered for the two pages. Standard deductions reads "Also used by My dashboard, Team overview and Team Capacity." The four settings noted have the same values (nothing deleted from the Git data repository).
-  - Step 6: the layout is read without an error, its `testing` group is dropped and its page is listed under **On-Demand** (PGB-04). The pin, hidden entry and count of `planover` / `capactual` are left out; the Snapshots pin is kept. The registry has no group `testing` and no page `planover` or `capactual`.
+  - Step 6: the layout is read without an error, its `testing` group is dropped and its page is listed under **On-Demand** (PGB-04). The pin, hidden entry and count of `planover` / `capactual` are left out; the Backlog Health pin is kept. The registry has no group `testing` and no page `planover` or `capactual`.
 
 **TC-NAV-57 The Person pickers leave out the people not part of the team** — Req NAV-57, NAV-47, PIR-24, CAP-33 — L1 `person-not-team.test.mjs` ("TC-NAV-57: a person marked Not part of the team is left out of the Person list; Left, Active and people without a profile stay (NAV-57)"; "TC-NAV-57: the profile is found by the rule of capacity — another spelling of the same name counts (NAV-57)"; "TC-NAV-57: the viewer themselves stays listed even when marked Not part of the team (NAV-57)"); E2E `person-not-team.e2e.mjs` ("TC-NAV-57: a person marked Not part of the team is no longer offered by the Person pickers; a person already chosen stays shown": sample data with a fake data repository and a work email no item carries (PAL-04: written to Git at once). Before: Fatima Zahra is offered by Person on My Tasks [Board] and My PI Review, and is chosen in the top bar. After marking in the People drawer: the top bar still shows Fatima as chosen; its list starts with Me, keeps Chen Wei, and typing "Fatima" finds no one; another person can be picked; My PI Review's list is the same without Fatima); browser check with real data: mark a colleague Not part of the team and Save to Git: Time Writing, Sprint check, Team / Individual and My PI Review no longer offer them. A colleague who Left is still offered. Restore brings them back.
 
@@ -402,8 +402,11 @@ Cases marked **UAT** are also run in acceptance testing.
 
 **TC-NAV-61 Home's head buttons add a row; a Dashboard or query page opens** — Req NAV-62, NAV-60 — L1 `home-page-button.test.mjs` ("KB-347 (NAV-62): a page’s Home button has a background of its own — the accent with white text, in light and dark (TC-NAV-61)", "NAV-62: Home’s head buttons — a table page’s button adds a row in its own row form on Home (with the page’s rights and save), a Dashboard or query page opens; no Quick links tile (TC-NAV-61)"). Expected: a table page's button opens the page's new-row form with the page's rights and its reason when editing is not allowed; a Dashboard or Table (Query) page's button opens the page. The buttons sit after the Record buttons and before ＋ Add page…. The form is loaded on demand.
 
-**TC-NAV-65 Baselines removed from the app** — Req NAV-65, CON-159, GIT-03 — **UAT** — L1 `retired-data.test.mjs` ("NAV-65: Baselines is no longer a page — not in the menu, Data & governance or the page search; a remembered visit or a key of it names no page (TC-NAV-65)"), `format.test.mjs` ("NAV-53: …": Data & governance is Snapshots, Backlog Health, Documentation); E2E `remove-baselines.e2e.mjs` ("TC-NAV-65: no Baselines in the menu, on Home, in the page search or Role rights — an old pin, page count and right of it are left out; the baseline data stays in Git": stored views pin Baselines and Snapshots, only Snapshots is pinned; Home has no Planning & Baselines tile and its search finds nothing; an old broadcast link to Baselines says "Baselines: this page is no longer in the app" (BRD-14); `setup/baseline-rules.json` and `setup/release-scopes.json` are not written), `shell.e2e.mjs` ("TC-NAV-42", "TC-NAV-53": the Home tiles and the menu without Baselines), `remove-testing.e2e.mjs` ("TC-NAV-56").
+**TC-NAV-65 Baselines removed from the app** — Req NAV-65, CON-159, GIT-03 — **UAT** — L1 `retired-data.test.mjs` ("NAV-65: Baselines is no longer a page — not in the menu, Data & governance or the page search; a remembered visit or a key of it names no page (TC-NAV-65)"), `format.test.mjs` ("NAV-53: …": Data & governance is Backlog Health, Documentation); E2E `remove-baselines.e2e.mjs` ("TC-NAV-65: no Baselines in the menu, on Home, in the page search or Role rights — an old pin, page count and right of it are left out; the baseline data stays in Git": stored views pin Baselines and Backlog Health, only Backlog Health is pinned; Home has no Planning & Baselines tile and its search finds nothing; an old broadcast link to Baselines says "Baselines: this page is no longer in the app" (BRD-14); `setup/baseline-rules.json` and `setup/release-scopes.json` are not written), `shell.e2e.mjs` ("TC-NAV-42", "TC-NAV-53": the Home tiles and the menu without Baselines), `remove-testing.e2e.mjs` ("TC-NAV-56").
 **TC-NAV-64 Tool Validations sources under Release Details, not Other views** — Req NAV-63, NAV-32 — L1 `menu-order.test.mjs` ("NAV-63: the connections and Windchill exports that are Tool Validations sources are listed under Release Details, not Other views (TC-NAV-64)"); browser check: a connection added as a Tool Validations source (Another Azure DevOps query) is in the menu under Release Details after Tool Validations and no longer under Other views.
+
+**TC-NAV-66 Snapshots removed; Git history and backup in Admin** — Req NAV-100, GIT-67, STO-10 — L1 `retired-data.test.mjs` ("NAV-100: Snapshots is no longer a page or a menu area; an older pin, count or access.json naming it is read (TC-NAV-66)"), `admin-pages.test.mjs` ("SET-27: a page for the holders of a right of one of its sections; sections without the right hidden (TC-SET-14)"); E2E `servers-and-git-history.e2e.mjs` ("TC-NAV-66: no Snapshots or Git history page in the menu; a Team Member has Backup and restore, not Git history").
+- Expected: Data & governance holds Backlog Health and Documentation; an old Snapshots pin falls away without an error.
 
 **TC-NAV-50 Pages fill the width inside a border, with set margins** — Req NAV-50 — L1 `page-layout.test.mjs` ("NAV-50: the page margins default to 10 / 20 / 10 / 20 px with a border"; "NAV-50: each side is kept between 0 and 64 px; anything else falls back to its default"; "NAV-50: a saved layout is read back; a broken saved value gives the defaults"; "NAV-50: applying sets one CSS variable per side and turns the border off only when asked"); E2E `shell.e2e.mjs` ("TC-NAV-50: every page fills the width beside the menu inside a border, with the margins of Look & feel, also when the menu is folded"); browser check in the desktop app: fold the menu: the page widens. Set Left to 40: the gap grows at once.
 
@@ -459,7 +462,7 @@ Cases marked **UAT** are also run in acceptance testing.
 
 **TC-CON-24 Load everything from Git; roles by the connection email** — Req CON-55, CON-41 — browser check with GitHub mocked: Settings → Storage → Load everything from Git reads the planning data (its `setup/` part files, else planning-data.json — GIT-42), azure-views.json, azure-data, windchill-data, access.json and feature-setup.json once each and lists what was loaded; Settings → Access says "You are me@x.com (the email on your Time Writing connection)". **UAT**
 
-**TC-ACC-01 Roles and access** — Req CON-41, CON-42, CON-43, CON-44 — L1 `access.test.mjs` (no policy = read-only, CON-101; union of roles; default role for unknown or unlisted email; no default role = nothing; Backlog Health only for its roles; unknown roles, areas, actions and invalid emails dropped; broken file refused; the editor cannot remove their own "manage access"; a role without "change work items" is refused before anything is sent while reads still work); browser check with mocked GitHub and Azure DevOps: the email comes from the connection's email field. Set up roles → add a member, tick Scrum Master → Save to Git commits access.json once. With a cached Team Member policy the menu has no Backlog Health, Bulk actions, Release Details or Snapshots, and Settings shows only Azure DevOps, Storage and Access. **UAT**
+**TC-ACC-01 Roles and access** — Req CON-41, CON-42, CON-43, CON-44 — L1 `access.test.mjs` (no policy = read-only, CON-101; union of roles; default role for unknown or unlisted email; no default role = nothing; Backlog Health only for its roles; unknown roles, areas, actions and invalid emails dropped; broken file refused; the editor cannot remove their own "manage access"; a role without "change work items" is refused before anything is sent while reads still work); browser check with mocked GitHub and Azure DevOps: the email comes from the connection's email field. Set up roles → add a member, tick Scrum Master → Save to Git commits access.json once. With a cached Team Member policy the menu has no Backlog Health, Bulk actions, or Release Details, and Settings shows only Azure DevOps, Storage and Access. **UAT**
 
 **TC-ACC-03 Add members by name** — Req CON-74 — browser check with the Time Writing backlog loaded: Settings → Access → Choose a person lists by name the people Assigned To an item in QMS-0025; members already listed are left out; two people with the same name show their email. Pick one and Add member: their email is added with the everyone-else role; the table shows the name with the email under it, sorted by name. Other (enter an email)… shows the email field and adds a person not in the backlog. Without the backlog loaded only the email field and the hint are shown.
 
@@ -1675,7 +1678,7 @@ Every save of People and access is such a queued, merged save too: one commit of
 
 **TC-GIT-61 A removed export stays removed** — Req GIT-63 — L1 `windchill-removed.test.mjs` ("GIT-63: a removed export is remembered and left out of the Git folder listing; importing it again brings it back (TC-GIT-61)", "GIT-63: a broken or foreign stored list is read as empty or filtered (TC-GIT-61)"); E2E `streams-auto-load.e2e.mjs` ("TC-GIT-61: a Windchill export removed here is not added back by the read from Git").
 
-**TC-GIT-62 Git history** — Req GIT-67 — L1 `servers-and-git-history.test.mjs` ("GIT-67: a change shows its app user and email, else the commit’s own author; the app’s stamps are left out of the text (TC-GIT-62)", "GIT-67: read only, 100 at a time, everything or one file beside the planning data (TC-GIT-62)"); E2E `servers-and-git-history.e2e.mjs` ("TC-GIT-62: Git history lists every save with its owner and email; the file filter and the search narrow it").
+**TC-GIT-62 Git history** — Req GIT-67 — L1 `servers-and-git-history.test.mjs` ("GIT-67: a change shows its app user and email, else the commit’s own author; the app’s stamps are left out of the text (TC-GIT-62)", "GIT-67: read only, 100 at a time, everything or one file beside the planning data (TC-GIT-62)"); E2E `servers-and-git-history.e2e.mjs` ("TC-GIT-62: Git history lists every save with its owner and email; the file filter and the search narrow it"). Opened in Admin → Data & history → Git history.
 - Pre: an export and a second export (Supplier Docs) in Git and in the menu.
 - Steps: ⋯ → Remove this export…; a newer version of both is saved to Git; the browser's clock moves on 61 seconds (the E2E uses `page.clock`; a stream page checks Git at most once a minute, GIT-62); open Admin → Streams; restart.
 - Expected: the removed export stays out of the menu and its file is not read again, also not at start. After Admin → Streams the background job "Windchill exports from Git" says "Loaded: wc-supplier-docs", without the removed export. After the restart the file of Supplier Docs is read and it is in the menu. (KB-372, KB-374)
@@ -1761,24 +1764,9 @@ The pop-up names a bulk Epic still on the old QE Mapping columns ("Set the QE pa
 
 **TC-GIT-46 The on-prem views' data from Git is loaded after start, file by file** — Req GIT-47, FET-21, SPD-33 — L1 `git-snapshots.test.mjs` ("GIT-47: at start the on-prem views' data is read only after the setup and the start-up fetch (or 60 seconds), once the browser is idle (TC-GIT-46)"; "GIT-47: the files are read one after another and each is applied as soon as it is read, with a turn for the browser between files (TC-GIT-46)"; "GIT-47: applying the files one by one gives the same data as applying them together; an older file never replaces newer data (TC-GIT-46)"); browser check (web app, Git storage with several on-prem view files): reload: the Time Writing fetch runs first; then the on-prem views' data arrives view after view, and the pages answer clicks meanwhile. Settings → Connection speed shows one Git measurement per file; the Git storage read at start (SPD-33) does not include these files.
 
-### 6.12 Snapshots (requires TD-04)
+### 6.12 Snapshots
 
-**TC-SNP-02 Snapshot saved to Git** — Req SNP-04…07 — L1 `cloud-snapshots.test.mjs` ("SNP-06: snapshots go to lte-snapshots/ beside the planning data in the Git data repository"; "SNP-06: a snapshot is a new file (no version id sent), read back and compared before success, nothing kept in the browser"; "SNP-06: failures, an existing file and a mismatched read-back never report success"; "SNP-04: the page saves only with Git connected and a token that can write; no SharePoint code is left"; "snapshot freezes source data and excludes history/connection secrets"; "SNP-05 (owner decision 11): a snapshot holds all the data present at the moment, hours and release data included").
-- Expected (L3, with TD-04):
-  - The buttons are disabled without Git storage, with a read-only token and with the synthetic sample.
-  - An LTE snapshot creates "lte-snapshots/{month}-LTE-{id}.json" in the data repository as one commit.
-  - Success is reported only after the read-back.
-  - The file contains exactly the SNP-05 data fields.
-
-**TC-SNP-03 History** — Req SNP-08 — L1 `cloud-snapshots.test.mjs` ("SNP-08: history lists only snapshot files, newest month first; a missing folder is empty; errors are reported").
-- Expected:
-  - Only matching files are listed, newest month first, each linked to GitHub.
-  - A non-matching file placed in the folder is not listed.
-
-**TC-SNP-04 Exports** — Req SNP-09, STO-06
-- Expected:
-  - The CSV downloads as `demand-planning-{month}.csv`.
-  - The JSON downloads as `demand-planning-backup-YYYY-MM-DD.json`.
+*Retired with the Snapshots page (NAV-100): its removal is tested by TC-NAV-66, the JSON backup by TC-STO-04 and TC-STO-05.*
 
 ### 6.13 Settings
 
@@ -2023,6 +2011,9 @@ Stored keys, {GroupName} / {GroupShort}, General / Misc and test names keep the 
   - (a) restores after the checkbox is ticked.
   - (b)–(f) are each rejected with the message of STO-07, and the data is unchanged.
 
+**TC-STO-05 Backup and restore in Admin** — Req STO-06, STO-07, STO-08, STO-10 — E2E `documents-and-data.e2e.mjs` (the scenario of TC-STO-04): Admin → Data & history → Backup and restore.
+- Expected: the JSON downloads as `demand-planning-backup-YYYY-MM-DD.json`; another file is refused; **Restore this backup** works only after the tick.
+
 ### 6.15 Web update
 
 **TC-UPD-01 Build metadata** — Req UPD-01, CI-05 — L1 `app-update.test.mjs`.
@@ -2169,7 +2160,7 @@ Stored keys, {GroupName} / {GroupShort}, General / Misc and test names keep the 
 
 **TC-UI-05 Dates exported as Excel date-times** — Req UI-10, UI-11 — L1 `table-defaults.test.mjs` ("export: dates become real date-times in Excel and CSV; numbers stay numbers; formulas neutralised (TC-UI-05)"); E2E `documents-and-data.e2e.mjs` (as TC-UI-04); browser check: export DP's query output as Excel and as CSV, open both in Excel — Changed Date / DDT Date are dates (right-aligned, formattable as Long Date and time), numbers are numbers, a cell starting with "=" stays text.
 
-**TC-UI-06 Page tables on the table default** — Req UI-13 — E2E `documents-and-data.e2e.mjs` ("TC-UI-06: the page tables follow the table default too — My Work keeps its tree, Backlog Health its lists, each with Column options and one Export"); browser check: on Pulse Check (Ongoing activities, Windchill exports, Supported Releases), CP, Snapshots, My Tasks [Board], Bulk actions, Monthly Time Writing and Backlog Health every table has Column options, Wrap text, Comfortable / Compact and one Export ▾ (Excel / CSV). The summary tables have no such toolbar: Dashboard, Pulse Check's release counts / last vs this month / work closed and opened, the capacity summaries, Insights, the Monthly pack KPI table and Documentation. Open a Feature on My Tasks [Board]: its Stories and Tasks appear as rows under it. Backlog Health has no Export CSV or column dialog of its own. Monthly Time Writing's Original Estimate / Completed Work cells still edit.
+**TC-UI-06 Page tables on the table default** — Req UI-13 — E2E `documents-and-data.e2e.mjs` ("TC-UI-06: the page tables follow the table default too — My Work keeps its tree, Backlog Health its lists, each with Column options and one Export"); browser check: on Pulse Check (Ongoing activities, Windchill exports, Supported Releases), CP, My Tasks [Board], Bulk actions, Monthly Time Writing and Backlog Health every table has Column options, Wrap text, Comfortable / Compact and one Export ▾ (Excel / CSV). The summary tables have no such toolbar: Dashboard, Pulse Check's release counts / last vs this month / work closed and opened, the capacity summaries, Insights, the Monthly pack KPI table and Documentation. Open a Feature on My Tasks [Board]: its Stories and Tasks appear as rows under it. Backlog Health has no Export CSV or column dialog of its own. Monthly Time Writing's Original Estimate / Completed Work cells still edit.
 
 **TC-UI-07 Desktop zoom and Auto** — Req UI-14 — L1 `desktop-zoom.test.mjs` ("UI-14: Auto zoom fits the 1440 × 880 layout into the window, 67%–100% in 5% steps; − / + in 10% steps, 50%–200%"; "UI-14: the zoom setting is kept per computer — Auto on by default, a hand-set zoom turns it off"); E2E `shell.e2e.mjs` ("TC-UI-07: the desktop app zooms — Auto fits the window, − / + / 100% and Ctrl keys set it by hand and turn Auto off; the browser has no zoom control"); desktop check: on a 1366 × 768 screen (or a smaller window) the app opens zoomed out so the whole page fits; resize the window: the zoom follows; Ctrl + / Ctrl − / Ctrl + wheel change it and untick Auto; restart: the zoom is kept.
 
@@ -2396,9 +2387,9 @@ browser check: the forms in light and dark mode at 1440 and 390 px.
 - Pre: L1 none.
 - Expected: no `toLocaleString`, `toLocaleDateString`, `toLocaleTimeString` or `new Intl.NumberFormat` call in `src` outside `src/format.ts` and the allow-list (empty: no machine format needs one); the test names the file and line of a new one.
 
-**TC-UI-61 Wrap text uses the table's full width** — Req UI-78, UI-09, QV-38 — L1 `table-wrap-width.test.mjs` ("Wrap text: the table takes its box’s full width and no text block in a cell keeps its own width cap; off, as wide as its columns (TC-UI-61)"); E2E `table-wrap-width.e2e.mjs` ("TC-UI-61: Wrap text — the table fills its box and a Long text wraps at its column’s share of it (not at 42rem); a dragged column keeps its width; off, one line again", "TC-UI-61: Wrap text — a table of short text (Snapshots) fills its panel instead of staying as wide as its content"; KB-369):
+**TC-UI-61 Wrap text uses the table's full width** — Req UI-78, UI-09, QV-38 — L1 `table-wrap-width.test.mjs` ("Wrap text: the table takes its box’s full width and no text block in a cell keeps its own width cap; off, as wide as its columns (TC-UI-61)"); E2E `table-wrap-width.e2e.mjs` ("TC-UI-61: Wrap text — the table fills its box and a Long text wraps at its column’s share of it (not at 42rem); a dragged column keeps its width; off, one line again", "TC-UI-61: Wrap text — a table of short text (Backlog Health) fills its panel instead of staying as wide as its content"; KB-369):
 - An On-Demand page with one Long text column at 1920 px, Wrap text on: the table is at least 98 % of its box; the Long text cell wraps, stays inside the box and its lines run wider than 42rem; a column dragged 120 px wider keeps its width and the table still fills the box. Off: one line per cell again.
-- Snapshots of the synthetic sample at 1440 px, Wrap text on: its table is at least 95 % of its box.
+- Backlog Health of the synthetic sample at 1440 px, Wrap text on: its table is at least 95 % of its box.
 browser check at 1440 and 1920 px: Risks, Improvements, AI Initiatives, an On-Demand page, a Release page's Source data, Pages & reports and the Milestone User Stories pop-up fill their box with Wrap text on.
 
 **TC-UI-68 No browser confirmation pop-ups** — Req UI-84, UI-19 — L1 `no-window-confirm.test.mjs` ("UI-84: no window.confirm or bare confirm() in src/ — every confirmation is the app’s pop-up (TC-UI-68)", "UI-84: the check finds the browser confirmation in every spelling and leaves the app’s own alone (TC-UI-68)", "UI-84: askConfirm answers yes only from the action, one question at a time, and no without a pop-up host (TC-UI-68)", "UI-84: the pop-up is a Modal with Cancel first and the action last, mounted once in App (TC-UI-68)"), `ui-lint.test.mjs` (the `window-confirm` baseline is 0); E2E `app-confirmations.e2e.mjs` ("TC-UI-68: Remove PAT and Remove server ask in the app’s pop-up; Escape, Cancel, × and a click beside change nothing"); browser check: Settings → Calculation profiles → Delete (or Servers and PATs → Remove) opens the app pop-up (eyebrow, question, what happens, Cancel · Delete profile); Escape, × and Cancel keep the profile, a click beside it keeps the pop-up open, Enter on the pop-up and the action delete it.
@@ -5482,7 +5473,7 @@ Browser check with the real team (UAT, day 11): create the QE list from the team
 - Opened from file:// with every request refused, it draws the tiles and tables.
 - By team member, with names, overwrites the same file with the names and the warning banner.
 - A People Manager's button is disabled with the reason.
-Browser check: Team Capacity, the KPI tracker, a stream's Release page, Snapshots and Backlog Health each offer the button and publish their own file.
+Browser check: Team Capacity, the KPI tracker, a stream's Release page and Backlog Health each offer the button and publish their own file.
 
 **TC-PUB-07 A report page's file target id** — Req PUB-11, OND-73 — L1 `publish-report.test.mjs` ("PUB-11, OND-73: a report page’s file target id is one the browser’s file picker and the desktop app accept, one per page and stream, never an On-Demand page’s (TC-PUB-07)": every report page and stream — e.g. "S&S IT", a long or accented name — gets an id the browser's file picker and the desktop app accept, one per page and stream, starting `report--` so never an On-Demand page's; KB-248) ; E2E `publish-report-page.e2e.mjs` (TC-PUB-06: the picker stub refuses an id the browser refuses, as Chromium does).
 
@@ -6926,6 +6917,7 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | NAV-61 | TC-NAV-60 |
 | NAV-62 | TC-NAV-60, TC-NAV-61 |
 | NAV-65 | TC-NAV-65 |
+| NAV-100 | TC-NAV-66 |
 | NAV-63 | TC-NAV-64 |
 | CON-01…03 | TC-CON-01 |
 | CON-04…08, CON-19 | TC-CON-02 |
@@ -7264,9 +7256,6 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | GIT-17 (On-Demand pages) | TC-OND-05, TC-OND-11, TC-OND-17, TC-OND-22, TC-PGB-08, TC-DSH-04, TC-OND-41 |
 | GIT-05, GIT-07, GIT-11 | TC-GIT-03 |
 | GIT-09, GIT-10 | TC-GIT-04 |
-| SNP-04…07 | TC-SNP-02 |
-| SNP-08 | TC-SNP-03 |
-| SNP-09 | TC-SNP-04 |
 | SET-01…04 | TC-SET-01 |
 | SET-05, SET-06 | TC-SET-02 |
 | SET-07…09 | TC-SET-03 |
@@ -7277,7 +7266,7 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | STO-01, STO-02 | TC-STO-01 |
 | STO-03 | TC-STO-02 |
 | STO-04, STO-05 | TC-STO-03 |
-| STO-06 | TC-SNP-04 |
+| STO-06, STO-10 | TC-STO-05 |
 | STO-07, STO-08 | TC-STO-04, TC-PERF-05 |
 | STO-09 | TC-INS-01 |
 | UPD-01 | TC-UPD-01 |
@@ -8614,7 +8603,7 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 
 | Use case | Test cases |
 |---|---|
-| UC-01 | TC-NAV-01…06, TC-NAV-33, TC-NAV-37, TC-UI-01, TC-UI-02, TC-UI-03, TC-CON-36, TC-CON-38, TC-NAV-38, TC-NAV-39, TC-NAV-40, TC-NAV-41, TC-NAV-42, TC-NAV-45, TC-NAV-46, TC-NAV-47, TC-NAV-48, TC-UI-09, TC-UI-10, TC-UI-11, TC-UI-12, TC-NAV-50, TC-SET-08, TC-NAV-51, TC-NAV-52, TC-NAV-53, TC-NAV-54, TC-NAV-56, TC-NAV-57, TC-UI-37, TC-UI-38, TC-NAV-65, TC-UI-68 |
+| UC-01 | TC-NAV-66, TC-NAV-01…06, TC-NAV-33, TC-NAV-37, TC-UI-01, TC-UI-02, TC-UI-03, TC-CON-36, TC-CON-38, TC-NAV-38, TC-NAV-39, TC-NAV-40, TC-NAV-41, TC-NAV-42, TC-NAV-45, TC-NAV-46, TC-NAV-47, TC-NAV-48, TC-UI-09, TC-UI-10, TC-UI-11, TC-UI-12, TC-NAV-50, TC-SET-08, TC-NAV-51, TC-NAV-52, TC-NAV-53, TC-NAV-54, TC-NAV-56, TC-NAV-57, TC-UI-37, TC-UI-38, TC-NAV-65, TC-UI-68 |
 | UC-02 | TC-CON-165, TC-STR-18, TC-STR-19, TC-STR-21, TC-STR-22, TC-STR-23, TC-STR-24, TC-STR-25, TC-STR-26, TC-STR-27, TC-STR-28, TC-STR-32, TC-STR-33, TC-STR-34, TC-STR-35, TC-STR-36, TC-STR-37, TC-STR-38, TC-STR-39, TC-CON-01…07, TC-CON-160, TC-CON-162, TC-CON-17…19, TC-CON-44, TC-CON-28, TC-NAV-02, TC-NAV-34, TC-QV-14, TC-QV-16, TC-QV-23, TC-CON-46, TC-QV-25, TC-CON-47, TC-QV-38, TC-QV-39, TC-QV-40, TC-FET-11, TC-FET-13, TC-FET-14, TC-STR-02, TC-STR-03, TC-CON-75, TC-CON-76, TC-CON-77, TC-CON-78, TC-CON-79, TC-CON-80, TC-CON-100, TC-CON-101, TC-CON-103, TC-STR-12…14, TC-STR-16, TC-CON-128, TC-CON-124…127, TC-STR-42…46 |
 | UC-03 | TC-CON-03, TC-FET-01…06, TC-FET-09, TC-FET-12, TC-FET-15, TC-FET-16 |
 | UC-04 | TC-TWN-01, TC-TWN-02, TC-MON-01…06, TC-MON-09, TC-MON-10, TC-MON-11, TC-ATM-19, TC-BKL-18, TC-ACT-14, TC-ACT-15, TC-ACT-16, TC-ACT-17, TC-ACT-18…22, TC-ACT-23, TC-CAP-35, TC-BKL-29, TC-BKL-31, TC-BKL-33, TC-NAV-51, TC-SPD-07, TC-SPD-08, TC-MON-12, TC-MON-13, TC-BKL-55 |
@@ -8625,9 +8614,8 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | UC-09 | TC-OV-11…15, TC-CAP-35, TC-CAP-01, TC-CAP-02, TC-CAP-03, TC-CAP-08, TC-CAP-10, TC-CAP-11, TC-CAP-12, TC-CAP-13, TC-CAP-14, TC-CAP-15, TC-CAP-16, TC-CAP-17, TC-CAP-18, TC-CAP-19, TC-CAP-20, TC-CAP-21, TC-CAP-22, TC-CAP-23, TC-CAP-24, TC-CAP-25, TC-CAP-26, TC-CAP-27, TC-QV-17, TC-CON-21, TC-QV-10, TC-QV-11, TC-QV-21, TC-CHT-17, TC-CHT-19, TC-CAP-36, TC-CAP-37, TC-CAP-38, TC-CAP-39, TC-CAP-42, TC-CAP-43, TC-CAP-44, TC-CAP-45, TC-CAP-46, TC-CAP-47, TC-CAP-48, TC-CAP-49, TC-CAP-50, TC-CAP-51, TC-UI-31, TC-CAP-52, TC-CAP-53, TC-UI-32, TC-UI-33, TC-CAP-54, TC-CAP-55, TC-UI-34, TC-CAP-56, TC-CAP-57, TC-UI-66 |
 | UC-10 | TC-OV-11 (Months, Streams) |
 | UC-12 | TC-GIT-62, TC-GIT-01…04, TC-GIT-05, TC-GIT-06, TC-GIT-07, TC-ACC-03…05, TC-GIT-09, TC-GIT-10, TC-GIT-11, TC-GIT-12, TC-GIT-13, TC-GIT-14, TC-GIT-15, TC-GIT-16, TC-GIT-17, TC-GIT-18, TC-GIT-19, TC-GIT-20, TC-GIT-21, TC-GIT-22, TC-CON-62, TC-GIT-23, TC-GIT-24, TC-GIT-25, TC-GIT-26, TC-GIT-27, TC-GIT-28, TC-GIT-29, TC-GIT-30, TC-GIT-35, TC-GIT-36, TC-GIT-37, TC-GIT-31, TC-GIT-38, TC-GIT-39, TC-GIT-40, TC-GIT-41, TC-GIT-42, TC-GIT-43, TC-GIT-44, TC-GIT-45, TC-GIT-47, TC-PERF-04 |
-| UC-13 | TC-SNP-01…03 |
 | UC-14 | TC-SET-01…06, TC-SET-41, TC-CAP-02, TC-CAP-03, TC-NAV-34, TC-CAP-07, TC-CAP-09, TC-CAP-30, TC-CAP-31, TC-CAP-32, TC-CAP-33, TC-CAP-34, TC-UI-15…17, TC-UI-41, TC-UI-42, TC-UI-45, TC-UI-46, TC-UI-47…55, TC-UI-20, TC-SET-09, TC-SET-10, TC-SET-11, TC-SET-12, TC-SET-13, TC-SET-14, TC-SET-15, TC-SET-16, TC-SET-17…20 (retired), TC-SET-21…24, TC-SET-27, TC-SET-28, TC-SET-26, TC-SET-31…40, TC-SET-42, TC-SET-43, TC-SPD-04, TC-UI-64, TC-UI-65, TC-UI-60 |
-| UC-15 | TC-STO-01…04, TC-SNP-04 |
+| UC-15 | TC-STO-01…05 |
 | UC-16 | TC-UPD-01, TC-UPD-02, TC-UPD-03 |
 | UC-17 | TC-DSK-01…06, TC-INS-02 |
 | UC-18 | TC-SMP-01, TC-ATM-06, TC-GIT-04, TC-SMP-02, TC-SMP-03 |

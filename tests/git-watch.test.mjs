@@ -108,10 +108,10 @@ test('GIT-22: every commit the app writes names the app user — display name an
 test('GIT-23: a newer access.json loaded quietly — what changed in the viewer\'s own rights, in words (TC-GIT-15)', () => {
   const policy = defaultPolicy(); policy.defaultRole = 'Team Member'
   const before = rightsFor(policy, 'ana@example.com')
-  const granted = structuredClone(policy); granted.roles['Team Member'].actions.push('ondemand.edit'); granted.roles['Team Member'].areas.push('snapshots')
+  const granted = structuredClone(policy); granted.roles['Team Member'].actions.push('ondemand.edit'); granted.roles['Team Member'].areas.push('health')
   const changes = rightsChanges(before, rightsFor(granted, 'ana@example.com'))
-  assert.deepEqual(changes, ['you now see Snapshots', 'you can now edit On-Demand data (rows)'])
-  assert.equal(accessChangedText('Rita Gomez', changes), 'Your access was changed by Rita Gomez: you now see Snapshots; you can now edit On-Demand data (rows).')
+  assert.deepEqual(changes, ['you now see Backlog Health', 'you can now edit On-Demand data (rows)'])
+  assert.equal(accessChangedText('Rita Gomez', changes), 'Your access was changed by Rita Gomez: you now see Backlog Health; you can now edit On-Demand data (rows).')
   const owner = structuredClone(policy); owner.members['ana@example.com'] = ['Tool Owner']
   const removed = structuredClone(owner); removed.roles['Tool Owner'].actions = removed.roles['Tool Owner'].actions.filter((action) => action !== 'ondemand.setup')
   assert.deepEqual(rightsChanges(rightsFor(owner, 'ana@example.com'), rightsFor(removed, 'ana@example.com')), ['“Set up On-Demand pages (pages, columns, options)” removed'])

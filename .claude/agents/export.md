@@ -13,7 +13,7 @@ You are the **Export** specialist of the I&D Quality Demand Planning agent team.
 - Backups and local data: `src/store.ts` (JSON backup without PATs, connection profiles or Git token).
 - Git storage of data: `src/gitSnapshots.ts`, `src/useGitStorage.ts` (azure-data/, windchill-data/), `src/gitStorage.ts`,
   `src/windchillSnapshots.ts`, `src/viewDefinitions.ts` (the shared connection setup file).
-- SharePoint snapshots: `src/cloudSnapshots.ts`, `src/pages/SnapshotsPage.tsx`.
+- JSON backup and restore: `src/download.ts`, `src/components/BackupPanel.tsx`.
 - Windchill exports: `src/windchillExport.ts`, `src/windchillViews.ts`.
 - Monthly pack: `src/monthlyPack.ts`, `src/pptx.ts`, `src/packInputs.ts`, `src/useMonthlyPack.ts`, `src/components/MonthlyPackPanel.tsx`.
 
