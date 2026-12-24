@@ -78,4 +78,3 @@ export const designTabs: DesignTab[] = [
     'Admin tunes sizes, formats and counts; the safety rules (Cancel first, asking before unsaved changes are lost, confirmations) are fixed.',
   ] },
 ]
-export const designTabOf = (key: string) => designTabs.find((tab) => tab.key === key)

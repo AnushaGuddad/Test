@@ -95,9 +95,6 @@ export const validHours = (value: number) => Number.isFinite(value) && value >= 
 // Every work item the app creates is assigned to someone: the person chosen, else the person creating it. Never blank.
 export const isAssignee = (value: unknown): value is string => typeof value === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())
 
-// BKL-20, PIR-14: what a comment is sent as — its text with & < > escaped and line breaks as <br>; no markup is ever
-// taken from the user (the desktop proxy does the same).
-export const commentHtml = htmlText
 // PIR-14 (SM-183): the only HTML the app sends as a comment — its own review list: the tags <ul>, <ol>, <li> and <p>
 // without attributes, every other character escaped (& only as &amp; &lt; &gt; &quot; &#39;; no raw < > " ').
 // Checked in the web transport and again in the desktop proxy (electron/azure-devops.cjs) before anything is sent.

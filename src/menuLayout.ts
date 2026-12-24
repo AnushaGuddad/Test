@@ -69,12 +69,6 @@ export function ownersOf(value: unknown): string[] {
   const list = Array.isArray(value) ? value : typeof value === 'string' ? value.split(/[\s,;]+/) : []
   return [...new Set(list.filter((entry): entry is string => typeof entry === 'string' && isEmail(entry)).map(normalEmail))].slice(0, maxOwners)
 }
-// The emails typed in a co-owners field, with the ones that are not emails named (PGB-08).
-export function ownersInput(text: string): { owners: string[]; invalid: string[] } {
-  const parts = text.split(/[\s,;]+/).map((part) => part.trim()).filter(Boolean)
-  const invalid = parts.filter((part) => !isEmail(part))
-  return { owners: ownersOf(parts), invalid }
-}
 const number = (value: unknown) => typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.min(100000, Math.round(value))) : undefined
 
 // ---- the file (PGB-03) ----
@@ -221,7 +215,6 @@ export function defaultGroupOrder(layout: MenuLayout): string[] {
 // governance — not Release Details, whose streams are A–Z, NAV-52, nor Other views), in the order kept in pageOrder,
 // then the others in the order of the build. A page of another group or unknown to this build is never in pageOrder.
 const orderable = (page: PageMeta) => !page.hidden && page.id !== 'board' && page.id !== 'ondemand' && page.id !== 'admin' && page.group !== 'Release Details' && page.group !== 'Home'
-export const builtInPagesInGroup = (groupId: string) => registryPages.filter((page) => orderable(page) && slug(page.group) === groupId)
 // PGB-49: the built-in pages whose menu entry the Tool Owner may edit (group, name, hidden): the ordered pages of Data
 // Insights, My Work and Data & governance — not Home, the Backlogs, Release Details' stream pages, On-Demand or Admin, whose
 // places are fixed by the app (NAV-42, NAV-52, NAV-58, SET-14).

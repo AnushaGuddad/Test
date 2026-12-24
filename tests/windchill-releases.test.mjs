@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { releaseFromDocumentName, releasesFromDocumentName, releaseFromLocation, releasesFromLocation, locationColumn, windchillReleases, windchillLocationsFile, documentNameColumn, parseExportDate, releaseMonth, releasesInMonth, windchillSupported } from '../src/windchillReleases.ts'
+import { releasesFromDocumentName, releasesFromLocation, locationColumn, windchillReleases, windchillLocationsFile, documentNameColumn, parseExportDate, releaseMonth, releasesInMonth, windchillSupported } from '../src/windchillReleases.ts'
+
+const releaseFromDocumentName = (name) => releasesFromDocumentName(name)[0], releaseFromLocation = (location) => releasesFromLocation(location)[0]
 
 test('a document name splits at its first version: release name, release number, document name', () => {
   assert.deepEqual(releaseFromDocumentName('Remote Diagnostics 1.6 Verification Report'), { name: 'Remote Diagnostics', release: '1.6', raw: '1.6', document: 'Verification Report', span: 'Remote Diagnostics 1.6' })
@@ -182,7 +184,6 @@ test('Pulse Check Supported line: the export\'s releases with a document dated i
 
 test('ECP: each release is the second Location folder, "<project number> <project name>", with everything under it (TC-CON-51)', async () => {
   const { projectFromLocation, windchillReleases, windchillSupported } = await import('../src/windchillReleases.ts')
-  const { windchillOptionsFor, exportForStream, defaultStreams } = await import('../src/streams.ts')
   const { windchillFeatureTitle } = await import('../src/dpBoardMatch.ts')
   assert.deepEqual(projectFromLocation('Projects/123456 Patient Monitor Upgrade/Design Phase/Reports'), { name: 'Patient Monitor Upgrade', release: '123456', folder: 'Projects/123456 Patient Monitor Upgrade', clubbed: false, parts: [{ name: 'Patient Monitor Upgrade', release: '123456', raw: '123456 Patient Monitor Upgrade' }], project: true }, 'Parent folder/Project number Project name/Phase')
   assert.equal(projectFromLocation('/Projects/PJ-1234 Patient Monitor Upgrade/DHF').release, 'PJ-1234', 'a leading "/" does not count')
@@ -191,12 +192,6 @@ test('ECP: each release is the second Location folder, "<project number> <projec
   assert.deepEqual([projectFromLocation('Other/Programs/PJ-5 Deep/DHF').release, projectFromLocation('Other/Programs/PJ-5 Deep/DHF').name], ['', 'Programs'], 'the second folder only: a project folder deeper down is under it')
   assert.deepEqual([projectFromLocation('Products/Lab Automation/DHF').release, projectFromLocation('Products/Lab Automation/DHF').name], ['', 'Lab Automation'], 'no number: the name alone')
   assert.equal(projectFromLocation('Products'), undefined, 'no second folder, no release')
-  assert.deepEqual(windchillOptionsFor('ECP export'), { project: true })
-  assert.deepEqual(windchillOptionsFor('QRE'), { project: true }, 'an export still named QRE is read as ECP')
-  assert.deepEqual(windchillOptionsFor('S&S IT'), {})
-  const ecp = defaultStreams.find((stream) => stream.name === 'ECP')
-  assert.equal(exportForStream(ecp, [{ id: 'q', name: 'QRE', exportFile: 'x.csv' }])?.id, 'q', 'an export imported as QRE stays the ECP page')
-  assert.equal(exportForStream(ecp, [{ id: 'q', name: 'QRE', exportFile: 'x.csv' }, { id: 'e', name: 'ECP', exportFile: 'y.csv' }])?.id, 'e', 'one named ECP comes first')
   const columns = ['Name', 'Location', 'Last Modified']
   const rows = [
     { Name: 'Plan.docx', Location: 'Projects/123456 Patient Monitor Upgrade/Design', 'Last Modified': '2026-10-03 10:00' },

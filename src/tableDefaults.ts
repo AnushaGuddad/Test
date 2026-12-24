@@ -177,7 +177,6 @@ export function orderedIds(ids: string[], order: string[] = []) {
   const known = order.filter((id, index) => ids.includes(id) && order.indexOf(id) === index)
   return [...known, ...ids.filter((id) => !known.includes(id))]
 }
-export const moveId = (ids: string[], id: string, by: number) => { const from = ids.indexOf(id), to = from + by; if (from < 0 || to < 0 || to >= ids.length) return ids; const next = [...ids]; next.splice(from, 1); next.splice(to, 0, id); return next }
 export const moveIdTo = (ids: string[], id: string, target: string) => { const from = ids.indexOf(id), to = ids.indexOf(target); if (from < 0 || to < 0 || from === to) return ids; const next = [...ids]; next.splice(from, 1); next.splice(to, 0, id); return next }
 export function compareCells(a: CellValue, b: CellValue) {
   const empty = (value: CellValue) => value == null || value === ''

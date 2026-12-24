@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { myViewServers, newMyView, withoutMyViews } from '../src/myViews.ts'
+import { withoutMyViews } from '../src/myViews.ts'
 import { viewsFile, removeAllConnections } from '../src/viewDefinitions.ts'
 import { profilesForStream, defaultStreams, streamOfProfile } from '../src/streams.ts'
 import { listAzureConnectionProfiles, saveAzureConnectionProfile } from '../src/azureCredentials.ts'
@@ -10,18 +10,7 @@ const memory = () => { const data = new Map(); return { getItem: (key) => data.g
 
 test('My views: on a server with a PAT, never named after a stream, never a stream connection, never in Git, kept when the shared setup is reset (SET-17, TC-SET-07)', () => {
   const tw = { id: 'tw', url: 'https://dev.azure.com/Org/Project', reason: 'Time Writing', role: 'time-tracking' }
-  const onPrem = { id: 'dp', url: 'https://tfs.example.com/tfs/Coll/Proj', baseUrl: 'https://tfs.example.com/tfs/Coll', reason: 'DP', role: 'release-source' }
-  const servers = myViewServers([tw, onPrem], (key) => key === 'https://dev.azure.com/org' || key === 'https://tfs.example.com/tfs/coll')
-  assert.deepEqual(servers.map((server) => [server.base, server.onPrem]), [['https://dev.azure.com/Org', false], ['https://tfs.example.com/tfs/Coll', true]])
-  assert.deepEqual(myViewServers([tw], () => false), [], 'only servers with a PAT')
-  const input = { name: 'My bugs', server: servers[1], project: 'Proj', query: 'SELECT [System.Id] FROM WorkItems' }
-  assert.match(newMyView({ ...input, name: 'DP' }, [tw, onPrem], 'my-1'), /names the stream Digital Platform/)
-  assert.match(newMyView({ ...input, name: 'Time Writing' }, [tw, onPrem], 'my-1'), /already exists/)
-  assert.match(newMyView({ ...input, server: undefined }, [tw], 'my-1'), /Choose a server/)
-  assert.match(newMyView({ ...input, query: 'DELETE x' }, [tw], 'my-1'), /WIQL/)
-  const view = newMyView(input, [tw, onPrem], 'my-1')
-  assert.deepEqual(view, { id: 'my-1', url: 'https://tfs.example.com/tfs/Coll/Proj', reason: 'My bugs', viewName: 'My bugs', role: 'reference', showInMenu: true, query: 'SELECT [System.Id] FROM WorkItems', mine: true, token: '', baseUrl: 'https://tfs.example.com/tfs/Coll' })
-  assert.match(newMyView({ ...input, name: 'Again' }, [tw, onPrem, view], 'my-2'), /already reads this project with this query/)
+  const view = { id: 'my-1', url: 'https://tfs.example.com/tfs/Coll/Proj', reason: 'My bugs', viewName: 'My bugs', role: 'reference', showInMenu: true, query: 'SELECT [System.Id] FROM WorkItems', mine: true, token: '', baseUrl: 'https://tfs.example.com/tfs/Coll' }
 
   // A view named like a stream is never matched to it, and never written to the shared setup.
   const sneaky = { ...view, id: 'my-3', reason: 'CP extra', viewName: 'CP extra' }

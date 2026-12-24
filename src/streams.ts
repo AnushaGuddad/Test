@@ -216,12 +216,6 @@ export function profilesForStream<P extends AzureConnectionProfileSummary>(strea
 }
 // The stream a connection belongs to, if any.
 export const streamOfProfile = (profile: Pick<AzureConnectionProfileSummary, 'viewName' | 'reason' | 'role' | 'mine'>) => profile.role === 'time-tracking' || profile.mine ? undefined : streamNamedBy([profile.viewName, profile.reason], 'azure')
-// The Windchill export of a Windchill stream, by its name.
-export function exportForStream<T extends { name: string; exportFile?: string }>(stream: StreamDef, views: T[]) {
-  if (stream.source !== 'windchill') return undefined
-  const own = views.filter((view) => view.exportFile && streamNamedBy([view.name], 'windchill')?.name === stream.name)
-  return own.find((view) => namesStream(view.name, stream.name)) ?? own[0]
-}
 
 // STR-24: the retired data sets Pedestal and DHFI (NAV-25) are gone: a connection named after one is an ordinary
 // connection (an Other view); Digital Platform counts from its own Release query (QV-22, QV-24…QV-26).
@@ -231,7 +225,6 @@ export function exportForStream<T extends { name: string; exportFile?: string }>
 type SetupView = { name: string; exportFile?: string; logic?: 'standard' | 'ecp'; projectLevel?: number }
 // STR-03: a custom stream "Like ECP" reads its exports by project too, like ECP.
 export const isEcpExport = (view: SetupView) => view.logic === 'ecp' || (view.logic === undefined && Boolean(streamNamedBy([view.name], 'windchill')?.project))
-export const windchillOptionsFor = (name: string): { project?: boolean } => streamNamedBy([name], 'windchill')?.project ? { project: true } : {}
 // CMR-04, CMR-11: S&S IT's export (the built-in Windchill stream read by release) is the one Content / Model Releases
 // reads; its rows counted there are left out of S&S IT (excludeModels) while a folder filter is set.
 export const sitStream = () => defaultStreams.find((stream) => stream.source === 'windchill' && !stream.project)!

@@ -357,7 +357,7 @@ both ⟳ and ↻, both ✕ and ×, both ＋ and +.
   page's tiles and a Total row follow them. Filter by column (§5) is extra, for a table without such a bar.
   **To convert** (each in its own change): **Version history** (a filter bar above the table; Team Capacity's **Team
   workload** converted 2026-12-03, with Group by on its line, §5); People, PI Review, My PI Review and Tool Validations already pass theirs as `toolbar` but in their
-  own wrappers (`people-filters`, `pir-filters`, `tool-filter-bar`) instead of the `button-row` group; the wrappers are rows of the shared control height above.
+  own wrappers (`people-filters`, `pir-filters`) instead of the `button-row` group; the wrappers are rows of the shared control height above.
 - **Start of the filter rows** (2026-12-18, UI-56): **Admin → Design defaults → Tabs & filters** sets whether every
   filter row (`FilterBar`) starts folded (built in: open) and whether the Filter by column row starts shown (built in:
   hidden). A row the person folded or opened keeps their choice.

@@ -984,7 +984,7 @@ OVR-01 to OVR-08 ([retired](RETIRED-REQUIREMENTS.md)) describe the earlier Overv
 | STO-04 | When a save fails, the app shall show a global error with "Export JSON backup now" and "Retry browser save". | T | M | UC-15 |
 | STO-05 | While a local save is pending, the app shall warn before the page is unloaded. | D | S | UC-15 |
 | STO-06 | "Export current JSON backup" shall download the full app state as `demand-planning-backup-YYYY-MM-DD.json`. | T | M | UC-15 |
-| STO-07 | Restore shall reject a file over 200 MB, not an object, schemaVersion ≠ 1, missing required arrays, wrong-shaped optional fields, and Azure work items missing required fields or with a non-https link (release data included). Existing data stays unchanged. | T | M | UC-15 |
+| STO-07 | Restore shall reject a file over 200 MB, not an object, schemaVersion ≠ 1, missing required arrays, wrong-shaped optional fields, and Azure work items missing required fields or with a non-https link (release data included). Existing data stays unchanged. Fields of removed pages (activities, efforts, baselines, releases, snapshots, masters, release plans, people) are not needed and are dropped when a file or this browser's saved data is read. | T | M | UC-15 |
 | STO-08 | Restore shall require the confirmation checkbox. | T | M | UC-15 |
 | STO-09 | PATs, connection profiles and the Git token shall never be part of the app state, a JSON backup or a Git file. | I, T | M | UC-15 |
 | STO-10 | **Backup and restore** — Admin → Data & history → Backup and restore shall be open to everyone: the state of the browser save, **Export current JSON backup** (STO-06), **Retry browser save** and the restore of a backup (STO-07, STO-08). | T | M | UC-15 |

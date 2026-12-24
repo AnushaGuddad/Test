@@ -51,26 +51,6 @@ export interface SettingDef {
   sub?: string
 }
 
-// The rights that CHANGE an Admin section (shared settings only): the section's own permissions in Admin, except where
-// Admin shows the section to everyone (read only) or for a personal part — Setup per Epic: the shared Feature and Epic
-// setup (not "Create work items", which keeps the person's own version); Stream mapping: the mapping (Tool Owner,
-// CON-93) or the Epics to match Features in; User Story templates: "Edit Epic
-// setup value lists and User Story templates". A section that holds several settings lists the rights of all of them.
-const change: Record<string, Action[]> = {
-  'connections:mapping': ['streams.manage', 'streams.options'],
-  'epics:setup': ['setup.feature', 'setup.epic'],
-  'epics:templates': ['setup.values'],
-  'capacity:capacity': ['capacity.settings', 'people.capacityRoles'],
-  'capacity:profiles': ['capacity.settings'],
-  'capacity:classification': ['capacity.rules', 'capacity.time'],
-  'capacity:thresholds': ['capacity.rules'],
-  'capacity:locks': ['capacity.periods'],
-  'pages:pack': ['pack.setup'],
-  'pages:records': ['storage.shared', 'risks.manage', 'improvements.manage', 'initiatives.manage'],
-}
-// UI-52: every tab of Design defaults is changed with "Table, chart and page defaults".
-export const changeRights = (tab: AdminTab, section: string): Action[] => change[`${tab}:${section}`] ?? (tab === 'design' ? ['layout.defaults'] : [])
-
 const def = (id: SettingId, label: string, tab: AdminTab, section: string, rights: Action[], fields: string[], extra: Partial<SettingDef> = {}): SettingDef => {
   const entry = adminSections[tab].find((item) => item.key === section)
   if (!entry) throw new Error(`No Admin section ${tab}:${section}`)
@@ -198,7 +178,6 @@ export function settingsFor(page: SettingsPage, can: Can, stream?: string): Sett
   if (page === 'release' && !stream) return []
   return pageSettingLists[page].filter((id) => canChangeSetting(id, can, page, stream)).map(settingOf)
 }
-export const showsPageSettings = (page: SettingsPage, can: Can, stream?: string) => settingsFor(page, can, stream).length > 0
 // SET-48…SET-51, SET-53: the setting behind an item of a page, when the person may change it (else null: no item ⚙).
 export function itemSettingFor(page: SettingsPage | null, item: string, can: Can, stream?: string): SettingDef | null {
   // Only the page's own items: a key inherited from Object.prototype ('constructor', 'toString') is no item.

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { addGroup, addPageReason, builtInGroups, emptyLayout, groupReason, groupsForAdding, kindOf, menuGroups, mergeMenuLayoutText, mergeOwners, moveGroup, movePage, moveReason, ownersInput, pageMenuReason, pageRights, pagesOfGroup, parseMenuLayout, placePage, placementOf, readOnlyMenuReason, removeGroup, removeGroupReason, removePlacement, renameGroup, serializeMenuLayout, setGroupSettings } from '../src/menuLayout.ts'
+import { addGroup, addPageReason, builtInGroups, emptyLayout, groupReason, groupsForAdding, kindOf, menuGroups, mergeMenuLayoutText, mergeOwners, moveGroup, movePage, moveReason, pageMenuReason, pageRights, pagesOfGroup, parseMenuLayout, placePage, placementOf, readOnlyMenuReason, removeGroup, removeGroupReason, removePlacement, renameGroup, serializeMenuLayout, setGroupSettings } from '../src/menuLayout.ts'
 import { canManagePages, defaultPolicy, parseAccess, rightsFor, serializeAccess } from '../src/access.ts'
 import { conqPage, emptyPage, parseOnDemandPage, serializeOnDemandPage } from '../src/onDemand.ts'
 import { fileLabel } from '../src/gitWatch.ts'
@@ -90,7 +90,6 @@ test('PGB-06: groups — a name is required and unique (built-in names too), a b
   assert.equal(menuGroups(removeGroup(emptied, quality, ids)).some((group) => group.id === quality), false)
   const configured = setGroupSettings(next, 'data-insights', { acceptsPages: true, owners: ['A@Example.com'] })
   assert.deepEqual(menuGroups(configured).find((group) => group.id === 'data-insights'), { id: 'data-insights', name: 'Data Insights', builtIn: true, order: 0, acceptsPages: true, owners: ['a@example.com'] })
-  assert.deepEqual(ownersInput('a@example.com, b@example.com\nnope'), { owners: ['a@example.com', 'b@example.com'], invalid: ['nope'] })
 })
 
 test('PGB-08…PGB-11: rights — Tool Owner, group co-owner, page co-owner and nobody for each action; the role-wide On-Demand rights still apply; fail closed (TC-PGB-05)', () => {

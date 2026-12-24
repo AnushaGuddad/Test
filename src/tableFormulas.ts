@@ -1,4 +1,4 @@
-import { compileFormula, formulaCell, formulaContext, formulaFromStored, formulaResultType, formulaToStored, localToday, maxFormulaLength, sameName, type Evaluated, type FormulaColumn, type FormulaContext, type FormulaRow, type ResultType } from './onDemandFormula.ts'
+import { compileFormula, formulaCell, formulaContext, formulaResultType, formulaToStored, localToday, maxFormulaLength, sameName, type Evaluated, type FormulaColumn, type FormulaContext, type FormulaRow, type ResultType } from './onDemandFormula.ts'
 import { mergeKeyed, type Merge } from './gitSaveQueue.ts'
 import { textProblem } from './secretText.ts'
 
@@ -214,14 +214,4 @@ export function removalProblem(base: FormulaColumn[], setups: FormulaSetup[], id
   const users = setups.filter((setup) => setup.id !== id && formulaToStored(setup.formula, columns).includes(`{${engineId(id)}}`))
   return users.length ? `“${gone.name}” is used by ${users.map((setup) => `“${setup.name}”`).join(', ')}: change that formula first.` : ''
 }
-// The formulas as the editor shows them ([Column name]) and as kept ({column id}).
-export const formulaForEditor = (setup: FormulaSetup, columns: FormulaColumn[]) => formulaFromStored(setup.formula, columns)
-export const formulaForFile = (text: string, columns: FormulaColumn[]) => formulaToStored(text, columns)
 
-// ---- sorting (QFC-11) ----
-// By the result's kind: a number as a number, a date or text as text; "—" (no value) last, in either direction.
-export function compareResults(a: Evaluated, b: Evaluated, desc: boolean): number {
-  if (!a.value || !b.value) return a.value ? -1 : b.value ? 1 : 0
-  const result = a.value.type === 'number' && b.value.type === 'number' ? a.value.value - b.value.value : String(a.value.value).localeCompare(String(b.value.value), undefined, { numeric: true, sensitivity: 'base' })
-  return desc ? -result : result
-}

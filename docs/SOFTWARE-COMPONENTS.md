@@ -6,7 +6,7 @@
 | Part of | [VALIDATION-PACKAGE.md](VALIDATION-PACKAGE.md) |
 | Status | As-built inventory of the build that shows it; updated in the same pull request as the code |
 
-This document lists every software component of the system: the in-house source files (§1, the software items of IEC 62304 §5.3 and §5.4), the third-party software (§2, SOUP in the sense of IEC 62304 §5.3.3 and §8.1.2) and the runtime platforms (§3). §4 records the known vulnerabilities of the third-party components and how they are handled. The requirement areas are the ID prefixes of [REQUIREMENTS-SPECIFICATION.md](REQUIREMENTS-SPECIFICATION.md) (OVR rows carry IDs `OV-NN`); [TRACEABILITY-MATRIX.md](TRACEABILITY-MATRIX.md) §7 resolves them to system requirements. Image assets in `src/assets/` (hero.png, react.svg, vite.svg) are not code and are not listed; `tests/*.html` preview pages are not test files.
+This document lists every software component of the system: the in-house source files (§1, the software items of IEC 62304 §5.3 and §5.4), the third-party software (§2, SOUP in the sense of IEC 62304 §5.3.3 and §8.1.2) and the runtime platforms (§3). §4 records the known vulnerabilities of the third-party components and how they are handled. The requirement areas are the ID prefixes of [REQUIREMENTS-SPECIFICATION.md](REQUIREMENTS-SPECIFICATION.md) (OVR rows carry IDs `OV-NN`); [TRACEABILITY-MATRIX.md](TRACEABILITY-MATRIX.md) §7 resolves them to system requirements. `tests/*.html` preview pages are not test files.
 
 ## 1. In-house components
 
@@ -146,7 +146,7 @@ This document lists every software component of the system: the in-house source 
 | BacklogTable | `src/components/BacklogTable.tsx` | Paged backlog table of the work-item tree with level filter and its columns in the shared Column options pop-up (kept per browser and as the team default, BKL-47, UI-76). | CON, BKL, UI |
 | BrandMark | `src/components/BrandMark.tsx` | SVG app mark: planning calendar with a quality shield and check. | UI |
 | BuildStatus | `src/components/BuildStatus.tsx` | Build status display and, in the desktop app, check/download/verify/start the published desktop installer. | UPD, DSK |
-| Clock | `src/components/Clock.tsx` | Header clock in the viewer's time zone and the theme toggle button. | NAV, UI |
+| Clock | `src/components/Clock.tsx` | Theme toggle button of the header. | NAV, UI |
 | DataStatus | `src/components/DataStatus.tsx` | Header data-status chip with ⟳ Time Writing and Refresh (FET-22), and the warnings about the data shown once under the header (their results go to Background jobs, FET-25). | FET, NAV |
 | DesktopDownload | `src/components/DesktopDownload.tsx` | Sidebar entry and dialog to download the desktop app; hidden inside the desktop app. | DSK |
 | appLocation | `src/appLocation.ts` | Where the app lives: app-location.json read strictly, written, the notice rule and the desktop links of a repository (MOV-01, MOV-03, MOV-04). | MOV |
@@ -360,7 +360,7 @@ This document lists every software component of the system: the in-house source 
 | chartUtils | `src/chartUtils.ts` | Chart helpers: month labels, ticks, bar/column/arc geometry, Epic colours, Pareto series, label wrapping. | OVR |
 | csv | `src/csv.ts` | CSV cell escaping with spreadsheet-formula injection guard. | CON |
 | dashboard | `src/dashboard.ts` | Person-month records (plan, actual, capacity) with filters, periods, totals, overload, concentration and rebalancing. | OVR, CAP |
-| domain | `src/domain.ts` | Core TypeScript types: AppState, activities, efforts, baselines, periods, snapshots, Azure work items, release plans. | — |
+| domain | `src/domain.ts` | Core TypeScript types: AppState, periods, audit events, Azure work items. | — |
 | cpReporting | `src/cpReporting.ts` | CP release reporting: Release containers of the release-folder tree, QA/QE signatures from the approver slots (the qualifying-signature logic shared with Tool Validations, TVL-21), monthly Supported / Completed, shared containers, data issues and release names from CP_Releases. | QV |
 | dpBoardMatch | `src/dpBoardMatch.ts` | Fuzzy match of DP rows and Windchill (S&S IT) releases to QMS-0025 Features/User Stories by name and version; DP and Windchill Feature title builders; the other Features that score as high as the best one (`featureTies`), so DP milestone Sprints skips a release matched by two (DMS-03). | QV, DMS, CMR, NFR |
 | dpMilestones | `src/dpMilestones.ts` | DP milestone fields, DDT month, Completed and unique Supported Releases counts per month. | QV, OVR, NFR |
@@ -582,7 +582,7 @@ This document lists every software component of the system: the in-house source 
 | viewPageActions | `src/viewPageActions.ts` | Which delete item a page under Other views offers the viewer — Delete this view… (own view), Delete this export… (Windchill export, `windchill.import`, with its blocks) or none (a shared view) — and the confirmation texts (SET-19, CON-116, CON-118). | SET, CON |
 | windchillRemoval | `src/windchillRemoval.ts` | Delete this export… in Git: the export's files (windchill-data, windchill-analysis) by its own ID, listed and deleted in one commit (CON-118). | CON |
 | download | `src/download.ts` | File downloads: effort CSV, state JSON backup, CSV, JSON, Markdown, XLSX, PPTX and PNG (a chart image, QV-131). | STO, CON, PCK, QV |
-| seed | `src/seed.ts` | Initial synthetic AppState (people, activities, efforts, baselines, periods). | SMP |
+| seed | `src/seed.ts` | Initial synthetic AppState (one period). | SMP |
 | sampleData | `src/sampleData.ts` | Deterministic synthetic Azure-shaped dataset and profiles for sample mode. | SMP |
 
 ### 1.5 Integrations
@@ -966,7 +966,6 @@ This document lists every software component of the system: the in-house source 
 | bulk-epics.test | `tests/bulk-epics.test.mjs` | Bulk creation Epics (mine / shared, none built in), the not-set reason and the IOCC bulk plan (TC-QV-40). | QV |
 | desktop-zoom.test | `tests/desktop-zoom.test.mjs` | Desktop zoom: Auto fit, steps, limits, kept setting. | UI |
 | sticky-scrollbar.test | `tests/sticky-scrollbar.test.mjs` | The sticky scroll bar's place: above the footer while the table's bottom is out of view, none when the table fits or its bottom shows, the window's bottom without a sticky footer, a clipping panel (TC-UI-19). | UI |
-| close-feature.test | `tests/close-feature.test.mjs` | Close Features: only my items, children first, others' open work keeps parents open, failure handling. | ACT |
 | table-defaults.test | `tests/table-defaults.test.mjs` | The table design default: shared setting check, column layout and moves, and dates in Excel / CSV exports read back (TC-UI-04, TC-UI-05). | UI |
 | app-location.test | `tests/app-location.test.mjs` | App address: the file read strictly, the notice rule, the dynamic desktop links, the updater's source with the repository switch and the person's confirmation (TC-MOV-01, TC-MOV-02). | MOV |
 | display-format.test | `tests/display-format.test.mjs` | One on-screen date and number format: the number style (1,234.5, 1.234,5, 1 234,5; older and unknown values), numbers, hours, percentages and amounts in it, exports in their machine form, the Number style field and preview, and the static guard against toLocaleString, toLocaleDateString, toLocaleTimeString and Intl.NumberFormat outside src/format.ts (TC-UI-64, TC-UI-65). | UI |
