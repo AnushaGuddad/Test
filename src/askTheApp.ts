@@ -1,7 +1,7 @@
 import { parseInline, parseMarkdown, type Block, type ListBlock } from './markdown.ts'
 import { pages, type Page } from './pages/registry.ts'
 import { settingsCatalogue } from './pageSettings.ts'
-import { adminSections, settingsPages, type AdminTab } from './settingsTabs.ts'
+import { adminSections, piSetupTab, settingsAreas, type AdminTab } from './settingsTabs.ts'
 import { destinations, destructive, guidance, near, normalize, type Guidance, type HelpContext } from './askHelp.ts'
 import { abbreviations, comparison, nearest, readPhrases, synonyms } from './askWords.ts'
 
@@ -13,7 +13,7 @@ import { abbreviations, comparison, nearest, readPhrases, synonyms } from './ask
 
 export interface AskSource { file: string; label: string; source: string; weight: number; inDocs: boolean }
 // Where a passage sends the reader: a page of the menu, or a Settings page (and its section).
-export type AskTarget = { kind: 'page'; page: Page; label: string } | { kind: 'settings'; tab: AdminTab; section?: string; label: string }
+export type AskTarget = { kind: 'page'; page: Page; tab?: string; label: string } | { kind: 'settings'; tab: AdminTab; section?: string; label: string }
 export interface Passage {
   file: string; docLabel: string; inDocs: boolean; weight: number
   title: string; trail: string[]; anchor: string; text: string; raw: string
@@ -225,7 +225,7 @@ export function buildIndex(sources: AskSource[], changes: string[] = []): AskInd
   }
   const guideSource = sources.find((source) => source.file === 'USER-GUIDE.md')
   const concepts = guideSource ? conceptsOf(guideSource.source) : []
-  return { passages, df, averageLength, destinations: places, vocabulary, places: places.filter((entry) => entry.kind === 'page').map((entry) => words(entry.label).map(stem)), byId, aliases, concepts, features: readme ? featureHeadings(readme.source) : [], ...(purpose ? { purpose } : {}) }
+  return { passages, df, averageLength, destinations: places, vocabulary, places: places.filter((entry) => entry.kind === 'page' && !entry.tab).map((entry) => words(entry.label).map(stem)), byId, aliases, concepts, features: readme ? featureHeadings(readme.source) : [], ...(purpose ? { purpose } : {}) }
 }
 
 // HLP-17: the concepts of the User guide — each "### <Area> concept" of the chapter "## Concepts": the paragraph before
@@ -412,14 +412,13 @@ const settingsSectionsOf = (tab: AdminTab) => adminSections[tab].flatMap((sectio
 export function targetsOf(raw: string, limit = maxHits): AskTarget[] {
   const text = plain(raw)
   const found: { at: number; target: AskTarget }[] = []
-  for (const tab of settingsPages) {
-    for (const root of ['Admin', 'Settings']) {
-      const lead = `${root} → ${tab.label}`
+  for (const tab of settingsAreas) {
+    for (const lead of tab.key === piSetupTab ? [tab.place] : [`Admin → ${tab.label}`, `Settings → ${tab.label}`]) {
       let at = text.indexOf(lead)
       while (at >= 0) {
         const after = text.slice(at + lead.length)
         const section = after.startsWith(' → ') ? settingsSectionsOf(tab.key).filter((entry) => after.slice(3).startsWith(entry.label)).sort((a, b) => b.label.length - a.label.length)[0] : undefined
-        found.push({ at, target: section ? { kind: 'settings', tab: tab.key, section: section.key, label: `${tab.label} → ${section.label}` } : { kind: 'settings', tab: tab.key, label: tab.label } })
+        found.push({ at, target: section ? { kind: 'settings', tab: tab.key, section: section.key, label: `${tab.place} → ${section.label}` } : { kind: 'settings', tab: tab.key, label: tab.place } })
         at = text.indexOf(lead, at + lead.length)
       }
     }
@@ -434,7 +433,7 @@ export function targetsOf(raw: string, limit = maxHits): AskTarget[] {
   }
   const seen = new Set<string>()
   return found.sort((a, b) => a.at - b.at).map((entry) => entry.target).filter((target) => {
-    const key = target.kind === 'page' ? target.page : `${target.tab}:${target.section ?? ''}`
+    const key = target.kind === 'page' ? `${target.page}:${target.tab ?? ''}` : `${target.tab}:${target.section ?? ''}`
     if (seen.has(key)) return false
     seen.add(key); return true
   }).slice(0, limit)

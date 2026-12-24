@@ -241,15 +241,12 @@ body:has(.modal-backdrop){overflow:hidden}
 /* Documentation page */
 .docs-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start}
 .docs-layout:not(:has(.docs-toc)){grid-template-columns:minmax(0,1fr)}
-.docs-toc{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto;padding:4px 0}
+.docs-toc{position:sticky;top:76px;max-height:calc(100vh - 96px - var(--app-footer-h,52px));overflow:auto;padding:4px 0}
 .docs-toc ul{list-style:none;margin:6px 0 0;padding:0}
 .docs-toc li a{display:block;padding:5px 8px;border-radius:6px;color:var(--text-2);font-size:13px;line-height:1.35;text-decoration:none}
 .docs-toc li a:hover{background:var(--surface-2);color:var(--text)}
 .docs-panel .panel-heading{justify-content:flex-end}
 /* DOC-17: the documents' tabs grouped by V-model phase — each phase a labelled group with the tab rule under its own tabs, the groups wrapping; the row keeps its own rule (UI-44). */
-.overview-tabs.docs-tabs{flex-wrap:wrap;align-items:flex-end;gap:14px 18px;padding-bottom:10px}
-.docs-phase{display:flex;flex-direction:column;gap:4px;min-width:0}
-.docs-phase-tabs{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px;border-bottom:1px solid var(--field-border)}
 .markdown{max-width:1000px;color:var(--text);font-size:14px;line-height:1.6}
 .markdown h2{font-size:24px;margin:4px 0 14px}
 .markdown h3{font-size:18px;margin:30px 0 10px;padding-top:14px;border-top:1px solid var(--line-soft)}
@@ -269,6 +266,25 @@ body:has(.modal-backdrop){overflow:hidden}
 .markdown-table{margin:10px 0 16px}
 .markdown-table table{min-width:0;width:100%}
 .markdown-table th,.markdown-table td{vertical-align:top;text-align:left;font-size:13px;line-height:1.45}
+/* SET-80: the parts of PI Review → Setup, each clear of the sticky top bar when jumped to. */
+.pi-setup-part{scroll-margin-top:76px}
+.pi-setup-part+.pi-setup-part{margin-top:18px}
+/* UI-63: the section index on the left of a page with more than 7 sections (SectionIndex). */
+.section-index-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start}
+.section-index{position:sticky;top:76px;max-height:calc(100vh - 96px - var(--app-footer-h,52px));overflow:auto;padding:4px 0;display:flex;flex-direction:column;gap:6px}
+.section-index .search{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.section-index ul{list-style:none;margin:2px 0 4px;padding:0}
+.section-index button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:6px;padding:5px 8px;font-size:13px;line-height:1.35;color:var(--text-2);cursor:pointer}
+.section-index button:hover{background:var(--surface-2);color:var(--text)}
+.section-index .section-index-group{display:flex;gap:6px;font-weight:600;color:var(--text)}
+.section-index .section-index-item{padding-left:22px}
+.section-index .section-index-item[aria-current]{background:var(--surface-2);color:var(--text);font-weight:600;box-shadow:inset 3px 0 0 var(--accent)}
+.section-index-content{min-width:0}
+/* A document's own "On this page" list stands on its right, on a narrower window above it. */
+.section-index-content .docs-layout:has(.docs-toc){grid-template-columns:minmax(0,1fr) 200px}
+.section-index-content .docs-toc{order:1}
+@media (max-width:1400px){.section-index-content .docs-layout:has(.docs-toc){grid-template-columns:minmax(0,1fr)}.section-index-content .docs-toc{order:0;position:static;max-height:180px}}
+@media (max-width:900px){.section-index-layout{grid-template-columns:minmax(0,1fr)}.section-index{position:static;max-height:260px}}
 @media (max-width:900px){.docs-layout{grid-template-columns:minmax(0,1fr)}.docs-toc{position:static;max-height:none}}
 .resizable th{position:relative}
 .col-resize{position:absolute;top:0;right:0;width:6px;height:100%;cursor:col-resize;z-index:2;touch-action:none}

@@ -74,8 +74,8 @@ test('DOC-12: the guide describes the features of its build: no placeholder is l
 })
 
 test('DOC-12, DOC-14: the user guide is the first document of the Documentation page, and every picture is made by the screenshot script', () => {
-  const bundled = readFileSync(new URL('../src/docs/index.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
-  assert.match(bundled, /export const projectDocs: ProjectDoc\[\] = \[\n {2}\{ file: 'USER-GUIDE.md', label: 'User guide'/)
+  const bundled = readFileSync(new URL('../src/docs/list.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
+  assert.match(bundled, /export const docList: DocEntry\[\] = \[\n {2}\{ file: 'USER-GUIDE.md', label: 'User guide'/)
   for (const path of images) assert.ok(script.includes(`'${path.slice('user-guide/images/'.length, -4)}'`), `${path} is made by scripts/user-guide-shots.mjs`)
   for (const video of videos) assert.ok(script.includes(`'${video.src.slice('user-guide/media/'.length, -5)}'`), `${video.src} is recorded by scripts/user-guide-shots.mjs`)
   // DOC-14: the script uses made-up data and stops on anything else.
@@ -116,8 +116,8 @@ test('DOC-16: the Quick start has its three sections, shows only pictures and th
 })
 
 test('DOC-16: the Quick start is the second document of the Documentation page, and the user guide shows its clip', () => {
-  const bundled = readFileSync(new URL('../src/docs/index.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
-  assert.match(bundled, /export const projectDocs: ProjectDoc\[\] = \[\n {2}\{ file: 'USER-GUIDE.md', label: 'User guide', source: userGuide, phase: 'Start here' \},\n {2}\{ file: 'QUICK-START.md', label: 'Quick start', source: quickStart, phase: 'Start here' \},\n/)
+  const bundled = readFileSync(new URL('../src/docs/list.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
+  assert.match(bundled, /export const docList: DocEntry\[\] = \[\n {2}\{ file: 'USER-GUIDE.md', label: 'User guide', phase: 'Start here' \},\n {2}\{ file: 'QUICK-START.md', label: 'Quick start', phase: 'Start here' \},\n/)
   assert.ok(videos.some((video) => video.src === 'user-guide/media/clip-first-steps.webm'), 'Getting started shows the clip')
   assert.ok(parts.some((part) => part.kind === 'link' && part.href === 'QUICK-START.md'), 'the user guide links to the Quick start')
 })

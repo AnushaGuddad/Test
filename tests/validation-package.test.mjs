@@ -85,10 +85,10 @@ test('TECHNICAL-DESIGN.md has a section for every requirement area prefix', () =
 
 // DOC-17 (TC-DOC-07): the Documentation page groups the documents by the phases of the V-model map, in its order.
 test('DOC-17: every bundled document has a phase, in the order of the V-model map (TC-DOC-07)', () => {
-  const bundled = readFileSync(new URL('../src/docs/index.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
+  const bundled = readFileSync(new URL('../src/docs/list.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
   const phases = JSON.parse(/export const docPhases = (\[[^\]]+\])/.exec(bundled)[1].replaceAll("'", '"'))
   assert.deepEqual(phases, ['Start here', '1 Plan', '2 Design inputs', '3 Risk and security', '4 Design outputs', '5 Verification', '6 Validation', '7 Release and transfer', 'Reference'])
-  const entries = [...bundled.matchAll(/\{ file: '([^']+)', label: '[^']+', source: \w+, phase: '([^']+)' \}/g)].map((m) => ({ file: m[1], phase: m[2] }))
+  const entries = [...bundled.matchAll(/\{ file: '([^']+)', label: '[^']+', phase: '([^']+)' \}/g)].map((m) => ({ file: m[1], phase: m[2] }))
   const files = readdirSync(new URL('../docs/', import.meta.url)).filter((file) => file.endsWith('.md'))
   assert.deepEqual(entries.map((e) => e.file).sort(), files.sort(), 'every document in docs/ has one entry with a phase')
   const order = entries.map((e) => phases.indexOf(e.phase))

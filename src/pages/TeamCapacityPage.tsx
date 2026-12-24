@@ -1,3 +1,4 @@
+import { useAskedTab } from '../askedTab'
 import { Suspense, useContext, useMemo, useState, type ReactNode } from 'react'
 import { SectionTabs } from '../components/SectionTabs'
 import { azureEmailsVersion, capacityContext, normalizeProfiles, profileKeyOf, profileOf, type Region, type ResourceRole } from '../capacity'
@@ -59,11 +60,15 @@ export function TeamCapacityPage({ azure, store, month, git, team, historyCutoff
   // PGB-41: tabs of the page's own after its content (＋ Add tab…, Tabs…, Co-owners… in the page's ⋯).
   const tabsUi = useBuiltinPageTabs('teamcapacity')
   // CAP-87: the tab shown — Team members, one of Team overview's tabs (remembered in this browser) or an added tab.
-  const [ownTab, setOwnTab] = useState(readTab)
+  const asked = useAskedTab('teamcapacity')
+  const [ownTab, setOwnTab] = useState(() => asked ?? readTab())
   const builtIn = overviewTab ? overviewTabs : []
   const added = tabsUi.sections ?? []
-  const shownTab = tabsUi.chosen && added.some(entry => entry.key === tabsUi.chosen) ? tabsUi.chosen : builtIn.some(([key]) => key === ownTab) ? ownTab : membersKey
+  // NAV-105: a built-in tab asked for by name wins over the added tab shown last.
+  const [askedOwn, setAskedOwn] = useState(Boolean(asked))
+  const shownTab = !askedOwn && tabsUi.chosen && added.some(entry => entry.key === tabsUi.chosen) ? tabsUi.chosen : builtIn.some(([key]) => key === ownTab) ? ownTab : membersKey
   const chooseTab = (key: string) => {
+    setAskedOwn(false)
     if (key !== membersKey && !builtIn.some(([entry]) => entry === key)) { tabsUi.choose?.(key); return }
     setOwnTab(key); try { localStorage.setItem(tabKey, key) } catch { /* this visit only */ }
     tabsUi.choose?.(membersKey)

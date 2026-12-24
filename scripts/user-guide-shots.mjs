@@ -758,7 +758,7 @@ const shots = {
   async docs(app) {
     const { page, context } = await open(app)
     await navigate(page, 'Documentation')
-    await page.getByRole('tab', { name: 'User guide' }).click()
+    await page.locator('.section-index-item', { hasText: 'User guide' }).click()
     await page.locator('.docs-panel h2, .docs-panel h3').first().waitFor()
     // Scrolled to a section with a screenshot, as it shows in the app.
     const section = page.locator('.docs-panel h4', { hasText: 'The Get started pop-up' })

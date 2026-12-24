@@ -17,6 +17,8 @@ With the synthetic sample loaded and no roles file in force (the demo without Gi
 Implemented in the MVP UI:
 
 - **Menu**: Home, QMS-0025, Data insights, My work, Release Details, Insights, Data & governance and Admin. Each heading can be collapsed; the app remembers it in this browser. IDs: NAV-58.
+- **Search pages and settings** (Ctrl K), Ask the app and the search on Home find every page, tab, document and setting. IDs: NAV-105, ADM-03.
+- **Section index**: Documentation and Design defaults list their sections on the left, in groups with a filter. IDs: UI-63.
 - **Team overview** (formerly the Dashboard): pick Year, Quarter and Month, then see the team's planned and actual hours, utilization and releases for that period. IDs: CAP-35, CAP-36, CAP-37, CAP-40, CAP-41, CAP-42, CAP-43, CAP-44, CAP-45, CAP-46, CAP-47, OV-15, OV-16.
 - **Backlog Health** (what the Scrum Master needs from the backlog): open work in Sprints that have ended, Features without DoD, unassigned work — for everyone, with CSV export
 - **People & access** (Admin): each person's Azure DevOps name, work email, roles and rights in one place. IDs: CAP-49, CAP-57, CAP-59, CON-104, CON-130, CON-131, CON-132, CON-133, CON-134.
@@ -216,7 +218,9 @@ The capacity view on **Pulse Check → Last month** and the Dashboard use the sa
 
 **My dashboard and team insights.** The app opens on **My dashboard**. It shows your hours against your capacity, your open work and your streams. IDs: MYD-37…MYD-40, MYD-41…MYD-44. The Azure DevOps work source offers Description as a text field (MYD-16).
 
-**PI Review** (Data Insights). Choose a **PI** and see its Features, their reviews and who still has to review. IDs: LIM-574, PIR-01…PIR-18, PIR-49, PIR-205, PIR-253, PIR-254.
+**People** (Data Insights). The people of the team as a page of its own: the list and editor of Admin → People & access → People. IDs: CAP-120.
+
+**PI Review** (Data Insights). Its last tab, **Setup**, holds the setup of the reviews and the meeting (SET-80). Choose a **PI** and see its Features, their reviews and who still has to review. IDs: LIM-574, PIR-01…PIR-18, PIR-49, PIR-205, PIR-253, PIR-254.
 
 **Writing the PI review.** **Review…** opens a form with Learnings, Struggles, Move to next PI and the other fields. The app posts the review as a comment on the Feature. IDs: CON-113, PIR-13, PIR-14, PIR-17, PIR-18, PIR-24, PIR-25, PIR-26, PIR-27, PIR-28, PIR-32, PIR-48, PIR-49, PIR-131, PIR-194.
 
@@ -228,7 +232,7 @@ The capacity view on **Pulse Check → Last month** and the Dashboard use the sa
 
 **PI review reminder.** Before a PI closes (by default 10 days before its end), the app reminds everyone who still has Features to review. IDs: PIR-214…PIR-217.
 
-**PI Review meeting date.** The Scrum Master and the Tool Owner set each PI's meeting date in Admin → PI Review setup → Dates and reminders. IDs: PIR-218…PIR-222.
+**PI Review meeting date.** The Scrum Master and the Tool Owner set each PI's meeting date in PI Review → Setup → Dates and reminders. IDs: PIR-218…PIR-222.
 
 **Summary of review completion.** PI Review has the tabs **Features** and **Summary**. The Summary shows tiles and a table of review completion per person. IDs: PIR-223…PIR-226, PIR-249, PIR-250.
 
@@ -279,7 +283,7 @@ The capacity view on **Pulse Check → Last month** and the Dashboard use the sa
 
 **Feature ID and Epic ID in PI Review.** The Features table shows both IDs. IDs: PIR-296.
 
-**Teams in the PI Review Meeting.** Name the teams that present, and the Epics of each team, in Admin → PI Review setup. IDs: PIR-86…PIR-90, PIR-96…PIR-99, PIR-166, PIR-270…PIR-274, PIR-275…PIR-278, PIR-279, PIR-292, SET-39.
+**Teams in the PI Review Meeting.** Name the teams that present, and the Epics of each team, in PI Review → Setup. IDs: PIR-86…PIR-90, PIR-96…PIR-99, PIR-166, PIR-270…PIR-274, PIR-275…PIR-278, PIR-279, PIR-292, SET-39.
 
 **Check the Agenda and the teams before the meeting is built.** The app shows what is missing before it builds the whole meeting. IDs: PIR-234…PIR-238, PIR-280.
 
@@ -335,7 +339,7 @@ The capacity view on **Pulse Check → Last month** and the Dashboard use the sa
 
 **What the Review meeting advice shows.** The values of the advice field are set in **Edit form…**. IDs: PIR-194, PIR-195.
 
-**The PI Review form setup.** The Scrum Master and the Tool Owner change the review form in **Admin → PI Review setup → Review form**. IDs: CON-114, PIR-19…PIR-22, PIR-29…PIR-31.
+**The PI Review form setup.** The Scrum Master and the Tool Owner change the review form in **PI Review → Setup → Review form**. IDs: CON-114, PIR-19…PIR-22, PIR-29…PIR-31.
 
 **Your own My dashboard.** Add, move and remove blocks on My dashboard: KPI tiles, charts and tables. IDs: MYD-14…MYD-25, QV-97.
 

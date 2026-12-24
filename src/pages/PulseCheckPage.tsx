@@ -1,3 +1,4 @@
+import { useAskedTab } from '../askedTab'
 import { usePageCommand } from '../pageCommands'
 import { windchillReleases } from '../windchillReleases'
 import { DataTable } from '../components/DataTable'
@@ -77,7 +78,8 @@ export function PulseCheckPage({ month, azure, store, my, navigate, windchill, o
   // QV-105: Download (Excel) needs "Export tables" (CON-94) and Excel among the team's export formats (UI-10), as every
   // table's Export; dates in the team's Excel format.
   const can = useCan(), tableDefaults = useTableDefaults(), excel = can('data.export') && tableDefaults.exportFormats.includes('xlsx')
-  const [tab, setTabState] = useState<Tab>(() => { try { const saved = localStorage.getItem(tabKey) as Tab; return tabKeys.includes(saved) ? saved : 'releases' } catch { return 'releases' } })
+  const asked = useAskedTab('pulse'), askedTab = tabKeys.find((key) => key === asked)
+  const [tab, setTabState] = useState<Tab>(() => { if (askedTab) return askedTab; try { const saved = localStorage.getItem(tabKey) as Tab; return tabKeys.includes(saved) ? saved : 'releases' } catch { return 'releases' } })
   const setTab = (next: Tab) => { setTabState(next); try { localStorage.setItem(tabKey, next) } catch { /* convenience only */ } }
   usePageCommand('monthlyPack', true, () => setTab('pack'))
   // QV-32: the DP Supported Releases list is folded by default (the Supported summary already names them); "Show list"

@@ -257,7 +257,7 @@ export function leftOutNote(exec: MeetingExec, settings: MeetingSettings | undef
   const count = (part: unknown) => part && typeof part === 'object' && Array.isArray((part as MeetingExec).streaks) ? repeatRows(part as MeetingExec, settings).length : 0
   const epics = count(left.epic), tagged = count(left.tag)
   const parts = [...(epics ? [`${plural(epics, 'Feature')} of Epics not chosen for Repeat carry-overs (or without an Epic)`] : []), ...(tagged ? [`${plural(tagged, 'Feature')} tagged “${settings?.repeatSkipTag ?? ''}”`] : [])]
-  return parts.length ? [note(`Left out: ${parts.join('; ')}. The Epics and the tag are set in Admin → PI Review setup → Meeting presentation.`)] : []
+  return parts.length ? [note(`Left out: ${parts.join('; ')}. The Epics and the tag are set in PI Review → Setup → Meeting presentation.`)] : []
 }
 
 // ---- PIR-98: Features per group ----
@@ -377,7 +377,7 @@ function breakdownText(entry: StreamRow): string {
 export function releaseSlides(meeting: Meeting): Slide[] {
   const exec = execOf(meeting)
   if (!exec) return single('releases', 'RELEASES', 'Releases in the PI', [missingBlock(noData)])
-  if (!exec.releases.length) return single('releases', 'RELEASES', 'Releases in the PI', [paragraph('', `${exec.releasesWhy || 'No release-based streams chosen'}.`), paragraph('muted', 'The streams are ticked in Admin → PI Review setup → Meeting presentation.')])
+  if (!exec.releases.length) return single('releases', 'RELEASES', 'Releases in the PI', [paragraph('', `${exec.releasesWhy || 'No release-based streams chosen'}.`), paragraph('muted', 'The streams are ticked in PI Review → Setup → Meeting presentation.')])
   const rows = exec.releases, known = rows.filter((entry) => isCount(entry.releases))
   const old = rows.some((entry) => !Array.isArray(entry.months))
   const months = exec.span ? piMonths(exec.span) : []

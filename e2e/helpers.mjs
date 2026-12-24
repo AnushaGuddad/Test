@@ -139,6 +139,20 @@ export const navigate = async (page, label) => { await page.locator('.sidebar na
 // SET-26: an Admin page and one of its sections (the row of sections is there only when the person sees more than one).
 export const openSection = async (page, label, section) => { await navigate(page, label); const tab = page.getByRole('tablist', { name: 'Sections' }).getByRole('tab', { name: section, exact: true }); if (await tab.count()) await tab.click() }
 
+// SET-80: PI Review setup is the last tab of PI Review, its parts below each other (article.pir-start, .pir-setup, …).
+export const openPiSetup = async (page) => { await navigate(page, /^\W*PI Review$/); await page.getByRole('tab', { name: 'Setup', exact: true }).click(); await page.locator('.pi-setup').waitFor() }
+// PI Review on its tab Features, whichever tab was open last (PIR-30).
+export const openPiFeatures = async (page) => { await navigate(page, /^\W*PI Review$/); await page.getByRole('tab', { name: 'Features', exact: true }).click() }
+// UI-63: the section index on the left (Documentation, Design defaults): an item, its closed group opened first.
+export const indexItems = (page, label) => page.getByRole('navigation', { name: label, exact: true }).locator('.section-index-item')
+export const openIndexItem = async (page, label, item) => {
+  const nav = page.getByRole('navigation', { name: label, exact: true })
+  await nav.getByRole('searchbox').fill(item)
+  await nav.getByRole('button', { name: item, exact: true }).click()
+  await nav.getByRole('searchbox').fill('')
+  await nav.locator('[aria-current="page"]', { hasText: item }).waitFor()
+}
+
 export async function loadSample(page) {
   await page.getByRole('button', { name: 'Load synthetic sample' }).first().click()
   await page.locator('.notice', { hasText: 'synthetic sample dataset' }).first().waitFor()

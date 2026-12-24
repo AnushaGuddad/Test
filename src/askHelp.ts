@@ -1,5 +1,6 @@
+import { pageTabList } from './pageTabList.ts'
 import { pages, pageMeta, type Page } from './pages/registry.ts'
-import { adminSections, settingsPages, type AdminCommand } from './settingsTabs.ts'
+import { adminSections, piSetupTab, settingsAreas, type AdminCommand } from './settingsTabs.ts'
 import { canChangeSetting, settingsCatalogue, type SettingId } from './pageSettings.ts'
 import type { Action } from './access.ts'
 import type { AskTarget } from './askTheApp.ts'
@@ -35,12 +36,14 @@ const recommend = (source: string, text: string, ids: Page[] = [], choices: stri
 // Rebuilt from the registered destinations of this build, including newly added settings.
 export function destinations(): AskTarget[] {
   const all = pages.filter(entry => !entry.hidden).map(entry => pageTarget(entry.id))
-  for (const tab of settingsPages) {
-    all.push({ kind: 'settings', tab: tab.key, label: tab.label })
+  // NAV-105: the tabs of the built-in pages, by name.
+  for (const entry of pageTabList) if (!entry.needs) all.push({ kind: 'page', page: entry.page, tab: entry.tab, label: pageMeta(entry.page).label + ' → ' + entry.label })
+  for (const tab of settingsAreas) {
+    all.push({ kind: 'settings', tab: tab.key, label: tab.place })
     for (const section of adminSections[tab.key]) {
-      all.push({ kind: 'settings', tab: tab.key, section: section.key, label: tab.label + ' → ' + section.label })
+      all.push({ kind: 'settings', tab: tab.key, section: section.key, label: tab.place + ' → ' + section.label })
       for (const child of section.children ?? []) {
-        all.push({ kind: 'settings', tab: tab.key, section: child.key, label: tab.label + ' → ' + section.label + ' → ' + child.label })
+        all.push({ kind: 'settings', tab: tab.key, section: child.key, label: tab.place + ' → ' + section.label + ' → ' + child.label })
       }
     }
   }
@@ -112,7 +115,7 @@ export function guidance(question: string, context: HelpContext, targets: AskTar
   if (/^(?:(?:list|show|open|view|what are)(?: me)? (?:all |my |the )?)?(?:admin|admin settings|administration settings|settings)(?: i can access)?$/.test(request)) {
     return { ...recommend('Admin settings', 'Choose a section.'), adminMenu: true, targets: targets.filter(t => t.kind === 'settings') }
   }
-  const area = settingsPages.find(page => normalize(page.label) === request.replace(/^(?:show|list|open|view) (?:me )?/, '').replace(/ settings$/, ''))
+  const area = settingsAreas.find(page => normalize(page.label) === request.replace(/^(?:show|list|open|view) (?:me )?/, '').replace(/ settings$/, ''))
   if (area && area.key !== 'home' && !targets.some(t => t.kind === 'page' && normalize(t.label) === request)) {
     return { ...recommend(area.label, 'Choose a section.'), adminMenu: true, targets: targets.filter(t => t.kind === 'settings' && t.tab === area.key) }
   }
@@ -162,10 +165,10 @@ export function guidance(question: string, context: HelpContext, targets: AskTar
   if (/^(capacity|what is capacity|show capacity|where is capacity)$/.test(q)) return recommend('Capacity', 'Which capacity do you mean?', [], capacityChoices)
   const name = q.replace(/^(where (can i find|do i find|is)|go to|take me to|open|show me|find) (the )?/, '').replace(/ page$/, '')
   const exact = targets.filter(t => normalize(t.label) === name)
-  const matches = exact.length ? exact : targets.filter(t => t.kind === 'settings' && t.section && normalize(t.label.split(' → ').at(-1)!) === name)
+  const matches = exact.length ? exact : targets.filter(t => (t.kind === 'settings' ? t.section : t.tab) && normalize(t.label.split(' → ').at(-1)!) === name)
   if (matches.length) {
     const first = matches[0]
-    const text = matches.length > 1 ? 'Which area do you want to open?' : first.kind === 'page' ? pageMeta(first.page).detail : 'Open Admin → ' + first.label + '.'
+    const text = matches.length > 1 ? 'Which area do you want to open?' : first.kind === 'page' ? (first.tab ? 'Open ' + first.label + '.' : pageMeta(first.page).detail) : 'Open ' + (first.tab === piSetupTab ? '' : 'Admin → ') + first.label + '.'
     return { ...recommend(first.kind === 'page' ? pageMeta(first.page).group + ' · ' + first.label : 'Navigation', text), targets: matches, lookup: true }
   }
   for (const word of q.split(' ')) {

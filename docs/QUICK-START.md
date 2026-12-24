@@ -49,7 +49,7 @@ The top bar, from left to right:
 - **The month** — on pages that show one month (not Home), the month the page shows; type or pick another.
 - **Person** — on pages about one person, whose data you see.
 - **☀ Light / Dark / Auto** — the theme.
-- **Your initial** (the round button at the far right) — click it for **My settings**, **Take the tour**, **User guide** and Search settings (**Ctrl K**).
+- **Your initial** (the round button at the far right) — click it for **My settings**, **Take the tour**, **User guide** and Search pages and settings (**Ctrl K**).
 - **⟳ n running** — appears once a save has started; click it for the details of each job (**Background jobs**).
 
 **A greyed-out button says why**, in a line next to it: your role, Git storage not connected, the sample loaded, or someone else editing the row.
