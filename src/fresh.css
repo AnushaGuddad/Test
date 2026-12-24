@@ -478,7 +478,7 @@ table.resizable.wrap th,table.resizable.wrap td{white-space:pre-wrap;overflow-wr
 .dash-tile>span{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .dash-tile>strong{font-size:24px;font-variant-numeric:tabular-nums}
 .dash-tile>small{color:var(--muted);font-size:12px}
-.dash-tile>.text-button{justify-self:start;padding-left:0;margin-top:4px}
+.dash-tile>.text-button{justify-self:start;margin-top:4px}
 .dash-tile-danger{border-left:3px solid var(--danger)}
 .dash-tile-warning{border-left:3px solid var(--warning,#b7791f)}
 .dash-tile-ok{border-left:3px solid var(--success)}
@@ -845,7 +845,7 @@ kbd{font-size:11px;border:1px solid var(--accent-line);border-radius:4px;padding
 .home-tile-main{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:18px 14px 8px;border:0;background:transparent;color:inherit;text-align:center;cursor:pointer;border-radius:20px 20px 0 0}
 .home-tile-main:focus-visible{outline:3px solid var(--accent,#3730a3);outline-offset:-3px}
 .home-tile-title{font-size:17px;font-weight:700;line-height:1.25}
-.home-tile-detail{font-size:12px;line-height:1.35;opacity:.8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.home-tile-detail{font-size:12px;line-height:1.35;opacity:.8;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .home-tile-badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.7)}
 .home-links{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:4px 10px 12px}
 .home-link{min-width:32px;height:32px;padding:0 6px;border-radius:999px;border:1px solid rgba(0,0,0,.08);background:rgba(255,255,255,.72);color:inherit;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
@@ -863,7 +863,7 @@ kbd{font-size:11px;border:1px solid var(--accent-line);border-radius:4px;padding
 .home-tone-lemon{--tone-a:#e0c23a;--tone-b:#6cbf5a}.home-tone-lilac{--tone-a:#9b6fe0;--tone-b:#e06fa5}.home-tone-rose{--tone-a:#e0607a;--tone-b:#eba05a}
 .home-tone-sand{--tone-a:#c9a46a;--tone-b:#e08a5a}.home-tone-teal{--tone-a:#3fb3a8;--tone-b:#5a8fe0}
 @media(max-width:560px){.home-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.home-tile{min-height:150px}.home-tile-title{font-size:15px}.home-tile-detail{display:none}}
-.home-link{gap:4px;padding:0 10px;font-weight:600;max-width:100%}.home-link-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:130px}
+.home-link{gap:4px;padding:0 10px;font-weight:600;max-width:100%}.home-link-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .home-link-icon{font-size:11px;opacity:.75}.home-link-note{opacity:.7;border-style:dashed}.home-link-more{font-weight:600;opacity:.85}
 /* BKL-34: ＋ Time Writing Task — months and hours. */
 .month-tasks{display:flex;flex-direction:column;gap:12px}
@@ -1583,6 +1583,8 @@ input[type=color].pir-colour{width:64px;height:36px;padding:2px !important;min-w
    line (bottoms aligned; a label above a field, or beside it, does not change that); the row wraps onto a further line only
    when it must. Not in pop-ups, drawers or table cells (one-column forms, §3). One rule — a new row joins the list below. */
 :where(.filter-bar,.pir-filters,.people-filters,.tool-expiry-window,.dash-filters,.compact-filters,.page-bar,.page-actions,.view-source-bar,.release-controls,.pulse-period,.data-table-toolbar,.data-table-filter-line,.data-table-group-bar,.panel-heading .button-row,.button-row,.backlog-toolbar,.backlog-toolbar-actions,.query-toolbar,.tree-controls,.team-filter,.home-head-actions,.inline-form,.naming-row,.form-row,.connection-form,.connection-actions,.standard-hours) :is(select,input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],[type="hidden"]),.multi-button,.segmented,button:not(.segmented button,.info-button,[role="menuitem"],.data-table-filter-note button)):not(:is(.modal,.drawer,[role="dialog"],table,.multi-list,.view-actions-menu,[role="menu"],[role="listbox"],[role="tooltip"]) *){box-sizing:border-box;height:var(--control-height);min-height:var(--control-height)}
+/* UI-88: the height above holds the text only without the field's own padding above and below; a field centres its text itself. */
+:where(.filter-bar,.pir-filters,.people-filters,.tool-expiry-window,.dash-filters,.compact-filters,.page-bar,.page-actions,.view-source-bar,.release-controls,.pulse-period,.data-table-toolbar,.data-table-filter-line,.data-table-group-bar,.panel-heading .button-row,.button-row,.backlog-toolbar,.backlog-toolbar-actions,.query-toolbar,.tree-controls,.team-filter,.home-head-actions,.inline-form,.naming-row,.form-row,.connection-form,.connection-actions,.standard-hours) :is(select,input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],[type="hidden"]),.multi-button):not(:is(.modal,.drawer,[role="dialog"],table,.multi-list,.view-actions-menu,[role="menu"],[role="listbox"],[role="tooltip"]) *){padding-block:0}
 :where(.filter-bar,.pir-filters,.people-filters,.tool-expiry-window,.dash-filters,.compact-filters,.page-bar,.page-actions,.view-source-bar,.release-controls,.pulse-period,.data-table-toolbar,.data-table-filter-line,.data-table-group-bar,.panel-heading .button-row,.button-row,.backlog-toolbar,.backlog-toolbar-actions,.query-toolbar,.tree-controls,.team-filter,.home-head-actions,.inline-form,.naming-row,.form-row,.connection-form,.connection-actions,.standard-hours) :is(button,.segmented label):not(.info-button,[role="menuitem"]){white-space:nowrap}
 :where(.filter-bar,.pir-filters,.people-filters,.tool-expiry-window,.dash-filters,.compact-filters,.page-bar,.page-actions,.view-source-bar,.release-controls,.pulse-period,.data-table-toolbar,.data-table-filter-line,.data-table-group-bar,.panel-heading .button-row,.button-row,.backlog-toolbar,.backlog-toolbar-actions,.query-toolbar,.tree-controls,.team-filter,.home-head-actions,.inline-form,.naming-row,.form-row,.connection-form,.connection-actions,.standard-hours) .segmented{align-items:stretch}
 :where(.filter-bar,.pir-filters,.people-filters,.tool-expiry-window,.dash-filters,.compact-filters,.page-bar,.page-actions,.view-source-bar,.release-controls,.pulse-period,.data-table-toolbar,.data-table-filter-line,.data-table-group-bar,.panel-heading .button-row,.button-row,.backlog-toolbar,.backlog-toolbar-actions,.query-toolbar,.tree-controls,.team-filter,.home-head-actions,.inline-form,.naming-row,.form-row,.connection-form,.connection-actions,.standard-hours) .danger-button{margin-top:0}

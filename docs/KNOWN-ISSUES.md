@@ -758,6 +758,7 @@ Known bugs fixed, each with the change or pull request that fixed it.
 | KB-391 | **CI failed on hand-kept counts and on branches run by hand** (18–22 Dec 2026): open pull requests edited the same count lines, and a branch run by hand was checked against documents only main holds. | Medium (CI only) | Fixed: the release commit writes the counts; generated documents are checked on main and version tags only (TC-CI-07). | CI-11 |
 | KB-392 | **TC-TVL-07 failed when Git answered slowly** (18 Dec 2026): it checked a button before the save had finished. | Low (CI only) | Fixed in the test: it waits for the button's state. | CI-12 |
 | KB-404 | **The web app was published although browser tests had failed** (found 24 Dec 2026): the deploy job waited only for the web build, not for the end-to-end job; the desktop installers likewise. | High | Fixed: the web app, the installers and the release wait for every browser test. | CI-04, CI-24 |
+| KB-405 | **Drop-downs and fields cut the bottom of their text** (reported by the product owner, 24 Dec 2026: ＋ Add from templates… in Setup per Epic; the same in every row of controls): the fixed 36 px height kept the field's own padding, leaving about 16 px for the text. | Medium | Fixed: these fields have no padding above and below; every page and tab is measured. | UI-88 |
 
 ### 2.2 Closed open issues (OI)
 

@@ -30,7 +30,9 @@ const measure = (page) => page.evaluate((selector) => {
   for (const row of document.querySelectorAll(selector)) {
     if (row.closest(skip) || !row.getClientRects().length) continue
     const controls = [...row.querySelectorAll(controlSelector)].filter((element) => element.getClientRects().length && !element.closest(skip) && !element.parentElement.closest('.segmented') && !element.matches('.info-button,[role="menuitem"]') && !element.closest('.data-table-filter-note'))
-      .map((element) => { const box = element.getBoundingClientRect(); return { name: name(element), height: box.height, top: box.top, bottom: box.bottom } })
+      .map((element) => { const box = element.getBoundingClientRect(); const style = getComputedStyle(element), field = element.matches('select,input')
+        // UI-88: the room a field has for its text, and the height the text takes (1.35 × the size: the tallest system font).
+        return { name: name(element), height: box.height, top: box.top, bottom: box.bottom, ...(field ? { room: element.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom), text: parseFloat(style.fontSize) * 1.35 } : {}) } })
     // Plain text beside the controls of the row ("The team default: 60 days.", a count, a Wrap text box): direct children without a field or button.
     const texts = [...row.children].filter((element) => element.getClientRects().length && element.textContent.trim() && !element.matches(controlSelector) && !element.querySelector(controlSelector.replace(',button', ',button:not(.info-button)')) && element.getBoundingClientRect().height <= 44)
       .map((element) => { const box = element.getBoundingClientRect(); return { name: name(element), top: box.top, bottom: box.bottom } })
@@ -99,6 +101,7 @@ const problems = (rows) => rows.flatMap(({ row, controls, texts }) => {
     if (line) { line.items.push(control); line.floor = Math.min(line.floor, control.bottom) } else lines.push({ items: [control], floor: control.bottom })
   }
   const off = controls.filter((control) => Math.abs(control.height - 36) > 0.6).map((control) => `${control.name} is ${control.height.toFixed(1)} px high`)
+  off.push(...controls.filter((control) => control.room !== undefined && control.room < control.text).map((control) => `${control.name} cuts its text: ${control.room} px for ${control.text} px (UI-88)`))
   for (const { items } of lines) { const bottoms = items.map((control) => control.bottom); if (Math.max(...bottoms) - Math.min(...bottoms) > 1) off.push(`bottoms differ by ${(Math.max(...bottoms) - Math.min(...bottoms)).toFixed(1)} px: ${items.map((control) => `${control.name}@${control.bottom.toFixed(1)}`).join(', ')}`) }
   for (const text of texts) { // text beside controls shares their vertical centre (labels beside a field, §7)
     const beside = controls.filter((control) => control.top < text.bottom && control.bottom > text.top)
