@@ -203,7 +203,6 @@ export default function App() {
   const sharedLists = useSharedLists(git)
   // QFC-05: the Formula columns of the view and Release tables (table-formulas.json in Git); QFC-04: who may change them.
   const tableFormulas = useTableFormulas(git)
-  const tableFormulasEnv = useTableFormulasEnvOf(tableFormulas, { allowed: access.can('layout.defaults'), viewingAs: Boolean(access.viewingAs), connected: git.connected, readOnly: git.readOnly, sample: git.isSample })
   const listCatalogEntries = useMemo(() => listCatalog(sharedLists.file, epicSetup.file?.lists ?? []), [sharedLists.file, epicSetup.file])
   // EPS-06: the fetched on-prem data, for the drop-downs of Feature fields that name an on-prem field.
   // DSH-16: the Time Writing hours of the On-Demand Dashboards — Team overview's items (with the historical hours) and
@@ -221,6 +220,7 @@ export default function App() {
   // OND-63: Live | Sample per table page and person; the store gives the pages in Sample with their sample rows.
   const dataMode = useDataMode(personalViews)
   const onDemand = useOnDemand(git, dataMode.isSample, listCatalogEntries)
+  const tableFormulasEnv = useTableFormulasEnvOf(tableFormulas, { allowed: access.can('layout.defaults'), viewingAs: Boolean(access.viewingAs), connected: git.connected, readOnly: git.readOnly, sample: git.isSample }, onDemand.lookups)
   const [onDemandId, setOnDemandId] = useState(() => { try { return localStorage.getItem('demand-planning-on-demand-page-v1') ?? '' } catch { return '' } })
   const sharedOnDemandPage = onDemand.pages.find((entry) => entry.id === onDemandId) ?? onDemand.pages[0]
   // PGB-02…PGB-11: the menu layout (menu-layout.json): custom groups, group settings, each added page's place, type and
