@@ -209,7 +209,9 @@ The capacity view on **Pulse Check → Last month** and the Dashboard use the sa
 
 **My Tasks [Board].** The page lists the New and Active items assigned to you, with a count in the sidebar. Change their state, Sprint and effort from the board. IDs: ATM-31, ATM-32, ATM-34.
 
-**Fetch at start.** Each start fetches the Time Writing connection and the read-only connections that have a PAT in this browser. IDs: GIT-47.
+**Fetch at start.** Each start fetches the Time Writing connection and the read-only connections that have a PAT in this browser. The on-premises streams follow, also in the web app; without VPN the data saved to Git stays. IDs: GIT-47, FET-29.
+
+**Edit a server.** **Edit…** in My settings → Servers and PATs changes a server's address once for all its connections. IDs: CON-257.
 
 **My dashboard and team insights.** The app opens on **My dashboard**. It shows your hours against your capacity, your open work and your streams. IDs: MYD-37…MYD-40, MYD-41…MYD-44. The Azure DevOps work source offers Description as a text field (MYD-16).
 
@@ -594,6 +596,7 @@ The files in the data repository, what each holds, and who writes and reads it, 
 - **Default connection setup.** At start, the app adds the shared connections you do not have yet. IDs: CON-141, CON-142.
 - **Load everything from Git** is also in **My settings → Servers and PATs (Git storage)**.
 - **Default connection setup**: connections you did not change follow Git; connections you changed stay as they are.
+- **Git history** (Data & governance) lists every save to Git storage with its owner and email. IDs: GIT-67.
 - **A repository the token cannot read is not empty.** The app says when the token cannot see the repository. IDs: GIT-25.
 - **After changing the repository**, the first sync only adds connections. It removes or replaces none. IDs: GIT-26.
 - **Removed in Git, removed here.** A shared connection removed in Git is removed at the next start for everyone who did not change it.

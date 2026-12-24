@@ -91,12 +91,16 @@ Your Azure DevOps personal access token (PAT) is entered once per **server** and
 1. Click your initial at the top right and choose **My settings**.
 2. Open **Servers and PATs**.
 3. Paste the PAT of each server you use, and save. **＋ Add server** adds another server with its own PAT.
+4. When a server's address changes, choose **Edit…** in its row, enter the new address and its PAT, then **Save server**. Every connection on it follows.
 
 ![My settings: your work email, servers and PATs, your own views](user-guide/images/my-settings.png)
 
 - The PAT stays on this computer, in this browser or desktop app. It is never saved to Git or to a backup. Each person uses their own.
 - The Time Writing PAT needs **Work Items (Read & Write)** to save hours and create work, and **Project and Team (Read)** to read the team.
 - The on-premises server is read only: its PAT only needs read access.
+- **Edit…** on a server with a stream's connection is for those who may change streams; everyone else gets the new address from Git at the next start and enters their own PAT.
+- **Table (Query)** pages keep their own server address: change it on the page.
+- With a PAT saved, the on-premises streams are fetched when the app opens, in the browser too. Without VPN you see the data saved to Git.
 
 ### See how fast connections, Git storage and pages are
 
@@ -937,6 +941,17 @@ So a colleague can read the figures of **Team Capacity** or a dashboard without 
 
 So a snapshot shows what the numbers were at that moment, and a backup brings back this browser's data.
 
+### Git history concept
+
+**Git history** (Data & governance) lists every save to the team's Git storage.
+
+- **Change:** what was saved, newest first; **Commit** opens it on GitHub.
+- **Owner and Email:** the person who saved it in the app; for a change made outside the app, the author of the commit.
+- **File:** shows only one kind of data, for example the roles or the stream mapping.
+- **Read 100 older changes:** goes further back; the page reads 100 at a time.
+
+So you can see who changed what, and when; nothing is changed on this page.
+
 ### Data & history concept
 
 Data & history is the Admin page for shared data that is not part of a stream or a page.
@@ -1013,9 +1028,9 @@ The desktop app is the same app as in the browser, installed on Windows or macOS
 - **⬇ Desktop app:** at the bottom left of a page in the browser; it offers the download for your computer.
 - **Updates:** it checks for a newer version at start and every four hours; Update now installs it.
 - **Your data:** kept in your user profile on this computer, as are your tokens.
-- **On-premises servers:** it can read them directly on the company network.
+- **On-premises servers:** it reads them itself on the company network, also where a server refuses requests from a browser.
 
-So people who work with on-premises data have it live; what changed per version is under **Documentation**.
+So on-premises data works there even when the browser is blocked; what changed per version is under **Documentation**.
 
 ### Documentation concept
 
@@ -1024,7 +1039,7 @@ So people who work with on-premises data have it live; what changed per version 
 - **User guide:** how to do each task, with pictures.
 - **Quick start:** the first steps on two pages.
 - **Requirements and tests:** what the app must do and how it is checked.
-- **Version history:** every version with its date and changes.
+- **Version history:** every version with its date, changes and author.
 - **Open in Documentation →:** the link of Ask the app to the section an answer comes from.
 
 So what you read always matches the app you have open.

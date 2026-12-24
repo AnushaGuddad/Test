@@ -134,7 +134,7 @@ test('older Azure DevOps Server: api-version falls back 7.1 → 6.0 and is remem
   globalThis.fetch = async () => new Response('{}', { status: 404, headers: { 'content-type': 'application/json' } })
   await assert.rejects(requestAzure({ ...config, pat: 'p', operation: 'query', query: 'SELECT [System.Id] FROM WorkItems WHERE [System.Id] < 1' }), /tfs-old\.example\.com\/tfs\/OldCollection\/P/)
   globalThis.fetch = async () => { throw new TypeError('Failed to fetch') }
-  await assert.rejects(requestAzure({ ...config, pat: 'p', operation: 'query', query: 'SELECT [System.Id] FROM WorkItems WHERE [System.Id] < 1' }), /Windows app/)
+  await assert.rejects(requestAzure({ ...config, pat: 'p', operation: 'query', query: 'SELECT [System.Id] FROM WorkItems WHERE [System.Id] < 1' }), /desktop app/)
 })
 
 test('Windows app proxy: version fallback, redirects refused, certificate errors explained', async () => {

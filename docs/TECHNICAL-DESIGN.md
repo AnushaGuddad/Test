@@ -588,6 +588,12 @@ Shared data is kept in the private Git data repository (Git storage); every save
 
 **A removed export stays removed (GIT-63).** `useWindchill.removeView` adds the export's ID to `demand-planning-windchill-removed-v1` in local storage (`setWindchillRemoved`); `importExport` takes it off again. `pullWindchill` and `pullWindchillChanged` leave the removed IDs out of the `windchill-data/` listing (`notRemovedHere`, the file name is the ID), and `pullWindchillOne` returns nothing for one. The stored list keeps only IDs of 1–80 word characters; a broken list reads as empty. Delete this export… (CON-118) still removes the files in Git for everyone.
 
+**On-prem streams at start (FET-29).** `onPremAtStart` (`fetchOrder.ts`) picks the due stream connections by server; `useStartupSync` starts the job once, after the start fetch and the Git data; `fetchOnPremStreams` probes each server with one query.
+
+**Edit a server (CON-257).** `planServerMove` (`serverEdit.ts`, pure) works out the changed connections or throws; `moveServer` saves them with the new PAT; the Streams file is then saved to Git.
+
+**Git history (GIT-67).** `gitHistory.ts` reads `GET /repos/{owner}/{repo}/commits` page by page; owner and email come from the message's `[by …]` tag (`saverOf`), else from the commit's author.
+
 ### Snapshots (SNP)
 
 Detail for SNP-xx requirements goes here.

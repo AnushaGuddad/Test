@@ -34,7 +34,9 @@ import { BulkEpicsPanel } from './BulkEpicsPanel'
 import { DpBulkDatesPanel } from './DpBulkDatesPanel'
 import { dpCopyNames } from '../bulkEpics'
 import { DpMilestoneSprintsPanel } from './DpMilestoneSprintsPanel'
-import { markViewsSynced, shareStreamMapping } from '../viewDefinitions'
+import { markPendingShare, markViewsSynced, shareStreamMapping } from '../viewDefinitions'
+import type { ServerPlace } from '../serverEdit'
+import { EditServerDialog } from './EditServerDialog'
 import { recordJob } from '../backgroundJobs'
 import { RemovedConnections } from './RemovedConnections'
 import { RemoveViewForEveryone } from './RemoveViewForEveryone'
@@ -137,6 +139,24 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
   const placeOf = (input: Pick<ConnectionInput, 'serverUrl' | 'organization' | 'project'>) => { const base = collectionUrlFrom(input.serverUrl, input.organization); return { url: composeAzureUrl(base, input.project), ...(isCloudBase(base) ? {} : { baseUrl: base }) } }
   const hostLabel = (base: string) => base.replace(/^https:\/\//, '').replace(/\/tfs\//i, ' · ').replace(/^dev\.azure\.com\//, 'Cloud · ')
   const profilePat = (profile: AzureConnectionProfileSummary) => Boolean(loadAzureConnectionProfile(profile.id)?.token)
+  // CON-257: the server being edited. A server with a stream's connection is the Tool Owner's to change (CON-93): the
+  // shared mapping would put the old address back at the next start.
+  const [editServer, setEditServer] = useState<(typeof servers)[number] | null>(null)
+  const streamOn = (server: { ids: string[] }) => connectionProfiles.some((profile) => server.ids.includes(profile.id) && Boolean(streamOfProfile(profile)))
+  function saveServer(server: (typeof servers)[number], to: ServerPlace, newPat: string) {
+    const plan = azure.moveServer(server.key, to, newPat)
+    if (!plan.same) {
+      forgetKnownServer(collectionUrlFrom(server.serverUrl, server.organization)); saveServerPat(server.key, '')
+    }
+    setEditServer(null); azure.reloadConnectionProfiles()
+    const label = hostLabel(plan.base)
+    setPatNote({ key: plan.key, text: `Address changed from ${server.label}: ${plan.profiles.length} connection${plan.profiles.length === 1 ? '' : 's'} use it.` })
+    const mapped = plan.profiles.filter(isStreamMapping)
+    // Kept here until Git has it, so the next sync does not put the old address back.
+    if (mapped.length && canManageStreams && !azure.isSample) { markPendingShare(mapped.map((profile) => profile.id), true); void shareMapping(`server ${label}`) }
+    if (plan.profiles.some(isOtherView)) void saveOwn(`server ${label}`)
+    void (async () => { for (const profile of plan.profiles) await azure.fetchConnection(profile.id) })()
+  }
   const presetHasPat = (preset: Pick<ConnectionInput, 'serverUrl' | 'organization' | 'project'>) => Boolean(loadServerPat(serverKey(placeOf(preset))) || connectionProfiles.some((profile) => serverKey(profile) === serverKey(placeOf(preset)) && profilePat(profile)))
   const formServerKey = form ? (() => { try { return serverKey(placeOf({ ...form, project: form.project || 'x' })) } catch { return '' } })() : ''
   const formServerPat = (() => { try { return form ? presetHasPat(form) : false } catch { return false } })()
@@ -146,7 +166,7 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
   const formServerChanged = Boolean(formSource?.token) && !formOwnPat
   // Servers: every server of a connection or a default, with its projects, what uses it and whether a PAT is saved.
   const servers = (() => {
-    const map = new Map<string, { key: string; label: string; onPrem: boolean; cloud: boolean; serverUrl: string; organization: string; projects: Set<string>; uses: string[]; ids: string[]; hasPat: boolean; savedPat: boolean }>()
+    const map = new Map<string, { key: string; label: string; onPrem: boolean; cloud: boolean; serverUrl: string; organization: string; projects: Set<string>; uses: string[]; ids: string[]; hasPat: boolean; savedPat: boolean; known?: boolean }>()
     const entry = (place: { url: string; baseUrl?: string }) => {
       const key = serverKey(place), parts = splitAzureUrl(place.url, place.baseUrl)
       const found = map.get(key) ?? { key, label: hostLabel(parts.baseUrl), onPrem: Boolean(place.baseUrl), cloud: !place.baseUrl, ...splitCollectionUrl(parts.baseUrl), projects: new Set<string>(), uses: [], ids: [], hasPat: false, savedPat: Boolean(loadServerPat(key)) }
@@ -154,7 +174,7 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
     }
     for (const profile of connectionProfiles) { const found = entry(profile); found.uses.push(viewNameOf(profile)); found.ids.push(profile.id); found.hasPat ||= found.savedPat || profilePat(profile) }
     for (const preset of connectionPresets) { const found = entry(placeOf(preset)); found.hasPat ||= found.savedPat }
-    for (const known of listKnownServers()) { try { const base = collectionUrlFrom(known.serverUrl, known.organization); const found = entry({ url: base, ...(isCloudBase(base) ? {} : { baseUrl: base }) }); found.hasPat ||= found.savedPat } catch { /* skipped */ } }
+    for (const known of listKnownServers()) { try { const base = collectionUrlFrom(known.serverUrl, known.organization); const found = entry({ url: base, ...(isCloudBase(base) ? {} : { baseUrl: base }) }); found.hasPat ||= found.savedPat; found.known = true } catch { /* skipped */ } }
     return [...map.values()].map((server) => ({ ...server, projects: [...server.projects] })).sort((a, b) => Number(a.onPrem) - Number(b.onPrem) || a.label.localeCompare(b.label))
   })()
   const presetFor = (name: string) => connectionPresets.find((preset) => preset.role !== 'time-tracking' && (namesStream(preset.viewName, name) || namesStream(preset.name, name)))
@@ -406,11 +426,13 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
             <input type="password" autoComplete="off" aria-label={`PAT for ${server.label}`} placeholder={server.hasPat ? 'Replace PAT' : server.cloud ? 'PAT · Work Items (Read & Write)' : 'PAT · Work Items (Read)'} value={patDrafts[server.key] ?? ''} onChange={(event) => setPatDrafts((current) => ({ ...current, [server.key]: event.target.value }))} />
             <button className="primary" disabled={!patDrafts[server.key]?.trim()}>Save PAT</button>
             {server.hasPat && server.ids.length > 0 && <button type="button" className="ghost" disabled={fetchingAll} onClick={() => { setFetchingAll(true); void (async () => { for (const id of server.ids) await azure.fetchConnection(id) })().finally(() => setFetchingAll(false)) }}>Fetch {server.ids.length}</button>}
+            {(server.ids.length > 0 || server.known) && (!streamOn(server) || canManageStreams ? <button type="button" className="ghost" aria-label={`Edit the address of ${server.label}`} onClick={() => setEditServer(server)}>Edit…</button> : <small className="muted">Address set by the Tool Owner</small>)}
             {!server.ids.length && !connectionPresets.some((preset) => { try { return serverKey(placeOf(preset)) === server.key } catch { return false } }) && <button type="button" className="text-button" onClick={async () => { if (!(await askConfirm({ eyebrow: 'SETTINGS · SERVERS AND PATS', title: 'Remove this server?', body: `${server.label} and its PAT are removed from this browser.`, action: 'Remove server', danger: true }))) return; forgetKnownServer(collectionUrlFrom(server.serverUrl, server.organization)); saveServerPat(server.key, ''); azure.reloadConnectionProfiles(); setPatNote(null) }}>Remove server</button>}
             {server.savedPat && <button type="button" className="text-button" onClick={async () => { if (!(await askConfirm({ eyebrow: 'SETTINGS · SERVERS AND PATS', title: 'Remove the PAT?', body: `The PAT for ${server.label} is removed from this browser. Connections on it cannot fetch until a PAT is entered again. It is not revoked in Azure DevOps.`, action: 'Remove PAT', danger: true }))) return; saveServerPat(server.key, ''); azure.reloadConnectionProfiles(); setPatNote({ key: server.key, text: `PAT removed for ${server.label}.` }) }}>Remove</button>}
           </form>{patNote?.key === server.key && <small className="positive">{patNote.text}</small>}</td>
         </tr>)}
       </tbody></table></div>
+      {editServer && <EditServerDialog label={editServer.label} place={editServer} uses={editServer.uses} shared={canManageStreams && !azure.isSample && Boolean(git?.connected) && connectionProfiles.some((profile) => editServer.ids.includes(profile.id) && isStreamMapping(profile))} onClose={() => setEditServer(null)} onSave={(to, newPat) => saveServer(editServer, to, newPat)} />}
       {newServer && <Modal title="Add server" eyebrow="AZURE DEVOPS · STEP 1" wide form onClose={() => setNewServer(null)}><form className="connection-editor" onSubmit={(event) => {
         event.preventDefault()
         try {
