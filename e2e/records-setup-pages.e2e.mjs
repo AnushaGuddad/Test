@@ -40,6 +40,7 @@ test('TC-REC-01: Risks, Improvements and AI Initiatives as pages — an Admin se
   let page = admin.page
   // REC-01: the three pages end Data Insights after PI Review; the three Record buttons on Home.
   // PIR-261: the preview PI Review Testing is retired: the three pages follow PI Review.
+  await until(async () => (await insights(page)).includes('People'), 'the rights read from Git (the page People needs “Edit people”)')
   assert.deepEqual((await insights(page)).slice(-4), ['People', 'Risks', 'Improvements', 'AI Initiatives'])
   await page.locator('.home-head').getByRole('button', { name: 'Record AI Initiative', exact: true }).waitFor()
   assert.deepEqual(await homeRecords(page), ['Risk', 'Improvement', 'AI Initiative'], 'NAV-58: shown without "Record"')

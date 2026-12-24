@@ -11,6 +11,7 @@ import { DataTable, type DataColumn } from './DataTable'
 import { readLayout, saveLayout, compareCells } from '../tableDefaults'
 import { useFormulaColumns } from './FormulaColumns'
 import type { RawColumn } from '../tableFormulas'
+import { useTableDefaults } from './tableDesign'
 
 // Read-only view of a connection's query results: the query's own columns, with State, Type and People as filters on the
 // table's filter row (QV-132; no rows of their own above it), search and export; overdue and changed this week are in the
@@ -23,7 +24,10 @@ import type { RawColumn } from '../tableFormulas'
 // filter line (UI-83; DP: the bulk selection "n selected · Select all shown · Clear · Create Features (n)", UI-STANDARDS §10).
 export interface ExtraColumn { name: string; text: (item: AzureWorkItem) => string; cell: (item: AzureWorkItem) => ReactNode; className?: string; cellClassName?: (item: AzureWorkItem) => string | undefined; hint?: string }
 const noMore: DataColumn<AzureWorkItem>[] = []
+// UI-86: these tables have the most columns; more rows than this block the page for seconds (TC-PERF-04).
+const wideRows = 500
 export function QueryView({ name, items, columns, orderBy = [], unresolved = [], queryOnly = false, extra, lead = noMore, more = noMore, summary: withSummary = true, actions, formulaView }: { formulaView?: string; actions?: ReactNode; name: string; items: AzureWorkItem[]; columns?: QueryColumn[]; orderBy?: QueryOrder[]; unresolved?: string[]; queryOnly?: boolean; choose?: boolean; extra?: ExtraColumn; lead?: DataColumn<AzureWorkItem>[]; more?: DataColumn<AzureWorkItem>[]; summary?: boolean }) {
+  const { rowLimit } = useTableDefaults()
   const base = columns?.length ? columns : defaultViewColumns.map((ref) => ({ ref, name: columnName(ref) }))
   const all = queryOnly ? base : withReleaseColumns(base, items, (ref) => ({ ref, name: columnName(ref) }))
   // The column choice and order kept before the table default (per view) carry over once to the table's own layout.
@@ -75,7 +79,7 @@ export function QueryView({ name, items, columns, orderBy = [], unresolved = [],
     {unresolved.length > 0 && <Notice tone="warning">{columns?.length ? "Not shown" : "Showing the default columns"}: {unresolved.map((entry) => `“${entry}”`).join(", ")} {unresolved.length === 1 ? "is" : "are"} not a field of this project. Check the spelling in the query (reference name such as System.Title, or the field name such as Assigned To), then refresh.</Notice>}
     {formulas.notices}
     {/* UI-07…12: the table follows the shared design default (resize, move, choose columns, wrap, density, Export). */}
-    <DataTable id={`query:${name}`} columns={tableColumns} rows={shown} rowKey={(item) => item.key} exportName={name} limit={500} oneLine columnsExtra={formulas.columnsExtra}
+    <DataTable id={`query:${name}`} columns={tableColumns} rows={shown} rowKey={(item) => item.key} exportName={name} limit={Math.min(wideRows, rowLimit)} oneLine columnsExtra={formulas.columnsExtra}
       sort={sort[0] ? { id: sort[0].ref, desc: Boolean(sort[0].desc) } : null} onSort={(next) => setSort([{ ref: next.id, desc: next.desc }])}
       toolbar={<div className="button-row" role="group" aria-label={`${name} filters`}>
         {withSummary && <>

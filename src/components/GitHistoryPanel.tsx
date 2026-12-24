@@ -60,7 +60,7 @@ export function GitHistoryPanel({ git }: { git: GitStorage }) {
       <button type="button" className="ghost" onClick={() => { setFile(''); setSearch(''); setOwner('me') }}>Reset filters</button>
     </div>
     {error && <Notice tone="error">{error}</Notice>}
-    <DataTable id="git-history" columns={columns} rows={shown} rowKey={(row) => row.sha || 'unsaved'} exportName="Git history" defaultSort={{ id: 'date', desc: true }} limit={1000} empty={busy ? 'Reading the Git history…' : rows.length ? chosen === 'me' && !words.length ? `None of the ${rows.length} newest changes is yours. Choose Owner → Everyone${more ? ', or read older changes' : ''}.` : 'No change matches the filters.' : 'No changes found.'} />
+    <DataTable id="git-history" columns={columns} rows={shown} rowKey={(row) => row.sha || 'unsaved'} exportName="Git history" defaultSort={{ id: 'date', desc: true }} empty={busy ? 'Reading the Git history…' : rows.length ? chosen === 'me' && !words.length ? `None of the ${rows.length} newest changes is yours. Choose Owner → Everyone${more ? ', or read older changes' : ''}.` : 'No change matches the filters.' : 'No changes found.'} />
     {(more || (busy && pages > 0)) && <div className="button-row"><button type="button" className="ghost" disabled={busy} onClick={() => void read(file, pages + 1)}>{busy ? 'Reading…' : 'Read 100 older changes'}</button></div>}
   </TablePanel>
 }

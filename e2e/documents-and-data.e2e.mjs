@@ -1,7 +1,7 @@
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
-import { actionRow, closeColumnOptions, fixture, loadSample, navigate, openColumnOptions, openPage, openSection, profileItem, startApp, text, toggleFilter, indexItems, openIndexItem } from './helpers.mjs'
+import { actionRow, closeColumnOptions, fixture, loadSample, navigate, openColumnOptions, openPage, openSection, profileItem, startApp, text, toggleFilter, indexItems, openIndexItem, chooseEpic } from './helpers.mjs'
 // CMR-01: the menu shows Content as “Content / Model Releases” (its stored name stays “Content”; STR-11: ⋯, ⚙ and About show the name too).
 const shownName = (name) => ({ Content: 'Content \\/ Model Releases', DP: 'Digital Platform', CP: 'Clinical Platform', IOCC: 'Interoperability', 'S&S IT': 'Service Platform' })[name] ?? name
 // STR-11: the name as the page shows it (⋯, ⚙, About, the bulk creation rows).
@@ -961,7 +961,7 @@ test('TC-QV-40: no bulk creation Epic is built in — without one mapped, Create
   const row = (stream) => page.locator('.bulk-epics').getByRole('row', { name: new RegExp(`^${shownAs(stream)}`) })
   for (const stream of ['DP', 'IOCC', 'Content']) { assert.match(await text(row(stream)), /not set/, `${stream}: not set`); assert.doesNotMatch(await text(row(stream)), /built in/, `${stream}: no built-in Epic`) }
   // No Git storage is connected, so the shared Epic cannot be set there: set my own in the same table (SET-71).
-  await panel.getByLabel('Digital Platform my bulk Epic').fill('15000')
+  await chooseEpic(panel, 'Digital Platform my bulk Epic', '15000')
   await row('DP').getByRole('button', { name: 'Save' }).click()
   await row('DP').filter({ hasText: /#15000.*mine/ }).waitFor()
   // Mapped: the reason is gone, Create Features opens and works under the mapped Epic.

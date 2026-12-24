@@ -153,6 +153,13 @@ export const openIndexItem = async (page, label, item) => {
   await nav.locator('[aria-current="page"]', { hasText: item }).waitFor()
 }
 
+// UI-85: one Epic chosen in the searchable Epic picker (or an ID typed that is not on the loaded board).
+export const chooseEpic = async (scope, label, typed) => { const box = scope.getByRole('combobox', { name: label, exact: true }); await box.click(); await box.fill(typed); await scope.getByRole('option').first().waitFor(); await box.press('Enter') }
+
+// The Epics the picker offers ("#id title"); its list is closed again.
+export const offeredEpics = async (scope, label = 'Parent Epic') => { const box = scope.getByRole('combobox', { name: label, exact: true }); await box.click(); await scope.getByRole('option').first().waitFor(); const all = await scope.getByRole('option').allInnerTexts(); await box.press('Tab'); return all }
+export const chooseEpicAt = async (scope, index) => { const label = (await offeredEpics(scope))[index]; await chooseEpic(scope, 'Parent Epic', label); return Number(label.match(/#(\d+)/)[1]) }
+
 export async function loadSample(page) {
   await page.getByRole('button', { name: 'Load synthetic sample' }).first().click()
   await page.locator('.notice', { hasText: 'synthetic sample dataset' }).first().waitFor()

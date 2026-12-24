@@ -18,6 +18,7 @@ Implemented in the MVP UI:
 
 - **Menu**: Home, QMS-0025, Data insights, My work, Release Details, Insights, Data & governance and Admin. Each heading can be collapsed; the app remembers it in this browser. IDs: NAV-58.
 - **Search pages and settings** (Ctrl K), Ask the app and the search on Home find every page, tab, document and setting. IDs: NAV-105, ADM-03.
+- **Epics** are chosen everywhere with one searchable list, "#id title". IDs: UI-85.
 - **Section index**: Documentation and Design defaults list their sections on the left, in groups with a filter. IDs: UI-63.
 - **Team overview** (formerly the Dashboard): pick Year, Quarter and Month, then see the team's planned and actual hours, utilization and releases for that period. IDs: CAP-35, CAP-36, CAP-37, CAP-40, CAP-41, CAP-42, CAP-43, CAP-44, CAP-45, CAP-46, CAP-47, OV-15, OV-16.
 - **Backlog Health** (what the Scrum Master needs from the backlog): open work in Sprints that have ended, Features without DoD, unassigned work — for everyone, with CSV export

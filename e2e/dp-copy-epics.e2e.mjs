@@ -1,6 +1,6 @@
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
-import { cachedRoles, navigate, openPage, startApp, text } from './helpers.mjs'
+import { cachedRoles, navigate, openPage, startApp, text, chooseEpic } from './helpers.mjs'
 import { fakeGitHub } from './fakeGitHub.mjs'
 
 // STR-25 (TC-STR-25, UAT): a copy of Digital Platform (Duplicate stream…) uses its OWN Epics and bulk creation Epic.
@@ -127,7 +127,7 @@ test('TC-STR-25: a copy of Digital Platform matches in its own Epics and creates
   await page.getByRole('tab', { name: 'Bulk creation' }).click()
   const bulk = page.getByRole('table', { name: 'Bulk creation Epics' })
   const copyRow = bulk.locator('tbody tr', { hasText: copyName })
-  await copyRow.getByLabel(`${copyName} shared bulk Epic`).fill('300')
+  await chooseEpic(copyRow, `${copyName} shared bulk Epic`, '300')
   await copyRow.getByRole('button', { name: 'Save to Git' }).click()
   await until(async () => /#300 Pedestal releases/.test(await copyRow.innerText()), 'the copy\'s bulk Epic in use')
   assert.match(await text(bulk.locator('tbody tr', { hasText: /^Digital Platform/ }).first()), /#100 DP releases/, 'DP keeps its own bulk Epic')

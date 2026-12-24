@@ -34,6 +34,13 @@ test('TC-UI-55: Design defaults — a tab per component, Pop-ups as a share of t
   // Each settable tab: its summary; each tab its fixed rules.
   await openTab(page, 'Tables')
   assert.equal((await summary(page, 'Tables'))['Alternating row colours'], 'Off')
+  // UI-86 (TC-UI-71): Rows drawn at most, one limit for every table.
+  assert.equal((await summary(page, 'Tables'))['Rows drawn at most'], '1,000')
+  await panel(page, 'Tables').getByRole('button', { name: 'Edit…' }).click()
+  await page.getByRole('dialog').getByLabel('Rows drawn at most').selectOption('200')
+  await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click()
+  await page.getByRole('dialog').waitFor({ state: 'detached' })
+  assert.equal((await summary(page, 'Tables'))['Rows drawn at most'], '200')
   await openTab(page, 'Drawers')
   assert.equal((await summary(page, 'Drawers')).Drawer, '40% of the window, at least 400 px, at most 520 px')
   await openTab(page, 'KPI cards')

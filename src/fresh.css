@@ -705,7 +705,6 @@ label.formula-term{justify-content:flex-start}
 .act-header-tools .act-add-open{width:auto;margin:0;padding:9px 16px;white-space:nowrap}
 .act-add-modal{display:grid;gap:12px}
 /* QV-57: Feature matching Epics — a scrollable list of the board's Epics. */
-.feature-epics-list{max-height:280px;overflow:auto;margin-top:8px}
 /* SET-15: My settings opens from the person's name; SET-16: scope chips. */
 .my-settings-button{display:flex;align-items:center;gap:10px;width:100%;background:transparent;border:1px solid var(--sidebar-line);border-radius:10px;padding:8px 10px;margin-bottom:10px;color:var(--sidebar-text);text-align:left;cursor:pointer}
 .my-settings-button:hover,.my-settings-button.active{background:rgba(255,255,255,.08)}
@@ -723,7 +722,7 @@ label.formula-term{justify-content:flex-start}
 .epic-pattern{display:block;margin:12px 0 6px}
 .epic-pattern input{width:100%}
 .epic-preview{display:flex;flex-direction:column;gap:2px;font-size:13px;padding:8px 12px;border:1px dashed var(--accent-line);border-radius:8px;margin:6px 0 10px}
-.epic-copy{margin:8px 0}.epic-copy-list{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0}
+.epic-copy{margin:8px 0}
 .epic-list-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:10px}
 .epic-list{display:flex;flex-direction:column;gap:6px}.epic-list-head{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .epic-list textarea{width:100%;font-size:13px}
@@ -1418,7 +1417,7 @@ tbody tr.tvl-hl-red td{background:var(--hl-red-bg)}tbody tr.tvl-hl-red td:first-
 /* UI-38: a panel scrolls its
    overflow (.table-panel; .panel on small screens), which would cut off an open filter list, person list or actions menu at the
    panel's edge when the table is short or empty. While one is open the panel lets it out, over what follows. */
-.panel:has(.multi-list,.person-options,.view-actions-menu){overflow:visible}
+.panel:has(.multi-list,.person-options,.view-actions-menu),.azure-table:has(.multi-list,.person-options){overflow:visible}
 .data-table .data-table-filters th{padding:4px 6px;background:var(--surface-2)}
 .data-table-filters input,.data-table-filters select{width:100%;min-width:60px;padding:3px 6px;font-size:12px}
 .data-table-group td{background:var(--surface-2);font-weight:600;vertical-align:middle}
@@ -1513,6 +1512,8 @@ input[type=color].pir-colour{width:64px;height:36px;padding:2px !important;min-w
 .metric-pair-part+.metric-pair-part{border-left:1px solid var(--line);padding-left:12px}
 .metric-pair-part small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* UI-39 (KB-249): in a pop-up's field row the person picker fills its column and never runs into the next field. */
+/* UI-85: in New Feature and Epics to match, both short pop-ups, the open list makes the pop-up taller instead of being cut off. */
+.nf-form .search-select .person-options,.modal .feature-epics .multi-list{position:static;margin-top:4px;box-shadow:none}.nf-form .search-select:has(.person-options) .search-select-caret{top:18px}
 .modal label .person-picker{display:block;min-width:0}.modal label .person-picker input{min-width:0;width:100%}
 
 /* TOUR-05…TOUR-07, UI-STANDARDS §4c: the guided tour — a layer that takes every click, the highlighted element (the rest

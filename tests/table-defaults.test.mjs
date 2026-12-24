@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readdirSync, readFileSync } from 'node:fs'
 import { asDate, csvDate, exportCell, moveIdTo, normalizeTableDefaults, orderedIds, readLayout, tableCsv, tableDefaults, compareCells } from '../src/tableDefaults.ts'
 import { excelSerial, writeXlsx, readXlsx } from '../src/xlsx.ts'
 import { windchillDateValue } from '../src/windchillReleases.ts'
@@ -45,4 +46,14 @@ test('export: dates become real date-times in Excel and CSV; numbers stay number
 
 test('CON-69: the CSV export neutralises formulas in the heading row as well as in cells, and quotes headings (PT-01, TC-CON-37)', () => {
   assert.equal(tableCsv(["=cmd|' /C calc'!A0", 'Name, full', 'Number'], [['x', '=1+1', -3]]), "'=cmd|' /C calc'!A0,\"Name, full\",Number\r\nx,'=1+1,-3")
+})
+
+test('UI-86: Rows drawn at most is one shared default of every table; unknown values fall back to 1,000 (TC-UI-71)', () => {
+  assert.equal(tableDefaults.rowLimit, 1000)
+  assert.equal(normalizeTableDefaults({ rowLimit: 200 }).rowLimit, 200)
+  for (const rowLimit of [0, -1, 300, '500', null, undefined]) assert.equal(normalizeTableDefaults({ rowLimit }).rowLimit, 1000, String(rowLimit))
+  const read = (path) => readFileSync(new URL(`../src/components/${path}`, import.meta.url), 'utf8')
+  assert.match(read('DataTable.tsx'), /const limit = ownLimit \?\? defaults\.rowLimit/)
+  // No table brings a fixed number of its own.
+  for (const dir of ['components', 'pages']) for (const file of readdirSync(new URL(`../src/${dir}/`, import.meta.url)).filter((name) => name.endsWith('.tsx'))) assert.doesNotMatch(readFileSync(new URL(`../src/${dir}/${file}`, import.meta.url), 'utf8'), /<DataTable[^\n]* limit=\{\d+\}/, file)
 })
