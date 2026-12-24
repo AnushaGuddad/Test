@@ -211,30 +211,44 @@ test('TC-NAV-03: the header shows the page title with its description, and the m
   await context.close()
 })
 
+// A Time Writing connection without a token, as the shared setup brings it.
+const timeWritingOnly = () => { if (!localStorage.getItem('demand-planning-azure-connection-profiles-v1')) localStorage.setItem('demand-planning-azure-connection-profiles-v1', JSON.stringify([{ id: 'tw', url: 'https://dev.azure.com/example-org/Example/_backlogs/backlog/Example%20Team/Epics', reason: 'Time Writing', role: 'time-tracking', token: '' }])) }
 test('TC-NAV-33: a new browser gets the Get started pop-up; dismissing it keeps it closed after a reload', async () => {
-  const { page, context, errors } = await openPage(app, { guide: true })
+  const { page, context, errors } = await openPage(app, { guide: true, init: timeWritingOnly })
   const dialog = page.getByRole('dialog').filter({ hasText: 'Get started' })
   await dialog.waitFor()
   assert.match(await text(dialog), /REQUIRED STEPS DONE/)
   // NAV-38: the values are entered in the pop-up itself.
   assert.equal(await dialog.getByLabel('GitHub token').count(), 1, 'the Git token can be entered here')
-  assert.equal(await dialog.getByLabel('Azure DevOps PAT').getAttribute('type'), 'password', 'the PAT can be entered here, hidden')
-  // NAV-39: Git, then the connection and token, then the email (with Detect from my token), then Fetch.
-  assert.match(await text(dialog), /Connect Git storage.*Azure DevOps token \(PAT\) \[QMS-0025\].*Your work email.*Fetch data.*Region and role.*TFS APAC settings \[Digital Platform \/ Clinical Platform \/ Interoperability \/ Content \/ Model Releases\]/)
+  assert.equal(await dialog.getByLabel('PAT for Azure DevOps · Time Writing').getAttribute('type'), 'password', 'the PAT can be entered here, hidden')
+  // CON-258: one step per connection, then Fetch and the region; CON-259: no field for the email.
+  assert.match(await text(dialog), /Git storage.*Azure DevOps · Time Writing.*Fetch data.*Region and role/)
+  assert.equal(await dialog.getByLabel(/email/i).count(), 0, 'the email cannot be typed')
   // NAV-40: short steps; why and how are in each step's Info; each token step links to where the token is created.
   assert.doesNotMatch(await text(dialog), /Personal access tokens → New token/, 'the how-to is behind Info, not on the page')
-  assert.equal(await dialog.getByRole('link', { name: /Create a GitHub token/ }).getAttribute('href'), 'https://github.com/settings/personal-access-tokens/new')
-  assert.match(await dialog.getByRole('link', { name: /Create an Azure DevOps PAT/ }).getAttribute('href') ?? '', /^https:\/\/dev\.azure\.com\/.+\/_usersSettings\/tokens$/)
-  assert.ok(await dialog.getByLabel('Your work email').isDisabled(), 'the email waits for the token')
-  await dialog.getByLabel('Azure DevOps PAT').fill('synthetic-token-for-the-test')
-  await dialog.getByRole('button', { name: 'Save PAT' }).click()
-  await dialog.getByRole('button', { name: 'Detect from my token' }).waitFor()
-  assert.equal(await dialog.getByLabel('Your work email').getAttribute('autocomplete'), 'email', 'the browser may suggest the saved email')
-  await dialog.getByLabel('Your work email').fill('ana.costa@example.com')
-  await dialog.getByRole('button', { name: 'Save email' }).click()
-  await dialog.getByLabel('Your work email').waitFor({ state: 'detached' })
+  assert.equal(await dialog.getByRole('link', { name: 'Create a token for Git storage' }).getAttribute('href'), 'https://github.com/settings/personal-access-tokens/new')
+  assert.match(await dialog.getByRole('link', { name: 'Create a token for Azure DevOps · Time Writing' }).getAttribute('href') ?? '', /^https:\/\/dev\.azure\.com\/.+\/_usersSettings\/tokens$/)
+  // CON-259: a refused token is not saved; an owner without a work item is asked to try again; then the email is saved.
+  let owner = 'refused'
+  await context.route(/dev\.azure\.com/, (route) => {
+    if (owner === 'refused') return route.fulfill({ status: 401, contentType: 'application/json', body: '{"message":"Unauthorized"}' })
+    if (/wiql/i.test(route.request().url())) return route.fulfill({ json: { workItems: owner === 'none' ? [] : [{ id: 7 }] } })
+    return route.fulfill({ json: { count: 1, value: [{ id: 7, fields: { 'System.AssignedTo': { displayName: 'Ana Costa', uniqueName: 'ana.costa@example.com' } } }] } })
+  })
+  const pat = dialog.getByLabel('PAT for Azure DevOps · Time Writing'), savePat = dialog.getByRole('button', { name: 'Save PAT' })
+  await pat.fill('synthetic-token-for-the-test'); await savePat.click()
+  await dialog.getByText(/Not saved\. Azure DevOps refused this token/).waitFor()
+  assert.equal(await page.evaluate(() => Object.values(localStorage).some((value) => value.includes('synthetic-token-for-the-test'))), false, 'a refused token is not saved')
+  owner = 'none'
+  await savePat.click()
+  await dialog.getByText(/Token saved\. No work item is assigned to/).waitFor()
+  owner = 'ana'
+  await dialog.getByRole('button', { name: 'Try again' }).click()
+  await dialog.getByText('You are ana.costa@example.com.').waitFor()
   assert.equal(await page.evaluate(() => Object.values(localStorage).some((value) => value.includes('ana.costa@example.com'))), true, 'saved in this browser')
   await dialog.getByRole('button', { name: /Don.t show again automatically/ }).click()
+  // Without the connection nothing is fetched at start, so no failed fetch opens the pop-up again (NAV-41).
+  await page.evaluate(() => { localStorage.setItem('demand-planning-azure-connection-profiles-v1', '[]'); localStorage.removeItem('demand-planning-server-pats-v1') })
   await page.reload()
   await page.locator('.sidebar nav').waitFor()
   assert.equal(await page.getByRole('dialog').filter({ hasText: 'Get started' }).count(), 0)
@@ -303,19 +317,20 @@ test('TC-UPD-02: Force Update shows the running version, build number and build 
 })
 
 test('TC-NAV-41: a fetch that fails shows the reason in Get started and opens the token step again', async () => {
-  const { page, context, errors } = await openPage(app, { guide: true })
-  // Every Azure DevOps request fails as an expired token would.
-  await context.route(/dev\.azure\.com/, (route) => route.fulfill({ status: 401, contentType: 'application/json', body: '{"message":"Unauthorized"}' }))
+  const { page, context, errors } = await openPage(app, { guide: true, init: timeWritingOnly })
+  // The token is accepted when it is saved and has expired at the fetch.
+  let expired = false
+  await context.route(/dev\.azure\.com/, (route) => expired ? route.fulfill({ status: 401, contentType: 'application/json', body: '{"message":"Unauthorized"}' }) : route.fulfill({ json: { workItems: [] } }))
   const dialog = page.getByRole('dialog').filter({ hasText: 'Get started' })
   await dialog.waitFor()
-  await dialog.getByLabel('Azure DevOps PAT').fill('synthetic-expired-token')
+  await dialog.getByLabel('PAT for Azure DevOps · Time Writing').fill('synthetic-expired-token')
   await dialog.getByRole('button', { name: 'Save PAT' }).click()
-  await dialog.getByLabel('Your work email').fill('ana.costa@example.com')
-  await dialog.getByRole('button', { name: 'Save email' }).click()
+  await dialog.getByText(/Token saved/).waitFor()
+  expired = true
   await dialog.getByRole('button', { name: 'Fetch now' }).click()
   await dialog.getByText('Could not fetch from Azure DevOps.').waitFor()
   assert.match(await text(dialog), /token is missing, wrong or expired/)
-  assert.equal(await dialog.getByLabel('Azure DevOps PAT').count(), 1, 'the token step is open again to replace it')
+  assert.equal(await dialog.getByLabel('PAT for Azure DevOps · Time Writing').count(), 1, 'the token step is open again to replace it')
   assert.deepEqual(errors.filter((error) => !/401|Unauthorized/.test(error)), [])
   await context.close()
 })
@@ -869,7 +884,7 @@ test('TC-SET-06: Admin lists the shared setup pages, My settings opens from your
   const { page, context, errors } = await openPage(app, { roles: true })
   await navigate(page, /Streams$/)
   assert.equal(await text(page.locator('header.topbar h1')), 'Streams', 'the header names the Admin page')
-  assert.deepEqual((await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab').allInnerTexts()).map((label) => label.trim()), ['Stream mapping', 'Release counts', 'Bulk creation'], 'SET-26: Stream options merged into Streams')
+  assert.deepEqual((await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab').allInnerTexts()).map((label) => label.trim()), ['Stream mapping', 'Connections', 'Release counts', 'Bulk creation'], 'SET-26: Stream options merged into Streams')
   await page.getByRole('tab', { name: 'Stream mapping' }).click()
   assert.match(await text(page.locator('.scope-line')), /Everyone · Tool Owner only/)
   // KB-24: the connection editor opens from the Stream mapping section itself.
@@ -2026,7 +2041,7 @@ test('TC-ADM-02: Admin → Overview lists what to set up with links (and the bul
   await navigate(page, /Overview$/)
   assert.equal(await text(page.locator('header.topbar h1')), 'Overview')
   const health = page.locator('.admin-overview')
-  assert.match(await text(health), /Connect Git storage/, 'the open Get started steps are listed')
+  assert.match(await text(health), /Git storage/, 'the open Get started steps are listed')
   assert.match(await text(health), /No access roles yet.*read-only/, 'CON-101: without access.json the app is read-only')
   for (const stream of ['Digital Platform', 'Interoperability', 'Content']) assert.match(await text(health), new RegExp(`${stream === 'Content' ? 'Content \\/ Model Releases' : stream} bulk creation Epic is not set`), `ADM-05: no ${stream} bulk creation Epic is built in, so it is listed until mapped`)
   assert.doesNotMatch(await text(health), /#13946/, 'no built-in DP Epic')

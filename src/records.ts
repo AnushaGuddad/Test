@@ -611,7 +611,7 @@ function build<E extends RecordItem, F extends object>(spec: RecordSpec) {
     if (env.readOnly) return `View only: your Git token can read but not save, so ${many} cannot be recorded with it.`
     if (env.fileError) return `The ${many} file in Git storage cannot be used (${env.fileError}): nothing is saved over it. Ask a Tool Owner to repair ${spec.file}.`
     if (!env.loaded) return `Reading the ${many} from Git storage…`
-    if (!isRecordName(line(env.name))) return `Your name is not known yet: set your work email (My settings) and fetch the Time Writing data, so the app knows the name Azure DevOps has for you. ${A} is always stored with who recorded it, and an e-mail address is never used in its place.`
+    if (!isRecordName(line(env.name))) return `Your name is not known yet: read your work email from your token (My settings) and fetch the Time Writing data, so the app knows the name Azure DevOps has for you. ${A} is always stored with who recorded it, and an e-mail address is never used in its place.`
     return ''
   }
   // Why the list cannot be shown ('' = it can).

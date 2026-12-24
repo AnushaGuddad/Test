@@ -25,7 +25,7 @@ import { loadStartView, saveStartView, startPageOf, type HomeLink, type StartVie
 import { settingsDestination, type AdminDraft, type SubSectionsKey, lookLabel, mySettingsLabel, readSettingsTab, sectionAllowed, settingsPages, resolveSettings, saveSettingsSection, saveSettingsTab, settingsLabel, settingsPagesFor, shownSettingsTab, type SettingsTab } from './settingsTabs'
 import { modelFolderFilter, normalizeReleaseSourceSettings } from './releaseSettings'
 import { ToolValidationsContext } from './useToolValidations'
-import { allStreams, windchillStreamExports, labelOf, defaultStreams, profileForStream, labelForView, setModelReleaseFilter, setWindchillSetupViews, setToolDocumentsQuery } from './streams'
+import { allStreams, windchillStreamExports, labelOf, profileForStream, labelForView, setModelReleaseFilter, setWindchillSetupViews, setToolDocumentsQuery } from './streams'
 import { CustomStreamsContext, useCustomStreams, useStreamsVersion } from './useCustomStreams'
 import { useAzureWorkspace, type FetchListener, type GitDataSource } from './useAzureWorkspace'
 import { sharedThroughGit } from './gitSnapshots'
@@ -78,15 +78,17 @@ import { formatDateTime, setDisplayFormat } from './format'
 import { utcMonthKey, utcToday } from './businessTime'
 import { loadModule, useModule } from './useModule'
 import { HeaderSlot } from './headerSlot'
-import { GitSyncBar } from './components/GitStorage'
 import { SettingsGearContext } from './usePageSettingsGear'
 import type { SettingId } from './pageSettings'
-import { confirmReplace, defaultGitRepository, isRepositoryUnreadable, movedRepositoryTarget, normalizeSetupLinks, setCommitSaver, type SetupLinks } from './gitStorage'
+import { confirmReplace, defaultGitRepository, isRepositoryUnreadable, movedRepositoryTarget, setCommitSaver } from './gitStorage'
 import { guideKey, requiredOpen, setupSteps } from './setupGuide'
+import { setupRows } from './setupConnections'
+import { usedServers } from './setupServers'
+import { connectionPresets, presetsVersion, subscribePresets } from './connectionPresets'
 import { markTourSeen, readTourFlag, tourStartsByItself, tourSteps } from './guidedTour'
 import { pageDraws } from './pageSpeed'
 import { capacityContext, setAccessRoles, setAzureEmails } from './capacity'
-import { hasServerPat, loadServerPat, serverKey } from './azureCredentials'
+import { hasServerPat, loadServerPat } from './azureCredentials'
 import { ListCatalogContext, useSharedLists } from './useSharedLists'
 import { StoryHoursContext, useStoryHours } from './useStoryHours'
 import { RecordsSetupContext, useRecordsSetup, type RecordsSetupEnv } from './useRecordsSetup'
@@ -409,17 +411,17 @@ export default function App() {
   const openConnection = () => openSettings('connections', 'mapping')
   // Get started: the setup steps with their live status; the pop-up opens by itself while a required step is open,
   // unless dismissed in this browser. The Setup button in the top bar reopens it.
+  // CON-258: one step per row of the shared connections list, in its order.
+  useSyncExternalStore(subscribePresets, presetsVersion)
+  const gitPlace = { ...defaultGitRepository, ...git.config }
+  const connectionRows = setupRows(store.state.setupLinks?.connections, usedServers(azure.connectionProfiles, connectionPresets), { where: `${gitPlace.owner}/${gitPlace.repo}` }, { github: 'https://github.com/settings/personal-access-tokens/new', ...(azure.config?.organization ? { azure: `https://dev.azure.com/${encodeURIComponent(azure.config.organization)}/_usersSettings/tokens` } : {}), ...store.state.setupLinks })
   const steps = setupSteps({
     gitConnected: git.connected, gitReadOnly: git.readOnly,
-    timeWriting: Boolean(azure.config), email: azure.creatorEmail.trim(), pat: Boolean(azure.pat.trim()),
+    connections: connectionRows, tokens: connectionRows.filter((row) => row.type === 'ado' && (hasServerPat(row.key) || (row.timeWriting && Boolean(azure.pat.trim())))).map((row) => row.key), email: azure.creatorEmail.trim(),
     fetched: azure.items.length > 0 && !azure.isSample, sample: azure.isSample,
     region: my.me.name ? capacityContext(store.state).profiles?.[my.me.name]?.region : undefined, canManage: access.can('people.edit'),
-    streams: defaultStreams.filter((stream) => stream.source === 'azure').map((stream) => { const profile = profileForStream(stream, azure.connectionProfiles); return { name: stream.name, connected: Boolean(profile && hasServerPat(serverKey(profile))) } }),
     fetchProblem: azure.fetchProblem?.kind,
   })
-  // NAV-40: where each token is created — the admin's links from Git, else the defaults (GitHub's and Azure DevOps' token pages).
-  const linkDefaults: SetupLinks = { github: 'https://github.com/settings/personal-access-tokens/new', ...(azure.config?.organization ? { azure: `https://dev.azure.com/${encodeURIComponent(azure.config.organization)}/_usersSettings/tokens` } : {}) }
-  const setupLinks: SetupLinks = { ...linkDefaults, ...normalizeSetupLinks(store.state.setupLinks) }
   const openSteps = requiredOpen(steps)
   const [guideOpen, setGuideOpen] = useState(false)
   const [guideAuto, setGuideAuto] = useState(() => { try { return localStorage.getItem(guideKey) !== 'dismissed' } catch { return true } })
@@ -704,7 +706,7 @@ export default function App() {
       {store.ready && !access.viewingAs && !azure.isSample && azure.config && azure.pat.trim() && azure.items.length > 0 && my.self.known && <Suspense fallback={null}><PiReviewCompletion email={my.self.me.email || access.email} name={my.self.me.name} roles={access.rights.roles} seesPiReview={allowed('pireview')} absenceEpicId={capacityContext(store.state).absenceEpicId} waiting={startPopupsWait || riskAsking || riskOpen} onOpen={openPiReviewSummary} onShown={setCompletionShown} /></Suspense>}
       {recordOpen && <Suspense fallback={null}><RecordCenter kind={recordOpen} git={git} onClose={() => setRecordOpen('')} name={saverName} email={saverEmail} viewingAs={Boolean(access.viewingAs)} isSample={azure.isSample || git.isSample} fields={recordsOn[recordOpen].fields} people={my.people} onSeeAll={seeAll(recordOpen)} onSaved={recorded} items={azure.items} /></Suspense>}
       {tour && <Suspense fallback={null}><GuidedTour steps={tourSteps} canOpen={allowed} onOpen={openTourPage} onMenu={tourMenu} onEnd={endTour} /></Suspense>}
-      {guideOpen && <Suspense fallback={null}><SetupGuide steps={steps} busy={azure.busy} problem={azure.fetchProblem} links={setupLinks} linkDefaults={linkDefaults} editLinks={access.can('layout.defaults') && git.connected && !git.readOnly && !azure.isSample ? { links: store.state.setupLinks ?? {}, onChange: (links) => store.update((draft) => { draft.setupLinks = links; return draft }), saveBar: <GitSyncBar git={git} /> } : undefined} inputs={{ connectGit: (token) => git.connect({ ...defaultGitRepository, ...git.config }, token, true), saveEmail: (email) => { azure.setCreatorEmail(email) }, savePat: (token) => { azure.rememberPat(token); azure.reloadConnectionProfiles() }, detectEmail: () => azure.config ? import('./azureDevOps').then(({ detectWorkEmail }) => detectWorkEmail(azure.config!, azure.pat)) : Promise.reject(new Error('Set up the Time Writing connection first.')), gitMessage: git.status === 'error' ? git.message : undefined }} onClose={() => setGuideOpen(false)} onDismiss={dismissGuide} onOpenTab={(tab, section) => { openSettings(tab, section); setGuideOpen(false) }} onFetch={() => void azure.refresh()} /></Suspense>}
+      {guideOpen && <Suspense fallback={null}><SetupGuide steps={steps} busy={azure.busy} problem={azure.fetchProblem} email={azure.creatorEmail} onEditList={access.can('layout.defaults') ? () => { openSettings('connections', 'connections'); setGuideOpen(false) } : undefined} inputs={{ connectGit: (token) => git.connect({ ...defaultGitRepository, ...git.config }, token, true), saveToken: azure.saveToken, detectEmail: azure.detectEmail, gitMessage: git.status === 'error' ? git.message : undefined }} onClose={() => setGuideOpen(false)} onDismiss={dismissGuide} onOpenTab={(tab, section) => { openSettings(tab, section); setGuideOpen(false) }} onFetch={() => void azure.refresh()} /></Suspense>}
       {store.cache.status === 'error' && <Notice tone="error"><p>{store.cache.message}</p><div className="button-row"><button className="ghost" onClick={() => exportStateJson(store.state)}>Export JSON backup now</button><button className="primary" onClick={store.retrySave}>Retry browser save</button></div></Notice>}
       <div className="data-notices"><PageGitNotice key={pageKey} page={pageName} changes={pageChanges} unsaved={unsavedHere} fullReload={fullReload} onLoad={loadNewer} />{git.viewsRemoved && <Notice tone="warning" className="views-removed-note">{git.viewsRemoved}{' '}<button type="button" className="text-button" onClick={git.dismissViewsRemoved}>Dismiss</button></Notice>}{goneNote?.page === pageKey && <Notice tone="success" className="view-gone-note">{goneNote.text}{' '}<button type="button" className="text-button" onClick={() => setGoneNote(null)}>Dismiss</button></Notice>}{accessNote?.page === pageKey && <Notice tone="info" className="access-changed-note">{accessNote.text}{' '}<button type="button" className="text-button" onClick={() => setAccessNote(null)}>Dismiss</button></Notice>}</div>
       <SettingsGearContext.Provider value={settingsGears}><PublishButtonContext.Provider value={publishButton}><PublishNoticeContext.Provider value={publishNotice}>

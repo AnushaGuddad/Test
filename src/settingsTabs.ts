@@ -27,6 +27,8 @@ export const adminSections: Record<AdminTab, AdminSection[]> = {
   connections: [
     // AR-051: one row per stream, with its Epics to match Features in.
     { key: 'mapping', label: 'Stream mapping', scope: 'tool-owner', actions: 'catalogue' },
+    // CON-258: the places that need a token, as Get started shows them.
+    { key: 'connections', label: 'Connections', scope: 'everyone', actions: [{ label: 'Edit connections', needs: ['layout.defaults'] }] },
     { key: 'counts', label: 'Release counts', scope: 'everyone', actions: 'catalogue' },
     // AR-114: the shared Epics only; each person's own ("Mine") is in My settings → My bulk creation Epics.
     { key: 'bulk', label: 'Bulk creation', scope: 'everyone', actions: [{ label: 'Edit bulk creation', needs: ['streams.options'] }], needs: ['streams.options'] },

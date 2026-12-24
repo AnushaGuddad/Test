@@ -179,7 +179,7 @@ export function MyDashboardPage({ month, azure, store, my, navigate, views, canS
   const addBlock = () => { const first = firstSource ?? datasets[0]; if (first) setBlockEdit({ block: myBlankBlock(first, dashId('b'), 'bar'), isNew: true }) }
   usePageCommand('dashboardBlock', !addReason, addBlock)
 
-  if (!my.known) return <Page><EmptyState title="Who are you in Azure DevOps?" detail="Set your work email in Admin → Streams → Your work email, or choose your name on My Tasks [Board]. My dashboard then shows your own hours and work." /></Page>
+  if (!my.known) return <Page><EmptyState title="Who are you in Azure DevOps?" detail="Read your work email from your token (My settings), or choose your name on My Tasks [Board]. My dashboard then shows your own hours and work." /></Page>
   const capacity = capacityContext(store.state)
   const today = utcToday()
   const name = my.me.name ?? ''
@@ -288,7 +288,7 @@ export function MyDashboardPage({ month, azure, store, my, navigate, views, canS
         <button type="button" className="ghost" onClick={reset}>Reset to the default My dashboard</button>
         {canSetDefault && <button type="button" className="ghost" onClick={() => { setStatus('Saving…'); views.saveAsDefault().then((saved) => setStatus(saved.merged ? 'Saved as the default for everyone — merged with a change by someone else.' : 'The order of the sections saved as the default for everyone (your own blocks stay yours).'), (failure: unknown) => setStatus(`Not saved: ${failure instanceof Error ? failure.message : String(failure)}`)) }}>Use as default for everyone</button>}
       </div>
-      <small className="muted">Only you see your blocks and layout. {views.inGit ? 'Kept with your personal views in Git, on every computer.' : 'Kept in this browser (connect Git storage and set your work email to keep it everywhere).'} {mine.blocks.length} of {maxMyBlocks} blocks of your own.</small>
+      <small className="muted">Only you see your blocks and layout. {views.inGit ? 'Kept with your personal views in Git, on every computer.' : 'Kept in this browser (connect Git storage and read your work email from your token in My settings to keep it everywhere).'} {mine.blocks.length} of {maxMyBlocks} blocks of your own.</small>
     </div>}
     {status && <Notice tone={status.startsWith('Not saved') ? 'warning' : 'info'}>{status}</Notice>}
     {views.note && <Notice tone="warning">{views.note}</Notice>}

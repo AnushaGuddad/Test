@@ -166,7 +166,7 @@ export function OnDemandPage({ git, store, pageId, me, onOpen, kind = 'table-ins
   const holderOf = (row: OnDemandRow) => locking.active && row.key ? heldBy(locking.locks[row.key]?.lock, me, now) : null
   const timeoutMinutes = store.lockSettings.timeoutMinutes
   const lockReason = (row: OnDemandRow) => { const lock = holderOf(row); return lock ? lockedText(lock, rowId(page, row) || row.key || 'this row', timeoutMinutes) : '' }
-  const meReason = rowFiles && !me ? 'Set your work email in My settings to edit rows of this page: the row lock names who is editing.' : ''
+  const meReason = rowFiles && !me ? 'Read your work email from your token (My settings) to edit rows of this page: the row lock names who is editing.' : ''
   const editRowsReason = rowsReason || meReason
   // UI-83: the reason of a disabled ＋ Add row that no Notice or WriteBlocked line above the table says already.
   const addRowWhy = gitReason || sampleBlock || (!rights.rows && viewer.readOnly) ? '' : editRowsReason
@@ -932,7 +932,7 @@ export function HomeAddRow({ git, store, pageId, me, menu, viewer, onClose }: { 
   if (!page) return null
   const gitReason = !git.connected ? 'Connect Git storage (My settings → Servers and PATs) to add rows; the pages are shared through Git.' : git.readOnly ? 'View only: your Git token can read but not save.' : git.isSample ? 'Synthetic sample data is loaded. Saving to Git is disabled.' : ''
   const rights = pageRights(viewer, menu.layout, page.id)
-  const reason = gitReason || (isSamplePage(page) ? sampleReason(page.name) : '') || (rights.rows ? '' : block.noteFor('on this page', 'ondemand.edit')) || (page.storage === 'rows' && !me ? 'Set your work email in My settings to add rows to this page.' : '')
+  const reason = gitReason || (isSamplePage(page) ? sampleReason(page.name) : '') || (rights.rows ? '' : block.noteFor('on this page', 'ondemand.edit')) || (page.storage === 'rows' && !me ? 'Read your work email from your token (My settings) to add rows to this page.' : '')
   async function save(row: OnDemandRow) {
     const named = rowSave(store.stored(page!.id) ?? page!, row, 'add', { by: me })
     const keyed = { ...row, key: row.key ?? named.page.rows.find((entry) => entry.id === row.id)?.key }

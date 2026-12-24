@@ -60,7 +60,7 @@ test('TC-SET-13: Admin has ten pages in order, opening on the Overview; old keys
   await shot(page, 'admin-7-pages-overview')
   // Streams: Stream mapping (with the Epics to match per stream), Release counts, Bulk creation.
   await openAdmin(page, 'Streams')
-  assert.deepEqual(await tabs(page), ['Stream mapping', 'Release counts', 'Bulk creation'])
+  assert.deepEqual(await tabs(page), ['Stream mapping', 'Connections', 'Release counts', 'Bulk creation'])
   await page.getByRole('tab', { name: 'Stream mapping' }).click()
   await page.locator('th', { hasText: 'Epics to match' }).waitFor()
   await page.getByRole('button', { name: 'Epics to match Digital Platform Features in' }).click()

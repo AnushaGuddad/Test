@@ -74,6 +74,7 @@ const RecordFieldsPanel = lazy(() => import('../components/RecordFieldsPanel').t
 // RFE-02: the Epic for created Features of improvements and AI initiatives, loaded on demand.
 // BRD-02: the broadcasts setup, loaded when its section is opened (NFR-08).
 // UI-52: Admin → Design defaults, loaded when opened.
+const ConnectionsPanel = lazy(() => import('../components/ConnectionsPanel').then((module) => ({ default: module.ConnectionsPanel })))
 const DesignDefaultsPage = lazy(() => import('../components/DesignDefaultsPage').then((module) => ({ default: module.DesignDefaultsPage })))
 const AppLocationPanel = lazy(() => import('../components/AppLocationPanel').then((module) => ({ default: module.AppLocationPanel })))
 const GitHistoryPanel = lazy(() => import('../components/GitHistoryPanel').then((module) => ({ default: module.GitHistoryPanel })))
@@ -397,6 +398,7 @@ export function AdminPage({ adminDraft, clearAdminDraft, store, month, azure, gi
       // SET-34: in a Release Details page's settings, the row of its stream only and its Release counts.
       // CON-155: a stream's connection is removed for everyone from its Stream mapping row (the right of CON-109, as under Other views).
       mapping: connection('mapping', { canRemoveForEveryone: access.canManageStreams, viewingAs: Boolean(access.viewingAs), ...(only?.stream ? { stream: only.stream } : {}) }),
+      connections: <Suspense fallback={<p className="muted" role="status">Loading the connections…</p>}><ConnectionsPanel store={store} git={git} profiles={azure.connectionProfiles} viewingAs={Boolean(access.viewingAs)} /></Suspense>,
       counts: connection('counts', only?.stream ? { stream: only.stream, countsMonth: only.countsMonth } : {}),
       bulk: connection('bulk'),
     } as Record<string, ReactNode>,
@@ -553,7 +555,7 @@ export function AdminPage({ adminDraft, clearAdminDraft, store, month, azure, gi
       // SPD-08: the measurements of this computer, after Servers and PATs.
       { key: 'speed', label: 'Connection speed', scope: 'you', node: <ConnectionSpeedPanel profiles={azure.connectionProfiles} thresholds={speedThresholdsOf(store.state.capacitySettings)} viewingAs={Boolean(access.viewingAs)} failures={azure.fetchFailures} pageNameOf={pageNameOf} /> },
       // PGB-95: My views moved to My Playground — the section is shown only while views of your own wait to move.
-      ...(azure.connectionProfiles.some((profile) => profile.mine) ? [{ key: 'myviews', label: 'My views', scope: 'you' as const, node: <MyViewsPanel azure={azure} waitReason={!git.connected ? 'connect Git storage (Servers and PATs) — they are kept in your own file in Git' : git.readOnly ? 'your Git token can read but not save' : git.isSample || azure.isSample ? 'synthetic sample data is loaded' : access.viewingAs ? 'you are viewing the app as someone else' : !azure.creatorEmail.trim() ? 'set your work email' : 'they move at the next start'} startersBlocked={startersBlocked({ email: azure.creatorEmail, connected: git.connected, isSample: azure.isSample || git.isSample, viewingAs: Boolean(access.viewingAs) })} /> }] : []),
+      ...(azure.connectionProfiles.some((profile) => profile.mine) ? [{ key: 'myviews', label: 'My views', scope: 'you' as const, node: <MyViewsPanel azure={azure} waitReason={!git.connected ? 'connect Git storage (Servers and PATs) — they are kept in your own file in Git' : git.readOnly ? 'your Git token can read but not save' : git.isSample || azure.isSample ? 'synthetic sample data is loaded' : access.viewingAs ? 'you are viewing the app as someone else' : !azure.creatorEmail.trim() ? 'read your work email from your token (My settings)' : 'they move at the next start'} startersBlocked={startersBlocked({ email: azure.creatorEmail, connected: git.connected, isSample: azure.isSample || git.isSample, viewingAs: Boolean(access.viewingAs) })} /> }] : []),
       // SET-29, AR-114: each person's own bulk creation Epics.
       { key: 'bulk', label: 'My bulk creation Epics', scope: 'you', node: connection('mybulk') },
       { key: 'patterns', label: 'My naming patterns', scope: 'you', node: <NamingPatternsPanel store={store} canManage mode="mine" /> },

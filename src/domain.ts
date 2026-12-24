@@ -141,7 +141,7 @@ export interface AppState {
   azureWorkItems?: AzureWorkItem[]
   azureBacklogScope?: { organization: string; project: string; team: string; itemKeys: string[]; areaPaths: string[]; fetchedAt: string; sample?: boolean }
   // NAV-40: the token pages linked from Get started (shared in Git with the planning data).
-  setupLinks?: { github?: string; azure?: string; tfs?: string }
+  setupLinks?: { github?: string; azure?: string; tfs?: string; connections?: import('./setupConnections').SetupConnection[] }
   capacitySettings?: { teamCapacityDeductions?: { travel: number; breaks: number; meetings: number }; actualsNotUpdatedBelow?: number; planningNotCompletedBelow?: number; absenceEpicId?: number; hoursPerDay?: number; overloadedAt?: number; availableBelow?: number; sharedTime?: { id: number; kind: 'holiday' | 'activity'; scope: string; label?: string }[]; standardHours?: { label: string; hours: number }[]; oldCalcExcludedScopes?: string[] }
   baselineRules?: BaselineRule[]
   releaseScopes?: ReleaseScope[]
