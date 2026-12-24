@@ -2430,7 +2430,7 @@ browser check at 1440 and 1920 px: Risks, Improvements, AI Initiatives, an On-De
   2. Open the CI run of a pull request.
 - Expected:
   - All scenarios pass with no page errors; the suite needs no network.
-  - The workflow job "End-to-end tests" runs on every pull request and push to main and is green; a deliberately failing scenario turns the run red.
+  - The three parts of the job "End-to-end tests" run on every pull request (selection, CI-24) and push to main (all) and are green; a deliberately failing scenario turns the run red.
 
 **TC-CI-03 CI token scope** — Req CI-07 — inspection of `.github/workflows/build-and-deploy.yml`.
 - Expected:
@@ -2446,7 +2446,7 @@ browser check at 1440 and 1920 px: Risks, Improvements, AI Initiatives, an On-De
 
 **TC-CI-07 Release commit** — Req CI-11 — L1 `release-changes.test.mjs` ("CI-11: the highest bump of the waiting notes gives the next version (TC-CI-07)"; "CI-11: the notes become the new version’s entry at the top, each with its pull request (TC-CI-07)"; "CI-11: the release commit is written after every merge by a job that installs nothing; builds use that commit (TC-CI-07)"), `traceability.test.mjs` ("the traceability matrix is complete, and current on main (TC-CI-07)"), `validation-package.test.mjs` ("mitigations, DFMEA rows, findings, risks and issues have unique IDs; the counts are current on main (TC-CI-07)"), `release-changes.test.mjs` ("CI-11: the counts of the DFMEA and Known issues rows are written by the release commit (TC-CI-07)"); inspection after a merge with a change note: the job *Write release commit* is green and `main` has the commit "Release vX.Y.Z [skip ci]" right after the squash commit, with the version in `package.json`, the entry with "PR #N." at the top of RELEASE-NOTES.md, the note removed and the SWBOM and matrix regenerated. The Windows, macOS, end-to-end and web jobs check out that commit, the tag `vX.Y.Z` is on it, and the app shows the new version. Two merges in quick succession give two release commits or one with both notes; no run on main is cancelled.
 
-**TC-CI-08 End-to-end on a slow machine** — Req CI-12 — L1 `e2e-slow.test.mjs` ("CI-12: the E2E scenarios also run on a 4x slower CPU, in their own read-only job (TC-CI-08)"); inspection: `E2E_CPU_SLOWDOWN=4 pnpm test:e2e` passes every scenario (locally: shell 56, backlog 11, documents-and-data 14, monthly-pack 2, about twice the time); a fixed loop in the page takes about four times as long with the throttle; the job *End-to-end tests (slow machine)* runs on every pull request and push to main and turns the run red when a scenario fails.
+**TC-CI-08 End-to-end on a slow machine** — Req CI-12 — L1 `e2e-slow.test.mjs` ("CI-12: the E2E scenarios also run on a 4x slower CPU every night, in their own read-only job (TC-CI-08)"); inspection: the workflow *Nightly slow-machine tests* ran last night on main and is green.
 
 **TC-CI-09 UI design skills match the code** — Req CI-13 — L1 `ui-skills.test.mjs` ("CI-13: there is one UI design skill per kind of component, each with its name and a description (TC-CI-09)", "CI-13: every building block a skill names exists in the code where the skill says (TC-CI-09)", "CI-13: the index skill routes to every UI skill and every section of UI-STANDARDS (TC-CI-09)", "CI-13: the checker finds a missing block and accepts each kind of definition (TC-CI-09)"); inspection: a building block renamed in `src/components/ui.tsx` without its skill fails `pnpm test`.
 
@@ -2459,6 +2459,8 @@ browser check at 1440 and 1920 px: Risks, Improvements, AI Initiatives, an On-De
 **TC-CI-13 UI lint holds every change to the standard** — Req CI-16 — L1 `ui-lint.test.mjs` ("CI-16: no source file has more UI lint hits than its baseline, and a new file has none (TC-CI-13)", "CI-16: the baseline is lowered when hits are removed, so it can only shrink (TC-CI-13)", "CI-16: the checker finds each kind of hit and leaves the allowed forms alone (TC-CI-13)"); inspection: a `window.confirm` added to a component fails `pnpm test` with the rule's reason, and removing one fails it until the baseline is lowered with `node scripts/ui-lint.mjs --baseline`.
 
 **TC-CI-14 Handover document stays true to the code** — Req CI-17 — L1 `handover.test.mjs` ("CI-17: every file the handover names exists (TC-CI-14)", "CI-17: the handover names each file with the built-in repository name and each Actions variable (TC-CI-14)", "CI-17: the handover holds no secret and not the current repository name (TC-CI-14)"); inspection: `docs/HANDOVER.md` shows on the Documentation page under 7 Release and transfer.
+
+**TC-CI-18 Browser tests selected per change** — Req CI-24, CI-04, CI-06 — L1 `e2e-select.test.mjs` ("CI-24: a change runs the browser scenarios of its areas and the core ones (TC-CI-18)", "CI-24: in doubt every scenario runs — shared code, start-up, menu, styles, dependencies, unknown files (TC-CI-18)", "CI-24: the parts hold every file once (TC-CI-18)", "CI-04, CI-06, CI-24: pull requests run the selection; main runs everything before the web app, installers and release go out (TC-CI-18)"); inspection: the log of *Run end-to-end tests* names the selection and its reason.
 
 ### 6.21 QE Mapping
 
@@ -7379,6 +7381,7 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | CI-15 | TC-CI-11, TC-CI-12 |
 | CI-16 | TC-CI-13 |
 | CI-17 | TC-CI-14 |
+| CI-24 | TC-CI-18 |
 | PCK-01, PCK-06 | TC-PCK-01, TC-PCK-04 |
 | PCK-02 | TC-PCK-01, TC-PCK-04, TC-CMR-12 |
 | PCK-03 | TC-PCK-03 |
@@ -8625,7 +8628,7 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | UC-16 | TC-UPD-01, TC-UPD-02, TC-UPD-03 |
 | UC-17 | TC-DSK-01…06, TC-INS-02 |
 | UC-18 | TC-SMP-01, TC-ATM-06, TC-GIT-04, TC-SMP-02, TC-SMP-03 |
-| UC-19 | TC-INS-04, TC-CI-01, TC-CI-02, TC-CI-03, TC-CI-07, TC-CI-08, TC-DOC-03 |
+| UC-19 | TC-INS-04, TC-CI-01, TC-CI-02, TC-CI-03, TC-CI-07, TC-CI-08, TC-CI-18, TC-DOC-03 |
 | UC-20 | TC-DOC-01, TC-DOC-02, TC-DOC-03, TC-DOC-04, TC-DOC-05, TC-DOC-06, TC-DOC-07, TC-DOC-13 |
 | UC-21 | TC-SCR-01, TC-NAV-53, TC-NAV-54, TC-NAV-55, TC-NAV-60, TC-CON-105, TC-CON-112, TC-NAV-61, TC-NAV-65 |
 | UC-22 | TC-ACC-01, TC-ACC-02, TC-CON-57, TC-CON-58, TC-CON-63, TC-CON-64, TC-CON-65, TC-CON-66, TC-PGB-06, TC-GIT-15, TC-MYD-07, TC-CON-70, TC-CON-71, TC-LST-07, TC-CON-73, TC-CON-90, TC-CON-91, TC-CON-92, TC-CON-93, TC-CON-94, TC-CON-95, TC-CON-110, TC-CON-113, TC-CON-124, TC-CON-127, TC-CON-129 |

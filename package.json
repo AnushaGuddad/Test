@@ -10,6 +10,7 @@
   "scripts": {
     "test": "node --test \"tests/*.test.mjs\"",
     "test:e2e": "node --test \"e2e/*.e2e.mjs\"",
+    "test:e2e:changed": "node scripts/e2e-select.mjs --run",
     "swbom": "node scripts/swbom.mjs",
     "trace": "node scripts/traceability.mjs",
     "docs:shots": "node scripts/user-guide-shots.mjs",

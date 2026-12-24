@@ -753,6 +753,7 @@ Known bugs fixed, each with the change or pull request that fixed it.
 | KB-390 | **A second ↑ or ↓ clicked before the first was saved did nothing** (Menu groups & pages; found through TC-PGB-34, 19 Dec 2026): each click started from the order still shown. | Medium | Fixed: each click works on the result of the one before (TC-PGB-34). | PGB-44, PGB-45 |
 | KB-391 | **CI failed on hand-kept counts and on branches run by hand** (18–22 Dec 2026): open pull requests edited the same count lines, and a branch run by hand was checked against documents only main holds. | Medium (CI only) | Fixed: the release commit writes the counts; generated documents are checked on main and version tags only (TC-CI-07). | CI-11 |
 | KB-392 | **TC-TVL-07 failed when Git answered slowly** (18 Dec 2026): it checked a button before the save had finished. | Low (CI only) | Fixed in the test: it waits for the button's state. | CI-12 |
+| KB-404 | **The web app was published although browser tests had failed** (found 24 Dec 2026): the deploy job waited only for the web build, not for the end-to-end job; the desktop installers likewise. | High | Fixed: the web app, the installers and the release wait for every browser test. | CI-04, CI-24 |
 
 ### 2.2 Closed open issues (OI)
 
