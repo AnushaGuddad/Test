@@ -47,11 +47,11 @@ test('UI-43: the rows the E2E sweep measures are the rows the shared rule lists 
 })
 
 test('UI-88: a field in a row of controls has no padding above or below its text; a long choice ends with … (TC-UI-73)', () => {
-  const lines = readFileSync(new URL('../src/fresh.css', import.meta.url), 'utf8').split('\n')
+  const lines = read('src/fresh.css').split('\n')
   const rowsOf = (line) => line.slice(0, line.indexOf(') '))
   const height = lines.find((line) => line.startsWith(':where(.filter-bar') && line.endsWith('min-height:var(--control-height)}') && line.includes('.segmented,button'))
   const padding = lines.find((line) => line.startsWith(':where(.filter-bar') && line.includes(':is(select,input') && line.endsWith('{padding-block:0}'))
   assert.ok(height && padding, 'both shared rules are there')
   assert.equal(rowsOf(padding), rowsOf(height), 'the same rows')
-  assert.match(readFileSync(new URL('../src/index.css', import.meta.url), 'utf8'), /^select \{ text-overflow:ellipsis; \}$/m)
+  assert.match(read('src/index.css'), /^select \{ text-overflow:ellipsis; \}$/m)
 })
