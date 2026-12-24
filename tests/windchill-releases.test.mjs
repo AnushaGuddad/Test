@@ -4,8 +4,8 @@ import { releaseFromDocumentName, releasesFromDocumentName, releaseFromLocation,
 
 test('a document name splits at its first version: release name, release number, document name', () => {
   assert.deepEqual(releaseFromDocumentName('Remote Diagnostics 1.6 Verification Report'), { name: 'Remote Diagnostics', release: '1.6', raw: '1.6', document: 'Verification Report', span: 'Remote Diagnostics 1.6' })
-  assert.deepEqual(releaseFromDocumentName('IntelliSpace Portal - v12.1 - Test Plan'), { name: 'IntelliSpace Portal', release: '12.1', raw: 'v12.1', document: 'Test Plan', span: 'IntelliSpace Portal - v12.1' })
-  assert.deepEqual(releaseFromDocumentName('CareLink_R3.2_SRS'), { name: 'CareLink', release: '3.2', raw: 'R3.2', document: 'SRS', span: 'CareLink_R3.2' })
+  assert.deepEqual(releaseFromDocumentName('Sample Portal - v12.1 - Test Plan'), { name: 'Sample Portal', release: '12.1', raw: 'v12.1', document: 'Test Plan', span: 'Sample Portal - v12.1' })
+  assert.deepEqual(releaseFromDocumentName('DemoLink_R3.2_SRS'), { name: 'DemoLink', release: '3.2', raw: 'R3.2', document: 'SRS', span: 'DemoLink_R3.2' })
   assert.deepEqual(releaseFromDocumentName('Field Service Tool Release 5 Release Notes'), { name: 'Field Service Tool', release: '5', raw: 'Release 5', document: 'Release Notes', span: 'Field Service Tool Release 5' })
   assert.deepEqual(releaseFromDocumentName('Dose Viewer | 3.0.0.2 | DHF Index (v2)'), { name: 'Dose Viewer', release: '3.0.0.2', raw: '3.0.0.2', document: 'DHF Index (v2)', span: 'Dose Viewer | 3.0.0.2' }, 'a version in brackets is the document revision')
   assert.equal(releaseFromDocumentName('Quality Manual'), undefined, 'no version: no release')
@@ -18,12 +18,12 @@ test('unique releases from an export: name + number, case and trailing zeros ign
     { Number: 'D1', Name: 'Remote Diagnostics 1.6 Verification Report', 'Last Modified': '2026-09-02' },
     { Number: 'D2', Name: 'remote diagnostics 1.6.0 - Test Plan', 'Last Modified': '2026-10-01' },
     { Number: 'D3', Name: 'Remote Diagnostics 1.7 SRS', 'Last Modified': '2026-10-03' },
-    { Number: 'D4', Name: 'CareLink_R3.2_SRS', 'Last Modified': '2026-08-01' },
+    { Number: 'D4', Name: 'DemoLink_R3.2_SRS', 'Last Modified': '2026-08-01' },
     { Number: 'D5', Name: 'Quality Manual', 'Last Modified': '2026-08-01' },
   ]
   const { releases, unmatched, nameColumn, dateColumn } = windchillReleases(rows, ['Number', 'Name', 'Last Modified'])
   assert.equal(nameColumn, 'Name'); assert.equal(dateColumn, 'Last Modified')
-  assert.deepEqual(releases.map((entry) => [entry.name, entry.release, entry.documents.length, entry.latest]), [['Remote Diagnostics', '1.7', 1, '2026-10-03'], ['Remote Diagnostics', '1.6', 2, '2026-10-01'], ['CareLink', '3.2', 1, '2026-08-01']], 'newest first by the latest date')
+  assert.deepEqual(releases.map((entry) => [entry.name, entry.release, entry.documents.length, entry.latest]), [['Remote Diagnostics', '1.7', 1, '2026-10-03'], ['Remote Diagnostics', '1.6', 2, '2026-10-01'], ['DemoLink', '3.2', 1, '2026-08-01']], 'newest first by the latest date')
   assert.deepEqual(releases[1].documents.map((entry) => entry.name), ['Verification Report', 'Test Plan'])
   assert.deepEqual(unmatched, ['Quality Manual'])
   assert.equal(documentNameColumn(['Number', 'Organization Name', 'Document Name']), 'Document Name')
@@ -33,7 +33,7 @@ test('clubbed names: every name + version pair is a part, whatever the delimiter
   const pairs = (text) => releasesFromDocumentName(text).map((entry) => `${entry.name} ${entry.release} | ${entry.document}`)
   assert.deepEqual(pairs('Service1_rel1.0_Service2_rel2.3_Test Plan'), ['Service1 1.0 | Test Plan', 'Service2 2.3 | Test Plan'])
   assert.deepEqual(pairs('Service1_rel1_service2_rel2'), ['Service1 1 | ', 'service2 2 | '])
-  assert.deepEqual(pairs('Remote Diagnostics 1.6 - CareLink v3.2 ; Verification Report'), ['Remote Diagnostics 1.6 | Verification Report', 'CareLink 3.2 | Verification Report'])
+  assert.deepEqual(pairs('Remote Diagnostics 1.6 - DemoLink v3.2 ; Verification Report'), ['Remote Diagnostics 1.6 | Verification Report', 'DemoLink 3.2 | Verification Report'])
   assert.deepEqual(pairs('Field Tool|R2.1|Portal|R4.0.1|SRS'), ['Field Tool 2.1 | SRS', 'Portal 4.0.1 | SRS'])
   assert.deepEqual(pairs('Viewer 1.6 & 1.7 SRS'), ['Viewer 1.6 | SRS', 'Viewer 1.7 | SRS'], 'a version with no name before it keeps the previous name')
   assert.deepEqual(pairs('Viewer_1.6_and_2.0_Test Report'), ['Viewer 1.6 | Test Report', 'Viewer 2.0 | Test Report'])
@@ -60,8 +60,8 @@ test('Location: the release is read from the deepest folder that holds a version
   const read = (location) => { const found = releaseFromLocation(location); return found ? `${found.name} ${found.release} @ ${found.folder}` : undefined }
   assert.equal(read('/Products/Remote Diagnostics 1.6/DHF'), 'Remote Diagnostics 1.6 @ Products/Remote Diagnostics 1.6')
   assert.equal(read('/Products/Remote Diagnostics/1.7/Design Inputs'), 'Remote Diagnostics 1.7 @ Products/Remote Diagnostics/1.7')
-  assert.equal(read('/Products/CareLink/R3.2/DHF'), 'CareLink R3.2 @ Products/CareLink/R3.2', 'the number is kept as the folder writes it')
-  assert.equal(read('\\Products\\IntelliSpace Portal - v12.1\\Test Reports'), 'IntelliSpace Portal v12.1 @ Products/IntelliSpace Portal - v12.1')
+  assert.equal(read('/Products/DemoLink/R3.2/DHF'), 'DemoLink R3.2 @ Products/DemoLink/R3.2', 'the number is kept as the folder writes it')
+  assert.equal(read('\\Products\\Sample Portal - v12.1\\Test Reports'), 'Sample Portal v12.1 @ Products/Sample Portal - v12.1')
   assert.equal(read('/Products/Viewer 2.0/Patches/2.0.3/DHF'), 'Patches 2.0.3 @ Products/Viewer 2.0/Patches/2.0.3', 'the deepest version wins, with the folder above it as the name')
   assert.deepEqual(releasesFromLocation('/Products/Ser 1 Rel1_Ser2 Rel2/DHF').map((entry) => [entry.name, entry.release, entry.clubbed, entry.parts.map((part) => `${part.name} ${part.release}`)]), [['Ser 1 Rel1_Ser2 Rel2', 'Rel1 + Rel2', true, ['Ser 1 Rel1', 'Ser2 Rel2']]], 'a clubbed folder is one release as written, numbers as written')
   assert.deepEqual(releasesFromLocation('/Products/Viewer 1.6 & 1.7/SRS').map((entry) => `${entry.name} | ${entry.release}`), ['Viewer 1.6 & 1.7 | 1.6 + 1.7'])
@@ -78,7 +78,7 @@ test('Location source: unique releases and unique locations of an export, with t
     { Number: 'D1', Name: 'Verification Report', Location: '/Products/Remote Diagnostics 1.6/DHF', 'Last Modified': '2026-09-02' },
     { Number: 'D2', Name: 'Test Plan', Location: '/Products/Remote Diagnostics 1.6/DHF', 'Last Modified': '2026-10-01' },
     { Number: 'D3', Name: 'SRS', Location: '/Products/Remote Diagnostics/1.7/Design Inputs', 'Last Modified': '2026-10-03' },
-    { Number: 'D4', Name: 'CareLink_R3.2_SRS', Location: '/Products/CareLink/R3.2/DHF', 'Last Modified': '2026-08-01' },
+    { Number: 'D4', Name: 'DemoLink_R3.2_SRS', Location: '/Products/DemoLink/R3.2/DHF', 'Last Modified': '2026-08-01' },
     { Number: 'D5', Name: 'Quality Manual', Location: '/Quality/Manuals', 'Last Modified': '2026-08-01' },
   ]
   const columns = ['Number', 'Name', 'Location', 'Last Modified']
@@ -87,13 +87,13 @@ test('Location source: unique releases and unique locations of an export, with t
   assert.deepEqual(result.releases.map((entry) => [entry.name, entry.release, entry.documents.map((doc) => doc.name), entry.locations]), [
     ['Remote Diagnostics', '1.7', ['SRS'], ['/Products/Remote Diagnostics/1.7/Design Inputs']],
     ['Remote Diagnostics', '1.6', ['Verification Report', 'Test Plan'], ['/Products/Remote Diagnostics 1.6/DHF']],
-    ['CareLink', 'R3.2', ['CareLink_R3.2_SRS'], ['/Products/CareLink/R3.2/DHF']],
+    ['DemoLink', 'R3.2', ['DemoLink_R3.2_SRS'], ['/Products/DemoLink/R3.2/DHF']],
   ])
   assert.deepEqual(result.unmatched, ['/Quality/Manuals'])
-  assert.deepEqual(result.locations.map((entry) => [entry.location, entry.count, entry.releases.map((release) => release.release)]), [['/Products/Remote Diagnostics 1.6/DHF', 2, ['1.6']], ['/Products/CareLink/R3.2/DHF', 1, ['R3.2']], ['/Products/Remote Diagnostics/1.7/Design Inputs', 1, ['1.7']], ['/Quality/Manuals', 1, []]])
+  assert.deepEqual(result.locations.map((entry) => [entry.location, entry.count, entry.releases.map((release) => release.release)]), [['/Products/Remote Diagnostics 1.6/DHF', 2, ['1.6']], ['/Products/DemoLink/R3.2/DHF', 1, ['R3.2']], ['/Products/Remote Diagnostics/1.7/Design Inputs', 1, ['1.7']], ['/Quality/Manuals', 1, []]])
   const byName = windchillReleases(rows, columns, { source: 'name' })
   assert.equal(byName.source, 'name')
-  assert.deepEqual(byName.releases.map((entry) => `${entry.name} ${entry.release}`), ['CareLink 3.2'])
+  assert.deepEqual(byName.releases.map((entry) => `${entry.name} ${entry.release}`), ['DemoLink 3.2'])
   assert.equal(windchillReleases(rows, ['Number', 'Name', 'Last Modified']).source, 'name', 'no Location column: the names are used')
   const file = windchillLocationsFile({ id: 'ssit', name: 'S&S IT' }, result, rows.length, '2026-10-27T06:30:00.000Z')
   assert.deepEqual(Object.keys(file), ['schema', 'kind', 'viewId', 'export', 'column', 'generatedAt', 'documents', 'locations', 'releases'])
@@ -168,16 +168,16 @@ test('Pulse Check Supported line: the export\'s releases with a document dated i
   const rows = [
     { Name: 'Plan', Location: '/Products/RTS 3.0.0.1_CC 3.0.0.1/DHF', 'Last Modified': '2026-10-06' },
     { Name: 'SRS', Location: '/Products/Remote Diagnostics/1.7/DHF', 'Last Modified': '2026-10-03' },
-    { Name: 'Report', Location: '/Products/CareLink/R3.2/DHF', 'Last Modified': '2026-08-01' },
+    { Name: 'Report', Location: '/Products/DemoLink/R3.2/DHF', 'Last Modified': '2026-08-01' },
   ]
   const columns = ['Name', 'Location', 'Last Modified']
   assert.deepEqual(windchillSupported(rows, columns, '2026-10'), ['RTS 3.0.0.1_CC 3.0.0.1 3.0.0.1 + 3.0.0.1', 'Remote Diagnostics 1.7'])
-  assert.deepEqual(windchillSupported(rows, columns, '2026-08'), ['CareLink R3.2'])
+  assert.deepEqual(windchillSupported(rows, columns, '2026-08'), ['DemoLink R3.2'])
   assert.deepEqual(windchillSupported(rows, columns, '2026-09'), [])
   // A release whose documents were signed in two months is supported in both.
-  const spread = [...rows, { Name: 'Plan', Location: '/Products/CareLink/R3.2/DHF', 'Last Modified': '2026-10-02' }]
-  assert.deepEqual(windchillSupported(spread, columns, '2026-08'), ['CareLink R3.2'])
-  assert.ok(windchillSupported(spread, columns, '2026-10').includes('CareLink R3.2'))
+  const spread = [...rows, { Name: 'Plan', Location: '/Products/DemoLink/R3.2/DHF', 'Last Modified': '2026-10-02' }]
+  assert.deepEqual(windchillSupported(spread, columns, '2026-08'), ['DemoLink R3.2'])
+  assert.ok(windchillSupported(spread, columns, '2026-10').includes('DemoLink R3.2'))
 })
 
 test('ECP: each release is the second Location folder, "<project number> <project name>", with everything under it (TC-CON-51)', async () => {
@@ -251,7 +251,7 @@ test('QV-64: a Windchill page counts the releases with a document dated in the m
   const rows = [
     { Name: 'Plan', Location: '/Products/Remote Diagnostics 1.6/DHF', 'Last Modified': '27-Oct-2026 09:15' },
     { Name: 'Report', Location: '/Products/Remote Diagnostics 1.6/DHF', 'Last Modified': '02-Sep-2026 10:00' },
-    { Name: 'SRS', Location: '/Products/CareLink/R3.2/DHF', 'Last Modified': '30-Sep-2026 23:30' },
+    { Name: 'SRS', Location: '/Products/DemoLink/R3.2/DHF', 'Last Modified': '30-Sep-2026 23:30' },
     { Name: 'Notes', Location: '/Products/Viewer 2.0/DHF', 'Last Modified': '01-Oct-2026 00:10' },
   ]
   const { releases } = windchillReleases(rows, columns)
