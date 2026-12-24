@@ -8,6 +8,9 @@ import { isMine, isPending, myNames, stateChecks } from '../myWork'
 import { formatDate, formatHours, monthName } from '../format'
 import { utcToday } from '../businessTime'
 import { MyHoursTable } from './MyHoursTable'
+import { CompletedWorkPanel, useWorkPeriod } from './CompletedWorkPanel'
+import { myTabWorkKey, newWorkPeriod, parseWorkPeriod, workMonths, type WorkPeriod } from '../completedWork'
+import { azureWorkSource } from '../dashboardSources'
 import { EmptyState, Metric, Metrics, Modal, Notice, Page, Pill, RequiredLegend, RequiredMark, TablePanel } from '../components/ui'
 import { SectionTabs } from '../components/SectionTabs'
 import { maxPageTabName } from '../pageTabs'
@@ -78,8 +81,6 @@ export function MyDashboardPage({ month, azure, store, my, navigate, views, canS
   const mine = parsed.dashboard
   const layout = readOnly ? views.defaultSections(myDashboardPage) : views.sections(myDashboardPage)
   const period = readOnly ? emptyPeriod() : periodOf(views.ownFilter(myDashboardViewKey), emptyPeriod())
-  const months = periodMonths(period, currentYear)
-  const monthsKey = months.join(',')
   const arranged = arrangeMyItems(mine, layout)
   // MYD-41…MYD-44: the person's own tabs after Overview (their own entries only; none in View as), the one last opened.
   const tabs = readOnly ? [] : parseMyTabs(views.ownFilter(myTabsKey))
@@ -89,7 +90,13 @@ export function MyDashboardPage({ month, azure, store, my, navigate, views, canS
   // The blocks being shown and changed: Overview's (My dashboard's own) or the open tab's.
   const current = tabRead?.dashboard ?? mine
   const shownBlocks = onOverview ? mine.blocks.filter((block) => arranged.shown.includes(block.id)) : current.blocks
-  const [tabEdit, setTabEdit] = useState<{ id: string; name: string } | null>(null)
+  // MYD-65: a tab with Completed work has one period (a year, a PI or a date range) for it and for the tab's blocks.
+  const work = useMemo(() => onOverview ? null : parseWorkPeriod(views.ownFilter(myTabWorkKey(openTab)), currentYear), [onOverview, openTab, views, currentYear])
+  const setWork = (next: WorkPeriod) => views.setFilter(myTabWorkKey(openTab), next)
+  const workPeriod = useWorkPeriod(work, setWork, azure, currentYear)
+  const months = work ? workMonths(work, workPeriod.span) : periodMonths(period, currentYear)
+  const monthsKey = months.join(',')
+  const [tabEdit, setTabEdit] = useState<{ id: string; name: string; work: boolean } | null>(null)
   const [tabError, setTabError] = useState('')
   const [removingTab, setRemovingTab] = useState<MyTab | null>(null)
 
@@ -141,12 +148,12 @@ export function MyDashboardPage({ month, azure, store, my, navigate, views, canS
     if (!tabEdit) return
     try {
       if (tabEdit.id) { const problem = myTabNameProblem(tabs, tabEdit.name, tabEdit.id); if (problem) throw new Error(problem); views.setFilter(myTabsKey, myTabsOut(renameMyTab(tabs, tabEdit.id, tabEdit.name))) }
-      else { const id = dashId('t'); views.setFilter(myTabsKey, myTabsOut(withMyTab(tabs, { id, name: tabEdit.name }))); chooseTab(id) }
+      else { const id = dashId('t'); views.setFilter(myTabsKey, myTabsOut(withMyTab(tabs, { id, name: tabEdit.name }))); if (tabEdit.work) views.setFilter(myTabWorkKey(id), newWorkPeriod(currentYear)); chooseTab(id) }
       setTabEdit(null); setTabError('')
     } catch (failure) { setTabError(failure instanceof Error ? failure.message : String(failure)) }
   }
   const moveTab = (by: -1 | 1) => views.setFilter(myTabsKey, myTabsOut(moveMyTab(tabs, openTab, by)))
-  const removeTab = (tab: MyTab) => { views.setFilter(myTabsKey, myTabsOut(removeMyTab(tabs, tab.id))); views.clearFilter(myTabKey(tab.id)); chooseTab(overviewTab); setRemovingTab(null) }
+  const removeTab = (tab: MyTab) => { views.setFilter(myTabsKey, myTabsOut(removeMyTab(tabs, tab.id))); views.clearFilter(myTabKey(tab.id)); views.clearFilter(myTabWorkKey(tab.id)); chooseTab(overviewTab); setRemovingTab(null) }
   const setOrder = (order: string[], hidden: string[]) => views.setSections(myDashboardPage, { order, hidden })
   const move = (id: string, by: -1 | 1) => { const order = [...arranged.order], from = order.indexOf(id), to = from + by; if (from < 0 || to < 0 || to >= order.length) return; [order[from], order[to]] = [order[to], order[from]]; setOrder(order, arranged.hidden) }
   const toggle = (id: string) => setOrder(arranged.order, arranged.hidden.includes(id) ? arranged.hidden.filter((entry) => entry !== id) : [...arranged.hidden, id])
@@ -254,10 +261,11 @@ export function MyDashboardPage({ month, azure, store, my, navigate, views, canS
   // UI-STANDARDS §1: who and which month as the intro, ＋ Add block… and Customize as the page actions.
   return <Page intro={`${name || my.me.email} · ${label}${arranged.hidden.length ? ` · ${arranged.hidden.length} hidden` : ''}`} actions={readOnly ? settingsGear ?? undefined : <>
     <button type="button" className="primary" disabled={Boolean(addReason)} title={addReason || undefined} onClick={addBlock}>＋ Add block…</button>
-    <button type="button" className="ghost" disabled={Boolean(tabReason)} title={tabReason || undefined} onClick={() => { setTabError(''); setTabEdit({ id: '', name: '' }) }}>＋ Add tab…</button>
+    <button type="button" className="ghost" disabled={Boolean(tabReason)} title={tabReason || undefined} onClick={() => { setTabError(''); setTabEdit({ id: '', name: '', work: false }) }}>＋ Add tab…</button>
     {onOverview ? <button type="button" className="ghost" aria-expanded={editing} onClick={() => setEditing(!editing)}>{editing ? 'Done' : 'Customize'}</button>
       : <ViewActions label={`Tab ${openTabName}`} items={[
-        { key: 'rename', label: 'Rename tab…', onClick: () => { setTabError(''); setTabEdit({ id: openTab, name: openTabName }) } },
+        { key: 'rename', label: 'Rename tab…', onClick: () => { setTabError(''); setTabEdit({ id: openTab, name: openTabName, work: false }) } },
+        { key: 'work', label: work ? 'Hide Completed work' : 'Show Completed work', onClick: () => { if (work) views.clearFilter(myTabWorkKey(openTab)); else setWork(newWorkPeriod(currentYear)) } },
         { key: 'left', label: 'Move tab left', disabled: tabs[0]?.id === openTab, onClick: () => moveTab(-1) },
         { key: 'right', label: 'Move tab right', disabled: tabs[tabs.length - 1]?.id === openTab, onClick: () => moveTab(1) },
         { key: 'remove', label: 'Remove tab…', danger: true, onClick: () => setRemovingTab(tabs.find((tab) => tab.id === openTab) ?? null) },
@@ -289,7 +297,8 @@ export function MyDashboardPage({ month, azure, store, my, navigate, views, canS
     {views.note && <Notice tone="warning">{views.note}</Notice>}
     {tabbed(<>
     {/* MYD-24: the period of the blocks (Year / Quarter / Month as On-Demand Dashboards); the sections keep the header month. */}
-    {shownBlocks.length > 0 && <div className="ins-bar"><FilterBar id="page:my-dashboard" className="dash-filters compact-filters" label="Period of your blocks">
+    {work && <CompletedWorkPanel items={items} me={my.me} work={work} period={workPeriod} problem={sourceOf(azureWorkSource).dataset.problem} ownOnly={!sees('board')} action={loadButton(azureWorkSource)} name={openTabName} />}
+    {shownBlocks.length > 0 && !work && <div className="ins-bar"><FilterBar id="page:my-dashboard" className="dash-filters compact-filters" label="Period of your blocks">
       <MultiSelect label="Year" emptyLabel={String(currentYear)} options={years.map((year) => [String(year), String(year)])} value={period.years.map(String)} onChange={(value) => setPeriod({ ...period, years: value.map(Number) })} />
       <MultiSelect label="Quarter" options={offeredQuarters(periodYears(period, currentYear)).map((quarter) => [quarter, several ? `Q${quarter.slice(6)} ${quarter.slice(0, 4)}` : `Q${quarter.slice(6)}`])} value={period.quarters} onChange={(value) => setPeriod({ ...period, quarters: value })} />
       <MultiSelect label="Month" options={offeredMonths(periodQuarters(period, currentYear)).map((entry) => [entry, several ? `${monthNames[Number(entry.slice(5)) - 1]} ${entry.slice(0, 4)}` : monthNames[Number(entry.slice(5)) - 1]])} value={period.months} onChange={(value) => setPeriod({ ...period, months: value })} />
@@ -309,7 +318,7 @@ export function MyDashboardPage({ month, azure, store, my, navigate, views, canS
           onResize={readOnly ? undefined : (size) => resize(id, size)} onReset={readOnly ? undefined : () => resize(id, undefined)} action={extra || blockMenu(block) ? <>{extra}{blockMenu(block)}</> : undefined} />
       })}
     </ChartGrid>}
-    {!onOverview && !current.blocks.length && <EmptyState title="No blocks on this tab yet." detail="Choose ＋ Add block… to add a tile, chart or table over your data. Only you see this tab." />}
+    {!onOverview && !work && !current.blocks.length && <EmptyState title="No blocks on this tab yet." detail="Choose ＋ Add block… to add a tile, chart or table over your data. Only you see this tab." />}
     {onOverview && !arranged.shown.length && <p className="muted">Everything is hidden. Use Customize to show the sections again, or Reset to the default My dashboard.</p>}
     </>)}
 
@@ -326,6 +335,7 @@ export function MyDashboardPage({ month, azure, store, my, navigate, views, canS
       <form onSubmit={saveTab}>
         <RequiredLegend />
         <label><span className="field-label">Tab name<RequiredMark /></span><input aria-label="Tab name" autoFocus required maxLength={maxPageTabName} value={tabEdit.name} onChange={(event) => { setTabEdit({ ...tabEdit, name: event.target.value }); setTabError('') }} /><small>Up to {maxPageTabName} characters, unique on My dashboard. Only you see your tabs: they are kept with your personal views, never shared.</small></label>
+        {!tabEdit.id && <label className="checkbox-label"><input type="checkbox" checked={tabEdit.work} onChange={(event) => setTabEdit({ ...tabEdit, work: event.target.checked })} />Start with Completed work: my closed Features and User Stories</label>}
         {tabError && <Notice tone="error">{tabError}</Notice>}
         <div className="modal-actions"><button type="button" className="ghost" onClick={() => setTabEdit(null)}>Cancel</button><button className="primary">{tabEdit.id ? 'Rename' : 'Add tab'}</button></div>
       </form>

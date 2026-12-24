@@ -1681,3 +1681,5 @@ input[type=color].pir-colour{width:64px;height:36px;padding:2px !important;min-w
 .team-capacity-page>.page-toolbar-bar>.page-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}
 @media(max-width:760px){.team-capacity-page>.page-toolbar-bar{flex-wrap:wrap;row-gap:8px}.team-capacity-page>.page-toolbar-bar>.page-bar{flex-basis:100%}}
 .team-capacity-page .team-capacity-counted{flex-basis:100%}
+/* MYD-65: Completed work — a long description takes a readable width and is shown whole. */
+.completed-description{min-width:260px;max-width:520px}
