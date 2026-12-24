@@ -172,7 +172,7 @@ test('HLP-11: tasks, corrections and safe fallback (TC-HLP-11)', () => {
   }
   for (const [q, expected] of [
     ['How many hours did I log last week?', /weekly/], ['Show me open risks', /status/],
-    ['Who is overloaded this month?', /Team overview/], ['How do I reset my password?', /account provider/],
+    ['Who is overloaded this month?', /Team Capacity/], ['How do I reset my password?', /account provider/],
     ['How can I export to Excel?', /toolbar/], ['What does NPRA mean?', /non-project/],
     ['What is my capacity?', /My dashboard/], ['How do I change my PAT?', /Connections/],
   ]) assert.match(answer(index, q).text, expected, q)
@@ -490,10 +490,10 @@ test('HLP-19: "difference between X and Y" shows both sides at once; one concept
   assert.deepEqual(comparison('sprint check vs backlog health'), { left: 'sprint check', right: 'backlog health', certain: true })
   assert.deepEqual(comparison('risk or improvement'), { left: 'risk', right: 'improvement', certain: false })
   assert.equal(comparison('how do i add a broadcast'), undefined)
-  for (const question of ['What is the difference between Team overview and Team Capacity?', 'Team overview vs Team Capacity', 'compare Team overview with Team Capacity', 'How is Team overview different from Team Capacity?', 'Team overview or Team Capacity']) {
+  for (const question of ['What is the difference between Pulse Check and Team Capacity?', 'Pulse Check vs Team Capacity', 'compare Pulse Check with Team Capacity', 'How is Pulse Check different from Team Capacity?', 'Pulse Check or Team Capacity']) {
     const reply = answer(index, question)
     assert.equal(reply.compared, true, question)
-    assert.deepEqual(reply.hits.map((hit) => hit.concept?.area), ['Team overview', 'Team Capacity'], question)
+    assert.deepEqual(reply.hits.map((hit) => hit.concept?.area), ['Pulse Check', 'Team Capacity'], question)
   }
   const one = answer(index, 'difference between completed and supported')
   assert.equal(one.compared, undefined)

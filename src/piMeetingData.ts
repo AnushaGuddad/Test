@@ -179,7 +179,7 @@ export function allocation(hours: readonly number[]): number[] {
 // ---- PIR-150…PIR-155: the months before the cut-off from Historical hours ----
 // Time Writing in Azure DevOps started after the PI did: the PI's months before the cut-off month of the imported
 // Historical hours (history-hours.json, HIS-04) take their hours from it, the months from the cut-off on from Azure
-// DevOps — through withHistory (history.ts, HIS-05), the very merge the Dashboard and Team overview read, so a month
+// DevOps — through withHistory (history.ts, HIS-05), the very merge the Dashboard and Team Capacity read, so a month
 // never counts both. months: the PI's months before the cut-off with Historical hours; missing: those without.
 export interface HoursHistory { cutoff: string; months: string[]; missing: string[] }
 export function hoursHistoryOf(file: HistoryFile | null | undefined, months: readonly string[]): HoursHistory | undefined {

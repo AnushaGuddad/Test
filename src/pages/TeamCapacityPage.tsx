@@ -26,6 +26,7 @@ import { adhocFigures, adhocHoursText, adhocShareHint, adhocShareText, type Adho
 // PGB-39: the page's Insights (charts the team adds over the table's rows), in the page's own chunk (NFR-08).
 import { BuiltinInsights } from '../components/BuiltinInsights'
 import { ViewActions } from '../components/ViewActions'
+import { PublishedTabs } from '../components/PublishedTabs'
 import { useBuiltinPageTabs } from '../useBuiltinPageTabs'
 import { useReleasePeriod } from '../components/PeriodPickers'
 import { rangeDays } from '../pulseRange'
@@ -36,14 +37,19 @@ import { pageMemory } from '../pageMemory'
 // CAP-71: team — the members of the Time Writing connection's team, read once per session by the app (none with the sample).
 // CAP-79: azure — the report pages' items (the Historical hours merged in before historyCutoff by HIS-05, once in App);
 // historyCutoff — the first month from Azure DevOps when a history file exists.
-// CAP-87: overviewTab — one tab of Team overview (its own period and filters inside the tab), drawn by the app.
-type OverviewTab = 'capacity' | 'streams' | 'quality' | 'old' | 'definitions'
-type Props = { azure: AzureWorkspace; store: PageProps['store']; month: string; git?: GitStorage; team?: readonly { name: string }[]; historyCutoff?: string; overviewTab?: (tab: OverviewTab) => ReactNode }
-// CAP-87: Team overview's tabs after Team members (this page as it was), then the page's added tabs (PGB-41).
-const overviewTabs: [OverviewTab, string][] = [['capacity', 'Workload'], ['streams', 'Streams'], ['quality', 'Plan quality'], ['old', 'Old Calculation'], ['definitions', 'Definitions']]
+// CAP-87, CAP-121: overviewTab — one of the tabs over a period (its own period and filters inside the tab), drawn by the
+// app: openTab — a headline tile opens another tab; profile — the calculation profile an Admin views the tabs with
+// (CAP-44); offscreen — drawn out of view for Publish (PUB-16).
+type OverviewTab = 'overview' | 'capacity' | 'streams' | 'quality' | 'utilization' | 'old' | 'definitions'
+export interface OverviewTabOptions { openTab: (tab: OverviewTab) => void; profile: string; setProfile: (profile: string) => void; offscreen: boolean }
+type Props = { azure: AzureWorkspace; store: PageProps['store']; month: string; git?: GitStorage; team?: readonly { name: string }[]; historyCutoff?: string; overviewTab?: (tab: OverviewTab, options: OverviewTabOptions) => ReactNode }
+// CAP-87, CAP-121: Overview first, then Team members and the other tabs over a period, then the page's added tabs (PGB-41).
+const firstTab: [OverviewTab, string] = ['overview', 'Overview']
+const laterTabs: [OverviewTab, string][] = [['capacity', 'Workload'], ['streams', 'Streams'], ['quality', 'Plan quality'], ['utilization', 'Utilization'], ['old', 'Old Calculation'], ['definitions', 'Definitions']]
+const overviewTabs = [firstTab, ...laterTabs]
 const membersKey = '@main'
 const tabKey = 'demand-planning-team-capacity-tab-v1'
-const readTab = () => { try { return pageMemory.getItem(tabKey) ?? membersKey } catch { return membersKey } }
+const readTab = () => { try { return pageMemory.getItem(tabKey) ?? firstTab[0] } catch { return firstTab[0] } }
 const hours = (value: number | undefined) => value == null ? '—' : formatHours(value)
 const kindLabel: Record<TeamCapacityTask['kind'], string> = { work: 'Work', pto: 'PTO', holiday: 'Holiday', shared: 'Common activity', other: 'Other (NPRA, training)' }
 type Row = TeamCapacityRow
@@ -60,7 +66,7 @@ export function TeamCapacityPage({ azure, store, month, git, team, historyCutoff
   const settingsGear = usePageSettingsGear(), gear = useSettingGear()
   // PGB-41: tabs of the page's own after its content (＋ Add tab…, Tabs…, Co-owners… in the page's ⋯).
   const tabsUi = useBuiltinPageTabs('teamcapacity')
-  // CAP-87: the tab shown — Team members, one of Team overview's tabs (remembered in this browser) or an added tab.
+  // CAP-87: the tab shown — Overview first, else the one remembered in this browser (UI-87), or an added tab.
   const asked = useAskedTab('teamcapacity')
   const [ownTab, setOwnTab] = useState(() => asked ?? readTab())
   const builtIn = overviewTab ? overviewTabs : []
@@ -74,11 +80,25 @@ export function TeamCapacityPage({ azure, store, month, git, team, historyCutoff
     setOwnTab(key); try { pageMemory.setItem(tabKey, key) } catch { /* this visit only */ }
     tabsUi.choose?.(membersKey)
   }
-  const withTabs = (members: ReactNode) => builtIn.length || added.length ? <SectionTabs page="pages:team-capacity" remember={false} label="Team Capacity tabs" chosen={shownTab} onChoose={chooseTab}
-    sections={[{ key: membersKey, label: 'Team members', node: members }, ...builtIn.map(([key, label]) => ({ key, label, node: <Suspense fallback={<p className="muted" role="status">Loading the tab…</p>}>{overviewTab?.(key)}</Suspense> })), ...added]} /> : members
+  // CAP-44: the profile an Admin views the tabs with, for this visit to the page.
+  const [viewProfile, setViewProfile] = useState('')
+  const drawTab = (key: OverviewTab, offscreen = false) => <Suspense fallback={<p className="muted" role="status" data-publish-loading>Loading the tab…</p>}>{overviewTab?.(key, { openTab: chooseTab, profile: viewProfile, setProfile: setViewProfile, offscreen })}</Suspense>
+  const withTabs = (members: ReactNode) => {
+    // PUB-11: the filters of Team members in a published file, apart from those of the other tabs.
+    const membersNode = <div className="publish-tab-body" data-publish-filters={JSON.stringify(publishFilters.map((entry) => ({ ...entry, label: `Team members · ${entry.label}` })))}>{members}</div>
+    const own = [...builtIn.slice(0, 1).map(([key, label]) => ({ key: key as string, label, draw: (offscreen: boolean) => drawTab(key, offscreen) as ReactNode })), { key: membersKey, label: 'Team members', draw: () => membersNode as ReactNode }, ...builtIn.slice(1).map(([key, label]) => ({ key: key as string, label, draw: (offscreen: boolean) => drawTab(key, offscreen) as ReactNode }))]
+    if (own.length + added.length < 2) return members
+    return <PublishedTabs tabs={own} open={shownTab} openLabel={added.find((entry) => entry.key === shownTab)?.label}>
+      <SectionTabs page="pages:team-capacity" remember={false} label="Team Capacity tabs" chosen={shownTab} onChoose={chooseTab}
+        sections={[...own.map(({ key, label, draw }) => ({ key, label, node: key === shownTab ? draw(false) : null })), ...added]} />
+    </PublishedTabs>
+  }
   // UI-STANDARDS §6: the page ⚙ stays last in the page actions.
   const actions = <>{tabsUi.items.length > 0 && <ViewActions label="page Team Capacity" items={tabsUi.items} />}{settingsGear}</>
   const [filter, setFilter] = useState<TeamCapacityFilter>({})
+  const statusValue = [...(filter.planStatuses ?? []).map(status => `plan:${status}`), ...(filter.actualStatuses ?? []).map(status => `actual:${status}`)]
+  // PUB-11: the filters as set, for a published file (Team member: names — PUB-09).
+  const publishFilters = [{ label: 'Region', values: [...(filter.regions ?? [])] }, { label: 'Role', values: [...(filter.roles ?? [])] }, { label: 'Team member', values: [...(filter.people ?? [])], person: true }, { label: 'Stream', values: [...(filter.streams ?? [])] }, { label: 'Status', values: [...statusValue] }]
   // CAP-91: the period of Team members — Show: Selected month (default, the top-bar month) | PI | Date range, the Release
   // pages' one period control (QV-84), remembered per person; no All months (hours are added up, CAP-92).
   const period = useReleasePeriod('teamcapacity', month, azure, { allMonths: false })
@@ -111,7 +131,6 @@ export function TeamCapacityPage({ azure, store, month, git, team, historyCutoff
     gap: sums.remainingHours, actual: sums.actualHours, actualUtil: utilCell(sums.actualHours, sums.capacityHours),
     actualFree: sums.capacityHours - sums.actualHours,
   })
-  const statusValue = [...(filter.planStatuses ?? []).map(status => `plan:${status}`), ...(filter.actualStatuses ?? []).map(status => `actual:${status}`)]
   // CAP-92: a PI or a Date range adds up its whole months (teamCapacityPeriod); Selected month is counted as before. A
   // range without a whole month counts nothing (the notice below; the selected month is computed only to keep the hooks).
   const slicesKey = ranged && !nothingCounted ? JSON.stringify(period.shown.slices) : ''
@@ -169,9 +188,7 @@ export function TeamCapacityPage({ azure, store, month, git, team, historyCutoff
       recordJob('people-profile', `Same person · ${to}`, { text: `Not linked: ${failure instanceof Error ? failure.message : String(failure)}`, failed: true })
     }
   }
-  // PUB-11: the filters as set, for a published file (Team member: names — PUB-09).
-  const publishFilters = [{ label: 'Region', values: [...(filter.regions ?? [])] }, { label: 'Role', values: [...(filter.roles ?? [])] }, { label: 'Team member', values: [...(filter.people ?? [])], person: true }, { label: 'Stream', values: [...(filter.streams ?? [])] }, { label: 'Status', values: [...statusValue] }]
-  return <Page className="team-capacity-page" publishFilters={publishFilters} bar={membersShown ? <>{period.bar}{wholeText && <small className="muted team-capacity-counted">{wholeText}</small>}</> : undefined} intro={`Capacity in ${periodName} after PTO, regional holidays and standard deductions, beside the planned and actual work${historicalUntil ? ` — from Historical hours, as every month before ${historicalUntil}` : ''}.`} actions={actions}>
+  return <Page className="team-capacity-page" bar={membersShown ? <>{period.bar}{wholeText && <small className="muted team-capacity-counted">{wholeText}</small>}</> : undefined} intro={!membersShown ? 'The team’s capacity, planned and actual work. Each tab has its own period and filters.' : `Capacity in ${periodName} after PTO, regional holidays and standard deductions, beside the planned and actual work${historicalUntil ? ` — from Historical hours, as every month before ${historicalUntil}` : ''}.`} actions={actions}>
     {tabsUi.notice}
     {withTabs(<>
     {period.notice}

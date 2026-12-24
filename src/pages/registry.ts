@@ -1,5 +1,5 @@
 // Single source for navigation labels, header text and grouping so the sidebar and page header always agree.
-export type Page = 'home' | 'mydash' | 'activities' | 'teamcapacity' | 'overview' | 'pulse' | 'pireview' | 'people' | 'risks' | 'improvements' | 'initiatives' | 'mywork' | 'bulk' | 'mypireview' | 'board' | 'health' | 'windchill' | 'brite' | 'ondemand' | 'admin' | 'docs'
+export type Page = 'home' | 'mydash' | 'activities' | 'teamcapacity' | 'pulse' | 'pireview' | 'people' | 'risks' | 'improvements' | 'initiatives' | 'mywork' | 'bulk' | 'mypireview' | 'board' | 'health' | 'windchill' | 'brite' | 'ondemand' | 'admin' | 'docs'
 export type PageGroup = 'Home' | 'Data Insights' | 'My Work' | 'I&D Board' | 'Release Details' | 'Other views' | 'On-Demand' | 'Data & governance' | 'My Playground' | 'Settings'
 
 // hidden: kept in the build but not offered in the menu.
@@ -8,8 +8,8 @@ export interface PageMeta { id: Page; label: string; icon: string; group: PageGr
 export const pages: PageMeta[] = [
   // NAV-42: Home is above the menu groups (not in pageGroups): the start page, open to everyone.
   { id: 'home', label: 'Home', icon: '⌂', group: 'Home', detail: 'Every area of the app as a tile: open an area, or jump straight to one of its pages.', usesMonth: false },
-  { id: 'teamcapacity', label: 'Team Capacity', icon: '◑', group: 'Data Insights', detail: 'Monthly available hours, planned and actual work by team member.', usesMonth: true },
-  { id: 'overview', label: 'Team overview', icon: '▦', group: 'Data Insights', detail: 'The team at a glance: six headline tiles, each opening its analysis — capacity and workload, streams, plan quality — for a period and filters.', usesMonth: false },
+  { id: 'teamcapacity', label: 'Team Capacity', icon: '◑', group: 'Data Insights', detail: 'The team at a glance and its monthly available hours, planned and actual work by team member: overview, workload, streams, plan quality and utilization.', usesMonth: true },
+  // OV-17: Team overview was retired (product owner, 24 Dec 2026): its tabs are on Team Capacity, which its old key opens (pageFor).
   { id: 'pulse', label: 'Pulse Check', icon: '◔', group: 'Data Insights', detail: 'Last month’s releases and analysis, ongoing activities, and the current month’s releases.', usesMonth: true },
   { id: 'pireview', label: 'PI Review', icon: '◈', group: 'Data Insights', detail: 'The Features of a PI and their Discussions, read from Azure DevOps.', usesMonth: false },
   // CAP-120: the People list of Admin → People & access as a page of its own, which the Tool Owner can move to any group.
@@ -59,7 +59,7 @@ let menuNames: Readonly<Record<string, string>> = {}
 export function setMenuNames(names: Readonly<Record<string, string>>) { menuNames = names }
 export const menuLabel = (id: Page) => menuNames[id] || pageMeta(id).label
 // PIR-261 (as SET-28, NAV-56): the pages removed, each with the page that took its place.
-export const retiredPages: Readonly<Record<string, Page>> = { pitesting: 'pireview' }
+export const retiredPages: Readonly<Record<string, Page>> = { pitesting: 'pireview', overview: 'teamcapacity' }
 // The page a key names — itself, the page that took a retired one's place, or null for a key that names no page.
 export const pageFor = (key: string): Page | null => pages.some((page) => page.id === key) ? key as Page : retiredPages[key] ?? null
 

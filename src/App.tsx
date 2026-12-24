@@ -22,7 +22,7 @@ import { usePlayground } from './usePlayground'
 import { ThemeToggle } from './components/Clock'
 import { DataNotices, DataStatus } from './components/DataStatus'
 import { JobsIndicator } from './components/JobsIndicator'
-import { menuLabel as builtInMenuLabel, pageFor, pages, pageMeta, setMenuNames, type Page } from './pages/registry'
+import { menuLabel as builtInMenuLabel, pageFor, pages, pageMeta, retiredPages, setMenuNames, type Page } from './pages/registry'
 import { loadStartView, saveStartView, startPageOf, type HomeLink, type StartView } from './homeTiles'
 import { piSetupTab, settingsAreas, settingsPages, settingsDestination, type AdminDraft, type SubSectionsKey, lookLabel, mySettingsLabel, readSettingsTab, sectionAllowed, resolveSettings, saveSettingsSection, saveSettingsTab, settingsLabel, settingsPagesFor, shownSettingsTab, type SettingsTab } from './settingsTabs'
 import { modelFolderFilter, normalizeReleaseSourceSettings } from './releaseSettings'
@@ -208,8 +208,8 @@ export default function App() {
   const tableFormulas = useTableFormulas(git)
   const listCatalogEntries = useMemo(() => listCatalog(sharedLists.file, epicSetup.file?.lists ?? []), [sharedLists.file, epicSetup.file])
   // EPS-06: the fetched on-prem data, for the drop-downs of Feature fields that name an on-prem field.
-  // DSH-16: the Time Writing hours of the On-Demand Dashboards — Team overview's items (with the historical hours) and
-  // capacity settings; viewing follows who may see Team overview ("Team insights").
+  // DSH-16: the Time Writing hours of the On-Demand Dashboards — Team Capacity's items (with the historical hours) and
+  // capacity settings; viewing follows who may see Team Capacity ("Team insights").
   // (the access roles and Azure emails capacityContext reads are set from the policy and the items: renewed with them)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const dashboardHoursSettings = useMemo(() => capacityContext({ capacitySettings: store.state.capacitySettings, resourceProfiles: store.state.resourceProfiles }), [store.state.capacitySettings, store.state.resourceProfiles, access.policy, reportAzure.items])
@@ -323,7 +323,7 @@ export default function App() {
   const openOnDemand = (id: string) => guarded(() => { setOnDemandId(id); try { localStorage.setItem('demand-planning-on-demand-page-v1', id) } catch { /* this visit only */ } setPageNow('ondemand') }, 'page')
   // Access roles: each menu entry belongs to an area; Settings is always there (each person's own connections and tokens).
   // A page the viewer's roles do not include falls back to the first one they do.
-  const areaOf = (id: Page): Area | null => id === 'admin' || id === 'home' || id === 'people' ? null : id === 'board' ? (view.onPrem ? 'release' : 'board') : id === 'windchill' || id === 'brite' ? 'release' : id === 'teamcapacity' || id === 'overview' || id === 'pulse' || id === 'pireview' ? 'insights' : id === 'mydash' ? 'overview' : id === 'activities' ? 'monthly' : id === 'mypireview' ? 'mywork' : id
+  const areaOf = (id: Page): Area | null => id === 'admin' || id === 'home' || id === 'people' ? null : id === 'board' ? (view.onPrem ? 'release' : 'board') : id === 'windchill' || id === 'brite' ? 'release' : id === 'teamcapacity' || id === 'pulse' || id === 'pireview' ? 'insights' : id === 'mydash' ? 'overview' : id === 'activities' ? 'monthly' : id === 'mypireview' ? 'mywork' : id
   // REC-06: a kind turned off has no page — not in the menu, not on Home, not opened by a link or a remembered choice.
   // CAP-120: the page People needs the right to edit people, as its place in Admin does.
   const allowed = (id: Page) => { if (id === 'home' && startView === 'classic') return false; if (isRecordsPage(id) && !recordsSetup.setup[id].on) return false; if (id === 'people') return access.can('people.edit'); const area = areaOf(id); return area == null || access.sees(area) }
@@ -628,11 +628,14 @@ export default function App() {
     guarded(() => { setPageRequest(request); setPageNow(target) }, 'page')
   }
   useEffect(() => { if (pageRequest && pageRequest.page !== page) setPageRequest(null) }, [page, pageRequest])
+  // OV-17: a link to a page retired since opens the page that took its place.
+  const linkKey = (key: string) => retiredPages[key] ?? key
   const linkNav = {
-    known: (key: string) => linkPages.some((entry) => entry.key === key) || key === `admin:${piSetupTab}`,
-    canOpen: (key: string) => key.startsWith('ondemand:') ? allowed('ondemand') : key.startsWith('admin:') ? settingsPageAllowed(key.slice('admin:'.length)) : isReleasePinId(key) ? Boolean(releasePins({ windchillViews, profiles: azure.connectionProfiles, views, others, sees: access.sees }).find((pin) => pin.id === key)?.target) : allowed(key as Page),
+    known: (asked: string, key = linkKey(asked)) => linkPages.some((entry) => entry.key === key) || key === `admin:${piSetupTab}`,
+    canOpen: (asked: string, key = linkKey(asked)) => key.startsWith('ondemand:') ? allowed('ondemand') : key.startsWith('admin:') ? settingsPageAllowed(key.slice('admin:'.length)) : isReleasePinId(key) ? Boolean(releasePins({ windchillViews, profiles: azure.connectionProfiles, views, others, sees: access.sees }).find((pin) => pin.id === key)?.target) : allowed(key as Page),
     why: (key: string) => isReleasePinId(key) && access.sees('release') && !releaseLinks.find((pin) => pin.id === key)?.target ? 'not set up on this computer (its connection or export is missing — Admin → Streams)' : '',
-    open: (key: string) => {
+    open: (asked: string) => {
+      const key = linkKey(asked)
       if (key.startsWith('ondemand:')) { openOnDemand(key.slice('ondemand:'.length)); return }
       if (key.startsWith('admin:')) { openSettings(key.slice('admin:'.length) as SettingsTab); return }
       const target = isReleasePinId(key) ? releaseLinks.find((pin) => pin.id === key)?.target : undefined
@@ -732,7 +735,7 @@ export default function App() {
       <div className="data-notices"><PageGitNotice key={pageKey} page={pageName} changes={pageChanges} unsaved={unsavedHere} fullReload={fullReload} onLoad={loadNewer} />{git.viewsRemoved && <Notice tone="warning" className="views-removed-note">{git.viewsRemoved}{' '}<button type="button" className="text-button" onClick={git.dismissViewsRemoved}>Dismiss</button></Notice>}{goneNote?.page === pageKey && <Notice tone="success" className="view-gone-note">{goneNote.text}{' '}<button type="button" className="text-button" onClick={() => setGoneNote(null)}>Dismiss</button></Notice>}{accessNote?.page === pageKey && <Notice tone="info" className="access-changed-note">{accessNote.text}{' '}<button type="button" className="text-button" onClick={() => setAccessNote(null)}>Dismiss</button></Notice>}</div>
       <SettingsGearContext.Provider value={settingsGears}><PublishButtonContext.Provider value={publishButton}><PublishNoticeContext.Provider value={publishNotice}>
       <PageCommandContext.Provider value={pageRequest?.page === page ? pageRequest : null}>
-      <AppPages linkPages={linkPages} page={page} pageReads={pageReads} drawKey={drawKey} homeTiles={homeTiles} homePageButtons={homePageButtons} askedRow={askedRow} closeAskedRow={() => setAskedRow(null)} onHomeAddPage={canAddPage ? () => { setAddFromHome(true); setAddPageFor('') } : undefined} recordActions={recordActions} store={store} pageProps={pageProps} month={month} setMonth={setMonth} setPage={setPage} azure={azure} reportAzure={reportAzure} git={git} access={access} my={my} windchill={windchill} history={history} personalViews={personalViews} onDemand={privateOpen ? playground.store : onDemand} menu={privateOpen ? playground.menu : menu} viewer={privateOpen ? privateViewer : viewer} viewedEmail={viewedEmail} dataMode={dataMode} dashboardHoursSettings={dashboardHoursSettings} monthlyPack={monthlyPack} saverName={saverName} saverEmail={saverEmail}
+      <AppPages linkPages={linkPages} page={page} pageReads={pageReads} drawKey={drawKey} homeTiles={homeTiles} homePageButtons={homePageButtons} askedRow={askedRow} closeAskedRow={() => setAskedRow(null)} onHomeAddPage={canAddPage ? () => { setAddFromHome(true); setAddPageFor('') } : undefined} recordActions={recordActions} store={store} pageProps={pageProps} month={month} setPage={setPage} azure={azure} reportAzure={reportAzure} git={git} access={access} my={my} windchill={windchill} history={history} personalViews={personalViews} onDemand={privateOpen ? playground.store : onDemand} menu={privateOpen ? playground.menu : menu} viewer={privateOpen ? privateViewer : viewer} viewedEmail={viewedEmail} dataMode={dataMode} dashboardHoursSettings={dashboardHoursSettings} monthlyPack={monthlyPack} saverName={saverName} saverEmail={saverEmail}
         recordsVersion={recordsVersion} recordsOn={recordsOn} manageOf={manageOf} setRiskOpen={setRiskOpen} setRecordOpen={setRecordOpen} onDemandPage={onDemandPage} openOnDemand={openOnDemand} setAddPageFor={addPageOn} publisherName={publisherName} toolDatasetList={toolDatasetList} dashboardAzure={dashboardAzure} startFile={startFile} startFileUsed={startFileUsed} assign={assign} featureSetup={featureSetup} teamPeople={teamPeople} timeWritingScope={timeWritingScope} myPirVisit={myPirVisit} pageVisit={pageVisit} docsVisit={docsVisit} docsAt={docsAt.visit === docsVisit ? docsAt.anchor : ''}
         windchillView={windchillView} windchillViews={windchillViews} windchillFor={windchillFor} openWindchill={openWindchill} otherView={otherView} view={view} openConnection={openConnection} openSettings={openSettings} pageNameOf={pageNameOf} duplicateNames={duplicateNames} piForm={piForm} piFormBlock={piFormBlock} startView={startView} switchView={switchView} setMenuEditor={setMenuEditor} settingsTab={settingsTab} settingsVisit={settingsVisit} adminDraft={adminDraft} clearAdminDraft={() => setAdminDraft(undefined)} epicSetup={epicSetup} listsEnv={listsEnv} steps={steps} setSearchOpen={setSearchOpen} startJob={startJob} />
       </PageCommandContext.Provider>

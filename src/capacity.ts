@@ -66,7 +66,7 @@ export interface CapacitySettings { teamCapacityDeductions?: TeamCapacityDeducti
   profileTerms?: ProfileTerms
   // CAP-46: the words and tags that decide absence kinds, training and other NPRA (built-in ones when unset).
   bucketRules?: BucketRules
-  // CAP-47: the insight thresholds of Team overview (built-in values when unset).
+  // CAP-47: the insight thresholds of Team Capacity (built-in values when unset).
   insightThresholds?: InsightThresholds
   // SPD-05: the Connection speed thresholds (built-in values when unset; a value outside its range is dropped when read).
   connectionSpeed?: SpeedThresholds
@@ -672,7 +672,7 @@ export function resourceRows(timeWriting: AzureResource[], assignees: string[], 
   return [...rows.values()].sort((a, b) => a.name.localeCompare(b.name))
 }
 
-// CAP-35 Old Calculation (Team overview tab): per person for one month, every hour counted against the full capacity.
+// CAP-35 Old Calculation (Team Capacity tab): per person for one month, every hour counted against the full capacity.
 // Net capacity = working days employed × funded hours per day; planned hours = all planned hours (work, absence,
 // holidays, training, NPRA, shared time); available = net capacity − planned (negative when planned above capacity);
 // status from the planned utilization in the Settings bands; actual hours = all hours recorded.

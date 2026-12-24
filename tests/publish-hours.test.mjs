@@ -115,7 +115,7 @@ test('OND-143: a title or colour pin that names a team member is not published â
   assert.deepEqual(file.dashboard.colors, { DP: 2 }, 'the pin named after a team member is dropped')
   for (const name of ['Zoe Lind', 'zoe.lind@example.com', 'Max Berg']) assert.ok(!JSON.stringify(file).includes(name), name)
   assert.deepEqual(file.meta.notes, [safeText, '1 block over the Time Writing hours per team member is not published: it shows, filters or averages hours by team member, region or role.', hoursTotalsNote, hoursSmallGroupsNote])
-  // A publisher who may not see Team overview publishes no hours (DSH-16), and says why.
+  // A publisher who may not see Team Capacity publishes no hours (DSH-16), and says why.
   const denied = cutDashboard({ name: 'Hours', description: '', dashboard, pageOf: () => null, period, choices: {}, publishedBy: 'Publisher', now, at: 'now', hours: () => ({ ...hoursDataset([]), problem: 'Not available for your role.' }) })
   assert.deepEqual([denied.dashboard.blocks, denied.sources], [[], []])
   assert.deepEqual(denied.meta.notes, ['2 blocks over the Time Writing hours are not published: Not available for your role.'])

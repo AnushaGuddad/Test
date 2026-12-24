@@ -107,7 +107,7 @@ const sampleText = 'Time Writing hours: totals only, without names; figures from
 const sampleBanner = 'Sample data: the Time Writing hours in this file are the synthetic sample’s made-up hours of made-up people, not real figures.'
 const shownText = 'Time Writing hours: totals only, without names; figures from fewer than 3 people shown; sample hours refused.'
 const namesText = 'Time Writing hours: by team member, with names; sample hours refused.'
-const namesNote = 'This file contains the Time Writing hours of named team members: anyone who receives it can read each person’s hours, also people who may not see Team overview in the app.'
+const namesNote = 'This file contains the Time Writing hours of named team members: anyone who receives it can read each person’s hours, also people who may not see Team Capacity in the app.'
 const sampleNote = '5 blocks over the Time Writing hours are not published: Sample data is shown for the Time Writing hours: load your Azure DevOps data to publish them.'
 
 const cellsOf = (table) => table.locator('table tbody tr').evaluateAll((list) => list.map((entry) => [...entry.cells].map((cell) => cell.innerText.replace(/\s+/g, ' ').trim())))

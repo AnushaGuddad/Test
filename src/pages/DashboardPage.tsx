@@ -1,8 +1,6 @@
-import { useAskedTab } from '../askedTab'
 import { FilterBar } from '../components/FilterBar'
 import { streamLabel } from '../streams'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { collectPage, registerPublishParts, type CollectedPart, type PublishParts } from '../publishCollect'
+import { useState, type ReactNode } from 'react'
 import { DeltaLine, DeltaValue, EmptyState, Info, Metric, Metrics, Notice, Page, Panel, Pill, RequiredLegend, RequiredMark, TablePanel, type MetricDelta } from '../components/ui'
 import { EpicMixChart, ParetoChart } from '../components/WorkloadCharts'
 import { BuiltInChart, BuiltInGrid } from '../components/ChartSize'
@@ -35,23 +33,18 @@ import { defaultInsightThresholds, thresholdsOf } from '../insightThresholds'
 const T = (bands: Bands) => bands.thresholds ?? defaultInsightThresholds
 import { activeFigureLock, defaultProfile, groupUtilization, defaultTerms, lockedPeople, profileFormula, termsOf, withViewedProfile, type TermKey } from '../calculationProfiles'
 import { ProfilePicker } from '../components/CalculationProfilesPanel'
-import { usePageSettingsGear, useSettingGear } from '../usePageSettingsGear'
+import { useSettingGear } from '../usePageSettingsGear'
 import { askConfirm } from '../confirm'
 import { pageMemory } from '../pageMemory'
 
-// Dashboard: demand (planned hours), recorded hours and capacity per person and month, over a period, with one
-// utilization model everywhere — the bands from Admin → Capacity & time (overloaded strictly above overloadedAt %, spare
-// below availableBelow %, balanced in between). Six tabs: Summary (chart, findings, rebalancing, monitor, horizon),
-// Insights (insights.ts), Months (utilization by month, plan or actual, and the month-on-month comparison), People
-// (by person, role or region), Streams (Epics: totals, assignments, mix by month, overrun and ad-hoc Pareto) and
-// Definitions. Hour differences are shown without colour; colour is reserved for utilization against capacity.
-// Team overview (MYD-10…MYD-12): the overview's six tiles each open the tab that explains them; delivery counts live on
-// Pulse Check only.
-const tabs = [['overview', 'Overview'], ['capacity', 'Capacity and workload'], ['streams', 'Streams'], ['quality', 'Plan quality'], ['utilization', 'Utilization'], ['old', 'Old Calculation'], ['definitions', 'Definitions']] as const
-type Tab = typeof tabs[number][0]
-// CAP-87: the tabs Team Capacity shows (its Workload is this page's Capacity and workload).
-export type TeamOverviewTab = Exclude<Tab, 'overview' | 'utilization'>
-interface Saved { tab: Tab; period: Period; filter: DashboardFilter }
+// The tabs of Team Capacity over a period (CAP-87, CAP-121): demand (planned hours), recorded hours and capacity per
+// person and month, with one utilization model everywhere — the bands from Admin → Capacity & time (overloaded strictly
+// above overloadedAt %, spare below availableBelow %, balanced in between). Hour differences are shown without colour;
+// colour is reserved for utilization against capacity. MYD-10…MYD-12: the Overview's six tiles each open the tab that
+// explains them; delivery counts live on Pulse Check only. Team overview, the page that held them, is retired (OV-17).
+export type TeamOverviewTab = 'overview' | 'capacity' | 'streams' | 'quality' | 'utilization' | 'old' | 'definitions'
+type Tab = TeamOverviewTab
+interface Saved { period: Period; filter: DashboardFilter }
 const storageKey = 'demand-planning-dashboard-v3'
 const list = <T extends string>(value: unknown, allowed?: readonly T[]) => Array.isArray(value) ? value.filter((entry): entry is T => typeof entry === 'string' && (!allowed || allowed.includes(entry as T))) : []
 // OV-15: the period starts on the year and quarter of the month picked in the header (Reset filters goes back to it).
@@ -60,12 +53,11 @@ const samePeriod = (a: Period, b: Period) => JSON.stringify(a) === JSON.stringif
 // The choice is remembered in this browser; a period saved in the earlier format ({ year, … }) still loads (periodOf).
 // MYD-08: with personal views the choice follows the person (Git), else this browser keeps it.
 const load = (month: string, stored?: unknown): Saved => {
-  const fallback: Saved = { tab: 'overview', period: defaultPeriod(month), filter: noFilter }
+  const fallback: Saved = { period: defaultPeriod(month), filter: noFilter }
   try {
     const saved = (stored && typeof stored === 'object' ? stored : JSON.parse(pageMemory.getItem(storageKey) ?? 'null')) as Partial<Saved> | null
     if (!saved) return fallback
     return {
-      tab: tabs.some(([key]) => key === saved.tab) ? saved.tab! : 'overview',
       period: periodOf(saved.period, fallback.period),
       filter: { regions: list(saved.filter?.regions, regions), roles: list(saved.filter?.roles, resourceRoles), people: list(saved.filter?.people), streams: list(saved.filter?.streams) },
     }
@@ -96,14 +88,14 @@ function MoreTable<T>({ items, limit = 8, render, head, name }: { items: T[]; li
   return <><div className="azure-table"><table data-publish-name={name}><thead>{head}</thead><tbody>{shown.map(render)}</tbody></table></div>{button}</>
 }
 
-export function DashboardPage({ month, azure, store, my, views, navigate, canSetDefault = false, canLock = false, only }: { only?: TeamOverviewTab; month: string; azure: AzureWorkspace; navigate: (page: PageId) => void; store: PageProps['store']; setMonth?: (month: string) => void; my: MyWork; views?: PersonalViewsStore; canSetDefault?: boolean; canLock?: boolean }) {
-  // SET-32: ⚙ Settings for this page (page actions, last), for the people who may change one of its settings.
-  const settingsGear = usePageSettingsGear()
+// CAP-87, CAP-121: only — the tab drawn; onOpenTab — the tab a headline tile opens; viewProfile — the profile an Admin
+// views the tabs with (CAP-44), kept by Team Capacity so that every tab shows it; offscreen — drawn out of view for
+// Publish (PUB-16: nothing to change there).
+export function DashboardPage({ month, azure, store, my, views, navigate, canSetDefault = false, canLock = false, only, onOpenTab, viewProfile, onViewProfile, offscreen = false }: { only: TeamOverviewTab; onOpenTab: (tab: TeamOverviewTab) => void; viewProfile: string; onViewProfile: (profile: string) => void; offscreen?: boolean; month: string; azure: AzureWorkspace; navigate: (page: PageId) => void; store: PageProps['store']; my: MyWork; views?: PersonalViewsStore; canSetDefault?: boolean; canLock?: boolean }) {
   // SET-49: the item ⚙ of a tile whose figure a shared setting drives (null without the right, SET-53).
   const gear = useSettingGear()
   const shared = capacityContext(store.state)
-  // CAP-44: an Admin can view this page with another calculation profile (this page, this person only; not saved).
-  const [viewProfile, setViewProfile] = useState('')
+  // CAP-44: an Admin can view these tabs with another calculation profile (this visit, this person only; not saved).
   const settings = canLock ? withViewedProfile(shared, viewProfile) : shared
   // CAP-43 Lock figures (Admins): the month's person figures as shown now are kept with the capacity settings (shared
   // in Git); unlocking needs a reason and keeps the entry as history. Both are audited.
@@ -138,8 +130,7 @@ export function DashboardPage({ month, azure, store, my, views, navigate, canSet
     return draft
   })
   const bands: Bands = { overloadedAt: settings.overloadedAt, availableBelow: settings.availableBelow, thresholds: thresholdsOf(settings) }
-  const asked = useAskedTab('overview'), askedTab = tabs.find(([key]) => key === asked)?.[0]
-  const [saved, setSaved] = useState(() => { const value = load(month, views?.filter('dashboard', (entry) => entry)); return askedTab && !only ? { ...value, tab: askedTab } : value })
+  const [saved, setSaved] = useState(() => load(month, views?.filter('dashboard', (entry) => entry)))
   const update = (next: Partial<Saved>) => setSaved((current) => { const value = { ...current, ...next }; try { pageMemory.setItem(storageKey, JSON.stringify(value)) } catch { /* convenience only */ } views?.setFilter('dashboard', value); return value })
   const setFilter = (change: Partial<DashboardFilter>) => update({ filter: { ...saved.filter, ...change } })
   const today = utcToday()
@@ -189,13 +180,21 @@ export function DashboardPage({ month, azure, store, my, views, navigate, canSet
   const chartItems = filtered ? azure.items.filter((item) => item.workItemType !== 'Task' || !item.assignedTo || chartPeople.has(item.assignedTo)) : azure.items
   const filterNote = filtered ? `Filters: ${[saved.filter.regions.length && 'region', saved.filter.roles.length && 'role', saved.filter.people.length && 'team member', saved.filter.streams.length && 'stream', owners.active && 'Product Owner'].filter(Boolean).join(', ')}` : 'No filters'
 
-  // PUB-16: a tab's content, also drawn out of view for Publish (offscreen: nothing to change there).
-  const tabBody = (key: Tab, offscreen = false): ReactNode => {
+  // The figures of the period above the Overview's tiles.
+  const headline = <Metrics people={all.people}>
+    <Metric label="Planned utilization" setting={gear('plannedUtilization')} value={<Util value={all.planUtil} bands={bands} />} hint={`${formatHours(all.plan)}h plan / ${formatHours(all.capacity)}h capacity`} />
+    <Metric label="Actual utilization" value={<Util value={all.actualUtil} bands={bands} />} hint={`${formatHours(all.actual)}h recorded`} />
+    <Metric label="Elapsed months: recorded vs planned" value={elapsed.ratio == null ? '—' : formatPercent(elapsed.ratio)} delta={elapsed.plan ? hoursDelta(Math.round((elapsed.actual - elapsed.plan) * 100) / 100, 'planned') : undefined} hint={elapsed.plan ? `${formatHours(elapsed.actual)}h of ${formatHours(elapsed.plan)}h` : 'No elapsed month with a plan in the period'} />
+    <Metric label={forecast ? `${short(thisMonth)}: projected vs plan` : 'This month: projected vs plan'} value={forecast && forecast.people.length ? undefined : '—'} delta={forecast && forecast.people.length ? hoursDelta(forecast.vsPlan, 'plan') : undefined} hint={forecast && forecast.people.length ? `${formatHours(forecast.projected)}h projected · ${forecast.share}% of the month gone · ${forecast.counts['over-capacity']} heading over capacity` : 'The current month is not in the period'} tone={forecast && forecast.counts['over-capacity'] ? 'negative' : undefined} />
+    <Metric label="Planned overload" value={`${overload.over.length} / ${overload.people}`} hint={`People planned above ${bands.overloadedAt}% of capacity over the period`} tone={overload.over.length ? 'negative' : undefined} />
+    <Metric label="Unplanned capacity" setting={gear('unplannedCapacity')} delta={hoursDelta(all.gap, 'plan')} hint={all.gap >= 0 ? 'Capacity − plan over the period: not yet allocated' : 'Capacity − plan: the plan is above capacity'} />
+  </Metrics>
+  const tabBody = (key: Tab): ReactNode => {
     switch (key) {
-      case 'overview': return <CustomizableSections page="team" views={views ?? noViews} canSetDefault={canSetDefault} sections={[
-        { id: 'tiles', label: 'Headline tiles', node: <OverviewTiles rows={rows} months={months} today={today} bands={bands} all={all} overload={overload} forecast={forecast} delivery={streamCounts(store.state, azure.connectionProfiles, months)} open={(tab) => update({ tab })} openPulse={() => navigate('pulse')} /> },
+      case 'overview': return <>{headline}<CustomizableSections page="team" views={views ?? noViews} canSetDefault={canSetDefault} sections={[
+        { id: 'tiles', label: 'Headline tiles', node: <OverviewTiles rows={rows} months={months} today={today} bands={bands} all={all} overload={overload} forecast={forecast} delivery={streamCounts(store.state, azure.connectionProfiles, months)} open={onOpenTab} openPulse={() => navigate('pulse')} /> },
         { id: 'demand', label: 'Demand against capacity and findings', node: <SummaryTab rows={rows} months={months} bands={bands} parts={['demand']} /> },
-      ]} />
+      ]} /></>
       case 'capacity': return <><SummaryTab rows={rows} months={months} bands={bands} parts={['rebalancing', 'monitor']} /><InsightsTab rows={rows} months={months} today={today} bands={bands} delivery={[]} parts={['forecast', 'unusual']} /><MonthsTab rows={rows} months={months} bands={bands} /><PeopleTab rows={rows} months={months} bands={bands} terms={termsOf(settings, defaultProfile(settings).id)} /></>
       case 'streams': return <><StreamsTab rows={rows} months={months} items={chartItems} settings={settings} streamFiltered={effective.streams.length > 0} /><InsightsTab rows={rows} months={months} today={today} bands={bands} delivery={[]} parts={['momentum', 'resilience']} /></>
       case 'quality': return <><InsightsTab rows={rows} months={months} today={today} bands={bands} delivery={[]} parts={['health', 'accuracy']} /><SummaryTab rows={rows} months={months} bands={bands} parts={['horizon']} /></>
@@ -204,26 +203,10 @@ export function DashboardPage({ month, azure, store, my, views, navigate, canSet
       case 'definitions': return <DefinitionsTab terms={termsOf(settings, defaultProfile(settings).id)} hoursPerDay={settings.hoursPerDay} absenceEpicId={settings.absenceEpicId} bands={bands} formula={profileFormula(defaultProfile(settings), settings)} />
     }
   }
-  // PUB-16: Publish reads every chosen tab: they are drawn out of view once, read, and removed.
-  const offBox = useRef<HTMLDivElement>(null), tabBox = useRef<Element | null>(null)
-  // The open tab is read as it is shown (its month, its switches); the others as they open.
-  const [drawing, setDrawing] = useState<{ keys: Tab[]; open: Tab; done: (parts: CollectedPart[]) => void } | null>(null)
-  useEffect(() => {
-    if (!drawing) return
-    const frame = requestAnimationFrame(() => {
-      const box = offBox.current
-      drawing.done(drawing.keys.map((key) => ({ key, label: tabs.find(([entry]) => entry === key)![1], page: collectPage(key === drawing.open ? tabBox.current : box?.querySelector(`[data-publish-part="${key}"]`) ?? null) })))
-      setDrawing(null)
-    })
-    return () => cancelAnimationFrame(frame)
-  }, [drawing])
-  const publishParts: PublishParts = { parts: tabs.map(([key, label]) => ({ key, label })), collect: (keys) => new Promise((resolve) => setDrawing({ keys: tabs.map(([key]) => key).filter((key) => keys.includes(key)), open: saved.tab, done: resolve })) }
   // PUB-09: the period and the filters, written in the published file (the team member names only with names).
   const streamTitle = new Map(streamOptions.map((stream) => [stream.key, stream.title]))
   const publishFilters = [{ label: 'Period', values: [periodLabel] }, { label: 'Region', values: [...saved.filter.regions] }, { label: 'Role', values: [...saved.filter.roles] }, { label: 'Team member', values: [...saved.filter.people], person: true }, { label: 'Stream', values: saved.filter.streams.map((key) => streamTitle.get(key) ?? key) }, { label: 'Product Owner', values: owners.active ? ['filtered'] : [] }]
-  // UI-33: the filter row shares the row of the page actions (⚙ last).
-  // CAP-87: one tab of this page inside Team Capacity — the same filter row (period and filters, shared with this page),
-  // the scope line and the tab; no tiles, tab row or notice. Publish is Team Capacity's own.
+  // CAP-87: the same filter row on each of these tabs (period and filters, shared by them).
   const filterBar = <FilterBar id="page:dashboard" className="dash-filters" label="Dashboard filters">
       <MultiSelect label="Year" options={years.map((year) => [String(year), String(year)])} value={saved.period.years.map(String)} onChange={setYears} />
       <MultiSelect label="Quarter" options={quarterOptions.map((quarter) => [quarter, several ? `Q${quarter.slice(6)} ${quarter.slice(0, 4)}` : `Q${quarter.slice(6)}`])} value={saved.period.quarters} onChange={setQuarters} />
@@ -234,36 +217,17 @@ export function DashboardPage({ month, azure, store, my, views, navigate, canSet
       <MultiSelect label="Stream" options={streamOptions.map((stream) => [stream.key, stream.title])} value={saved.filter.streams} onChange={(value) => setFilter({ streams: value })} />
       <ProductOwnerFilter filter={owners} />
       <button type="button" className="ghost" disabled={!filtered && !periodChanged} onClick={() => { update({ filter: noFilter, period: defaultPeriod(month) }); owners.change([]) }}>Reset filters</button>
-      {canLock && <ProfilePicker settings={shared} value={viewProfile} onChange={setViewProfile} />}
+      {canLock && <ProfilePicker settings={shared} value={viewProfile} onChange={onViewProfile} />}
     </FilterBar>
   const scopeLine = <p className="muted dash-scope">{periodLabel} · {all.people} {all.people === 1 ? 'person' : 'people'} · {rows.length} person-months · {filterNote}{months.some((entry) => activeFigureLock(settings, entry)) && <> · <span role="note">🔒 Locked figures: {months.filter((entry) => activeFigureLock(settings, entry)).map((entry) => { const lock = activeFigureLock(settings, entry)!; return `${short(entry)} (${lock.profileName}, ${formatDateTime(lock.lockedOn)} by ${lock.lockedBy})` }).join(', ')}</span></>}{notNow.length > 0 && <> · <span className="warning-text">{notNow.length === 1 ? `${short(notNow[0])} is` : `${notNow.map(short).join(', ')} are`} not finished: {notNow.length === 1 ? 'its' : 'their'} ratios are not results</span></>} <Info label="Utilization colours">{profileFormula(defaultProfile(settings), settings)} Locked months keep the figures they were locked with. <span className="util util-over">↑ red</span> above {bands.overloadedAt}% (overloaded), <span className="util util-balanced">green</span> balanced, <span className="util util-spare">↓ blue</span> below {bands.availableBelow}% (spare). The thresholds come from Admin → Capacity & time and apply to every number on this page. Hour differences carry no colour: + and − only say the direction. Partial and future months do not establish spare capacity or results.</Info></p>
-  if (only) return <Page embedded bar={filterBar}>
+  return <Page embedded publishFilters={publishFilters} bar={filterBar}>
+    {!offscreen && <PageViewForEveryone entryKey="dashboard" what="Team Capacity tabs: period and filters" value={saved} onUse={(value) => setSaved(load(month, value))} />}
     {scopeLine}
     {!rows.length ? <EmptyState title="No Time Writing data for this selection." detail="Change the period or filters, refresh from Azure, or load the synthetic sample." /> : tabBody(only)}
   </Page>
-  return <Page publishFilters={publishFilters} actions={settingsGear ?? undefined} bar={filterBar}>
-    {/* OV-17: Team overview is moving to Team Capacity (removed in a later version, OI-52). */}
-    <Notice className="team-overview-moving">Team overview is moving to <strong>Team Capacity</strong>. Its tabs Capacity and workload (there: Workload), Streams, Plan quality, Old Calculation and Definitions are tabs of Team Capacity now. A later version removes this page. <button type="button" className="text-button" onClick={() => navigate('teamcapacity')}>Open Team Capacity →</button></Notice>
-    <PageViewForEveryone entryKey="dashboard" what="Team overview period, filters and tab" value={saved} onUse={(value) => setSaved(load(month, value))} />
-    {scopeLine}
-    {!rows.length ? <EmptyState title="No Time Writing data for this selection." detail="Change the period or filters, refresh from Azure, or load the synthetic sample." /> : <>
-      <Metrics people={all.people}>
-        <Metric label="Planned utilization" setting={gear('plannedUtilization')} value={<Util value={all.planUtil} bands={bands} />} hint={`${formatHours(all.plan)}h plan / ${formatHours(all.capacity)}h capacity`} />
-        <Metric label="Actual utilization" value={<Util value={all.actualUtil} bands={bands} />} hint={`${formatHours(all.actual)}h recorded`} />
-        <Metric label="Elapsed months: recorded vs planned" value={elapsed.ratio == null ? '—' : formatPercent(elapsed.ratio)} delta={elapsed.plan ? hoursDelta(Math.round((elapsed.actual - elapsed.plan) * 100) / 100, 'planned') : undefined} hint={elapsed.plan ? `${formatHours(elapsed.actual)}h of ${formatHours(elapsed.plan)}h` : 'No elapsed month with a plan in the period'} />
-        <Metric label={forecast ? `${short(thisMonth)}: projected vs plan` : 'This month: projected vs plan'} value={forecast && forecast.people.length ? undefined : '—'} delta={forecast && forecast.people.length ? hoursDelta(forecast.vsPlan, 'plan') : undefined} hint={forecast && forecast.people.length ? `${formatHours(forecast.projected)}h projected · ${forecast.share}% of the month gone · ${forecast.counts['over-capacity']} heading over capacity` : 'The current month is not in the period'} tone={forecast && forecast.counts['over-capacity'] ? 'negative' : undefined} />
-        <Metric label="Planned overload" value={`${overload.over.length} / ${overload.people}`} hint={`People planned above ${bands.overloadedAt}% of capacity over the period`} tone={overload.over.length ? 'negative' : undefined} />
-        <Metric label="Unplanned capacity" setting={gear('unplannedCapacity')} delta={hoursDelta(all.gap, 'plan')} hint={all.gap >= 0 ? 'Capacity − plan over the period: not yet allocated' : 'Capacity − plan: the plan is above capacity'} />
-      </Metrics>
-      <div className="overview-tabs dash-tabs" role="tablist" aria-label="Dashboard sections">{tabs.map(([key, label]) => <button key={key} type="button" role="tab" aria-selected={saved.tab === key} className={`backlog-tab ${saved.tab === key ? 'backlog-tab-active' : ''}`} onClick={() => update({ tab: key })}>{label}</button>)}</div>
-      {saved.tab !== 'overview' && <nav className="dash-trail" aria-label="Where you are"><button type="button" className="text-button" onClick={() => update({ tab: 'overview' })}>Team overview</button> › <span>{tabs.find(([key]) => key === saved.tab)?.[1]}</span></nav>}
-      <div className="publish-tab-body" data-publish-tab-body ref={(element) => { tabBox.current = element; registerPublishParts(element, publishParts); return () => registerPublishParts(element, null) }}>{tabBody(saved.tab)}</div>
-      {drawing && <div className="publish-offscreen" ref={offBox} inert>{drawing.keys.filter((key) => key !== drawing.open).map((key) => <div key={key} data-publish-part={key}>{tabBody(key, true)}</div>)}</div>}
-    </>}
-  </Page>
 }
 
-// item (SET-49): the section's key in pageSettings.ts itemSettings.overview — its ⚙ "Change <setting>" follows the title.
+// item (SET-49): the section's key in pageSettings.ts itemSettings.teamcapacity — its ⚙ "Change <setting>" follows the title.
 function Section({ eyebrow, title, info, children, action, item }: { eyebrow?: string; title: string; info?: ReactNode; children: ReactNode; action?: ReactNode; item?: string }) {
   const gear = useSettingGear()
   return <Panel className="dash-section" eyebrow={eyebrow} title={title} info={info} action={action} setting={item ? gear(item) : undefined}>{children}</Panel>
@@ -756,7 +720,7 @@ function DefinitionsTab({ terms, hoursPerDay, absenceEpicId, bands, formula }: {
   </Panel>
 }
 
-// The six headline tiles of the Team overview (MYD-10, MYD-11): one figure each with what it means, opening the tab
+// The six headline tiles of Team Capacity’s Overview (MYD-10, MYD-11): one figure each with what it means, opening the tab
 // that explains it (delivery opens Pulse Check). Same calculations as the tabs.
 const noViews = { views: { schema: 1, kind: 'personal-views', sections: {}, menu: { pinned: [], hidden: [] }, filters: {} }, note: '', inGit: false, sections: () => undefined, setSections: () => {}, resetSections: () => {}, menu: { pinned: [], hidden: [] }, setMenu: () => {}, filter: () => undefined, setFilter: () => {}, saveAsDefault: async () => ({ merged: false }), defaultsQueue: { waiting: 0, failed: 0, error: '' }, retryDefaults: async () => [] } as unknown as PersonalViewsStore
 function OverviewTiles({ rows, months, today, bands, all, overload, forecast, delivery, open, openPulse }: { rows: PersonMonth[]; months: string[]; today: string; bands: Bands; all: ReturnType<typeof totals>; overload: ReturnType<typeof plannedOverload>; forecast: ReturnType<typeof monthForecast> | null; delivery: StreamCounts[]; open: (tab: Tab) => void; openPulse: () => void }) {
@@ -769,11 +733,11 @@ function OverviewTiles({ rows, months, today, bands, all, overload, forecast, de
   </article>
   void today
   return <div className="dash-tiles" role="list" aria-label="Headline tiles">
-    {tile('Utilization', <><Util value={all.planUtil} bands={bands} /> planned</>, <>Recorded <Util value={all.actualUtil} bands={bands} /> · {formatHours(all.capacity)}h capacity · {all.people} {all.people === 1 ? 'person' : 'people'}</>, 'Capacity and workload', () => open('capacity'))}
+    {tile('Utilization', <><Util value={all.planUtil} bands={bands} /> planned</>, <>Recorded <Util value={all.actualUtil} bands={bands} /> · {formatHours(all.capacity)}h capacity · {all.people} {all.people === 1 ? 'person' : 'people'}</>, 'Workload', () => open('capacity'))}
     {tile('Overload and headroom', `${overload.over.length} / ${overload.people}`, <>planned above {bands.overloadedAt}% · <DeltaValue delta={hoursDelta(all.gap, 'plan')} /> unplanned capacity</>, 'Who and when', () => open('capacity'), overload.over.length ? 'danger' : undefined)}
     {tile('Plan accuracy', pctText(accuracy.team.error), accuracy.months ? <>team error over {accuracy.months} elapsed month{accuracy.months === 1 ? '' : 's'} · bias {signedPct(accuracy.team.bias)}</> : 'No elapsed month with a plan yet', 'Plan quality', () => open('quality'))}
     {tile('Plan health', health.overall.score ?? '—', 'score 0–100: balance, recording, resilience', 'Plan quality', () => open('quality'), health.overall.score == null ? undefined : health.overall.score >= T(bands).healthGreen ? 'ok' : health.overall.score >= T(bands).healthAmber ? 'warning' : 'danger')}
     {tile('Delivery', releases, `releases in the period · ${delivery.filter((stream) => !stream.notSetUp).length} streams counted`, 'Pulse Check', openPulse)}
-    {tile('Forecast', forecast && forecast.people.length ? <DeltaValue delta={hoursDelta(forecast.vsPlan, 'plan')} /> : '—', forecast && forecast.people.length ? <>{formatHours(forecast.projected)}h projected this month · {attention} need attention</> : 'The period does not include this month', 'Capacity and workload', () => open('capacity'), attention ? 'warning' : undefined)}
+    {tile('Forecast', forecast && forecast.people.length ? <DeltaValue delta={hoursDelta(forecast.vsPlan, 'plan')} /> : '—', forecast && forecast.people.length ? <>{formatHours(forecast.projected)}h projected this month · {attention} need attention</> : 'The period does not include this month', 'Workload', () => open('capacity'), attention ? 'warning' : undefined)}
   </div>
 }

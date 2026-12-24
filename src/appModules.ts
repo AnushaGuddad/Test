@@ -8,6 +8,7 @@ import type { Page } from './pages/registry'
 // Dialogs open on a click (or once at the first start), so their code loads when first shown.
 export const MenuCustomizer = lazy(() => import('./components/PersonalLayout').then((module) => ({ default: module.MenuCustomizer })))
 export const PublishPageButton = lazy(() => import('./components/PublishPageButton').then((module) => ({ default: module.PublishPageButton })))
+export const RetiredScheduleNotice = lazy(() => import('./components/PublishPageButton').then((module) => ({ default: module.RetiredScheduleNotice })))
 export const ReportScheduleNotice = lazy(() => import('./components/PublishPageButton').then((module) => ({ default: module.ReportScheduleNotice })))
 export const GuidedTour = lazy(() => import('./components/GuidedTour').then((module) => ({ default: module.GuidedTour })))
 // RSK-01…RSK-11: the project risks (the monthly question and the Record risk pop-up), loaded on demand (NFR-08).

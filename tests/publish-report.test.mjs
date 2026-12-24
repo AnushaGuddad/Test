@@ -22,7 +22,7 @@ const page = () => ({
     { name: 'Releases per stream', columns: [{ label: 'Stream' }, { label: 'Releases' }], rows: [{ cells: ['Stream A', 3] }], all: 1, filters: [] },
   ],
 })
-const options = (choices) => ({ name: 'Team overview', group: 'Team insights', month: '2026-11', filters: readPageFilters([{ label: 'Region', values: ['North'] }, { label: 'Team member', values: ['Alex Example', 'Bo Sample'], person: true }]), publishedBy: 'publisher@example.com', now: new Date('2026-12-05T10:00:00Z'), at: '5 Dec 2026 10:00', ...(choices ? { choices } : {}) })
+const options = (choices) => ({ name: 'Team Capacity', group: 'Team insights', month: '2026-11', filters: readPageFilters([{ label: 'Region', values: ['North'] }, { label: 'Team member', values: ['Alex Example', 'Bo Sample'], person: true }]), publishedBy: 'publisher@example.com', now: new Date('2026-12-05T10:00:00Z'), at: '5 Dec 2026 10:00', ...(choices ? { choices } : {}) })
 
 test('PUB-03: “Publish report pages as interactive HTML” — Tool Owner, Admin, Product Owner and Scrum Master; permissions 12; an older file gives it to the roles it lists as the starting matrix does (TC-PUB-01)', () => {
   const policy = defaultPolicy('lead@example.com')
@@ -137,13 +137,13 @@ test('PUB-16: the tables and tiles of each ticked tab follow the page’s own, i
   const table = (name) => ({ name, columns: [{ label: 'Stream' }], rows: [{ cells: ['Stream A'] }], all: 1, filters: [] })
   const own = { tiles: [{ label: 'Planned utilization', value: '82%', people: 4 }], tables: [] }
   const merged = mergeParts(own, [
-    { label: 'Capacity and workload', page: { tiles: [], tables: [table('Change by role'), table('Change by stream')] } },
+    { label: 'Workload', page: { tiles: [], tables: [table('Change by role'), table('Change by stream')] } },
     { label: 'Streams', page: { tiles: [{ label: 'Streams', value: '3' }], tables: [table('Where planned demand sits')] } },
     { label: 'Definitions', page: { tiles: [], tables: [] } },
   ])
   assert.deepEqual(merged.tiles.map((tile) => tile.label), ['Planned utilization', 'Streams — Streams'])
   assert.equal(merged.tiles[0].people, 4, 'the page’s own tiles as they are')
-  assert.deepEqual(merged.tables.map((entry) => entry.name), ['Capacity and workload — Change by role', 'Capacity and workload — Change by stream', 'Streams — Where planned demand sits'])
+  assert.deepEqual(merged.tables.map((entry) => entry.name), ['Workload — Change by role', 'Workload — Change by stream', 'Streams — Where planned demand sits'])
   assert.deepEqual(merged.tables[2].rows, [{ cells: ['Stream A'] }], 'nothing but the name changed')
   assert.deepEqual(mergeParts(own, []), own, 'no tab ticked: the page’s own')
 })
@@ -222,7 +222,7 @@ test('PUB-13, PUB-19: the On-Demand scheduler never runs a report page\'s schedu
 
 test('PUB-20: a scheduled report-page file says scheduled publish (TC-PUB-12)', async () => {
   const collected = { tiles: [{ label: 'Planned utilization', value: '82%', people: 4 }], tables: [page().tables[4]] }
-  const common = { name: 'Team overview', group: 'Team insights', filters: [{ label: 'Period', values: ['December 2026'] }], publishedBy: 'Pat Publisher', now: new Date('2026-12-08T09:00:00Z'), at: '8 Dec 2026, 09:00 UTC', choices: safePeopleChoices }
+  const common = { name: 'Team Capacity', group: 'Team insights', filters: [{ label: 'Period', values: ['December 2026'] }], publishedBy: 'Pat Publisher', now: new Date('2026-12-08T09:00:00Z'), at: '8 Dec 2026, 09:00 UTC', choices: safePeopleChoices }
   const scheduled = cutReportPage(collected, { ...common, scheduled: true })
   const now = cutReportPage(collected, common)
   assert.equal(scheduled.meta.scheduled, true)

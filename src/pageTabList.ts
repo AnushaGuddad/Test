@@ -7,15 +7,14 @@ import type { Page } from './pages/registry.ts'
 // Insights, Releases · Source data) is a switch, not a tab. The Admin sections are in adminSections (settingsTabs.ts).
 export interface PageTabEntry { page: Page; tab: string; label: string; words?: string; needs?: Action[] }
 export const pageTabList: PageTabEntry[] = [
+  { page: 'teamcapacity', tab: 'overview', label: 'Overview', words: 'team overview headline tiles demand chart' },
   { page: 'teamcapacity', tab: '@main', label: 'Team members' },
   { page: 'teamcapacity', tab: 'capacity', label: 'Workload', words: 'capacity and workload' },
   { page: 'teamcapacity', tab: 'streams', label: 'Streams' },
   { page: 'teamcapacity', tab: 'quality', label: 'Plan quality' },
+  { page: 'teamcapacity', tab: 'utilization', label: 'Utilization', words: 'lock figures' },
   { page: 'teamcapacity', tab: 'old', label: 'Old Calculation' },
   { page: 'teamcapacity', tab: 'definitions', label: 'Definitions', words: 'terms glossary' },
-  // OV-17: the other tabs of Team overview are on Team Capacity (above).
-  { page: 'overview', tab: 'overview', label: 'Overview', words: 'headline tiles demand chart' },
-  { page: 'overview', tab: 'utilization', label: 'Utilization', words: 'lock figures' },
   { page: 'pulse', tab: 'releases', label: 'Releases' },
   { page: 'pulse', tab: 'last', label: 'Last month' },
   { page: 'pulse', tab: 'ongoing', label: 'Ongoing activities' },

@@ -68,7 +68,7 @@ export function PublishDialog({ pageId, name, cut: baseCut, prepare: basePrepare
           <label className="check"><input type="radio" name="publish-hours" checked={!choice.names} onChange={() => choose({ names: false })} />Totals only, without names</label>
           <label className="check"><input type="radio" name="publish-hours" checked={choice.names} onChange={() => choose({ names: true })} />By team member, with names</label>
         </div>
-        {choice.names && <Notice tone="warning" className="publish-names-warning"><strong>This file will contain the Time Writing hours of named team members.</strong> Anyone who receives the file can open it and read each person’s hours — also people who may not see Team overview in the app. Its header says so.</Notice>}
+        {choice.names && <Notice tone="warning" className="publish-names-warning"><strong>This file will contain the Time Writing hours of named team members.</strong> Anyone who receives the file can open it and read each person’s hours — also people who may not see Team Capacity in the app. Its header says so.</Notice>}
         <label className="check"><input type="checkbox" checked={choice.hideSmall && !choice.names} disabled={choice.names} onChange={(event) => choose({ hideSmall: event.target.checked })} />Hide figures from fewer than {hoursMinPeople} people</label>
         <small>{choice.names ? 'Not with names: the file holds each person’s hours.' : `A figure from fewer than ${hoursMinPeople} people, and every total that includes one, reads “fewer than ${hoursMinPeople} people”; its hours are not in the file.`}</small>
         {hours.sample && <>

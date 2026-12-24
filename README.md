@@ -20,7 +20,7 @@ Implemented in the MVP UI:
 - **Search pages and settings** (Ctrl K), Ask the app and the search on Home find every page, tab, document and setting. IDs: NAV-105, ADM-03.
 - **Epics** are chosen everywhere with one searchable list, "#id title". IDs: UI-85.
 - **Section index**: Documentation and Design defaults list their sections on the left, in groups with a filter. IDs: UI-63.
-- **Team overview** (formerly the Dashboard): pick Year, Quarter and Month, then see the team's planned and actual hours, utilization and releases for that period. IDs: CAP-35, CAP-36, CAP-37, CAP-40, CAP-41, CAP-42, CAP-43, CAP-44, CAP-45, CAP-46, CAP-47, OV-15, OV-16.
+- **Team Capacity** (formerly the Dashboard): pick Year, Quarter and Month, then see the team's planned and actual hours, utilization and releases for that period. IDs: CAP-35, CAP-36, CAP-37, CAP-40, CAP-41, CAP-42, CAP-43, CAP-44, CAP-45, CAP-46, CAP-47, OV-15, OV-16.
 - **Backlog Health** (what the Scrum Master needs from the backlog): open work in Sprints that have ended, Features without DoD, unassigned work — for everyone, with CSV export
 - **People & access** (Admin): each person's Azure DevOps name, work email, roles and rights in one place. IDs: CAP-49, CAP-57, CAP-59, CON-104, CON-130, CON-131, CON-132, CON-133, CON-134.
 - **Roles and access**: the roles Admin, Product Owner, People Manager, Scrum Master and Team Member decide which menu areas a person sees and what they may do.
@@ -37,7 +37,7 @@ Implemented in the MVP UI:
 - **Tables** follow one design default: resize and move columns, sort, filter, group, export, and choose the columns you see. With **Wrap text** on, a table takes the full width of its panel and long text wraps at its column's width. IDs: LIM-14, LIM-103, OND-132, UI-24, UI-25…UI-28, UI-78.
 - **Charts** name their axes and can show **Data labels** (the values on the bars, points and slices).
 - **Design defaults** (Admin → Design defaults): the team's shared design, with a tab for each kind of component, from Page layout to UI defaults. Each tab shows its values and fixed rules; **Edit…** changes them with a preview. **Dates & numbers** sets one on-screen format for everyone: dates as 2026-12-18, 18 Dec 2026 or 18/12/2026, the hour decimals, the thousands separator and the number style 1,234.5, 1.234,5 or 1 234,5; exports, Git files and Azure DevOps keep their own formats. IDs: UI-45…UI-47, UI-50, UI-51, UI-52…UI-59, UI-80, UI-81, LIM-719.
-- **KPI tiles with a change**: a tile that compares shows its change one way on every page — +, − or ±0 with the difference, green or red when one direction is good, and "against" what it is compared with (Pulse Check's Change, Team overview). IDs: UI-82.
+- **KPI tiles with a change**: a tile that compares shows its change one way on every page — +, − or ±0 with the difference, green or red when one direction is good, and "against" what it is compared with (Pulse Check's Change, Team Capacity). IDs: UI-82.
 - **Group by on every table** (UI-61, UI-62): every table has **Group by** in its filter row. It lists the columns whose values repeat. Values that differ only in case form one group (LIM-720).
 - **Filter rows on one line** (UI-49): the filters of a table or dashboard stand on one line. **▾ More filters (n)** shows the rest, and **▾** folds the row.
 - **A table's actions on the right** (UI-83): **＋ Add row**, **＋ New template**, the bulk edit of the ticked rows and **Create Features (n)** stand on the right of the table, before **Columns** and **Export** — not among the filters, and still shown when the filters are folded.
@@ -193,13 +193,11 @@ NPRA Hours are a separate Feature category and do not change utilization. Only w
 
 **Team Capacity** (Data Insights): how much time each member has in the month, and how their planned and actual hours compare. IDs: CAP-65…CAP-72, CAP-74, CAP-75, CAP-77, CAP-78, CAP-79…CAP-83, CAP-84, CAP-85, CAP-86, SET-46, UI-37.
 
-**Team Capacity tabs** (CAP-87…CAP-90): the first tab, **Team members**, is Team Capacity as before. Then come Team overview's tabs: **Workload**, **Streams**, **Plan quality**, **Old Calculation** and **Definitions**. Each has its own Year / Quarter / Month and filters, so the numbers match Team overview. Added tabs (＋ Add tab) come last. Rights do not change.
+**Team Capacity tabs** (CAP-87…CAP-90, CAP-121): **Overview** (six headline tiles, the demand chart), **Team members** (each member's month), **Workload**, **Streams**, **Plan quality**, **Utilization** (one month, Lock figures), **Old Calculation** and **Definitions**; added tabs (＋ Add tab) come last. All but Team members share one filter row: Year, Quarter, Month, Region, Role, Team member, Stream, Product Owner. The former page Team overview is these tabs; links to it open Team Capacity.
 
 **Team Capacity by PI and Date range** (CAP-91…CAP-93): Team members has the Release pages' control **Show: Selected month / PI / Date range**. Selected month (the top-bar month) is the default and works as before. For a PI or a Date range every figure is the sum of the months of the period — whole months only: a month only partly in a Date range is left out, and the period bar and ⓘ say which months are counted. Utilization and the statuses are worked out from the sums. ⓘ says how.
 
 **Charts on Team Capacity** (PGB-39): KPI tiles and charts over the Team workload table.
-
-**Tabs on Team Capacity** (PGB-41…PGB-43): the Tool Owner and the co-owners of Team Capacity add their own tabs with **⋯ → ＋ Add tab…** — a table, Insights or a dashboard, as on an added page (PGB-34). The tabs come after Team Capacity's own content. **Tabs…** renames, reorders and removes them. The Tool Owner names the co-owners with **⋯ → Co-owners…**. Everyone else sees the tabs read only. The list is kept in `builtin-page-tabs.json` in Git.
 
 **Tabs on Team Capacity** (PGB-41…PGB-43): the Tool Owner and the co-owners of Team Capacity add their own tabs with **⋯ → ＋ Add tab…** — a table, Insights or a dashboard, as on an added page (PGB-34). The tabs come after Team Capacity's own content. **Tabs…** renames, reorders and removes them. The Tool Owner names the co-owners with **⋯ → Co-owners…**. Everyone else sees the tabs read only. The list is kept in `builtin-page-tabs.json` in Git.
 
@@ -472,9 +470,7 @@ Each Azure DevOps connection has a **role**: *Time tracking (Read & Write)* or *
 
 **Buttons.** Each button's colour shows what it does: main, secondary, save or delete.
 
-**Team overview.** Opens on **Overview**: six tiles with links to the details.
-
-*Team overview is moving to Team Capacity (OV-17).* Its tabs other than Overview and Utilization are now on Team Capacity. The page shows a notice with **Open Team Capacity →**. A later version removes it (OI-52).
+**Team Capacity.** Opens on **Overview**: six tiles with links to the details.
 
 **Insights (Dashboard).** A health score and short insights from the same Time Writing rows.
 
@@ -732,7 +728,7 @@ An app version without narratives (10.3 and earlier) drops them and removes them
 
 ### Chart sizes
 
-Charts sit on a **chart grid** on the **Insights** tab, on **On-Demand Dashboard** pages and on **Team overview → Streams** (Epic mix by month, Overrun hours, Ad-hoc hours) (CHT-15…CHT-19, CHT-43…CHT-50):
+Charts sit on a **chart grid** on the **Insights** tab, on **On-Demand Dashboard** pages and on **Team Capacity → Streams** (Epic mix by month, Overrun hours, Ad-hoc hours) (CHT-15…CHT-19, CHT-43…CHT-50):
 
 - **The grid**: 12 columns and rows of about 40 px. Each chart has a width and a height on the grid.
 - **For everyone (the owners)**: set each chart's size, or drag the charts in **Arrange charts**.
@@ -748,14 +744,14 @@ Charts sit on a **chart grid** on the **Insights** tab, on **On-Demand Dashboard
 
 ### Insights workspace
 
-**Retired** (v1.23.0, MYD-12): its views are covered by the Team overview's tiles and tabs and by the Monthly pack.
+**Retired** (v1.23.0, MYD-12): its views are covered by Team Capacity's tiles and tabs and by the Monthly pack.
 
 ### Publish a report page as interactive HTML
 
-The **report pages** can also be published as an offline HTML file: Team Capacity, Team overview, the Release pages and more. IDs: PUB-01, PUB-02, PUB-03.
+The **report pages** can also be published as an offline HTML file: Team Capacity, the Release pages and more. IDs: PUB-01, PUB-02, PUB-03.
 
 - **What the file holds**: the page as you see it when you publish: its KPI tiles and its tables. IDs: LIM-402, PUB-04, PUB-05, PUB-06, PUB-15.
-- **Team overview is published whole** (PUB-16): untick a tab to leave it out. IDs: LIM-405.
+- **Team Capacity is published whole** (PUB-16): untick a tab to leave it out. IDs: LIM-405.
 - **The same offline file as the On-Demand pages**: one `.html` file that makes no request and holds no token (OND-94). IDs: PUB-11.
 - **People's figures**: the pop-up asks how to publish them, with the safe choices first. IDs: LIM-404, PUB-07, PUB-08, PUB-09, PUB-10, PUB-15.
 - **Publish now, or on a schedule**. IDs: LIM-407, PUB-12, PUB-14, PUB-17, PUB-18, PUB-18…PUB-20.

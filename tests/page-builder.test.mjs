@@ -238,7 +238,7 @@ test('PGB-15, PGB-16: page names are compared ignoring case, spaces and width fo
 
 test('PGB-17: duplicate page names already in Git are kept and listed with their groups; the menu tells them apart', () => {
   const named = [
-    { key: 'page:overview', name: 'Team overview', group: 'Data Insights' },
+    { key: 'page:overview', name: 'Team Capacity', group: 'Data Insights' },
     { key: 'ondemand:conq', name: 'CoNQ', group: 'On-Demand' },
     { key: 'ondemand:conq-2', name: 'conq', group: 'Quality' },
     { key: 'ondemand:audits', name: 'Audits', group: 'Quality' },

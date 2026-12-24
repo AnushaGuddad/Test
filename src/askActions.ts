@@ -42,8 +42,7 @@ const recordTasks = (page: 'risks' | 'improvements' | 'initiatives'): Task[] => 
 export const pageTasks: Record<Page, Task[]> = {
   home: [], admin: [], docs: [['Search documents']],
   mydash: [['Set the default layout', 'layout.defaults']],
-  teamcapacity: [['Compare planned and actual hours'], publish, exportTable],
-  overview: [['Review workload'], publish, exportTable],
+  teamcapacity: [['Compare planned and actual hours'], ['Review workload'], publish, exportTable],
   pulse: [['Compare periods'], ['Edit monthly pack text', 'pack.text'], exportTable],
   pireview: [['Review features'], ['Conduct PI Review meeting', 'pireview.conduct'], ['Post team reviews', 'pireview.post', 'work.comment'], ['Set up PI Review', 'pireview.setup']],
   people: [['Edit people', 'people.edit'], exportTable],

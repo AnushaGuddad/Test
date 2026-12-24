@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { defaultPolicy, serializeAccess } from '../src/access.ts'
 import { seedState } from '../src/seed.ts'
 import { connectionPresetsFixture as connectionPresets } from '../tests/fixtures/connectionPresets.mjs'
-import { navigate, openPage, openPerson, openSection, peopleRepo, startApp, text, toggleFilter } from './helpers.mjs'
+import { navigate, openPage, openPerson, openSection, openTeamMembers, peopleRepo, startApp, text, toggleFilter } from './helpers.mjs'
 
 let app
 before(async () => { app = await startApp() })
@@ -81,7 +81,7 @@ test('TC-CAP-37: Team Capacity filters reconcile Task hours and show each member
   const v3 = page.getByRole('table', { name: 'Calculation profiles' }).locator('tbody tr', { hasText: 'v3 — Current with standard deductions' })
   await v3.getByText('Default', { exact: false }).first().waitFor()
   await page.reload()
-  await navigate(page, 'Team Capacity')
+  await openTeamMembers(page)
   await page.getByRole('heading', { name: 'Team workload' }).waitFor()
   const filters = page.getByRole('group', { name: 'Team capacity filters' })
   await chooseMonth(page, `${year}-04`)
@@ -153,7 +153,7 @@ test('TC-CAP-37: Team Capacity stripes follow displayed rows in both themes and 
     azureBacklogScope: { ...data.azureBacklogScope, itemKeys: [...data.azureBacklogScope.itemKeys, extra.key] } }
   const { page, context, errors } = await openPage(app, { roles: true, ...initial, initArg: { data: fixtureData, epics } })
   await outsideWindow(page)
-  await navigate(page, 'Team Capacity')
+  await openTeamMembers(page)
   const filters = page.getByRole('group', { name: 'Team capacity filters' })
   await chooseMonth(page, `${year}-04`)
   await page.getByText(`Capacity in April ${year} after`, { exact: false }).waitFor()
@@ -245,7 +245,7 @@ const joinerInit = { init: ({ data, epics, access }) => {
 test('TC-CAP-37: a joiner saved under another name is counted from the default until Same person as… links the profile', async () => {
   const onGit = joinerOnGit()
   const { page, context, errors } = await openPage(app, { ...joinerInit, ...onGit })
-  await navigate(page, 'Team Capacity')
+  await openTeamMembers(page)
   await chooseMonth(page, `${year}-10`)
   await page.getByText(`Capacity in October ${year} after`, { exact: false }).waitFor()
   const joy = page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'Joy Example', exact: true }) })
@@ -283,7 +283,7 @@ test('TC-CAP-37: without Edit people the Same person as… link is disabled with
   policy.defaultRole = 'Admin'
   policy.roles.Admin.deny = ['people.edit']
   const { page, context, errors } = await openPage(app, { ...joinerInit, initArg: { data: joinerData, epics, access: serializeAccess(policy) } })
-  await navigate(page, 'Team Capacity')
+  await openTeamMembers(page)
   await chooseMonth(page, `${year}-10`)
   const notice = page.locator('.team-capacity-unmatched')
   await notice.getByText('Your role does not allow', { exact: false }).waitFor()
@@ -357,7 +357,7 @@ test('TC-CAP-37: every team member is listed and a member without planned work i
   await page.addLocatorHandler(guide, () => guide.getByRole('button', { name: 'Close', exact: true }).last().click())
   await page.reload()
   await page.locator('.sidebar nav').waitFor()
-  await navigate(page, 'Team Capacity')
+  await openTeamMembers(page)
   await chooseMonth(page, monthKey(0))
   const rowOf = (name) => page.getByRole('row').filter({ has: page.getByRole('cell', { name, exact: true }) })
   const ben = rowOf('Ben Example'), adaRow = rowOf(ada), nia = rowOf('Nia Example')
@@ -391,7 +391,7 @@ test('TC-CAP-37: every team member is listed and a member without planned work i
 
 // KB-241 (TC-CAP-50): Team Capacity fits the window — no sideways scroll of the page at 1280 and 1920 px (nor on a phone),
 // the filter bar and the table's toolbar inside the panel and lined up with its title, the eight tiles in two even rows,
-// and the utilizations and statuses in the colours of Team overview (Settings bands, Pill tones), in both themes.
+// and the utilizations and statuses in the colours of Team Capacity (Settings bands, Pill tones), in both themes.
 test('TC-CAP-50: Team Capacity fits the window at 1280 and 1920 px, with even tiles and utilization colours', async () => {
   // Sam's 300 h on top of 30 h is far above any month's capacity (Overloaded); Ada's 20 h far below (spare).
   const heavy = item(206, 'Task', `April ${year} | Service update review`, 202, sam, 300, 0)
@@ -399,7 +399,7 @@ test('TC-CAP-50: Team Capacity fits the window at 1280 and 1920 px, with even ti
     azureBacklogScope: { ...data.azureBacklogScope, itemKeys: [...data.azureBacklogScope.itemKeys, heavy.key] } }
   const { page, context, errors } = await openPage(app, { width: 1280, roles: true, allFilters: false, ...initial, initArg: { data: fixtureData, epics } })
   await outsideWindow(page)
-  await navigate(page, 'Team Capacity')
+  await openTeamMembers(page)
   await chooseMonth(page, `${year}-04`)
   await page.getByText(`Capacity in April ${year} after`, { exact: false }).waitFor()
   const filters = page.getByRole('group', { name: 'Team capacity filters' })
@@ -442,7 +442,7 @@ test('TC-CAP-50: Team Capacity fits the window at 1280 and 1920 px, with even ti
   await page.setViewportSize({ width: 390, height: 900 })
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth), false, '390 px: no sideways scroll of the page')
   await page.setViewportSize({ width: 1280, height: 1000 })
-  // The utilizations: ↑ red over the band, ↓ blue under it (Util, as on Team overview); the statuses in their Pill tones.
+  // The utilizations: ↑ red over the band, ↓ blue under it (Util, as on Team Capacity); the statuses in their Pill tones.
   const rowOf = (name) => page.locator('.team-capacity-striped').first().getByRole('row').filter({ has: page.getByRole('cell', { name, exact: true }) })
   const tone = async (locator) => locator.evaluate((element) => ({ cls: element.className, text: element.textContent, color: getComputedStyle(element).color }))
   const token = (name) => page.evaluate((name) => { const swatch = document.createElement('span'); swatch.style.color = `var(--${name})`; document.body.append(swatch); const value = getComputedStyle(swatch).color; swatch.remove(); return value }, name)
@@ -483,7 +483,7 @@ test('TC-CAP-51: Team workload groups by Region with subtotals that add up to th
     resourceProfiles: { ...data.resourceProfiles, [lee]: { listed: true, region: 'US', role: 'QE' } } }
   const { page, context, errors } = await openPage(app, { width: 1536, roles: true, ...initial, initArg: { data: fixtureData, epics } })
   await outsideWindow(page)
-  await navigate(page, 'Team Capacity')
+  await openTeamMembers(page)
   await chooseMonth(page, `${year}-04`)
   await page.getByText(`Capacity in April ${year} after`, { exact: false }).waitFor()
   const table = page.locator('.team-capacity-striped').first()
@@ -545,7 +545,7 @@ test('TC-CAP-51: Team workload groups by Region with subtotals that add up to th
   check(await read())
   // The grouping is part of the table's view: kept after a reload; No grouping brings the plain list back.
   await page.reload()
-  await navigate(page, 'Team Capacity')
+  await openTeamMembers(page)
   await chooseMonth(page, `${year}-04`)
   await table.locator('tr.data-table-group').nth(1).waitFor()
   assert.equal(await groupBy.inputValue(), 'region')
@@ -554,7 +554,7 @@ test('TC-CAP-51: Team workload groups by Region with subtotals that add up to th
   await table.getByRole('cell', { name: lee, exact: true }).waitFor()
   // A deliberate No grouping is kept: after a reload the plain list, not the default Role / Region.
   await page.reload()
-  await navigate(page, 'Team Capacity')
+  await openTeamMembers(page)
   await chooseMonth(page, `${year}-04`)
   await table.getByRole('cell', { name: lee, exact: true }).waitFor()
   assert.equal(await groupBy.inputValue(), '', 'No grouping kept after a reload')
@@ -577,7 +577,7 @@ test('TC-CAP-53: Actuals not completed in its window — the pill, the amber act
   const blockOf = (name) => rowOf(name).locator('td.band-tint').evaluateAll((cells) => cells.map((cell) => cell.className.replace(/align-right ?/, '').trim()))
   // Before the window (20 April): no Actuals not completed anywhere; the Actuals half says when it is checked.
   await page.clock.setFixedTime(new Date(Date.UTC(year, 3, 20, 12)))
-  await navigate(page, 'Team Capacity')
+  await openTeamMembers(page)
   await chooseMonth(page, `${year}-04`)
   await rowOf(sam).getByRole('cell', { name: 'Capacity', exact: true }).waitFor()
   await page.getByRole('group', { name: new RegExp(`^Not completed \\(people\\): Actuals, — \\(Actuals not completed is checked from April 24, ${year} until May 4, ${year}\\)$`) }).waitFor()
@@ -647,7 +647,7 @@ test('TC-CAP-53: Actuals not completed in its window — the pill, the amber act
 test('TC-CAP-55: Plan status and Actual status in two columns, Planning not completed below its threshold, one Status filter for both', async () => {
   const { page, context, errors } = await openPage(app, { width: 1280, roles: true, ...initial })
   await outsideWindow(page)
-  await navigate(page, 'Team Capacity')
+  await openTeamMembers(page)
   await chooseMonth(page, `${year}-04`)
   const table = page.locator('.team-capacity-striped').first()
   const rowOf = (name) => table.getByRole('row').filter({ has: page.getByRole('cell', { name, exact: true }) })
@@ -690,7 +690,7 @@ test('TC-CAP-55: Plan status and Actual status in two columns, Planning not comp
 test('TC-UI-34: a filter list opened over a short or empty table is shown whole, not cut off by the panel', async () => {
   const { page, context, errors } = await openPage(app, { width: 1440, roles: true, ...initial })
   await outsideWindow(page)
-  await navigate(page, 'Team Capacity')
+  await openTeamMembers(page)
   await chooseMonth(page, `${year}-04`)
   await page.locator('.team-capacity-striped').first().waitFor()
   await toggleFilter(page, 'Status', 'Actual: Overloaded')

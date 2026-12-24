@@ -1,7 +1,7 @@
 // EPS-11, PIR-68…PIR-71: the Product Owner of an Epic — set in Admin → Feature setup → Setup per Epic (the shared Epic
 // setup in Git, epic-setup.json),
 // stored by work email with the display name shown. Here: whose Epic a Feature is under, the Product Owner filter of
-// PI Review, the Release Details pages and Team overview, and the Product Owner case of who may post a PI review. Pure
+// PI Review, the Release Details pages and Team Capacity, and the Product Owner case of who may post a PI review. Pure
 // apart from the remembered filter (this browser's storage, a convenience only).
 import { productOwnerOf, type EpicSetupFile, type ProductOwner } from './epicSetup.ts'
 import type { AzureWorkItem } from './domain'
@@ -63,7 +63,7 @@ export function keepsOwner(chosen: readonly string[], owners: readonly (ProductO
 }
 // The chosen values still offered (a Product Owner removed from the setup drops out of the filter).
 export const offeredOwners = (chosen: readonly string[], options: readonly [string, string][]) => chosen.filter((value) => options.some(([key]) => key === value))
-// Team overview: the stream keys (an Epic's work item key) of the Epics whose Product Owner is chosen; undefined when
+// Team Capacity: the stream keys (an Epic's work item key) of the Epics whose Product Owner is chosen; undefined when
 // nothing is chosen. A stream without an Epic ("unmapped") counts as No Product Owner.
 export function ownerStreamKeys(file: EpicSetupFile | null | undefined, items: readonly Pick<AzureWorkItem, 'id' | 'key' | 'workItemType'>[], streamKeys: readonly string[], chosen: readonly string[]): string[] | undefined {
   if (!chosen.length) return undefined

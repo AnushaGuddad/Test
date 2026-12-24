@@ -505,7 +505,7 @@ const shots = {
   },
   async 'team-overview'(app) {
     const { page, context } = await open(app)
-    await navigate(page, 'Team overview')
+    await navigate(page, 'Team Capacity')
     await shot(page, 'team-overview')
     await context.close()
   },

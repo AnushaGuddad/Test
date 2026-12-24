@@ -203,8 +203,8 @@ test('TC-HLP-22: a comparison shows both concepts; a misspelled word is read as 
   page.on('request', (request) => { if (!request.url().startsWith(app.url)) outside.push(request.url()) })
   try {
     const drawer = await askPanel(page)
-    const both = await ask(drawer, 'difference between Team overview and Team Capacity')
-    assert.deepEqual(await both.getByRole('heading', { level: 3 }).allInnerTexts(), ['Team overview concept', 'Team Capacity concept'], 'HLP-19: both sides shown')
+    const both = await ask(drawer, 'difference between Pulse Check and Team Capacity')
+    assert.deepEqual(await both.getByRole('heading', { level: 3 }).allInnerTexts(), ['Pulse Check concept', 'Team Capacity concept'], 'HLP-19: both sides shown')
     assert.equal(await both.getByRole('button', { name: /More answers/ }).count(), 0)
     const typo = await ask(drawer, 'how do I add a brodcast')
     await typo.getByText('Read as: how do I add a broadcast').waitFor()

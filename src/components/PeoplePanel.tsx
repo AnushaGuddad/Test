@@ -323,7 +323,7 @@ function RemoveDialog({ kind, entry, accessReason, onClose, onConfirm }: { kind:
     <form aria-label={kind === 'left' ? `Mark ${entry.name} as left` : `${entry.name} not part of the team`} onSubmit={(event) => { event.preventDefault(); if (busy || (kind === 'left' && (!leftOn || tooEarly))) return; setBusy(true); setError(''); void onConfirm(leftOn, revoke).catch((failure: unknown) => setError(notSaved(failure))).finally(() => setBusy(false)) }}>
       {kind === 'left' && <RequiredLegend />}
       {kind === 'left' ? <label><span className="field-label">Left the team on<RequiredMark /></span><input type="date" aria-label="Left the team on" required value={leftOn} min={entry.profile.joinedOn} onChange={(event) => setLeftOn(event.target.value)} /><small>Counted up to that day (a day worked); earlier months stay as they are.</small></label>
-        : <p>{entry.name} is left out of every figure, every month — capacity, utilization, Pulse Check, Team overview. Restore brings them back.</p>}
+        : <p>{entry.name} is left out of every figure, every month — capacity, utilization, Pulse Check, Team Capacity. Restore brings them back.</p>}
       {tooEarly && <Notice tone="error">Left on cannot be before Time tracking started ({formatDate(entry.profile.joinedOn!)}).</Notice>}
       {hasAccess && <label className="check"><input type="checkbox" checked={revoke} disabled={Boolean(accessReason)} onChange={(event) => setRevoke(event.target.checked)} />Also remove their app access ({entry.roles.join(', ')})</label>}
       {hasAccess && <WriteBlocked reason={accessReason} />}

@@ -117,7 +117,7 @@ test('MYD-17: Releases per stream — a row per release Pulse Check counts; Comp
   assert.equal(kpiValue(narrowRows(dataset, kpi, ['2026-09']).page, kpi).value, 3, 'DP 2 + Content 1 in September')
 })
 
-test('MYD-18: Capacity and utilization — Team overview’s figures per person and month; totals equal Team overview’s (TC-MYD-08)', () => {
+test('MYD-18: Capacity and utilization — Team Capacity’s figures per person and month; totals equal Team Capacity’s (TC-MYD-08)', () => {
   const sample = sampleDataset({ organization: 'o', project: 'p', team: 't' }, '2026-10')
   const settings = capacityContext({ resourceProfiles: sampleProfiles })
   const months = ['2026-08', '2026-09', '2026-10']
@@ -127,10 +127,10 @@ test('MYD-18: Capacity and utilization — Team overview’s figures per person 
   const sum = (list, id) => Math.round(list.reduce((total, row) => total + Number(row.cells[id] || 0), 0) * 100) / 100
   const all = totals(overview)
   assert.ok(all.capacity > 0 && all.plan > 0, 'the sample has capacity and plans')
-  assert.deepEqual([sum(rows, 'cp-available'), sum(rows, 'cp-planned'), sum(rows, 'cp-actual'), sum(rows, 'cp-absence')], [all.capacity, all.plan, all.actual, all.absence], 'Team overview’s totals')
+  assert.deepEqual([sum(rows, 'cp-available'), sum(rows, 'cp-planned'), sum(rows, 'cp-actual'), sum(rows, 'cp-absence')], [all.capacity, all.plan, all.actual, all.absence], 'Team Capacity’s totals')
   for (const month of months) assert.equal(sum(rows.filter((row) => row.cells['cp-month'] === `${month}-01`), 'cp-planned'), totals(overview.filter((row) => row.month === month)).plan, month)
   const first = overview.find((row) => row.capacity > 0 && row.actual > 0), mine = rows.find((row) => row.cells['cp-person'] === first.person && row.cells['cp-month'] === `${first.month}-01`)
-  assert.equal(Number(mine.cells['cp-util']), Math.round(first.actual / first.capacity * 1000) / 10, 'utilization as Team overview’s ratio')
+  assert.equal(Number(mine.cells['cp-util']), Math.round(first.actual / first.capacity * 1000) / 10, 'utilization as Team Capacity’s ratio')
   assert.deepEqual([mine.cells['cp-region'], mine.cells['cp-role']], [first.region ?? '', first.role ?? ''])
   // As a dataset: Sum of Available hours by month over the period.
   const input = { sees: (area) => area === 'insights', months, today: '2026-10-15', me: {}, items: sample.items, settings, releases: { state: {}, profiles: [], streamsOf: () => [] }, kpi: null, history: { file: null, loaded: true, connected: false }, windchill: [], pages: [], hours: () => [] }

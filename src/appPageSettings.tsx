@@ -7,7 +7,7 @@ import { PageSettingsButton, SettingGear } from './components/PageSettings'
 import { canChangeSetting, changeSettingLabel, itemSettingFor, settingOf, settingsFor, settingsPageOf, type SettingId } from './pageSettings'
 import { capacityContext } from './capacity'
 import { monthName } from './format'
-import { PublishPageButton, ReportScheduleNotice } from './appModules'
+import { PublishPageButton, ReportScheduleNotice, RetiredScheduleNotice } from './appModules'
 import type { BacklogView } from './backlogViews'
 import type { PageProps } from './pages/types'
 import type { AzureWorkspace } from './useAzureWorkspace'
@@ -42,14 +42,14 @@ export function pageSettingsOf({ page, view, windchillView, windchillViews, azur
     return setting ? <SettingGear label={changeSettingLabel(setting.id, options?.stream)} onOpen={() => setSettingsAt({ key: pageSettingsKey, list: false, setting: setting.id, stream: options?.stream, month: options?.month })} /> : null
   }
   const settingsGears = { page: pageSettingsGear, item: itemGear }
-  // PUB-01, PUB-02: Publish interactive HTML… on the report pages — Team Capacity, Team overview, each
+  // PUB-01, PUB-02: Publish interactive HTML… on the report pages — Team Capacity, each
   // stream's Release page (a read-only stream view, a stream's Windchill export, BRITE) and Backlog Health —
   // for a person with "Publish report pages as interactive HTML" who sees the page's area. Not on Pulse Check or PI Review.
-  const reportArea: Area | null = releaseStream || page === 'brite' ? 'release' : page === 'teamcapacity' || page === 'overview' ? 'insights' : page === 'health' ? page : null
+  const reportArea: Area | null = releaseStream || page === 'brite' ? 'release' : page === 'teamcapacity' ? 'insights' : page === 'health' ? page : null
   const publishReason = !reportArea ? '' : access.readOnly ? 'Read only: the access roles are not loaded yet, so this page cannot be published.' : !access.can('pages.publish') ? writeBlockedReason(false, ['pages.publish']) : !access.sees(reportArea) ? `Your role does not see ${pageName}, so it cannot publish it.` : ''
   const publishButton = reportArea ? <Suspense fallback={null}><PublishPageButton key={`${page}:${releaseStream ?? ''}`} page={{ key: releaseStream ? `${page}:${releaseStream}` : page, name: releaseStream ?? pageName, group: releaseStream ? 'Release Details' : meta.group, month: meta.usesMonth ? monthName(month) : undefined, publishedBy: publisherName, reason: publishReason, sample: azure.isSample && page !== 'windchill', viewingAs: Boolean(access.viewingAs) }} /></Suspense> : null
   // PUB-19: a failed scheduled publish of this report page, under the page's toolbar.
-  const publishNotice = reportArea ? <Suspense fallback={null}><ReportScheduleNotice pageKey={releaseStream ? `${page}:${releaseStream}` : page} name={releaseStream ?? pageName} /></Suspense> : null
+  const publishNotice = reportArea ? <Suspense fallback={null}>{page === 'teamcapacity' && <RetiredScheduleNotice />}<ReportScheduleNotice pageKey={releaseStream ? `${page}:${releaseStream}` : page} name={releaseStream ?? pageName} /></Suspense> : null
   // The pop-up of this page, while the person may still change what it shows (a role change closes it).
   const adminSetting = settingsAt?.key === 'ask-admin' && !settingsAt.list && settingsAt.setting ? settingOf(settingsAt.setting) : null
   const fromAdmin = adminSetting && settingsDestination(adminSetting.tab, adminSetting.sub ?? adminSetting.section, access.can)

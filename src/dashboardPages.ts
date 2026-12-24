@@ -104,7 +104,7 @@ export interface Dataset { key: string; name: string; page: OnDemandPage; proble
 const asPage = (id: string, name: string, columns: OnDemandColumn[], rows: OnDemandRow[]): OnDemandPage => ({ schema: 1, kind: 'on-demand-page', id, name, description: '', keyPrefix: 'DSH', columns, rows, insights: [] })
 // A table page's rows as saved in Git (the viewer's unsaved changes are not shown).
 export const pageDataset = (page: OnDemandPage): Dataset => ({ key: pageSource(page.id), name: page.name, page })
-export const missingDataset = (source: string, problem: string): Dataset => ({ key: source, name: source === hoursSource ? hoursSourceName : pageOfSource(source), page: asPage('missing', '', [], []), problem, ...(source === hoursSource ? { kind: 'as in Team overview' } : {}) })
+export const missingDataset = (source: string, problem: string): Dataset => ({ key: source, name: source === hoursSource ? hoursSourceName : pageOfSource(source), page: asPage('missing', '', [], []), problem, ...(source === hoursSource ? { kind: 'as in Team Capacity' } : {}) })
 export const datasetPage = asPage
 // DSH-03: the data sources offered — every table page as saved in Git, except dashboards and the page itself, by name.
 // PGB-24 (LIM-253): a Table (Query) page holds no rows in Git — its query is added to a dashboard with ＋ Add Azure query….
