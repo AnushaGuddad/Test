@@ -883,7 +883,7 @@ test('TC-SET-06: Admin lists the shared setup pages, My settings opens from your
   await navigate(page, 'Data & history')
   assert.equal(await text(page.locator('header.topbar h1')), 'Data & history')
   const sections = page.getByRole('tablist', { name: 'Sections' })
-  assert.deepEqual((await sections.getByRole('tab').allInnerTexts()).map((label) => label.trim()), ['Other views', 'Connections in Git', 'Historical hours', 'Changes', 'Demo data'])
+  assert.deepEqual((await sections.getByRole('tab').allInnerTexts()).map((label) => label.trim()), ['Other views', 'Connections in Git', 'Historical hours', 'Changes', 'Git history', 'Backup and restore', 'Demo data'])
   await sections.getByRole('tab', { name: 'Other views' }).click()
   assert.match(await text(page.locator('.scope-line')), /Yours or everyone’s/)
   // Another page and back: the section shown last is remembered.
