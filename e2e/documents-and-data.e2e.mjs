@@ -912,7 +912,7 @@ test('TC-QV-56 / UAT: the four columns from the QMS-0025 board share one soft ti
   await context.close()
 })
 
-test('TC-QV-40: no bulk creation Epic is built in — without one mapped, Create Features is disabled with the reason and opens Bulk creation; my own Epic saved in My settings is used', async () => {
+test('TC-QV-40: no bulk creation Epic is built in — without one mapped, Create Features is disabled with the reason and opens Bulk creation; my own Epic set there is used', async () => {
   // The same synthetic DP, IOCC and Content release pages as TC-QV-43; nothing is fetched (Azure DevOps answers 401).
   const query = "SELECT [System.Id] FROM WorkItems WHERE [System.TeamProject] = @project AND [System.State] = 'Approved'"
   const view = (name) => ({ id: name.toLowerCase().replace(/\W+/g, '-'), url: `https://azure.example.com/tfs/Collection/${encodeURIComponent(name)}`, baseUrl: 'https://azure.example.com/tfs', token: 'e2e-token-0123456789', reason: name, viewName: name, role: 'release-source', query, showInMenu: true })
@@ -929,7 +929,7 @@ test('TC-QV-40: no bulk creation Epic is built in — without one mapped, Create
   const note = (stream) => releases().getByRole('note').filter({ hasText: `No ${shownAs(stream)} bulk creation Epic is set` })
   const create = () => releases().getByRole('button', { name: /^Create Features \(\d+\)$/ })
   await open('DP')
-  assert.equal(await text(note('DP')), 'No Digital Platform bulk creation Epic is set: map it in Admin → Streams → Bulk creation, or your own in My settings → My bulk creation Epics.', 'the reason next to the button')
+  assert.equal(await text(note('DP')), 'No Digital Platform bulk creation Epic is set: map it in Admin → Streams → Bulk creation.', 'the reason next to the button')
   await releases().getByRole('button', { name: 'Select all shown', exact: true }).click()
   assert.notEqual(await text(create()), 'Create Features (0)', 'releases are ticked')
   assert.equal(await create().isDisabled(), true, 'DP Create Features is disabled without a mapped Epic')
@@ -946,10 +946,7 @@ test('TC-QV-40: no bulk creation Epic is built in — without one mapped, Create
   assert.equal(await page.getByRole('tab', { name: 'Bulk creation' }).getAttribute('aria-selected'), 'true', 'SET-29: the shared bulk creation Epics')
   const row = (stream) => page.locator('.bulk-epics').getByRole('row', { name: new RegExp(`^${shownAs(stream)}`) })
   for (const stream of ['DP', 'IOCC', 'Content']) { assert.match(await text(row(stream)), /not set/, `${stream}: not set`); assert.doesNotMatch(await text(row(stream)), /built in/, `${stream}: no built-in Epic`) }
-  // No Git storage is connected, so the shared Epic cannot be set there: map my own in My settings (SET-29).
-  await profileItem(page, 'My settings')
-  await page.getByRole('tab', { name: 'My bulk creation Epics' }).click()
-  await page.getByRole('table', { name: 'My bulk creation Epics' }).waitFor()
+  // No Git storage is connected, so the shared Epic cannot be set there: set my own in the same table (SET-71).
   await panel.getByLabel('Digital Platform my bulk Epic').fill('15000')
   await row('DP').getByRole('button', { name: 'Save' }).click()
   await row('DP').filter({ hasText: /#15000.*mine/ }).waitFor()

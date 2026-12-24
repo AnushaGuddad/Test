@@ -30,7 +30,6 @@ import type { GitStorage } from '../useGitStorage'
 import { GitSyncBar } from './GitStorage'
 import { NamingPatternsPanel } from './NamingPatternsPanel'
 import { FeatureEpicsPanel } from './FeatureEpicsPanel'
-import { ReleaseCountsAdmin } from './ReleaseCounts'
 import { BulkEpicsPanel } from './BulkEpicsPanel'
 import { DpBulkDatesPanel } from './DpBulkDatesPanel'
 import { dpCopyNames } from '../bulkEpics'
@@ -63,11 +62,10 @@ const queryPlaceholder: Record<AzureConnectionRole, string> = { 'time-tracking':
 const empty = (role: AzureConnectionRole = 'time-tracking'): ConnectionInput => ({ name: '', viewName: '', showInMenu: defaultShowInMenu(role), role, serverUrl: '', organization: '', project: '', team: '', pat: '', query: '', creatorEmail: '', apiVersion: '' })
 
 // Azure DevOps connection setup, shown as the first section of Settings.
-// section: the one part to show (SET-14, SET-26: Connections, Stream mapping, Release counts, Bulk creation, My bulk
-// creation Epics, Other views, Synthetic sample); without it, every part. stream (SET-34, a Release Details page's ⚙
+// section: the one part to show (SET-14, SET-26: Connections, Stream mapping, Bulk creation, Other views, Synthetic sample); without it, every part. stream (SET-34, a Release Details page's ⚙
 // settings): Stream mapping shows only that stream's rows (DP: with its data sets; Tool Validations: with its Signed
-// documents query) and none of the panels below it; Release counts opens on that stream.
-export function AzureConnections({ azure, store, git, onOpenBoard, canManage = false, canManageStreams = false, canEnterCounts = false, canRemoveForEveryone = false, canAssignOtherViews = false, people = [], viewingAs = false, section, onResetDemo, stream, countsMonth }: { countsMonth?: string; azure: AzureWorkspace; store: PageProps['store']; git?: GitStorage; onOpenBoard: () => void; canManage?: boolean; canManageStreams?: boolean; canEnterCounts?: boolean; canRemoveForEveryone?: boolean; canAssignOtherViews?: boolean; people?: string[]; viewingAs?: boolean; section?: 'email' | 'servers' | 'mapping' | 'epics' | 'bulk' | 'mybulk' | 'counts' | 'views' | 'sample'; onResetDemo?: () => void; stream?: string }) {
+// documents query) and none of the panels below it.
+export function AzureConnections({ azure, store, git, onOpenBoard, canManage = false, canManageStreams = false, canRemoveForEveryone = false, canAssignOtherViews = false, people = [], viewingAs = false, section, onResetDemo, stream }: { azure: AzureWorkspace; store: PageProps['store']; git?: GitStorage; onOpenBoard: () => void; canManage?: boolean; canManageStreams?: boolean; canRemoveForEveryone?: boolean; canAssignOtherViews?: boolean; people?: string[]; viewingAs?: boolean; section?: 'email' | 'servers' | 'mapping' | 'epics' | 'bulk' | 'views' | 'sample'; onResetDemo?: () => void; stream?: string }) {
   const show = (part: string) => !section || section === part
   const threshold = normalizeReleaseSourceSettings(store.state.releaseSourceSettings).matchThreshold ?? defaultMatchThreshold
   const { connectionProfiles, connectionStatus, activeConnectionProfileId, busy } = azure
@@ -557,11 +555,9 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
     {show('mapping') && !stream && git && <RemovedConnections git={git} azure={azure} canShare={canManageStreams} />}
     {show('mapping') && !stream && <NamingPatternsPanel store={store} canManage={canManageStreams} />}
     {show('epics') && <FeatureEpicsPanel store={store} items={azure.items} canManage={canManage} />}
-    {show('bulk') && <BulkEpicsPanel store={store} items={azure.items} canManage={canManage} git={git} mode="shared" />}
-    {show('mybulk') && <BulkEpicsPanel store={store} items={azure.items} canManage={canManage} git={git} mode="mine" />}
-    {show('bulk') && ['DP', ...dpCopyNames()].map((name) => <DpBulkDatesPanel key={name} stream={name} store={store} profiles={connectionProfiles} canManage={canManage} git={git} />)}
-    {show('bulk') && ['DP', ...dpCopyNames()].map((name) => <DpMilestoneSprintsPanel key={name} stream={name} store={store} canManage={canManage} git={git} />)}
-    {show('counts') && <ReleaseCountsAdmin key={`${stream ?? ''}:${countsMonth ?? ''}`} store={store} canManage={canEnterCounts} month={countsMonth ?? utcMonthKey()!} initialStream={stream} fixed={Boolean(stream && countsMonth)} />}
+    {show('bulk') && <BulkEpicsPanel store={store} items={azure.items} canManage={canManage} git={git} />}
+    {show('bulk') && canManage && ['DP', ...dpCopyNames()].map((name) => <DpBulkDatesPanel key={name} stream={name} store={store} profiles={connectionProfiles} canManage={canManage} git={git} />)}
+    {show('bulk') && canManage && ['DP', ...dpCopyNames()].map((name) => <DpMilestoneSprintsPanel key={name} stream={name} store={store} canManage={canManage} git={git} />)}
     {show('views') && <Panel className="connection-panel" eyebrow="STEP 3" title="Other views" info="Any other Azure DevOps view: custom queries, backlog views and background sources. Each is saved as soon as it is fetched (an empty Time Writing result never replaces saved data without asking). Nothing is written to Azure DevOps when fetching. Connections on a server with a PAT need no PAT of their own."
       action={<div className="button-row"><button type="button" className="ghost" onClick={() => { setFormError(''); setForm(empty(connectionProfiles.some((profile) => profile.role === 'time-tracking') ? 'reference' : 'time-tracking')) }}>＋ Add connection</button><button type="button" className="primary" disabled={!connectionProfiles.length || fetchingAll || busy} onClick={() => { setFetchingAll(true); void azure.fetchAll().finally(() => setFetchingAll(false)) }}>{fetchingAll ? 'Fetching all…' : 'Fetch all'}</button></div>}>
       {otherPresets.length > 0 && <div className="preset-list">{otherPresets.map((preset) => <div className="preset-row" key={preset.key}>

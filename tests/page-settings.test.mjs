@@ -18,11 +18,11 @@ test('SET-52: the settings each page lists, in order — individual settings, no
   assert.deepEqual(names('activities'), ['Standard deductions', 'Funded hours per day', 'Team Holidays and Training Epic', 'Calculation profiles', 'Hour classification', 'Holidays and common activities', 'Month locks', 'Setup per Epic', 'User Story templates'])
   assert.deepEqual(names('mywork'), ['Team Holidays and Training Epic', 'Setup per Epic', 'User Story templates'])
   assert.deepEqual(names('mydash'), ['Standard deductions', 'Funded hours per day', 'Utilization bands', 'Calculation profiles', 'Hour classification', 'Holidays and common activities', 'Team Holidays and Training Epic'])
-  assert.deepEqual(names('overview'), ['Utilization bands', 'Standard deductions', 'Funded hours per day', 'Calculation profiles', 'Capacity roles', 'Hour classification', 'Holidays and common activities', ...insights, 'Release counts'])
-  assert.deepEqual(names('teamcapacity'), ['Standard deductions', 'Funded hours per day', 'Holidays and common activities', 'Hour classification', 'Capacity roles', 'Team Holidays and Training Epic', 'Utilization bands', 'Calculation profiles', ...insights, 'Release counts'], 'CAP-82: the bands, with Actuals not completed below, on Team Capacity too; CAP-89: and the settings of Team overview’s tiles and tabs')
+  assert.deepEqual(names('overview'), ['Utilization bands', 'Standard deductions', 'Funded hours per day', 'Calculation profiles', 'Capacity roles', 'Hour classification', 'Holidays and common activities', ...insights])
+  assert.deepEqual(names('teamcapacity'), ['Standard deductions', 'Funded hours per day', 'Holidays and common activities', 'Hour classification', 'Capacity roles', 'Team Holidays and Training Epic', 'Utilization bands', 'Calculation profiles', ...insights], 'CAP-82: the bands, with Actuals not completed below, on Team Capacity too; CAP-89: and the settings of Team overview’s tiles and tabs')
   assert.deepEqual(Object.keys(pageSettingRows), ['activities', 'mywork', 'mydash', 'overview', 'teamcapacity', 'pulse', 'release', 'risks', 'improvements', 'initiatives'], 'no list for the removed Planning Overview and Capacity vs Actual (NAV-56)')
-  assert.deepEqual(names('pulse'), ['Release counts', 'Monthly pack setup', 'Calculation profiles', 'NPRA maximum'])
-  assert.deepEqual(names('release'), ['Stream mapping', 'Release counts', 'Release Classification'])
+  assert.deepEqual(names('pulse'), ['Monthly pack setup', 'Calculation profiles', 'NPRA maximum'])
+  assert.deepEqual(names('release'), ['Stream mapping', 'Release Classification'])
   // REC-08: each record page lists the setup of its kind (on / off); RCF-06: and its fields, a setting of their own;
   // RFE-02: Improvements and AI Initiatives also the Epic for created Features (not Risks).
   assert.deepEqual(['risks', 'improvements', 'initiatives'].map(names), [['Risks: on / off', 'Fields of risks'], ['Improvements: on / off', 'Fields of improvements', 'Epic for created Features of improvements'], ['AI initiatives: on / off', 'Fields of AI initiatives', 'Epic for created Features of AI initiatives']])
@@ -59,9 +59,9 @@ test('SET-52, SET-53: a Tool Owner gets every setting of every page; a Team Memb
     assert.deepEqual(settingsFor(page, teamMember), [], `${page}: nothing for a Team Member`)
     assert.equal(showsPageSettings(page, teamMember), false)
   }
-  assert.deepEqual(labels(settingsFor('release', toolOwner, 'DP')), ['Stream mapping', 'Release counts', 'Release Classification'])
-  assert.deepEqual(labels(settingsFor('release', toolOwner, 'CP')), ['Stream mapping', 'Release counts'], 'CP: no bulk creation Epic')
-  assert.deepEqual(labels(settingsFor('release', toolOwner, 'Content')), ['Stream mapping', 'Release Classification'], 'Content: no Release counts')
+  assert.deepEqual(labels(settingsFor('release', toolOwner, 'DP')), ['Stream mapping', 'Release Classification'])
+  assert.deepEqual(labels(settingsFor('release', toolOwner, 'CP')), ['Stream mapping'], 'CP: no bulk creation Epic')
+  assert.deepEqual(labels(settingsFor('release', toolOwner, 'Content')), ['Stream mapping', 'Release Classification'])
   assert.deepEqual(labels(settingsFor('release', toolOwner, 'S&S IT')), ['Stream mapping'], 'a Windchill stream: its row only')
   assert.deepEqual(settingsFor('release', toolOwner), [], 'a read-only view that is not a stream has no settings')
   for (const stream of ['DP', 'CP', 'IOCC', 'Content', 'S&S IT']) assert.equal(showsPageSettings('release', teamMember, stream), false, `${stream}: no ⚙ for a Team Member`)
@@ -76,7 +76,7 @@ test('SET-53: a Scrum Master, an Admin and a Product Owner see only the settings
   for (const page of ['overview', 'mydash', 'pulse', 'teamcapacity']) assert.equal(showsPageSettings(page, scrumMaster), false, `${page}: no ⚙ for a Scrum Master`)
   // Admin: everything but the stream mapping itself (Tool Owner) — the Epics to match keep Stream mapping in.
   assert.deepEqual(labels(settingsFor('activities', admin)), names('activities'))
-  assert.deepEqual(labels(settingsFor('release', admin, 'IOCC')), ['Stream mapping', 'Release counts', 'Release Classification'])
+  assert.deepEqual(labels(settingsFor('release', admin, 'IOCC')), ['Stream mapping', 'Release Classification'])
   // Product Owner: none of these settings.
   for (const page of pages) assert.equal(showsPageSettings(page, productOwner), false, `${page}: no ⚙ for a Product Owner`)
   // A role changed in Role rights counts: only Month locks — Time Writing lists it, the other pages nothing.

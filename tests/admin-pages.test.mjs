@@ -17,7 +17,7 @@ test('SET-26, SET-42, UI-52: ten Admin pages in order, each with its sections (T
   assert.deepEqual(settingsPages.map((page) => page.label), ['Overview', 'Streams', 'Feature setup', 'PO & Team mapping', 'PI Review setup', 'People & access', 'Capacity & time', 'Pages & reports', 'Design defaults', 'Data & history'])
   assert.deepEqual(settingsPages.map((page) => page.key), ['home', 'connections', 'epics', 'mappings', 'pireview', 'resources', 'capacity', 'pages', 'design', 'storage'], 'the keys of the pages that stay are kept')
   const labels = (key) => adminSections[key].map((section) => section.label)
-  assert.deepEqual(labels('connections'), ['Stream mapping', 'Release counts', 'Bulk creation'])
+  assert.deepEqual(labels('connections'), ['Stream mapping', 'Bulk creation'])
   assert.deepEqual(labels('epics'), ['Setup per Epic', 'Lists', 'User Story templates', 'Hours per User Story'], 'SET-42: no PI section left')
   assert.deepEqual(labels('mappings'), ['Product Owners', 'Team members'], 'SET-42: Groups is in PI Review setup')
   assert.deepEqual(labels('pireview'), ['Dates and reminders', 'Review form', 'Meeting presentation', 'Teams', 'PowerPoint template'])
@@ -96,14 +96,14 @@ test('SET-27: a page for the holders of a right of one of its sections; sections
   assert.deepEqual(sectionsFor('epics', of('sm@example.com')).map((section) => section.key), ['setup', 'lists', 'templates', 'storyhours'])
   assert.deepEqual(sectionsFor('pireview', of('sm@example.com')).map((section) => section.key), ['start', 'form', 'meeting', 'groups', 'template'])
   assert.deepEqual(sectionsFor('pireview', of('tm@example.com')).map((section) => section.key), [])
-  assert.deepEqual(sectionsFor('connections', of('tm@example.com')).map((section) => section.key), ['mapping', 'counts'], 'the shared Bulk creation needs “Streams: …”')
+  assert.deepEqual(sectionsFor('connections', of('tm@example.com')).map((section) => section.key), ['mapping', 'bulk'], 'Bulk creation is for everyone: one’s own Epics')
 })
 
 test('SET-28: every former page and section opens where it lives now (TC-SET-15)', () => {
   const where = (tab, section) => resolveSettings(tab, section)
   const cases = [
     [['options'], { tab: 'connections', section: 'mapping' }], [['options', 'epics'], { tab: 'connections', section: 'mapping' }],
-    [['options', 'counts'], { tab: 'connections', section: 'counts' }], [['options', 'bulk'], { tab: 'connections', section: 'bulk' }],
+    [['options', 'counts'], { tab: 'connections', section: 'mapping' }], [['options', 'bulk'], { tab: 'connections', section: 'bulk' }],
     [['epics', 'pireview'], { tab: 'pireview', section: 'form' }], [['mappings', 'groups'], { tab: 'pireview', section: 'groups' }], [['resources', 'capacity-roles'], { tab: 'capacity', section: 'capacity' }],
     [['capacity', 'rules'], { tab: 'capacity', section: 'classification' }], [['capacity', 'time'], { tab: 'capacity', section: 'classification' }],
     [['capacity', 'insights'], { tab: 'capacity', section: 'thresholds' }], [['capacity', 'period'], { tab: 'capacity', section: 'locks' }],
@@ -114,6 +114,7 @@ test('SET-28: every former page and section opens where it lives now (TC-SET-15)
     [['resources', 'tree'], { tab: 'mappings', section: 'members' }],
   ]
   for (const [[tab, section], expected] of cases) assert.deepEqual(where(tab, section), expected, `${tab}${section ? `:${section}` : ''}`)
+  assert.deepEqual(where('my', 'bulk'), { tab: 'connections', section: 'bulk' }, 'SET-71: one place')
   assert.deepEqual(where('connections', 'connections'), { tab: 'my', section: 'servers' }, 'CON-260: one table, in My settings')
   // Every redirect lands on a section that exists.
   for (const [, { tab, section }] of cases) assert.ok(adminSections[tab].some((entry) => entry.key === section), `${tab}:${section} exists`)

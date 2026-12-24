@@ -435,6 +435,12 @@ table.resizable.wrap th,table.resizable.wrap td{white-space:pre-wrap;overflow-wr
    running past the panel, and Reset filters stands on the fields' line at its own height. */
 .table-panel>.button-row[role="group"]{flex-wrap:wrap;align-items:flex-end;gap:12px 10px;padding:0 32px;margin-bottom:12px}
 .table-panel>.notice{margin-inline:32px}
+/* CON-260: Connections — a long list of uses wraps, so the token and the actions stay in view; the switch of Get started
+   is on the table's own line; the notices line up with the title and keep the panel's bottom space. */
+.connection-uses{display:block;white-space:normal;min-width:120px;max-width:200px}
+.connections-table td:first-child :is(strong,small){display:block;white-space:normal;overflow-wrap:anywhere;max-width:220px}
+.connections-table .data-table-toolbar{align-items:center}.connections-table .data-table-status .check{margin:0;font-size:12px;color:var(--text)}
+.connections-table>.notice{margin-block:16px 24px}
 /* CON-162: a summary above the table lines up with the panel's title too. */
 .table-panel>.settings-summary{padding:0 32px 8px}
 /* More room in table panels — between the rows of controls (N window, filters, Columns / Export),

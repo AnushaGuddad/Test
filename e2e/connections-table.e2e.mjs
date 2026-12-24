@@ -67,7 +67,13 @@ test('TC-CON-166: a Tool Owner names, orders and explains the connections; Get s
   await removal.waitFor({ state: 'detached' })
   assert.match(await text(table.locator('tbody tr', { hasText: 'Release server' })), /Mandatory/)
   assert.match(await text(table.locator('tbody tr', { hasText: 'Test lab' })), /Optional/)
-  if (process.env.SHOT) { await page.keyboard.press('Home'); await page.setViewportSize({ width: 1440, height: 1000 }); await page.screenshot({ path: process.env.SHOT }) }
+  // CON-260: at 1,440 px the token fields and the actions are in view, without scrolling sideways.
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  // The layout with a long list of streams and a long repository name (written into the page: only the layout counts here).
+  await table.evaluate((element) => { [...element.querySelectorAll('.connection-uses')].at(-1).textContent = 'CP_Release, Content, CP, IOCC, DP, Service Platform copy, Signed documents, Tool List'; element.querySelector('tbody small').textContent = 'example-organization/Example_DemandPlanningStorage · main' })
+  const wide = await page.locator('.connections-table .data-table-scroll').evaluate((box) => box.scrollWidth - box.clientWidth)
+  assert.ok(wide <= 1, `nothing cut off at the right (${wide} px)`)
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT })
 
   // Shared with everyone in the setup links; no token in the file.
   // NAV-102: the pop-up is switched off for everyone.
