@@ -154,7 +154,7 @@ export function sortItems(items: AzureWorkItem[], order: QueryOrder[]) {
   return [...items].sort((a, b) => { for (const { ref, desc } of order) { const result = compare(cellValue(a, ref), cellValue(b, ref)); if (result) return desc ? -result : result } return 0 })
 }
 
-// Summary strip: counts by State, Work Item Type and Assigned To; overdue = open with a passed target date;
+// The counts of the filters (QV-132): by State, Work Item Type and Assigned To; overdue = open with a passed target date;
 // changed in the last 7 days.
 // Not open: finished (owner decision 10), gone (Removed, Cut) or an approved release.
 const closedStates = new Set<string>([...finishedStates, 'removed', 'cut', 'approved'])
