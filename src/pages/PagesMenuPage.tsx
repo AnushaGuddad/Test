@@ -13,7 +13,7 @@ import type { MenuLayoutStore } from '../useMenuLayout'
 import type { OnDemandStore } from '../useOnDemand'
 import type { MenuPageName } from '../pageNames'
 import { useToolValidationsEnv } from '../useToolValidations'
-import { ConvertDialog, RemovePageDialog } from './OnDemandPage'
+import { ConvertDialog, RemovePageDialog } from './OnDemandPageDialogs'
 import { OlderCopies } from '../components/OlderCopies'
 import type { PageMeta } from './registry'
 
