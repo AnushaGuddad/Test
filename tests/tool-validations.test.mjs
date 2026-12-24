@@ -894,7 +894,7 @@ test('TVL-87: a manual list’s table page is on the source tab, no tab of its o
 })
 
 test('TVL-88: a Tool List source tab reads Preview before merge · Source Mapping, after Working Page when it has one, with Merge into master list… on the preview; a Validation Documents source keeps Table · Source (TC-TVL-91)', () => {
-  const source = readFileSync(new URL('../src/components/ToolValidations.tsx', import.meta.url), 'utf8').replace(/\r\n?/g, '\n')
+  const source = readFileSync(new URL('../src/components/ToolValidationsSources.tsx', import.meta.url), 'utf8').replace(/\r\n?/g, '\n')
   assert.match(source, /workingLabel = 'Working Page', previewLabel = 'Preview before merge', mappingLabel = 'Source Mapping'/)
   assert.match(source, /<TableOrSource id=\{id\} first=\{feeds \? previewLabel : 'Table'\} last=\{feeds \? mappingLabel : 'Source'\}/, 'the first view is named by the category: only a Tool List source merges')
   const preview = source.slice(source.indexOf('function ToolListSourceTab('), source.indexOf('// A save of the list from a pop-up'))

@@ -23,7 +23,7 @@ import type { AzureConnectionProfileSummary } from '../azureCredentials'
 import { ExportNoteContext } from '../exportNote'
 import { changedQuery, changeQueryReason, isWiql, queryOfPage, sourceProblem, type PageSource, type TableQuery } from '../pageType'
 import { InsightsTab } from './OnDemandInsights'
-import { PageNameDialog, RemovePageDialog } from './OnDemandPage'
+import { PageNameDialog, RemovePageDialog } from './OnDemandPageDialogs'
 
 // PGB-24, PGB-25 A Table (Query) page: the rows and columns of a saved Azure DevOps query (its reference in the page's
 // file, PGB-23), read when the page opens and again with ↻ Refresh — with each viewer's own PAT, read only, nothing
