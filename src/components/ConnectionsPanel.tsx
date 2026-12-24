@@ -126,7 +126,7 @@ export function ConnectionsPanel({ store, git, profiles, viewingAs, servers, not
     { id: 'name', label: 'Name', value: (row) => row.name, render: (row) => <><strong>{row.name}</strong>{row.where !== row.name && <small className="plain muted">{row.where}</small>}{row.own && <small className="muted">Only on this computer</small>}</>, groupable: false },
     { id: 'type', label: 'Type', value: (row) => typeLabel[row.type], render: (row) => <Pill tone="info">{typeLabel[row.type]}</Pill> },
     { id: 'needed', label: 'Get started', value: (row) => row.own ? '' : isRequired(row) ? 'Mandatory' : 'Optional' },
-    { id: 'uses', label: 'Used by', value: (row) => row.type === 'git' ? 'Shared setup' : (row.server?.uses.length ? row.server.uses : row.uses).join(', '), render: (row) => row.type === 'git' ? 'Shared setup' : (row.server?.uses.length ? row.server.uses : row.uses).join(', ') || '—', groupable: false },
+    { id: 'uses', label: 'Used by', value: (row) => row.type === 'git' ? 'Shared setup' : (row.server?.uses.length ? row.server.uses : row.uses).join(', '), render: (row) => <span className="connection-uses">{row.type === 'git' ? 'Shared setup' : (row.server?.uses.length ? row.server.uses : row.uses).join(', ') || '—'}</span>, groupable: false },
     { id: 'where', label: 'Address', value: (row) => row.where, defaultHidden: true, groupable: false },
     { id: 'help', label: 'Instructions', value: (row) => row.help ?? '', render: (row) => row.help ? <span className="connection-help">{row.help}</span> : <span className="muted">None yet</span>, defaultHidden: true, groupable: false },
     { id: 'token', label: 'Your token', sortable: false, export: false, render: tokenCell },
@@ -138,8 +138,8 @@ export function ConnectionsPanel({ store, git, profiles, viewingAs, servers, not
     {!blocked && git.dirty && <GitSyncBar git={git} />}
     <DataTable id="connections" columns={columns} rows={rows} rowKey={(entry) => entry.key} exportName="Connections" groupFilter={false} empty="No connections yet."
       onShown={(_, view) => setReordered(view.sorted)}
+      status={!blocked && <label className="check"><input type="checkbox" checked={!links?.guideOff} onChange={(event) => setGuide(event.target.checked)} />Get started opens by itself for everyone while a mandatory step is open</label>}
       actions={<button type="button" className="primary" onClick={blocked ? addOwn : addShared}>＋ Add connection…</button>} />
-    {!blocked && <label className="check"><input type="checkbox" checked={!links?.guideOff} onChange={(event) => setGuide(event.target.checked)} />Get started opens by itself for everyone while a mandatory step is open</label>}
     <GitStorageNotices git={git} />
   </TablePanel>
     {gitOpen && <GitStorageDialog git={git} onClose={() => setGitOpen(false)} />}

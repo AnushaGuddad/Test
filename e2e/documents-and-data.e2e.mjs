@@ -596,6 +596,43 @@ test('TC-CON-42: tables fit their columns — widening a column widens the table
   await context.close()
 })
 
+// QV-132: State, Type and People are filters of the table on every Azure DevOps stream, not rows above it.
+test('TC-QV-118: a stream’s Releases table has State, Type and People as filters with their counts, no summary rows; they narrow the table and Reset filters shows all', async () => {
+  const query = "SELECT [System.Id] FROM WorkItems WHERE [System.TeamProject] = @project AND [System.State] = 'Approved'"
+  const view = (name) => ({ id: name.toLowerCase().replace(/\W+/g, '-'), url: `https://azure.example.com/tfs/Collection/${encodeURIComponent(name)}`, baseUrl: 'https://azure.example.com/tfs', token: 'e2e-token-0123456789', reason: name, viewName: name, role: 'release-source', query, showInMenu: true })
+  const profiles = [{ id: 'tw', url: 'https://dev.azure.com/example-org/Quality%20Project/_backlogs/backlog/Example%20Team/Epics', token: '', reason: 'QMS-0025', role: 'time-tracking', showInMenu: true }, ...['DP', 'CP', 'IOCC', 'Content'].map(view)]
+  const { page, context, errors } = await openPage(app, { roles: true, init: (list) => { localStorage.setItem('demand-planning-azure-connection-profiles-v1', JSON.stringify(list)) }, initArg: profiles })
+  await context.route(/azure\.example\.com|dev\.azure\.com/, (route) => route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }))
+  for (const title of ['Get started', 'Could not fetch from Azure DevOps']) {
+    const dialog = page.getByRole('dialog').filter({ hasText: title })
+    await page.addLocatorHandler(dialog, () => dialog.getByRole('button', { name: 'Close', exact: true }).last().click())
+  }
+  await loadSample(page)
+  for (const name of ['DP', 'CP', 'IOCC', 'Content']) {
+    await page.locator('.sidebar nav button').filter({ hasText: new RegExp(`(^|[^A-Za-z])${shownName(name)}$`) }).first().click()
+    await page.locator('.page-loading').waitFor({ state: 'detached' })
+    await page.getByRole('radiogroup', { name: 'Show' }).getByRole('radio', { name: 'All months' }).click()
+    if (name !== 'DP') await page.getByRole('tab', { name: /^Source data/ }).click()
+    const filters = page.getByRole('group', { name: / filters$/ }).filter({ has: page.getByRole('button', { name: /^People/ }) }).first()
+    await filters.waitFor()
+    assert.equal(await page.locator('.summary-row').count(), 0, `${name}: no State / Type / People rows`)
+    const view = page.locator('.query-view'), count = view.getByText(/ of \d+ items/).first()
+    const [, all] = /of (\d+) items/.exec(await text(count))
+    assert.match(await text(count), /\d+ overdue · \d+ changed in 7 days/, `${name}: overdue and changed in the count line`)
+    if (process.env.SHOT && name === 'DP') { await page.setViewportSize({ width: 1600, height: 1000 }); await page.screenshot({ path: process.env.SHOT }); await page.setViewportSize({ width: 1300, height: 1000 }) }
+    await filters.getByRole('button', { name: /^Type/ }).click()
+    const option = filters.locator('label', { hasText: /\(\d+\)$/ }).first(), [, n] = /\((\d+)\)$/.exec(await text(option))
+    await option.click()
+    await view.getByText(`${n} of ${all} items · filtered`).waitFor()
+    await page.keyboard.press('Escape')
+    await filters.getByRole('button', { name: 'Reset filters' }).click()
+    await view.getByText(`${all} of ${all} items`).waitFor()
+    assert.doesNotMatch(await text(count), /filtered/, `${name}: every row again`)
+  }
+  assert.deepEqual(errors, [])
+  await context.close()
+})
+
 test('TC-QV-43: every Release page has the source bar, counts, Releases | Source data tabs (Tool Validations: Expiry list | Master list | Tool List [TFS] | Setup, no Releases table) and the common columns in order', async () => {
   // DP, IOCC and Content read the synthetic sample's release documents (the same query, so each shows them); the
   // Time Writing connection comes first so that the sample loads. Nothing is fetched: Azure DevOps answers 401.
