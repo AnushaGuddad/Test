@@ -286,7 +286,7 @@ left-aligned; six wordings for the row count and seven schemes for cut lists.
   scope chip, the "Also used by …" line and **Open in Admin →**. A setting edited in a form has **Cancel** and
   **Save <setting>** as the pop-up's actions; any other editor is followed by **Close**. It is shown only to people who
   may change the setting; once per setting in a row of tiles (on the first); in a table whose rows each have one, the
-  name says the row ("Change Release counts of DP"). The glyph is drawn by CSS, so the text of the label or title it
+  name says the row ("Change Stream mapping of DP"). The glyph is drawn by CSS, so the text of the label or title it
   follows does not change, and it is not printed (SET-46…SET-53).
 - **Colour of the settings icons** (approved 2026-12-03, changed to orange the same day): every ⚙ that opens settings — the item ⚙, the page ⚙ and the
   ⚙ of the Setup of a page — carries the class **`settings-gear`**: the glyph (and the border of a ⚙ in the page

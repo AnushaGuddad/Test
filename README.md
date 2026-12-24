@@ -795,7 +795,7 @@ The **report pages** can also be published as an offline HTML file: Team Capacit
 
 **Release counts.** The Completed and Supported releases of CP, DP and IOCC for the month.
 
-**IOCC bulk Features and bulk creation Epics.** Create IOCC Features by the DP rules.
+**IOCC bulk Features and bulk creation Epics** (Admin → Streams → Bulk creation, shared and your own in one table)**.** Create IOCC Features by the DP rules.
 
 **Bulk creation Epics are mapped, none built in.** Each stream creates its Features under the Epic mapped for it. IDs: CNB-01, DPF-04, QV-59.
 

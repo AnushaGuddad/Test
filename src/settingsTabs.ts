@@ -27,9 +27,8 @@ export const adminSections: Record<AdminTab, AdminSection[]> = {
   connections: [
     // AR-051: one row per stream, with its Epics to match Features in.
     { key: 'mapping', label: 'Stream mapping', scope: 'tool-owner', actions: 'catalogue' },
-    { key: 'counts', label: 'Release counts', scope: 'everyone', actions: 'catalogue' },
-    // AR-114: the shared Epics only; each person's own ("Mine") is in My settings → My bulk creation Epics.
-    { key: 'bulk', label: 'Bulk creation', scope: 'everyone', actions: [{ label: 'Edit bulk creation', needs: ['streams.options'] }], needs: ['streams.options'] },
+    // SET-71: the shared Epics and each person's own, in one table for everyone.
+    { key: 'bulk', label: 'Bulk creation', scope: 'both', actions: [{ label: 'Edit bulk creation', needs: ['streams.options'] }] },
   ],
   epics: [
     // Everyone who creates Features keeps their own version of the Feature setup here ("Use my own version").
@@ -169,7 +168,8 @@ const moved: Record<string, { tab: SettingsTab; section?: string; follow?: true 
   'connections:views': { tab: 'storage', section: 'views' }, 'connections:sources': { tab: 'storage', section: 'views' }, 'connections:sample': { tab: 'storage', section: 'sample' },
   // SET-28 (11 pages → 7): Stream options is part of Streams.
   options: { tab: 'connections', section: 'mapping' }, 'options:epics': { tab: 'connections', section: 'mapping' },
-  'options:counts': { tab: 'connections', section: 'counts' }, 'options:bulk': { tab: 'connections', section: 'bulk' },
+  // SET-70: the Release counts page is removed.
+  'options:counts': { tab: 'connections', section: 'mapping' }, 'connections:counts': { tab: 'connections', section: 'mapping' }, 'my:bulk': { tab: 'connections', section: 'bulk' }, 'options:bulk': { tab: 'connections', section: 'bulk' },
   // SET-42: the old section PI Review form of Feature setup opens the Review form tab of PI Review setup; the old
   // Groups of PO & Team mapping opens its Groups tab.
   'epics:pireview': { tab: 'pireview', section: 'form', follow: true },

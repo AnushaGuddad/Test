@@ -419,26 +419,18 @@ test('TC-SET-36: the item ⚙s of Team Capacity open the setting behind each til
   await context.close()
 })
 
-test('TC-SET-37: on Pulse Check the ⚙ of a stream’s Release counts, of the NPRA table and of the Monthly pack open that setting only', async () => {
+test('TC-SET-37: on Pulse Check the ⚙ of the NPRA table and of the Monthly pack open that setting only; the stream panels have none', async () => {
   const { page, context, errors } = await open({ streams: true })
   await navigate(page, 'Pulse Check')
   const month = await topMonth(page)
-  // Step 1: Releases (the month before the top bar's) and Current month releases — CP, DP and IOCC, no other stream.
+  // Step 1: Releases (the month before the top bar's) and Current month releases — no stream panel has a ⚙ (SET-70).
   for (const [tab, shown] of [[/^Releases · /, monthKey(month, -1)], [/^Current month releases · /, month]]) {
     await page.getByRole('tab', { name: tab }).click()
     const quadrant = (stream) => page.locator('.release-quadrant').filter({ has: page.locator('.panel-heading h2', { hasText: new RegExp(`^${stream}`) }) }).first()
-    await change(quadrant('Digital Platform'), 'Release counts of Digital Platform').waitFor()
+    await quadrant('Digital Platform').waitFor()
     assert.equal(await text(page.getByRole('tab', { selected: true }).first()), `${tab.source.slice(1, -3)} · ${monthName(shown)}`, 'the tab names its month')
-    assert.deepEqual((await gearNames(page.locator('.content'))).sort(), ['Change Release counts of Clinical Platform', 'Change Release counts of Digital Platform', 'Change Release counts of Interoperability'], 'CP, DP and IOCC have their own ⚙; a stream without Release counts has none')
-    assert.ok(await page.locator('.release-quadrant').count() > 3, 'more streams than ⚙s')
-    assert.equal(await quadrant('Content').count(), 1, 'Content has its panel')
-    assert.equal(await quadrant('Content').locator('.settings-gear').count(), 0, 'and no ⚙ (no Release counts)')
-    const dialog = await openSetting(page, change(quadrant('Digital Platform'), 'Release counts of Digital Platform'), 'Release counts of Digital Platform', 'Pulse Check')
-    const stream = dialog.getByLabel('Stream for entered counts'), counted = dialog.getByLabel('Month for entered counts')
-    assert.equal(await stream.inputValue(), 'DP'); assert.equal(await stream.isDisabled(), true, 'the stream is fixed')
-    assert.equal(await counted.inputValue(), shown, 'the month the tab shows'); assert.equal(await counted.isDisabled(), true, 'the month is fixed')
-    assert.equal(await alsoUsed(dialog), 'Also used by Team overview, Team Capacity and the Release Details pages.', 'CAP-89: the Delivery tile of Team Capacity too')
-    await closeSetting(page, dialog, 'Change Release counts of Digital Platform')
+    assert.ok(await page.locator('.release-quadrant').count() > 3, 'every stream has its panel')
+    assert.deepEqual(await gearNames(page.locator('.release-quadrants')), [], 'no ⚙ on the stream panels')
   }
   // Step 2: Last month — the NPRA table → the one field NPRA maximum.
   await page.getByRole('tab', { name: /^Last month · / }).click()
@@ -495,7 +487,6 @@ test('TC-SET-38: Settings for My dashboard and Team Capacity list their settings
       ['Insight thresholds: Stream momentum', '3 months · 20 % · 8 h', 'Which streams gain or lose effort?'], ['Insight thresholds: Resilience', '80 % · 90 %', 'Where does the team depend on one person?'],
       ['Insight thresholds: Unusual months', '50 % · 8 h · 3 months', 'Which months stand out for a person?'], ['Insight thresholds: Plan health', '75 points · 50 points', 'How healthy is the plan?'],
       ['Insight thresholds: Persistent overload', '3 months', 'Repeated overload & concentration'], ['Insight thresholds: Concentration', '20 %', 'Repeated overload & concentration'],
-      ['Release counts', '—', 'The Delivery tile'],
     ],
   }
   for (const [name, rows] of Object.entries(expected)) {
@@ -503,7 +494,7 @@ test('TC-SET-38: Settings for My dashboard and Team Capacity list their settings
     await pageGear(page, name).waitFor()
     const list = await settingsList(page, name)
     assert.deepEqual(list.rows, rows, `${name}: its settings in order, each with its value now and where it counts`)
-    for (const personal of ['Design defaults', 'My templates', 'My bulk creation Epics']) assert.ok(!list.rows.some((entry) => entry[0] === personal), `${name}: no ${personal}`)
+    for (const personal of ['Design defaults', 'My templates']) assert.ok(!list.rows.some((entry) => entry[0] === personal), `${name}: no ${personal}`)
     if (name === 'My dashboard') {
       // One click: the editor in the same pop-up, ← back to the list with the focus on the row that was opened.
       await list.dialog.locator('table.settings-list').getByRole('button', { name: 'Utilization bands', exact: true }).click()

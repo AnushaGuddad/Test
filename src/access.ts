@@ -62,7 +62,6 @@ export const actions = [
   // (Tool Owner, Admin, People Manager) to the roles it lists.
   { key: 'pireview.post', group: 'Work items in Azure DevOps', label: 'PI Review: post the review of a Feature', legacy: 'pireview.post', since: 7 },
   { key: 'windchill.import', group: 'Release data', label: 'Import Windchill exports', legacy: 'windchill.import' },
-  { key: 'release.counts', group: 'Release data', label: 'Enter release counts (placeholders for Clinical Platform, Digital Platform, Interoperability)', legacy: 'settings.manage' },
   { key: 'data.export', group: 'Release data', label: 'Export tables (Excel, CSV)', legacy: '*' },
   { key: 'streams.manage', group: 'Streams', label: 'Change the stream mapping and its query logic: servers, projects and queries of the streams, their data sets, release naming (Tool Owner)', legacy: 'streams.manage' },
   { key: 'streams.options', group: 'Streams', label: 'Streams: Epics to match Features in, shared bulk creation Epics', legacy: 'settings.manage' },

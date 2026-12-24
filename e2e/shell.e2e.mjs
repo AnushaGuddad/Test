@@ -52,7 +52,7 @@ test('TC-NAV-48: the profile at the top right holds My settings, the view switch
   await profileItem(page, 'My settings')
   await page.locator('.settings-sections').waitFor()
   const widths = []
-  for (const name of ['Your work email', 'Connections', 'Connection speed', 'My bulk creation Epics', 'My naming patterns', 'My page usage']) {
+  for (const name of ['Your work email', 'Connections', 'Connection speed', 'My naming patterns', 'My page usage']) {
     await page.getByRole('tab', { name }).click()
     widths.push(await page.evaluate(() => { const tabs = document.querySelector('.settings-sections').getBoundingClientRect(), block = document.querySelector('.settings-sections').parentElement.lastElementChild.getBoundingClientRect(), content = document.querySelector('main > .content').getBoundingClientRect(); return [Math.round(tabs.width), Math.round(block.width), Math.round(content.top)] }))
   }
@@ -884,7 +884,7 @@ test('TC-SET-06: Admin lists the shared setup pages, My settings opens from your
   const { page, context, errors } = await openPage(app, { roles: true })
   await navigate(page, /Streams$/)
   assert.equal(await text(page.locator('header.topbar h1')), 'Streams', 'the header names the Admin page')
-  assert.deepEqual((await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab').allInnerTexts()).map((label) => label.trim()), ['Stream mapping', 'Release counts', 'Bulk creation'], 'SET-26: Stream options merged into Streams')
+  assert.deepEqual((await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab').allInnerTexts()).map((label) => label.trim()), ['Stream mapping', 'Bulk creation'], 'SET-26: Stream options merged into Streams')
   await page.getByRole('tab', { name: 'Stream mapping' }).click()
   assert.match(await text(page.locator('.scope-line')), /Everyone · Tool Owner only/)
   // KB-24: the connection editor opens from the Stream mapping section itself.
@@ -908,7 +908,7 @@ test('TC-SET-06: Admin lists the shared setup pages, My settings opens from your
   // My settings: from the profile at the top right (NAV-48), everything that is only yours.
   await profileItem(page, 'My settings')
   assert.equal(await text(page.locator('header.topbar h1')), 'My settings')
-  assert.deepEqual((await sections.getByRole('tab').allInnerTexts()).map((label) => label.trim()), ['Your work email', 'Connections', 'Connection speed', 'My bulk creation Epics', 'My naming patterns', 'My page usage'])
+  assert.deepEqual((await sections.getByRole('tab').allInnerTexts()).map((label) => label.trim()), ['Your work email', 'Connections', 'Connection speed', 'My naming patterns', 'My page usage'])
   assert.match(await text(page.locator('.scope-line')), /Only you · This computer/)
   // EPS-08: Epic setup and Feature setup are one page, starting from the list of all Epic setups; SET-26: with the Lists;
   // SET-42: the PI Review form is a tab of PI Review setup.
@@ -1701,39 +1701,12 @@ test('TC-QV-38: Stream mapping → Epics to match Features in — per stream, ch
   await context.close()
 })
 
-test('TC-QV-39: an Admin enters CP release counts for a month without data; Pulse Check shows them as entered, the others as placeholders', async () => {
-  const { page, context, errors } = await openPage(app, { roles: 'Admin', init: () => { localStorage.setItem('demand-planning-my-name-v1', 'Ana Costa') } })
-  await loadSample(page)
-  await navigate(page, /Streams$/)
-  await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab', { name: 'Release counts' }).click()
-  const admin = page.locator('.release-counts-admin')
-  await admin.waitFor()
-  const month = await admin.getByLabel('Month for entered counts').inputValue()
-  await admin.getByLabel('Stream for entered counts').selectOption('CP')
-  await admin.getByLabel('Entered Completed releases').fill('3')
-  await admin.getByLabel('Entered Supported releases').fill('5')
-  await admin.getByRole('button', { name: 'Save counts' }).click()
-  assert.match(await text(admin.getByRole('table', { name: 'Entered release counts' })), /Clinical Platform.*3.*5/s)
-  // MYD-31: no longer on My dashboard — Pulse Check's Current month releases (the header month) shows them.
-  await navigate(page, 'Pulse Check')
-  await page.getByRole('tab', { name: /^Current month releases ·/ }).click()
-  const quadrant = (stream) => page.locator('.release-quadrant').filter({ has: page.locator('h2', { hasText: new RegExp(`^${stream}$`) }) })
-  await quadrant('Digital Platform').waitFor()
-  if (month === new Date().toISOString().slice(0, 7)) {
-    assert.match(await text(quadrant('Clinical Platform').locator('.quadrant-counts')), /^3 completed 5 supported$/)
-    assert.match(await text(quadrant('Clinical Platform')), /Entered by an Admin: no data/)
-  }
-  assert.match(await text(quadrant('Digital Platform')), /No data \(.*\): an Admin can enter the counts/)
-  assert.deepEqual(errors, [])
-  await context.close()
-})
-
-test('TC-QV-40: Streams → Bulk creation and My settings → My bulk creation Epics — shared and my own Epic per stream, mine used', async () => {
+test('TC-QV-40: Streams → Bulk creation — shared and my own Epic per stream in one table, mine used', async () => {
   const { page, context, errors } = await openPage(app, { roles: true })
   await loadSample(page)
   await navigate(page, /Streams$/)
   await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab', { name: 'Bulk creation' }).click()
-  let panel = page.locator('.bulk-epics')
+  const panel = page.locator('.bulk-epics')
   await panel.waitFor()
   const row = (stream) => panel.getByRole('row', { name: new RegExp(`^${stream}`) })
   // No Epic is built in: every stream is "not set" until it is mapped.
@@ -1742,11 +1715,7 @@ test('TC-QV-40: Streams → Bulk creation and My settings → My bulk creation E
   // The shared Epic is saved straight to Git: without a Git connection it cannot be set, and says why.
   assert.equal(await panel.getByLabel('Interoperability shared bulk Epic').isDisabled(), true, 'shared: disabled without a writable Git')
   assert.equal(await text(panel.getByRole('note')), 'Connect Git storage first: the shared Epic is saved straight to Git.')
-  // SET-29: my own Epic is in My settings → My bulk creation Epics.
-  await profileItem(page, 'My settings')
-  await page.getByRole('tab', { name: 'My bulk creation Epics' }).click()
-  panel = page.locator('.bulk-epics')
-  await panel.getByRole('table', { name: 'My bulk creation Epics' }).waitFor()
+  // SET-71: my own Epic is a column of the same table.
   await panel.getByLabel('Interoperability my bulk Epic').fill('21001')
   await row('Interoperability').getByRole('button', { name: 'Save' }).click()
   await row('Interoperability').filter({ hasText: /#21001.*mine/ }).waitFor()
@@ -2046,9 +2015,9 @@ test('TC-ADM-02: Admin → Overview lists what to set up with links (and the bul
   for (const stream of ['Digital Platform', 'Interoperability', 'Content']) assert.match(await text(health), new RegExp(`${stream === 'Content' ? 'Content \\/ Model Releases' : stream} bulk creation Epic is not set`), `ADM-05: no ${stream} bulk creation Epic is built in, so it is listed until mapped`)
   assert.doesNotMatch(await text(health), /#13946/, 'no built-in DP Epic')
   await health.locator('li', { hasText: 'Digital Platform bulk creation Epic is not set' }).getByRole('button').click()
-  // SET-29: without the right for the shared Epics, the fix opens your own (My settings → My bulk creation Epics).
-  assert.equal(await text(page.locator('header.topbar h1')), 'My settings')
-  assert.equal(await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab', { name: 'My bulk creation Epics' }).getAttribute('aria-selected'), 'true', 'the fix opens the section')
+  // SET-29: the fix opens the one table, also without the right for the shared Epics (SET-71).
+  assert.equal(await text(page.locator('header.topbar h1')), 'Streams')
+  assert.equal(await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab', { name: 'Bulk creation' }).getAttribute('aria-selected'), 'true', 'the fix opens the section')
   await page.keyboard.press('Control+k')
   const search = page.getByRole('dialog').filter({ hasText: 'Search settings' })
   await search.getByLabel('Search settings').fill('pat')

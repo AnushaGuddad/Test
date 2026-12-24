@@ -58,9 +58,9 @@ test('TC-SET-13: Admin has ten pages in order, opening on the Overview; old keys
   await page.getByRole('heading', { name: 'Latest changes' }).waitFor()
   assert.ok(await alternating(page) >= 2, 'UI-42: the Overview alternates its panels')
   await shot(page, 'admin-7-pages-overview')
-  // Streams: Stream mapping (with the Epics to match per stream), Release counts, Bulk creation.
+  // Streams: Stream mapping (with the Epics to match per stream), Bulk creation.
   await openAdmin(page, 'Streams')
-  assert.deepEqual(await tabs(page), ['Stream mapping', 'Release counts', 'Bulk creation'])
+  assert.deepEqual(await tabs(page), ['Stream mapping', 'Bulk creation'])
   await page.getByRole('tab', { name: 'Stream mapping' }).click()
   await page.locator('th', { hasText: 'Epics to match' }).waitFor()
   await page.getByRole('button', { name: 'Epics to match Digital Platform Features in' }).click()
@@ -73,7 +73,7 @@ test('TC-SET-13: Admin has ten pages in order, opening on the Overview; old keys
   await page.getByRole('tab', { name: 'Bulk creation' }).click()
   const bulk = page.getByRole('table', { name: 'Bulk creation Epics' })
   await bulk.waitFor()
-  assert.deepEqual((await bulk.locator('thead th').allTextContents()).map((label) => label.trim()), ['Stream', 'Shared', 'Used'], 'the shared Epics only (SET-29)')
+  assert.deepEqual((await bulk.locator('thead th').allTextContents()).map((label) => label.trim()), ['Stream', 'Shared', 'Mine', 'Used'], 'shared and own in one table (SET-71)')
   // Feature setup: the four sections; PI Review setup: five; Capacity & time: five; Pages & reports: five; Design defaults: fourteen; Data & history: five.
   await openAdmin(page, 'Feature setup')
   assert.deepEqual(await tabs(page), ['Setup per Epic', 'Lists', 'User Story templates', 'Hours per User Story'])
@@ -101,15 +101,12 @@ test('TC-SET-13: Admin has ten pages in order, opening on the Overview; old keys
   await page.getByRole('button', { name: 'Load synthetic sample dataset' }).waitFor()
   await page.getByRole('button', { name: 'Reset synthetic MVP data' }).waitFor()
   await shot(page, 'admin-7-pages-data')
-  // My settings: the person's own bulk creation Epics (the Mine column, SET-29).
+  // My settings: no bulk creation of its own (SET-71).
   await profileItem(page, 'My settings')
   await page.getByRole('tab', { name: 'Connections' }).click()
   await page.locator('.connections-table').waitFor()
   assert.equal(await page.locator('section.content article.panel[data-section-alt]').count(), 0, 'UI-42: My settings is not tinted')
-  await page.getByRole('tab', { name: 'My bulk creation Epics' }).click()
-  const mine = page.getByRole('table', { name: 'My bulk creation Epics' })
-  await mine.waitFor()
-  assert.deepEqual((await mine.locator('thead th').allTextContents()).map((label) => label.trim()), ['Stream', 'Mine', 'Used'])
+  assert.equal(await page.getByRole('tab', { name: /bulk creation/i }).count(), 0, 'SET-71: Bulk creation is only in Admin → Streams')
   // Look & feel no longer holds Table and chart defaults (SET-30).
   await profileItem(page, 'Look & feel')
   assert.deepEqual(await tabs(page), ['Page layout', 'Theme and zoom', 'Start view and menu'])

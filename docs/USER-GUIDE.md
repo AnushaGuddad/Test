@@ -658,7 +658,7 @@ Counted releases is the table on **Pulse Check** with every release behind the C
 - **Counted as:** says Completed or Supported for each row.
 - **Group by and Filter by column:** narrow the table to one stream or release to check a number.
 - **Streams not counted:** the streams you tick stay on the page, greyed, and are left out of the counts.
-- **Entered by an Admin:** a count typed for a month without data (Admin → Streams → Release counts); it has no release behind it.
+- **Entered by an Admin:** a count typed earlier for a month without data; it has no release behind it.
 
 So a number nobody expects can be checked release by release.
 
@@ -679,7 +679,7 @@ So the hours written on a Feature can be shown next to its release, without link
 The bulk creation Epic of a stream is the Epic under which Create Features puts the new Features.
 
 - **Shared Epic:** one per stream, set in Admin → Streams → Bulk creation.
-- **My bulk creation Epics:** your own choice, in My settings.
+- **My Epic:** your own choice, in the column Mine of the same table; it wins.
 - **Setup used:** the Feature setup of that Epic gives the title, DoD, User Stories and estimate.
 - **Create Features is off:** while no Epic is mapped, the button is disabled and says why.
 - **Existing Features:** a release with an exact (100 %) match on the board cannot be ticked again.
@@ -2370,10 +2370,10 @@ The pages with settings also have a **⚙** at the top right, named *Settings fo
 | Time Writing | Standard deductions, Funded hours per day, Team Holidays and Training Epic, Calculation profiles, Hour classification, Holidays and common activities, Month locks, Setup per Epic, User Story templates (the shared ones; My templates stay in Admin) |
 | My Tasks [Board] | Team Holidays and Training Epic, Setup per Epic, User Story templates |
 | My dashboard | Standard deductions, Funded hours per day, Utilization bands, Calculation profiles, Hour classification, Holidays and common activities, Team Holidays and Training Epic |
-| Team overview | Utilization bands, Standard deductions, Funded hours per day, Calculation profiles, Capacity roles, Hour classification, Holidays and common activities, the thresholds of each of the eight insights, Release counts |
-| Team Capacity | Standard deductions, Funded hours per day, Holidays and common activities, Hour classification, Capacity roles, Team Holidays and Training Epic, Utilization bands, Calculation profiles, the thresholds of each of Team overview’s insights, Release counts |
-| Pulse Check | Release counts, Monthly pack setup, Calculation profiles, NPRA maximum |
-| A Release Details page (Digital Platform, Clinical Platform, Interoperability, Content / Model Releases, …) | That stream's row of Stream mapping, its Release counts (Clinical Platform, Digital Platform, Interoperability) and its Release Classification — Setup per Epic of the stream's bulk creation Epic (Digital Platform, Interoperability, Content), where the Release Classification field and its rules are under Fields & title |
+| Team overview | Utilization bands, Standard deductions, Funded hours per day, Calculation profiles, Capacity roles, Hour classification, Holidays and common activities, the thresholds of each of the eight insights |
+| Team Capacity | Standard deductions, Funded hours per day, Holidays and common activities, Hour classification, Capacity roles, Team Holidays and Training Epic, Utilization bands, Calculation profiles, the thresholds of each of Team overview’s insights |
+| Pulse Check | Monthly pack setup, Calculation profiles, NPRA maximum |
+| A Release Details page (Digital Platform, Clinical Platform, Interoperability, Content / Model Releases, …) | That stream's row of Stream mapping and its Release Classification — Setup per Epic of the stream's bulk creation Epic (Digital Platform, Interoperability, Content), where the Release Classification field and its rules are under Fields & title |
 
 You see only the settings you may change; a Team Member sees no ⚙. In View as, the pop-up is read only. The ⚙ is not printed or exported. *SET-46…SET-54*
 
@@ -2521,7 +2521,7 @@ The result is in **Background jobs**. The button is disabled, with the reason un
 
 The copy gets the release rule, the Feature matching and the Epics of the stream. A copy of Digital Platform counts like Digital Platform: its Release query, by the milestone dates. For an Azure DevOps stream the copy also gets its own connection with the same server, project and query, and the Formula columns of its tables. **Both streams read the same data**, so Pulse Check counts these releases twice until you change the copy's query (Edit on its source row). Tick the copy in the Monthly pack or the PI Review Meeting only once its sources are its own. Clinical Platform cannot be duplicated. See LIM-736.
 
-**Stream mapping** shows each stream's **Epics to match**. **Bulk creation** holds the Epic each stream creates its Features under; map each one the team uses and **Save to Git**. **Release counts** holds the release counts.
+**Stream mapping** shows each stream's **Epics to match**. **Bulk creation** holds the Epic each stream creates its Features under; map each one the team uses and **Save to Git**, or set your own under **Mine**.
 
 Your own read-only views are in **My settings → My views**: they appear under **Other views** in your menu only, and never change a stream.
 
