@@ -3543,6 +3543,8 @@ Also `shell.e2e.mjs` ("TC-ACT-02: …": Save and ＋ Add a new activity in the r
 4. Q4 2026 Download (Excel) → 5 Completed rows of Content / Model Releases, Source type next to Source: "Content · Azure DevOps" and "Model exports · Manual upload".
 5. Browser check (STR-46): a further source named after another stream shows "also counted under …" on its row.
 
+**TC-STR-47 The Add stream pop-up is short** — Req STR-47 — E2E `custom-streams.e2e.mjs` ("TC-STR-06: …"): the only help line is the example of the release rule; More options is folded and opens; ⓘ explains the fields.
+
 ### 6.30 Page builder
 
 **TC-PGB-01 A Tool Owner adds a group and a Table page, names a co-owner, sets the page up** — Req PGB-01, PGB-02, PGB-03, PGB-04, PGB-05, PGB-06, PGB-08, PGB-12 — **UAT** — L1 `page-builder.test.mjs` ("PGB-02, PGB-04: the menu groups — built-in ones in menu order (Settings not configurable, On-Demand accepting pages by default), then custom ones by their order; pages of a group by order then name (TC-PGB-03)"); E2E `page-builder.e2e.mjs` ("TC-PGB-01: a Tool Owner adds the group Quality with the Table page “Supplier issues”, names a group co-owner, sets the page up and adds a row — the page is under Quality in the menu, saved in Git"); UAT with your work email set, Git storage that can save and the Tool Owner role:
@@ -7709,6 +7711,7 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | STR-44 | TC-STR-43, TC-STR-45, TC-STR-46 |
 | STR-45 | TC-STR-43, TC-STR-44, TC-STR-46 |
 | STR-46 | TC-STR-46 |
+| STR-47 | TC-STR-47 |
 | CON-106 | TC-PGB-06 |
 | CON-107 | TC-DSH-13 |
 | CON-108 | TC-CON-67 |
@@ -8622,7 +8625,7 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | Use case | Test cases |
 |---|---|
 | UC-01 | TC-CON-166, TC-CON-167, TC-NAV-66, TC-NAV-01…06, TC-NAV-33, TC-NAV-37, TC-UI-01, TC-UI-02, TC-UI-03, TC-CON-36, TC-CON-38, TC-NAV-38, TC-NAV-39, TC-NAV-40, TC-NAV-41, TC-NAV-42, TC-NAV-45, TC-NAV-46, TC-NAV-47, TC-NAV-48, TC-UI-09, TC-UI-10, TC-UI-11, TC-UI-12, TC-NAV-50, TC-SET-08, TC-NAV-51, TC-NAV-52, TC-NAV-53, TC-NAV-54, TC-NAV-56, TC-NAV-57, TC-UI-37, TC-UI-38, TC-NAV-65, TC-UI-68 |
-| UC-02 | TC-CON-165, TC-STR-18, TC-STR-19, TC-STR-21, TC-STR-22, TC-STR-23, TC-STR-24, TC-STR-25, TC-STR-26, TC-STR-27, TC-STR-28, TC-STR-32, TC-STR-33, TC-STR-34, TC-STR-35, TC-STR-36, TC-STR-37, TC-STR-38, TC-STR-39, TC-CON-01…07, TC-CON-160, TC-CON-162, TC-CON-17…19, TC-CON-44, TC-CON-28, TC-NAV-02, TC-NAV-34, TC-QV-14, TC-QV-16, TC-QV-23, TC-CON-46, TC-QV-25, TC-CON-47, TC-QV-38, TC-QV-39, TC-QV-40, TC-FET-11, TC-FET-13, TC-FET-14, TC-STR-02, TC-STR-03, TC-CON-75, TC-CON-76, TC-CON-77, TC-CON-78, TC-CON-79, TC-CON-80, TC-CON-100, TC-CON-101, TC-CON-103, TC-STR-12…14, TC-STR-16, TC-CON-128, TC-CON-124…127, TC-STR-42…46 |
+| UC-02 | TC-STR-47, TC-CON-165, TC-STR-18, TC-STR-19, TC-STR-21, TC-STR-22, TC-STR-23, TC-STR-24, TC-STR-25, TC-STR-26, TC-STR-27, TC-STR-28, TC-STR-32, TC-STR-33, TC-STR-34, TC-STR-35, TC-STR-36, TC-STR-37, TC-STR-38, TC-STR-39, TC-CON-01…07, TC-CON-160, TC-CON-162, TC-CON-17…19, TC-CON-44, TC-CON-28, TC-NAV-02, TC-NAV-34, TC-QV-14, TC-QV-16, TC-QV-23, TC-CON-46, TC-QV-25, TC-CON-47, TC-QV-38, TC-QV-39, TC-QV-40, TC-FET-11, TC-FET-13, TC-FET-14, TC-STR-02, TC-STR-03, TC-CON-75, TC-CON-76, TC-CON-77, TC-CON-78, TC-CON-79, TC-CON-80, TC-CON-100, TC-CON-101, TC-CON-103, TC-STR-12…14, TC-STR-16, TC-CON-128, TC-CON-124…127, TC-STR-42…46 |
 | UC-03 | TC-CON-03, TC-FET-01…06, TC-FET-09, TC-FET-12, TC-FET-15, TC-FET-16 |
 | UC-04 | TC-TWN-01, TC-TWN-02, TC-MON-01…06, TC-MON-09, TC-MON-10, TC-MON-11, TC-ATM-19, TC-BKL-18, TC-ACT-14, TC-ACT-15, TC-ACT-16, TC-ACT-17, TC-ACT-18…22, TC-ACT-23, TC-CAP-35, TC-BKL-29, TC-BKL-31, TC-BKL-33, TC-NAV-51, TC-SPD-07, TC-SPD-08, TC-MON-12, TC-MON-13, TC-BKL-55 |
 | UC-05 | TC-FET-11, TC-FET-13, TC-FET-14 |

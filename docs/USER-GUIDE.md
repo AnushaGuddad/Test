@@ -2491,7 +2491,7 @@ The reporting lines (the **Team tree**) are in **Admin → PO & Team mapping →
 **How to add a stream (Tool Owner).**
 1. Open **Admin → Streams → Stream mapping** and click **＋ Add stream…**.
 2. Type the **Name**. Choose the **Source** (an Azure DevOps query, or a Windchill export) and the **Release rule**.
-3. Under **Epics to match Features in**, tick the Epics. The list shows the Epics of the fetched Time Writing data and of the Epic setup. For an Epic that is not in the list, type its ID under **Other Epic IDs**. Tick none to search the whole board.
+3. Under **Epics to match Features in**, tick the Epics. The list shows the Epics of the fetched Time Writing data and of the Epic setup. For an Epic that is not in the list, type its ID under **More options → Other Epic IDs**. Tick none to search the whole board.
 4. Click **Add stream**. The stream is saved to Git at once.
 5. On the new stream's row, click **Add query** (or import its Windchill export) to fill its Release page.
 
