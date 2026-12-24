@@ -2,6 +2,29 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v22.25.0 — 2026-12-24
+
+**Changed**
+- **Browser tests per change** — a pull request runs the browser tests of the areas it changes, or all of them for shared code; every release still runs all of them first, on three machines side by side (CI-24, CI-06).
+- **Slow-computer tests at night** — once a night instead of twice per change (CI-12).
+
+**Fixed**
+- **The web app waits for the tests** — the web app and the installers are published only after every browser test passed (CI-04, KB-404).
+
+DF-1764; SM-884; TC-CI-08, TC-CI-18.
+
+PR #337 by ponkritz.
+
+**Changed**
+- **Working Page inside its source** — in Tool Validations a manual list such as Tool List [NPSS] is one tab with three views: Working Page, Preview before merge and Source Mapping. The separate Working Page tabs are gone (TVL-87, TVL-88).
+
+**Added**
+- **Guide for moving the app** — Documentation → Moving the app: every step to a new repository or web address, with undo and checklist (MOV-08).
+
+LIM-805; TC-TVL-90, TC-TVL-91, TC-MOV-05.
+
+PR #337 by ponkritz.
+
 ## v22.24.0 — 2026-12-24
 
 **Added**
