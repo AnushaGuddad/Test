@@ -248,7 +248,7 @@ export function EpicFeatureEditor({ setup, epicSetup, git, items, initialEpicId 
         : !value && !isAll && !custom.stories ? fromDefaults((defaults.stories ?? []).map((story) => story.title).join('\n') || 'None set: only the Review of Deliverables story and your own') : <>
           <StoriesEditor stories={stories} disabled={!editable} onChange={setStories} dateColumns={dateColumns} templates={allTemplates} offered={offered} mine={useMine ? myTemplates.templates : []} canSaveTemplate={canTemplates} onSaveTemplate={saveAsTemplate} />
         </>}
-        {hasSets && !value && <QePageFields entry={entry} disabled={!editable} onChange={(next) => changeEntry((item) => { item.qePage = next })} />}
+        {hasSets && !value && <QePageFields entry={entry} possible={epicId === dpBulkEpic} disabled={!editable} onChange={(next) => changeEntry((item) => { item.qePage = next })} />}
       </section>
 
       <section className="efe-section" aria-label="Month Task">
