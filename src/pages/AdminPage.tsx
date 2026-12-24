@@ -76,6 +76,8 @@ const RecordFieldsPanel = lazy(() => import('../components/RecordFieldsPanel').t
 // UI-52: Admin → Design defaults, loaded when opened.
 const DesignDefaultsPage = lazy(() => import('../components/DesignDefaultsPage').then((module) => ({ default: module.DesignDefaultsPage })))
 const AppLocationPanel = lazy(() => import('../components/AppLocationPanel').then((module) => ({ default: module.AppLocationPanel })))
+const GitHistoryPanel = lazy(() => import('../components/GitHistoryPanel').then((module) => ({ default: module.GitHistoryPanel })))
+const BackupPanel = lazy(() => import('../components/BackupPanel').then((module) => ({ default: module.BackupPanel })))
 const BroadcastsPanel = lazy(() => import('../components/BroadcastsPanel').then((module) => ({ default: module.BroadcastsPanel })))
 const RecordFeatureEpicPanel = lazy(() => import('../components/RecordFeatureEpicPanel').then((module) => ({ default: module.RecordFeatureEpicPanel })))
 import { recordKinds, type RecordKindKey } from '../recordsSetup'
@@ -411,6 +413,8 @@ export function AdminPage({ adminDraft, clearAdminDraft, store, month, azure, gi
         {auditShown.slice(0, 200).map((item) => <div className="audit-row" key={item.id}><span>{item.action}</span><div><strong>{item.entity}</strong><small>{item.detail}</small></div><time>{formatDateTime(item.timestamp)}</time></div>)}
         {!store.state.audits.length && <EmptyState title="No changes recorded yet." detail="Changes made in the app will appear here." />}
       </Panel>,
+      githistory: <Suspense fallback={<p className="muted" role="status">Loading the Git history…</p>}><GitHistoryPanel git={git} /></Suspense>,
+      backup: <Suspense fallback={<p className="muted" role="status">Loading the backup…</p>}><BackupPanel store={store} /></Suspense>,
       // Demo data: the synthetic sample, and Reset synthetic MVP data for the holders of storage.shared (as on History before).
       sample: connection('sample', can('storage.shared') ? { onResetDemo: () => store.reset() } : {}),
     } as Record<string, ReactNode>,

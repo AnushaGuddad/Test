@@ -38,9 +38,9 @@ test('MOV-08: the guide for the move names every step the app and the workflow n
   const guide = read('docs/MOVE-GUIDE.md')
   for (const [, name] of read('.github/workflows/build-and-deploy.yml').matchAll(/\bvars\.([A-Z_]+)/g)) assert.ok(guide.includes(`\`${name}\``), `names the Actions variable ${name}`)
   // The labels it sends people to are those of the app.
-  const panel = read('src/components/AppLocationPanel.tsx'), snapshots = read('src/pages/SnapshotsPage.tsx')
+  const panel = read('src/components/AppLocationPanel.tsx'), backup = read('src/components/BackupPanel.tsx')
   for (const label of ['Web address', 'GitHub repository', 'Save to Git']) assert.ok(guide.includes(`**${label}**`) && panel.includes(label), label)
-  assert.ok(snapshots.includes('Export current JSON backup') && guide.replace(/\s+/g, ' ').includes('Export current JSON backup'))
+  assert.ok(backup.includes('Export current JSON backup') && guide.replace(/\s+/g, ' ').includes('Export current JSON backup'))
   // An installed desktop app updates only to a higher build number, which starts again in a new repository.
   assert.match(read('electron/desktop-update.cjs'), /file\.buildNumber > current\.buildNumber/)
   assert.match(guide, /build numbers start\s+again at 1/)

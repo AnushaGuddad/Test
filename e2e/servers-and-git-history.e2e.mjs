@@ -1,10 +1,10 @@
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
-import { cachedRoles, navigate, openPage, profileItem, startApp, text } from './helpers.mjs'
+import { cachedRoles, navigate, openPage, openSection, profileItem, startApp, text } from './helpers.mjs'
 import { fakeGitHub } from './fakeGitHub.mjs'
 
 // TC-FET-16 (FET-29): the on-premises streams are fetched at start in the web app. TC-CON-165 (CON-257): the address of a
-// server is changed once for its connections. TC-GIT-62 (GIT-67): the Git history page. Synthetic hosts and data only;
+// server is changed once for its connections. TC-GIT-62 (GIT-67): the section Git history. TC-NAV-66 (NAV-100): no Snapshots. Synthetic hosts and data only;
 // every step waits for what it needs, never for a time.
 let app
 before(async () => { app = await startApp() })
@@ -94,7 +94,7 @@ test('TC-GIT-62: Git history lists every save with its owner and email; the file
   const { page, context, errors } = await open([], {}, 'Tool Owner', [
     entry('2', 'broadcasts.json', 'Broadcast added [saved 2026-12-02T08:00:00Z] [by Ana Costa <ana@example.com>]', 'token', 'token@example.com'),
     entry('1', 'access.json', 'Edited in GitHub', 'Ben Ode', 'ben@example.com')])
-  await navigate(page, 'Git history')
+  await openSection(page, 'Data & history', 'Git history')
   const rows = page.locator('.content table tbody tr')
   await rows.filter({ hasText: 'Ana Costa' }).waitFor()
   assert.match(await text(rows.nth(0)), /Broadcast added Ana Costa ana@example\.com In the app 2222222/)
@@ -107,6 +107,16 @@ test('TC-GIT-62: Git history lists every save with its owner and email; the file
   await page.getByLabel('Search the Git history').fill('ana@example')
   await rows.filter({ hasText: 'Ben Ode' }).waitFor({ state: 'detached' })
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT })
+  assert.deepEqual(errors, [])
+  await context.close()
+})
+
+test('TC-NAV-66: no Snapshots or Git history page in the menu; a Team Member has Backup and restore, not Git history', async () => {
+  const { page, context, errors } = await open([], {}, 'Team Member')
+  await openSection(page, 'Data & history', 'Backup and restore')
+  assert.equal(await page.locator('.sidebar nav button', { hasText: /Snapshots|Git history/ }).count(), 0)
+  await page.getByRole('button', { name: 'Export current JSON backup' }).waitFor()
+  assert.equal(await page.getByRole('tab', { name: 'Git history' }).count(), 0, 'it names people: only with Shared setup in Git')
   assert.deepEqual(errors, [])
   await context.close()
 })

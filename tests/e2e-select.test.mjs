@@ -9,7 +9,7 @@ const areas = componentAreas(read('docs/SOFTWARE-COMPONENTS.md'))
 const pick = (...changed) => selectE2e(changed, { areas, files, imported: new Map([['src/format', 40]]) })
 
 test('CI-24: a change runs the browser scenarios of its areas and the core ones (TC-CI-18)', () => {
-  const picked = pick('src/pages/GitHistoryPage.tsx', 'tests/format.test.mjs')
+  const picked = pick('src/components/GitHistoryPanel.tsx', 'tests/format.test.mjs')
   assert.equal(picked.full, false)
   assert.ok(picked.files.includes('e2e/servers-and-git-history.e2e.mjs'))
   for (const file of coreFiles) assert.ok(picked.files.includes(file), file)

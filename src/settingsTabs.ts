@@ -97,6 +97,10 @@ export const adminSections: Record<AdminTab, AdminSection[]> = {
     { key: 'shared', label: 'Connections in Git', scope: 'tool-owner', actions: [{ label: 'Manage connections in Git', needs: ['storage.shared'] }], needs: ['storage.shared'] },
     { key: 'history', label: 'Historical hours', scope: 'everyone', actions: [{ label: 'Manage historical hours', needs: ['capacity.history'] }], needs: ['capacity.history'] },
     { key: 'changes', label: 'Changes', scope: 'everyone', actions: 'view', needs: ['storage.shared'] },
+    // GIT-67: who changed what in Git storage; it names people and their emails, so the right of Changes.
+    { key: 'githistory', label: 'Git history', scope: 'everyone', actions: 'view', needs: ['storage.shared'] },
+    // STO-06: each person's own browser data, so for everyone.
+    { key: 'backup', label: 'Backup and restore', viewLabel: 'Export or restore a backup', scope: 'computer', actions: 'view' },
     // Synthetic sample, with Reset synthetic MVP data (for the holders of storage.shared).
     { key: 'sample', label: 'Demo data', scope: 'computer', actions: 'view' },
   ],

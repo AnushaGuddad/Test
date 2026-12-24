@@ -44,11 +44,11 @@ export function pageSettingsOf({ page, view, windchillView, windchillViews, azur
   }
   const settingsGears = { page: pageSettingsGear, item: itemGear }
   // PUB-01, PUB-02: Publish interactive HTML… on the report pages — Team Capacity, Team overview, the KPI tracker, each
-  // stream's Release page (a read-only stream view, a stream's Windchill export, BRITE), Snapshots and Backlog Health —
+  // stream's Release page (a read-only stream view, a stream's Windchill export, BRITE) and Backlog Health —
   // for a person with "Publish report pages as interactive HTML" who sees the page's area. Not on Pulse Check or PI Review.
-  const reportArea: Area | null = releaseStream || page === 'brite' ? 'release' : page === 'teamcapacity' || page === 'overview' || page === 'kpitracker' ? 'insights' : page === 'snapshots' || page === 'health' ? page : null
+  const reportArea: Area | null = releaseStream || page === 'brite' ? 'release' : page === 'teamcapacity' || page === 'overview' || page === 'kpitracker' ? 'insights' : page === 'health' ? page : null
   const publishReason = !reportArea ? '' : access.readOnly ? 'Read only: the access roles are not loaded yet, so this page cannot be published.' : !access.can('pages.publish') ? writeBlockedReason(false, ['pages.publish']) : !access.sees(reportArea) ? `Your role does not see ${pageName}, so it cannot publish it.` : ''
-  const publishButton = reportArea ? <Suspense fallback={null}><PublishPageButton key={`${page}:${releaseStream ?? ''}`} page={{ key: releaseStream ? `${page}:${releaseStream}` : page, name: releaseStream ?? pageName, group: releaseStream ? 'Release Details' : meta.group, month: meta.usesMonth ? monthName(month) : undefined, publishedBy: publisherName, reason: publishReason, sample: azure.isSample && page !== 'kpitracker' && page !== 'snapshots' && page !== 'windchill', viewingAs: Boolean(access.viewingAs) }} /></Suspense> : null
+  const publishButton = reportArea ? <Suspense fallback={null}><PublishPageButton key={`${page}:${releaseStream ?? ''}`} page={{ key: releaseStream ? `${page}:${releaseStream}` : page, name: releaseStream ?? pageName, group: releaseStream ? 'Release Details' : meta.group, month: meta.usesMonth ? monthName(month) : undefined, publishedBy: publisherName, reason: publishReason, sample: azure.isSample && page !== 'kpitracker' && page !== 'windchill', viewingAs: Boolean(access.viewingAs) }} /></Suspense> : null
   // PUB-19: a failed scheduled publish of this report page, under the page's toolbar.
   const publishNotice = reportArea ? <Suspense fallback={null}><ReportScheduleNotice pageKey={releaseStream ? `${page}:${releaseStream}` : page} name={releaseStream ?? pageName} /></Suspense> : null
   // The pop-up of this page, while the person may still change what it shows (a role change closes it).

@@ -11,7 +11,7 @@ export const historyFiles: [string, string][] = [
   ['', 'All files'], ['setup', 'Planning data and setup'], ['access.json', 'Roles and rights'], ['people-access-log', 'People and access log'],
   ['azure-views.json', 'Stream mapping'], ['azure-data', 'On-premises stream data'], ['windchill-data', 'Windchill exports'],
   ['on-demand', 'On-Demand pages'], ['dashboards', 'Dashboards'], ['risks', 'Risks'], ['improvements', 'Improvements'], ['ai-initiatives', 'AI initiatives'],
-  ['pi-review', 'PI Review'], ['lte-snapshots', 'Snapshots'], ['broadcasts.json', 'Broadcasts'], ['menu-layout.json', 'Menu groups & pages'],
+  ['pi-review', 'PI Review'], ['lte-snapshots', 'Snapshots (retired)'], ['broadcasts.json', 'Broadcasts'], ['menu-layout.json', 'Menu groups & pages'],
 ]
 
 // The first line of the message without the stamps the app adds ("[saved …]", "[by …]").

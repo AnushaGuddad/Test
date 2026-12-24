@@ -61,8 +61,8 @@ You need: admin rights on both repositories, the **Tool Owner** role in the app,
 1. Open the new address and bookmark it.
 2. A new web address is a new place for the browser. Enter again: the work e-mail (**My settings**), the Git storage token
    and the Azure DevOps PATs. They are never copied for you.
-3. Data that is only in the old browser and not in Git: at the old address choose **Snapshots → Export current JSON
-   backup**, then restore that file on **Snapshots** at the new address.
+3. Data that is only in the old browser and not in Git: at the old address choose **Admin → Data & history →
+   Backup and restore → Export current JSON backup**, then restore that file in the same place at the new address.
    Personal User Story templates are not in the backup: copy their text.
 4. Desktop app: download and run the installer from the new address **once**. After a copy (way A) the build numbers start
    again at 1, so an installed desktop app says it already has the latest build and does not update by itself (LIM-805).
