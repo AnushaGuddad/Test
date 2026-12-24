@@ -2,6 +2,18 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v22.40.0 — 2026-12-24
+
+- **One Epic picker** (UI-85, OI-22): every place that chooses an Epic now has the same searchable list with "#id title" —
+  Epics to match, Bulk creation Epics, Monthly pack, Epic setup, New Feature, the teams' Epics and PI Review's Epic filter.
+  Nothing stored changes; an Epic that is not on the loaded board stays chosen.
+- **Rows drawn at most** (UI-86): Admin → Design defaults → Tables sets how many rows every table draws (built in 1,000) in
+  place of six different limits (the Release pages' query tables: 500 at most, for speed). Search, filters and Export still use every row. A table whose column filters leave rows
+  out now says "n of m rows".
+- **Split screens** (CON-163): the UI standard has a section for the list-and-editor divider.
+
+PR #354 by ponkritz.
+
 ## v22.39.0 — 2026-12-24
 
 - **PI Review setup is the last tab of PI Review** (SET-80, SET-42): Setup, for who may set up the review form. Its five
