@@ -2989,7 +2989,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | TC-ACT-45 | The guided tour and a page change by the app itself | ACT-51, TOUR-01 | L1, L3 | — |
 | TC-ACT-05 | Suggestions by state, Add all | ACT-09, ACT-10 | L3 | — |
 | TC-DPF-02 | QE from the QE page | DPF-02, DPF-04, DPF-06, EPS-09 | L1, L4 | 11 |
-| TC-DPF-03 | Possible QEs | DPF-03 | L1, L3 | — |
+| TC-DPF-03 | Possible QEs | DPF-03 | L1 | — |
 | TC-DPF-04 | Create Features in bulk | DPF-04, DPF-05 | L1, L3 | — |
 | TC-DPF-05 | QE picked per release in bulk | CNB-02, DPF-04, DPF-06 | L1, L3 | — |
 | TC-DPF-06 | DoD and User Stories per Release Classification value | DPF-07, EPS-07 | L1, L4 | 8 |
