@@ -76,7 +76,7 @@ A new user sees **Get started**, a short list of what to set up, in order. Each 
 ![The Get started pop-up with its steps](user-guide/images/get-started.png)
 
 1. **Git storage.** Paste your GitHub token and press **Connect**. This brings in the team's connections, Feature setup, holidays and roles.
-2. **Azure DevOps · Time Writing.** Paste your token and press **Save PAT**. The app reads your work email from it in the same step. If it finds no work item of yours, press **Try again** once one is assigned to you.
+2. **Azure DevOps · Time Writing.** Paste your token and press **Save PAT**. The app reads your work email from it in the same step. If it finds no work item of yours, press **Try again** once one is assigned to you. Git storage not connected yet? Type your organization (the name after dev.azure.com/) as well; the token is used as soon as the connection arrives.
 3. **The other servers** (*Optional*): one token each, for the pages that read them.
 4. **Fetch data** with **Fetch now**.
 

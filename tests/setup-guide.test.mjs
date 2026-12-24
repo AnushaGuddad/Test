@@ -19,7 +19,7 @@ test('CON-258: Get started shows the connections of the list in its order, with 
   assert.deepEqual(states(base), { git: 'todo', pat: 'todo', [server]: 'todo', fetch: 'blocked', region: 'blocked' })
   assert.equal(requiredOpen(setupSteps(base)), 3)
   const without = setupSteps({ ...base, connections: [git] }).find((step) => step.id === 'pat')
-  assert.deepEqual([without.input, without.required], [undefined, true], 'no Time Writing connection yet: no token field')
+  assert.deepEqual([without.input, without.required], ['pat', true], 'no Time Writing connection yet: the token can still be entered (NAV-103)')
 })
 
 test('CON-259: the Time Writing step is done with a token and the email; without an email it offers Try again and the fetch is not held up', () => {
@@ -95,4 +95,16 @@ test('NAV-41: a failed fetch reopens the token step (token problems) and the Fet
   assert.deepEqual([states({ ...ready, fetchProblem: 'auth' }).pat, states({ ...ready, fetchProblem: 'auth' }).fetch], ['todo', 'todo'])
   assert.deepEqual([states({ ...ready, fetchProblem: 'network' }).pat, states({ ...ready, fetchProblem: 'network' }).fetch], ['done', 'todo'])
   assert.equal(requiredOpen(setupSteps({ ...ready, fetchProblem: 'auth' })), 2)
+})
+
+import { cloudKey } from '../src/setupConnections.ts'
+import { savedCloudOrganizations } from '../src/azureCredentials.ts'
+test('NAV-103: before the Time Writing connection is known the step takes the organization and the token; a name or a pasted address gives the same server (TC-NAV-69)', () => {
+  const step = setupSteps({ ...ready, connections: ready.connections.filter((row) => !row.timeWriting), organizations: ['example-org'] }).find((entry) => entry.id === 'pat')
+  assert.deepEqual([step.state, step.input, step.askOrganization], ['todo', 'pat', { saved: ['example-org'] }])
+  assert.equal(setupSteps(ready).find((entry) => entry.id === 'pat').askOrganization, undefined, 'a known connection names its server')
+  for (const value of ['example-org', ' Example-Org ', 'https://dev.azure.com/example-org/Project', 'dev.azure.com/example-org']) assert.equal(cloudKey(value).toLowerCase(), 'https://dev.azure.com/example-org', value)
+  for (const value of ['', 'a b', 'https://tfs.example.com/x', 'https://dev.azure.com/', '-x']) assert.equal(cloudKey(value), '', value)
+  const storage = { getItem: () => JSON.stringify({ 'https://dev.azure.com/example-org': 'x', 'https://tfs.example.com/coll': 'y' }) }
+  assert.deepEqual(savedCloudOrganizations(storage), ['example-org'], 'cloud organizations only, never the token')
 })

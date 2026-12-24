@@ -431,7 +431,7 @@ Each Azure DevOps connection has a **role**: *Time tracking (Read & Write)* or *
 
 **Resources: remove a person, see who counts.** Capacity & time → Capacity shows who counts in the month and how many hours they have.
 
-**Connections in one table.** **My settings → Connections** is the one place for the Git storage, every Azure DevOps server and your tokens. The Tool Owner sets names, order, instructions, address, Mandatory or Optional, and whether Get started opens by itself. IDs: CON-258, CON-260, CON-261, NAV-102.
+**Connections in one table.** **My settings → Connections** is the one place for the Git storage, every Azure DevOps server and your tokens. The Tool Owner sets names, order, instructions, address, Mandatory or Optional, and whether Get started opens by itself. IDs: CON-258, CON-260, CON-261, NAV-102. Get started takes the Azure DevOps token also before the Git storage is connected (NAV-103).
 
 **Get started: enter it right there.** Paste the token of each connection directly in Get started.
 

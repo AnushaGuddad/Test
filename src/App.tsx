@@ -88,7 +88,7 @@ import { connectionPresets, presetsVersion, subscribePresets } from './connectio
 import { markTourSeen, readTourFlag, tourStartsByItself, tourSteps } from './guidedTour'
 import { pageDraws } from './pageSpeed'
 import { capacityContext, setAccessRoles, setAzureEmails } from './capacity'
-import { hasServerPat, loadServerPat } from './azureCredentials'
+import { hasServerPat, savedCloudOrganizations, loadServerPat } from './azureCredentials'
 import { ListCatalogContext, useSharedLists } from './useSharedLists'
 import { StoryHoursContext, useStoryHours } from './useStoryHours'
 import { RecordsSetupContext, useRecordsSetup, type RecordsSetupEnv } from './useRecordsSetup'
@@ -420,8 +420,19 @@ export default function App() {
     connections: connectionRows, tokens: connectionRows.filter((row) => row.type === 'ado' && (hasServerPat(row.key) || (row.timeWriting && Boolean(azure.pat.trim())))).map((row) => row.key), email: azure.creatorEmail.trim(),
     fetched: azure.items.length > 0 && !azure.isSample, sample: azure.isSample,
     region: my.me.name ? capacityContext(store.state).profiles?.[my.me.name]?.region : undefined, canManage: access.can('people.edit'),
-    fetchProblem: azure.fetchProblem?.kind,
+    fetchProblem: azure.fetchProblem?.kind, organizations: savedCloudOrganizations(),
   })
+  // NAV-103: a token saved before its connection was known is taken over once when the connection (or its preset) arrives,
+  // as if it was saved now: the connection is set up and the email is read. A refusal leaves the step open.
+  const earlyToken = useRef(false), awaitsConnection = steps.some((step) => step.askOrganization?.saved.length)
+  const timeWritingKey = connectionRows.find((row) => row.timeWriting)?.key ?? ''
+  useEffect(() => {
+    if (awaitsConnection) { earlyToken.current = true; return }
+    if (!earlyToken.current || !timeWritingKey) return
+    earlyToken.current = false
+    const token = loadServerPat(timeWritingKey)
+    if (token) azure.saveToken(timeWritingKey, token).catch(() => { /* the step stays open and takes a new token */ })
+  }, [awaitsConnection, timeWritingKey]) // eslint-disable-line react-hooks/exhaustive-deps
   const openSteps = requiredOpen(steps)
   const [guideOpen, setGuideOpen] = useState(false)
   // NAV-102: switched off for everyone in My settings → Connections: it then opens from the Setup button only.
