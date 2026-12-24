@@ -1051,6 +1051,7 @@ OVR-01 to OVR-08 ([retired](RETIRED-REQUIREMENTS.md)) describe the earlier Overv
 | DOC-16 | **Quick start**: `docs/QUICK-START.md` shall have three numbered sections: **1. Connect and set up** (Get started, work email, one PAT per server, Git storage, sample, local tokens, dev.azure.com-only writes), **2. Find your way around** (Home, menu, top bar buttons, Setup · n/3, ↻ Refresh, month, Person, theme, initial, ⟳ n running Background jobs, disabled-button reason), **3. Daily work** (Time Writing, My Tasks [Board], My dashboard: exact buttons, outlined pictures as TOUR-10), each linking its guide chapter (links land on headings), using only guide screenshots and `clip-first-steps` (DOC-13, DOC-14). It is the second Documentation tab; Getting started shows the clip and links to it. | T, I | S | UC-20 |
 | DOC-17 | The Documentation page shall group the document tabs under the phases of the V-model map in VALIDATION-PACKAGE.md §1.1, in phase order. | T | M | UC-20 |
 | DOC-28 | Retired requirements, with the test cases and design that cover only them, shall be kept in `docs/RETIRED-REQUIREMENTS.md`, not in the documents in force. | T | M | UC-20 |
+| DOC-29 | **Data flow**: `docs/DATA-FLOW.md`, shown on the Documentation page, shall have a chart of where the data comes from, where it is kept and where it goes, one numbered arrow per flow, and a table with one row per number: from, to, what, when. It names what is kept where, who can read it and what is never written. The chart is a file of the build. | T | S | UC-20 |
 
 ### 5.20 User interface (UI)
 
