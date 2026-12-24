@@ -513,7 +513,9 @@ Every section shows a **scope chip** that says whom a change affects.
 
 **My page usage** (My settings, off by default): counts how often you open each page. The counts stay in this browser.
 
-**My views** (My settings): your own read-only views. They appear under **Other views**.
+**My Playground** (menu): pages of your own that only you see — not the Tool Owner, not someone viewing the app as you. Everyone has it: choose **＋ Add page** in the group and pick a Table or Table + Insights, of your own rows or of an Azure DevOps query. They are saved to your own file in Git (`my-playground/<your work email>.json`), so they follow you to every computer; you need Git storage that can be written and your work email. The Tool Owner can move and rename the group in Admin → Pages & reports → Menu groups & pages but not remove it. IDs: PGB-90…PGB-97, LIM-800…LIM-802.
+
+**My views moved to My Playground**: on your first start of this version, each of your own views (My settings → My views) becomes a Table (Query) page in My Playground with the same name and query, and the My views section is gone. Views that cannot move yet (no Git storage, no work email) wait in My settings → My views, which says why; nothing is lost. IDs: PGB-94, PGB-95.
 
 **Delete a view of your own from its page**: **⋯** → **Delete this view…**. IDs: SET-19.
 

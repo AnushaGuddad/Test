@@ -149,7 +149,7 @@ for (const scheme of ['light', 'dark']) {
     const items = page.locator('.sidebar nav button:not(.nav-group)')
     const labelAt = async (index) => (await items.nth(index).innerText()).replace(/\s+/g, ' ').trim()
     for (const [index, label] of labels.entries()) {
-      if (/^⋯/.test(label)) continue
+      if (/^⋯/.test(label) || /\bnav-playground-add\b/.test((await items.nth(index).getAttribute('class')) ?? '')) continue // ＋ Add page of My Playground opens a pop-up, not a page
       assert.equal(await labelAt(index), label, `the menu changed during the walk: position ${index + 1} is no longer ${label}`)
       await items.nth(index).click(); await page.locator('header.topbar h1').waitFor(); await page.locator('.page-loading').waitFor({ state: 'detached' })
       counted.push([label, await uniform(page, label)])

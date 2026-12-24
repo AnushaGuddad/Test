@@ -55,12 +55,12 @@ test('PGB-03: the menu layout file is validated when read — bad groups, ids, e
 
 test('PGB-02, PGB-04: the menu groups — built-in ones in menu order (Settings not configurable, On-Demand accepting pages by default), then custom ones by their order; pages of a group by order then name (TC-PGB-03)', () => {
   const groups = menuGroups(emptyLayout())
-  assert.deepEqual(groups.map((group) => group.name), ['Data Insights', 'My Work', 'I&D Board', 'Release Details', 'Other views', 'On-Demand', 'Data & governance'])
-  assert.deepEqual(groups.filter((group) => group.acceptsPages).map((group) => group.id), ['on-demand'])
+  assert.deepEqual(groups.map((group) => group.name), ['Data Insights', 'My Work', 'I&D Board', 'Release Details', 'Other views', 'On-Demand', 'Data & governance', 'My Playground'])
+  assert.deepEqual(groups.filter((group) => group.acceptsPages).map((group) => group.id), ['on-demand', 'my-playground'], 'My Playground: everyone’s own pages (PGB-90)')
   assert.equal(builtInGroups.some((group) => group.name === 'Settings'), false)
   let { layout: next, quality } = layout()
   const second = addGroup(next, 'Audits'); next = second.layout
-  assert.deepEqual(menuGroups(next).map((group) => group.name), ['Data Insights', 'My Work', 'I&D Board', 'Release Details', 'Other views', 'On-Demand', 'Quality', 'Audits', 'Data & governance'], 'groups of your own follow On-Demand, as in the menu')
+  assert.deepEqual(menuGroups(next).map((group) => group.name), ['Data Insights', 'My Work', 'I&D Board', 'Release Details', 'Other views', 'On-Demand', 'Quality', 'Audits', 'Data & governance', 'My Playground'], 'groups of your own follow On-Demand, as in the menu')
   next = moveGroup(next, second.id, -1)
   assert.deepEqual(menuGroups(next).map((group) => group.name).slice(6, 8), ['Audits', 'Quality'], 'reordered')
   assert.deepEqual(pagesOfGroup(next, pages, quality).map((page) => page.id), ['supplier-issues'])
@@ -106,8 +106,8 @@ test('PGB-08…PGB-11: rights — Tool Owner, group co-owner, page co-owner and 
   assert.equal(addPageReason(lead, next, quality), '')
   for (const person of [keeper, other]) assert.equal(addPageReason(person, next, quality), 'Only a Tool Owner or a co-owner of the group “Quality” can add pages to it.')
   assert.equal(addPageReason(tool, next, 'data-insights'), '“Data Insights” does not accept added pages. A Tool Owner can turn this on in Admin → Pages & reports → Menu groups & pages.')
-  assert.deepEqual(groupsForAdding(lead, next).map((group) => group.name), ['Quality'])
-  assert.deepEqual(groupsForAdding(other, next), [])
+  assert.deepEqual(groupsForAdding(lead, next).map((group) => group.name), ['Quality', 'My Playground'])
+  assert.deepEqual(groupsForAdding(other, next).map((group) => group.name), ['My Playground'], 'everyone adds pages of their own (PGB-90)')
   // Rename, reorder, remove a page and name its co-owners: Tool Owner and the group co-owner.
   for (const person of [tool, lead]) assert.equal(pageMenuReason(person, next, 'supplier-issues'), '')
   for (const person of [keeper, other]) assert.match(pageMenuReason(person, next, 'supplier-issues'), /Only a Tool Owner or a co-owner of the group “Quality”/)
@@ -313,7 +313,7 @@ test('PGR-01, PGR-05: the person who adds a page is its first owner; its owners 
   assert.deepEqual(creatorFirst('Ana@Example.com', ['ben@example.com', 'ana@example.com']), ['ana@example.com', 'ben@example.com'])
   assert.deepEqual(creatorFirst('', ['ben@example.com']), ['ben@example.com'])
   const dialogs = readFileSync(new URL('../src/components/PageDialogs.tsx', import.meta.url), 'utf8')
-  assert.match(dialogs, /owners: addedPageOwners\(viewer\.email, owners\), \.\.\.contributeFrom\(contribute\)/, 'asked when the page is added (PGR-10)')
+  assert.match(dialogs, /owners: mine \? \[\] : addedPageOwners\(viewer\.email, owners\), \.\.\.\(mine \? \{\} : contributeFrom\(contribute\)\)/, 'asked when the page is added (PGR-10)')
   const page = readFileSync(new URL('../src/pages/OnDemandPage.tsx', import.meta.url), 'utf8')
   assert.match(page, /label: 'Page rights…'/, 'on the page, not in People & access')
   assert.match(page, /viewer\.manager \|\| rights\.owner \? ''/, 'its owners and the Tool Owner')
