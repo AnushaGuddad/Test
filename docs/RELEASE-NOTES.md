@@ -3300,7 +3300,7 @@ UI-STANDARDS §5 exception: the grid is a hand-built editable table in the full-
 
 PIR-82, PIR-83, PIR-84; PIR-36, PIR-37 changed; TC-PIR-82…84 (TC-PIR-84 UAT); DF-560…564; LIM-245…248; SM-350, SM-351.
 
-PR #465 by neurolooom-eng.
+PR #465 by ponkritz.
 
 ## v14.7.1 — 2026-11-26
 
@@ -3309,7 +3309,7 @@ PR #465 by neurolooom-eng.
 
 KB-155; DF-555; TC-PIR-80.
 
-PR #464 by neurolooom-eng.
+PR #464 by ponkritz.
 
 ## v14.7.0 — 2026-11-26
 
@@ -3319,13 +3319,13 @@ PR #464 by neurolooom-eng.
 DF-550…DF-554, SM-340, SM-341, LIM-235, LIM-236; TC-PIR-75…TC-PIR-79.
 - **Move sentences** (PIR-81): a line such as "Feature needs to be shifted to PI.27.1" (or "to be moved to the next PI", "carried forward to PI 27.1"; "will not be shifted" for No) is read as the Move to next PI answer with its reason, also without a "Moving to next PI" heading — so "Struggles: … / Learnings: … / Feature needs to be shifted to PI.27.1" is flagged and Convert… prefills Move = Yes.
 
-PR #463 by neurolooom-eng.
+PR #463 by ponkritz.
 
 ## v14.6.0 — 2026-11-26
 
 - **Time Writing: ⚙ opens the Month locks only, from the "last day" tile** (SET-36). On Time Writing the ⚙ Settings moved from the top right into the **Plan / Actuals: last day** tile, next to the date it sets, and opens only the **Month locks** of the month. Hour classification, Capacity, Setup per Epic and User Story templates stay on My Tasks [Board]'s ⚙ and in Admin. TC-SET-17, TC-SET-18.
 
-PR #462 by neurolooom-eng.
+PR #462 by ponkritz.
 
 ## v14.5.0 — 2026-11-26
 
@@ -3337,7 +3337,7 @@ PR #462 by neurolooom-eng.
 
 DF-545…DF-549, SM-335…SM-337, LIM-230…LIM-233; TC-EPS-10, TC-PIR-65…TC-PIR-68.
 
-PR #461 by neurolooom-eng.
+PR #461 by ponkritz.
 
 ## v14.4.0 — 2026-11-26
 
@@ -3346,7 +3346,7 @@ PR #461 by neurolooom-eng.
 
 DF-540, DF-541, SM-330, LIM-225, LIM-226; TC-PIR-64.
 
-PR #460 by neurolooom-eng.
+PR #460 by ponkritz.
 
 ## v14.3.1 — 2026-11-26
 
@@ -3355,7 +3355,7 @@ PR #460 by neurolooom-eng.
 
 DF-535, DF-536, LIM-220; TC-PIR-62, TC-PIR-63.
 
-PR #459 by neurolooom-eng.
+PR #459 by ponkritz.
 
 ## v14.3.0 — 2026-11-26
 
@@ -3365,7 +3365,7 @@ PR #459 by neurolooom-eng.
 
 DF-525…DF-530, SM-320…SM-322, LIM-215…LIM-219; TC-PIR-52…TC-PIR-61.
 
-PR #458 by neurolooom-eng.
+PR #458 by ponkritz.
 
 ## v14.2.0 — 2026-11-26
 
@@ -3376,7 +3376,7 @@ PR #458 by neurolooom-eng.
 
 DF-520, DF-521, LIM-210; TC-CAP-35, TC-ACT-23.
 
-PR #457 by neurolooom-eng.
+PR #457 by ponkritz.
 
 ## v14.1.0 — 2026-11-26
 
@@ -3385,7 +3385,7 @@ PR #457 by neurolooom-eng.
 
 DF-515…518, SM-310, LIM-205, LIM-206; TC-SET-17…20.
 
-PR #456 by neurolooom-eng.
+PR #456 by ponkritz.
 
 ## v14.0.0 — 2026-11-26
 
@@ -3396,7 +3396,7 @@ PR #456 by neurolooom-eng.
 
 DF-510, DF-511, DF-512, DF-318; SM-305, SM-306; LIM-200, LIM-201, LIM-202, LIM-99, LIM-172; TC-PIR-48, TC-PIR-49, TC-PIR-50, TC-PIR-51, TC-PIR-27; PIR-07, PIR-09, PIR-10, PIR-14, PIR-17, PIR-18, PIR-26, PIR-28, PIR-34, PIR-36, PIR-42.
 
-PR #455 by neurolooom-eng.
+PR #455 by ponkritz.
 
 ## v13.2.0 — 2026-11-26
 
@@ -3407,7 +3407,7 @@ PR #455 by neurolooom-eng.
 
 DF-505, DF-506, DF-507, DF-508, SM-300, SM-301, LIM-195, LIM-196; TC-STT-04, TC-STT-05, TC-STT-06.
 
-PR #454 by neurolooom-eng.
+PR #454 by ponkritz.
 
 ## v13.1.0 — 2026-11-26
 
@@ -3416,7 +3416,7 @@ PR #454 by neurolooom-eng.
 
 DF-500, SM-295, LIM-180, LIM-190; TC-BKL-42.
 
-PR #453 by neurolooom-eng.
+PR #453 by ponkritz.
 
 ## v13.0.0 — 2026-11-26
 
@@ -3429,7 +3429,7 @@ PR #453 by neurolooom-eng.
 
 DF-450, DF-451, DF-452, SM-260, KB-135, LIM-160, LIM-161, LIM-162; TC-SET-13, TC-SET-14, TC-SET-15, TC-SET-16; SET-31.
 
-PR #452 by neurolooom-eng.
+PR #452 by ponkritz.
 
 ## v12.9.0 — 2026-11-26
 
@@ -3438,7 +3438,7 @@ PR #452 by neurolooom-eng.
 
 DF-470…DF-477, SM-270…SM-273, LIM-170…LIM-173; TC-PIR-42…TC-PIR-47.
 
-PR #451 by neurolooom-eng.
+PR #451 by ponkritz.
 
 ## v12.8.0 — 2026-11-26
 
@@ -3452,7 +3452,7 @@ PR #451 by neurolooom-eng.
 
 DF-480, DF-481, DF-482, DF-483, SM-280, SM-281, LIM-175, LIM-176; TC-ACT-18…TC-ACT-22, TC-BKL-30.
 
-PR #450 by neurolooom-eng.
+PR #450 by ponkritz.
 
 ## v12.7.0 — 2026-11-26
 
@@ -3464,7 +3464,7 @@ PR #450 by neurolooom-eng.
 
 DF-490, DF-491, SM-285, LIM-180, LIM-181; TC-BKL-40, TC-BKL-41.
 
-PR #449 by neurolooom-eng.
+PR #449 by ponkritz.
 
 ## v12.6.0 — 2026-11-26
 
@@ -3474,7 +3474,7 @@ PR #449 by neurolooom-eng.
 
 DF-495, LIM-185; TC-ATM-24, TC-ATM-25.
 
-PR #448 by neurolooom-eng.
+PR #448 by ponkritz.
 
 ## v12.5.0 — 2026-11-26
 
@@ -3483,7 +3483,7 @@ PR #448 by neurolooom-eng.
 
 DF-405, DF-406; SM-243; LIM-158; TC-SET-11, TC-SET-12.
 
-PR #447 by neurolooom-eng.
+PR #447 by ponkritz.
 
 ## v12.4.0 — 2026-11-26
 
@@ -3493,7 +3493,7 @@ PR #447 by neurolooom-eng.
 
 DF-440, DF-441; TC-GIT-28, TC-GIT-29, TC-GIT-31.
 
-PR #446 by neurolooom-eng.
+PR #446 by ponkritz.
 
 ## v12.3.1 — 2026-11-26
 
@@ -3507,7 +3507,7 @@ PR #446 by neurolooom-eng.
 
 DF-420…DF-424, SM-250; TC-CON-90…TC-CON-95.
 
-PR #445 by neurolooom-eng.
+PR #445 by ponkritz.
 
 **Fixed**
 - **The PAT typed for Restore from Git goes to one server only** — Admin → Data & sharing → Shared setup in Git → Views in Git has **Server of this PAT** next to the PAT field; the PAT is used and saved only for that server, and restored connections on other servers stay without a PAT and are named (CON-141, CON-24; KB-131, review AR-005).
@@ -3517,12 +3517,12 @@ PR #445 by neurolooom-eng.
 
 DF-430…DF-433, SM-255…SM-258 (SM-05, SM-69, SM-79, R-02 updated); TC-CON-100…TC-CON-103, TC-GIT-35…TC-GIT-37.
 
-PR #445 by neurolooom-eng.
+PR #445 by ponkritz.
 
 **Documentation**
 - **Day-to-day demo deck** — `Demand-Planning-Demo-Day-to-Day.html` (repository root): one standalone, offline HTML presentation (26 slides, screenshots of synthetic sample data) for a live hands-on session: setup on each computer, the pages used every week, what a new app version or a new setup in Git looks like, and a hands-on checklist. Open it in a browser; arrow keys to move, F full screen, O overview, N speaker notes.
 
-PR #445 by neurolooom-eng.
+PR #445 by ponkritz.
 
 ## v12.3.0 — 2026-11-26
 
@@ -3531,14 +3531,14 @@ PR #445 by neurolooom-eng.
 
 TC-BKL-39.
 
-PR #444 by neurolooom-eng.
+PR #444 by ponkritz.
 
 **Added**
 - **Resource Mapping tile on Home** — when the On-Demand page named Resource Mapping exists and you may open it, Home shows a tile that opens it (NAV-55).
 
 TC-NAV-55.
 
-PR #444 by neurolooom-eng.
+PR #444 by ponkritz.
 
 ## v12.2.3 — 2026-11-26
 
@@ -3547,7 +3547,7 @@ PR #444 by neurolooom-eng.
 
 DF-404; TC-UPD-03.
 
-PR #443 by neurolooom-eng.
+PR #443 by ponkritz.
 
 ## v12.2.2 — 2026-11-26
 
@@ -3557,7 +3557,7 @@ PR #443 by neurolooom-eng.
 
 TC-PIR-38, TC-PIR-41.
 
-PR #442 by neurolooom-eng.
+PR #442 by ponkritz.
 
 ## v12.2.1 — 2026-11-26
 
@@ -3566,7 +3566,7 @@ PR #442 by neurolooom-eng.
 
 TC-PIR-40.
 
-PR #441 by neurolooom-eng.
+PR #441 by ponkritz.
 
 ## v12.2.0 — 2026-11-26
 
@@ -3576,7 +3576,7 @@ PR #441 by neurolooom-eng.
 
 DF-400…DF-403, SM-242; TC-PIR-38, TC-PIR-39, TC-UI-27.
 
-PR #440 by neurolooom-eng.
+PR #440 by ponkritz.
 
 ## v12.1.0 — 2026-11-26
 
@@ -3585,14 +3585,14 @@ PR #440 by neurolooom-eng.
 
 DF-397, DF-398, DF-399; TC-GIT-28, TC-GIT-29, TC-GIT-30.
 
-PR #439 by neurolooom-eng.
+PR #439 by ponkritz.
 
 ## v12.0.1 — 2026-11-26
 
 **Dependencies**
 - Updated within the current ranges: @types/react 19.3.0 → 19.3.1 and Electron 44.11.5 → 44.11.6 (with @electron-internal/extract-zip 1.0.9). `pnpm audit`: no known vulnerabilities before or after. oxlint stays at 1.94.0: 1.95.0 adds React rules that flag 11 places in existing code, to be taken up as their own change.
 
-PR #438 by neurolooom-eng.
+PR #438 by ponkritz.
 
 ## v12.0.0 — 2026-11-26
 
@@ -3605,7 +3605,7 @@ PR #438 by neurolooom-eng.
 
 DF-392, DF-393, DF-394, DF-395, DF-396; SM-240, SM-241; LIM-153…LIM-157; TC-CON-75…TC-CON-80, TC-GIT-24…TC-GIT-27, TC-SET-10.
 
-PR #437 by neurolooom-eng.
+PR #437 by ponkritz.
 
 ## v11.4.0 — 2026-11-25
 
@@ -3615,7 +3615,7 @@ PR #437 by neurolooom-eng.
 
 TC-BKL-37, TC-BKL-38.
 
-PR #436 by neurolooom-eng.
+PR #436 by ponkritz.
 
 ## v11.3.0 — 2026-11-25
 
@@ -3631,7 +3631,7 @@ PR #436 by neurolooom-eng.
 
 DF-390, DF-391, SM-232, LIM-152; TC-DPF-17, TC-DPF-18, TC-EPS-08, TC-EPS-09.
 
-PR #435 by neurolooom-eng.
+PR #435 by ponkritz.
 
 ## v11.2.0 — 2026-11-25
 
@@ -3640,7 +3640,7 @@ PR #435 by neurolooom-eng.
 
 DF-380, DF-381, SM-230, SM-231, LIM-150, LIM-151; TC-SET-09 (UAT), TC-CON-72, TC-CON-74.
 
-PR #434 by neurolooom-eng.
+PR #434 by ponkritz.
 
 ## v11.1.0 — 2026-11-25
 
@@ -3653,7 +3653,7 @@ PR #434 by neurolooom-eng.
 
 DF-370, DF-371, DF-372, DF-373, SM-220, LIM-140, LIM-141; TC-DPF-12…TC-DPF-16, TC-UI-26.
 
-PR #433 by neurolooom-eng.
+PR #433 by ponkritz.
 
 ## v11.0.0 — 2026-11-25
 
@@ -3670,7 +3670,7 @@ PR #433 by neurolooom-eng.
 
 DF-360, DF-361, DF-362 (DF-25, DF-95, DF-96, DF-110, DF-260, DF-301 updated); R-40, SM-210, SM-211; LIM-130; TC-NAV-54, TC-CON-73, TC-GIT-23, TC-MYD-15, TC-DPF-02, TC-EPS-07.
 
-PR #432 by neurolooom-eng.
+PR #432 by ponkritz.
 
 ## v10.48.0 — 2026-11-25
 
@@ -3682,7 +3682,7 @@ PR #432 by neurolooom-eng.
 
 DF-350…DF-353, SM-200…SM-202, R-33, LIM-120, LIM-121; TC-DSH-17…TC-DSH-23, TC-MYD-11.
 
-PR #431 by neurolooom-eng.
+PR #431 by ponkritz.
 
 ## v10.47.0 — 2026-11-25
 
@@ -3697,7 +3697,7 @@ PR #431 by neurolooom-eng.
 
 DF-340…DF-346, R-31, R-32, SM-195…SM-197, LIM-115, LIM-116; TC-OND-120…TC-OND-126, TC-OND-128, TC-OND-129, TC-OND-131…TC-OND-137.
 
-PR #430 by neurolooom-eng.
+PR #430 by ponkritz.
 
 ## v10.46.0 — 2026-11-25
 
@@ -3706,7 +3706,7 @@ PR #430 by neurolooom-eng.
 
 DF-337; SM-194; LIM-113; TC-PIR-37.
 
-PR #429 by neurolooom-eng.
+PR #429 by ponkritz.
 
 ## v10.45.0 — 2026-11-25
 
@@ -3717,7 +3717,7 @@ PR #429 by neurolooom-eng.
 
 DF-329, DF-330, DF-331, SM-188, SM-189, R-24, LIM-105, LIM-106; TC-LST-01…TC-LST-11.
 
-PR #427 by neurolooom-eng.
+PR #427 by ponkritz.
 
 ## v10.44.0 — 2026-11-25
 
@@ -3730,7 +3730,7 @@ PR #427 by neurolooom-eng.
 
 DF-335, DF-336; SM-192, SM-193, R-22, R-23; LIM-94, LIM-112; TC-PIR-34, TC-PIR-35 (UAT), TC-PIR-36, TC-PIR-06, TC-PIR-27.
 
-PR #426 by neurolooom-eng.
+PR #426 by ponkritz.
 
 ## v10.43.0 — 2026-11-25
 
@@ -3739,7 +3739,7 @@ PR #426 by neurolooom-eng.
 
 DF-324; TC-UI-25, TC-OND-103.
 
-PR #425 by neurolooom-eng.
+PR #425 by ponkritz.
 
 ## v10.42.0 — 2026-11-25
 
@@ -3755,7 +3755,7 @@ PR #425 by neurolooom-eng.
 
 DF-325, DF-326, DF-327, DF-328, SM-187; TC-CHT-60…TC-CHT-72, TC-GIT-21, TC-GIT-22.
 
-PR #424 by neurolooom-eng.
+PR #424 by ponkritz.
 
 ## v10.41.0 — 2026-11-25
 
@@ -3765,7 +3765,7 @@ PR #424 by neurolooom-eng.
 
 DF-323, DF-324, SM-186, LIM-103; TC-UI-20…TC-UI-24, TC-OND-103.
 
-PR #423 by neurolooom-eng.
+PR #423 by ponkritz.
 
 ## v10.40.0 — 2026-11-25
 
@@ -3774,7 +3774,7 @@ PR #423 by neurolooom-eng.
 
 DF-321, LIM-102; TC-UI-18, TC-UI-19.
 
-PR #422 by neurolooom-eng.
+PR #422 by ponkritz.
 
 ## v10.39.0 — 2026-11-25
 
@@ -3793,7 +3793,7 @@ PR #422 by neurolooom-eng.
 
 DF-315, DF-320, SM-185; KB-97, KB-98, KB-99, LIM-100, LIM-101, OI-19; TC-PIR-12, TC-PIR-14, TC-PIR-16, TC-PIR-18, TC-PIR-25, TC-PIR-28, TC-PIR-32, TC-PIR-33.
 
-PR #421 by neurolooom-eng.
+PR #421 by ponkritz.
 
 ## v10.38.0 — 2026-11-25
 
@@ -3802,7 +3802,7 @@ PR #421 by neurolooom-eng.
 
 DF-319, SM-184; TC-NAV-53.
 
-PR #420 by neurolooom-eng.
+PR #420 by ponkritz.
 
 ## v10.37.1 — 2026-11-25
 
@@ -3811,7 +3811,7 @@ PR #420 by neurolooom-eng.
 
 DF-315; KB-96, LIM-100; TC-PIR-13, TC-PIR-25, TC-PIR-32.
 
-PR #419 by neurolooom-eng.
+PR #419 by ponkritz.
 
 ## v10.37.0 — 2026-11-25
 
@@ -3824,7 +3824,7 @@ PR #419 by neurolooom-eng.
 
 TC-PIR-30, TC-PIR-31 (UAT), TC-PIR-22, TC-PIR-23, TC-PIR-24, TC-CON-71, TC-SET-06.
 
-PR #418 by neurolooom-eng.
+PR #418 by ponkritz.
 
 ## v10.36.0 — 2026-11-25
 
@@ -3838,7 +3838,7 @@ PR #418 by neurolooom-eng.
 
 DF-317, DF-318, SM-183, R-22; LIM-98, LIM-99; TC-PIR-13, TC-PIR-16, TC-PIR-27, TC-PIR-28, TC-PIR-29.
 
-PR #417 by neurolooom-eng.
+PR #417 by ponkritz.
 
 ## v10.35.0 — 2026-11-25
 
@@ -3850,7 +3850,7 @@ PR #417 by neurolooom-eng.
 
 DF-315, DF-316, SM-182, LIM-97; TC-PIR-25, TC-PIR-26 (UAT), TC-PIR-17.
 
-PR #416 by neurolooom-eng.
+PR #416 by ponkritz.
 
 ## v10.34.0 — 2026-11-25
 
@@ -3865,7 +3865,7 @@ PR #416 by neurolooom-eng.
 
 DF-313, DF-314, R-23, SM-181, LIM-96; TC-PIR-19…TC-PIR-24, TC-CON-71.
 
-PR #415 by neurolooom-eng.
+PR #415 by ponkritz.
 
 ## v10.33.0 — 2026-11-25
 
@@ -3883,7 +3883,7 @@ PR #415 by neurolooom-eng.
 
 DF-310, DF-311, DF-312, R-22, SM-180, LIM-94, LIM-95; TC-PIR-13…TC-PIR-18, TC-CON-70.
 
-PR #414 by neurolooom-eng.
+PR #414 by ponkritz.
 
 ## v10.32.0 — 2026-11-25
 
@@ -3895,13 +3895,13 @@ PR #414 by neurolooom-eng.
 
 DF-307, DF-308; SM-179; LIM-92; TC-OND-99, TC-OND-100, TC-OND-101, TC-OND-102.
 
-PR #413 by neurolooom-eng.
+PR #413 by ponkritz.
 
 ## v10.31.0 — 2026-11-25
 
 - **PI Review reads the team's two review formats** (PIR-12). "Learnings : / Struggles :" and "Learnings of the Feature / Struggles of the Feature" are split, with sub-points as bullets, numbers or one per line. The question "Whether the feature needs to be shifted to PI 26.4" is the Move heading for any PI number, and its answer (next line, after a colon or dash, or after a space when it starts with Yes / No / Partly) is shown with the PI, e.g. "Yes — two stories left · to PI 26.4".
 
-PR #412 by neurolooom-eng.
+PR #412 by ponkritz.
 
 ## v10.30.0 — 2026-11-25
 
@@ -3912,7 +3912,7 @@ PR #412 by neurolooom-eng.
 
 DF-303, DF-306; SM-177; LIM-89, LIM-91; TC-PIR-08, TC-PIR-10, TC-PIR-11 (UAT).
 
-PR #411 by neurolooom-eng.
+PR #411 by ponkritz.
 
 ## v10.29.0 — 2026-11-25
 
@@ -3926,7 +3926,7 @@ PR #411 by neurolooom-eng.
 
 DF-304, DF-305, R-21, SM-178, LIM-90; TC-CON-68 (UAT), TC-CON-69.
 
-PR #410 by neurolooom-eng.
+PR #410 by ponkritz.
 
 ## v10.28.0 — 2026-11-25
 
@@ -3938,7 +3938,7 @@ PR #410 by neurolooom-eng.
 
 DF-303; SM-177, R-05; LIM-89; TC-PIR-07…09.
 
-PR #409 by neurolooom-eng.
+PR #409 by ponkritz.
 
 ## v10.27.0 — 2026-11-25
 
@@ -3949,7 +3949,7 @@ PR #409 by neurolooom-eng.
 
 DF-301, DF-302; LIM-88; TC-QEM-10, TC-OND-98.
 
-PR #408 by neurolooom-eng.
+PR #408 by ponkritz.
 
 ## v10.26.0 — 2026-11-24
 
@@ -3962,24 +3962,24 @@ PR #408 by neurolooom-eng.
 
 DF-298, DF-299, DF-300; R-20, SM-175, SM-176; LIM-83, LIM-87; TC-PIR-01…06.
 
-PR #407 by neurolooom-eng.
+PR #407 by ponkritz.
 
 ## v10.25.1 — 2026-11-24
 
 **Documentation**
 - **User guide: What's new — 24 November 2026** — `docs/USER-GUIDE.md` has a new chapter after Contents that explains the changes of v10.18.1 to v10.25.0 for users, by area (Tool Validations, Release pages, Bulk creation Epics and Admin, Windchill export pages, CP): what each does, where to find it, the steps and any one-time setup. Shown on the Documentation page. Nothing in the app changes (DOC-12).
 
-PR #406 by neurolooom-eng.
+PR #406 by ponkritz.
 
 ## v10.25.0 — 2026-11-24
 
 - **CP: Selected month / All months** (QV-72). The CP Release page has the same toggle as the other Release pages: All months lists every release container with a QA/QE signature in any month; the counts, Pulse Check and the Monthly pack stay the header month's.
 
-PR #405 by neurolooom-eng.
+PR #405 by ponkritz.
 
 - **Windchill export pages: ⋯ → Upload latest export…** (CON-108). An existing Windchill export page (S&S IT, ECP, …) takes a newer CSV export from its ⋯ menu; the page, its name and its setup stay, and the import is listed in Background jobs. The ↻ button still does the same.
 
-PR #405 by neurolooom-eng.
+PR #405 by ponkritz.
 
 ## v10.24.0 — 2026-11-24
 
@@ -3993,13 +3993,13 @@ PR #405 by neurolooom-eng.
 
 DF-296, DF-297, SM-174, LIM-81, LIM-82; TC-TVL-32, TC-TVL-33, TC-TVL-09, TC-TVL-18, TC-TVL-28, TC-QV-43. A deliberate exception to UI-STANDARDS §10 (1) and (3): the Tool Validations page has no Releases table and no Show.
 
-PR #404 by neurolooom-eng.
+PR #404 by ponkritz.
 
 ## v10.23.0 — 2026-11-24
 
 - **Release pages: a Selected month / All months toggle** (QV-71). DP, IOCC, Content, Tool Validations, S&S IT, ECP, the Windchill pages and custom streams show the period as a toggle **Selected month | All months** instead of a drop-down that repeated the month already shown in the top bar.
 
-PR #403 by neurolooom-eng.
+PR #403 by ponkritz.
 
 ## v10.22.0 — 2026-11-24
 
@@ -4009,7 +4009,7 @@ PR #403 by neurolooom-eng.
 
 DF-292, SM-170, LIM-77; TC-TVL-26, TC-TVL-27 (UAT).
 
-PR #402 by neurolooom-eng.
+PR #402 by ponkritz.
 
 **Added**
 - **Tool Validations: the category of a source** (TVL-32) — **Setup → Sources → ＋ Add source…** asks a required **Category**: **Tool List** or **Validation Documents**. Only a Tool List source feeds the master list (Merge into master list…). A Validation Documents source keeps its own tab, listing its rows with every column of the source (no field mapping needed), and never adds to or changes the master list. The category is shown in Setup → Sources and changed in the source's **Edit mapping…**: changed to Validation Documents, the source stops feeding the master list and the tools it fed stay, marked **Not in source now** (nothing is deleted). Stored as `category` on the source in `tool-validations.json`; a source without it reads as a Tool List, so the sources added before behave as before. Read from the product owner's "when a user adds a tab – ask them if it's validation documents or Tools List. And only if they categorize it as Tools List use it for Master List" ("Add source + queries").
@@ -4017,7 +4017,7 @@ PR #402 by neurolooom-eng.
 
 DF-295, SM-173, LIM-80; TC-TVL-29, TC-TVL-30, TC-TVL-31 (UAT).
 
-PR #402 by neurolooom-eng.
+PR #402 by ponkritz.
 
 **Changed**
 - **Tool Validations, Azure tab: Validation Documents** (TVL-31, TVL-22, TVL-21) — the Signed documents query's table is now **Validation Documents**: one row per document, **including the documents whose Parent is not a tool of the Tools query** (e.g. a retired tool), which used to sit in a separate "Not linked to a tool" table (removed). It starts with **Tool** — the Parent's name: the tool's name and version from the Tools query, else the Parent's title read from Azure DevOps by its ID —, **Parent ID** and **Tool List (Azure)** (*Listed* or **Not in Tool List (Azure)**). Those documents are listed, **not counted** and not added to the master list; ⓘ What was counted and the table's ⓘ say so. Read from the product owner's "Name it as Validation Documents. And it should take the name of the parent Name" and "keep them in the Validation Docs, but don't do anything to the master list".
@@ -4026,7 +4026,7 @@ PR #402 by neurolooom-eng.
 
 DF-294, SM-172, LIM-79; TC-TVL-28, TC-TVL-18 (UAT).
 
-PR #402 by neurolooom-eng.
+PR #402 by ponkritz.
 
 ## v10.21.0 — 2026-11-24
 
@@ -4038,7 +4038,7 @@ PR #402 by neurolooom-eng.
 DF-264; TC-TVL-03, TC-TVL-20.
 - **Tool Validations two queries: every signed document counts** (TVL-21, LIM-72). Confirmed by the product owner: every document the Signed documents query returns is counted, whatever its work item type. Unlike CP, which counts only Artifacts and Documents.
 
-PR #401 by neurolooom-eng.
+PR #401 by ponkritz.
 
 **Added**
 - **Tool Validations: highlight tools by due date** — the **Master list** and the **Expiry list** tint each tool's row in the colour of its due date band, with the band named in the Due date cell ("≤ 30 days", "Overdue / today") and a legend above the table, so it is not shown by colour alone; an overdue tool is in the band with the fewest days, the narrowest band wins, a tool whose due date is the 24-month default (validation date + 24 months) is highlighted by that date, a tool without a due date is not (TVL-28, TVL-06).
@@ -4046,7 +4046,7 @@ PR #401 by neurolooom-eng.
 
 DF-291, SM-169, LIM-76; TC-TVL-24, TC-TVL-25.
 
-PR #401 by neurolooom-eng.
+PR #401 by ponkritz.
 
 **Added**
 - **Tool Validations — add an existing page as a tab** — Setup → Tabs → **＋ Add existing page as tab…** lists the On-Demand pages (Table, Table + Insights, On-Demand Dashboard) that are hidden from the menu and not a tab yet — a page kept hidden when its tab was removed, or left behind when an older app version dropped the tabs (LIM-70) — and makes the chosen one a tab again, with its data; once a tab it leaves the list. Same rights as ＋ Add tab… (TVL-24).
@@ -4055,20 +4055,20 @@ PR #401 by neurolooom-eng.
 
 TVL-16, TVL-17, TVL-18, TVL-24, TVL-25, TVL-26, PGB-03; DF-288, DF-289, DF-290; SM-164, SM-168; LIM-70, LIM-71, LIM-75; TC-TVL-11 (UAT), TC-TVL-21, TC-TVL-22, TC-TVL-23.
 
-PR #401 by neurolooom-eng.
+PR #401 by ponkritz.
 
 ## v10.20.0 — 2026-11-24
 
 - **Tool Validations: the count cards are on the Master list tab only, as Validations** (TVL-23). The month's cards no longer sit above every tab of the Tool Validations page; they show on the **Master list** tab, named **Validations in {Month}**, **Completed validations** and **Supported validations**, with ⓘ What was counted. The other Release pages are unchanged.
 
-PR #400 by neurolooom-eng.
+PR #400 by ponkritz.
 
 **Changed**
 - **Tool Validations counts from two queries** — the counting of Tool Validations changes when a second query is set up: the stream reads a **Tools** query (one row per tool: the master list and **Completed**) and a **Signed documents** query (one row per document, its Parent the tool, with approver slots: **Supported**) as two connections of the stream. A tool is a **Completed tool validation** in a month when its **completion date** falls in it — **Changed Date** (the last updated date) by default, or another date column of the Tools query chosen under Admin → Streams → Stream mapping → **Tool Validations queries** (saved in the shared settings in Git; Changed Date moves on any edit). A tool is a **Supported tool validation** when any document under it has a qualifying Quality-role signature dated in the month — CP's rule (role allowlist, a name and a date in the same approver slot, UTC). Documents whose Parent is no tool are listed as **Not linked to a tool** and not counted. The Stream mapping has a **Tool Validations · Signed documents** row with **Add query**; the panel shows which connection is which (chosen, or found by its name or columns). The Azure tab shows the month's Releases with Completed and Supported, Source data of both queries and the unlinked documents; Pulse Check, the Monthly pack and the cumulative chart use the new counts. **With one Tool Validations connection the counts stay as before** (TVL-19, TVL-20, TVL-21, TVL-22, QV-64, TVL-04, TVL-13, TVL-14).
 
 Older app versions read one connection only (LIM-73); Changed Date moves on any edit (LIM-72). DF-285, DF-286; SM-165; TC-TVL-14…TC-TVL-18.
 
-PR #400 by neurolooom-eng.
+PR #400 by ponkritz.
 
 ## v10.19.0 — 2026-11-24
 
@@ -4077,14 +4077,14 @@ PR #400 by neurolooom-eng.
 
 DF-144; TC-QV-43, TC-QV-50.
 
-PR #399 by neurolooom-eng.
+PR #399 by ponkritz.
 
 ## v10.18.1 — 2026-11-24
 
 - **Bulk creation Epics: a shared Epic is saved straight to Git** (QV-59). In Admin → Stream options → Bulk creation Epics, **Save to Git** on a shared Epic commits it to the shared planning data in Git at once, with no separate Save to Git step. It shows Saved or why it failed. Without a writable Git connection (not connected, read-only token, synthetic sample loaded) the shared field is disabled and says why. Your own Epic works as before.
 - **A missing bulk creation Epic needs attention** (ADM-05). Admin → Overview lists *{stream} bulk creation Epic is not set* under **Attention** instead of Optional, because that stream's Create Features stays disabled until it is mapped.
 
-PR #398 by neurolooom-eng.
+PR #398 by ponkritz.
 
 ## v10.18.0 — 2026-11-24
 
@@ -4094,7 +4094,7 @@ PR #398 by neurolooom-eng.
 
 Older app versions drop the tabs and such dashboard blocks when they save (LIM-70); the dashboards' Status uses the team default window (LIM-71). DF-283, DF-284; SM-164; TC-TVL-10…TC-TVL-13.
 
-PR #397 by neurolooom-eng.
+PR #397 by ponkritz.
 
 ## v10.17.0 — 2026-11-24
 
@@ -4106,7 +4106,7 @@ PR #397 by neurolooom-eng.
 
 DF-275; TC-TVL-03, TC-TVL-05, TC-TVL-07, TC-TVL-09, TC-QV-43.
 
-PR #396 by neurolooom-eng.
+PR #396 by ponkritz.
 
 ## v10.16.1 — 2026-11-24
 
@@ -4115,7 +4115,7 @@ PR #396 by neurolooom-eng.
 
 TC-CAP-01.
 
-PR #395 by neurolooom-eng.
+PR #395 by ponkritz.
 
 ## v10.16.0 — 2026-11-24
 
@@ -4128,7 +4128,7 @@ PR #395 by neurolooom-eng.
 
 DF-282, SM-163, LIM-69; TC-DPF-09, TC-DPF-10, TC-DPF-11.
 
-PR #394 by neurolooom-eng.
+PR #394 by ponkritz.
 
 **Changed**
 - **Tool Validations: Setup tab** — the Master list tab keeps the expiry tiles, the window "Expiring in the next N days", the Validation expiry table and the master list (＋ Add tool…); **Sources** (＋ Add source…, Edit mapping…, Merge into master list…, Remove) and **Team settings** (Edit…) move to a new **Setup** tab, the last one, after Azure and the source tabs. Everyone sees Setup; those who may not change it see the buttons disabled with the reason, as before. A source added there gets its tab at once; texts now point to Setup → Sources. Remembered tabs open as before (TVL-14, TVL-01, TVL-09, TVL-11).
@@ -4138,7 +4138,7 @@ PR #394 by neurolooom-eng.
 
 DF-275; TC-TVL-09, TC-TVL-07, TC-TVL-06, TC-TVL-05, TC-QV-43.
 
-PR #394 by neurolooom-eng.
+PR #394 by ponkritz.
 
 ## v10.15.1 — 2026-11-24
 
@@ -4148,7 +4148,7 @@ PR #394 by neurolooom-eng.
 
 DF-270, DF-271, SM-151, LIM-67; TC-GIT-18, TC-GIT-19, TC-GIT-20.
 
-PR #393 by neurolooom-eng.
+PR #393 by ponkritz.
 
 ## v10.15.0 — 2026-11-24
 
@@ -4158,7 +4158,7 @@ PR #393 by neurolooom-eng.
 
 DF-110, DF-280, SM-161; TC-QV-40, TC-ADM-03, TC-DPF-04, TC-CNB-01.
 
-PR #392 by neurolooom-eng.
+PR #392 by ponkritz.
 
 ## v10.14.0 — 2026-11-24
 
@@ -4168,7 +4168,7 @@ PR #392 by neurolooom-eng.
 
 DF-275; TC-TVL-09, TC-TVL-07 (UAT), TC-TVL-03, TC-QV-43, TC-QV-27.
 
-PR #391 by neurolooom-eng.
+PR #391 by ponkritz.
 
 ## v10.13.0 — 2026-11-24
 
@@ -4177,7 +4177,7 @@ PR #391 by neurolooom-eng.
 
 TC-TVL-07.
 
-PR #390 by neurolooom-eng.
+PR #390 by ponkritz.
 
 **Added**
 - **Pulse Check → Year: Completed releases, cumulative** — with Period = Year, a panel after the period table with one chart: a line per stream adding up its Completed releases from January, an All streams line and a column per month with the month's sum, switched with Per stream, All streams and Month sum (kept per person in the personal views, entry `pulse-cumulative`). Each month counts exactly as its Month tab does (DP's Completed Releases, IOCC's and CP's Completed, Content's releases, Tool Validations' tools, custom streams, the Windchill exports' releases dated in the month and the counts an Admin entered), so December's running total of a stream is the sum of its Month tabs; the Year row counts each release once, and ⓘ says why December can be higher. Months after the current one are empty. Below the chart, each month's count per stream with the Month total and the Cumulative total, with Export; streams not counted (QV-66) have no line and are not in the sums (QV-68, QV-69).
@@ -4186,7 +4186,7 @@ PR #390 by neurolooom-eng.
 
 DF-268, DF-269, SM-150, LIM-66; TC-QV-49 (UAT), TC-MYD-10.
 
-PR #390 by neurolooom-eng.
+PR #390 by ponkritz.
 
 ## v10.12.0 — 2026-11-24
 
@@ -4197,7 +4197,7 @@ PR #390 by neurolooom-eng.
 
 DF-267, SM-149, LIM-65; TC-QV-47 (UAT), TC-QV-48.
 
-PR #389 by neurolooom-eng.
+PR #389 by ponkritz.
 
 ## v10.11.0 — 2026-11-24
 
@@ -4206,7 +4206,7 @@ PR #389 by neurolooom-eng.
 
 TC-NAV-52.
 
-PR #388 by neurolooom-eng.
+PR #388 by ponkritz.
 
 **Added**
 - **Tool Validations master list** — the Tool Validations page gets the tabs **Validation expiry** and **Master list**. The master list is kept in the Git data repository (`tool-validations.json`, schema 1, validated strictly when read, saved queued and merged with the save time and user, GIT-17) and keeps every validated tool once it is listed: the tools of the Tool Validations query are appended whenever its data is fetched; another Azure DevOps query, an imported Windchill export or a Table page kept by hand are added as sources and brought in with **Merge into master list…** after a preview. The same tool from two sources is one entry (name — case, spaces and punctuation ignored — and version); a tool that leaves its source stays, marked "Not in source now" (TVL-01…TVL-05).
@@ -4215,7 +4215,7 @@ PR #388 by neurolooom-eng.
 
 DF-263…DF-266, SM-148, LIM-64; TC-TVL-01…TC-TVL-08.
 
-PR #388 by neurolooom-eng.
+PR #388 by ponkritz.
 
 ## v10.10.1 — 2026-11-24
 
@@ -4224,7 +4224,7 @@ PR #388 by neurolooom-eng.
 
 TC-GIT-17.
 
-PR #387 by neurolooom-eng.
+PR #387 by ponkritz.
 
 ## v10.10.0 — 2026-11-24
 
@@ -4236,7 +4236,7 @@ PR #387 by neurolooom-eng.
 
 DF-262, SM-147; TC-GIT-16, TC-GIT-06.
 
-PR #386 by neurolooom-eng.
+PR #386 by ponkritz.
 
 ## v10.9.0 — 2026-11-24
 
@@ -4251,7 +4251,7 @@ PR #386 by neurolooom-eng.
 
 DF-261, SM-146, LIM-51; TC-DOC-04, TC-DOC-01, TC-NAV-48, TC-CSP-01.
 
-PR #385 by neurolooom-eng.
+PR #385 by ponkritz.
 
 ## v10.8.0 — 2026-11-24
 
@@ -4262,7 +4262,7 @@ PR #385 by neurolooom-eng.
 
 DF-257…DF-260, SM-144, SM-145, LIM-63; TC-MYD-07 (UAT), TC-MYD-08, TC-MYD-09.
 
-PR #384 by neurolooom-eng.
+PR #384 by ponkritz.
 
 ## v10.7.0 — 2026-11-24
 
@@ -4276,7 +4276,7 @@ PR #384 by neurolooom-eng.
 
 DF-255, DF-256, SM-143, LIM-62; TC-UI-13…TC-UI-17, TC-BKL-36.
 
-PR #383 by neurolooom-eng.
+PR #383 by ponkritz.
 
 ## v10.6.0 — 2026-11-24
 
@@ -4291,7 +4291,7 @@ PR #383 by neurolooom-eng.
 
 DF-254, LIM-61; TC-CHT-58, TC-CHT-59.
 
-PR #382 by neurolooom-eng.
+PR #382 by ponkritz.
 
 ## v10.5.0 — 2026-11-24
 
@@ -4307,7 +4307,7 @@ PR #382 by neurolooom-eng.
 
 OND-73, OND-75, OND-78…OND-80 changed or retired (OND-74, OND-77, OND-80 retired); DF-220, DF-221, DF-250…DF-253; SM-120, SM-121, SM-140…SM-142; LIM-44, LIM-60; TC-OND-60 and TC-OND-63 retired, TC-OND-90…TC-OND-97.
 
-PR #381 by neurolooom-eng.
+PR #381 by ponkritz.
 
 **Added**
 - **Resizable KPI cards** — the KPI cards of an Insights tab sit on the 12-column chart grid, 3 × 3 each in a row above the charts as before; the owners size them with Size… or in Arrange charts (saved to Git) and move them among the charts, every viewer resizes them for themselves, and the number grows with the card (CHT-51, CHT-52, CHT-54).
@@ -4322,7 +4322,7 @@ PR #381 by neurolooom-eng.
 
 DF-226, DF-227, SM-125, LIM-46, LIM-47; TC-CHT-38…TC-CHT-42.
 
-PR #381 by neurolooom-eng.
+PR #381 by ponkritz.
 
 **Added**
 - **Narratives** — a new chart type **Narrative (text)** on the Insights tab and block type on On-Demand Dashboards: sentences in plain text about a measure (Count, Sum, Average … of a column, one currency at a time), over the same rows as the charts (the filter row or the dashboard's period, then its own filters), deterministic, without AI or any request (CHT-60, CHT-69).
@@ -4332,7 +4332,7 @@ PR #381 by neurolooom-eng.
 
 DF-240…DF-243, SM-130, LIM-50; TC-CHT-50…TC-CHT-57.
 
-PR #381 by neurolooom-eng.
+PR #381 by ponkritz.
 
 ## v10.4.0 — 2026-11-24
 
@@ -4351,7 +4351,7 @@ PR #381 by neurolooom-eng.
 DF-224, DF-225, SM-124, LIM-45, KB-87; TC-CAP-30, TC-CAP-31, TC-CAP-32, TC-CAP-33, TC-CAP-34.
 - A person with a leaving date still to come stays **Active** until that date ("Active since … · leaves on …") (CAP-58).
 
-PR #380 by neurolooom-eng.
+PR #380 by ponkritz.
 
 ## v10.3.0 — 2026-11-23
 
@@ -4361,7 +4361,7 @@ PR #380 by neurolooom-eng.
 
 DF-214, SM-116, LIM-40; TC-CHT-32, TC-CHT-33.
 
-PR #379 by neurolooom-eng.
+PR #379 by ponkritz.
 
 **Added**
 - **Chart grid: resize and drag to move** — charts on the Insights tab, On-Demand Dashboards and Team overview → Streams now sit on a 12-column grid with rows of about 40 px instead of the ⅓ / ½ / ⅔ / Full snapping: a chart is 2…12 columns wide and any number of rows high (at least 3 × 5; a summary table 4 × 4), its size shown as "8 × 6"; the others move out of the way and gaps close upward. The page's owners (a dashboard's builders) click **Arrange charts** (Dashboard: ⋯ → **Arrange on the page**): the grid's lines show and they drag a chart by ⠿ to another place or by its corner to another size — or use the keyboard (arrows on ⠿ move, arrows on the corner resize, Shift + arrows on the corner move) — and the layout is saved to Git for everyone. Everyone can still resize a chart for themselves (now by columns and rows) but not move it; on a phone every chart is full width. The sizes of before map exactly onto the grid, so nothing changes until someone arranges (CHT-43…CHT-50).
@@ -4371,7 +4371,7 @@ PR #379 by neurolooom-eng.
 
 DF-215, SM-117, LIM-41; TC-CHT-34…TC-CHT-37.
 
-PR #379 by neurolooom-eng.
+PR #379 by ponkritz.
 
 **Added**
 - **Export PDF… of the Insights and of On-Demand Dashboards** — in the ⋯ of the Insights heading and in a dashboard's page ⋯ (OND-68). The pop-up picks the charts (all, or a selection, KPI cards included), whether the active filters apply (stated under the title), A4 or Letter, portrait or landscape, and the footer's date and / or time of the export; the footer always shows the page name and "Page n of m" (OND-69, OND-71). The charts are the ones on screen, as vector graphics at their size, on white paper and never split over two pages; the date and time are in your own time zone, e.g. "24 Nov 2026, 14:32 CET"; "Sample data" in Sample (OND-70, OND-71, OND-67).
@@ -4379,7 +4379,7 @@ PR #379 by neurolooom-eng.
 
 DF-218, DF-219, SM-119, LIM-43; TC-OND-55…TC-OND-59.
 
-PR #379 by neurolooom-eng.
+PR #379 by ponkritz.
 
 **Added**
 - **Live | Sample on table pages** — every table page (Table and Table + Insights, CoNQ included) has **Data: Live | Sample** first in its page actions, per person and remembered (personal views, else this browser), Live by default. **Sample** shows 50 made-up rows generated from the page's own columns (Dropdown / Multi-select options, realistic numbers, amounts in the column's currency, dates of the last 12 months, short phrases; IDs SAMPLE-0001…), the same for the same column setup and new when a column or its options change (OND-63, OND-64).
@@ -4387,7 +4387,7 @@ PR #379 by neurolooom-eng.
 
 DF-216, DF-217, SM-118, LIM-42; TC-OND-51…TC-OND-54.
 
-PR #379 by neurolooom-eng.
+PR #379 by ponkritz.
 
 **Added**
 - **Publish standalone HTML…** — the Tool Owner and a page's co-owners can publish any table page (CoNQ included) as one self-contained, offline `.html` file: "Published by {name} on {date, time, zone}", the filters of the charts, the Insights charts and KPI cards, and every row that is not hidden with sort and search (OND-73, OND-74, OND-80). A pop-up first warns that the file contains every row of the page. Never from Sample (OND-75).
@@ -4396,7 +4396,7 @@ PR #379 by neurolooom-eng.
 
 DF-220…DF-223, SM-120…SM-123, LIM-44; TC-OND-60…TC-OND-65.
 
-PR #379 by neurolooom-eng.
+PR #379 by ponkritz.
 
 ## v10.2.0 — 2026-11-23
 
@@ -4414,7 +4414,7 @@ PR #379 by neurolooom-eng.
 
 DF-207…DF-210, SM-114, LIM-38, KB-84…KB-86; TC-CHT-22…TC-CHT-31.
 
-PR #378 by neurolooom-eng.
+PR #378 by ponkritz.
 
 **Added**
 - **Build On-Demand Dashboards** — a permission of its own in Role rights (On-Demand group; Allow, Deny or Not set; Tool Owner by default) that builds every On-Demand Dashboard: blocks, tabs and filters. "Set up On-Demand pages" no longer builds dashboards (it keeps the table pages); the page's and its group's co-owners still build theirs. The roles file is now permissions 6: an older file gives the new right to a listed Tool Owner only (CON-107, DSH-09).
@@ -4426,7 +4426,7 @@ PR #378 by neurolooom-eng.
 
 DF-211, DF-212, DF-213, SM-115, LIM-39; TC-DSH-13, TC-DSH-14, TC-DSH-15, TC-DSH-16.
 
-PR #378 by neurolooom-eng.
+PR #378 by ponkritz.
 
 **Changed**
 - **Co-owners from the Azure DevOps team** — the page and group co-owner lists also offer the members of the Time Writing team, read once when the app starts (after the start fetch) and kept for the session, so a colleague without fetched work can be picked without opening People & roles first; a refused read offers the others silently (PGB-21, PGB-18, CAP-30).
@@ -4436,7 +4436,7 @@ PR #378 by neurolooom-eng.
 
 DF-203…DF-206, SM-113, LIM-37; TC-GIT-14, TC-GIT-15, TC-PGB-16, TC-OND-50.
 
-PR #378 by neurolooom-eng.
+PR #378 by ponkritz.
 
 ## v10.1.0 — 2026-11-23
 
@@ -4450,7 +4450,7 @@ PR #378 by neurolooom-eng.
 
 DF-196…DF-202, SM-112, LIM-36, KB-83; TC-CHT-13…TC-CHT-21, TC-OND-49, TC-DSH-12.
 
-PR #377 by neurolooom-eng.
+PR #377 by ponkritz.
 
 ## v10.0.0 — 2026-11-23
 
@@ -4459,7 +4459,7 @@ PR #377 by neurolooom-eng.
 
 DF-193, DF-194, DF-195, SM-111, LIM-35; TC-OND-46…48.
 
-PR #376 by neurolooom-eng.
+PR #376 by ponkritz.
 
 **What to do:** update the app on every computer (web and desktop) first; then a Tool Owner converts each table page that several people fill at the same time with **Convert to row files…** (on the page, or **Convert…** in Admin → Pages & menu). App versions before this one cannot open a converted page.
 
@@ -4475,7 +4475,7 @@ PR #376 by neurolooom-eng.
 
 DF-178…DF-183, SM-106…SM-109, LIM-24, LIM-25, LIM-27, LIM-28, LIM-29; TC-OND-26…TC-OND-34, TC-PGB-15, TC-GIT-13.
 
-PR #376 by neurolooom-eng.
+PR #376 by ponkritz.
 
 ## v9.16.0 — 2026-11-23
 
@@ -4484,7 +4484,7 @@ PR #376 by neurolooom-eng.
 
 DF-190, DF-191, DF-192, SM-110, LIM-35, OI-18; TC-OND-40…45.
 
-PR #375 by neurolooom-eng.
+PR #375 by ponkritz.
 
 ## v9.15.0 — 2026-11-23
 
@@ -4499,7 +4499,7 @@ PR #375 by neurolooom-eng.
 
 DF-173…DF-177, SM-105, LIM-25, LIM-26; TC-GIT-11, TC-GIT-12, TC-PGB-12, TC-PGB-13, TC-PGB-14.
 
-PR #374 by neurolooom-eng.
+PR #374 by ponkritz.
 
 ## v9.14.0 — 2026-11-23
 
@@ -4511,7 +4511,7 @@ PR #374 by neurolooom-eng.
 
 DF-163, DF-164, DF-165, SM-102, LIM-23; TC-CHT-01…12.
 
-PR #373 by neurolooom-eng.
+PR #373 by ponkritz.
 
 **Changed — how you work on the On-Demand pages: every save now goes straight to Git**
 - **A row opens in a drawer** — on CoNQ and every Table / Table + Insights page, a click on a row (or Enter / Space on it) opens the row on the right: its ID, key, who added it and when, every value with its column's description, and its History; ‹ › move to the previous / next row in the table's order; Escape, × or a click beside it close it and the focus goes back to the row. On a phone it takes the full width (OND-27).
@@ -4523,7 +4523,7 @@ PR #373 by neurolooom-eng.
 
 DF-166, DF-167, DF-168; KB-80, KB-81, LIM-24; TC-OND-21…25. UI-STANDARDS: the Drawer is a new component type (deliberate exception, to be added to the standard).
 
-PR #373 by neurolooom-eng.
+PR #373 by ponkritz.
 
 ## v9.13.0 — 2026-11-23
 
@@ -4537,12 +4537,12 @@ DF-160, DF-161, DF-162, SM-101, LIM-22; TC-DSH-01…11.
 **Backlog**
 - Six follow-ups for custom streams are recorded as OI-17 (parked by the product owner).
 
-PR #372 by neurolooom-eng.
+PR #372 by ponkritz.
 
 **Changed**
 - **Space between charts** — the charts and tables on an On-Demand page's Insights tab, and the blocks of an On-Demand Dashboard, now have the same 18 px gap above and below as beside each other, instead of touching (OND-11).
 
-PR #372 by neurolooom-eng.
+PR #372 by ponkritz.
 
 ## v9.12.0 — 2026-11-23
 
@@ -4556,7 +4556,7 @@ PR #372 by neurolooom-eng.
 
 DF-158, DF-159, SM-100, LIM-21; TC-PGB-01…11.
 
-PR #371 by neurolooom-eng.
+PR #371 by ponkritz.
 
 ## v9.11.0 — 2026-11-23
 
@@ -4567,7 +4567,7 @@ PR #371 by neurolooom-eng.
 
 DF-155, DF-156, DF-157, SM-99, LIM-20; TC-STR-01…07.
 
-PR #370 by neurolooom-eng.
+PR #370 by ponkritz.
 
 ## v9.10.1 — 2026-11-23
 
@@ -4576,7 +4576,7 @@ PR #370 by neurolooom-eng.
 
 TC-CON-66.
 
-PR #369 by neurolooom-eng.
+PR #369 by ponkritz.
 
 ## v9.10.0 — 2026-11-23
 
@@ -4591,7 +4591,7 @@ PR #369 by neurolooom-eng.
 
 DF-152, DF-153, DF-154, SM-98, LIM-19; TC-OND-16…20.
 
-PR #368 by neurolooom-eng.
+PR #368 by ponkritz.
 
 ## v9.9.0 — 2026-11-23
 
@@ -4600,7 +4600,7 @@ PR #368 by neurolooom-eng.
 
 TC-CON-65.
 
-PR #367 by neurolooom-eng.
+PR #367 by ponkritz.
 
 ## v9.8.0 — 2026-11-23
 
@@ -4609,7 +4609,7 @@ PR #367 by neurolooom-eng.
 
 DF-151; TC-OND-15.
 
-PR #366 by neurolooom-eng.
+PR #366 by ponkritz.
 
 ## v9.7.0 — 2026-11-23
 
@@ -4621,7 +4621,7 @@ PR #366 by neurolooom-eng.
 
 DF-148, DF-149, DF-150; LIM-18; TC-OND-09…14.
 
-PR #365 by neurolooom-eng.
+PR #365 by ponkritz.
 
 ## v9.6.0 — 2026-11-23
 
@@ -4634,7 +4634,7 @@ PR #365 by neurolooom-eng.
 
 DF-145, DF-146, DF-147, SM-96, SM-97; TC-OND-01…08.
 
-PR #364 by neurolooom-eng.
+PR #364 by ponkritz.
 
 ## v9.5.0 — 2026-11-23
 
@@ -4651,21 +4651,21 @@ PR #364 by neurolooom-eng.
 
 DF-142, DF-143, DF-144; TC-QV-43, TC-QV-44, TC-QV-45, TC-QV-46.
 
-PR #363 by neurolooom-eng.
+PR #363 by ponkritz.
 
 ## v9.4.0 — 2026-11-23
 
 **Fixed**
 - **"Add Epics" drop-downs no longer overflow** — in the User Story template pop-up and the Monthly pack setup, a long Epic title no longer pushes the drop-down (and the table) past its box (KB-75, STT-03, PCK-02).
 
-PR #362 by neurolooom-eng.
+PR #362 by ponkritz.
 
 **Changed**
 - **User Story templates as a list** — Admin → Epic & Feature setup → User Story templates shows the templates as a table (Title, Description, Epics, Release Classification, Linked in, Actions) instead of cards; **Edit** and **＋ New template** open a template in a pop-up (STT-03).
 
 TC-STT-03.
 
-PR #362 by neurolooom-eng.
+PR #362 by ponkritz.
 
 ## v9.3.0 — 2026-11-23
 
@@ -4681,7 +4681,7 @@ PR #362 by neurolooom-eng.
 
 TC-QV-43, TC-QV-10, TC-QV-11, TC-QV-25, TC-QV-27, TC-QV-28, TC-QV-33, TC-CNB-01; TC-CON-54 retired.
 
-PR #361 by neurolooom-eng.
+PR #361 by ponkritz.
 
 ## v9.2.1 — 2026-11-23
 
@@ -4690,7 +4690,7 @@ PR #361 by neurolooom-eng.
 
 TC-BKL-34.
 
-PR #360 by neurolooom-eng.
+PR #360 by ponkritz.
 
 ## v9.2.0 — 2026-11-23
 
@@ -4699,7 +4699,7 @@ PR #360 by neurolooom-eng.
 
 DF-139, SM-93; TC-CON-64.
 
-PR #359 by neurolooom-eng.
+PR #359 by ponkritz.
 
 ## v9.1.0 — 2026-11-23
 
@@ -4709,7 +4709,7 @@ PR #359 by neurolooom-eng.
 
 TC-OV-15.
 
-PR #358 by neurolooom-eng.
+PR #358 by ponkritz.
 
 ## v9.0.0 — 2026-11-23
 
@@ -4721,7 +4721,7 @@ PR #358 by neurolooom-eng.
 
 DF-139, SM-93; TC-CON-63.
 
-PR #357 by neurolooom-eng.
+PR #357 by ponkritz.
 
 ## v8.0.0 — 2026-11-23
 
@@ -4730,21 +4730,21 @@ PR #357 by neurolooom-eng.
 
 TC-BKL-36.
 
-PR #356 by neurolooom-eng.
+PR #356 by ponkritz.
 
 **Changed**
 - **Two people saving the same shared file both keep their change** — saves to the historical hours, the default views, the KPI tracker copy, the connection backups and the Monthly pack template are queued in the order of their time (to the second) and saved as their own commits (`[saved <time>]` in the message). Before each save the file is read again from Git and the change is merged into the latest version by row, page, sheet or connection; where both changed the same entry, the later save wins. "Saved to Git — merged with a change by someone else" and "Waiting to save (N in queue)" show where the save happens; after 3 conflicting tries the change stays in the queue with Retry. The PowerPoint template cannot be merged: the later save wins and an older one is never written. Access, Epic / Feature setup, QE Mapping, the Monthly pack setup and the planning data still refuse a conflict (GIT-17, HIS-04, MYD-09, KPT-03, CON-88, PCK-08; design defaults review, decision 8).
 
 KB-73, DF-141, SM-95; TC-GIT-10.
 
-PR #356 by neurolooom-eng.
+PR #356 by ponkritz.
 
 **Changed**
 - **Team overview period** — Year, Quarter and Month are now multi-select drop-downs at the start of the one filter row, before Region, Role, Team member and Stream; the second period row with its chips and Whole year is gone. Several years can be chosen (none ticked = every year offered). Month depends on Quarter: it offers only the months of the chosen quarters and drops months that are no longer offered; the period is, for each year, the chosen months, else the chosen quarters, else the whole year. Reset filters also returns the period to the header month's year and quarter. A period saved earlier still opens with the same months (OV-11, OV-15, MYD-08).
 
 TC-OV-11, TC-OV-15.
 
-PR #356 by neurolooom-eng.
+PR #356 by ponkritz.
 
 **Changed**
 - **Business time is UTC** (owner decision 1 of the design defaults review) — UTC now decides, for everyone wherever
@@ -4768,7 +4768,7 @@ PR #356 by neurolooom-eng.
 
 DF-140; TC-NAV-51.
 
-PR #356 by neurolooom-eng.
+PR #356 by ponkritz.
 
 ## v7.62.0 — 2026-11-23
 
@@ -4777,12 +4777,12 @@ PR #356 by neurolooom-eng.
 
 TC-BKL-12, TC-BKL-35.
 
-PR #355 by neurolooom-eng.
+PR #355 by ponkritz.
 
 **Documentation**
 - **UI standard, Messages (§8)** — owner decision: the results of actions go to the top-bar **Notifications** panel, next to the running and finished background jobs, instead of into the page; warnings about the data shown, help, empty and loading states stay on the page.
 
-PR #355 by neurolooom-eng.
+PR #355 by ponkritz.
 
 ## v7.61.0 — 2026-11-23
 
@@ -4792,7 +4792,7 @@ PR #355 by neurolooom-eng.
 
 TC-BKL-01, TC-BKL-34.
 
-PR #354 by neurolooom-eng.
+PR #354 by ponkritz.
 
 ## v7.60.0 — 2026-11-23
 
@@ -4801,7 +4801,7 @@ PR #354 by neurolooom-eng.
 
 TC-SNP-02.
 
-PR #353 by neurolooom-eng.
+PR #353 by ponkritz.
 
 ## v7.59.0 — 2026-11-23
 
@@ -4811,7 +4811,7 @@ PR #353 by neurolooom-eng.
 
 DF-138; SM-92; TC-FET-11.
 
-PR #352 by neurolooom-eng.
+PR #352 by ponkritz.
 
 ## v7.58.0 — 2026-11-23
 
@@ -4823,7 +4823,7 @@ PR #352 by neurolooom-eng.
 
 TC-CON-62, TC-PCK-06.
 
-PR #351 by neurolooom-eng.
+PR #351 by ponkritz.
 
 ## v7.57.0 — 2026-11-23
 
@@ -4833,7 +4833,7 @@ PR #351 by neurolooom-eng.
 
 TC-NAV-50, TC-SET-08.
 
-PR #350 by neurolooom-eng.
+PR #350 by ponkritz.
 
 ## v7.56.3 — 2026-11-23
 
@@ -4843,12 +4843,12 @@ PR #350 by neurolooom-eng.
 **Documentation**
 - The owner's answers to the design defaults decisions 5, 7 and 10 are recorded; baseline rules and text dates in imports are in the backlog.
 
-PR #349 by neurolooom-eng.
+PR #349 by ponkritz.
 
 **Fixed**
 - **Person list hidden behind the Time Writing cards** — the list of the top-bar Person picker now opens over the page's sticky KPI cards instead of behind them (KB-67; NAV-48, ACT-22).
 
-PR #349 by neurolooom-eng.
+PR #349 by ponkritz.
 
 ## v7.56.2 — 2026-11-23
 
@@ -4856,7 +4856,7 @@ PR #349 by neurolooom-eng.
 - **UI uniformity agent** — a new change-team agent, `ui-uniformity`, brings pages and components in line with the UI standards (`docs/UI-STANDARDS.md`), one area at a time, without changing what they do; the read-only `review-uiux` checks the result.
 - **Design defaults review** — the product owner's answers to the review's decisions are recorded in the report (UTC throughout, access fails closed, Monthly pack status "Not set", Edit form assignee starts blank, Overloaded strictly above, read-only for a connection without a role, …); each is built as its own change.
 
-PR #348 by neurolooom-eng.
+PR #348 by ponkritz.
 
 ## v7.56.1 — 2026-11-23
 
@@ -4864,7 +4864,7 @@ PR #348 by neurolooom-eng.
 - **UI standards (draft, for approval)** — `docs/UI-STANDARDS.md` sets one way for each component type: page layout, panels, forms, pop-ups, tables, buttons, tabs and filters, messages, KPI tiles and charts, the Release pages of every stream, colours and type, and the UI defaults. Each section lists where the app differs today. Nothing in the app changes yet.
 - **UI/UX reviewer** — the independent UI/UX review now also lists every UI default (pre-ticked, pre-filled, pre-selected, first tab, default sort and filters) and checks each page against the UI standards.
 
-PR #347 by neurolooom-eng.
+PR #347 by ponkritz.
 
 ## v7.56.0 — 2026-11-23
 
@@ -4875,14 +4875,14 @@ PR #347 by neurolooom-eng.
 
 LIM-16; SM-19; DF-22; PT-13 closed; CR-P1-05, CR-P1-06 no longer apply; TC-SNP-01…03.
 
-PR #346 by neurolooom-eng.
+PR #346 by ponkritz.
 
 ## v7.55.1 — 2026-11-23
 
 **Documentation**
 - **Independent design defaults review** — the second report of the independent review team (`docs/reviews/2026-11-23-design-defaults-review.md`): every default value and default behaviour in the code, scripts, CI and build settings, judged for safety and against the documents — 85 findings (2 Critical, 6 High, 24 Medium, 53 Low), a full defaults register and the decisions the product owner must make. OI-11 is closed (fixed by GIT-16). Nothing in the app changes.
 
-PR #345 by neurolooom-eng.
+PR #345 by ponkritz.
 
 ## v7.55.0 — 2026-11-23
 
@@ -4893,7 +4893,7 @@ PR #345 by neurolooom-eng.
 
 DF-136, DF-137; SM-91; TC-BKL-30, TC-BKL-31, TC-BKL-32.
 
-PR #344 by neurolooom-eng.
+PR #344 by ponkritz.
 
 ## v7.54.4 — 2026-11-23
 
@@ -4905,28 +4905,28 @@ PR #344 by neurolooom-eng.
 
 KB-62…65; DF-134, DF-135; TC-UI-11, TC-UI-12, TC-GIT-09, TC-BKL-29.
 
-PR #343 by neurolooom-eng.
+PR #343 by ponkritz.
 
 ## v7.54.3 — 2026-11-23
 
 **Documentation**
 - **Independent UI/UX review** — the first report of the independent review team (`docs/reviews/2026-11-23-ui-ux-review.md`): the UI/UX role read every component, page and style sheet in four slices, checked them in the running app (sample data, light and dark mode, 1440px and 390px) and listed 106 findings (3 High, 43 Medium, 60 Low), ranked, with the code locations. KB-53 is reopened: some texts still point to settings pages that do not exist. Nothing in the app changes; the findings are planned as later changes.
 
-PR #342 by neurolooom-eng.
+PR #342 by ponkritz.
 
 ## v7.54.2 — 2026-11-22
 
 **Process**
 - **Independent review team** — seven read-only Claude Code agents for an unbiased, line-by-line review of the code: `review-lead` (plans module slices, merges and ranks the findings) and six discrete reviewers — Developer, Tester, Peer review, Code review, UI/UX and Design defaults. Every finding is a Bug, Open Item, Future Item, Improvement or Weak Design with its location and evidence; the report goes to `docs/reviews/`. Method and rules: `docs/reviews/README.md`; DEVELOPMENT-PROCESS §4.
 
-PR #341 by neurolooom-eng.
+PR #341 by ponkritz.
 
 ## v7.54.1 — 2026-11-22
 
 **Documentation**
 - **Code Review Backlog** — imported from `ponkritz/DemandPlanning` (`docs/CODE-REVIEW-BACKLOG.md`): 8 P1 fixes (CR-P1-01…08) and 13 Potential Bugs (CR-PB-01…13), linked from the Project Plan's Backlog; each to be confirmed against this repository before it is fixed or closed.
 
-PR #340 by neurolooom-eng.
+PR #340 by ponkritz.
 
 ## v7.54.0 — 2026-11-22
 
@@ -4942,7 +4942,7 @@ DF-133, SM-90; TC-BKL-28.
 
 TC-NAV-48, TC-UPD-02.
 
-PR #338 by neurolooom-eng.
+PR #338 by ponkritz.
 
 ## v7.53.0 — 2026-11-22
 
@@ -4952,7 +4952,7 @@ PR #338 by neurolooom-eng.
 
 TC-ACT-17.
 
-PR #337 by neurolooom-eng.
+PR #337 by ponkritz.
 
 ## v7.52.1 — 2026-11-22
 
@@ -4961,7 +4961,7 @@ PR #337 by neurolooom-eng.
 
 TC-NAV-48.
 
-PR #336 by neurolooom-eng.
+PR #336 by ponkritz.
 
 ## v7.52.0 — 2026-11-22
 
@@ -4979,7 +4979,7 @@ PR #336 by neurolooom-eng.
 
 TC-NAV-47, TC-NAV-48, TC-FET-10; KB-60, OI-16.
 
-PR #335 by neurolooom-eng.
+PR #335 by ponkritz.
 
 ## v7.51.0 — 2026-11-22
 
@@ -4989,7 +4989,7 @@ PR #335 by neurolooom-eng.
 
 DF-132; TC-BKL-27.
 
-PR #334 by neurolooom-eng.
+PR #334 by ponkritz.
 
 ## v7.50.0 — 2026-11-22
 
@@ -5002,7 +5002,7 @@ PR #334 by neurolooom-eng.
 
 DF-122; TC-NAV-42, TC-NAV-46.
 
-PR #318 by neurolooom-eng.
+PR #318 by ponkritz.
 
 ## v7.49.0 — 2026-11-21
 
@@ -5011,7 +5011,7 @@ PR #318 by neurolooom-eng.
 
 TC-BKL-26; DF-125.
 
-PR #333 by neurolooom-eng.
+PR #333 by ponkritz.
 
 ## v7.48.0 — 2026-11-21
 
@@ -5020,7 +5020,7 @@ PR #333 by neurolooom-eng.
 
 TC-ACT-16.
 
-PR #332 by neurolooom-eng.
+PR #332 by ponkritz.
 
 ## v7.47.0 — 2026-11-21
 
@@ -5029,7 +5029,7 @@ PR #332 by neurolooom-eng.
 
 DF-131, SM-89; TC-BKL-25.
 
-PR #331 by neurolooom-eng.
+PR #331 by ponkritz.
 
 ## v7.46.0 — 2026-11-21
 
@@ -5039,7 +5039,7 @@ PR #331 by neurolooom-eng.
 
 DF-130, SM-88; TC-BKL-24.
 
-PR #330 by neurolooom-eng.
+PR #330 by ponkritz.
 
 ## v7.45.1 — 2026-11-21
 
@@ -5048,7 +5048,7 @@ PR #330 by neurolooom-eng.
 
 TC-CI-08.
 
-PR #329 by neurolooom-eng.
+PR #329 by ponkritz.
 
 ## v7.45.0 — 2026-11-21
 
@@ -5057,14 +5057,14 @@ PR #329 by neurolooom-eng.
 
 DF-129, SM-87; TC-NAV-45.
 
-PR #328 by neurolooom-eng.
+PR #328 by ponkritz.
 
 ## v7.44.1 — 2026-11-21
 
 **Changed (code structure)**
 - `src/azureDevOps.ts` (1,037 lines) is split in three: `azureClient.ts` (connection settings, the transport, api-version negotiation, the write guards and the request bodies), `azureRead.ts` (iterations, the backlog fetch and its mapping, field names, team members) and `azureDevOps.ts` (the writes), which re-exports the other two so every import stays as it was. No behaviour changes; the same unit and end-to-end tests pass.
 
-PR #327 by neurolooom-eng.
+PR #327 by ponkritz.
 
 ## v7.44.0 — 2026-11-21
 
@@ -5073,7 +5073,7 @@ PR #327 by neurolooom-eng.
 
 TC-ADM-03.
 
-PR #326 by neurolooom-eng.
+PR #326 by ponkritz.
 
 ## v7.43.0 — 2026-11-21
 
@@ -5082,21 +5082,21 @@ PR #326 by neurolooom-eng.
 
 DF-128, SM-86; TC-CI-05, TC-CI-07.
 
-PR #325 by neurolooom-eng.
+PR #325 by ponkritz.
 
 ## v7.42.4 — 2026-11-21
 
 **Dependencies**
 - Daily package update: `source-map-js` 1.2.3 → 1.2.4 (build-time, through Vite). `pnpm audit`: no known vulnerabilities before and after. Majors not taken: Electron 45, TypeScript 7, @types/node 26; Playwright stays at 1.56.1.
 
-PR #324 by neurolooom-eng.
+PR #324 by ponkritz.
 
 ## v7.42.3 — 2026-11-20
 
 **Security**
 - **Content-Security-Policy** on the built app: scripts only from the app itself, no inline or evaluated scripts, no plugins or foreign form posts, frames only for the Microsoft sign-in, requests only to https hosts. It narrows script injection as a way to the PATs and Git token kept in the browser. Checked on every menu page in the browser; the desktop app is still to be opened once with it (NFR-09, KB-59).
 
-DF-127, SM-85, KB-59; TC-CSP-01. PR #323 by neurolooom-eng.
+DF-127, SM-85, KB-59; TC-CSP-01. PR #323 by ponkritz.
 
 ## v7.42.2 — 2026-11-20
 
@@ -5104,14 +5104,14 @@ DF-127, SM-85, KB-59; TC-CSP-01. PR #323 by neurolooom-eng.
 - **Sample mode writes nothing** — with the synthetic sample loaded, every write to Azure DevOps is refused before anything is sent, from any page (before, only My Tasks [Board] blocked it) (SMP-05, OI-10).
 - **Reset synthetic MVP data** asks first, names what is replaced, is recorded in History and is not offered while the planning data is stored in SharePoint (SMP-06, OI-09).
 
-DF-126, SM-84; TC-SMP-02. PR #322 by neurolooom-eng.
+DF-126, SM-84; TC-SMP-02. PR #322 by ponkritz.
 
 ## v7.42.1 — 2026-11-20
 
 **Changed**
 - **Faster start** — pages now load when first opened instead of all at start, and the project documents only with the Documentation page: the first download is 814 KB (237 KB compressed) instead of 2.85 MB (830 KB), about 70 % less; a page shows "Loading the page…" for a moment the first time (NFR-08).
 
-TC-PERF-01. PR #321 by neurolooom-eng.
+TC-PERF-01. PR #321 by ponkritz.
 
 ## v7.42.0 — 2026-11-20
 
@@ -5122,7 +5122,7 @@ TC-PERF-01. PR #321 by neurolooom-eng.
 **Tests**
 - E2E: a page reload with the synthetic sample now loads the sample again when the reload beat its background save (slow CI runners left New Feature disabled in TC-EPS-01).
 
-DF-125; TC-BKL-23. PR #320 by neurolooom-eng.
+DF-125; TC-BKL-23. PR #320 by ponkritz.
 
 ## v7.41.0 — 2026-11-20
 
@@ -5135,14 +5135,14 @@ DF-125; TC-BKL-23. PR #320 by neurolooom-eng.
 - **Shared connections no longer lost** — saving the stream mapping or the connections to Git merges with the shared setup instead of overwriting it with one computer's list, which had dropped connections other computers added (e.g. a second CP query) for everyone (CON-98, KB-58).
 - **Removed connections** — Settings → Streams finds connections dropped from the shared setup in the Git history and restores them, here and for everyone (CON-99).
 
-DF-123, DF-124, SM-83, KB-58; TC-BKL-22, TC-DPF-08, TC-CON-61. PR #319 by neurolooom-eng.
+DF-123, DF-124, SM-83, KB-58; TC-BKL-22, TC-DPF-08, TC-CON-61. PR #319 by ponkritz.
 
 ## v7.40.1 — 2026-11-20
 
 **Documentation**
 - **AGENTS.md** — instructions for coding agents other than Claude Code (e.g. Codex): follow CLAUDE.md, the checks before every push, the constraints, the roles in `.claude/agents/` as checklists, and one agent per branch and pull request (DEVELOPMENT-PROCESS.md §4, CONFIGURATION-MANAGEMENT.md).
 
-PR #317 by neurolooom-eng.
+PR #317 by ponkritz.
 
 ## v7.40.0 — 2026-11-20
 
@@ -5153,7 +5153,7 @@ PR #317 by neurolooom-eng.
 **Changed**
 - The role right *Edit Epic setup value lists* is now *Edit Epic setup value lists and User Story templates*.
 
-DF-121, SM-82; TC-STT-01, TC-STT-02. PR #316 by neurolooom-eng.
+DF-121, SM-82; TC-STT-01, TC-STT-02. PR #316 by ponkritz.
 
 ## v7.39.0 — 2026-11-20
 
@@ -5168,7 +5168,7 @@ DF-121, SM-82; TC-STT-01, TC-STT-02. PR #316 by neurolooom-eng.
 **Fixed**
 - Setup per Epic: the Epic list is at most 600px (or the window) tall with its own scroll bar, its search box stays on top and the list stays in view while the setup scrolls; on a narrow screen it is at most 320px (CON-97, KB-57).
 
-DF-120, SM-81, KB-56, KB-57; TC-DPF-06, TC-DPF-07. PR #315 by neurolooom-eng.
+DF-120, SM-81, KB-56, KB-57; TC-DPF-06, TC-DPF-07. PR #315 by ponkritz.
 
 ## v7.38.0 — 2026-11-20
 
@@ -5180,7 +5180,7 @@ DF-120, SM-81, KB-56, KB-57; TC-DPF-06, TC-DPF-07. PR #315 by neurolooom-eng.
 **Fixed**
 - **Continue** in New Feature now moves the keyboard focus to the next section only after it is shown; before, the focus could be lost when the page was slow, and section 4 could not take the focus at all (BKL-30, KB-55).
 
-DF-119, SM-80, KB-54, KB-55; TC-BKL-20, TC-BKL-21. PR #314 by neurolooom-eng.
+DF-119, SM-80, KB-54, KB-55; TC-BKL-20, TC-BKL-21. PR #314 by ponkritz.
 
 ## v7.37.0 — 2026-11-20
 
@@ -5188,7 +5188,7 @@ DF-119, SM-80, KB-54, KB-55; TC-BKL-20, TC-BKL-21. PR #314 by neurolooom-eng.
 - **Setup per Epic** — the Feature setup is redesigned as one screen per Epic (Admin → Epic & Feature setup): the Epic list with *All Epics (defaults)* first and each Epic marked *Uses defaults* or *n of 4 customized*; a preview of a new Feature; and four sections — Fields & title, Definition of Done, User Stories (Release / PU tabs for DP and IOCC), Month Task — each with one **Customize for this Epic** switch. *Use my own version* edits your own copy; one **Save to Git** saves everything. The pop-up editor, the Feature fields and Feature setup tabs and All Epic setups are replaced; old links open the new screen (CON-97; CON-96, EPS-08 retired).
 - An Epic without a setup of its own now uses **All Epics** when All Epics has anything set; with All Epics empty, New Feature still offers the built-in PU / Full Release choice (CON-95).
 
-DF-118; TC-CON-60. PR #313 by neurolooom-eng.
+DF-118; TC-CON-60. PR #313 by ponkritz.
 
 ## v7.36.2 — 2026-11-20
 
@@ -5196,14 +5196,14 @@ DF-118; TC-CON-60. PR #313 by neurolooom-eng.
 - **Feature setup** — the "All shared setups" table is removed: it showed only what each Epic set itself (an inherited DoD read as Missing) and repeated **All Epic setups** (CON-61, CON-62 retired; KB-53).
 - **Page names** — texts across the app now name the current pages: My settings, Admin → Streams, Stream options, Epic & Feature setup, People & roles, Capacity & time, Reports, Data & sharing (KB-53).
 
-PR #312 by neurolooom-eng.
+PR #312 by ponkritz.
 
 ## v7.36.1 — 2026-11-20
 
 **Dependencies**
 - Daily package update: @azure/msal-browser 5.29.1 → 5.30.0, electron 44.11.4 → 44.11.5. `pnpm audit`: no known vulnerabilities before or after; the minimatch overrides are still needed (without them the audit reports a moderate finding in electron-builder's dependencies). Skipped majors: Electron 45, TypeScript 7, @types/node 26; Playwright stays at 1.56.1.
 
-PR #311 by neurolooom-eng.
+PR #311 by ponkritz.
 
 ## v7.36.0 — 2026-11-19
 
@@ -5211,21 +5211,21 @@ PR #311 by neurolooom-eng.
 - **IOCC bulk Create Features uses the IOCC Feature setup** — without Release / PU sets of its own, the IOCC bulk Epic's Feature setup (its DoD and User Stories) is used, no longer DP's built-in sets; the pop-up says which it uses (QV-61, KB-52).
 - **New Feature sections** — the next section no longer waits for a click outside the box: the Definition of Done and User Stories sections end with a **Continue** button that shows the next section and moves the focus to it, as stepped forms usually do (BKL-30, KB-51).
 
-TC-BKL-19, TC-QV-42. PR #310 by neurolooom-eng.
+TC-BKL-19, TC-QV-42. PR #310 by ponkritz.
 
 ## v7.35.0 — 2026-11-19
 
 **Added**
 - **Choose the QE in the bulk pop-up** — in every bulk Create Features (DP, IOCC, Content) each release has a person drop-down, prefilled from the QE Mapping (Content: from Assign all), changeable per row; a release without a QE in the mapping is created once you pick one (DPF-06).
 
-TC-DPF-05. PR #309 by neurolooom-eng.
+TC-DPF-05. PR #309 by ponkritz.
 
 ## v7.34.0 — 2026-11-19
 
 **Changed**
 - **Epic & Feature setup** — Epic setup and Feature setup are one Admin page, starting with **All Epic setups**: every Epic with Feature fields or a Feature setup, its fields, title pattern and Feature setup at a glance, searchable, with Fields and Feature setup buttons opening that Epic. Old links open the right section (EPS-08).
 
-TC-EPS-06. PR #308 by neurolooom-eng.
+TC-EPS-06. PR #308 by ponkritz.
 
 ## v7.33.0 — 2026-11-19
 
@@ -5233,7 +5233,7 @@ TC-EPS-06. PR #308 by neurolooom-eng.
 - **On-prem fields are drop-downs** — an Epic setup field that names an on-prem field (e.g. Custom.Program) offers, in New Feature, the values of that field found in the fetched on-prem data (EPS-06).
 - **The old title fields are gone** — Feature fields are set only in Admin → Epic setup; the Feature setup no longer reads, shows or saves its title fields, and **Remove the old title fields from Git** cleans the stored files. With a Release Classification field in the Epic setup, the built-in Release Classification picker is hidden so it is not asked twice (EPS-07; CON-75, BKL-18 retired).
 
-TC-EPS-05. PR #307 by neurolooom-eng.
+TC-EPS-05. PR #307 by ponkritz.
 
 ## v7.32.0 — 2026-11-19
 
@@ -5243,21 +5243,21 @@ TC-EPS-05. PR #307 by neurolooom-eng.
 - **Search settings** — Ctrl K (⌘ K) or Search settings in the sidebar finds any setting by name or topic and opens it (ADM-03).
 - **History** — filter the changes by area and text (ADM-04). Undo is not there yet (OI-15).
 
-DF-117; OI-15; TC-ADM-01, TC-ADM-02. PR #306 by neurolooom-eng.
+DF-117; OI-15; TC-ADM-01, TC-ADM-02. PR #306 by ponkritz.
 
 ## v7.31.0 — 2026-11-19
 
 **Added**
 - **My naming patterns** (My settings) — your own release naming patterns for IOCC, Content and Tool Validations (never DP or CP), kept on this computer. Where you set them they replace the shared ones for you — release names, counts and figures — and **Use the shared patterns** goes back (QV-60).
 
-DF-116; SM-79; TC-QV-41. PR #305 by neurolooom-eng.
+DF-116; SM-79; TC-QV-41. PR #305 by ponkritz.
 
 ## v7.30.0 — 2026-11-19
 
 **Added**
 - **Feature setup in layers** — Built in → **All Epics** → the Epic's shared setup → Mine, field by field: the Feature DoD, the optional User Stories and the default estimate of the month Task can each be set on an Epic's setup or inherited from the layer above. **All Epics** (Admin → Feature setup) holds the defaults. The editor shows each field as *Set here* or *Inherited from …*, with **Override here** and **Revert to inherited**. Existing setups are unchanged (every field set) (CON-95, CON-96).
 
-DF-115; TC-CON-59, TC-CON-60. PR #304 by neurolooom-eng.
+DF-115; TC-CON-59, TC-CON-60. PR #304 by ponkritz.
 
 ## v7.29.0 — 2026-11-19
 
@@ -5267,7 +5267,7 @@ DF-115; TC-CON-59, TC-CON-60. PR #304 by neurolooom-eng.
 - **Bulk creation** (DP, IOCC, Content) applies the bulk Epic's setup: an empty Block field skips the release, an empty Warn field creates it and is listed (EPS-03).
 - Two new permissions in Role rights: **Edit the Epic setup** (Tool Owner, Admin, Scrum Master) and **Edit Epic setup value lists** (Tool Owner, Admin); an access file saved by v7.27–7.28 gets them as by default (EPS-04).
 
-DF-114; SM-78; OI-06; TC-EPS-01…04. PR #303 by neurolooom-eng.
+DF-114; SM-78; OI-06; TC-EPS-01…04. PR #303 by ponkritz.
 
 ## v7.28.0 — 2026-11-19
 
@@ -5278,14 +5278,14 @@ DF-114; SM-78; OI-06; TC-EPS-01…04. PR #303 by neurolooom-eng.
 **Added**
 - **My views** — your own read-only views on a server you already have a PAT for, under Other views in your menu; kept on this computer only (never in Git, backups or SharePoint) and never a stream, so the release figures do not change (SET-17).
 
-DF-113; SM-77; TC-SET-06, TC-SET-07. PR #302 by neurolooom-eng.
+DF-113; SM-77; TC-SET-06, TC-SET-07. PR #302 by ponkritz.
 
 ## v7.27.0 — 2026-11-19
 
 **Changed**
 - **Role rights as a permission matrix** — every menu area and every action is now a permission of its own, in groups (Work items in Azure DevOps, Release data, Streams, Setup, Capacity and time, People and access, Reports and sharing), and each cell is **Allow**, **Deny** or **Not set** per role. A denial wins over any other role's allow. "Change work items" is split into create, edit fields, change state / close Features, move to a Sprint or PI, enter hours, comment and bulk create, each checked before anything is sent to Azure DevOps; "Manage shared settings" is split per Settings section (capacity, rules, holidays, period control, historical hours, people, capacity roles, Monthly pack setup, table defaults, shared setup, release counts, stream options). New permissions for QE Mapping edits, table export, Monthly pack text, the shared Feature setup and View as. The matrix can be searched, and **Check access** shows for a person and a permission whether it is allowed and which roles allow or deny it. An access.json saved before this version keeps every person's rights (CON-94).
 
-DF-112; SM-76; TC-CON-58. PR #301 by neurolooom-eng.
+DF-112; SM-76; TC-CON-58. PR #301 by ponkritz.
 
 ## v7.26.0 — 2026-11-19
 
@@ -5295,7 +5295,7 @@ DF-112; SM-76; TC-CON-58. PR #301 by neurolooom-eng.
 **Fixed**
 - Monthly pack: a new bullet always takes the focus, so the first letters typed are no longer lost (KB-50).
 
-DF-111; SM-75; KB-49, KB-50; TC-CON-57. PR #300 by neurolooom-eng.
+DF-111; SM-75; KB-49, KB-50; TC-CON-57. PR #300 by ponkritz.
 
 ## v7.25.0 — 2026-11-19
 
@@ -5303,21 +5303,21 @@ DF-111; SM-75; KB-49, KB-50; TC-CON-57. PR #300 by neurolooom-eng.
 - **IOCC bulk Feature creation** — Select and Create Features on the IOCC release table, by the DP rules: release type from the release number, DoD and User Stories from the Feature setup of the IOCC bulk Epic, assigned to the QE from the QE Mapping by the release name; 100% matches cannot be selected (QV-59).
 - **Bulk creation Epics** (Settings → Stream mapping) — for DP, IOCC and Content, a shared default Epic (saved to Git) and each person's own choice (this browser), which wins; built in DP #13946, Content #22919 (QV-59).
 
-DF-110; SM-74; TC-QV-40. PR #299 by neurolooom-eng.
+DF-110; SM-74; TC-QV-40. PR #299 by ponkritz.
 
 ## v7.24.0 — 2026-11-19
 
 **Added**
 - **Release counts for CP, DP and IOCC** — Completed and Supported releases of the month on My dashboard, the CP / DP / IOCC pages, Pulse Check and the Monthly pack; a stream without data for the month uses the counts an Admin entered (Settings → Stream mapping → Release counts), marked as entered, else a placeholder with the reason (QV-58).
 
-DF-109; TC-QV-39. PR #298 by neurolooom-eng.
+DF-109; TC-QV-39. PR #298 by ponkritz.
 
 ## v7.23.0 — 2026-11-19
 
 **Added**
 - **Epics to match Features in** (Settings → Azure DevOps → Stream mapping): for DP, CP, IOCC and Content, the QMS-0025 Epics whose Features and User Stories their releases are matched to — the Board column, the DP view, the CP report and the existing-Feature check of Create Feature / bulk create; none chosen = the whole board; shared in Git (QV-57).
 
-DF-108; TC-QV-38. PR #297 by neurolooom-eng.
+DF-108; TC-QV-38. PR #297 by ponkritz.
 
 ## v7.22.0 — 2026-11-19
 
@@ -5328,28 +5328,28 @@ DF-108; TC-QV-38. PR #297 by neurolooom-eng.
 - **Time Writing: ＋ Add a new activity** is a button at the top next to Activities of and opens the form as a pop-up; the activities list keeps the full width (ACT-20; ACT-19 retired).
 - **My dashboard → My hours** says why you are not counted in the month (removed, team role not counted, Joined on / Left on, or no month Task yet) instead of showing 0h (CAP-56).
 
-DF-103, DF-107; SM-73; TC-ATM-23, TC-ACT-15, TC-CAP-28. PR #296 by neurolooom-eng.
+DF-103, DF-107; SM-73; TC-ATM-23, TC-ACT-15, TC-CAP-28. PR #296 by ponkritz.
 
 ## v7.21.1 — 2026-11-19
 
 **Fixed**
 - **Capacity by team Role only**: whether a person counts for capacity is decided only by their team Role in People & access (Lead and Manager not counted by default) — no longer by their app access role (Admin, People Manager, …) or the People manager tick. Capacity roles shows the team roles only (CAP-57, KB-48).
 
-TC-CAP-29. PR #295 by neurolooom-eng.
+TC-CAP-29. PR #295 by ponkritz.
 
 ## v7.21.0 — 2026-11-19
 
 **Added**
 - **My dashboard → Signed by me**: the releases and documents you signed as Author, Reviewer or Approver, per stream (DP, CP, IOCC, Content, Tool Validations, S&S IT, ECP) and in total, for a from–to period you choose (this month, this quarter, this year, last 12 months); your own signature date where the field has one, else the document's approval date; a release counts once you signed any one of its documents; streams without such fields are named; the documents behind the figures are listed (MYD-13).
 
-DF-106; TC-MYD-06. PR #294 by neurolooom-eng.
+DF-106; TC-MYD-06. PR #294 by ponkritz.
 
 ## v7.20.2 — 2026-11-19
 
 **Fixed**
 - **Time Writing: Capacity 0h for yourself** — your capacity (and My dashboard's hours) is now found under every name your work email carries on the board, not one display name; when you are not counted, the Capacity tile says why (removed, role not counted, Joined on / Left on, or no month Task yet) instead of 0h (CAP-56, KB-47).
 
-TC-CAP-28. PR #293 by neurolooom-eng.
+TC-CAP-28. PR #293 by ponkritz.
 
 ## v7.20.1 — 2026-11-19
 
@@ -5360,21 +5360,21 @@ TC-CAP-28. PR #293 by neurolooom-eng.
 - `pnpm audit`: no known vulnerabilities (the picomatch ≤ 4.0.7 advisory open in v7.15.1 is no longer reported; picomatch stays 4.0.7, reached only through the build tools).
 - This release also carries v7.20.0, whose versioned release was not published because its macOS packaging job got no runner.
 
-PR #292 by neurolooom-eng.
+PR #292 by ponkritz.
 
 ## v7.20.0 — 2026-11-18
 
 **Changed**
 - **Sprint check**: the Move to current PI + Sprint panel spans the page; **State checks** look like the backlog tree — each row expands to its User Stories or Tasks, and your own New User Stories can be set **Active** there (their New Feature follows) (ATM-29).
 
-DF-105; SM-72; TC-ATM-22. PR #291 by neurolooom-eng.
+DF-105; SM-72; TC-ATM-22. PR #291 by ponkritz.
 
 ## v7.19.0 — 2026-11-18
 
 **Added**
 - **Charts: axis names and Data labels** — every chart names its X and Y axes; a Data labels box beside each chart writes the values on it (kept per chart on this computer); Settings → Table defaults → Charts turns them on for all charts (UI-17).
 
-DF-104; TC-UI-10. PR #290 by neurolooom-eng.
+DF-104; TC-UI-10. PR #290 by ponkritz.
 
 ## v7.18.0 — 2026-11-18
 
@@ -5383,21 +5383,21 @@ DF-104; TC-UI-10. PR #290 by neurolooom-eng.
 - **Add a new activity folds** to its heading, folded until opened; the activities list then takes the full width (ACT-19).
 - **The side menu folds to icons** with « / » in its header; names on hover; kept per computer (UI-16).
 
-DF-102, DF-103; SM-71; KB-46; TC-ACT-14, TC-ACT-15, TC-UI-09. PR #289 by neurolooom-eng.
+DF-102, DF-103; SM-71; KB-46; TC-ACT-14, TC-ACT-15, TC-UI-09. PR #289 by ponkritz.
 
 ## v7.17.0 — 2026-11-18
 
 **Changed**
 - **My Activities is now Time Writing and Assigned to Me is now My Tasks [Board]** — in the menu, the page headings, links, help texts, access rights and documents; the pages work as before and saved settings are kept (UI-15).
 
-TC-UI-08. PR #288 by neurolooom-eng.
+TC-UI-08. PR #288 by ponkritz.
 
 ## v7.16.0 — 2026-11-18
 
 **Added**
 - **Zoom in the desktop app**: − / % / + in the sidebar and Ctrl − / Ctrl + / Ctrl 0 / Ctrl + wheel; **Auto** (on by default) fits the page into the window and follows resizing; a hand-set zoom turns Auto off; kept per computer (UI-14).
 
-DF-101; SM-70; TC-UI-07. PR #287 by neurolooom-eng.
+DF-101; SM-70; TC-UI-07. PR #287 by ponkritz.
 
 ## v7.15.1 — 2026-11-18
 
@@ -5407,7 +5407,7 @@ DF-101; SM-70; TC-UI-07. PR #287 by neurolooom-eng.
 **Open**
 - picomatch ≤ 4.0.7 (high, ReDoS, GHSA-fc5q-39xc-vjpf), reached only through the build tools (Vite, tinyglobby): the patched 4.0.8 is not published yet, so no override can pin it; not part of the app at run time. Checked daily.
 
-PR #286 by neurolooom-eng.
+PR #286 by ponkritz.
 
 ## v7.15.0 — 2026-11-17
 
@@ -5417,7 +5417,7 @@ PR #286 by neurolooom-eng.
 **Fixed**
 - **DP Supported Releases** counts only the releases listed for the month (each once), so it is never more than the list (QV-56).
 
-DF-99, DF-100; SM-69; TC-QV-36, TC-QV-37. PR #285 by neurolooom-eng.
+DF-99, DF-100; SM-69; TC-QV-36, TC-QV-37. PR #285 by ponkritz.
 
 ## v7.14.0 — 2026-11-17
 
@@ -5425,49 +5425,49 @@ DF-99, DF-100; SM-69; TC-QV-36, TC-QV-37. PR #285 by neurolooom-eng.
 - **Content Create Features**: tick Content releases and create their Features in one go under Epic 22919 — Release Classification NA, DoD "All Documents are approved", one "Review of Deliverables - <title>" story in the current Sprint, the Time Writing story and a 4 h month Task — all assigned to one person chosen in a pop-up (CNB-01, CNB-02, UR-30, SR-34).
 - **No duplicates in bulk creation**: in DP and Content Create Features, a release whose QMS-0025 Feature matches it 100 % cannot be selected; a similar Feature below 100 % is named in the pop-up and the release is still created (DPF-05).
 
-DF-98; SM-68; TC-CNB-01, TC-CNB-02. PR #284 by neurolooom-eng.
+DF-98; SM-68; TC-CNB-01, TC-CNB-02. PR #284 by ponkritz.
 
 ## v7.13.0 — 2026-11-17
 
 **Added**
 - **Type the formula (fx)** in the calculation-profile editor: the utilization formula typed as in Excel (figures in [brackets], + − * / ( ), MAX, MIN, ROUND, IF), starting from the ticks, with insert buttons and a check as you type. It drives Utilization and Planned utilization for each person, and the team figure as the formula on everyone's figures added up (CAP-55).
 
-DF-97; SM-67; TC-CAP-27. PR #283 by neurolooom-eng.
+DF-97; SM-67; TC-CAP-27. PR #283 by ponkritz.
 
 ## v7.12.0 — 2026-11-17
 
 **Added**
 - **DP QE and bulk Features**: the DP table shows the Release type (Major, Minor, MLD, PU from x.y.z.a), the QE from the QE Mapping and the Possible QEs from the earlier releases of the product; tick releases and Create Features makes each Feature under Epic 13946 with its type’s DoD and User Stories, the Time Writing story and Task, assigned to the QE. The Release and PU sets and the QE Mapping columns are set in Feature setup → Epic 13946 (DPF-01…04, UR-29, SR-33).
 
-DF-95, DF-96; SM-66; TC-DPF-01…04. PR #282 by neurolooom-eng.
+DF-95, DF-96; SM-66; TC-DPF-01…04. PR #282 by ponkritz.
 
 ## v7.11.0 — 2026-11-17
 
 **Changed**
 - **KPI tracker hidden**: the KPI tracker page is no longer in the menu or Customize menu; it stays in the build (the copy in Git is kept) until it is shown again (KPT-01).
 
-TC-KPT-01. PR #281 by neurolooom-eng.
+TC-KPT-01. PR #281 by ponkritz.
 
 ## v7.10.0 — 2026-11-17
 
 **Changed**
 - **DP planned releases**: a DP release without a DDT Date is now listed in the months of its Planned / ToBePlanned milestones (SFV, PRD, RPE with a date), marked "planned, not counted" in Month & Year; it is not counted as a Supported or Completed Release (QV-54).
 
-TC-QV-35. PR #280 by neurolooom-eng.
+TC-QV-35. PR #280 by ponkritz.
 
 ## v7.9.0 — 2026-11-17
 
 **Added**
 - **DP Month & Year**: the DP table (Release Details → DP) shows **Month & Year** — the month of each release's DDT Date, which the list filters on, or "No DDT Date" (listed only with All months) — and **Milestones** — each milestone's month and status, ✓ when Done with a date and so counted as Supported in that month — to trace releases missing from a month or a count (QV-53).
 
-TC-QV-34. PR #279 by neurolooom-eng.
+TC-QV-34. PR #279 by ponkritz.
 
 ## v7.8.0 — 2026-11-17
 
 **Added**
 - **KPI tracker** page (Data Insights): the team's KPI tracker Excel from SharePoint, read only, sheet by sheet. The desktop app reads it live with the company sign-in (a sign-in window; no tenant or client ID; GET only, nothing written to SharePoint); an admin's read is saved to Git as kpi-tracker.json, which everyone sees — in the browser and when SharePoint cannot be reached (KPT-01…05, IF-05, UR-28, SR-32).
 
-DF-93, DF-94; SM-65; TC-KPT-01…03. PR #278 by neurolooom-eng.
+DF-93, DF-94; SM-65; TC-KPT-01…03. PR #278 by ponkritz.
 
 ## v7.7.0 — 2026-11-16
 
@@ -5475,56 +5475,56 @@ DF-93, DF-94; SM-65; TC-KPT-01…03. PR #278 by neurolooom-eng.
 - **Changes saved to Git now reach everyone while the app is open**: the app checks Git every 5 minutes and when you come back to its window. Newer planning data (capacity, calculation profiles, resources, table defaults …) loads by itself unless you have unsaved changes; any other newer shared file (Monthly pack, QE Mapping, Access, Feature setup, connection setup …) is named in a "Newer data in Git" banner with Reload. Before, others saw your changes only after a reload or restart (GIT-15, KB-45).
 - **Table defaults and the fuzzy match threshold are shared**: they are now saved in the planning file in Git; before, they stayed in the browser where they were changed (GIT-14, UI-12, KB-45).
 
-DF-91, DF-92; SM-64; TC-GIT-07, TC-GIT-08. PR #276 by neurolooom-eng.
+DF-91, DF-92; SM-64; TC-GIT-07, TC-GIT-08. PR #276 by ponkritz.
 
 ## v7.6.0 — 2026-11-16
 
 **Added**
 - **Key takeaways** in the Monthly pack shows the Capabilities count in its Supported line: "Supported: … ; Capabilities (Projects & Services) = n" — the number of Features in the Capabilities bullet (PCK-12).
 
-DF-90; SM-63; TC-PCK-10. PR #275 by neurolooom-eng.
+DF-90; SM-63; TC-PCK-10. PR #275 by ponkritz.
 
 ## v7.5.0 — 2026-11-16
 
 **Changed**
 - **Utilization formula builder** in the calculation-profile editor: the formula is shown as Top ÷ Bottom in the profile's own names and changed by ticking terms — Top (counts as utilized, with the planned-hours source) and Bottom (taken off Funded Hours, and Standard Hours); a figure is never in both. The profiles table shows the sentence (CAP-54).
 
-DF-89; SM-62; TC-CAP-26. PR #274 by neurolooom-eng.
+DF-89; SM-62; TC-CAP-26. PR #274 by ponkritz.
 
 ## v7.4.0 — 2026-11-16
 
 **Added**
 - **Capabilities (Projects & Services)** bullet in the Monthly pack (Actions/Deliverables Realized): "Capabilities (Projects & Services) [n]: Feature, …" — the unique Features under the Epics chosen in Settings → Monthly pack (new Capabilities bullet: label and Epics) with actual hours (Completed Work on a month Time Writing Task) in the month, from anyone (PCK-11).
 
-DF-88; TC-PCK-09. PR #273 by neurolooom-eng.
+DF-88; TC-PCK-09. PR #273 by ponkritz.
 
 ## v7.3.0 — 2026-11-16
 
 **Changed**
 - **Content releases are named by the Title**: the Content page, Pulse Check (Releases, the Content quadrant, period totals), the Monthly pack and every other count use the document Title instead of a release name and number from the paths — one release per unique Title. The Content Releases table shows a Title column and no Release column; a Feature whose title holds the Title is its Time Writing Feature (QV-52).
 
-DF-87; TC-QV-33. PR #272 by neurolooom-eng.
+DF-87; TC-QV-33. PR #272 by ponkritz.
 
 ## v7.2.1 — 2026-11-16
 
 **Fixed**
 - Monthly pack: a long typed bullet now wraps, and its field grows to show all of it; Enter still adds the next bullet (KB-44, PCK-10).
 
-TC-PCK-08. PR #271 by neurolooom-eng.
+TC-PCK-08. PR #271 by ponkritz.
 
 ## v7.2.0 — 2026-11-16
 
 **Changed**
 - **Calculation profiles are all editable**: the built-in Current (v4) and Old Calculation get **Edit** like custom profiles (buckets, capacity base, Absence kinds, NPRA parts, …). A changed built-in profile keeps its place and stays the default, shows "Built-in, changed", and has **Reset to built-in** (CAP-53).
 
-DF-86; SM-60; TC-CAP-25. PR #270 by neurolooom-eng.
+DF-86; SM-60; TC-CAP-25. PR #270 by ponkritz.
 
 ## v7.1.1 — 2026-11-15
 
 **Changed**
 - Daily package update within the current ranges (transitive, dev): @rolldown/pluginutils 1.1.0 → 1.1.1, postcss 8.5.32 → 8.5.33; graceful-fs 4.2.11 dropped (4.2.12 only). `pnpm audit`: no known vulnerabilities before or after; the minimatch overrides stay. Not updated (new majors): Electron 45, TypeScript 7, @types/node 26; Playwright stays pinned at 1.56.1 (the pre-installed browser).
 
-PR #269 by neurolooom-eng.
+PR #269 by ponkritz.
 
 ## v7.1.0 — 2026-11-14
 
@@ -5533,7 +5533,7 @@ PR #269 by neurolooom-eng.
 - **Terms per calculation profile**: a profile now also chooses which leave kinds make up its **Absence** (unticked leave is ignored, not deducted) and whether its **NPRA Hours** include NPRA-tagged hours and/or Training; **Names** gives every profile, built-in ones included, its own names for Utilization, Funded Hours, Absence, NPRA Hours, Available hours and Project work, used by the cards, columns, charts and formula. Built-in profiles include everything: no figure changes (CAP-52, CAP-45).
 - "Contractual hours" is now **Funded Hours** and the setting "Working hours per day" is **Funded hours per day** (CAP-45).
 
-DF-85; SM-59; TC-CAP-24. PR #268 by neurolooom-eng.
+DF-85; SM-59; TC-CAP-24. PR #268 by ponkritz.
 
 ## v7.0.0 — 2026-11-14
 
@@ -5541,7 +5541,7 @@ DF-85; SM-59; TC-CAP-24. PR #268 by neurolooom-eng.
 - **People & access takes names and work emails from Azure DevOps**: the members of the Time Writing connection's team (read automatically when the page opens and after every refresh; ↻ Read the team again) and everyone Assigned To a fetched work item. Names and emails are shown read-only and are no longer typed; **Add a person** and **Add team members from Azure DevOps** are gone — add someone to the team in Azure DevOps and refresh. A person without an email in Azure DevOps is flagged; an email saved before is used until Azure has one. The app access role and the capacity roles link people by the Azure email (CAP-51, CAP-30, CAP-29, CAP-49; CAP-31 retired).
 - The People table shows only setup (name, email, app access role, region, role, reports to, employment, Remove); the month figures (status, utilization, hours, available, streams) are on the Team overview and Pulse Check. People with settings who are not in Azure DevOps (historical hours, added by name earlier) are listed apart under "Not in Azure DevOps", their settings kept.
 
-Major version: adding people moves from the app to Azure DevOps (the way users work changes); no data is changed. DF-84; SM-58; LIM-15; TC-CAP-22, TC-CAP-23 (UAT day 9). PR #267 by neurolooom-eng.
+Major version: adding people moves from the app to Azure DevOps (the way users work changes); no data is changed. DF-84; SM-58; LIM-15; TC-CAP-22, TC-CAP-23 (UAT day 9). PR #267 by ponkritz.
 
 ## v6.3.1 — 2026-11-14
 
@@ -5551,42 +5551,42 @@ Major version: adding people moves from the app to Azure DevOps (the way users w
 **Fixed**
 - Monthly pack: the new bullet now takes the focus without an extra render (a lint warning from v6.3.0, react set-state-in-effect; no change in behaviour, TC-PCK-08).
 
-PR #266 by neurolooom-eng.
+PR #266 by ponkritz.
 
 ## v6.3.0 — 2026-11-13
 
 **Changed**
 - **Monthly pack bullets with +**: the text boxes of the 2x2 and the Performance Pulse are replaced by bullets. Every bullet has a **+** that adds a new bullet right below it, and **+ Add bullet** adds one at the end of the box — Actions/Deliverables Realized now takes typed bullets too. Type in place, Enter adds the next one, ✕ removes one. The slides (.pptx, Copy) show each bullet where it was added. Save to Git saves the month's bullets and their place (`anchors` in monthly-pack/<month>.json); files saved before keep their typed lines at the end of each box (PCK-10).
 
-DF-83; SM-57; KB-43; TC-PCK-08. PR #265 by neurolooom-eng.
+DF-83; SM-57; KB-43; TC-PCK-08. PR #265 by ponkritz.
 
 ## v6.2.1 — 2026-11-13
 
 **Changed**
 - Daily package update within the current ranges: rolldown 1.2.18 → 1.2.19 (transitive, the bundler of vite; dev). Its WebAssembly fallback binding now resolves @napi-rs/wasm-runtime 1.2.6 with @emnapi 2.0.0-beta.2 (installed only on platforms without a native binding; not on Windows, macOS or Linux x64/arm64). `pnpm audit`: no known vulnerabilities before or after; the minimatch overrides stay. Not updated (new majors): Electron 45, TypeScript 7, @types/node 26; Playwright stays pinned at 1.56.1 (the pre-installed browser). SWBOM regenerated; the new platform-specific rolldown 1.2.19 bindings, @napi-rs/wasm-runtime 1.2.6, @emnapi 2.0.0-beta.2 / 2.2.0 and @tybys/wasm-util 0.10.4 are MIT (read with `npm view`).
 
-PR #264 by neurolooom-eng.
+PR #264 by ponkritz.
 
 ## v6.2.0 — 2026-11-12
 
 **Changed**
 - **New Feature on one page, section by section** instead of Next / Back pages: only section 1 (Feature) shows at first, and each section appears when the one before it is done: Definition of Done once section 1 is filled, User Stories once the DoD was checked (clicked into and left), Estimates for the month once the User Stories were chosen and left. The section to fill now is highlighted with what is missing or how to go on; done sections are ticked. Save is at the bottom; Enter in a field no longer creates the Feature (BKL-29).
 
-DF-82; TC-BKL-19. PR #263 by neurolooom-eng.
+DF-82; TC-BKL-19. PR #263 by ponkritz.
 
 ## v6.1.0 — 2026-11-12
 
 **Changed**
 - **New Feature in four steps**: 1 Feature (Parent Epic, title, Assigned to, PI → Sprint, Release Classification, Target date), 2 Definition of Done, 3 User Stories, 4 Estimates for the month (Original Estimate, Completed Work, and a summary). Next opens the following step only when this one is filled and names what is missing; Back and the step buttons keep what was entered; Save is only on the last step, and Enter on an earlier step moves on instead of creating the Feature. Complete Feature children is unchanged (BKL-29).
 
-DF-82; TC-BKL-19. PR #262 by neurolooom-eng.
+DF-82; TC-BKL-19. PR #262 by ponkritz.
 
 ## v6.0.1 — 2026-11-12
 
 **Changed**
 - Daily package update within the current ranges: electron 44.11.0 → 44.11.1, vite 8.3.7 → 8.3.8 (both dev). `pnpm audit`: no known vulnerabilities before or after; the minimatch overrides stay. Not updated (new majors): Electron 45, TypeScript 7, @types/node 26; Playwright stays pinned at 1.56.1 (the pre-installed browser).
 
-PR #261 by neurolooom-eng.
+PR #261 by ponkritz.
 
 ## v6.0.0 — 2026-11-11
 
@@ -5595,42 +5595,42 @@ PR #261 by neurolooom-eng.
 - **Remove** asks whether the person **left the team** (on a date; earlier months unchanged) or is **not part of the team** (left out of every month, restorable), and offers to remove their app access too (CAP-48).
 - **Capacity roles**: which team roles and app access roles count for capacity. **Lead, Manager and People Manager are no longer counted by default** — they get no capacity and their hours leave the utilization figures; Pulse Check and People & access name them. Everyone else employed in the month and not removed counts (CAP-50).
 
-Major version: who counts for capacity changes on install (team figures of past months change too unless they are locked — lock presented months before updating) and the Settings pages change. DF-80, DF-81; SM-56; TC-CAP-22 (UAT day 9). PR #260 by neurolooom-eng.
+Major version: who counts for capacity changes on install (team figures of past months change too unless they are locked — lock presented months before updating) and the Settings pages change. DF-80, DF-81; SM-56; TC-CAP-22 (UAT day 9). PR #260 by ponkritz.
 
 ## v5.3.2 — 2026-11-11
 
 **Changed**
 - Daily package update within the current ranges: @vitejs/plugin-react 6.2.1 → 6.3.0, electron 44.10.2 → 44.11.0, fake-indexeddb 6.2.7 → 6.2.8, oxlint 1.92.0 → 1.93.0, vite 8.3.6 → 8.3.7 (all dev). `pnpm audit`: no known vulnerabilities before or after; the minimatch overrides stay. Not updated (new majors): Electron 45, TypeScript 7, @types/node 26; Playwright stays pinned at 1.56.1 (the pre-installed browser). SWBOM regenerated; the new platform-specific oxlint 1.93.0 and rolldown 1.2.18 bindings are MIT (read with `npm view`).
 
-PR #259 by neurolooom-eng.
+PR #259 by ponkritz.
 
 ## v5.3.1 — 2026-11-09
 
 **Fixed**
 - Settings → Capacity & periods → Insight thresholds: each insight is named once (no longer repeated on every threshold row) and the separate Built-in column, which repeated the values, is gone; the built-in value shows under a value only while editing or where it differs (CAP-47).
 
-PR #258 by neurolooom-eng.
+PR #258 by ponkritz.
 
 ## v5.3.0 — 2026-11-09
 
 **Added**
 - **Insight thresholds** (Settings → Capacity & periods → Insight thresholds): the limits behind the Team overview insights — month-end forecast (±10%), plan accuracy (15% error, ±20% bias), stream momentum (3-month windows, ±20%, 8 h), resilience (80% / 90%), unusual months (±50%, 8 h, 3 months), plan health colours (75 / 50), persistent overload (3 months) and concentration (top 20%) — are set by roles that manage shared settings, shared in Git and audited, with ranges and the built-in value beside each. The insight texts and Definitions show the values in use. The built-in values are the ones used so far, so nothing changes until they are edited (CAP-47).
 
-DF-79; SM-55; TC-CAP-21 (UAT day 9). PR #257 by neurolooom-eng.
+DF-79; SM-55; TC-CAP-21 (UAT day 9). PR #257 by ponkritz.
 
 ## v5.2.0 — 2026-11-09
 
 **Added**
 - **Bucket rules** (Settings → Capacity & periods → Bucket rules): the title words for Unplanned Leave, Sick Leave and PTO, the title words for Training under the absence Epic, and the Training and Other NPRA tags are now set by roles that manage shared settings, shared in Git and audited. A draft shows its effect on the month (Absence hours, Training, Other NPRA, Project work: saved vs draft) before saving; *Use built-in words* restores the defaults. The built-in rules are the words used so far, so no figure changes until the rules are edited. Locked months keep their figures (CAP-46).
 
-KB-42 (accepted): My Activities still recognises a person's leave and training stories by the built-in words. DF-78; SM-54; TC-CAP-20 (UAT day 9). PR #255 by neurolooom-eng.
+KB-42 (accepted): My Activities still recognises a person's leave and training stories by the built-in words. DF-78; SM-54; TC-CAP-20 (UAT day 9). PR #255 by ponkritz.
 
 ## v5.1.1 — 2026-11-09
 
 **Changed**
 - Clearer names for the utilization figures on every page (Pulse Check, Team overview, Settings → Resources, the profile editor and the formulas): Contractual hours, Absence hours, Available hours, **Project work** (was Work), **Training** (was Trainings), Other NPRA, Common activities, **Total planned** (was Planned / Plan h), **Total actual** (was Utilized), **Actual utilization** (was Utilization) and Planned utilization. "Actual" always means Completed Work, "planned" Original Estimate. No figure changes; the Old Calculation tab keeps its names (CAP-45, CAP-38, CAP-39).
 
-TC-CAP-19. PR #254 by neurolooom-eng.
+TC-CAP-19. PR #254 by ponkritz.
 
 ## v5.1.0 — 2026-11-09
 
@@ -5640,7 +5640,7 @@ TC-CAP-19. PR #254 by neurolooom-eng.
 **Changed**
 - Settings → Capacity & periods: *Funded hours per day* is now called **Working hours per day**; the formulas say "working days employed × Working hours per day (8h)" (CAP-02).
 
-DF-77; SM-53; TC-CAP-18 (UAT day 9). PR #253 by neurolooom-eng.
+DF-77; SM-53; TC-CAP-18 (UAT day 9). PR #253 by ponkritz.
 
 ## v5.0.0 — 2026-11-09
 
@@ -5652,7 +5652,7 @@ DF-77; SM-53; TC-CAP-18 (UAT day 9). PR #253 by neurolooom-eng.
 **Fixed**
 - Saving *Edit capacity settings* no longer drops the period control's lock days and month locks (KB-41).
 
-Major version: the capacity settings shared in Git gain the profiles and locked figures. An older version ignores them and drops them if it saves the capacity settings, so everyone who changes shared settings should update first. DF-75, DF-76; SM-52; TC-CAP-16, TC-CAP-17 (UAT day 9). PR #252 by neurolooom-eng.
+Major version: the capacity settings shared in Git gain the profiles and locked figures. An older version ignores them and drops them if it saves the capacity settings, so everyone who changes shared settings should update first. DF-75, DF-76; SM-52; TC-CAP-16, TC-CAP-17 (UAT day 9). PR #252 by ponkritz.
 
 ## v4.2.1 — 2026-11-09
 
