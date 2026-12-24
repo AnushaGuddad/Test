@@ -16,7 +16,7 @@ test('Admin overview: open Get started steps and shared-setup checks, required f
 })
 
 test('Search settings: by name or what it affects, every page reachable (ADM-03, TC-ADM-01)', () => {
-  assert.equal(searchSettings('pat')[0].label, 'Servers and PATs')
+  assert.equal(searchSettings('pat')[0].label, 'Connections')
   assert.deepEqual(searchSettings('IOCC bulk').map((entry) => entry.label), ['My bulk creation Epics', 'Bulk creation'], 'SET-29: yours in My settings, the shared ones in Streams')
   assert.ok(searchSettings('master data').some((entry) => entry.label === 'Lists'), 'old names still find the new place')
   for (const [old, label] of [['stream options', 'Stream mapping'], ['period control', 'Month locks'], ['pages & menu', 'Menu groups & pages'], ['synthetic sample', 'Demo data'], ['shared setup in git', 'Connections in Git'], ['people & roles', 'People']]) assert.equal(searchSettings(old)[0]?.label, label, `SET-28: “${old}” finds ${label}`)

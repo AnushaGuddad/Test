@@ -4,7 +4,7 @@ import { typeLabel } from '../setupConnections'
 import type { FetchProblem, SetupStep } from '../setupGuide'
 import type { SettingsTab } from '../settingsTabs'
 
-// The "Get started" pop-up: one step per connection of the team, in the order of Admin → Streams → Connections (CON-258),
+// The "Get started" pop-up: one step per connection of the team, in the order of My settings → Connections (CON-258),
 // then Fetch data and the region. A step shows its name, type, status, the instructions its admin wrote and the token
 // field; the general why and how are in its ⓘ (NAV-40). Dismissing keeps it closed here; the top-bar button reopens it.
 // NAV-38: a token is entered right here and saved as its Settings page saves it (in this browser only, never in Git).

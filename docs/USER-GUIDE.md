@@ -88,7 +88,7 @@ The pop-up opens by itself while a required step is open, until you tick *Don't 
 
 One table lists every place that needs a token: the Git storage (GIT) and each Azure DevOps server (ADO). Get started shows the same rows in the same order.
 
-1. Open **Admin → Streams → Connections**.
+1. Open **My settings → Connections**.
 2. Press **Edit…** on a row: give it the name your team uses, the token page and short instructions. They become the help text in Get started.
 3. **＋ Add connection…** adds a server; **↑** and **↓** set the order.
 4. Press **Save to Git**: everyone gets the list at their next start.
@@ -100,9 +100,9 @@ Never write a token in the list: each person enters their own.
 Your Azure DevOps personal access token (PAT) is entered once per **server** and used by every connection on that server.
 
 1. Click your initial at the top right and choose **My settings**.
-2. Open **Servers and PATs**.
-3. Paste the PAT of each server you use, and save. **＋ Add server** adds another server with its own PAT.
-4. When a server's address changes, choose **Edit…** in its row, enter the new address and its PAT, then **Save server**. Every connection on it follows.
+2. Open **Connections**.
+3. Paste the token of each server you use in **Your token**, and save. **＋ Add connection…** adds another server.
+4. When a server's address changes, the Tool Owner chooses **Edit…** in its row and enters the new address and its token. Every connection on it follows, for everyone.
 
 ![My settings: your work email, servers and PATs, your own views](user-guide/images/my-settings.png)
 
@@ -110,6 +110,9 @@ Your Azure DevOps personal access token (PAT) is entered once per **server** and
 - The Time Writing PAT needs **Work Items (Read & Write)** to save hours and create work, and **Project and Team (Read)** to read the team.
 - The on-premises server is read only: its PAT only needs read access.
 - **Edit…** on a server with a stream's connection is for those who may change streams; everyone else gets the new address from Git at the next start and enters their own PAT.
+- **Mandatory or Optional** (in Edit…): a mandatory server is a required step of Get started.
+- **Get started opens by itself** can be switched off for everyone below the table. A new computer still shows it until its Git storage is connected.
+- **⋯** holds Fetch, Move up / down, Remove token and Remove.
 - **Table (Query)** pages keep their own server address: change it on the page.
 - With a PAT saved, the on-premises streams are fetched when the app opens, in the browser too. Without VPN you see the data saved to Git.
 
@@ -175,10 +178,10 @@ After you save a single item on My Tasks, Sprint check or Time Writing, the app 
 
 What the team shares lives in a private GitHub repository: the planning data, the connection setup, roles, On-Demand pages, dashboards and the menu.
 
-1. Open **My settings → Servers and PATs**. **Git storage** is under the Azure DevOps servers (or use step 1 of Get started).
+1. Open **My settings → Connections**. **Git storage** is the GIT row (or use step 1 of Get started).
 2. The form starts with the team's repository and branch. Add your **GitHub token** and connect.
 
-![My settings → Servers and PATs (Git storage)](user-guide/images/git-storage.png)
+![My settings → Connections (Git storage)](user-guide/images/git-storage.png)
 
 - Use a **fine-grained GitHub token** for that one repository: **Contents: Read-only** if you only read, **Read and write** if you save (for example rows, charts or people).
 - With a read-only token the app shows the shared data, but saving buttons are greyed out with the reason.
@@ -484,7 +487,7 @@ So every Feature of an Epic gets the same title, DoD, stories and month Tasks, w
 
 What the team shares lives in a private GitHub repository: the planning data, the connections, roles, On-Demand pages, dashboards and the menu.
 
-- **Git storage:** set in My settings → Servers and PATs, with the team's repository, its branch and your GitHub token.
+- **Git storage:** the GIT row of My settings → Connections, with the team's repository, its branch and your GitHub token.
 - **One file per part:** the planning data is kept as one file per part in the folder setup/.
 - **Load everything from Git:** loads all shared data at once and lists what was loaded (Admin → Data & history).
 - **Newer data in Git:** a notice on a page whose shared data someone else has saved; Load the newer data reads it.
@@ -1019,7 +1022,7 @@ A PAT opens Azure DevOps for you; a GitHub token opens the team's shared data in
 - **PAT (personal access token):** one per Azure DevOps server; for Time Writing it needs Work Items (Read & Write).
 - **GitHub token:** a fine-grained token for the one repository; read only to view, read and write to save.
 - **Where they are:** in this browser or desktop app only, never in Git or a backup.
-- **Where to enter them:** My settings → Servers and PATs.
+- **Where to enter them:** My settings → Connections.
 - **Expired:** a 401 or 403 error means the token must be replaced.
 
 So the app can never do more than you may; which servers need a PAT is listed in Admin → Streams → Stream mapping.
@@ -1869,7 +1872,7 @@ A list saved before this version has no remembered connection yet: it is merged 
 2. Tick the page type: **Table (Build your own)** (you can **Start from a file**) or **Table (Query)** (an Azure DevOps query read with your own PAT), with **Insights** if you want charts. A Dashboard is not offered here.
 3. Enter a name and choose **Add page**. The page opens; set it up as any On-Demand page.
 
-Your pages are saved to your own file in Git (`my-playground/<your work email>.json`), so they are there on every computer. You need Git storage that can be written (My settings → Servers and PATs) and your work email. Everyone with access to the Git repository can open that file in GitHub: keep confidential data out of it (LIM-800).
+Your pages are saved to your own file in Git (`my-playground/<your work email>.json`), so they are there on every computer. You need Git storage that can be written (My settings → Connections) and your work email. Everyone with access to the Git repository can open that file in GitHub: keep confidential data out of it (LIM-800).
 
 **Your My views moved here.** On your first start of this version, each of your own views (the old My settings → My views) became a Table (Query) page in My Playground with the same name and query. A view that cannot move yet (no Git storage, no work email) waits in My settings → My views, which says why; it moves at the next start. *PGB-90…PGB-97*
 
@@ -2573,7 +2576,7 @@ The **Historical hours** (hours from before Time Writing, from Excel) are in **A
 
 ### Data & history
 
-**Git storage** is in **My settings → Servers and PATs**. **Admin → Data & history** has **Other views**, **Connections in Git**, **Historical hours**, **Git history**, **Backup and restore** and **Demo data**.
+**Git storage** is in **My settings → Connections**. **Admin → Data & history** has **Other views**, **Connections in Git**, **Historical hours**, **Git history**, **Backup and restore** and **Demo data**.
 
 **Starter views for your role.** Your admin can set up views that everyone with your role starts with. At your next start each becomes a page of your own in **My Playground** (a Table (Query) page). It is yours: delete or keep it. You need your work email set and Git storage connected.
 
@@ -2648,9 +2651,9 @@ Tool Owners and Admins set how tables and page filters look the first time for e
 
 ## Troubleshooting and FAQ
 
-**"Could not fetch from Azure DevOps" or a 401 / 403 error.** Your PAT is missing, wrong, expired or lacks a scope. Get started opens by itself with the reason: paste a new PAT for that server in **My settings → Servers and PATs** and press **Fetch now**. The Time Writing PAT needs Work Items (Read & Write) and Project and Team (Read).
+**"Could not fetch from Azure DevOps" or a 401 / 403 error.** Your PAT is missing, wrong, expired or lacks a scope. Get started opens by itself with the reason: paste a new PAT for that server in **My settings → Connections** and press **Fetch now**. The Time Writing PAT needs Work Items (Read & Write) and Project and Team (Read).
 
-**Every button is greyed out and a notice says the app is read only.** The roles have not been loaded. Connect Git storage (**My settings → Servers and PATs**) with your GitHub token. If the repository has no roles yet, **Set up roles**.
+**Every button is greyed out and a notice says the app is read only.** The roles have not been loaded. Connect Git storage (**My settings → Connections**) with your GitHub token. If the repository has no roles yet, **Set up roles**.
 
 **A button is greyed out.** Read the line next to it: it names the missing right, the missing Git storage, a read-only token or the sample data. Ask an Admin to change your role if needed.
 

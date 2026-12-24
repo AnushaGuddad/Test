@@ -423,7 +423,7 @@ export function useAzureWorkspace(store: PageProps['store'], onFetched?: { curre
   // Load from Git: the view's data saved to Git by the desktop app. Also the fallback when a fetch cannot run.
   async function loadFromGit(id: string, reason = '') {
     const source = gitData?.current
-    if (!source?.available(id)) { statusFor(id, { state: 'error', message: 'Load from Git needs Git storage connected (My settings → Servers and PATs) and an on-prem view.' }); return false }
+    if (!source?.available(id)) { statusFor(id, { state: 'error', message: 'Load from Git needs Git storage connected (My settings → Connections) and an on-prem view.' }); return false }
     statusFor(id, { state: 'busy', message: 'Loading from Git…' })
     // SPD-29, SPD-30: the load of the connection's copy from Git is measured like a fetch, with the source Git copy —
     // from here until its file is read, checked and put into the app's data; the requests are those sent to Git in
@@ -481,7 +481,7 @@ export function useAzureWorkspace(store: PageProps['store'], onFetched?: { curre
   async function fetchTimeWriting() {
     setError(''); setMessage('')
     const id = activeTimeWriting()
-    if (!id) { setError('No Time Writing connection is set up here (My settings → Servers and PATs).'); return false }
+    if (!id) { setError('No Time Writing connection is set up here (My settings → Connections).'); return false }
     if (timeWritingRun.current) await timeWritingRun.current.catch(() => false)
     const ok = await fetchConnection(id)
     // The entry names the connection; a failure keeps its reason (also shown as the error notice above the page).
@@ -501,7 +501,7 @@ export function useAzureWorkspace(store: PageProps['store'], onFetched?: { curre
     for (const profile of targets) if (await fetchConnection(profile.id)) ok += 1; else notFetched.push(profile.viewName || profile.reason)
     // Why the Time Writing connection was not fetched, if it was not (shown with the start-up fetch in the top bar).
     const main = connectionProfiles.find((profile) => profile.id === timeWriting)
-    const skipped = !main ? 'No Time Writing connection is set up here (My settings → Servers and PATs).' : !cloud(main.baseUrl) ? 'The Time Writing connection is on-premises: use Fetch in My settings → Servers and PATs (VPN).' : !loadAzureConnectionProfile(main.id)?.token?.trim() ? 'No PAT in this browser for the Time Writing connection: add it in My settings → Servers and PATs.' : ''
+    const skipped = !main ? 'No Time Writing connection is set up here (My settings → Connections).' : !cloud(main.baseUrl) ? 'The Time Writing connection is on-premises: use Fetch in My settings → Connections (VPN).' : !loadAzureConnectionProfile(main.id)?.token?.trim() ? 'No PAT in this browser for the Time Writing connection: add it in My settings → Connections.' : ''
     if (skipped.startsWith('No PAT')) setFetchProblem(skipped)
     return { targets: targets.length, ok, skipped, notFetched }
   }

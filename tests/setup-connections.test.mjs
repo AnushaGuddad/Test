@@ -1,10 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { moveRow, normalizeSetupConnections, rowsToSave, setupConnectionKey, setupConnectionProblem, setupRows } from '../src/setupConnections.ts'
+import { alwaysRequired, isRequired, moveRow, normalizeSetupConnections, rowsToSave, setupConnectionKey, setupConnectionProblem, setupRows } from '../src/setupConnections.ts'
 import { usedServers } from '../src/setupServers.ts'
+import { requiredOpen, setupSteps } from '../src/setupGuide.ts'
 import { normalizeSetupLinks, parsePlanning, planningData, serializePlanning } from '../src/gitStorage.ts'
 
-// CON-258: the shared list of connections (Admin → Streams → Connections).
+// CON-258: the shared list of connections (My settings → Connections).
 const ado = (name, organization, more = {}) => ({ type: 'ado', name, serverUrl: '', organization, ...more })
 const pat = 'abcdefghijklmnopqrstuvwxyz234567abcdefghijklmnopqrst'
 const profiles = [
@@ -43,4 +44,15 @@ test('TC-CON-166: a connection needs a name and a valid place that is not in the
   assert.match(setupConnectionProblem(ado('A', 'org', { help: `token ${pat}` }), []), /Never write a token here/)
   assert.match(setupConnectionProblem(ado('A', 'org', { link: 'http://x.example' }), []), /https/)
   assert.equal(setupConnectionProblem(ado('A', 'org', { link: 'https://x.example', help: 'Ask Ana.' }), ['git']), '')
+})
+
+test('TC-CON-168: a server is Mandatory or Optional in Get started; the Git storage and the Time Writing server are always Mandatory', () => {
+  const servers = usedServers(profiles, [])
+  const saved = normalizeSetupConnections([{ type: 'git', name: 'Storage', required: false }, ado('Backlog', 'org'), { type: 'ado', name: 'Releases', serverUrl: 'https://tfs.example.com/tfs', organization: 'APAC', required: true }, ado('Lab', 'lab', { required: 'yes' })])
+  const rows = setupRows(saved, servers, { where: '' })
+  assert.deepEqual(rows.map((row) => [row.name, isRequired(row), alwaysRequired(row)]), [['Storage', true, true], ['Backlog', true, true], ['Releases', true, false], ['Lab', false, false]])
+  assert.deepEqual(rowsToSave(rows).map((row) => row.required), [undefined, undefined, true, undefined], 'only what was set is written')
+  const facts = { gitConnected: true, gitReadOnly: false, connections: rows, tokens: ['git', rows[1].key], email: 'me@example.com', fetched: true, sample: false, region: 'India', canManage: false }
+  assert.equal(requiredOpen(setupSteps(facts)), 1, 'the mandatory server without a token keeps Get started open')
+  assert.equal(requiredOpen(setupSteps({ ...facts, tokens: [...facts.tokens, rows[2].key] })), 0, 'the optional one does not')
 })

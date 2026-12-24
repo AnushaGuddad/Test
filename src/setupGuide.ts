@@ -1,9 +1,9 @@
 import type { SettingsTab } from './settingsTabs'
-import type { SetupRow } from './setupConnections.ts'
+import { isRequired, type SetupRow } from './setupConnections.ts'
 
 // The "Get started" guide: the few things a first-time user configures, in order, each with a live status read from
-// the app: the team's connections, one step per row of Admin → Streams → Connections in the same order (CON-258), then
-// Fetch data and the region. Required: the Git storage, the Time Writing server and the fetch. The pop-up opens by itself while a required step is open (until dismissed).
+// the app: the team's connections, one step per row of My settings → Connections in the same order (CON-258), then
+// Fetch data and the region. Required: the Git storage, the Time Writing server, the servers set as Mandatory (CON-261) and the fetch. The pop-up opens by itself while a required step is open (until dismissed).
 export interface SetupFacts {
   gitConnected: boolean; gitReadOnly: boolean
   // email: the work email read from the token (CON-259). tokens: the rows whose token is saved here, by key.
@@ -35,7 +35,7 @@ export function setupSteps(facts: SetupFacts): SetupStep[] {
       id: 'git', title: row.name, required: true, tab: 'my', section: 'servers', input: 'git-token', connection: row,
       state: facts.gitConnected ? 'done' : 'todo',
       why: 'The team keeps its shared setup in one private GitHub repository: the Azure DevOps connections, Feature setup, holidays and common activities, regions and roles. Connecting it first fills the next steps for you.',
-      how: ['My settings → Servers and PATs → Git storage holds the same connection.', 'Create a GitHub fine-grained token limited to this repository: Contents Read, or Read and write to save changes.', 'Paste it here and press Connect.', ...(facts.gitConnected && facts.gitReadOnly ? ['Your token can read but not save: that is enough to use the app.'] : [])],
+      how: ['My settings → Connections → Git storage holds the same connection.', 'Create a GitHub fine-grained token limited to this repository: Contents Read, or Read and write to save changes.', 'Paste it here and press Connect.', ...(facts.gitConnected && facts.gitReadOnly ? ['Your token can read but not save: that is enough to use the app.'] : [])],
     }
     // CON-259: the email comes with the Time Writing token; without one the step stays open and offers Try again.
     if (row.timeWriting) return {
@@ -46,9 +46,9 @@ export function setupSteps(facts: SetupFacts): SetupStep[] {
       how: ['In Azure DevOps: User settings → Personal access tokens → New token, scope Work Items: Read & write.', 'Paste it here and press Save PAT. One token covers every connection on that server.'],
     }
     return {
-      id: `ado:${row.key}`, title: row.name, required: false, tab: 'my', section: 'servers', connection: row, input: 'pat',
+      id: `ado:${row.key}`, title: row.name, required: isRequired(row), tab: 'my', section: 'servers', connection: row, input: 'pat',
       state: has(row) ? 'done' : 'todo',
-      why: `${row.uses.length ? `Read by: ${row.uses.join(', ')}.` : 'No stream reads this server yet.'} Only needed if you look at these pages.`,
+      why: `${row.uses.length ? `Read by: ${row.uses.join(', ')}.` : 'No stream reads this server yet.'}${isRequired(row) ? '' : ' Only needed if you look at these pages.'}`,
       how: ['Create a token on that server, scope Work Items: Read, paste it here and press Save PAT.'],
     }
   }

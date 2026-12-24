@@ -2,7 +2,7 @@ import { collectionUrlFrom, composeAzureUrl, serverKey, splitAzureUrl, type Azur
 import { isCloudBase } from './azureClient.ts'
 import { connectionKey } from './viewDefinitions.ts'
 
-// CON-257: Edit server — the new address of one server (My settings → Servers and PATs) put on every connection that
+// CON-257: Edit server — the new address of one server (My settings → Connections) put on every connection that
 // uses it. Pure: works out the changed connections, or throws why nothing may change; no PAT is read or carried over.
 export interface ServerPlace { serverUrl: string; organization: string }
 export interface ServerMove { base: string; key: string; same: boolean; profiles: AzureConnectionProfileSummary[] }

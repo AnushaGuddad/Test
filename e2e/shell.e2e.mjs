@@ -52,7 +52,7 @@ test('TC-NAV-48: the profile at the top right holds My settings, the view switch
   await profileItem(page, 'My settings')
   await page.locator('.settings-sections').waitFor()
   const widths = []
-  for (const name of ['Your work email', 'Servers and PATs', 'Connection speed', 'My bulk creation Epics', 'My naming patterns', 'My page usage']) {
+  for (const name of ['Your work email', 'Connections', 'Connection speed', 'My bulk creation Epics', 'My naming patterns', 'My page usage']) {
     await page.getByRole('tab', { name }).click()
     widths.push(await page.evaluate(() => { const tabs = document.querySelector('.settings-sections').getBoundingClientRect(), block = document.querySelector('.settings-sections').parentElement.lastElementChild.getBoundingClientRect(), content = document.querySelector('main > .content').getBoundingClientRect(); return [Math.round(tabs.width), Math.round(block.width), Math.round(content.top)] }))
   }
@@ -884,7 +884,7 @@ test('TC-SET-06: Admin lists the shared setup pages, My settings opens from your
   const { page, context, errors } = await openPage(app, { roles: true })
   await navigate(page, /Streams$/)
   assert.equal(await text(page.locator('header.topbar h1')), 'Streams', 'the header names the Admin page')
-  assert.deepEqual((await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab').allInnerTexts()).map((label) => label.trim()), ['Stream mapping', 'Connections', 'Release counts', 'Bulk creation'], 'SET-26: Stream options merged into Streams')
+  assert.deepEqual((await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab').allInnerTexts()).map((label) => label.trim()), ['Stream mapping', 'Release counts', 'Bulk creation'], 'SET-26: Stream options merged into Streams')
   await page.getByRole('tab', { name: 'Stream mapping' }).click()
   assert.match(await text(page.locator('.scope-line')), /Everyone · Tool Owner only/)
   // KB-24: the connection editor opens from the Stream mapping section itself.
@@ -908,7 +908,7 @@ test('TC-SET-06: Admin lists the shared setup pages, My settings opens from your
   // My settings: from the profile at the top right (NAV-48), everything that is only yours.
   await profileItem(page, 'My settings')
   assert.equal(await text(page.locator('header.topbar h1')), 'My settings')
-  assert.deepEqual((await sections.getByRole('tab').allInnerTexts()).map((label) => label.trim()), ['Your work email', 'Servers and PATs', 'Connection speed', 'My bulk creation Epics', 'My naming patterns', 'My page usage'])
+  assert.deepEqual((await sections.getByRole('tab').allInnerTexts()).map((label) => label.trim()), ['Your work email', 'Connections', 'Connection speed', 'My bulk creation Epics', 'My naming patterns', 'My page usage'])
   assert.match(await text(page.locator('.scope-line')), /Only you · This computer/)
   // EPS-08: Epic setup and Feature setup are one page, starting from the list of all Epic setups; SET-26: with the Lists;
   // SET-42: the PI Review form is a tab of PI Review setup.
@@ -2052,10 +2052,10 @@ test('TC-ADM-02: Admin → Overview lists what to set up with links (and the bul
   await page.keyboard.press('Control+k')
   const search = page.getByRole('dialog').filter({ hasText: 'Search settings' })
   await search.getByLabel('Search settings').fill('pat')
-  assert.match(await text(search.getByRole('listbox')), /^Servers and PATs/)
+  assert.match(await text(search.getByRole('listbox')), /^Connections/)
   await search.getByLabel('Search settings').press('Enter')
   assert.equal(await text(page.locator('header.topbar h1')), 'My settings')
-  assert.equal(await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab', { name: 'Servers and PATs' }).getAttribute('aria-selected'), 'true')
+  assert.equal(await page.getByRole('tablist', { name: 'Sections' }).getByRole('tab', { name: 'Connections' }).getAttribute('aria-selected'), 'true')
   // History needs its permission (CON-101): the roles file read earlier, kept in this browser.
   await page.evaluate((roles) => localStorage.setItem('demand-planning-access-v1', roles), cachedRoles())
   await page.reload()

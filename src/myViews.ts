@@ -31,7 +31,7 @@ export function newMyView(input: MyViewInput, profiles: AzureConnectionProfileSu
   const stream = streamNamedBy([name])
   if (stream) return `“${name}” names the stream ${labelOf(stream)}: My views never replace a stream. Choose another name.`
   if (profiles.some((profile) => (profile.viewName || profile.reason).trim().toLowerCase() === name.toLowerCase())) return `A view named “${name}” already exists.`
-  if (!input.server) return 'Choose a server you have a PAT for (My settings → Servers and PATs).'
+  if (!input.server) return 'Choose a server you have a PAT for (My settings → Connections).'
   if (!project) return 'Enter the project.'
   if (!/^\s*select\b/i.test(query)) return 'Enter a WIQL query (it starts with SELECT).'
   if (query.length > 32000) return 'The query is too long.'

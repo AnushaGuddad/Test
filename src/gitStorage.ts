@@ -18,7 +18,7 @@ export type StoredCapacity = Omit<CapacitySettings, 'profiles'>
 export interface PlanningData { schema: 1; baselineRules: BaselineRule[]; releaseScopes: ReleaseScope[]; resourceProfiles: Record<string, ResourceProfile>; capacitySettings?: StoredCapacity; setupLinks?: SetupLinks; tableDefaults?: TableDefaults; releaseSourceSettings?: ReleaseSourceSettings }
 // NAV-40: where each token is created (GitHub, Azure DevOps, TFS APAC), linked from Get started; https only.
 // CON-258: connections — the shared list of connections (names, order, instructions), in the same file.
-export type SetupLinks = { github?: string; azure?: string; tfs?: string; connections?: SetupConnection[] }
+export type SetupLinks = { github?: string; azure?: string; tfs?: string; guideOff?: true; connections?: SetupConnection[] }
 export function normalizeSetupLinks(value: unknown): SetupLinks | undefined {
   if (!value || typeof value !== 'object') return undefined
   const links: SetupLinks = {}
@@ -29,6 +29,7 @@ export function normalizeSetupLinks(value: unknown): SetupLinks | undefined {
   }
   const connections = normalizeSetupConnections((value as Record<string, unknown>).connections)
   if (connections) links.connections = connections
+  if ((value as Record<string, unknown>).guideOff === true) links.guideOff = true
   return Object.keys(links).length ? links : undefined
 }
 

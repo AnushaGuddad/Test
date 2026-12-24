@@ -56,7 +56,7 @@ export function usePlayground({ git, email: rawEmail, viewingAs, layout, sharedI
 
   // Why nothing can be added or changed here now ('' when it can).
   const reason = viewingAs ? viewAsPlaygroundReason : sample ? '' : !email ? 'Read your work email from your token (My settings) to keep pages of your own in My Playground.'
-    : !connected ? 'Connect Git storage (My settings → Servers and PATs): your pages in My Playground are kept in your own file in Git.'
+    : !connected ? 'Connect Git storage (My settings → Connections): your pages in My Playground are kept in your own file in Git.'
     : readOnly ? 'View only: your Git token can read but not save, so pages of your own cannot be saved.' : !state.loaded ? 'Your pages in My Playground are still being read from Git.' : ''
   const path = email ? playgroundPath(email) : ''
 

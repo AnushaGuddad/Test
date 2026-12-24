@@ -65,11 +65,11 @@ Since CON-119 `azure-views.json` (the Streams file) holds the **Stream mapping o
 
 Every fresh fetch of an on-prem view is saved automatically to `azure-data/<connection>.json` (also when the data is unchanged — the fetch time is new; needs a Git token that can write). The web app loads it at start and then fetches the on-prem streams itself when a PAT is saved in that browser and the server answers (FET-29); each on-prem view has **Load from Git**, and a fetch that fails or has no PAT falls back to it.
 
-A server that moved: **My settings → Servers and PATs → Edit…** changes its address for every connection on it (CON-257). A server that refuses requests from other websites (CORS) can be read only with the desktop app.
+A server that moved: **My settings → Connections → Edit…** changes its address for every connection on it (CON-257). A server that refuses requests from other websites (CORS) can be read only with the desktop app.
 
 ## Saved queries as dashboard data sources
 
-An On-Demand Dashboard's builders can add a saved Azure DevOps query as a data source (DSH-18). The dashboard's file in Git keeps only its **reference** — server, project, query id and name — never a PAT or rows. Each viewer reads it with **their own PAT** for that server (one PAT per server, My settings → Servers and PATs) when the dashboard opens, **read only**:
+An On-Demand Dashboard's builders can add a saved Azure DevOps query as a data source (DSH-18). The dashboard's file in Git keeps only its **reference** — server, project, query id and name — never a PAT or rows. Each viewer reads it with **their own PAT** for that server (one PAT per server, My settings → Connections) when the dashboard opens, **read only**:
 
 - `GET {collection}/{project}/_apis/wit/wiql/{id}?$top=5001` — the saved query run by its id (a GUID): its columns and work-item ids (a tree or links query: the links);
 - `GET {collection}/{project}/_apis/wit/fields` — the field names and types (the existing read);

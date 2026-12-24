@@ -424,6 +424,8 @@ export default function App() {
   })
   const openSteps = requiredOpen(steps)
   const [guideOpen, setGuideOpen] = useState(false)
+  // NAV-102: switched off for everyone in My settings → Connections: it then opens from the Setup button only.
+  const guideOff = store.state.setupLinks?.guideOff === true
   const [guideAuto, setGuideAuto] = useState(() => { try { return localStorage.getItem(guideKey) !== 'dismissed' } catch { return true } })
   // TOUR-01…TOUR-03, TOUR-09: the guided tour. It starts by itself on the very first open (the flag not set, Get started
   // not dismissed, no required step done), before Get started, which waits for it (TOUR-02); Take the tour starts it again.
@@ -447,12 +449,12 @@ export default function App() {
   useEffect(() => { if (!tour) touring.current = false }, [tour])
   const openTourPage = useCallback((next: Page) => setPageNow(next), [])
   const tourMenu = useCallback((open: boolean) => setNavOpen(open), [])
-  useEffect(() => { if (store.ready && guideAuto && !tourPending && !tour && openSteps > 0 && git.status !== 'loading') { setGuideOpen(true); setGuideAuto(false) } }, [store.ready, guideAuto, tourPending, tour, openSteps, git.status])
+  useEffect(() => { if (store.ready && guideAuto && !guideOff && !tourPending && !tour && openSteps > 0 && git.status !== 'loading') { setGuideOpen(true); setGuideAuto(false) } }, [store.ready, guideAuto, guideOff, tourPending, tour, openSteps, git.status])
   // NAV-41: when the Time Writing data cannot be fetched (token missing, wrong or expired, no connection), Get started
   // opens with the reason — also after "Don't show again automatically" — once per failure; after the tour (TOUR-02).
   const problemAt = azure.fetchProblem?.at
   const problemShown = useRef<string | number | undefined>(undefined)
-  useEffect(() => { if (problemAt && !azure.isSample && !tour && problemShown.current !== problemAt) { problemShown.current = problemAt; setGuideOpen(true) } }, [problemAt, azure.isSample, tour])
+  useEffect(() => { if (problemAt && !guideOff && !azure.isSample && !tour && problemShown.current !== problemAt) { problemShown.current = problemAt; setGuideOpen(true) } }, [problemAt, guideOff, azure.isSample, tour])
   const dismissGuide = () => { try { localStorage.setItem(guideKey, 'dismissed') } catch { /* this visit only */ } setGuideOpen(false) }
   const pageProps = { store, month, setMonth }
   // PIR-13, PIR-17, PIR-18: what posting a PI review needs (PI Review, My PI Review, the Close pop-up).
@@ -523,7 +525,7 @@ export default function App() {
   const openPiReviewSummary = () => guarded(() => { setPiReviewVisit((visit) => visit + 1); setPageNow('pireview') }, 'page')
   // RSK-10, PIR-214: the guided tour, Get started, the Streams update prompt or the start-up read of Git is open or about
   // to open: the start pop-ups wait.
-  const startPopupsWait = !store.ready || Boolean(tour) || tourPending || guideOpen || (guideAuto && openSteps > 0) || loadRunning || (!streamsSkipped && (streamsDue || Boolean(streamsRun.failed))) || !setupSynced || git.status === 'loading'
+  const startPopupsWait = !store.ready || Boolean(tour) || tourPending || guideOpen || (guideAuto && !guideOff && openSteps > 0) || loadRunning || (!streamsSkipped && (streamsDue || Boolean(streamsRun.failed))) || !setupSynced || git.status === 'loading'
   // IMP-01, AII-01: Record Improvement and Record AI Initiative, right after it; each opens the pop-up of its kind.
   const [recordAsked, setRecordOpen] = useState<'' | 'improvements' | 'initiatives'>('')
   // REC-06: only the kinds turned on (everyone records: no menu area is needed, REC-04).
@@ -544,7 +546,7 @@ export default function App() {
   const manageOf = { risks: access.can('risks.manage'), improvements: access.can('improvements.manage'), initiatives: access.can('initiatives.manage') }
   const recordsEnv: RecordsSetupEnv = {
     store: recordsSetup, by: saverName,
-    blocked: access.viewingAs ? 'Viewing as someone else: read only — nothing is saved.' : azure.isSample || git.isSample ? 'Synthetic sample data is loaded. Saving to Git is disabled.' : !git.connected ? 'Connect Git storage (My settings → Servers and PATs) to change the setup: it is shared with the team through Git.' : git.readOnly ? 'View only: your Git token can read but not save.' : writeBlockedReason(access.readOnly, access.can('storage.shared') ? [] : ['storage.shared'], 'in Git'),
+    blocked: access.viewingAs ? 'Viewing as someone else: read only — nothing is saved.' : azure.isSample || git.isSample ? 'Synthetic sample data is loaded. Saving to Git is disabled.' : !git.connected ? 'Connect Git storage (My settings → Connections) to change the setup: it is shared with the team through Git.' : git.readOnly ? 'View only: your Git token can read but not save.' : writeBlockedReason(access.readOnly, access.can('storage.shared') ? [] : ['storage.shared'], 'in Git'),
     addAudit: (detail) => store.addAudit({ actor: 'u-owner', action: 'Records setup', entity: 'Records setup', entityId: 'records-setup.json', detail }),
     // RCF-06: the fields of each kind — changed by the holders of its manage permission, in its own data file.
     git, viewingAs: Boolean(access.viewingAs), isSample: azure.isSample || git.isSample, manage: manageOf, people: my.people,
@@ -706,7 +708,7 @@ export default function App() {
       {store.ready && !access.viewingAs && !azure.isSample && azure.config && azure.pat.trim() && azure.items.length > 0 && my.self.known && <Suspense fallback={null}><PiReviewCompletion email={my.self.me.email || access.email} name={my.self.me.name} roles={access.rights.roles} seesPiReview={allowed('pireview')} absenceEpicId={capacityContext(store.state).absenceEpicId} waiting={startPopupsWait || riskAsking || riskOpen} onOpen={openPiReviewSummary} onShown={setCompletionShown} /></Suspense>}
       {recordOpen && <Suspense fallback={null}><RecordCenter kind={recordOpen} git={git} onClose={() => setRecordOpen('')} name={saverName} email={saverEmail} viewingAs={Boolean(access.viewingAs)} isSample={azure.isSample || git.isSample} fields={recordsOn[recordOpen].fields} people={my.people} onSeeAll={seeAll(recordOpen)} onSaved={recorded} items={azure.items} /></Suspense>}
       {tour && <Suspense fallback={null}><GuidedTour steps={tourSteps} canOpen={allowed} onOpen={openTourPage} onMenu={tourMenu} onEnd={endTour} /></Suspense>}
-      {guideOpen && <Suspense fallback={null}><SetupGuide steps={steps} busy={azure.busy} problem={azure.fetchProblem} email={azure.creatorEmail} onEditList={access.can('layout.defaults') ? () => { openSettings('connections', 'connections'); setGuideOpen(false) } : undefined} inputs={{ connectGit: (token) => git.connect({ ...defaultGitRepository, ...git.config }, token, true), saveToken: azure.saveToken, detectEmail: azure.detectEmail, gitMessage: git.status === 'error' ? git.message : undefined }} onClose={() => setGuideOpen(false)} onDismiss={dismissGuide} onOpenTab={(tab, section) => { openSettings(tab, section); setGuideOpen(false) }} onFetch={() => void azure.refresh()} /></Suspense>}
+      {guideOpen && <Suspense fallback={null}><SetupGuide steps={steps} busy={azure.busy} problem={azure.fetchProblem} email={azure.creatorEmail} onEditList={access.can('layout.defaults') ? () => { openSettings('my', 'servers'); setGuideOpen(false) } : undefined} inputs={{ connectGit: (token) => git.connect({ ...defaultGitRepository, ...git.config }, token, true), saveToken: azure.saveToken, detectEmail: azure.detectEmail, gitMessage: git.status === 'error' ? git.message : undefined }} onClose={() => setGuideOpen(false)} onDismiss={dismissGuide} onOpenTab={(tab, section) => { openSettings(tab, section); setGuideOpen(false) }} onFetch={() => void azure.refresh()} /></Suspense>}
       {store.cache.status === 'error' && <Notice tone="error"><p>{store.cache.message}</p><div className="button-row"><button className="ghost" onClick={() => exportStateJson(store.state)}>Export JSON backup now</button><button className="primary" onClick={store.retrySave}>Retry browser save</button></div></Notice>}
       <div className="data-notices"><PageGitNotice key={pageKey} page={pageName} changes={pageChanges} unsaved={unsavedHere} fullReload={fullReload} onLoad={loadNewer} />{git.viewsRemoved && <Notice tone="warning" className="views-removed-note">{git.viewsRemoved}{' '}<button type="button" className="text-button" onClick={git.dismissViewsRemoved}>Dismiss</button></Notice>}{goneNote?.page === pageKey && <Notice tone="success" className="view-gone-note">{goneNote.text}{' '}<button type="button" className="text-button" onClick={() => setGoneNote(null)}>Dismiss</button></Notice>}{accessNote?.page === pageKey && <Notice tone="info" className="access-changed-note">{accessNote.text}{' '}<button type="button" className="text-button" onClick={() => setAccessNote(null)}>Dismiss</button></Notice>}</div>
       <SettingsGearContext.Provider value={settingsGears}><PublishButtonContext.Provider value={publishButton}><PublishNoticeContext.Provider value={publishNotice}>

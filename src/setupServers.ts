@@ -5,7 +5,7 @@ import { isStreamMapping } from './otherViews.ts'
 import type { UsedServer } from './setupConnections.ts'
 
 // CON-258: the servers the shared setup uses — those of the Time Writing connection and the streams, and of the presets.
-// The servers of a person's own views stay in My settings → Servers and PATs: they are never offered to everyone.
+// The servers of a person's own views stay in My settings → Connections: they are never offered to everyone.
 export function usedServers(profiles: AzureConnectionProfileSummary[], presets: Preset[]): UsedServer[] {
   const servers = new Map<string, UsedServer>()
   const add = (place: { url: string; baseUrl?: string }, use: string, timeWriting: boolean) => {

@@ -212,7 +212,7 @@ The capacity view on **Pulse Check → Last month** and the Dashboard use the sa
 
 **Fetch at start.** Each start fetches the Time Writing connection and the read-only connections that have a PAT in this browser. The on-premises streams follow, also in the web app; without VPN the data saved to Git stays. IDs: GIT-47, FET-29.
 
-**Edit a server.** **Edit…** in My settings → Servers and PATs changes a server's address once for all its connections. IDs: CON-257.
+**Edit a server.** **Edit…** in My settings → Connections changes a server's address once for all its connections. IDs: CON-257, CON-261.
 
 **My dashboard and team insights.** The app opens on **My dashboard**. It shows your hours against your capacity, your open work and your streams. IDs: MYD-37…MYD-40, MYD-41…MYD-44. The Azure DevOps work source offers Description as a text field (MYD-16).
 
@@ -431,7 +431,7 @@ Each Azure DevOps connection has a **role**: *Time tracking (Read & Write)* or *
 
 **Resources: remove a person, see who counts.** Capacity & time → Capacity shows who counts in the month and how many hours they have.
 
-**Connections in one table.** **Admin → Streams → Connections** lists the Git storage and each Azure DevOps server with your own name, order and instructions; Get started shows the same rows. IDs: CON-258.
+**Connections in one table.** **My settings → Connections** is the one place for the Git storage, every Azure DevOps server and your tokens. The Tool Owner sets names, order, instructions, address, Mandatory or Optional, and whether Get started opens by itself. IDs: CON-258, CON-260, CON-261, NAV-102.
 
 **Get started: enter it right there.** Paste the token of each connection directly in Get started.
 
@@ -589,13 +589,13 @@ Choose a page-specific question or search by task, feature name or requirement I
 
 ### Sharing through Git
 
-Shared data lives in a **separate private GitHub repository**. Set it in **My settings → Servers and PATs (Git storage)**. IDs: GIT-24.
+Shared data lives in a **separate private GitHub repository**. Set it in **My settings → Connections (Git storage)**. IDs: GIT-24.
 
 The files in the data repository, what each holds, and who writes and reads it, are listed in TECHNICAL-DESIGN.md (Git storage). IDs: GIT-41, LIM-380.
 
 - **Load everything from Git** (Admin → Data & history) loads all shared data at once and lists what was loaded.
 - **Default connection setup.** At start, the app adds the shared connections you do not have yet. IDs: CON-141, CON-142.
-- **Load everything from Git** is also in **My settings → Servers and PATs (Git storage)**.
+- **Load everything from Git** is also in **My settings → Connections (Git storage)**.
 - **Default connection setup**: connections you did not change follow Git; connections you changed stay as they are.
 - **Git history** (Admin → Data & history) lists every save to Git storage with its details, owner and email, your own changes first. IDs: GIT-67, GIT-68.
 - **A repository the token cannot read is not empty.** The app says when the token cannot see the repository. IDs: GIT-25.

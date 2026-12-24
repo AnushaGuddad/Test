@@ -77,7 +77,7 @@ export function AzureViewsGitPanel({ git, azure }: { git: GitStorage; azure: Azu
   }
   async function cleanUp() {
     const list = listAzureConnectionProfiles()
-    if (!(await askConfirm({ eyebrow: 'GIT STORAGE · CONNECTIONS', title: 'Back up and remove all connections?', body: `${list.length === 1 ? 'The connection is' : `All ${list.length} connections are`} backed up and removed:\n\n1. A backup is downloaded and saved to Git (${viewsBackupFolder}/).\n2. Every connection and its saved data is removed here and from the shared setup in Git (azure-views.json and azure-data/). Every other computer removes its connections at its next start.\n3. PATs stay, per server.\n\nThen add the correct connections in My settings → Servers and PATs (Stream mapping, Other views).`, action: 'Back up and remove', danger: true }))) return
+    if (!(await askConfirm({ eyebrow: 'GIT STORAGE · CONNECTIONS', title: 'Back up and remove all connections?', body: `${list.length === 1 ? 'The connection is' : `All ${list.length} connections are`} backed up and removed:\n\n1. A backup is downloaded and saved to Git (${viewsBackupFolder}/).\n2. Every connection and its saved data is removed here and from the shared setup in Git (azure-views.json and azure-data/). Every other computer removes its connections at its next start.\n3. PATs stay, per server.\n\nThen add the correct connections in My settings → Connections (Stream mapping, Other views).`, action: 'Back up and remove', danger: true }))) return
     setBusy('clean'); setNotice(null)
     const at = new Date(), name = viewsBackupName(at), text = backupText()
     let backup = ''

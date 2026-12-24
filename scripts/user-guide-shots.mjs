@@ -293,7 +293,7 @@ const shots = {
     const gh = fakeGitHub({ owner: 'example-team', repo: 'planning-data', files: files() })
     const { page, context } = await open(app, { kind: 'git', gh })
     await profileItem(page, 'My settings')
-    await page.getByRole('tab', { name: 'Servers and PATs' }).click()
+    await page.getByRole('tab', { name: 'Connections' }).click()
     await page.locator('.load-everything-panel').scrollIntoViewIfNeeded()
     await shot(page, 'git-storage')
     await context.close()

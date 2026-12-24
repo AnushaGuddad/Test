@@ -60,7 +60,7 @@ test('TC-SET-13: Admin has ten pages in order, opening on the Overview; old keys
   await shot(page, 'admin-7-pages-overview')
   // Streams: Stream mapping (with the Epics to match per stream), Release counts, Bulk creation.
   await openAdmin(page, 'Streams')
-  assert.deepEqual(await tabs(page), ['Stream mapping', 'Connections', 'Release counts', 'Bulk creation'])
+  assert.deepEqual(await tabs(page), ['Stream mapping', 'Release counts', 'Bulk creation'])
   await page.getByRole('tab', { name: 'Stream mapping' }).click()
   await page.locator('th', { hasText: 'Epics to match' }).waitFor()
   await page.getByRole('button', { name: 'Epics to match Digital Platform Features in' }).click()
@@ -103,8 +103,8 @@ test('TC-SET-13: Admin has ten pages in order, opening on the Overview; old keys
   await shot(page, 'admin-7-pages-data')
   // My settings: the person's own bulk creation Epics (the Mine column, SET-29).
   await profileItem(page, 'My settings')
-  await page.getByRole('tab', { name: 'Servers and PATs' }).click()
-  await page.locator('section.content article.panel').nth(1).waitFor()
+  await page.getByRole('tab', { name: 'Connections' }).click()
+  await page.locator('.connections-table').waitFor()
   assert.equal(await page.locator('section.content article.panel[data-section-alt]').count(), 0, 'UI-42: My settings is not tinted')
   await page.getByRole('tab', { name: 'My bulk creation Epics' }).click()
   const mine = page.getByRole('table', { name: 'My bulk creation Epics' })
