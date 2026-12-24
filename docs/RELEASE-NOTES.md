@@ -2,6 +2,77 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v22.23.0 — 2026-12-24
+
+- **Concept for every main area** (HLP-17) — Ask the app explains every page of the menu and every core term: what it is, its main points and why. Before, ten areas had a concept.
+- **Ask in your own words** (HLP-18) — abbreviations, synonyms and small typing errors find the right answer; "Read as: …" shows how a misspelled question was read.
+- **Compare two things in Ask the app** (HLP-19) — "difference between X and Y" or "X vs Y" shows both answers together.
+- **Related concepts under an answer** (HLP-20) — ask about the next concept with one click.
+- **No answers from retired requirements** (HLP-21) — Ask the app leaves retired text out.
+
+PR #333.
+
+**Fixed**
+- **Menu groups & pages** (PGB-44, PGB-45) — every ↑ or ↓ counts, also when clicked before the save of the click before has finished (KB-390).
+
+**Changed (development)**
+- **Row counts** (CI-11) — the release commit writes the counts of the DFMEA and Known issues; pull requests no longer edit or fail on them (KB-391).
+- **End-to-end tests** (CI-06, CI-12) — TC-TVL-07 waits for the save (KB-392); TC-TVL-65 and TC-PGB-34 hold it to catch the fault every time; the set-up of TC-QFC-UAT and TC-SET-11 is hardened (KB-393, open).
+
+PR #333.
+
+**Dependencies**
+- Daily package update (22 and 23 December): Vite 8.4.4 → 8.4.5, @vitejs/plugin-react 6.3.1 → 6.4.0, oxlint 1.98.0 → 1.99.0 (build and lint tools, development only), axios 1.22.0 → 1.23.0 (through wait-on, development only). tar 8.2.0 is held back by pnpm's release-age policy.
+- `pnpm audit` on 22 December reported one high advisory, GHSA-rwwr-mcmf-whxp, in `plist` 3.1.0, which electron-builder uses at build time. An override to plist 5 was added for it. By 23 December the registry audit (pnpm and npm) no longer reported the advisory for plist 3.1.0, so the override was removed again and plist stays 3.1.0. `pnpm audit`: no known vulnerabilities.
+- Overrides no longer needed and removed: `cross-spawn@7`, `minimatch@11`, `semver@5`, `semver@6` (the audit stays clean without them). `minimatch@9`, `minimatch@10`, `tar@7` and `semver@7` are still needed.
+- Majors not taken: Electron 45, TypeScript 7, @types/node 26. Playwright stays at 1.56.1.
+- `actions/upload-pages-artifact` 5.0.0 → 5.0.1 (CI only).
+
+PR #333.
+
+**Added**
+- **Several sources under one stream** (STR-42) — Admin → Streams → Stream mapping → ⋯ → Further sources… adds Azure DevOps connections, Windchill exports and manual uploads to an Azure DevOps stream; each source keeps its own release rule and shows Found / Not found on its row.
+- **Counts added up** (STR-43) — a stream's Completed and Supported counts are the sum over its sources on Pulse Check, in Download (Excel), the Monthly pack, My dashboard and PI Review.
+- **A release counts once** (STR-44) — a release found in two sources of a stream (the same name and version) is counted once.
+- **Manual uploads and Source type** (STR-45) — a CSV file imported through Import Windchill export can be a source; Download (Excel) has a Source type column (Azure DevOps, Windchill, Manual upload).
+- **Shared sources named** (STR-46) — a source another stream also reads says so.
+
+LIM-795, LIM-796, LIM-797; DF-1686, DF-1678, SM-845; TC-STR-42…TC-STR-46.
+
+PR #333.
+
+**Added**
+- **My Playground** — a built-in menu group where every person adds pages of their own that only they see (Table or Table + Insights, of their own rows or of an Azure DevOps query), with ＋ Add page in the group; kept in their own file in Git, `my-playground/<work email>.json`, never in the shared menu, and never shown to anyone else, including a Tool Owner and View as (PGB-90, PGB-91, PGB-92, PGB-96, PGB-97).
+- **My Playground in Menu groups & pages** — listed as a built-in group the Tool Owner moves with ↑ ↓ and renames but cannot remove; its pages read "Private pages: only each person sees theirs" (PGB-93).
+
+**Changed**
+- **My views moved to My Playground** — on the first start each of your own views becomes a private Table (Query) page with the same name and query, once and without loss (the views are deleted only after the pages are saved), and the My views section of My settings is gone; views that cannot move yet wait there with the reason. Starter views for a role move the same way (PGB-94, PGB-95, SET-25; SET-17 retired).
+
+DF-1740, DF-1741, DF-1742, SM-860, LIM-800, LIM-801, LIM-802; TC-PGB-45, TC-PGB-46, TC-PGB-47, TC-PGB-48, TC-SET-11.
+
+PR #333.
+
+- **Owner and Co-owners of a page** (PGR-10) — ＋ Add page…, Edit the page and ⋯ → Page rights… name who owns an added page in two fields. **Owner** is filled in with the person adding the page; they can pick someone else and then stay a co-owner. **Co-owners** have the same rights as the owner. Then comes **Who contributes**, which is everyone by default. The page's owners stay one list in menu-layout.json, owner first.
+- **Page rights on Risks, Improvements and AI Initiatives** (PGR-11, REC-31) — these pages now have the same ⋯ → **Page rights…** pop-up as an added page. The Owner is the Tool Owner. You can name Co-owners there, and everyone who sees the page contributes. The Tool Owner and the page's co-owners can open it. Known limitation LIM-793: a records page has no Named or Owners-only contributor choice.
+
+PR #333.
+
+**Documentation**
+- The 199 retired requirements moved, with their 109 test cases and design, to one document: Retired requirements (DOC-28).
+- The UAT plan has one short row per day; repeated rows are merged and no live test case is lost.
+
+PR #333.
+
+**Security**
+- The KPI tracker reads only SharePoint Online links. A link stored in the shared Git data can no longer make the desktop app offer your Windows sign-in to another host (KPT-02).
+- The desktop app denies camera, location, notifications and other browser permissions it does not use (DSK-17).
+- CSV exports also make a formula inside a value harmless when the spreadsheet separates on semicolons or tabs (CON-69).
+- A saved meeting changed in Git can no longer redirect the tab, and a backup with a script link is refused (PIR-47, STO-07).
+- Very long texts and long chains of formula columns no longer freeze a page (NFR-13).
+- Without the right Export tables, Download Excel template gives only the empty template (OND-103).
+
+PR #333.
+
 ## v22.22.0 — 2026-12-23
 
 **Added**
