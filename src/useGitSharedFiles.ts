@@ -282,7 +282,7 @@ export function useGitSharedFiles({ isSample, config, token, readOnly, trackRead
   const readPersonalFeatureSetup = useCallback(async (email: string) => {
     if (!config || !token) throw new Error('Connect Git storage first.')
     const path = personalSetupPath(email)
-    if (!path) throw new Error('Set your email on the Time Writing connection to keep your own Feature setup.')
+    if (!path) throw new Error('Read your work email from your token (My settings) to keep your own Feature setup.')
     return trackRead(siblingConfig(config, path), token)
   }, [config, token])
   // Personal views (MYD-06…MYD-09): personal-views/<email>.json per person, personal-views-defaults.json for everyone.
@@ -301,21 +301,21 @@ export function useGitSharedFiles({ isSample, config, token, readOnly, trackRead
   const readPersonalViews = useCallback(async (email: string) => {
     if (!config || !token) throw new Error('Connect Git storage first.')
     const path = personalViewsPath(email)
-    if (!path) throw new Error('Set your work email to keep your own views.')
+    if (!path) throw new Error('Read your work email from your token (My settings) to keep your own views.')
     return trackRead(siblingConfig(config, path), token)
   }, [config, token])
   async function writePersonalViews(email: string, text: string, sha: string | null, commitMessage: string) {
     if (!config || !token) throw new Error('Connect Git storage first.')
     if (isSample) throw new Error('Synthetic sample data is loaded. Saving to Git is disabled.')
     const path = personalViewsPath(email)
-    if (!path) throw new Error('Set your work email to keep your own views.')
+    if (!path) throw new Error('Read your work email from your token (My settings) to keep your own views.')
     return trackWrite(siblingConfig(config, path), token, text, sha, commitMessage)
   }
   // PGB-91: each person's My Playground (my-playground/<email>.json): only the signed-in person's own file, version-checked.
   const readPlayground = useCallback(async (email: string) => {
     if (!config || !token) throw new Error('Connect Git storage first.')
     const path = playgroundPath(email)
-    if (!path) throw new Error('Set your work email to keep pages of your own.')
+    if (!path) throw new Error('Read your work email from your token (My settings) to keep pages of your own.')
     return trackRead(siblingConfig(config, path), token)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config, token])
@@ -323,7 +323,7 @@ export function useGitSharedFiles({ isSample, config, token, readOnly, trackRead
     if (!config || !token) throw new Error('Connect Git storage first.')
     if (isSample) throw new Error('Synthetic sample data is loaded. Saving to Git is disabled.')
     const path = playgroundPath(email)
-    if (!path) throw new Error('Set your work email to keep pages of your own.')
+    if (!path) throw new Error('Read your work email from your token (My settings) to keep pages of your own.')
     return trackWrite(siblingConfig(config, path), token, text, sha, commitMessage)
   }
   const readViewsDefaults = useCallback(async () => {
@@ -339,7 +339,7 @@ export function useGitSharedFiles({ isSample, config, token, readOnly, trackRead
     if (!config || !token) throw new Error('Connect Git storage first.')
     if (isSample) throw new Error('Synthetic sample data is loaded. Saving to Git is disabled.')
     const path = personalSetupPath(email)
-    if (!path) throw new Error('Set your email on the Time Writing connection to keep your own Feature setup.')
+    if (!path) throw new Error('Read your work email from your token (My settings) to keep your own Feature setup.')
     return trackWrite(siblingConfig(config, path), token, text, sha, commitMessage)
   }
   return { readAppLocation, writeAppLocation, readFeatureSetup, writeFeatureSetup, readEpicSetup, writeEpicSetup, retiredFileSha, readRetiredFile, deleteRetiredFile, readCustomStreams, readConnectionPresets, writeConnectionPresets, writeCustomStreams, readKpiTracker, writeKpiTracker, readToolValidations, writeToolValidations, readPiForm, writePiForm, readSharedLists, writeSharedLists, readTableFormulas, writeTableFormulas, readStoryHours, writeStoryHours, readBroadcasts, writeBroadcasts, markBroadcastDone, readMenuLayout, writeMenuLayout, readBuiltinTabs, writeBuiltinTabs, builtinTabsPath: builtinTabsFile, readHistory, writeHistory, listWorkbooks, readWorkbook, removeHistory, readMonthlyPack, writeMonthlyPack, readPersonalFeatureSetup, readRoleStarters, writeRoleStarters, readPersonalViews, writePersonalViews, readPlayground, writePlayground, readViewsDefaults, writeViewsDefaults, writePersonalFeatureSetup }

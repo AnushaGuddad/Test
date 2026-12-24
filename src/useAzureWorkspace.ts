@@ -15,6 +15,7 @@ import { streamOfProfile } from './streams'
 import { columnName, pickFields, queryLayout } from './queryView'
 import { duplicateOf, markResetApplied, promoteToTimeWriting, removeAllConnections } from './viewDefinitions'
 import { recordJob } from './backgroundJobs'
+import { connectionPresets, presetProjectUrl } from './connectionPresets'
 import { forgetSpeedOf, keepSpeedOf, saveFailure, saveMeasurement, speedThresholdsOf, startGitMeasurement, startMeasurement } from './connectionSpeed'
 import { gitRequestCount } from './gitStorage'
 
@@ -150,6 +151,33 @@ export function useAzureWorkspace(store: PageProps['store'], onFetched?: { curre
     finally { fetching.current = false; setBusy(false) }
   }
 
+  // CON-259: the one way a PAT is saved for a server. On the Time Writing server its owner's email is read and saved in the
+  // same step; the email of another person's earlier token is replaced. Throws when Azure DevOps refuses the token.
+  const timeWritingNow = () => { const saved = listAzureConnectionProfiles().filter((profile) => profile.role === 'time-tracking'); return saved.find((profile) => profile.id === activeConnectionProfileId) ?? saved[0] }
+  async function saveToken(key: string, token: string): Promise<{ tone: 'ok' | 'warning'; text: string }> {
+    const clean = token.trim()
+    if (!clean) throw new Error('Paste the token first.')
+    // With only the preset of the Time Writing connection so far, the connection is set up from it with this token.
+    const saved = timeWritingNow(), preset = saved ? undefined : connectionPresets.find((entry) => entry.role === 'time-tracking')
+    const place = saved ?? (preset ? { url: presetProjectUrl(preset) } : undefined)
+    if (!place || serverKey(place).toLowerCase() !== key.toLowerCase()) { saveServerPat(key, clean); reloadConnectionProfiles(); return { tone: 'ok', text: 'Token saved in this browser.' } }
+    const owner = await (await import('./tokenEmail')).readTokenOwner(connectionConfig(place), clean)
+    if (!owner.save) throw new Error(`Not saved. ${owner.text}`)
+    saveServerPat(key, clean)
+    if (preset) saveConnection({ ...preset, pat: '' })
+    reloadConnectionProfiles()
+    if (owner.email) setCreatorEmail(owner.email)
+    return { tone: owner.tone === 'ok' ? 'ok' : 'warning', text: `Token saved. ${owner.text}` }
+  }
+  // Try again: reads the email with the token already saved for the Time Writing server.
+  async function detectEmail(): Promise<{ tone: 'ok' | 'warning' | 'error'; text: string }> {
+    const timeWriting = timeWritingNow(), token = timeWriting ? loadAzureConnectionProfile(timeWriting.id)?.token ?? '' : ''
+    if (!timeWriting || !token) return { tone: 'error', text: 'Save your Azure DevOps token first: your email is read with it.' }
+    const owner = await (await import('./tokenEmail')).readTokenOwner(connectionConfig(timeWriting), token)
+    if (owner.email) setCreatorEmail(owner.email)
+    return { tone: owner.tone, text: owner.text }
+  }
+
   function rememberPat(value = pat) {
     if (!config) { setError('Enter a valid Azure DevOps project URL first.'); return }
     setPat(value.trim()); setError('')
@@ -173,19 +201,6 @@ export function useAzureWorkspace(store: PageProps['store'], onFetched?: { curre
     setProjectUrl(profile.url); setPreview(null); setActiveConnectionProfileId(id); setPat(profile.token); setRole(profile.role); setError('')
     setServer({ baseUrl: profile.baseUrl, apiVersion: profile.apiVersion })
     try { setTeam(connectionConfig(profile).team) } catch { /* saved profile validation already prevents this */ }
-  }
-
-  function saveConnectionProfile(reason: string, email = creatorEmail, value = pat, nextRole: AzureConnectionRole = role) {
-    connectionConfig({ url: projectUrl, ...server })
-    const cleanReason = reason.trim()
-    if (!cleanReason) throw new Error('Enter a reason for this Azure DevOps configuration.')
-    const cleanEmail = email.trim().toLowerCase()
-    if (nextRole === 'time-tracking' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) throw new Error('Enter the Azure DevOps email that should be assigned to newly created Features.')
-    const id = activeConnectionProfileId || crypto.randomUUID().replaceAll('-', '')
-    saveAzureConnectionProfile({ ...(activeConnectionProfileId ? loadAzureConnectionProfile(activeConnectionProfileId) : {}), id, url: projectUrl, reason: cleanReason, creatorEmail: cleanEmail, role: nextRole, token: value, ...server })
-    const profiles = listAzureConnectionProfiles()
-    setConnectionProfiles(profiles); setActiveConnectionProfileId(id); setPat(value.trim()); setCreatorEmail(cleanEmail); setRole(nextRole)
-    setMessage(`Azure DevOps configuration “${cleanReason}” saved on this browser.`); setError('')
   }
 
   function forgetConnectionProfile() {
@@ -259,10 +274,8 @@ export function useAzureWorkspace(store: PageProps['store'], onFetched?: { curre
     if (input.role === 'time-tracking' && !input.team.trim() && !query) throw new Error('A Time Writing connection needs a team (its Epic backlog is read) or a query.')
     if (input.role === 'time-tracking' && !isCloudBase(base)) throw new Error('Time Writing (read & write) works on Azure DevOps Services (dev.azure.com) only; on-premises servers are read-only. Choose another role for this server.')
     if (input.role === 'backlog-view' && !input.team.trim() && !query) throw new Error('A backlog view needs a team (its Epic backlog is shown) or a query.')
-    // The work email is its own setting (CON-82); a connection keeps whatever it had, and an email typed with an older
-    // form still becomes the setting when none is set yet.
+    // The work email is its own setting (CON-82); a connection keeps whatever it had.
     const email = existing?.creatorEmail?.trim().toLowerCase() ?? ''
-    if (input.creatorEmail.trim() && !creatorEmail) setCreatorEmail(input.creatorEmail)
     const id = input.id || crypto.randomUUID().replaceAll('-', '')
     // The same server, project, role and query as a saved connection: nothing is fetched, listed or matched twice.
     const twin = duplicateOf({ id, url, role: input.role, viewName: input.viewName?.trim() || name, reason: name, ...(query ? { query } : {}), ...(isCloudBase(base) ? {} : { baseUrl: base }) }, listAzureConnectionProfiles())
@@ -588,7 +601,7 @@ export function useAzureWorkspace(store: PageProps['store'], onFetched?: { curre
     return replaced
   }
 
-  return { fetchProblem, clearFetchProblem: () => setFetchProblem(null), removeAllConnectionsHere, reloadConnectionProfiles, makeTimeWriting, projectUrl, changeProjectUrl, team, setTeam, pat, setPat, creatorEmail, setCreatorEmail, role, setRole, connectionStatus, saveConnection, removeConnection, fetchConnection, loadFromGit: (id: string) => loadFromGit(id), canLoadFromGit, fetchFailures, connectionResult: (id: string): ConnectionStatus | undefined => lastStatus.current[id], fetchAll, fetchTimeWriting, fetchCloud, onPremStreamsDue, fetchOnPremStreams, moveServer, testConnection, applyWorkItems, isSample, loadSampleData, connectionProfiles, activeConnectionProfileId, selectConnectionProfile, saveConnectionProfile, forgetConnectionProfile, busy, error, setError, message, setMessage, preview, setPreview, discardPreview, saved, items, config, needsScopedRefresh, fetchPreview, refresh, lastRefreshed, rememberPat, forgetPat, featureCreated, savePreview, saveTimeWritingEffort }
+  return { fetchProblem, clearFetchProblem: () => setFetchProblem(null), removeAllConnectionsHere, reloadConnectionProfiles, makeTimeWriting, projectUrl, changeProjectUrl, team, setTeam, pat, setPat, creatorEmail, saveToken, detectEmail, role, setRole, connectionStatus, saveConnection, removeConnection, fetchConnection, loadFromGit: (id: string) => loadFromGit(id), canLoadFromGit, fetchFailures, connectionResult: (id: string): ConnectionStatus | undefined => lastStatus.current[id], fetchAll, fetchTimeWriting, fetchCloud, onPremStreamsDue, fetchOnPremStreams, moveServer, testConnection, applyWorkItems, isSample, loadSampleData, connectionProfiles, activeConnectionProfileId, selectConnectionProfile, forgetConnectionProfile, busy, error, setError, message, setMessage, preview, setPreview, discardPreview, saved, items, config, needsScopedRefresh, fetchPreview, refresh, lastRefreshed, rememberPat, forgetPat, featureCreated, savePreview, saveTimeWritingEffort }
 }
 
 export type AzureWorkspace = ReturnType<typeof useAzureWorkspace>

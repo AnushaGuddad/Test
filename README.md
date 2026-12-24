@@ -376,7 +376,7 @@ Each Azure DevOps connection has a **role**: *Time tracking (Read & Write)* or *
 
 **Guided tour.** The first time the app opens, a short guided tour of fifteen steps starts by itself. IDs: DOC-16, TOUR-01…TOUR-10.
 
-**Work email.** Set your work email under **My settings → Your work email**. The app uses it to find your items.
+**Work email.** The app reads your work email from your Azure DevOps token as you save it; it is shown under **My settings → Your work email**. IDs: CON-259.
 
 **Look & feel** (profile menu): page layout, theme, menu and clock settings, one tab each. Until you change the page layout, the team default of Admin → Design defaults applies. IDs: NAV-50, SET-18, UI-58.
 
@@ -430,9 +430,9 @@ Each Azure DevOps connection has a **role**: *Time tracking (Read & Write)* or *
 
 **Resources: remove a person, see who counts.** Capacity & time → Capacity shows who counts in the month and how many hours they have.
 
-**Get started: your email from your token, short steps and token links.** Each step is one line with its status.
+**Connections in one table.** **Admin → Streams → Connections** lists the Git storage and each Azure DevOps server with your own name, order and instructions; Get started shows the same rows. IDs: CON-258.
 
-**Get started: enter it right there.** Type the values a step needs directly in Get started.
+**Get started: enter it right there.** Paste the token of each connection directly in Get started.
 
 **One Time Writing Task rule.** Every month Task is "<Month> | <Feature>" under "<Feature> - Time Writing", assigned to you. IDs: BKL-60.
 

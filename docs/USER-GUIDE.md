@@ -73,16 +73,27 @@ The first time the app opens, before anything is set up, a short **guided tour**
 
 A new user sees **Get started**, a short list of what to set up, in order. Each step shows whether it is done, and you can fill in what it needs right there.
 
-![The Get started pop-up with its four steps](user-guide/images/get-started.png)
+![The Get started pop-up with its steps](user-guide/images/get-started.png)
 
-1. **Connect Git storage.** Paste your GitHub token and press **Connect**. This brings in the team's connections, Feature setup, holidays and roles.
-2. **Azure DevOps token (PAT)** of the Time Writing connection: paste it and press **Save PAT**.
-3. **Your work email.** **Detect from my token** reads your email from a work item assigned to, created or changed by you; confirm it with **Save email**.
+1. **Git storage.** Paste your GitHub token and press **Connect**. This brings in the team's connections, Feature setup, holidays and roles.
+2. **Azure DevOps · Time Writing.** Paste your token and press **Save PAT**. The app reads your work email from it in the same step. If it finds no work item of yours, press **Try again** once one is assigned to you.
+3. **The other servers** (*Optional*): one token each, for the pages that read them.
 4. **Fetch data** with **Fetch now**.
 
-Each step has **ⓘ Info**; a step waits until the one above it is done (*After the step above*). The optional steps under them (such as **Region and role**) can be done later.
+Your team sets the names, the order and the help text of the connections. **Create a token** opens the page where the token is made; **ⓘ Info** explains each step.
 
-The pop-up opens by itself while a required step is open, until you tick *Don't show again automatically*. The **Setup · n/4** button in the top bar opens it again at any time.
+The pop-up opens by itself while a required step is open, until you tick *Don't show again automatically*. The **Setup** button in the top bar opens it again at any time.
+
+### Name the connections and explain how to get access
+
+One table lists every place that needs a token: the Git storage (GIT) and each Azure DevOps server (ADO). Get started shows the same rows in the same order.
+
+1. Open **Admin → Streams → Connections**.
+2. Press **Edit…** on a row: give it the name your team uses, the token page and short instructions. They become the help text in Get started.
+3. **＋ Add connection…** adds a server; **↑** and **↓** set the order.
+4. Press **Save to Git**: everyone gets the list at their next start.
+
+Never write a token in the list: each person enters their own.
 
 ### Connect Azure DevOps: one PAT per server
 
@@ -180,7 +191,7 @@ What the team shares lives in a private GitHub repository: the planning data, th
 The app recognises you by **your work email**, as Azure DevOps shows it. It finds your work on My Tasks [Board], drives your Time Writing prompts and your roles, and is assigned to the Features you create.
 
 1. Open **My settings → Your work email** (click your initial at the top right, or your name at the bottom of the menu).
-2. Type your email, or use **Detect from my token**, and save.
+2. The email read from your token is shown. It cannot be typed; **Read again from my token** reads it again.
 
 The email stays on your computer: it is not part of the shared setup, so updates, a sync from Git or a change to a connection never change it.
 
@@ -223,10 +234,10 @@ On a phone the menu is behind **☰** at the top left; it closes when you choose
 
 ### The top bar
 
-![The top bar: Setup · n/4, ↻ Refresh, the month and your initial outlined](user-guide/images/qs-top-bar.png)
+![The top bar: Setup · n/3, ↻ Refresh, the month and your initial outlined](user-guide/images/qs-top-bar.png)
 
 - The **page title** (hover it for what the page is for).
-- **Setup · n/4** while Get started has open steps.
+- **Setup · n/3** while Get started has open steps.
 - **⟳ n running** while background jobs run (see below).
 - The **data status** chip with **↻ Refresh**, which fetches every connection again.
 - The **month** for pages that show one month.

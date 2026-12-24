@@ -17,7 +17,7 @@ test('SET-26, SET-42, UI-52: ten Admin pages in order, each with its sections (T
   assert.deepEqual(settingsPages.map((page) => page.label), ['Overview', 'Streams', 'Feature setup', 'PO & Team mapping', 'PI Review setup', 'People & access', 'Capacity & time', 'Pages & reports', 'Design defaults', 'Data & history'])
   assert.deepEqual(settingsPages.map((page) => page.key), ['home', 'connections', 'epics', 'mappings', 'pireview', 'resources', 'capacity', 'pages', 'design', 'storage'], 'the keys of the pages that stay are kept')
   const labels = (key) => adminSections[key].map((section) => section.label)
-  assert.deepEqual(labels('connections'), ['Stream mapping', 'Release counts', 'Bulk creation'])
+  assert.deepEqual(labels('connections'), ['Stream mapping', 'Connections', 'Release counts', 'Bulk creation'])
   assert.deepEqual(labels('epics'), ['Setup per Epic', 'Lists', 'User Story templates', 'Hours per User Story'], 'SET-42: no PI section left')
   assert.deepEqual(labels('mappings'), ['Product Owners', 'Team members'], 'SET-42: Groups is in PI Review setup')
   assert.deepEqual(labels('pireview'), ['Dates and reminders', 'Review form', 'Meeting presentation', 'Teams', 'PowerPoint template'])
@@ -96,7 +96,7 @@ test('SET-27: a page for the holders of a right of one of its sections; sections
   assert.deepEqual(sectionsFor('epics', of('sm@example.com')).map((section) => section.key), ['setup', 'lists', 'templates', 'storyhours'])
   assert.deepEqual(sectionsFor('pireview', of('sm@example.com')).map((section) => section.key), ['start', 'form', 'meeting', 'groups', 'template'])
   assert.deepEqual(sectionsFor('pireview', of('tm@example.com')).map((section) => section.key), [])
-  assert.deepEqual(sectionsFor('connections', of('tm@example.com')).map((section) => section.key), ['mapping', 'counts'], 'the shared Bulk creation needs “Streams: …”')
+  assert.deepEqual(sectionsFor('connections', of('tm@example.com')).map((section) => section.key), ['mapping', 'connections', 'counts'], 'the shared Bulk creation needs “Streams: …”')
 })
 
 test('SET-28: every former page and section opens where it lives now (TC-SET-15)', () => {
@@ -224,7 +224,7 @@ test('SET-43: three levels of Admin navigation — a section can have sub-sectio
 test('SET-55: Git storage is in My settings → Servers and PATs — every old place, the Get started step and Search settings open it there (TC-SET-41)', () => {
   for (const [tab, section] of [['storage', 'git'], ['storage', 'load']]) assert.deepEqual(resolveSettings(tab, section), { tab: 'my', section: 'servers' }, `${tab}:${section}`)
   assert.equal(adminSections.storage.some((section) => section.key === 'git'), false, 'not a section of Data & history')
-  const step = setupSteps({ gitConnected: false, gitReadOnly: false, timeWriting: false, email: '', pat: false, fetched: false, sample: false, canManage: false, streams: [] }).find((entry) => entry.id === 'git')
+  const step = setupSteps({ gitConnected: false, gitReadOnly: false, connections: [{ type: 'git', key: 'git', name: 'Git storage', where: '', uses: [], timeWriting: false }], tokens: [], email: '', fetched: false, sample: false, canManage: false }).find((entry) => entry.id === 'git')
   assert.deepEqual([step.tab, step.section], ['my', 'servers'])
   assert.match(step.how[0], /^My settings → Servers and PATs/)
   const found = searchSettings('git storage token repository')

@@ -2,46 +2,56 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { requiredOpen, setupSteps } from '../src/setupGuide.ts'
 
-const streams = (ready) => ['DP', 'CP', 'IOCC', 'Content', 'Tool Validations'].map((name, index) => ({ name, connected: index < ready }))
-const base = { gitConnected: false, gitReadOnly: false, timeWriting: false, email: '', pat: false, fetched: false, sample: false, canManage: false, streams: streams(0) }
+const tw = { type: 'ado', key: 'dev.azure.com/org', name: 'Our backlog', where: 'dev.azure.com/org', uses: ['Time Writing'], timeWriting: true, help: 'Ask Ana for access.', link: 'https://dev.azure.com/org/_usersSettings/tokens' }
+const git = { type: 'git', key: 'git', name: 'Team storage', where: 'org/data', uses: ['Shared setup'], timeWriting: false }
+const onPrem = { type: 'ado', key: 'https://tfs.example.com/tfs/apac', name: 'Release server', where: 'tfs.example.com/tfs/APAC', uses: ['DP', 'CP'], timeWriting: false }
+const rows = [git, tw, onPrem]
+const base = { gitConnected: false, gitReadOnly: false, connections: rows, tokens: [], email: '', fetched: false, sample: false, canManage: false }
 const states = (facts) => Object.fromEntries(setupSteps(facts).map((step) => [step.id, step.state]))
+const server = `ado:${onPrem.key}`
+const ready = { ...base, gitConnected: true, tokens: [tw.key, onPrem.key], email: 'ana@example.com', fetched: true, region: 'India' }
 
-test('a first-time user: Git first, then the connection and token, then the email (read from the token), then Fetch', () => {
-  assert.deepEqual(states(base), { git: 'todo', pat: 'todo', email: 'blocked', fetch: 'blocked', region: 'blocked', streams: 'blocked' })
-  assert.equal(requiredOpen(setupSteps(base)), 4)
-  assert.deepEqual(setupSteps(base).filter((step) => step.required).map((step) => step.id), ['git', 'pat', 'email', 'fetch'])
-  // NAV-39: the email step offers Detect from my token next to typing it; the PAT field only with a Time Writing connection.
-  const email = setupSteps({ ...base, timeWriting: true, pat: true }).find((step) => step.id === 'email')
-  assert.deepEqual([email.state, email.input, email.action], ['todo', 'email', 'detect-email'])
-  assert.equal(setupSteps(base).find((step) => step.id === 'pat').input, undefined)
-  assert.equal(setupSteps({ ...base, timeWriting: true }).find((step) => step.id === 'pat').input, 'pat')
+test('CON-258: Get started shows the connections of the list in its order, with their names, then Fetch data and the region', () => {
+  assert.deepEqual(setupSteps(base).map((step) => step.title), ['Team storage', 'Our backlog', 'Release server', 'Fetch data', 'Region and role'])
+  assert.deepEqual(setupSteps({ ...base, connections: [onPrem, git, tw] }).map((step) => step.id), [server, 'git', 'pat', 'fetch', 'region'], 'the order of the list')
+  assert.equal(setupSteps(base)[1].connection.help, 'Ask Ana for access.')
+  assert.deepEqual(setupSteps(base).filter((step) => step.required).map((step) => step.id), ['git', 'pat', 'fetch'])
+  assert.deepEqual(states(base), { git: 'todo', pat: 'todo', [server]: 'todo', fetch: 'blocked', region: 'blocked' })
+  assert.equal(requiredOpen(setupSteps(base)), 3)
+  const without = setupSteps({ ...base, connections: [git] }).find((step) => step.id === 'pat')
+  assert.deepEqual([without.input, without.required], [undefined, true], 'no Time Writing connection yet: no token field')
 })
 
-test('partly set up: Git and the connection done, the PAT is next, then the email, then Fetch', () => {
-  const facts = { ...base, gitConnected: true, timeWriting: true }
-  assert.deepEqual(states(facts), { git: 'done', pat: 'todo', email: 'blocked', fetch: 'blocked', region: 'blocked', streams: 'blocked' })
-  assert.deepEqual(states({ ...facts, pat: true }), { git: 'done', pat: 'done', email: 'todo', fetch: 'blocked', region: 'blocked', streams: 'todo' })
-  assert.deepEqual(states({ ...facts, pat: true, email: 'ana@example.com' }), { git: 'done', pat: 'done', email: 'done', fetch: 'todo', region: 'blocked', streams: 'todo' })
-  assert.match(setupSteps({ ...facts, pat: true, email: 'ana@example.com', sample: true }).find((step) => step.id === 'fetch').why, /Sample data/)
+test('CON-259: the Time Writing step is done with a token and the email; without an email it offers Try again and the fetch is not held up', () => {
+  const saved = { ...base, gitConnected: true, tokens: [tw.key] }
+  assert.deepEqual([states(saved).pat, states(saved).fetch], ['todo', 'todo'])
+  assert.equal(setupSteps(saved).find((step) => step.id === 'pat').needsEmail, true)
+  const known = { ...saved, email: 'ana@example.com' }
+  assert.deepEqual(states(known), { git: 'done', pat: 'done', [server]: 'todo', fetch: 'todo', region: 'blocked' })
+  assert.match(setupSteps({ ...known, sample: true }).find((step) => step.id === 'fetch').why, /Sample data/)
   assert.ok(setupSteps({ ...base, gitConnected: true, gitReadOnly: true }).find((step) => step.id === 'git').how.some((line) => /read but not save/.test(line)))
 })
 
-test('fully set up: nothing required left; region and streams follow the facts and who may change them', () => {
-  const facts = { ...base, gitConnected: true, timeWriting: true, email: 'ana@example.com', pat: true, fetched: true, region: 'India', streams: streams(5) }
-  assert.equal(requiredOpen(setupSteps(facts)), 0)
-  assert.deepEqual(states(facts), { git: 'done', pat: 'done', email: 'done', fetch: 'done', region: 'done', streams: 'done' })
-  const noRegion = setupSteps({ ...facts, region: undefined }).find((step) => step.id === 'region')
+test('fully set up: nothing required left; the region follows the facts and who may change it', () => {
+  assert.equal(requiredOpen(setupSteps(ready)), 0)
+  assert.deepEqual(states(ready), { git: 'done', pat: 'done', [server]: 'done', fetch: 'done', region: 'done' })
+  const noRegion = setupSteps({ ...ready, region: undefined }).find((step) => step.id === 'region')
   assert.deepEqual([noRegion.state, noRegion.tab, /Ask your People Manager/.test(noRegion.how[0])], ['todo', undefined, true], 'without the right to manage, the step says whom to ask')
-  assert.equal(setupSteps({ ...facts, region: undefined, canManage: true }).find((step) => step.id === 'region').tab, 'resources')
-  assert.match(setupSteps({ ...facts, streams: streams(2) }).find((step) => step.id === 'streams').why, /2 of 5 ready/)
+  assert.equal(setupSteps({ ...ready, region: undefined, canManage: true }).find((step) => step.id === 'region').tab, 'resources')
 })
 
-test('release streams: only the streams count — the retired data sets Pedestal and DHFI are not asked for (STR-24)', () => {
-  const facts = { ...base, gitConnected: true, timeWriting: true, email: 'ana@example.com', pat: true, fetched: true, region: 'India', streams: streams(5) }
-  const step = setupSteps(facts).find((entry) => entry.id === 'streams')
-  assert.equal(step.state, 'done', 'five streams ready is enough')
-  assert.doesNotMatch(`${step.why} ${step.how.join(' ')}`, /Pedestal|DHFI/)
-  assert.match(setupSteps({ ...facts, streams: streams(4) }).find((entry) => entry.id === 'streams').why, /4 of 5 ready; missing: Tool Validations/)
+import { readTokenOwner } from '../src/tokenEmail.ts'
+test('CON-259: the token’s owner is read as it is saved; a refused token is not saved, an owner who cannot be read yet is no obstacle', async () => {
+  const config = { organization: 'org', project: 'Quality', team: 'T' }
+  const found = await readTokenOwner(config, 'pat', async () => ({ email: 'ana@example.com', name: 'Ana', via: 'Assigned To' }))
+  assert.deepEqual([found.save, found.email, found.text], [true, 'ana@example.com', 'You are Ana, ana@example.com.'])
+  const none = await readTokenOwner(config, 'pat', async () => null)
+  assert.deepEqual([none.save, none.email, none.tone], [true, '', 'warning'])
+  assert.match(none.text, /No work item is assigned to.*Try again/)
+  const refused = await readTokenOwner(config, 'pat', async () => { throw new Error('Azure DevOps returned 401 Unauthorized') })
+  assert.deepEqual([refused.save, refused.tone], [false, 'error'])
+  const offline = await readTokenOwner(config, 'pat', async () => { throw new Error('TypeError: Failed to fetch') })
+  assert.deepEqual([offline.save, offline.email, offline.tone], [true, '', 'warning'])
 })
 
 import { detectWorkEmail } from '../src/azureDevOps.ts'
@@ -71,9 +81,6 @@ test('NAV-40: the token links are https only, shared in the planning data and ke
   const data = planningData({ baselineRules: [], releaseScopes: [], resourceProfiles: {}, setupLinks: { tfs: 'https://tfs.example.com/APAC/_usersSettings/tokens' } })
   assert.deepEqual(parsePlanning(serializePlanning(data)).setupLinks, { tfs: 'https://tfs.example.com/APAC/_usersSettings/tokens' })
   assert.equal('setupLinks' in planningData({ baselineRules: [], releaseScopes: [], resourceProfiles: {} }), false, 'no links: nothing written')
-  const steps = setupSteps(base)
-  assert.deepEqual(steps.map((step) => step.link ?? ''), ['github', 'azure', '', '', '', 'tfs'])
-  assert.equal(steps.at(-1).title, 'TFS APAC settings [Digital Platform / Clinical Platform / Interoperability / Content / Model Releases]')
 })
 
 import { fetchProblemKind } from '../src/setupGuide.ts'
@@ -84,7 +91,6 @@ test('NAV-41: a failed fetch reopens the token step (token problems) and the Fet
   assert.equal(fetchProblemKind('TypeError: Failed to fetch'), 'network')
   assert.equal(fetchProblemKind('Request timed out'), 'network')
   assert.equal(fetchProblemKind('The team was not found'), 'other')
-  const ready = { ...base, gitConnected: true, timeWriting: true, pat: true, email: 'ana@example.com', fetched: true }
   assert.deepEqual([states(ready).pat, states(ready).fetch], ['done', 'done'])
   assert.deepEqual([states({ ...ready, fetchProblem: 'auth' }).pat, states({ ...ready, fetchProblem: 'auth' }).fetch], ['todo', 'todo'])
   assert.deepEqual([states({ ...ready, fetchProblem: 'network' }).pat, states({ ...ready, fetchProblem: 'network' }).fetch], ['done', 'todo'])

@@ -113,7 +113,7 @@ export function isMeValue(value: string, me: Me, names: readonly string[], same?
   const key = same(value)
   return Boolean(key) && [...wanted].some((name) => same(name) === key)
 }
-export const unknownMe = 'Who you are is not known, so your own rows cannot be picked: set your work email in Admin → Streams → Your work email, or choose your name on My Tasks [Board].'
+export const unknownMe = 'Who you are is not known, so your own rows cannot be picked: read your work email from your token (My settings), or choose your name on My Tasks [Board].'
 // The one place the rule is applied (MYD-39): every source of My dashboard's blocks — so the blocks, the block editor's
 // preview, Rows behind, exports and the KPI tiles — keeps only the rows whose person field names the viewer; a source
 // without such a field (MYD-38) keeps all its rows and says so (scope 'team'). A source with a problem is left as it is.

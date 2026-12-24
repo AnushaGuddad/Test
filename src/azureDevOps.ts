@@ -546,7 +546,7 @@ export async function addMonthTasks(config: AzureConfig, pat: string, featureId:
 export async function ensureStoryMonthTask(config: AzureConfig, pat: string, storyId: number, assignee: string, monthLabel = utcMonthLabel(), transport: AzureTransport = requestAzure, adhoc = false, defaultHours?: number, rules: EditLockRules = appLockRules, completedWork?: number): Promise<MonthTaskResult> {
   if (!pat.trim()) throw new Error('Enter a Work Items (Read & Write) PAT.')
   const email = assignee.trim().toLowerCase()
-  if (!isAssignee(email)) throw new Error('Choose who the month Task is assigned to (an email), or set your work email (Admin → Streams → Your work email).')
+  if (!isAssignee(email)) throw new Error('Choose who the month Task is assigned to (an email), or read your work email from your token (My settings).')
   const source = await transport({ ...config, pat, operation: 'items', ids: [storyId] }) as { value?: RawItem[] }
   const raw = source.value?.find((item) => item.id === storyId)
   if (!raw || raw.fields['System.WorkItemType'] !== 'User Story') throw new Error(`#${storyId} is not an accessible User Story.`)
@@ -569,7 +569,7 @@ export async function ensureStoryMonthTask(config: AzureConfig, pat: string, sto
 export async function ensureAbsenceStoryMonthTask(config: AzureConfig, pat: string, featureId: number, kind: string, storyTitle: string, typeOf: (story: AzureWorkItem) => string | undefined, assignee: string, monthLabel = utcMonthLabel(), transport: AzureTransport = requestAzure, adhoc = false, rules: EditLockRules = appLockRules, hours: { originalEstimate?: number; completedWork?: number } = {}): Promise<MonthTaskResult> {
   if (!pat.trim()) throw new Error('Enter a Work Items (Read & Write) PAT.')
   const email = assignee.trim().toLowerCase()
-  if (!isAssignee(email)) throw new Error('Choose who the month Task is assigned to (an email), or set your work email (Admin → Streams → Your work email).')
+  if (!isAssignee(email)) throw new Error('Choose who the month Task is assigned to (an email), or read your work email from your token (My settings).')
   if (!storyTitle.trim() || storyTitle.length > 200) throw new Error(`#${featureId}: the story title is empty or too long.`)
   const source = await transport({ ...config, pat, operation: 'items', ids: [featureId] }) as { value?: RawItem[] }
   const raw = source.value?.find((item) => item.id === featureId)

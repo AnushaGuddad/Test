@@ -1,5 +1,6 @@
 import { utcMonthKey } from '../businessTime'
 import { useMemo, useState, useSyncExternalStore } from 'react'
+import { setupConnectionKey } from '../setupConnections'
 import { EmptyState, Modal, Notice, Panel, Pill, type Tone, Info, RequiredLegend, RequiredMark, SettingsSummary, WriteBlocked } from './ui'
 import { formatDateTime } from '../format'
 import { allStreams, defaultStreams, readsLikeDp, labelOf, sameStream, type StreamDef, defaultMatchThreshold, namesStream, profileForStream, sitStream, streamLabel, streamOfProfile, toolCategoryGuess, toolDocumentsSettingFor, toolQueries, toolRoleLabel, type ToolQueryRole } from '../streams'
@@ -133,7 +134,7 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
   const byTypeOf = (id: string) => { const source = sources.find((entry) => entry.connectionId === id); if (!source) return ''; const types = Object.entries(source.items.reduce<Record<string, number>>((counts, item) => { counts[item.workItemType] = (counts[item.workItemType] ?? 0) + 1; return counts }, {})).sort((a, b) => b[1] - a[1]); return `${source.items.length} work item${source.items.length === 1 ? '' : 's'}${types.length ? ` · ${types.slice(0, 4).map(([type, count]) => `${type} ${count}`).join(' · ')}` : ''}` }
 
   const [patDrafts, setPatDrafts] = useState<Record<string, string>>({})
-  const [patNote, setPatNote] = useState<{ key: string; text: string } | null>(null)
+  const [patNote, setPatNote] = useState<{ key: string; text: string; tone?: 'ok' | 'warning' | 'error' } | null>(null)
   const [newServer, setNewServer] = useState<{ serverUrl: string; organization: string; pat: string; error?: string } | null>(null)
   // Where a preset or form points: its project URL and, on-prem, the collection base (the server's key).
   const placeOf = (input: Pick<ConnectionInput, 'serverUrl' | 'organization' | 'project'>) => { const base = collectionUrlFrom(input.serverUrl, input.organization); return { url: composeAzureUrl(base, input.project), ...(isCloudBase(base) ? {} : { baseUrl: base }) } }
@@ -142,9 +143,14 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
   // CON-257: the server being edited. A server with a stream's connection is the Tool Owner's to change (CON-93): the
   // shared mapping would put the old address back at the next start.
   const [editServer, setEditServer] = useState<(typeof servers)[number] | null>(null)
+  // CON-258: the name the team gave the server in Admin → Streams → Connections.
+  const nameOfServer = (key: string) => store.state.setupLinks?.connections?.find((row) => row.type === 'ado' && setupConnectionKey(row).toLowerCase() === key.toLowerCase())?.name ?? ''
   const streamOn = (server: { ids: string[] }) => connectionProfiles.some((profile) => server.ids.includes(profile.id) && Boolean(streamOfProfile(profile)))
   function saveServer(server: (typeof servers)[number], to: ServerPlace, newPat: string) {
     const plan = azure.moveServer(server.key, to, newPat)
+    // CON-258: its row of the shared connections list keeps its name, place and instructions with the new address.
+    if (!plan.same && nameOfServer(server.key) && canManageStreams) store.update((draft) => { draft.setupLinks = { ...draft.setupLinks, connections: draft.setupLinks?.connections?.map((row) => row.type === 'ado' && setupConnectionKey(row).toLowerCase() === server.key.toLowerCase() ? { ...row, ...to } : row) }; return draft })
+    if (newPat.trim() && plan.profiles.some((profile) => profile.role === 'time-tracking')) void azure.detectEmail()
     if (!plan.same) {
       forgetKnownServer(collectionUrlFrom(server.serverUrl, server.organization)); saveServerPat(server.key, '')
     }
@@ -271,7 +277,7 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
   async function saveOwn(name: string, removed: string[] = []) {
     if (azure.isSample || viewingAs || !git) return
     const email = azure.creatorEmail
-    if (!git.connected || git.readOnly || !otherViewsPath(email)) { setCleanup({ tone: 'warning', text: `“${name}” saved here only: ${!git.connected ? 'connect Git storage' : git.readOnly ? 'your Git token is read-only' : 'set your work email in My settings'} to keep your Other views in Git (it is saved there at the next start that can).` }); return }
+    if (!git.connected || git.readOnly || !otherViewsPath(email)) { setCleanup({ tone: 'warning', text: `“${name}” saved here only: ${!git.connected ? 'connect Git storage' : git.readOnly ? 'your Git token is read-only' : 'save your Azure DevOps token in My settings'} to keep your Other views in Git (it is saved there at the next start that can).` }); return }
     try { await git.saveOwnOtherViews(email, removed, `Other view of ${email}: ${name}`); setCleanup({ tone: 'success', text: `“${name}” saved to your Other views in Git (${otherViewsPath(email)}): only you see it.` }) }
     catch (failure) { setCleanup({ tone: 'warning', text: `“${name}” saved here, but not to your Other views in Git: ${failure instanceof Error ? failure.message : String(failure)}. It is saved at the next start.` }) }
   }
@@ -322,7 +328,7 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
       }
     }
     let id: string
-    try { id = azure.saveConnection(form); setForm(null); setFormError(''); setToolAdd(null) } catch (failure) { setFormError(failure instanceof Error ? failure.message : 'Unable to save the connection.'); return }
+    try { id = azure.saveConnection(form); if (form.role === 'time-tracking' && form.pat.trim()) void azure.detectEmail(); setForm(null); setFormError(''); setToolAdd(null) } catch (failure) { setFormError(failure instanceof Error ? failure.message : 'Unable to save the connection.'); return }
     void azure.fetchConnection(id)
     const all = listAzureConnectionProfiles()
     const saved = all.find((profile) => profile.id === id)
@@ -414,22 +420,22 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
 
   return <section id="settings-connections" className="settings-section">
     <div className="settings-section-heading"><div><p className="eyebrow">SETTINGS</p><h2>Azure DevOps <Info>Each connection is one set: base URL (Azure DevOps Services or an on-prem Azure DevOps Server collection), project, PAT and an optional query, plus what its data is used for. Add as many as you need; Fetch all reads every connection read-only, one after another. PATs stay in this browser and are excluded from backups and Git.</Info></h2></div><button className="primary" onClick={onOpenBoard}>Open {timeWritingView(connectionProfiles, activeConnectionProfileId).name} →</button></div>
-    {show('email') && <WorkEmailPanel email={azure.creatorEmail} onSave={azure.setCreatorEmail} />}
+    {show('email') && <WorkEmailPanel email={azure.creatorEmail} onDetect={azure.detectEmail} />}
     {show('servers') && <Panel className="connection-panel" eyebrow="STEP 1" title="Servers and PATs" action={<button type="button" className="ghost" onClick={() => setNewServer({ serverUrl: '', organization: '', pat: '' })}>＋ Add server</button>} info={<ul><li>One PAT per server: an on-prem collection (e.g. tfs.example.com · DefaultCollection) or a cloud organization (dev.azure.com/your-organization). Every connection on the server uses it, so it is entered once.</li><li>PATs stay in this browser or desktop app only; they are never saved to Git or backups, and each user enters their own.</li></ul>}>
       <div className="azure-table"><table><thead><tr><th>Server</th><th>Projects</th><th>Used by</th><th>PAT</th><th /></tr></thead><tbody>
         {servers.map((server) => <tr key={server.key}>
-          <td><strong>{server.label}</strong>{server.onPrem && <Pill tone="info">On-prem</Pill>}</td>
+          <td><strong>{nameOfServer(server.key) || server.label}</strong>{nameOfServer(server.key) && <small className="plain muted">{server.label}</small>}{server.onPrem && <Pill tone="info">On-prem</Pill>}</td>
           <td><small className="plain">{server.projects.join(', ')}</small></td>
           <td><small className="plain">{server.uses.join(', ') || '—'}</small></td>
           <td>{server.hasPat ? <Pill tone="open">PAT saved</Pill> : <Pill tone="warning">No PAT</Pill>}</td>
-          <td><form className="inline-form server-pat" onSubmit={(event) => { event.preventDefault(); const value = patDrafts[server.key]?.trim(); if (!value) return; saveServerPat(server.key, value); setPatDrafts((current) => ({ ...current, [server.key]: '' })); setPatNote({ key: server.key, text: `PAT saved for ${server.label}: ${server.uses.length ? `used by ${server.uses.length} connection${server.uses.length === 1 ? '' : 's'} on it` : 'used by every connection set up on it'}.` }); azure.reloadConnectionProfiles() }}>
+          <td><form className="inline-form server-pat" onSubmit={(event) => { event.preventDefault(); const value = patDrafts[server.key]?.trim(); if (!value) return; setPatNote(null); void azure.saveToken(server.key, value).then((saved) => { setPatDrafts((current) => ({ ...current, [server.key]: '' })); setPatNote({ key: server.key, tone: saved.tone, text: `${saved.text} ${server.uses.length ? `Used by ${server.uses.length} connection${server.uses.length === 1 ? '' : 's'}.` : 'Used by every connection set up on it.'}` }) }, (failure: unknown) => setPatNote({ key: server.key, tone: 'error', text: failure instanceof Error ? failure.message : String(failure) })) }}>
             <input type="password" autoComplete="off" aria-label={`PAT for ${server.label}`} placeholder={server.hasPat ? 'Replace PAT' : server.cloud ? 'PAT · Work Items (Read & Write)' : 'PAT · Work Items (Read)'} value={patDrafts[server.key] ?? ''} onChange={(event) => setPatDrafts((current) => ({ ...current, [server.key]: event.target.value }))} />
             <button className="primary" disabled={!patDrafts[server.key]?.trim()}>Save PAT</button>
             {server.hasPat && server.ids.length > 0 && <button type="button" className="ghost" disabled={fetchingAll} onClick={() => { setFetchingAll(true); void (async () => { for (const id of server.ids) await azure.fetchConnection(id) })().finally(() => setFetchingAll(false)) }}>Fetch {server.ids.length}</button>}
             {(server.ids.length > 0 || server.known) && (!streamOn(server) || canManageStreams ? <button type="button" className="ghost" aria-label={`Edit the address of ${server.label}`} onClick={() => setEditServer(server)}>Edit…</button> : <small className="muted">Address set by the Tool Owner</small>)}
             {!server.ids.length && !connectionPresets.some((preset) => { try { return serverKey(placeOf(preset)) === server.key } catch { return false } }) && <button type="button" className="text-button" onClick={async () => { if (!(await askConfirm({ eyebrow: 'SETTINGS · SERVERS AND PATS', title: 'Remove this server?', body: `${server.label} and its PAT are removed from this browser.`, action: 'Remove server', danger: true }))) return; forgetKnownServer(collectionUrlFrom(server.serverUrl, server.organization)); saveServerPat(server.key, ''); azure.reloadConnectionProfiles(); setPatNote(null) }}>Remove server</button>}
             {server.savedPat && <button type="button" className="text-button" onClick={async () => { if (!(await askConfirm({ eyebrow: 'SETTINGS · SERVERS AND PATS', title: 'Remove the PAT?', body: `The PAT for ${server.label} is removed from this browser. Connections on it cannot fetch until a PAT is entered again. It is not revoked in Azure DevOps.`, action: 'Remove PAT', danger: true }))) return; saveServerPat(server.key, ''); azure.reloadConnectionProfiles(); setPatNote({ key: server.key, text: `PAT removed for ${server.label}.` }) }}>Remove</button>}
-          </form>{patNote?.key === server.key && <small className="positive">{patNote.text}</small>}</td>
+          </form>{patNote?.key === server.key && <small className={patNote.tone === 'error' ? 'negative' : patNote.tone === 'warning' ? 'warning-text' : 'positive'} role={patNote.tone === 'error' ? 'alert' : 'status'}>{patNote.text}</small>}</td>
         </tr>)}
       </tbody></table></div>
       {editServer && <EditServerDialog label={editServer.label} place={editServer} uses={editServer.uses} shared={canManageStreams && !azure.isSample && Boolean(git?.connected) && connectionProfiles.some((profile) => editServer.ids.includes(profile.id) && isStreamMapping(profile))} onClose={() => setEditServer(null)} onSave={(to, newPat) => saveServer(editServer, to, newPat)} />}
@@ -499,7 +505,7 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
             <td><div className="button-row nowrap">{canManageStreams ? <button type="button" className="ghost" onClick={() => setModelEdit(true)}>Edit…</button> : <small className="muted">Set by the Tool Owner</small>}</div></td>
           </tr> }
           return <tr key={'extra' in row && row.extra ? `${row.name}:${row.profile!.id}` : row.name} className="stream-source" data-stream={group.key} data-source={'extra' in row && row.extra ? `${row.name}:${row.profile!.id}` : row.name}>
-          <td>{row.profile ? <small>{viewNameOf(row.profile)}</small> : <small className="muted">{expectedName(row)}</small>}{row.timeWriting && row.profile && !azure.creatorEmail && <small className="warning-text">Work email missing: set it under Your work email</small>}</td>
+          <td>{row.profile ? <small>{viewNameOf(row.profile)}</small> : <small className="muted">{expectedName(row)}</small>}{row.timeWriting && row.profile && !azure.creatorEmail && <small className="warning-text">Work email missing: save your token under Servers and PATs</small>}</td>
           <td><small className="plain stream-role">{roleText(row)}</small></td>
           <td>{(() => { const used = row.windchill ? null : usage(row.profile); return used ? <><Pill tone={used[0]}>{used[1]}</Pill> <small className="muted">{used[2]}</small></> : <span className="muted">—</span> })()}</td>
           <td>{row.windchill ? <small className="plain">Windchill export “{row.name}”</small> : row.where ? <small className="plain">{row.where}</small> : <span className="muted">—</span>}</td>
@@ -553,8 +559,8 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
       {keep && twins.map((profile) => <Notice key={profile.id} tone="warning">“{profile.reason}” reads the same backlog as the Time Writing connection “{keep.reason}”. If “{profile.reason}” loads and “{keep.reason}” does not, <button type="button" className="text-button" disabled={Boolean(streamsBlocked)} title={streamsBlocked || undefined} onClick={() => void switchTimeWriting(profile)}>use “{profile.reason}” as Time Writing and remove “{keep.reason}”</button>.</Notice>)}
       {/* CON-155: true for every row — a row that is part of the shared Stream mapping file is not the person's alone. */}
       {others.some(isStreamMapping)
-        ? <Notice tone="info" className="own-views-note">Rows marked <strong>Only you</strong> are your Other views: they are kept in Git in a file of your own ({otherViewsPath(azure.creatorEmail) || 'other-views/<your work email>.json — set your work email in My settings'}) and only you see them. Rows marked <strong>Shared with everyone</strong> are not yours alone: they are part of the shared Stream mapping file (azure-views.json) — a further Time Writing connection or a further connection of a data set — and everyone has them. The Stream mapping above is shared with everyone.</Notice>
-        : <Notice tone="info" className="own-views-note">These are <strong>your</strong> Other views: they are kept in Git in a file of your own ({otherViewsPath(azure.creatorEmail) || 'other-views/<your work email>.json — set your work email in My settings'}) and only you see them. The Stream mapping above is shared with everyone.</Notice>}
+        ? <Notice tone="info" className="own-views-note">Rows marked <strong>Only you</strong> are your Other views: they are kept in Git in a file of your own ({otherViewsPath(azure.creatorEmail) || 'other-views/<your work email>.json — save your Azure DevOps token in My settings'}) and only you see them. Rows marked <strong>Shared with everyone</strong> are not yours alone: they are part of the shared Stream mapping file (azure-views.json) — a further Time Writing connection or a further connection of a data set — and everyone has them. The Stream mapping above is shared with everyone.</Notice>
+        : <Notice tone="info" className="own-views-note">These are <strong>your</strong> Other views: they are kept in Git in a file of your own ({otherViewsPath(azure.creatorEmail) || 'other-views/<your work email>.json — save your Azure DevOps token in My settings'}) and only you see them. The Stream mapping above is shared with everyone.</Notice>}
       {cleanup && <Notice tone={cleanup.tone}>{cleanup.text}</Notice>}
       {streamsBlocked && (extras.length > 0 || twins.length > 0 || others.some((profile) => profile.role === 'backlog-view')) && <WriteBlocked reason={`Use as Time Writing, remove duplicates: ${streamsBlocked}`} />}
       {others.length > 0 && removeBlocked && <WriteBlocked reason={`Remove / Delete for everyone: ${removeBlocked}`} />}
@@ -609,7 +615,7 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
           {(form.role === 'time-tracking' || form.role === 'backlog-view') && <label><span className="field-label">Team{!form.query.trim() && <RequiredMark />}</span><input value={form.team} aria-required={!form.query.trim()} onChange={(event) => setForm({ ...form, team: event.target.value })} placeholder="Team whose Epic backlog is read" /><small>Not needed when a query is set.</small></label>}
           <label>API version<input value={form.apiVersion} onChange={(event) => setForm({ ...form, apiVersion: event.target.value })} placeholder="Automatic" /><small>Leave empty to detect it: 7.1, then 6.0 and 5.0 for older Azure DevOps Server.</small></label>
           <label><span className="field-label">PAT for this server{!formServerPat && !formOwnPat && <RequiredMark />}</span><input type="password" autoComplete="off" required={!formServerPat && !formOwnPat} value={form.pat} onChange={(event) => setForm({ ...form, pat: event.target.value })} placeholder={form.role === 'time-tracking' ? 'Work Items (Read & Write)' : 'Work Items (Read)'} /><small>{formServerPat ? 'Leave empty: the saved server PAT is used. ' : formServerChanged ? 'The server changed: enter the PAT for this server (the PAT of the other server is never used here). ' : form.id ? 'Leave empty to keep the saved one. ' : clonedFrom ? `Leave empty to use the PAT of “${clonedFrom}”. ` : ''}One PAT per server: it is used by every connection on the same server.</small></label>
-          {form.role === 'time-tracking' && <p className="muted">Your work email is set on its own under Admin → Streams → <strong>Your work email</strong>{azure.creatorEmail ? <> (now {azure.creatorEmail})</> : ' — not set yet'}.</p>}
+          {form.role === 'time-tracking' && <p className="muted">Your work email is read from the token{azure.creatorEmail ? <> (now {azure.creatorEmail})</> : ''}.</p>}
           <label className="query-field">Query (WIQL)<textarea rows={4} spellCheck={false} value={form.query} onChange={(event) => setForm({ ...form, query: event.target.value })} placeholder={queryPlaceholder[form.role]} /><small>A flat query: SELECT … FROM WorkItems WHERE …. Only the WHERE clause is used; results are read in pages. {form.role === 'time-tracking' || form.role === 'backlog-view' ? '' : 'Empty uses the default shown.'}</small></label>
         </div>
         {toolAdd && toolCategory && <fieldset className="pgb-kinds"><legend>Category<RequiredMark /></legend>
@@ -623,17 +629,13 @@ export function AzureConnections({ azure, store, git, onOpenBoard, canManage = f
   </section>
 }
 
-// Your work email (CON-82): its own setting on this computer, not part of a connection or the shared setup in Git.
-function WorkEmailPanel({ email, onSave }: { email: string; onSave: (email: string) => string }) {
-  const [value, setValue] = useState(email)
-  const [note, setNote] = useState<{ tone: 'success' | 'error'; text: string } | null>(null)
-  const save = (event: React.FormEvent) => {
-    event.preventDefault()
-    try { const saved = onSave(value); setValue(saved); setNote({ tone: 'success', text: saved ? `Saved: ${saved}. It stays on this computer through updates and Git syncs.` : 'Removed.' }) } catch (failure) { setNote({ tone: 'error', text: failure instanceof Error ? failure.message : String(failure) }) }
-  }
-  return <Panel className="connection-panel" eyebrow="YOU" title="Your work email" info="The email Azure DevOps shows for you. It tells the app who you are: your access role, My Tasks [Board], the Time Writing prompts and who new Features are assigned to. It is kept on this computer only — never in a connection, the stream mapping or the shared setup in Git — so updates, Force Update and Git syncs do not change it.">
-    {!email && <Notice tone="warning">Not set yet: enter your work email so the app knows which work is yours.</Notice>}
-    <form className="inline-form" onSubmit={save}><RequiredLegend /><label><span className="field-label">Work email<RequiredMark /></span><input type="email" autoComplete="email" required value={value} onChange={(event) => setValue(event.target.value)} placeholder="name@company.com" /></label><button type="submit" className="primary" disabled={value.trim().toLowerCase() === email}>Save</button></form>
-    {note && <Notice tone={note.tone}>{note.text}</Notice>}
+// Your work email (CON-82, CON-259): read from your Azure DevOps token, kept on this computer; it is never typed.
+function WorkEmailPanel({ email, onDetect }: { email: string; onDetect: () => Promise<{ tone: 'ok' | 'warning' | 'error'; text: string }> }) {
+  const [note, setNote] = useState<{ tone: 'ok' | 'warning' | 'error'; text: string } | null>(null)
+  const [busy, setBusy] = useState(false)
+  const detect = async () => { setBusy(true); setNote(null); try { setNote(await onDetect()) } finally { setBusy(false) } }
+  return <Panel className="connection-panel" eyebrow="YOU" title="Your work email" action={<button type="button" className="ghost" disabled={busy} onClick={() => void detect()}>{busy ? 'Reading…' : 'Read again from my token'}</button>} info="The email Azure DevOps has for the owner of your token. It tells the app who you are: your access role, My Tasks [Board], the Time Writing prompts and who new Features are assigned to. It is read when you save the token of the Time Writing server and cannot be typed. It is kept on this computer only — never in a connection, the stream mapping or the shared setup in Git — so updates, Force Update and Git syncs do not change it.">
+    {email ? <SettingsSummary rows={[['Work email', email]]} /> : <Notice tone="warning">Not known yet: save your Azure DevOps token under Servers and PATs, and the app reads your email from it.</Notice>}
+    {note && <Notice tone={note.tone === 'ok' ? 'success' : note.tone}>{note.text}</Notice>}
   </Panel>
 }
