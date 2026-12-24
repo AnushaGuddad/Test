@@ -465,7 +465,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | MON-07 | SR-05 | UR-03 | T | M | TC-CAP-46, TC-MON-03, TC-MON-10, TC-NAV-51 | 2 | `regional-holidays.test.mjs`, `planning-lock.test.mjs`, `business-time.test.mjs` | KB-41, KB-72, OI-02, OI-03 |
 | MON-14 | SR-05 | UR-03 | T | M | TC-MON-04, TC-MON-11 | — | `month-lock-writers.test.mjs`, `azure-devops.test.mjs` | KB-274 |
 | MON-15 | SR-05 | UR-03 | T | M | TC-MON-06 | — | — | — |
-| MON-20 | SR-05 | UR-03 | T | M | TC-MON-08, TC-MON-11, TC-MON-12 | 2 | `planning-lock.test.mjs`, `azure-devops.test.mjs`, `month-lock-writers.test.mjs` | KB-274 |
+| MON-20 | SR-05 | UR-03 | T | M | TC-MON-08, TC-MON-11, TC-MON-12 | 2 | `planning-lock.test.mjs`, `month-lock-writers.test.mjs`, `azure-devops.test.mjs` | KB-274 |
 | MON-21 | SR-05 | UR-03 | T | M | TC-MON-09 | — | — | KB-34 |
 | MON-22 | SR-05 | UR-03 | T | M | TC-MON-10, TC-MON-11 | — | `planning-lock.test.mjs`, `month-lock-writers.test.mjs`, `azure-devops.test.mjs` | KB-274 |
 | MON-23 | SR-05 | UR-03 | T | M | TC-MON-09 | — | — | — |
@@ -661,7 +661,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | CAP-12 | SR-10 | UR-07, UR-10 | D | S | TC-CAP-02 | 9 | `capacity.test.mjs` | — |
 | CAP-13 | SR-10 | UR-07, UR-10 | T | M | TC-CAP-03, TC-CAP-13 | 9, 11 | `capacity.test.mjs` | — |
 | CAP-14 | SR-10 | UR-07, UR-10 | T | M | TC-CAP-04 | — | `capacity.test.mjs` | — |
-| CAP-15 | SR-10 | UR-07, UR-10 | T | M | TC-CAP-05, TC-CAP-33, TC-CAP-38, TC-PAL-04 | — | `capacity.test.mjs`, `people-log.test.mjs`, `team-capacity.test.mjs` | KB-235, KB-236 |
+| CAP-15 | SR-10 | UR-07, UR-10 | T | M | TC-CAP-05, TC-CAP-33, TC-CAP-38, TC-PAL-04 | — | `capacity.test.mjs`, `team-capacity.test.mjs`, `people-log.test.mjs` | KB-235, KB-236 |
 | CAP-16 | SR-10 | UR-07, UR-10 | T | M | TC-CAP-06, TC-CAP-13 | 9 | `capacity.test.mjs` | — |
 | CAP-29 | SR-10 | UR-07, UR-10 | T | S | TC-CAP-07, TC-CAP-23, TC-CAP-30 | — | `resources.test.mjs`, `people-access.test.mjs`, `people.test.mjs` | — |
 | CAP-30 | SR-10 | UR-07, UR-10 | T | S | TC-CAP-07, TC-CAP-23, TC-CAP-33, TC-PGB-16 | — | `resources.test.mjs`, `people-access.test.mjs`, `page-builder.test.mjs` | — |
@@ -878,7 +878,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | DOC-15 | SR-19 | UR-15 | T, I | S | TC-DOC-05 | — | `version-history.test.mjs` | — |
 | DOC-16 | SR-19 | UR-15 | T, I | S | TC-DOC-06 | — | `user-guide.test.mjs` | — |
 | DOC-17 | SR-19 | UR-15 | T | M | TC-DOC-07 | — | `validation-package.test.mjs` | — |
-| DOC-28 | SR-19 | UR-15 | T | M | TC-DOC-12 | — | `validation-package.test.mjs` | — |
+| DOC-28 | SR-19 | UR-15 | T | M | TC-DOC-12 | — | `validation-package.test.mjs` | OI-54 |
 | UI-01 | SR-20 | UR-20 | T | S | TC-UI-01 | — | `theme.test.mjs` | — |
 | UI-02 | SR-20 | UR-20 | T | C | TC-UI-01 | — | `theme.test.mjs` | — |
 | UI-03 | SR-20 | UR-20 | I | S | TC-INS-03 | — | — | — |
@@ -955,7 +955,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | CI-06 | SR-21 | UR-14 | T | M | TC-CI-02 | — | — | KB-393 |
 | CI-07 | SR-21 | UR-14 | I | M | TC-CI-03 | — | — | KB-02, KB-08 |
 | CI-08 | SR-21 | UR-14 | T | M | TC-CI-04 | — | `swbom.test.mjs` | — |
-| CI-09 | SR-21 | UR-14 | T | M | TC-CI-05 | — | `release-notes.test.mjs`, `release-changes.test.mjs` | KB-209 |
+| CI-09 | SR-21 | UR-14 | T | M | TC-CI-05 | — | `release-notes.test.mjs` | KB-209 |
 | CI-10 | SR-21 | UR-14 | T, I | M | TC-CI-06 | — | `release-notes.test.mjs` | — |
 | CI-11 | SR-21 | UR-14 | T, I | M | TC-CI-07 | — | `release-changes.test.mjs` | KB-391 |
 | CI-12 | SR-21 | UR-14 | T, I | S | TC-CI-08 | — | `e2e-slow.test.mjs` | KB-342, KB-354, KB-372, KB-373, KB-374, KB-392, KB-393 |
@@ -1405,13 +1405,13 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | CHT-40 | SR-42 | UR-34, UR-35 | T | S | TC-CHT-32, TC-CHT-37 | 11 | `chart-colors.test.mjs`, `chart-grid.test.mjs` | — |
 | CHT-41 | SR-42 | UR-34, UR-35 | T | S | TC-CHT-33, TC-CHT-37 | 11 | `chart-colors.test.mjs`, `chart-grid.test.mjs` | — |
 | CHT-42 | SR-42 | UR-34, UR-35 | T | S | TC-CHT-33 | — | `chart-colors.test.mjs` | — |
-| CHT-43 | SR-42 | UR-34, UR-35 | T | S | TC-CHT-35, TC-CHT-37 | 11 | `chart-grid.test.mjs`, `chart-resize.test.mjs` | KB-89 |
-| CHT-44 | SR-42 | UR-34, UR-35 | T | S | TC-CHT-34 | — | `chart-grid.test.mjs`, `chart-resize.test.mjs` | — |
-| CHT-45 | SR-42 | UR-34, UR-35 | T | S | TC-CHT-34, TC-CHT-42 | 11 | `chart-grid.test.mjs`, `chart-resize.test.mjs` | KB-89 |
-| CHT-46 | SR-42 | UR-34, UR-35 | T | S | TC-CHT-34, TC-CHT-35, TC-CHT-37 | 11 | `chart-grid.test.mjs`, `chart-resize.test.mjs` | — |
-| CHT-47 | SR-42 | UR-34, UR-35 | T | S | TC-CHT-35, TC-CHT-36, TC-CHT-37, TC-CHT-42, TC-PGB-30 | 9, 11 | `chart-grid.test.mjs`, `chart-resize.test.mjs`, `page-tabs.test.mjs` | — |
+| CHT-43 | SR-42 | UR-34, UR-35 | T | S | TC-CHT-35, TC-CHT-37 | 11 | `chart-grid.test.mjs` | KB-89 |
+| CHT-44 | SR-42 | UR-34, UR-35 | T | S | TC-CHT-34 | — | `chart-grid.test.mjs` | — |
+| CHT-45 | SR-42 | UR-34, UR-35 | T | S | TC-CHT-34, TC-CHT-42 | 11 | `chart-grid.test.mjs` | KB-89 |
+| CHT-46 | SR-42 | UR-34, UR-35 | T | S | TC-CHT-34, TC-CHT-35, TC-CHT-37 | 11 | `chart-grid.test.mjs` | — |
+| CHT-47 | SR-42 | UR-34, UR-35 | T | S | TC-CHT-35, TC-CHT-36, TC-CHT-37, TC-CHT-42, TC-PGB-30 | 9, 11 | `chart-grid.test.mjs`, `page-tabs.test.mjs` | — |
 | CHT-48 | SR-42 | UR-34, UR-35 | T | S | TC-CHT-36, TC-CHT-37 | 11 | `chart-grid.test.mjs` | — |
-| CHT-49 | SR-42 | UR-34, UR-35 | T | S | TC-CHT-35, TC-CHT-37 | 11 | `chart-grid.test.mjs`, `chart-resize.test.mjs` | — |
+| CHT-49 | SR-42 | UR-34, UR-35 | T | S | TC-CHT-35, TC-CHT-37 | 11 | `chart-grid.test.mjs` | — |
 | CHT-50 | SR-42 | UR-34, UR-35 | T | S | TC-CHT-36 | — | `chart-grid.test.mjs` | — |
 | CHT-51 | SR-42 | UR-34, UR-35 | T | S | TC-CHT-38, TC-CHT-41 | 11 | `chart-grid.test.mjs` | — |
 | CHT-52 | SR-42 | UR-34, UR-35 | T | S | TC-CHT-38, TC-CHT-41 | 11 | `chart-grid.test.mjs` | — |
@@ -1504,7 +1504,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | TVL-54 | SR-43 | UR-36 | T | M | TC-TVL-51, TC-TVL-52, TC-TVL-68 | 6 | `tool-validations.test.mjs` | — |
 | TVL-55 | SR-43 | UR-36 | T | M | TC-TVL-64, TC-TVL-65, TC-TVL-66, TC-TVL-67 | 6 | `stream-roles.test.mjs` | KB-339, KB-362 |
 | TVL-56 | SR-43 | UR-36 | T | M | TC-TVL-27, TC-TVL-37, TC-TVL-64, TC-TVL-67 | 6 | `tool-validations.test.mjs`, `stream-roles.test.mjs` | KB-339 |
-| TVL-57 | SR-43 | UR-36 | T | S | TC-STR-16, TC-TVL-54 | 6 | `tool-validations.test.mjs`, `tool-columns.test.mjs` | — |
+| TVL-57 | SR-43 | UR-36 | T | S | TC-STR-16, TC-TVL-54 | 6 | `tool-validations.test.mjs` | — |
 | TVL-58 | SR-43 | UR-36 | T | M | TC-TVL-09, TC-TVL-51, TC-TVL-52, TC-TVL-68, TC-TVL-76, TC-TVL-90 | 6 | `tool-validations.test.mjs`, `small-fixes-batch.test.mjs` | — |
 | TVL-59 | SR-43 | UR-36 | T | M | TC-TVL-69, TC-TVL-70, TC-TVL-73 | — | `tool-columns.test.mjs` | — |
 | TVL-60 | SR-43 | UR-36 | T | M | TC-TVL-70 | — | `tool-columns.test.mjs` | OI-28 |
@@ -1522,17 +1522,17 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | PIR-04 | SR-44 | UR-37 | T | M | TC-PIR-06, TC-PIR-406 | 4 | `pi-meeting-flow.test.mjs` | OI-22 |
 | PIR-05 | SR-44 | UR-37 | T | M | TC-PIR-03, TC-PIR-05, TC-PIR-06, TC-PIR-34 | 4 | `pi-review.test.mjs`, `pi-review-start.test.mjs` | OI-19 |
 | PIR-06 | SR-44 | UR-37 | T | M | TC-PIR-04, TC-PIR-06, TC-PIR-37, TC-PIR-282 | 4 | `pi-review.test.mjs`, `pi-review-edit.test.mjs`, `azure-insights.test.mjs` | OI-19 |
-| PIR-07 | SR-44 | UR-37 | T | M | TC-PIR-07, TC-PIR-09, TC-PIR-34, TC-PIR-50 | 4 | `pi-review.test.mjs`, `pi-review-start.test.mjs`, `pi-review-heading.test.mjs`, `pi-review-form.test.mjs`, `pi-review-edit.test.mjs`, `pi-meeting.test.mjs` | — |
+| PIR-07 | SR-44 | UR-37 | T | M | TC-PIR-07, TC-PIR-09, TC-PIR-34, TC-PIR-50 | 4 | `pi-review.test.mjs`, `pi-review-start.test.mjs`, `pi-review-heading.test.mjs` | — |
 | PIR-08 | SR-44 | UR-37 | T | M | TC-PIR-08, TC-PIR-09, TC-PIR-10, TC-PIR-11 | 4 | `pi-review.test.mjs` | KB-98 |
-| PIR-09 | SR-44 | UR-37 | T | M | TC-PIR-09, TC-PIR-11, TC-PIR-29, TC-PIR-50 | 4 | `pi-review-setup.test.mjs`, `pi-review-form.test.mjs`, `pi-review-heading.test.mjs`, `pi-review-edit.test.mjs`, `pi-meeting.test.mjs` | — |
-| PIR-10 | SR-44 | UR-37 | T | S | TC-PIR-09, TC-PIR-11, TC-PIR-50 | 4 | `pi-review-heading.test.mjs`, `pi-review-form.test.mjs`, `pi-review-edit.test.mjs`, `pi-meeting.test.mjs` | — |
+| PIR-09 | SR-44 | UR-37 | T | M | TC-PIR-09, TC-PIR-11, TC-PIR-29, TC-PIR-50 | 4 | `pi-review-setup.test.mjs`, `pi-review-form.test.mjs`, `pi-review-heading.test.mjs` | — |
+| PIR-10 | SR-44 | UR-37 | T | S | TC-PIR-09, TC-PIR-11, TC-PIR-50 | 4 | `pi-review-heading.test.mjs` | — |
 | PIR-11 | SR-44 | UR-37 | T | S | TC-PIR-10, TC-PIR-11 | 4 | `pi-review.test.mjs` | — |
 | PIR-12 | SR-44 | UR-37 | T | S | TC-PIR-12 | — | `pi-review.test.mjs` | KB-98 |
 | PIR-13 | SR-44 | UR-37 | T | M | TC-PIR-13, TC-PIR-14, TC-PIR-16, TC-PIR-17, TC-PIR-18, TC-PIR-20, TC-PIR-25, TC-PIR-27, TC-PIR-28, TC-PIR-32, TC-PIR-33, TC-PIR-35, TC-PIR-36, TC-PIR-38, TC-PIR-39, TC-PIR-41, TC-PIR-48, TC-PIR-65, TC-PIR-82, TC-PIR-142, TC-PIR-260 | 4 | `pi-review-form.test.mjs`, `azure-devops.test.mjs`, `pi-review-setup.test.mjs`, `pi-review-edit.test.mjs`, `pi-review-bulk.test.mjs`, `pi-review-heading.test.mjs`, `epic-owners.test.mjs`, `pi-review-advice.test.mjs` | KB-96 |
 | PIR-14 | SR-44 | UR-37 | T | M | TC-PIR-13, TC-PIR-16, TC-PIR-19, TC-PIR-28, TC-PIR-29, TC-PIR-35, TC-PIR-39, TC-PIR-48 | 4 | `pi-review-form.test.mjs`, `azure-devops.test.mjs`, `pi-review-setup.test.mjs`, `pi-review-edit.test.mjs`, `pi-review-bulk.test.mjs`, `pi-review-heading.test.mjs` | — |
 | PIR-15 | SR-44 | UR-37 | T | M | TC-PIR-15, TC-PIR-16, TC-PIR-260 | 4 | `pi-review-form.test.mjs`, `pi-review-advice.test.mjs` | — |
 | PIR-16 | SR-44 | UR-37 | T | S | TC-PIR-16 | 4 | — | — |
-| PIR-17 | SR-44 | UR-37 | T | M | TC-PIR-17, TC-PIR-20, TC-PIR-26, TC-PIR-27, TC-PIR-31, TC-PIR-35, TC-PIR-37, TC-PIR-38, TC-PIR-50, TC-PIR-51, TC-PIR-62, TC-PIR-293, TC-PIR-355, TC-PIR-357 | 4 | `pi-review-form.test.mjs`, `pi-review-setup.test.mjs`, `pi-review-edit.test.mjs`, `pi-review-bulk.test.mjs`, `pi-review-heading.test.mjs`, `pi-meeting.test.mjs`, `pi-review-reminder.test.mjs`, `pi-review-skip-new.test.mjs` | KB-140, KB-296 |
+| PIR-17 | SR-44 | UR-37 | T | M | TC-PIR-17, TC-PIR-20, TC-PIR-26, TC-PIR-27, TC-PIR-31, TC-PIR-35, TC-PIR-37, TC-PIR-38, TC-PIR-50, TC-PIR-51, TC-PIR-62, TC-PIR-293, TC-PIR-355, TC-PIR-357 | 4 | `pi-review-form.test.mjs`, `pi-review-setup.test.mjs`, `pi-review-edit.test.mjs`, `pi-review-bulk.test.mjs`, `pi-review-heading.test.mjs`, `pi-review-reminder.test.mjs`, `pi-review-skip-new.test.mjs` | KB-140, KB-296 |
 | PIR-18 | SR-44 | UR-37 | T | M | TC-PIR-14, TC-PIR-18, TC-PIR-20, TC-PIR-25, TC-PIR-28, TC-PIR-33, TC-PIR-48, TC-PIR-309 | 4 | `pi-review-form.test.mjs`, `pi-review-setup.test.mjs`, `pi-review-heading.test.mjs` | KB-270 |
 | PIR-19 | SR-44 | UR-37 | T | M | TC-PIR-19, TC-PIR-22, TC-PIR-23, TC-PIR-30, TC-PIR-34, TC-PIR-261 | 4 | `pi-review-setup.test.mjs`, `pi-review-start.test.mjs`, `pi-review-advice.test.mjs` | — |
 | PIR-20 | SR-44 | UR-37 | T | M | TC-PIR-20, TC-PIR-23, TC-PIR-24, TC-PIR-33 | 4 | `pi-review-setup.test.mjs` | — |
@@ -1540,29 +1540,29 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | PIR-22 | SR-44 | UR-37 | T | M | TC-PIR-21, TC-PIR-23, TC-PIR-261, TC-PIR-269 | 4 | `pi-review-setup.test.mjs`, `pi-review-advice.test.mjs` | — |
 | PIR-24 | SR-44 | UR-37 | T | M | TC-NAV-57, TC-PIR-17, TC-PIR-26, TC-PIR-27, TC-PIR-37, TC-PIR-83, TC-PIR-289, TC-PIR-290, TC-PIR-291 | 4 | `person-not-team.test.mjs`, `pi-review-form.test.mjs`, `pi-review-edit.test.mjs`, `pi-review-bulk.test.mjs` | — |
 | PIR-25 | SR-44 | UR-37 | T | M | TC-PIR-25, TC-PIR-32, TC-PIR-34, TC-PIR-309 | 4 | `pi-review-form.test.mjs`, `pi-review-start.test.mjs` | KB-96, KB-97, KB-270 |
-| PIR-27 | SR-44 | UR-37 | T | M | TC-PIR-18, TC-PIR-28, TC-PIR-82, TC-PIR-141 | 4 | `pi-review-form.test.mjs`, `pi-review-setup.test.mjs`, `pi-review-bulk.test.mjs` | — |
+| PIR-27 | SR-44 | UR-37 | T | M | TC-PIR-18, TC-PIR-28, TC-PIR-82, TC-PIR-141 | 4 | `pi-review-form.test.mjs`, `pi-review-bulk.test.mjs` | — |
 | PIR-28 | SR-44 | UR-37 | T | M | TC-PIR-13, TC-PIR-21, TC-PIR-29 | — | `pi-review-form.test.mjs`, `azure-devops.test.mjs`, `pi-review-setup.test.mjs` | — |
 | PIR-30 | SR-44 | UR-37 | T | M | TC-PIR-24, TC-PIR-31, TC-SET-27 | 4, 7 | `pi-review-setup.test.mjs`, `admin-pages.test.mjs` | — |
-| PIR-31 | SR-44 | UR-37 | T | M | TC-CON-71, TC-PIR-24, TC-PIR-30, TC-PIR-31, TC-PIR-378 | 4 | `pi-review-setup.test.mjs`, `pi-meeting-general-optional.test.mjs`, `pi-meeting-groups.test.mjs` | — |
+| PIR-31 | SR-44 | UR-37 | T | M | TC-CON-71, TC-PIR-24, TC-PIR-30, TC-PIR-31, TC-PIR-378 | 4 | `pi-review-setup.test.mjs`, `pi-meeting-general-optional.test.mjs` | — |
 | PIR-32 | SR-44 | UR-37 | T | S | TC-PIR-33 | — | — | KB-99 |
 | PIR-33 | SR-44 | UR-37 | T | M | TC-PIR-34, TC-PIR-37, TC-PIR-42, TC-PIR-50, TC-PIR-62, TC-PIR-309, TC-PIR-347, TC-SET-27 | 4, 7 | `pi-review-start.test.mjs`, `pi-review-edit.test.mjs`, `pi-meeting.test.mjs`, `pi-review-heading.test.mjs`, `pi-review-form.test.mjs`, `admin-pages.test.mjs` | KB-140 |
-| PIR-34 | SR-44 | UR-37 | T | M | TC-PIR-35, TC-PIR-36, TC-PIR-37, TC-PIR-38, TC-PIR-39, TC-PIR-40, TC-PIR-48, TC-PIR-50, TC-PIR-79, TC-PIR-80 | 4 | `pi-review-edit.test.mjs`, `pi-review-bulk.test.mjs`, `pi-review-heading.test.mjs`, `pi-review-form.test.mjs`, `pi-meeting.test.mjs` | — |
+| PIR-34 | SR-44 | UR-37 | T | M | TC-PIR-35, TC-PIR-36, TC-PIR-37, TC-PIR-38, TC-PIR-39, TC-PIR-40, TC-PIR-48, TC-PIR-50, TC-PIR-79, TC-PIR-80 | 4 | `pi-review-edit.test.mjs`, `pi-review-bulk.test.mjs`, `pi-review-heading.test.mjs` | — |
 | PIR-35 | SR-44 | UR-37 | T | M | TC-PIR-37, TC-PIR-62, TC-PIR-282 | — | `pi-review-edit.test.mjs`, `azure-insights.test.mjs` | KB-140 |
-| PIR-36 | SR-44 | UR-37 | T | M | TC-PIR-38, TC-PIR-48, TC-PIR-50, TC-PIR-80, TC-PIR-84, TC-PIR-144, TC-PIR-289, TC-PIR-290 | 4 | `pi-review-bulk.test.mjs`, `pi-review-heading.test.mjs`, `pi-review-form.test.mjs`, `pi-review-edit.test.mjs`, `pi-meeting.test.mjs` | KB-155 |
+| PIR-36 | SR-44 | UR-37 | T | M | TC-PIR-38, TC-PIR-48, TC-PIR-50, TC-PIR-80, TC-PIR-84, TC-PIR-144, TC-PIR-289, TC-PIR-290 | 4 | `pi-review-bulk.test.mjs`, `pi-review-heading.test.mjs`, `pi-review-form.test.mjs` | KB-155 |
 | PIR-37 | SR-44 | UR-37 | T | M | TC-PIR-38, TC-PIR-39, TC-PIR-80, TC-PIR-84 | 4 | `pi-review-bulk.test.mjs` | KB-155 |
 | PIR-38 | SR-44 | UR-37 | T | S | TC-PIR-40 | — | `pi-review-edit.test.mjs` | — |
 | PIR-39 | SR-44 | UR-37 | T | S | TC-PIR-41 | — | — | — |
 | PIR-40 | SR-44 | UR-37 | T | M | TC-PIR-42, TC-PIR-46, TC-PIR-47, TC-PIR-184, TC-PIR-327, TC-PIR-330 | 4 | `pi-meeting.test.mjs`, `pi-meeting-arrange.test.mjs`, `pi-meeting-confirm.test.mjs` | — |
 | PIR-41 | SR-44 | UR-37 | T | M | TC-PIR-43, TC-PIR-46, TC-PIR-111, TC-PIR-168, TC-PIR-262, TC-PIR-269, TC-PIR-278, TC-PIR-385 | 4 | `pi-meeting.test.mjs`, `pi-meeting-deck.test.mjs`, `pi-meeting-groups.test.mjs`, `pi-review-advice.test.mjs`, `pi-meeting-people-risks.test.mjs`, `pi-meeting-flow.test.mjs` | — |
-| PIR-42 | SR-44 | UR-37 | T | M | TC-PIR-42, TC-PIR-46, TC-PIR-50, TC-PIR-240, TC-PIR-356 | 4 | `pi-meeting.test.mjs`, `pi-review-heading.test.mjs`, `pi-review-form.test.mjs`, `pi-review-edit.test.mjs`, `pi-meeting-prepare.test.mjs`, `pi-review-skip-new.test.mjs` | — |
+| PIR-42 | SR-44 | UR-37 | T | M | TC-PIR-42, TC-PIR-46, TC-PIR-50, TC-PIR-240, TC-PIR-356 | 4 | `pi-meeting.test.mjs`, `pi-review-heading.test.mjs`, `pi-meeting-prepare.test.mjs`, `pi-review-skip-new.test.mjs` | — |
 | PIR-43 | SR-44 | UR-37 | T | M | TC-PIR-44, TC-PIR-60, TC-PIR-113, TC-PIR-222, TC-PIR-284, TC-PIR-319, TC-PIR-335, TC-PIR-341, TC-PIR-343, TC-PIR-371, TC-PIR-381, TC-PIR-390, TC-PIR-399 | 4 | `pi-meeting.test.mjs`, `pi-meeting-exec.test.mjs`, `pi-meeting-deck.test.mjs`, `pi-meeting-groups.test.mjs`, `slide-html.test.mjs`, `pi-meeting-repeat-releases.test.mjs`, `pi-meeting-group-dividers.test.mjs`, `pi-meeting-flow.test.mjs` | — |
 | PIR-44 | SR-44 | UR-37 | T | M | TC-PIR-43, TC-PIR-46, TC-PIR-262, TC-PIR-269, TC-PIR-406 | 4 | `pi-meeting.test.mjs`, `pi-review-advice.test.mjs`, `pi-meeting-flow.test.mjs` | — |
 | PIR-45 | SR-44 | UR-37 | T | M | TC-PIR-42, TC-PIR-43, TC-PIR-64, TC-PIR-240, TC-PIR-262, TC-PIR-277, TC-PIR-407 | — | `pi-meeting.test.mjs`, `pi-meeting-layout.test.mjs`, `pi-meeting-prepare.test.mjs`, `pi-review-advice.test.mjs`, `pi-meeting-people-risks.test.mjs`, `pi-meeting-themes-all.test.mjs` | — |
 | PIR-46 | SR-44 | UR-37 | T | M | TC-PIR-46, TC-PIR-64, TC-PIR-236 | 4 | `pi-meeting-layout.test.mjs` | KB-229 |
-| PIR-47 | SR-44 | UR-37 | T | M | TC-CON-111, TC-PIR-45, TC-PIR-46, TC-PIR-47, TC-PIR-186, TC-PIR-195, TC-PIR-200, TC-PIR-208, TC-PIR-225, TC-PIR-238, TC-PIR-279 | 4 | `pi-meeting-arrange.test.mjs`, `pi-meeting.test.mjs`, `meeting-writes.test.mjs`, `pi-meeting-groups.test.mjs`, `pi-meeting-people-risks.test.mjs`, `records-setup.test.mjs` | KB-190, KB-198, KB-208, KB-215, KB-271, KB-381 |
-| PIR-48 | SR-44 | UR-37 | T | M | TC-PIR-48, TC-PIR-51 | 4 | `pi-review-heading.test.mjs`, `pi-review-form.test.mjs` | — |
-| PIR-49 | SR-44 | UR-37 | T | M | TC-PIR-27, TC-PIR-49, TC-PIR-50, TC-PIR-51, TC-PIR-79, TC-PIR-80, TC-PIR-293 | 4 | `pi-review-form.test.mjs`, `pi-review-heading.test.mjs`, `pi-review-edit.test.mjs`, `pi-meeting.test.mjs`, `pi-review-bulk.test.mjs`, `pi-review-reminder.test.mjs` | — |
-| PIR-50 | SR-44 | UR-37 | T | M | TC-PIR-50, TC-PIR-51 | 4 | `pi-review-heading.test.mjs`, `pi-review-form.test.mjs`, `pi-review-edit.test.mjs`, `pi-meeting.test.mjs` | — |
+| PIR-47 | SR-44 | UR-37 | T | M | TC-CON-111, TC-PIR-45, TC-PIR-46, TC-PIR-47, TC-PIR-186, TC-PIR-195, TC-PIR-200, TC-PIR-208, TC-PIR-225, TC-PIR-238, TC-PIR-279 | 4 | `pi-meeting-arrange.test.mjs`, `pi-meeting.test.mjs`, `meeting-writes.test.mjs`, `pi-meeting-groups.test.mjs`, `pi-meeting-people-risks.test.mjs` | KB-190, KB-198, KB-208, KB-215, KB-271, KB-381 |
+| PIR-48 | SR-44 | UR-37 | T | M | TC-PIR-48, TC-PIR-51 | 4 | `pi-review-heading.test.mjs` | — |
+| PIR-49 | SR-44 | UR-37 | T | M | TC-PIR-27, TC-PIR-49, TC-PIR-50, TC-PIR-51, TC-PIR-79, TC-PIR-80, TC-PIR-293 | 4 | `pi-review-form.test.mjs`, `pi-review-heading.test.mjs`, `pi-review-bulk.test.mjs`, `pi-review-reminder.test.mjs` | — |
+| PIR-50 | SR-44 | UR-37 | T | M | TC-PIR-50, TC-PIR-51 | 4 | `pi-review-heading.test.mjs` | — |
 | PIR-51 | SR-44 | UR-37 | T | M | TC-PIR-52, TC-PIR-61, TC-PIR-393 | 4 | `pi-meeting-exec.test.mjs`, `pi-meeting-flow.test.mjs` | — |
 | PIR-52 | SR-44 | UR-37 | T | M | TC-PIR-56, TC-PIR-61, TC-PIR-356 | 4 | `pi-meeting-exec.test.mjs`, `pi-review-skip-new.test.mjs` | — |
 | PIR-53 | SR-44 | UR-37 | T | M | TC-PIR-56, TC-PIR-61, TC-PIR-283, TC-PIR-284, TC-PIR-335, TC-PIR-336 | 4 | `pi-meeting-exec.test.mjs`, `pi-meeting-repeat-releases.test.mjs` | — |
@@ -1598,7 +1598,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | PIR-87 | SR-44 | UR-37 | T | M | TC-PIR-88, TC-PIR-92, TC-SET-25 | 4 | `pi-meeting-teams.test.mjs`, `pi-meeting-groups.test.mjs` | — |
 | PIR-88 | SR-44 | UR-37 | T | M | TC-PIR-87, TC-PIR-91, TC-PIR-92, TC-PIR-161 | 4 | `pi-meeting-teams.test.mjs`, `pi-meeting-groups.test.mjs` | — |
 | PIR-89 | SR-44 | UR-37 | T | M | TC-PIR-90, TC-PIR-92, TC-SET-25 | 4 | `pi-meeting-groups.test.mjs` | OI-22 |
-| PIR-90 | SR-44 | UR-37 | T | M | TC-PIR-89, TC-PIR-92, TC-PIR-372, TC-PIR-378, TC-PIR-391, TC-PIR-398, TC-SET-25 | 4 | `pi-meeting-teams.test.mjs`, `pi-meeting-group-dividers.test.mjs`, `pi-meeting-general-optional.test.mjs`, `pi-meeting-groups.test.mjs`, `pi-meeting-flow.test.mjs` | — |
+| PIR-90 | SR-44 | UR-37 | T | M | TC-PIR-89, TC-PIR-92, TC-PIR-372, TC-PIR-378, TC-PIR-391, TC-PIR-398, TC-SET-25 | 4 | `pi-meeting-teams.test.mjs`, `pi-meeting-group-dividers.test.mjs`, `pi-meeting-general-optional.test.mjs`, `pi-meeting-flow.test.mjs`, `pi-meeting-groups.test.mjs` | — |
 | PIR-91 | SR-44 | UR-37 | T | M | TC-PIR-93, TC-PIR-94, TC-PIR-98, TC-PIR-270, TC-PIR-355, TC-PIR-356, TC-PIR-399 | 4 | `pi-meeting-moved.test.mjs`, `pi-meeting-feature-texts.test.mjs`, `pi-review-skip-new.test.mjs`, `pi-meeting-flow.test.mjs` | — |
 | PIR-92 | SR-44 | UR-37 | T | M | TC-PIR-97, TC-PIR-98, TC-PIR-399 | 4 | `pi-meeting-moved.test.mjs`, `pi-meeting-flow.test.mjs` | — |
 | PIR-93 | SR-44 | UR-37 | T | M | TC-PIR-95, TC-PIR-98 | 4 | `pi-meeting-moved.test.mjs` | — |
@@ -1615,12 +1615,12 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | PIR-104 | SR-44 | UR-37 | T | M | TC-PIR-109, TC-PIR-113, TC-PIR-114, TC-PIR-203, TC-PIR-211 | 4 | `pi-meeting-deck.test.mjs`, `pi-meeting-pptx.test.mjs`, `pi-meeting-exec.test.mjs` | — |
 | PIR-105 | SR-44 | UR-37 | T | M | TC-PIR-64, TC-PIR-110, TC-PIR-114, TC-PIR-172 | 4 | `pi-meeting-layout.test.mjs`, `pi-meeting-deck.test.mjs`, `pi-meeting-html-template.test.mjs` | — |
 | PIR-106 | SR-44 | UR-37 | T | M | TC-PIR-111, TC-PIR-114, TC-PIR-117, TC-PIR-165, TC-PIR-168, TC-PIR-171, TC-PIR-181, TC-PIR-237, TC-PIR-274, TC-PIR-278, TC-PIR-281, TC-PIR-374, TC-PIR-385, TC-PIR-396 | 4 | `pi-meeting-deck.test.mjs`, `pi-meeting-pptx.test.mjs`, `pi-meeting-epic-releases.test.mjs`, `pi-meeting-groups.test.mjs`, `pi-meeting-html-template.test.mjs`, `pi-meeting-arrange.test.mjs`, `pi-meeting.test.mjs`, `pi-meeting-people-risks.test.mjs`, `pi-meeting-group-dividers.test.mjs`, `pi-meeting-flow.test.mjs`, `pi-meeting-actions.test.mjs` | KB-228 |
-| PIR-107 | SR-44 | UR-37 | T | M | TC-PIR-111, TC-PIR-114, TC-PIR-168, TC-PIR-278, TC-PIR-279, TC-PIR-317, TC-PIR-386, TC-PIR-387 | 4 | `pi-meeting-deck.test.mjs`, `pi-meeting-groups.test.mjs`, `pi-meeting-people-risks.test.mjs`, `records-setup.test.mjs`, `pi-meeting-tools.test.mjs`, `pi-meeting-flow.test.mjs` | KB-202 |
+| PIR-107 | SR-44 | UR-37 | T | M | TC-PIR-111, TC-PIR-114, TC-PIR-168, TC-PIR-278, TC-PIR-279, TC-PIR-317, TC-PIR-386, TC-PIR-387 | 4 | `pi-meeting-deck.test.mjs`, `pi-meeting-groups.test.mjs`, `pi-meeting-people-risks.test.mjs`, `pi-meeting-tools.test.mjs`, `pi-meeting-flow.test.mjs` | KB-202 |
 | PIR-108 | SR-44 | UR-37 | T | M | TC-PIR-112, TC-PIR-114, TC-PIR-381 | 4 | `pi-meeting-exec.test.mjs`, `pi-meeting-groups.test.mjs` | — |
 | PIR-109 | SR-44 | UR-37 | T | M | TC-PIR-112, TC-PIR-114, TC-PIR-340, TC-PIR-381 | 4 | `pi-meeting-exec.test.mjs`, `pi-meeting-repeat-releases.test.mjs`, `pi-meeting-groups.test.mjs` | — |
 | PIR-125 | SR-44 | UR-37 | T | S | TC-PIR-135 | — | — | — |
 | PIR-130 | SR-44 | UR-37 | T | M | TC-PIR-82, TC-PIR-84, TC-PIR-140, TC-PIR-145 | 4 | `pi-review-bulk.test.mjs` | — |
-| PIR-131 | SR-44 | UR-37 | T | M | TC-PIR-28, TC-PIR-141, TC-PIR-145 | 4 | `pi-review-form.test.mjs`, `pi-review-setup.test.mjs` | — |
+| PIR-131 | SR-44 | UR-37 | T | M | TC-PIR-28, TC-PIR-141, TC-PIR-145 | 4 | `pi-review-form.test.mjs` | — |
 | PIR-132 | SR-44 | UR-37 | T | M | TC-PIR-83, TC-PIR-84, TC-PIR-142, TC-PIR-145 | 4 | `pi-review-bulk.test.mjs` | — |
 | PIR-133 | SR-44 | UR-37 | T | M | TC-PIR-143, TC-PIR-145 | 4 | `pi-review-bulk.test.mjs` | — |
 | PIR-134 | SR-44 | UR-37 | T | M | TC-PIR-144, TC-PIR-145 | 4 | `pi-review-bulk.test.mjs` | — |
@@ -1660,14 +1660,14 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | PIR-180 | SR-44 | UR-37 | T | M | TC-CON-110, TC-PIR-184, TC-PIR-187, TC-PIR-209 | 4 | `access.test.mjs`, `pi-meeting-arrange.test.mjs` | KB-178, KB-200 |
 | PIR-181 | SR-44 | UR-37 | T | M | TC-PIR-185, TC-PIR-187, TC-PIR-191, TC-PIR-213, TC-PIR-233, TC-PIR-240, TC-PIR-241, TC-PIR-278, TC-PIR-327, TC-PIR-374, TC-PIR-407, TC-PIR-409 | 4 | `pi-meeting-arrange.test.mjs`, `pi-meeting-prepare.test.mjs`, `pi-meeting-people-risks.test.mjs`, `pi-meeting-confirm.test.mjs`, `pi-meeting-group-dividers.test.mjs`, `pi-meeting-themes-all.test.mjs`, `my-pi-presentation.test.mjs` | KB-178, KB-207, KB-224, KB-226 |
 | PIR-182 | SR-44 | UR-37 | T | M | TC-PIR-180, TC-PIR-222 | — | `pi-meeting-arrange.test.mjs`, `pi-meeting-groups.test.mjs` | KB-212 |
-| PIR-183 | SR-44 | UR-37 | T | M | TC-PIR-181, TC-PIR-183, TC-PIR-187, TC-PIR-194, TC-PIR-195, TC-PIR-245, TC-PIR-259, TC-PIR-278, TC-PIR-343, TC-PIR-374, TC-PIR-379, TC-PIR-389, TC-PIR-396 | 4 | `pi-meeting-arrange.test.mjs`, `pi-meeting-people-risks.test.mjs`, `pi-meeting-repeat-releases.test.mjs`, `pi-meeting-group-dividers.test.mjs`, `pi-meeting-general-optional.test.mjs`, `pi-meeting-pptx.test.mjs`, `pi-meeting-flow.test.mjs`, `pi-meeting-actions.test.mjs` | KB-181, KB-182, KB-231 |
+| PIR-183 | SR-44 | UR-37 | T | M | TC-PIR-181, TC-PIR-183, TC-PIR-187, TC-PIR-194, TC-PIR-195, TC-PIR-245, TC-PIR-259, TC-PIR-278, TC-PIR-343, TC-PIR-374, TC-PIR-379, TC-PIR-389, TC-PIR-396 | 4 | `pi-meeting-arrange.test.mjs`, `pi-meeting-people-risks.test.mjs`, `pi-meeting-repeat-releases.test.mjs`, `pi-meeting-group-dividers.test.mjs`, `pi-meeting-general-optional.test.mjs`, `pi-meeting-flow.test.mjs`, `pi-meeting-actions.test.mjs` | KB-181, KB-182, KB-231 |
 | PIR-184 | SR-44 | UR-37 | T | M | TC-PIR-182, TC-PIR-317, TC-PIR-318 | — | `pi-meeting-arrange.test.mjs`, `pi-meeting-tools.test.mjs` | — |
 | PIR-185 | SR-44 | UR-37 | T | M | TC-PIR-181, TC-PIR-185, TC-PIR-186, TC-PIR-187, TC-PIR-241, TC-PIR-242, TC-PIR-389 | 4 | `pi-meeting-arrange.test.mjs`, `pi-meeting-flow.test.mjs` | — |
 | PIR-186 | SR-44 | UR-37 | T | M | TC-PIR-181, TC-PIR-187, TC-PIR-190, TC-PIR-191, TC-PIR-231, TC-PIR-232, TC-PIR-234, TC-PIR-242, TC-PIR-247, TC-PIR-374 | 4 | `pi-meeting-arrange.test.mjs`, `pi-meeting-group-dividers.test.mjs` | KB-175, KB-222, KB-223, KB-224, KB-225, KB-227 |
 | PIR-187 | SR-44 | UR-37 | T | M | TC-PIR-183, TC-PIR-184, TC-PIR-187, TC-PIR-192, TC-PIR-193, TC-PIR-194, TC-PIR-200 | 4 | `pi-meeting-arrange.test.mjs`, `meeting-writes.test.mjs` | KB-179, KB-180, KB-181, KB-190, KB-231, KB-271 |
 | PIR-188 | SR-44 | UR-37 | T | M | TC-CON-111, TC-PIR-186, TC-PIR-187, TC-PIR-192, TC-PIR-247 | 4 | `pi-meeting-arrange.test.mjs` | KB-179, KB-208 |
 | PIR-189 | SR-44 | UR-37 | T | M | TC-PIR-187, TC-PIR-188, TC-PIR-190, TC-PIR-319, TC-PIR-364, TC-PIR-368, TC-PRT-17 | 4 | `pi-meeting-deck-text.test.mjs`, `slide-html.test.mjs`, `pi-meeting-actions.test.mjs` | KB-173, KB-177, KB-294 |
-| PIR-190 | SR-44 | UR-37 | T | M | TC-PIR-255, TC-PIR-257 | 4 | `pi-meeting-template-text.test.mjs`, `pi-meeting-pptx.test.mjs` | KB-232 |
+| PIR-190 | SR-44 | UR-37 | T | M | TC-PIR-255, TC-PIR-257 | 4 | `pi-meeting-template-text.test.mjs` | KB-232 |
 | PIR-194 | SR-44 | UR-37 | T | M | TC-PIR-260, TC-PIR-261, TC-PIR-264, TC-PIR-269, TC-PIR-342 | 4 | `pi-review-advice.test.mjs`, `pi-meeting-repeat-releases.test.mjs` | — |
 | PIR-195 | SR-44 | UR-37 | T | M | TC-PIR-262, TC-PIR-263, TC-PIR-264, TC-PIR-267, TC-PIR-268, TC-PIR-269, TC-PIR-342 | 4 | `pi-review-advice.test.mjs`, `pi-meeting-feature-texts.test.mjs`, `pi-meeting-repeat-releases.test.mjs` | — |
 | PIR-196 | SR-44 | UR-37 | T | M | TC-PIR-119, TC-PIR-265, TC-PIR-266, TC-PIR-268, TC-PIR-270, TC-PIR-271 | 4 | `pi-meeting-feature-texts.test.mjs` | — |
@@ -1678,7 +1678,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | PIR-201 | SR-44 | UR-37 | T | M | TC-PIR-274, TC-PIR-276, TC-PIR-280, TC-PIR-281 | 4 | `pi-meeting.test.mjs`, `pi-meeting-people-risks.test.mjs` | — |
 | PIR-202 | SR-44 | UR-37 | T | M | TC-PIR-277, TC-PIR-281, TC-PIR-343 | 4 | `pi-meeting-people-risks.test.mjs`, `pi-meeting-repeat-releases.test.mjs` | — |
 | PIR-203 | SR-44 | UR-37 | T | M | TC-PIR-278, TC-PIR-281, TC-PIR-385 | 4 | `pi-meeting-people-risks.test.mjs`, `pi-meeting-flow.test.mjs` | — |
-| PIR-204 | SR-44 | UR-37 | T | M | TC-PIR-279, TC-PIR-280, TC-PIR-281, TC-PIR-358, TC-RCF-10, TC-REC-03 | 4 | `pi-meeting-people-risks.test.mjs`, `records-setup.test.mjs`, `records-fields.test.mjs` | KB-297, OI-24 |
+| PIR-204 | SR-44 | UR-37 | T | M | TC-PIR-279, TC-PIR-280, TC-PIR-281, TC-PIR-358, TC-RCF-10, TC-REC-03 | 4 | `pi-meeting-people-risks.test.mjs`, `records-fields.test.mjs`, `records-setup.test.mjs` | KB-297, OI-24 |
 | PIR-205 | SR-44 | UR-37 | T | M | TC-PIR-282 | — | `pi-review-edit.test.mjs`, `azure-insights.test.mjs` | — |
 | PIR-206 | SR-44 | UR-37 | T | M | TC-PIR-61, TC-PIR-283, TC-PIR-335, TC-PIR-336 | 4 | `pi-meeting-exec.test.mjs`, `pi-meeting-repeat-releases.test.mjs` | — |
 | PIR-207 | SR-44 | UR-37 | T | M | TC-PIR-61, TC-PIR-284 | 4 | `pi-meeting-exec.test.mjs` | — |
@@ -1709,7 +1709,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | PIR-232 | SR-44 | UR-37 | T | M | TC-PIR-323, TC-PIR-324, TC-PIR-348, TC-PIR-355 | 4 | `pi-review-completion.test.mjs`, `pi-review-skip-new.test.mjs` | — |
 | PIR-233 | SR-44 | UR-37 | T | M | TC-PIR-326, TC-PIR-348 | — | `pi-review-completion.test.mjs` | — |
 | PIR-234 | SR-44 | UR-37 | T | M | TC-PIR-327, TC-PIR-332, TC-PIR-383, TC-PIR-384 | 4 | `pi-meeting-confirm.test.mjs` | — |
-| PIR-235 | SR-44 | UR-37 | T | M | TC-PIR-328, TC-PIR-332, TC-PIR-356, TC-PIR-379 | 4 | `pi-meeting-confirm.test.mjs`, `pi-review-skip-new.test.mjs`, `pi-meeting-general-optional.test.mjs`, `pi-meeting-group-dividers.test.mjs`, `pi-meeting-pptx.test.mjs` | — |
+| PIR-235 | SR-44 | UR-37 | T | M | TC-PIR-328, TC-PIR-332, TC-PIR-356, TC-PIR-379 | 4 | `pi-meeting-confirm.test.mjs`, `pi-review-skip-new.test.mjs`, `pi-meeting-general-optional.test.mjs` | — |
 | PIR-236 | SR-44 | UR-37 | T | M | TC-PIR-329, TC-PIR-332 | 4 | `pi-meeting-confirm.test.mjs` | — |
 | PIR-237 | SR-44 | UR-37 | T | M | TC-PIR-330, TC-PIR-332, TC-PIR-383, TC-PIR-384 | 4 | `pi-meeting-confirm.test.mjs` | — |
 | PIR-238 | SR-44 | UR-37 | T | M | TC-PIR-331, TC-PIR-332 | 4 | `pi-meeting-confirm.test.mjs` | — |
@@ -1725,21 +1725,21 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | PIR-248 | SR-44 | UR-37 | T | M | TC-PIR-288, TC-PIR-341 | — | `pi-meeting-sources.test.mjs`, `pi-meeting-repeat-releases.test.mjs` | OI-27 |
 | PIR-255 | SR-44 | UR-37 | T | M | TC-PIR-327, TC-PIR-330, TC-PIR-359, TC-PIR-367, TC-PIR-395, TC-PIR-396, TC-PRT-01, TC-PRT-03, TC-PRT-07 | 4 | `pi-meeting-confirm.test.mjs`, `pi-meeting-actions.test.mjs` | — |
 | PIR-256 | SR-44 | UR-37 | T | M | TC-PIR-360, TC-PIR-367, TC-PRT-01, TC-PRT-06, TC-PRT-16 | 4 | `pi-meeting-actions.test.mjs` | — |
-| PIR-257 | SR-44 | UR-37 | T | M | TC-PIR-361, TC-PIR-367, TC-PIR-369, TC-PIR-397, TC-PRT-01, TC-PRT-02, TC-PRT-08, TC-PRT-15 | 4 | `pi-meeting-actions.test.mjs`, `pi-meeting-flow.test.mjs`, `withItem` | — |
-| PIR-258 | SR-44 | UR-37 | T | M | TC-PIR-362, TC-PIR-367, TC-PIR-375, TC-PIR-397, TC-PRT-01, TC-PRT-10, TC-PRT-13 | 4 | `pi-meeting-actions.test.mjs`, `pi-meeting-flow.test.mjs`, `withItem` | — |
-| PIR-259 | SR-44 | UR-37 | T | M | TC-PIR-363, TC-PIR-367, TC-PIR-369, TC-PIR-375, TC-PIR-397, TC-PRT-01, TC-PRT-02, TC-PRT-09, TC-PRT-13 | 4 | `pi-meeting-actions.test.mjs`, `pi-meeting-flow.test.mjs`, `withItem` | — |
+| PIR-257 | SR-44 | UR-37 | T | M | TC-PIR-361, TC-PIR-367, TC-PIR-369, TC-PIR-397, TC-PRT-01, TC-PRT-02, TC-PRT-08, TC-PRT-15 | 4 | `pi-meeting-actions.test.mjs`, `pi-meeting-flow.test.mjs` | — |
+| PIR-258 | SR-44 | UR-37 | T | M | TC-PIR-362, TC-PIR-367, TC-PIR-375, TC-PIR-397, TC-PRT-01, TC-PRT-10, TC-PRT-13 | 4 | `pi-meeting-actions.test.mjs`, `pi-meeting-flow.test.mjs` | — |
+| PIR-259 | SR-44 | UR-37 | T | M | TC-PIR-363, TC-PIR-367, TC-PIR-369, TC-PIR-375, TC-PIR-397, TC-PRT-01, TC-PRT-02, TC-PRT-09, TC-PRT-13 | 4 | `pi-meeting-actions.test.mjs`, `pi-meeting-flow.test.mjs` | — |
 | PIR-260 | SR-44 | UR-37 | T | M | TC-PIR-364, TC-PIR-367, TC-PIR-368, TC-PRT-01, TC-PRT-04, TC-PRT-05, TC-PRT-12, TC-PRT-17 | 4 | `pi-meeting-actions.test.mjs` | — |
 | PIR-261 | SR-44 | UR-37 | T | M | TC-PIR-365, TC-PIR-367, TC-PRT-01, TC-PRT-11 | 4 | `pi-meeting-actions.test.mjs` | — |
 | PIR-262 | SR-44 | UR-37 | T | M | TC-PIR-366, TC-PIR-367, TC-PIR-395, TC-PRT-01, TC-PRT-14 | 4 | `pi-meeting-actions.test.mjs` | — |
 | PIR-270 | SR-44 | UR-37 | T | M | TC-PIR-370, TC-PIR-377, TC-PIR-388 | 4 | `pi-meeting-group-dividers.test.mjs`, `pi-meeting-general-optional.test.mjs`, `pi-meeting-flow.test.mjs` | — |
 | PIR-271 | SR-44 | UR-37 | T | M | TC-PIR-371, TC-PIR-390 | — | `pi-meeting-group-dividers.test.mjs`, `pi-meeting-flow.test.mjs` | — |
 | PIR-272 | SR-44 | UR-37 | T | M | TC-PIR-372, TC-PIR-383, TC-PIR-384, TC-PIR-390 | 4 | `pi-meeting-group-dividers.test.mjs`, `pi-meeting-confirm.test.mjs`, `pi-meeting-flow.test.mjs` | — |
-| PIR-273 | SR-44 | UR-37 | T | M | TC-PIR-373, TC-PIR-379 | — | `pi-meeting-group-dividers.test.mjs`, `pi-meeting-general-optional.test.mjs`, `pi-meeting-pptx.test.mjs` | — |
+| PIR-273 | SR-44 | UR-37 | T | M | TC-PIR-373, TC-PIR-379 | — | `pi-meeting-group-dividers.test.mjs`, `pi-meeting-general-optional.test.mjs` | — |
 | PIR-274 | SR-44 | UR-37 | T | M | TC-PIR-374, TC-PIR-389 | — | `pi-meeting-group-dividers.test.mjs`, `pi-meeting-flow.test.mjs` | — |
-| PIR-275 | SR-44 | UR-37 | T | M | TC-PIR-376, TC-PIR-378, TC-PIR-380 | 4 | `pi-meeting-general-optional.test.mjs`, `pi-meeting-groups.test.mjs` | — |
+| PIR-275 | SR-44 | UR-37 | T | M | TC-PIR-376, TC-PIR-378, TC-PIR-380 | 4 | `pi-meeting-general-optional.test.mjs` | — |
 | PIR-276 | SR-44 | UR-37 | T | M | TC-PIR-377, TC-PIR-380, TC-PIR-393, TC-PIR-399, TC-PIR-407 | 4 | `pi-meeting-general-optional.test.mjs`, `pi-meeting-flow.test.mjs`, `pi-meeting-themes-all.test.mjs` | — |
-| PIR-277 | SR-44 | UR-37 | T | M | TC-PIR-376, TC-PIR-378, TC-PIR-380, TC-SET-43 | 4 | `pi-meeting-general-optional.test.mjs`, `pi-meeting-groups.test.mjs` | — |
-| PIR-278 | SR-44 | UR-37 | T | M | TC-PIR-377, TC-PIR-379, TC-PIR-380 | 4 | `pi-meeting-general-optional.test.mjs`, `pi-meeting-group-dividers.test.mjs`, `pi-meeting-pptx.test.mjs` | — |
+| PIR-277 | SR-44 | UR-37 | T | M | TC-PIR-376, TC-PIR-378, TC-PIR-380, TC-SET-43 | 4 | `pi-meeting-general-optional.test.mjs` | — |
+| PIR-278 | SR-44 | UR-37 | T | M | TC-PIR-377, TC-PIR-379, TC-PIR-380 | 4 | `pi-meeting-general-optional.test.mjs` | — |
 | PIR-279 | SR-44 | UR-37 | T | M | TC-PIR-112, TC-PIR-381, TC-PIR-382, TC-PIR-401 | — | `pi-meeting-exec.test.mjs`, `pi-meeting-groups.test.mjs`, `pi-meeting-pptx.test.mjs`, `pi-meeting-flow.test.mjs` | — |
 | PIR-280 | SR-44 | UR-37 | T | M | TC-PIR-383, TC-PIR-384, TC-PIR-390 | 4 | `pi-meeting-confirm.test.mjs`, `pi-meeting-flow.test.mjs` | — |
 | PIR-281 | SR-44 | UR-37 | T | M | TC-PIR-385, TC-PIR-386, TC-PIR-387, TC-PIR-404 | 4 | `pi-meeting-flow.test.mjs` | — |
@@ -1750,7 +1750,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | PIR-286 | SR-44 | UR-37 | T | M | TC-PIR-393, TC-PIR-403, TC-PIR-404, TC-PIR-405 | 4 | `pi-meeting-flow.test.mjs` | — |
 | PIR-287 | SR-44 | UR-37 | T | M | TC-PIR-395 | — | `pi-meeting-actions.test.mjs` | — |
 | PIR-288 | SR-44 | UR-37 | T | M | TC-PIR-396 | — | `pi-meeting-actions.test.mjs` | — |
-| PIR-289 | SR-44 | UR-37 | T | M | TC-PIR-397 | 4 | `pi-meeting-flow.test.mjs`, `withItem` | — |
+| PIR-289 | SR-44 | UR-37 | T | M | TC-PIR-397 | 4 | `pi-meeting-flow.test.mjs` | — |
 | PIR-290 | SR-44 | UR-37 | T | S | TC-PIR-398, TC-PIR-404 | 4 | `pi-meeting-flow.test.mjs` | — |
 | PIR-291 | SR-44 | UR-37 | T | S | TC-PIR-399, TC-PIR-403, TC-PIR-404 | 4 | `pi-meeting-flow.test.mjs` | — |
 | PIR-292 | SR-44 | UR-37 | T | M | TC-PIR-400, TC-PIR-404 | 4 | `pi-meeting-flow.test.mjs` | KB-394 |
@@ -2386,7 +2386,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | TC-PERF-05 | Hostile input from the security scan | CON-69, NFR-13, OND-103, STO-07 | L1 | — |
 | TC-CSP-01 | Content-Security-Policy on the built page | NFR-09 | L1, L3 | — |
 | TC-INS-01 | Credentials storage | CON-18, NFR-05, NFR-07, STO-09 | L3 | — |
-| TC-CON-41 | Windchill releases: header month, sorting and column widths | CON-73 | L1, L4 | 11 |
+| TC-CON-41 | Windchill releases: header month, sorting and column widths | CON-73 | L1, L3, L4 | 11 |
 | TC-CON-100 | A PAT typed for a restore goes only to its chosen server | CON-24, CON-141 | L1, L3 | — |
 | TC-CON-101 | Edit or Clone to another server asks for its PAT | CON-142 | L1, L3 | — |
 | TC-CON-102 | Naming patterns match in linear time | CON-140, QV-55, QV-60 | L1, L3 | — |
@@ -2588,10 +2588,10 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | TC-QV-89 | Release pages — the period on every page, shared controls, Tool Validations by month | QV-84, QV-85, QV-86 | L1 | — |
 | TC-QV-90 | A Release page by Date range and PI — tiles, Releases table, ⓘ and remembered | QV-84, QV-85, QV-86 | L3, L4 | 6 |
 | TC-QV-91 | Pulse Check — the period compared with, the change and Compare with | QV-101, QV-102 | L1 | — |
-| TC-QV-92 | Pulse Check — the Month view’s Completed and Supported chart; the Quarter view’s line charts against the Previous period or the Same period last year | QV-66, QV-101, QV-102, QV-129 | L3, L4 | 11 |
+| TC-QV-92 | Pulse Check — the Month view’s Completed and Supported chart; the Quarter view’s line charts against the Previous period or the Same period last year | QV-66, QV-101, QV-102, QV-129 | L4 | 11 |
 | TC-QV-100 | Pulse Check → Year — Completed releases per month against last year, from the period table | QV-66, QV-110 | L1 | — |
 | TC-QV-101 | Pulse Check → Year — the cumulative Completed releases of two years | QV-66, QV-68, QV-111 | L1 | — |
-| TC-QV-102 | Pulse Check → Year — both year-over-year line charts shown by default | QV-66, QV-110, QV-111, QV-128, QV-130, QV-131 | L3, L4 | 11 |
+| TC-QV-102 | Pulse Check → Year — both year-over-year line charts shown by default | QV-66, QV-110, QV-111, QV-128, QV-130, QV-131 | L4 | 11 |
 | TC-QV-103 | Pulse Check — the two line charts in every period view, Completed and Supported in the Month view only | QV-101, QV-110, QV-112, QV-128, QV-129 | L3 | — |
 | TC-QV-114 | Pulse Check — the cumulative chart is the running total of the monthly chart, exactly | QV-66, QV-110, QV-111, QV-128 | L1 | — |
 | TC-QV-115 | Pulse Check — Quarter, Half-year, PI and Date range compare in the two line charts | QV-66, QV-101, QV-102, QV-129 | L1, L3 | — |
@@ -2667,7 +2667,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | TC-CAP-48 | A v2 default saved before v3 reads as v3 | CAP-77, CAP-78 | L1 | — |
 | TC-CAP-49 | Historical hours on Team Capacity | CAP-72, CAP-79, HIS-05, HIS-09, HIS-12, HIS-13 | L1, L3, L4 | 4 |
 | TC-CAP-50 | Team Capacity fits the window, even tiles, utilization and status colours | CAP-66, UI-37 | L3 | — |
-| TC-CAP-51 | Group by on Team Capacity with group subtotals | CAP-80, UI-25, UI-27, UI-28, UI-35, UI-37 | L1, L3 | — |
+| TC-CAP-51 | Group by on Team Capacity with group subtotals | CAP-80, UI-25, UI-27, UI-28, UI-35, UI-37 | L1 | — |
 | TC-CAP-53 | Actuals not updated in its window, the actual-hours highlight and the split tile | CAP-72, CAP-81, CAP-82, CAP-83, SET-50, SET-52 | L1, L4 | 4 |
 | TC-CAP-54 | Planning not completed below its threshold | CAP-72, CAP-81, CAP-84 | L1, L3 | — |
 | TC-CAP-55 | Plan status and Actual status in two columns | CAP-80, CAP-81, CAP-82, CAP-83, CAP-84, PGB-39 | L1, L4 | 4 |
@@ -2702,7 +2702,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | TC-GIT-60 | Stream mapping, Windchill exports and added streams load from Git by themselves | GIT-29, GIT-30, GIT-36, GIT-60, GIT-61, GIT-62 | L3 | — |
 | TC-GIT-61 | A removed export stays removed | GIT-63 | L1 | — |
 | TC-GIT-22 | A save answered with HTTP 500 is saved by its second try; twice a 500 keeps the change, Retry saves it | GIT-27, OND-28 | L3 | — |
-| TC-GIT-23 | The Tool Owner deletes qe-mapping.json from Git after Download a copy | GIT-28 | L1, L3, L4 | 11 |
+| TC-GIT-23 | The Tool Owner deletes qe-mapping.json from Git after Download a copy | GIT-28 | L1, L4 | 11 |
 | TC-GIT-24 | The forced load shows once per change of the Streams file | GIT-29 | L1, L3 | — |
 | TC-GIT-25 | The forced pop-up blocks until everything is loaded | GIT-30 | L1, L3 | — |
 | TC-GIT-26 | A failed forced load names what failed and shows the Git storage setup with Retry; it cannot be skipped | GIT-31 | L1, L3 | — |
@@ -2824,7 +2824,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | TC-UI-34 | A filter list over a short or empty table is not cut off | CAP-84, UI-38 | L3 | — |
 | TC-UI-35 | Assigned to stays in its column on the Edit form | BKL-20, UI-39 | L3 | — |
 | TC-UI-36 | The controls of a records table on one line | REC-10, UI-37, UI-40, UI-49 | L3 | — |
-| TC-UI-37 | Every mandatory field is marked | UI-41 | L1, L3 | — |
+| TC-UI-37 | Every mandatory field is marked | UI-41 | L1 | — |
 | TC-UI-38 | Alternating section highlight on Admin pages | SET-26, SET-42, UI-32, UI-42 | L1, L3, L4 | 7 |
 | TC-UI-39 | One control height in every filter bar, controls row and toolbar | PIR-250, UI-40, UI-43 | L1, L3 | — |
 | TC-UI-40 | Tabs look like tabs | UI-32, UI-44 | L1, L3 | — |
@@ -2851,7 +2851,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | TC-UI-60 | One Column options on every table | BKL-47, UI-08, UI-20, UI-76 | L1, L4 | 7 |
 | TC-UI-64 | The number style and exports in their machine form | UI-57, UI-80 | L1, L3 | — |
 | TC-UI-65 | No date or number formatted by hand | UI-81 | L1, L3 | — |
-| TC-UI-61 | Wrap text uses the table's full width | QV-38, UI-09, UI-78 | L1, L3 | — |
+| TC-UI-61 | Wrap text uses the table's full width | QV-38, UI-09, UI-78 | L1 | — |
 | TC-UI-68 | No browser confirmation pop-ups | UI-19, UI-84 | L1, L3 | — |
 | TC-UI-67 | A table's actions are not filters | OND-27, UI-40, UI-83 | L1, L3 | — |
 | TC-UI-66 | One KPI tile with the change built in | UI-82 | L1, L3 | — |
@@ -2936,7 +2936,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | TC-ACT-25 | A leave or training row names its type | ACT-30 | L1, L3 | — |
 | TC-ACT-26 | A regional holiday assigned to a person is a holiday, not leave | ACT-30, ACT-31, ATM-24, ATM-27, CAP-11 | L1, L3 | — |
 | TC-ACT-27 | A User Story or Task under my own Feature of Team Holidays and Training | ACT-04, ACT-08, ACT-17, ACT-32 | L1, L3 | — |
-| TC-ACT-28 | Leave and holidays as one grouped block in a contrasting colour, training with the work rows | ACT-31, ACT-33, ACT-35, ACT-36 | L1, L3 | — |
+| TC-ACT-28 | Leave and holidays as one grouped block in a contrasting colour, training with the work rows | ACT-31, ACT-33, ACT-35, ACT-36 | L1 | — |
 | TC-ACT-29 | The row of Your activities on top, sticky with the cards | ACT-18, ACT-20, ACT-22, ACT-34, UI-33 | L3 | — |
 | TC-ACT-30 | Every holiday of the month in the Leave and holidays block, with Edit hours… on its row | ACT-31, ACT-33, ACT-37, CAP-73, CAP-76 | L4 | 2 |
 | TC-ACT-31 | The holidays shown in one place | ACT-38, CAP-73, SET-48 | L3 | — |
@@ -3150,7 +3150,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | TC-STR-43 | The counts of the sources are added up everywhere | STR-43, STR-44, STR-45 | L1 | — |
 | TC-STR-44 | A manual upload counts only an imported file | STR-45 | L1 | — |
 | TC-STR-45 | A lost source counts nothing; Supported adds up; entered counts and Clean up duplicates | STR-43, STR-44 | L1 | — |
-| TC-STR-46 | Tool Owner adds a manual upload to a stream; Pulse Check and Download (Excel) count the sum | STR-42, STR-43, STR-44, STR-45, STR-46 | L3, L4 | 6 |
+| TC-STR-46 | Tool Owner adds a manual upload to a stream; Pulse Check and Download (Excel) count the sum | STR-42, STR-43, STR-44, STR-45, STR-46 | L4 | 6 |
 | TC-PGB-01 | A Tool Owner adds a group and a Table page, names a co-owner, sets the page up | PGB-01, PGB-02, PGB-03, PGB-04, PGB-05, PGB-06, PGB-08, PGB-12 | L1, L4 | 11 |
 | TC-PGB-02 | The menu layout file is validated | PGB-03, PGB-14 | L1, L3 | — |
 | TC-PGB-03 | Menu groups and the order of pages | PGB-02, PGB-04 | L1 | — |
@@ -3194,7 +3194,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | TC-PGB-46 | My views move to My Playground, once and without loss | PGB-94, PGB-95 | L1, L3 | — |
 | TC-PGB-47 | My Playground in the menu and in Menu groups & pages | PGB-90, PGB-93, PGB-96, PGB-97 | L1, L3 | — |
 | TC-PGB-48 | My Playground end to end | PGB-90, PGB-91, PGB-93, PGB-94, PGB-95, PGB-96 | L3, L4 | 8 |
-| TC-PGB-32 | Team Capacity's tabs: the file, the merge, the rights, a lost list found again | PGB-41, PGB-42, PGB-43 | L1, L3 | — |
+| TC-PGB-32 | Team Capacity's tabs: the file, the merge, the rights, a lost list found again | PGB-41, PGB-42, PGB-43 | L1 | — |
 | TC-PGB-33 | A co-owner adds a tab to Team Capacity; someone else cannot | PGB-41, PGB-42, PGB-43 | L4 | 6 |
 | TC-DSH-01 | A Tool Owner adds an On-Demand Dashboard, builds it and filters it by period | DSH-01, DSH-02, DSH-03, DSH-05, DSH-06, DSH-07, DSH-08, DSH-10, DSH-11, DSH-12 | L1, L4 | 11 |
 | TC-DSH-02 | On-Demand Dashboard is a page type; a page keeps its family | DSH-01 | L1, L3 | — |
@@ -3299,7 +3299,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | TC-TVL-06 | Read only without the right; corrections by hand kept | TVL-10, TVL-11, TVL-12, TVL-40 | L1, L3 | — |
 | TC-TVL-07 | The Tool Owner keeps the master list of validated tools | TVL-01, TVL-04, TVL-05, TVL-08, TVL-09, TVL-10, TVL-14, TVL-40 | L4 | 6 |
 | TC-TVL-08 | The release counts do not change | QV-64, TVL-13 | L1, L3 | — |
-| TC-TVL-09 | The page's tabs: Expiry list first, Master list, Tool List [TFS], Validation Documents [TFS], a tab per other source, Setup last | TVL-01, TVL-05, TVL-08, TVL-09, TVL-10, TVL-11, TVL-14, TVL-58 | L1, L3 | — |
+| TC-TVL-09 | The page's tabs: Expiry list first, Master list, Tool List [TFS], Validation Documents [TFS], a tab per other source, Setup last | TVL-01, TVL-05, TVL-08, TVL-09, TVL-10, TVL-11, TVL-14, TVL-58 | L1 | — |
 | TC-TVL-10 | The owners' tabs in the file: validated, merged, in order | GIT-17, TVL-02, TVL-15, TVL-16 | L1, L3 | — |
 | TC-TVL-11 | The Tool Owner adds, renames, reorders and removes tabs of their own | TVL-14, TVL-15, TVL-16, TVL-17, TVL-18, TVL-24, TVL-25 | L4 | 6 |
 | TC-TVL-12 | The master list and the expiry list as dashboard sources | DSH-03, DSH-04, MYD-15, TVL-18 | L1, L3 | — |
@@ -3315,7 +3315,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | TC-TVL-23 | A dashboard block without the expiry status | DSH-05, MYD-14, TVL-18, TVL-26 | L1, L3 | — |
 | TC-TVL-24 | Due date highlights: bands matched, read strictly, merged | GIT-17, TVL-02, TVL-06, TVL-27, TVL-28 | L1, L3 | — |
 | TC-TVL-25 | The Tool Owner sets the due date highlights; everyone sees them | TVL-11, TVL-14, TVL-27, TVL-28 | L4 | 6 |
-| TC-TVL-26 | Tools from Azure DevOps dated by the completion date; the lock in the logic | TVL-04, TVL-06, TVL-07, TVL-18, TVL-29, TVL-30 | L1, L3 | — |
+| TC-TVL-26 | Tools from Azure DevOps dated by the completion date; the lock in the logic | TVL-04, TVL-06, TVL-07, TVL-18, TVL-29, TVL-30 | L1 | — |
 | TC-TVL-27 | The Tool Owner sees the Azure DevOps tools dated and locked | TVL-03, TVL-08, TVL-10, TVL-11, TVL-29, TVL-30, TVL-56 | L4 | 6 |
 | TC-TVL-28 | Validation Documents [TFS] and Tool List [TFS]: every document with its tool's name, the query's columns in order, retired tools listed but not counted | TVL-21, TVL-22, TVL-31 | L1, L3 | — |
 | TC-TVL-29 | The category of a source: Tool List or Validation Documents | TVL-02, TVL-04, TVL-05, TVL-07, TVL-32 | L1, L3 | — |
@@ -3384,7 +3384,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | TC-PIR-23 | The Scrum Master changes the PI Review form | CON-114, OND-05, PIR-19, PIR-20, PIR-21, PIR-22 | L4 | 4 |
 | TC-PIR-24 | No PI Review Setup without the right; the added field as a column | CON-114, PIR-20, PIR-29, PIR-30, PIR-31 | L1 | — |
 | TC-PIR-25 | The next PI from today's PI by the Azure DevOps iteration dates | PIR-13, PIR-18, PIR-25 | L1, L3 | — |
-| TC-PIR-32 | The next PI: the fallbacks without today's PI, PI names in real trees and the year rollover | ATM-30, PIR-13, PIR-25 | L1, L3 | — |
+| TC-PIR-32 | The next PI: the fallbacks without today's PI, PI names in real trees and the year rollover | ATM-30, PIR-13, PIR-25 | L1 | — |
 | TC-PIR-309 | The next PI between two PIs | PIR-18, PIR-25, PIR-33 | L1, L3 | — |
 | TC-PIR-26 | My PI Review: the Person and PI filters | CON-113, PIR-02, PIR-17, PIR-24 | L1, L4 | 4 |
 | TC-PIR-27 | My PI Review: Reviewed for the PI its heading names, or Not reviewed with the other PI | PIR-13, PIR-17, PIR-24, PIR-26, PIR-49 | L1, L4 | 4 |
@@ -3393,7 +3393,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | TC-PIR-30 | The PI Review form, for those allowed to set it up | ADM-03, GIT-18, PIR-19, PIR-29, PIR-31, SET-15, SET-26, SET-27 | L1, L3 | — |
 | TC-PIR-31 | ⚙ PI Review Setup in My PI Review and PI Review | CON-114, PIR-17, PIR-30, PIR-31 | L1, L3, L4 | 4 |
 | TC-PIR-33 | A clean review form: the explanations behind ⓘ | PIR-13, PIR-18, PIR-20, PIR-32 | L3 | — |
-| TC-PIR-34 | PI Review starts from a date: older PIs and comments left out | PIR-02, PIR-05, PIR-07, PIR-19, PIR-25, PIR-26, PIR-29, PIR-33, PIR-251 | L1, L3, L4 | 4 |
+| TC-PIR-34 | PI Review starts from a date: older PIs and comments left out | PIR-02, PIR-05, PIR-07, PIR-19, PIR-25, PIR-26, PIR-29, PIR-33, PIR-251 | L1, L4 | 4 |
 | TC-PIR-35 | Edit review… changes my own review in place | CON-113, IF-02, PIR-13, PIR-14, PIR-17, PIR-26, PIR-34 | L1, L3, L4 | 4 |
 | TC-PIR-36 | Edit review… on PI Review | CON-113, PIR-13, PIR-26, PIR-34 | L1, L3 | — |
 | TC-PIR-37 | PI Review reads my own Features' Discussions when it opens | PIR-06, PIR-17, PIR-24, PIR-33, PIR-34, PIR-35 | L1, L3 | — |
@@ -3460,7 +3460,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | TC-PIR-105 | Story reviews: the heading, the split and their place on the Feature slide | PIR-101, PIR-103 | L1 | — |
 | TC-PIR-106 | The Story Discussions read in the meeting's job, left out and counted | PIR-103 | L1, L3 | — |
 | TC-PIR-107 | A deck without groups is still valid | PIR-96, PIR-98 | L1 | — |
-| TC-PIR-108 | The Scrum Master sets up the groups with General / Misc and the discussion colours and conducts the meeting | PIR-96, PIR-97, PIR-98, PIR-99, PIR-100, PIR-101, PIR-102, PIR-103, PIR-247 | L3, L4 | 4 |
+| TC-PIR-108 | The Scrum Master sets up the groups with General / Misc and the discussion colours and conducts the meeting | PIR-96, PIR-97, PIR-98, PIR-99, PIR-100, PIR-101, PIR-102, PIR-103, PIR-247 | L4 | 4 |
 | TC-PIR-109 | The title page: the six fields in order, empty ones left out, the Title and Subtitle while it is not used | PIR-58, PIR-104 | L1 | — |
 | TC-PIR-110 | The footer: none on the title slide, n / N left, the Org name right, the optional centre text | PIR-58, PIR-64, PIR-105 | L1 | — |
 | TC-PIR-111 | The slides rearranged and hidden: the Title fixed, the group sections one block, read tolerantly | PIR-41, PIR-106, PIR-107 | L1 | — |
@@ -3521,7 +3521,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | TC-PIR-193 | A stale save keeps the newer arrangement | PIR-187 | L1 | — |
 | TC-PIR-194 | No Save after a failed or unusable arrangement read | PIR-183, PIR-187 | L1, L3 | — |
 | TC-PIR-195 | A long PI name keeps its arrangement and meetings | PIR-47, PIR-183 | L1 | — |
-| TC-PIR-200 | The meeting writers check the right themselves, fail closed | CON-101, PCK-08, PIR-47, PIR-110, PIR-187 | L1, L3 | — |
+| TC-PIR-200 | The meeting writers check the right themselves, fail closed | CON-101, PCK-08, PIR-47, PIR-110, PIR-187 | L1 | — |
 | TC-PIR-201 | Links to content outside the template are removed; hyperlinks kept | PIR-110, PIR-112, PIR-172 | L1, L3 | — |
 | TC-PIR-202 | Each untrusted-template check on its own, at upload and at build | PCK-08, PIR-110 | L1 | — |
 | TC-PIR-203 | "$'", "$&" and "$$" in typed text | PCK-08, PIR-104, PIR-112, PIR-113 | L1 | — |
@@ -3583,16 +3583,16 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | TC-PIR-271 | The built-in Feature slide draws the description and DoD boxes when present | PIR-118, PIR-196 | L1 | — |
 | TC-PIR-272 | The Scrum Masters of the title slide resolved to active display names | PIR-198 | L1 | — |
 | TC-PIR-273 | {ScrumMaster} on the template's and the built-in Title | PIR-118, PIR-165, PIR-198 | L1 | — |
-| TC-PIR-274 | Learnings and Struggles per person | PIR-106, PIR-158, PIR-199, PIR-201 | L1, L3 | — |
+| TC-PIR-274 | Learnings and Struggles per person | PIR-106, PIR-158, PIR-199, PIR-201 | L1 | — |
 | TC-PIR-275 | Saved Meeting presentation settings are stored in full | PIR-58, PIR-200 | L1, L3 | — |
-| TC-PIR-276 | Learnings and Struggles per person as a table with the Feature titles | PIR-100, PIR-199, PIR-201 | L1, L3 | — |
-| TC-PIR-277 | Points of similar wording are one point | PIR-45, PIR-199, PIR-202 | L1, L3 | — |
-| TC-PIR-278 | The per-person slides take the place of the Feature slides: Sections per person hidden by default | PIR-41, PIR-106, PIR-107, PIR-112, PIR-158, PIR-181, PIR-183, PIR-200, PIR-203 | L1, L3 | — |
-| TC-PIR-279 | The Risks slide | PIR-47, PIR-107, PIR-204 | L1, L3 | — |
-| TC-PIR-280 | The per-person tables and the Risks slide in the .pptx and in the team's template | PIR-112, PIR-201, PIR-204 | L1, L3 | — |
+| TC-PIR-276 | Learnings and Struggles per person as a table with the Feature titles | PIR-100, PIR-199, PIR-201 | L1 | — |
+| TC-PIR-277 | Points of similar wording are one point | PIR-45, PIR-199, PIR-202 | L1 | — |
+| TC-PIR-278 | The per-person slides take the place of the Feature slides: Sections per person hidden by default | PIR-41, PIR-106, PIR-107, PIR-112, PIR-158, PIR-181, PIR-183, PIR-200, PIR-203 | L1 | — |
+| TC-PIR-279 | The Risks slide | PIR-47, PIR-107, PIR-204 | L1 | — |
+| TC-PIR-280 | The per-person tables and the Risks slide in the .pptx and in the team's template | PIR-112, PIR-201, PIR-204 | L1 | — |
 | TC-PIR-281 | The Scrum Master conducts the meeting with one or two slides per person and the Risks slide | PIR-106, PIR-201, PIR-202, PIR-203, PIR-204 | L3, L4 | 4 |
 | TC-PIR-282 | No request for a Discussion without comments | PIR-06, PIR-35, PIR-205 | L1, L3 | — |
-| TC-PIR-283 | Repeat carry-overs: at least N PIs in a row or long-running, each Feature once | PIR-53, PIR-58, PIR-85, PIR-206 | L1, L3 | — |
+| TC-PIR-283 | Repeat carry-overs: at least N PIs in a row or long-running, each Feature once | PIR-53, PIR-58, PIR-85, PIR-206 | L1 | — |
 | TC-PIR-284 | Assigned To on Repeat carry-overs and Long-running Features | PIR-43, PIR-53, PIR-57, PIR-68, PIR-207 | L1, L3 | — |
 | TC-PIR-285 | A Windchill stream's releases in the PI | PIR-54, PIR-161, PIR-208, PIR-245 | L1 | — |
 | TC-PIR-286 | A Windchill stream without an imported export | PIR-208 | L1 | — |
@@ -3600,12 +3600,12 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | TC-PIR-288 | Release Classification of a Windchill row | PIR-54, PIR-210, PIR-244, PIR-248 | L1 | — |
 | TC-PIR-289 | My PI Review: the State filter | PIR-24, PIR-36, PIR-211 | L1 | — |
 | TC-PIR-290 | My PI Review: the review filter | PIR-24, PIR-36, PIR-211, PIR-212 | L1 | — |
-| TC-PIR-291 | My PI Review: a short intro, the switch at the top, the help in ⓘ Info | PIR-24, PIR-71, PIR-213 | L1, L3 | — |
+| TC-PIR-291 | My PI Review: a short intro, the switch at the top, the help in ⓘ Info | PIR-24, PIR-71, PIR-213 | L1 | — |
 | TC-PIR-292 | The reminder window and the closing PI | PIR-216 | L1 | — |
 | TC-PIR-293 | The reminder counts what My PI Review shows | PIR-17, PIR-49, PIR-216 | L1 | — |
 | TC-PIR-294 | The reminder's words | PIR-214, PIR-215 | L1 | — |
 | TC-PIR-295 | The reminder days in the PI Review form setup | PIR-217 | L1 | — |
-| TC-PIR-296 | The reminder on opening the tool and on every page | PIR-214, PIR-215, PIR-216 | L3, L4 | 4 |
+| TC-PIR-296 | The reminder on opening the tool and on every page | PIR-214, PIR-215, PIR-216 | L4 | 4 |
 | TC-PIR-297 | Nobody else is reminded | PIR-216 | L3 | — |
 | TC-PIR-298 | The Scrum Master sets the reminder days | PIR-214, PIR-217 | L4 | 4 |
 | TC-PIR-299 | The reminder window with a meeting date | PIR-216, PIR-219 | L1 | — |
@@ -3633,13 +3633,13 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | TC-PIR-322 | Once a day per person and PI on this computer | PIR-230 | L1, L3 | — |
 | TC-PIR-323 | The figures and the list equal the Summary; the reads | PIR-231, PIR-232 | L1 | — |
 | TC-PIR-324 | The Scrum Master sees the completion pop-up on the first opening of the day | PIR-230, PIR-231, PIR-232 | L4 | 4 |
-| TC-PIR-325 | The pop-up's words, also at 100% — once | PIR-230, PIR-231 | L1, L3 | — |
+| TC-PIR-325 | The pop-up's words, also at 100% — once | PIR-230, PIR-231 | L1 | — |
 | TC-PIR-326 | One start pop-up at a time with the reminder and the move pop-up | PIR-219, PIR-221, PIR-233 | L1, L3 | — |
 | TC-PIR-327 | The confirmation only for the whole deck; a scoped deck is built at the click | PIR-40, PIR-181, PIR-234, PIR-255 | L1, L3 | — |
 | TC-PIR-328 | What the confirmation shows: the Agenda, the groups, General / Misc and the Epics in no group, as plain text | PIR-235 | L1 | — |
 | TC-PIR-329 | The confirmation without groups, and a hidden Agenda | PIR-236 | L1 | — |
 | TC-PIR-330 | The actions: Continue runs exactly the clicked action, Cancel and Escape build nothing, the existing editors | PIR-40, PIR-237, PIR-255 | L1 | — |
-| TC-PIR-331 | The confirmation reads the moved Features first; the build does not read them again | PIR-238 | L1, L3 | — |
+| TC-PIR-331 | The confirmation reads the moved Features first; the build does not read them again | PIR-238 | L1 | — |
 | TC-PIR-332 | The Scrum Master checks the Agenda and the groups before the PI Review Meeting is built | PIR-234, PIR-235, PIR-236, PIR-237, PIR-238 | L4 | 4 |
 | TC-PIR-333 | Epics that count for Repeat carry-overs: the setting | PIR-58, PIR-239 | L1, L3 | — |
 | TC-PIR-334 | The no-carry-over tag | PIR-58, PIR-240 | L1, L3 | — |
@@ -3653,9 +3653,9 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | TC-PIR-342 | Topics for discussion takes only the advice meaning Discuss during Meeting | PIR-60, PIR-194, PIR-195, PIR-246 | L1 | — |
 | TC-PIR-343 | Topics for discussion: one page per person, the points grouped, nothing cut | PIR-43, PIR-60, PIR-99, PIR-183, PIR-202, PIR-247 | L1, L4 | 4 |
 | TC-PIR-344 | The Features tab's Review filter classes each Feature by the Summary's rule | PIR-223, PIR-249 | L1, L3 | — |
-| TC-PIR-345 | The Summary's Person and Review filters and the totals of the people shown | PIR-223, PIR-224, PIR-250 | L1, L3 | — |
+| TC-PIR-345 | The Summary's Person and Review filters and the totals of the people shown | PIR-223, PIR-224, PIR-250 | L1 | — |
 | TC-PIR-346 | The lead filters PI Review by review, end to end | PIR-249, PIR-250 | L4 | 4 |
-| TC-PIR-347 | The PI Review start date is locked | GIT-17, PIR-33, PIR-251, SET-42 | L1, L3 | — |
+| TC-PIR-347 | The PI Review start date is locked | GIT-17, PIR-33, PIR-251, SET-42 | L1 | — |
 | TC-PIR-348 | The completion reminder described on PI Review setup | PIR-230, PIR-231, PIR-232, PIR-233, PIR-252, SET-42 | L1, L3 | — |
 | TC-PIR-355 | A Feature in the State New is left out of every PI Review list and count | PIR-03, PIR-17, PIR-57, PIR-91, PIR-216, PIR-223, PIR-232, PIR-253, PIR-254 | L1 | — |
 | TC-PIR-356 | The PI Review Meeting counts without the New Features; a saved meeting keeps its snapshot | PIR-42, PIR-52, PIR-91, PIR-235, PIR-254 | L1 | — |
@@ -3683,7 +3683,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | TC-PIR-378 | Setting: Include General / Misc in the PI Review Meeting | PIR-31, PIR-90, PIR-275, PIR-277 | L1 | — |
 | TC-PIR-379 | Every part of the meeting agrees on General / Misc | PIR-183, PIR-235, PIR-273, PIR-278 | L1 | — |
 | TC-PIR-380 | The Scrum Master leaves General / Misc out, then includes it | PIR-275, PIR-276, PIR-277, PIR-278, SET-56 | L3, L4 | 4 |
-| TC-PIR-381 | Features per group as a pie chart | PIR-43, PIR-98, PIR-108, PIR-109, PIR-279 | L1, L3 | — |
+| TC-PIR-381 | Features per group as a pie chart | PIR-43, PIR-98, PIR-108, PIR-109, PIR-279 | L1 | — |
 | TC-PIR-382 | Features per group in the .pptx as its table | PIR-114, PIR-116, PIR-279 | L1, L3 | — |
 | TC-PIR-383 | The tick "Show the counts on group dividers" in the Conduct PI Meeting pop-up: the saved value, saved by Continue | PIR-234, PIR-237, PIR-272, PIR-280 | L1 | — |
 | TC-PIR-384 | The Scrum Master ticks the counts on group dividers in the Conduct PI Meeting pop-up | PIR-234, PIR-237, PIR-272, PIR-280 | L4 | 4 |
@@ -3693,7 +3693,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | TC-PIR-388 | Team dividers and Releases per team: per team its divider, then its Releases slide, no divider twice | PIR-270, PIR-282, PIR-283 | L1 | — |
 | TC-PIR-389 | In Conduct each team's block is one section `teamflow:<team>` | PIR-183, PIR-185, PIR-274, PIR-282 | L1 | — |
 | TC-PIR-390 | What a team divider shows: one count, or the four with the tick | PIR-43, PIR-98, PIR-271, PIR-272, PIR-280, PIR-283 | L1 | — |
-| TC-PIR-391 | Setting: the streams of each team (meeting.groupStreams) | PIR-58, PIR-90, PIR-284, SET-39, SET-42 | L1, L3 | — |
+| TC-PIR-391 | Setting: the streams of each team (meeting.groupStreams) | PIR-58, PIR-90, PIR-284, SET-39, SET-42 | L1 | — |
 | TC-PIR-392 | The Releases slide of a team: the figures of Releases in the PI | PIR-54, PIR-242, PIR-243, PIR-244, PIR-285 | L1 | — |
 | TC-PIR-393 | The Closure slide | PIR-51, PIR-94, PIR-98, PIR-276, PIR-286 | L1 | — |
 | TC-PIR-395 | Improvements and AI initiatives as two kinds of their own | PIR-255, PIR-262, PIR-287 | L1 | — |
@@ -3707,8 +3707,8 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | TC-PIR-403 | The new kinds in the HTML file and the .pptx | PIR-114, PIR-116, PIR-282, PIR-286, PIR-291 | L1, L3 | — |
 | TC-PIR-404 | The Scrum Master opens the default flow of the PI Review Meeting | PIR-281, PIR-282, PIR-283, PIR-286, PIR-290, PIR-291, PIR-292 | L3, L4 | 4 |
 | TC-PIR-405 | Still open on the team divider and the Closure slide | PIR-283, PIR-286, PIR-295 | L1, L3 | — |
-| TC-PIR-406 | Feature ID and Epic ID in PI Review | PIR-04, PIR-44, PIR-246, PIR-247, PIR-283, PIR-296 | L1, L3 | — |
-| TC-PIR-407 | Learnings and Struggles of every reviewed Feature, also under an Epic tagged to no team | PIR-45, PIR-181, PIR-199, PIR-246, PIR-247, PIR-276, PIR-297 | L1, L3 | — |
+| TC-PIR-406 | Feature ID and Epic ID in PI Review | PIR-04, PIR-44, PIR-246, PIR-247, PIR-283, PIR-296 | L1 | — |
+| TC-PIR-407 | Learnings and Struggles of every reviewed Feature, also under an Epic tagged to no team | PIR-45, PIR-181, PIR-199, PIR-246, PIR-247, PIR-276, PIR-297 | L1 | — |
 | TC-PIR-408 | My PI Review: the columns of PI Review, the old ones shown | PIR-408 | L1, L3 | — |
 | TC-PIR-409 | Preview My PI Presentation: a slide per Feature with Learnings and Struggles | PIR-181, PIR-408, PIR-409, PIR-410, PIR-411 | L1, L4 | 4 |
 | TC-PIR-410 | Who may preview, download and export | PIR-410, PIR-411 | L1, L3 | — |
@@ -3719,7 +3719,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | TC-CON-160 | Connection presets come from Git storage; none in the code | CON-160, CON-161 | L1 | — |
 | TC-CON-162 | Save the connection presets from the app | CON-162 | L1, L3 | — |
 | TC-CON-163 | The divider of Setup per Epic | CON-97, CON-163 | L1, L3 | — |
-| TC-LST-01 | The shared lists file: read, written, merged | LST-01, LST-02, LST-03, LST-04, LST-09 | L1, L3 | — |
+| TC-LST-01 | The shared lists file: read, written, merged | LST-01, LST-02, LST-03, LST-04, LST-09 | L1 | — |
 | TC-LST-02 | Refresh shows added, removed and renamed | LST-05, LST-06, LST-07 | L1 | — |
 | TC-LST-03 | A built-in list column follows the list | LST-01, LST-08, LST-09, LST-11 | L1 | — |
 | TC-LST-04 | Set up columns with a built-in list | LST-08, OND-05, OND-06 | L1, L3 | — |
@@ -3727,7 +3727,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | TC-LST-06 | Bulk upload with a built-in list column | LST-10, OND-103, OND-104, OND-105 | L1, L3 | — |
 | TC-LST-07 | Who may change the lists | CON-94, CON-101, CON-115, LST-12 | L1 | — |
 | TC-LST-08 | Newer lists in Git; Search settings | ADM-03, GIT-18, LST-02, LST-13 | L1, L3 | — |
-| TC-LST-09 | The QE list from an Azure DevOps team, end to end | LST-03, LST-04, LST-05, LST-06, LST-08, LST-09, LST-10, LST-11, LST-13, LST-14 | L3, L4 | 11 |
+| TC-LST-09 | The QE list from an Azure DevOps team, end to end | LST-03, LST-04, LST-05, LST-06, LST-08, LST-09, LST-10, LST-11, LST-13, LST-14 | L4 | 11 |
 | TC-LST-10 | The lists read only without the right; a page co-owner refreshes | CON-115, LST-12, LST-13, SET-31 | L3 | — |
 | TC-LST-11 | Keys from Azure DevOps; one display name, two people | LST-04, LST-09, LST-15 | L1, L3 | — |
 | TC-PUB-01 | Who may publish a report page | CON-94, CON-103, PUB-02, PUB-03 | L1, L3 | — |
@@ -3735,9 +3735,9 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | TC-PUB-03 | Figures shown, or by team member with names | PUB-08, PUB-10 | L1 | — |
 | TC-PUB-04 | Filters and choices read strictly; nothing to publish | PUB-09, PUB-13, PUB-14 | L1, L3 | — |
 | TC-PUB-05 | The page file read back strictly and safe in the viewer | OND-90, OND-94, OND-98, PUB-11 | L1 | — |
-| TC-PUB-06 | Publish Team overview, end to end | OND-73, PUB-01, PUB-02, PUB-03, PUB-04, PUB-05, PUB-06, PUB-08, PUB-11, PUB-12, PUB-13, PUB-15 | L3, L4 | 11 |
+| TC-PUB-06 | Publish Team overview, end to end | OND-73, PUB-01, PUB-02, PUB-03, PUB-04, PUB-05, PUB-06, PUB-08, PUB-11, PUB-12, PUB-13, PUB-15 | L4 | 11 |
 | TC-PUB-07 | A report page's file target id | OND-73, PUB-11 | L1 | — |
-| TC-PUB-08 | All of Team overview in one file | PUB-04, PUB-12, PUB-15, PUB-16 | L1, L3 | — |
+| TC-PUB-08 | All of Team overview in one file | PUB-04, PUB-12, PUB-15, PUB-16 | L1 | — |
 | TC-PUB-09 | The publish pop-up holds the essentials only | PUB-08, PUB-12, PUB-17, PUB-18 | L3 | — |
 | TC-PUB-10 | A report page's schedule saved and read back strictly | OND-78, PUB-18 | L1, L3 | — |
 | TC-PUB-11 | Only the open page runs its schedule, once | OND-78, OND-79, PUB-13, PUB-19 | L1, L3 | — |
@@ -3895,7 +3895,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | TC-CMR-10 | Custom streams and the stream's names | CMR-10 | L1 | — |
 | TC-CMR-11 | Each document counts in one stream | CMR-11 | L1, L3 | — |
 | TC-CMR-12 | Exports and snapshots | CMR-12 | L1, L3 | — |
-| TC-CMR-13 | Model releases in the month of their documents’ date, as S&S IT; the date column shown | CMR-13, CON-71 | L1, L3 | — |
+| TC-CMR-13 | Model releases in the month of their documents’ date, as S&S IT; the date column shown | CMR-13, CON-71 | L1 | — |
 | TC-CMR-14 | Model releases at 0: where the documents drop out, then counted after the correction | CMR-09, CMR-14, CMR-15, CMR-16, CMR-17 | L1, L4 | 6 |
 | TC-CMR-15 | Folders split on "/" and "\\", spaces collapsed | CMR-04, CMR-15 | L1 | — |
 | TC-CMR-16 | More export date formats, read as written | CMR-16, CON-71 | L1, L3 | — |
