@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { seedState } from '../src/seed.ts'
 import { connectionPresetsFixture as connectionPresets } from '../tests/fixtures/connectionPresets.mjs'
 import { buildHistoryFile, serializeHistory } from '../src/history.ts'
-import { cachedRoles, navigate, openPage, startApp, text, toggleFilter } from './helpers.mjs'
+import { cachedRoles, navigate, openPage, openTeamMembers, startApp, text, toggleFilter } from './helpers.mjs'
 import { fakeGitHub } from './fakeGitHub.mjs'
 
 let app
@@ -62,7 +62,7 @@ test('TC-CAP-49: Team Capacity shows the Historical hours for a month before the
   await context.route('https://api.github.com/**', (route) => { if (route.request().url().includes('history-hours.json')) historyRead = true; return gh.route(route) })
   await page.reload()
   await page.locator('.sidebar nav').waitFor()
-  await navigate(page, 'Team Capacity')
+  await openTeamMembers(page)
   await page.getByRole('heading', { name: 'Team workload' }).waitFor()
   await chooseMonth(page, april)
   const aprilName = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' }).format(new Date(`${april}-01T00:00:00`))

@@ -1,6 +1,6 @@
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
-import { actionRow, cachedRoles, closeColumnOptions, infoText, loadSample, sampleOnGitState, navigate, openColumnOptions, openGitStorage, openPage, openPerson, openSampleOnGit, openSection, peopleSource, profileItem, rolesFile, startApp, text, toggleFilter, openPiSetup, chooseEpic } from './helpers.mjs'
+import { actionRow, cachedRoles, chooseEpic, closeColumnOptions, infoText, loadSample, navigate, openColumnOptions, openGitStorage, openPage, openPerson, openPiSetup, openSampleOnGit, openSection, openTeamMembers, peopleSource, profileItem, rolesFile, sampleOnGitState, startApp, text, toggleFilter } from './helpers.mjs'
 import { fakeGitHub } from './fakeGitHub.mjs'
 import { defaultGitRepository } from '../src/gitStorage.ts'
 // UI-84: the app's own confirmation pop-up (not the browser's box): wait for it by its question, click its action.
@@ -23,7 +23,7 @@ test('TC-NAV-01 / TC-NAV-17: the sidebar shows the groups in order, with Documen
   const groups = await page.locator('.sidebar nav .nav-group').allInnerTexts()
   assert.deepEqual(groups.map((group) => group.replace(/^[▾▸]\s*/, '').trim().toLowerCase()), ['data insights', 'my work', 'release details', 'on-demand', 'data & governance', 'admin'], 'no I&D Board heading: its pages moved to My Work and Data & governance (NAV-53)')
   const entries = (await page.locator('.sidebar nav .nav-items button').allInnerTexts()).map((entry) => entry.replace(/\s+/g, ' ').trim())
-  for (const entry of ['My dashboard', 'Team overview', 'Pulse Check', 'My Tasks [Board]', 'Time Writing', 'Sprint check', 'Backlog Health', 'Overview', 'Streams', 'People & access', 'Pages & reports', 'Data & history', 'Documentation']) assert.ok(entries.some((item) => item.endsWith(entry)), `${entry} is in the menu`)
+  for (const entry of ['My dashboard', 'Team Capacity', 'Pulse Check', 'My Tasks [Board]', 'Time Writing', 'Sprint check', 'Backlog Health', 'Overview', 'Streams', 'People & access', 'Pages & reports', 'Data & history', 'Documentation']) assert.ok(entries.some((item) => item.endsWith(entry)), `${entry} is in the menu`)
   assert.match(await text(page.locator('footer.app-footer')), /v\d+\.\d+\.\d+/, 'the footer shows the version (NAV-15, NAV-49)')
   assert.equal(await page.locator('header.topbar').getByRole('button', { name: /^Profile/ }).count(), 1, 'My settings opens from the profile at the top right (SET-15, NAV-48)')
   assert.deepEqual(errors, [])
@@ -43,7 +43,7 @@ test('TC-NAV-48: the profile at the top right holds My settings, the view switch
   // NAV-49: the footer — version and build — at the end of the page; the page content ends where the footer starts.
   const footer = page.locator('footer.app-footer')
   assert.match(await text(footer), /v\d+\.\d+\.\d+.*Build/)
-  await navigate(page, 'Team overview')
+  await navigate(page, 'Team Capacity')
   await page.locator('.content').first().waitFor()
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
   const gap = await page.evaluate(() => { const top = document.querySelector('footer.app-footer').getBoundingClientRect().top; return Math.max(...[...document.querySelectorAll('main > *:not(footer)')].map((element) => element.getBoundingClientRect().bottom)) - top })
@@ -60,7 +60,7 @@ test('TC-NAV-48: the profile at the top right holds My settings, the view switch
   assert.ok(widths.every(([, , top]) => top < 200), `the page starts at the top: ${JSON.stringify(widths)}`)
   // NAV-47: Person in the top bar on the person-based pages only; My dashboard is always you.
   const person = page.locator('header.topbar').getByRole('combobox', { name: 'Person' })
-  assert.equal(await person.count(), 0, 'not on Team overview')
+  assert.equal(await person.count(), 0, 'not on Team Capacity')
   for (const name of ['Time Writing', 'My Tasks [Board]', 'Sprint check']) { await navigate(page, name); assert.equal(await person.count(), 1, `on ${name}`) }
   await navigate(page, 'My dashboard')
   assert.equal(await person.count(), 0, 'not on My dashboard')
@@ -275,9 +275,9 @@ test('TC-SMP-01: Load synthetic sample fills the app and is marked as a sample',
   const { page, context, errors } = await openPage(app)
   await loadSample(page)
   assert.match(await text(page.locator('.data-status')), /Saved|Sample|items/i)
-  await navigate(page, 'Team overview')
+  await navigate(page, 'Team Capacity')
   await page.locator('.content table tbody tr, .content article').first().waitFor()
-  assert.match(await text(page.locator('.content')), /utili[sz]ation/i, 'the Team overview shows the sample capacity')
+  assert.match(await text(page.locator('.content')), /utili[sz]ation/i, 'Team Capacity shows the sample capacity')
   assert.deepEqual(errors, [])
   await context.close()
 })
@@ -572,12 +572,12 @@ test('TC-CAP-13: Pulse Check shows Utilization = utilized ÷ (contractual − ab
   await context.close()
 })
 
-test('TC-CAP-14: Team overview shows the utilization split in Workload by person and in a one-month Utilization tab', async () => {
+test('TC-CAP-14: Team Capacity shows the utilization split in Workload by person and in a one-month Utilization tab', async () => {
   const { page, context, errors } = await openPage(app)
   await loadSample(page)
-  await navigate(page, 'Team overview')
+  await navigate(page, 'Team Capacity')
   const content = page.locator('.content')
-  await content.getByRole('tab', { name: 'Capacity and workload' }).click()
+  await content.getByRole('tab', { name: 'Workload' }).click()
   const workload = content.locator('.panel', { has: page.locator('h2, h3', { hasText: /^Workload by person/ }) }).first().locator('table').first()
   await workload.waitFor()
   assert.deepEqual((await workload.locator('thead th').allInnerTexts()).map((label) => label.trim().toLowerCase()), ['person', 'region · role', 'funded hours', 'absence', 'available hours', 'project work', 'training', 'other npra', 'common activities', 'total planned', 'total actual', 'planned utilization', 'actual utilization', 'actual − plan h'])
@@ -623,7 +623,7 @@ test('TC-CAP-16: Settings → Calculation profiles — built-ins, a copied profi
   const custom = table.locator('tbody tr', { hasText: 'Without absence' })
   await custom.getByRole('button', { name: 'Make default' }).click()
   assert.match(await text(custom), /Default/)
-  await navigate(page, 'Team overview')
+  await navigate(page, 'Team Capacity')
   const content = page.locator('.content')
   await content.getByRole('tab', { name: 'Utilization', exact: true }).click()
   assert.match(await text(content.getByRole('group', { name: 'Figures of the month' })), /Profile: Without absence · live figures/)
@@ -637,11 +637,11 @@ test('TC-CAP-16: Settings → Calculation profiles — built-ins, a copied profi
   await context.close()
 })
 
-test('TC-CAP-17: Team overview → Utilization — an Admin locks a month\'s figures and unlocks them with a reason', async () => {
+test('TC-CAP-17: Team Capacity → Utilization — an Admin locks a month\'s figures and unlocks them with a reason', async () => {
   const policy = { schema: 1, defaultRole: 'Admin', roles: { 'Admin': { areas: ['overview', 'insights', 'mywork', 'monthly', 'bulk', 'board', 'health', 'release', 'baselines', 'qemapping', 'snapshots', 'docs'], actions: ['azure.write', 'settings.manage', 'access.manage'] }, 'Product Owner': { areas: [], actions: [] }, 'People Manager': { areas: [], actions: [] }, 'Scrum Master': { areas: [], actions: [] }, 'Team Member': { areas: ['overview', 'mywork', 'docs'], actions: [] } }, members: {} }
   const { page, context, errors } = await openPage(app, { init: (text) => localStorage.setItem('demand-planning-access-v1', text), initArg: JSON.stringify(policy) })
   await loadSample(page)
-  await navigate(page, 'Team overview')
+  await navigate(page, 'Team Capacity')
   const content = page.locator('.content')
   await content.getByRole('tab', { name: 'Utilization', exact: true }).click()
   const figures = content.getByRole('group', { name: 'Figures of the month' })
@@ -659,11 +659,11 @@ test('TC-CAP-17: Team overview → Utilization — an Admin locks a month\'s fig
   await context.close()
 })
 
-test('TC-CAP-18: an Admin views Team overview and Pulse Check with another calculation profile, for that page only', async () => {
+test('TC-CAP-18: an Admin views Team Capacity and Pulse Check with another calculation profile, for that page only', async () => {
   const policy = { schema: 1, defaultRole: 'Admin', roles: { 'Admin': { areas: ['overview', 'insights', 'mywork', 'monthly', 'bulk', 'board', 'health', 'release', 'baselines', 'qemapping', 'snapshots', 'docs'], actions: ['azure.write', 'settings.manage', 'access.manage'] }, 'Product Owner': { areas: [], actions: [] }, 'People Manager': { areas: [], actions: [] }, 'Scrum Master': { areas: [], actions: [] }, 'Team Member': { areas: ['overview', 'mywork', 'docs'], actions: [] } }, members: {} }
   const { page, context, errors } = await openPage(app, { init: (text) => localStorage.setItem('demand-planning-access-v1', text), initArg: JSON.stringify(policy) })
   await loadSample(page)
-  await navigate(page, 'Team overview')
+  await navigate(page, 'Team Capacity')
   const content = page.locator('.content')
   const picker = content.getByRole('group', { name: 'Calculation profile' })
   assert.equal(await picker.getByRole('combobox', { name: 'Profile' }).inputValue(), '', 'the default profile first')
@@ -710,7 +710,7 @@ test('TC-CAP-20: Settings → Bucket rules — built-in words shown, a draft che
   await context.close()
 })
 
-test('TC-CAP-21: Settings → Insight thresholds — edited, checked, shown in Team overview Definitions, reset', async () => {
+test('TC-CAP-21: Settings → Insight thresholds — edited, checked, shown in Team Capacity Definitions, reset', async () => {
   const { page, context, errors } = await openPage(app, { roles: true })
   await loadSample(page)
   await navigate(page, 'Capacity & time')
@@ -726,7 +726,7 @@ test('TC-CAP-21: Settings → Insight thresholds — edited, checked, shown in T
   await page.getByRole('spinbutton', { name: 'Month-end forecast: On track within ± of the plan' }).fill('15')
   await page.getByRole('button', { name: 'Save insight thresholds' }).click()
   assert.match(await text(page.getByRole('table', { name: 'Insight thresholds' })), /On track within ± of the plan 1–100 % 15 %/)
-  await navigate(page, 'Team overview')
+  await navigate(page, 'Team Capacity')
   await page.locator('.content').getByRole('tab', { name: 'Definitions' }).click()
   assert.match(await text(page.locator('.content')), /On track within ±15% of the plan/)
   await navigate(page, 'Capacity & time')
@@ -755,7 +755,7 @@ test('TC-CAP-22: People & access — one page; names and emails from Azure DevOp
   const sections = page.getByRole('tablist', { name: 'Sections' })
   assert.deepEqual((await sections.getByRole('tab').allInnerTexts()).map((label) => label.trim()), ['People', 'Role rights', 'Change log'], 'SET-26: Capacity roles moved to Capacity & time → Capacity; SET-40: the Team tree to PO & Team mapping; PAL-08: the Change log')
   const headers = (await page.locator('.people-table thead th').allInnerTexts()).map((label) => label.trim().toLowerCase())
-  assert.deepEqual(headers, ['select', 'person ▴', 'access', 'region', 'role', 'reports to', 'status'], 'setup only: the month figures are on the Team overview and Pulse Check (CAP-51)')
+  assert.deepEqual(headers, ['select', 'person ▴', 'access', 'region', 'role', 'reports to', 'status'], 'setup only: the month figures are on Team Capacity and Pulse Check (CAP-51)')
   assert.equal(await page.getByRole('button', { name: /Add a person/ }).count(), 0, 'no Add a person form: everyone comes from Azure DevOps')
   assert.equal(await page.locator('.people-table tbody').locator('select, input:not([type=checkbox]), textarea').count(), 0, 'CAP-58: a read-only list — emails and everything else are not typed in the table')
   const source = await peopleSource(page)
@@ -863,11 +863,11 @@ test('TC-ACC-04: an Admin views the app as a role, read only, and exits', async 
   const banner = page.locator('.view-as-banner')
   assert.match(await text(banner), /Viewing as the role Team Member — read only/)
   const menu = await text(page.locator('.sidebar nav'))
-  assert.ok(!/Team overview|Pulse Check/.test(menu), 'the role\'s menu: no Team insights')
+  assert.ok(!/Team Capacity|Pulse Check/.test(menu), 'the role\'s menu: no Team insights')
   assert.match(menu, /My dashboard/)
   await banner.getByRole('button', { name: 'Exit View as' }).click()
   assert.equal(await page.locator('.view-as-banner').count(), 0)
-  assert.match(await text(page.locator('.sidebar nav')), /Team overview/, 'the Admin\'s own menu is back')
+  assert.match(await text(page.locator('.sidebar nav')), /Team Capacity/, 'the Admin\'s own menu is back')
   assert.deepEqual(errors, [])
   await context.close()
 })
@@ -946,10 +946,10 @@ test('TC-CON-56: Storage → Shared setup in Git offers Back up and clean up; re
   await context.close()
 })
 
-test('TC-UI-29: Pulse Check, Team overview and My Tasks [Board] show their period, filter or who bar and the page ⚙ on one row, with no near-empty row above', async () => {
+test('TC-UI-29: Pulse Check and My Tasks [Board] show their period, filter or who bar and the page ⚙ on one row, with no near-empty row above', async () => {
   const { page, context, errors } = await openPage(app, { width: 1536, roles: true })
   await loadSample(page)
-  for (const [name, bar] of [['Pulse Check', 'Pulse Check period and streams'], ['Team overview', 'Dashboard filters'], ['My Tasks [Board]', '']]) {
+  for (const [name, bar] of [['Pulse Check', 'Pulse Check period and streams'], ['My Tasks [Board]', '']]) {
     await navigate(page, name)
     const row = await actionRow(page, `Settings for ${name}`)
     assert.equal(row.toolbars, 1, `${name}: one row of page actions`)
@@ -1011,7 +1011,7 @@ test('TC-MYD-19, TC-MYD-20, TC-MYD-21: My hours — the Team Capacity columns wi
   assert.ok(await content.locator('.metric-grid article', { hasText: 'Ad-hoc planned · recorded' }).count() > 0)
   // DF-1315: the information text names the training and NPRA hours the tiles count and the table leaves out.
   assert.match(await infoText(page, content.locator('.table-panel', { hasText: 'My hours ·' }).first()), /Overrun and Ad-hoc count all your recorded work, training and NPRA hours too; the table's Planned work and Actual work leave those out/)
-  await navigate(page, 'Team Capacity')
+  await openTeamMembers(page)
   const team = page.locator('.content .data-table').first()
   await team.locator('tbody tr').first().waitFor()
   const teamHeads = await headsOf(team)
@@ -1106,15 +1106,15 @@ test('TC-MYD-18: a Release Details entry (DP) is pinned in Customize menu with t
   await context.close()
 })
 
-test('TC-MYD-05: Team overview shows six headline tiles; each opens its analysis, with a trail back; Delivery opens Pulse Check', async () => {
+test('TC-MYD-05: Team Capacity shows six headline tiles; each opens its analysis; Delivery opens Pulse Check', async () => {
   const { page, context, errors } = await openPage(app, { roles: true })
   await loadSample(page)
-  await navigate(page, 'Team overview')
+  await navigate(page, 'Team Capacity')
   const content = page.locator('.content')
   const tiles = content.locator('.dash-tile')
   await tiles.first().waitFor()
   assert.deepEqual((await tiles.locator('> span').allInnerTexts()).map((label) => label.trim().toLowerCase()), ['utilization', 'overload and headroom', 'plan accuracy', 'plan health', 'delivery', 'forecast'])
-  assert.deepEqual((await content.getByRole('tab').allInnerTexts()).map((label) => label.trim()), ['Overview', 'Capacity and workload', 'Streams', 'Plan quality', 'Utilization', 'Old Calculation', 'Definitions'])
+  assert.deepEqual((await content.getByRole('tab').allInnerTexts()).map((label) => label.trim()), ['Overview', 'Team members', 'Workload', 'Streams', 'Plan quality', 'Utilization', 'Old Calculation', 'Definitions'])
   // TC-CAP-10: Old Calculation — one month, per person: every hour against working days × funded hours.
   await content.getByRole('tab', { name: 'Old Calculation' }).click()
   const old = content.getByRole('table', { name: 'Old Calculation' })
@@ -1148,7 +1148,7 @@ test('TC-MYD-05: Team overview shows six headline tiles; each opens its analysis
   await tiles.filter({ hasText: /^Plan accuracy/i }).getByRole('button').click()
   assert.equal(await content.getByRole('tab', { name: 'Plan quality' }).getAttribute('aria-selected'), 'true')
   assert.match(await text(content), /How well do plans predict the hours\?/)
-  await content.locator('.dash-trail').getByRole('button', { name: 'Team overview' }).click()
+  await content.getByRole('tab', { name: 'Overview' }).click()
   assert.equal(await content.getByRole('tab', { name: 'Overview' }).getAttribute('aria-selected'), 'true')
   await content.locator('.dash-tile', { hasText: /^Delivery/i }).getByRole('button', { name: 'Pulse Check →' }).click()
   assert.equal(await text(page.locator('header.topbar h1')), 'Pulse Check')
@@ -1156,10 +1156,10 @@ test('TC-MYD-05: Team overview shows six headline tiles; each opens its analysis
   await context.close()
 })
 
-test('TC-OV-15: Team overview — Year, Quarter and Month are the first drop-downs of the filter row; Month follows Quarter; no year = the current year; Reset filters restores the period', async () => {
+test('TC-OV-15: Team Capacity — Year, Quarter and Month are the first drop-downs of the filter row; Month follows Quarter; no year = the current year; Reset filters restores the period', async () => {
   const { page, context, errors } = await openPage(app)
   await loadSample(page)
-  await navigate(page, 'Team overview')
+  await navigate(page, 'Team Capacity')
   const filters = page.getByRole('group', { name: 'Dashboard filters' })
   await filters.waitFor()
   assert.deepEqual((await filters.locator('.multi-label').allTextContents()).map((label) => label.trim()), ['Year', 'Quarter', 'Month', 'Region', 'Role', 'Team member', 'Stream'], 'one row: the period first, then the other filters')
@@ -1673,7 +1673,7 @@ test('TC-UI-09: the side menu folds to icons and back, names on hover, kept afte
 test('TC-UI-10: charts name their axes and show values when Data labels is ticked, kept per chart', async () => {
   const { page, context, errors } = await openPage(app)
   await loadSample(page)
-  await navigate(page, 'Team overview')
+  await navigate(page, 'Team Capacity')
   const chart = page.locator('.content svg:has(.viz-axis-title)').first()
   await chart.waitFor({ state: 'attached' })
   assert.deepEqual(await chart.locator('.viz-axis-title').allTextContents(), ['Month', 'Hours'], 'X and Y axis names')
@@ -1898,7 +1898,7 @@ test('TC-CON-63: without a roles file the app is read-only — a notice says why
   await notice.waitFor()
   assert.equal(await text(notice), 'Read-only: the access roles (access.json) are not loaded, so no changes can be made. Connect Git storage →')
   const menu = await text(page.locator('.sidebar nav'))
-  for (const label of ['Team overview', 'Pulse Check', 'Time Writing', 'Sprint check', 'Backlog Health', 'Documentation']) assert.ok(menu.includes(label), `every menu area is shown: ${label}`)
+  for (const label of ['Team Capacity', 'Pulse Check', 'Time Writing', 'Sprint check', 'Backlog Health', 'Documentation']) assert.ok(menu.includes(label), `every menu area is shown: ${label}`)
   for (const label of ['Capacity & time']) assert.equal(await page.locator('.sidebar nav button', { hasText: new RegExp(`^.${label}$`) }).count(), 0, `no Admin page whose sections all need a permission: ${label} (SET-27)`)
   await navigate(page, 'Pulse Check')
   await notice.waitFor()
@@ -2135,7 +2135,7 @@ test('TC-ACT-17: the top-bar Person list opens over the sticky Time Writing card
 test('TC-NAV-50: every page fills the width beside the menu inside a border, with the margins of Look & feel, also when the menu is folded', async () => {
   const { page, context, errors } = await openPage(app, { roles: true, width: 1440, height: 900 })
   await loadSample(page)
-  await navigate(page, 'Team overview')
+  await navigate(page, 'Team Capacity')
   const box = () => page.evaluate(() => { const main = document.querySelector('.app-shell > main').getBoundingClientRect(); const content = document.querySelector('.app-shell > main > .content'); const r = content.getBoundingClientRect(); const style = getComputedStyle(content); return { gapLeft: Math.round(r.left - main.left), gapRight: Math.round(main.right - r.right), width: Math.round(r.width), main: Math.round(main.width), border: style.borderTopWidth, top: style.marginTop } })
   const before = await box()
   assert.equal(before.gapLeft, 20, 'left margin 20 px by default')

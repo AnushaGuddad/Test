@@ -43,7 +43,7 @@ export interface SourceInput {
   months: string[]
   today: string
   me: Me
-  // The report items: Azure DevOps with the historical hours merged in (HIS-05), as Team overview reads them.
+  // The report items: Azure DevOps with the historical hours merged in (HIS-05), as Team Capacity reads them.
   items: AzureWorkItem[]
   settings: CapacitySettings
   // MYD-25: windchill — the exports with their views (each a stream of Completed releases); excluded — the person's own
@@ -262,7 +262,7 @@ export const capacityFields: SourceField[] = [
   { id: 'cp-planutil', name: 'Planned utilization %', type: 'number' }, { id: 'cp-util', name: 'Utilization %', type: 'number' },
 ]
 const percent = (part: number, whole: number) => whole > 0 ? String(Math.round(part / whole * 1000) / 10) : ''
-// Team overview's person-month rows (dashboard.ts personMonths: the same capacity model, people, regions and roles).
+// Team Capacity's person-month rows (dashboard.ts personMonths: the same capacity model, people, regions and roles).
 export function capacityRows(items: AzureWorkItem[], months: string[], today: string, settings: CapacitySettings): SourceRow[] {
   return personMonths(items, months, today, settings).map((row) => ({ cells: {
     'cp-person': row.person, 'cp-region': row.region ?? '', 'cp-role': row.role ?? '', 'cp-month': `${row.month}-01`, 'cp-status': row.status,
@@ -344,7 +344,7 @@ const cellText = (value: unknown) => value == null ? '' : typeof value === 'obje
 export const sourceKinds: SourceKind[] = [
   { id: 'page', label: 'On-Demand table pages', areas: ['ondemand'], describe: 'The rows of every table page as saved in Git (DSH-03).', person: personColumnOf,
     entries: (input) => input.sees('ondemand') ? input.pages.map((dataset) => entry(dataset, 'On-Demand table pages')) : [] },
-  { id: 'hours', label: 'Time Writing hours', areas: ['insights'], describe: 'Planned and booked hours as Team overview counts them (DSH-16).', person: fixed('tw-person'),
+  { id: 'hours', label: 'Time Writing hours', areas: ['insights'], describe: 'Planned and booked hours as Team Capacity counts them (DSH-16).', person: fixed('tw-person'),
     entries: (input, wanted) => { const allowed = input.sees('insights'); return [entry(hoursFor(allowed, allowed && wanted(hoursSource) ? input.hours(true) : []), 'Time Writing hours')] } },
   { id: 'azure', label: 'Azure DevOps work', areas: ['board', 'mywork'], describe: 'Features, User Stories and Tasks of the fetched Azure DevOps data.', person: fixed('aw-assigned'),
     entries: (input, wanted) => {
@@ -375,11 +375,11 @@ export const sourceKinds: SourceKind[] = [
       if (!input.sees('release') && !input.sees('insights')) return [entry(blocked(countedSource, name, kind, notAvailable), name)]
       return [entry(fieldsDataset(countedSource, name, kind, 'One row per release and kind of Pulse Check’s Counted releases table in each month of the period, except that a release Completed in the period has no Supported row in it — Completed + Supported counts it once, also when it was Supported in an earlier month of the period (a Count per stream, kind and month is the Month tab’s Completed count and its Supported count without the releases Completed in the period; a count an Admin entered and a Windchill export’s releases stay as they are); Counted follows your own Streams not counted filter, and the rows of a stream not counted stay. A quarter or year here is the sum of its months: a release counted in two months has a row in each — use a Distinct count of Release key to count it once', countedFields, wanted(countedSource) ? countedSourceRows(input.months, input.releases.streamsOf, input.releases.windchill, input.releases.profiles, input.releases.excluded, input.releases.days) : []), name)]
     } },
-  { id: 'capacity', label: 'Capacity and utilization', areas: ['insights'], describe: 'Team overview’s figures per team member and month.', person: fixed('cp-person'),
+  { id: 'capacity', label: 'Capacity and utilization', areas: ['insights'], describe: 'Team Capacity’s figures per team member and month.', person: fixed('cp-person'),
     entries: (input, wanted) => {
-      const name = 'Capacity and utilization', kind = 'as in Team overview'
+      const name = 'Capacity and utilization', kind = 'as in Team Capacity'
       if (!input.sees('insights')) return [entry(blocked(capacitySource, name, kind, notAvailable), name)]
-      return [entry(fieldsDataset(capacitySource, name, kind, 'Team overview’s available, funded, absence, planned and recorded hours per team member and month; a group’s utilization is the Sum of Recorded hours ÷ the Sum of Available hours (an Average of Utilization % is the average of the people’s)', capacityFields, wanted(capacitySource) ? capacityRows(input.items, input.months, input.today, input.settings) : []), name)]
+      return [entry(fieldsDataset(capacitySource, name, kind, 'Team Capacity’s available, funded, absence, planned and recorded hours per team member and month; a group’s utilization is the Sum of Recorded hours ÷ the Sum of Available hours (an Average of Utilization % is the average of the people’s)', capacityFields, wanted(capacitySource) ? capacityRows(input.items, input.months, input.today, input.settings) : []), name)]
     } },
   { id: 'history', label: 'Historical hours', areas: ['insights'], describe: 'The imported historical hours (history-hours.json) as written.', person: fixed('hs-person'),
     entries: (input, wanted) => {

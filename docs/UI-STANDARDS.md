@@ -402,7 +402,7 @@ preview, Discard; FET-25); the other pages still show their results in the page.
   **±0**, the difference with its unit and an optional percentage (`+40h (+12.5%)`), **green** when the change goes the
   good way (`good: 'up'` or `'down'`), **red** when it goes the bad way, muted ±0, the plain text colour when neither way
   is good; then **against <label>** under the value — or, on a tile whose number is the change (a *Change* tile, no
-  `value`), under that number. Team overview's cards take the same `delta`; inline in a sentence use `DeltaValue`.
+  `value`), under that number. Team Capacity's cards take the same `delta`; inline in a sentence use `DeltaValue`.
   Never ▲ / ▼, a sign added by hand or "against …" written in a tile's value or hint: a static test fails on it.
 - **Tiles per row** (approved 2026-12-03): the shared grid of `Metrics` decides, never the page: up to **four** tiles
   in one row of four columns; **five** in one row; **six** in two rows of three; **seven or eight** in **two even rows of four** (not

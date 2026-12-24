@@ -37,7 +37,12 @@ export function PublishPageButton({ page }: { page: PublishPage }) {
 }
 
 const filtersOf = (root: Element | null): PageFilter[] => { try { return readPageFilters(JSON.parse(root?.getAttribute('data-publish-filters') ?? '[]')) } catch { return [] } }
-const tabsFilter = (labels: string[]): PageFilter[] => labels.length ? [{ label: 'Tabs', values: labels }] : []
+// PUB-11, PUB-16: the filters of the tabs (once where tabs share them) and the tabs themselves.
+const partFilters = (parts: CollectedPart[]): PageFilter[] => {
+  const seen = new Set<string>()
+  const own = parts.flatMap((part) => part.filters).filter((entry) => { const key = JSON.stringify(entry); return seen.has(key) ? false : Boolean(seen.add(key)) })
+  return [...own, ...(parts.length ? [{ label: 'Tabs', values: parts.map((part) => part.label) }] : [])]
+}
 const sampleReason = (name: string) => `Sample data is shown: load your Azure DevOps data to publish ${name}.`
 
 // PUB-19, PUB-20: the page's schedule on this computer, run while the page is drawn — when it is drawn, when what it
@@ -79,7 +84,7 @@ function useReportSchedule(page: PublishPage, button: RefObject<HTMLButtonElemen
         busy.current = false
         if (!live) return
         // Drawing the tabs changes the page: an empty result waits for the next minute, not for its own changes.
-        timerOnly = !go(mergeParts(own, found), [...filtersOf(root), ...tabsFilter(found.map((part) => part.label))])
+        timerOnly = !go(mergeParts(own, found), [...filtersOf(root), ...partFilters(found)])
       }, () => { busy.current = false; timerOnly = true })
     }
     const observer = root ? new MutationObserver(() => check(false)) : null
@@ -98,6 +103,13 @@ export function ReportScheduleNotice({ pageKey, name }: { pageKey: string; name:
   return <Notice tone="warning" className="publish-schedule-failed">The scheduled publish of {name}{schedule.lastRun ? ` at ${formatDateTime(schedule.lastRun)}` : ''} failed: {schedule.lastText ?? 'unknown reason'}. <button type="button" className="text-button" onClick={() => writeSchedule(id, () => undefined)}>Remove schedule</button></Notice>
 }
 
+// OV-17: a schedule kept for Team overview does not run any more: the page is retired and its tabs are on Team Capacity.
+export function RetiredScheduleNotice() {
+  const id = reportTargetId('overview'), schedule = useSchedules()[id]
+  if (!schedule || schedule.mode === 'off') return null
+  return <Notice tone="warning" className="publish-schedule-failed">The scheduled publish of Team overview has stopped: its tabs are on Team Capacity now. Save a schedule in Publish interactive HTML… here. <button type="button" className="text-button" onClick={() => writeSchedule(id, () => undefined)}>Remove the old schedule</button></Notice>
+}
+
 function PublishReportDialog({ page, own, parts, filters: pageFilters, onClose }: { page: PublishPage; own: CollectedPage; parts: PublishParts | null; filters: PageFilter[]; onClose: () => void }) {
   // PUB-16: every tab read once when the pop-up opens; all ticked (the product owner's choice, UI-STANDARDS §12 exception).
   const [read, setRead] = useState<CollectedPart[] | null>(parts ? null : [])
@@ -105,7 +117,7 @@ function PublishReportDialog({ page, own, parts, filters: pageFilters, onClose }
   useEffect(() => { if (!parts) return; let live = true; void parts.collect(parts.parts.map((part) => part.key)).then((found) => { if (live) setRead(found) }, () => { if (live) setRead([]) }); return () => { live = false } }, [parts])
   const chosen = useMemo(() => (read ?? []).filter((part) => ticked.includes(part.key)), [read, ticked])
   const collected = useMemo(() => parts ? mergeParts(own, chosen) : own, [parts, own, chosen])
-  const filters = useMemo(() => parts ? [...pageFilters, ...tabsFilter(chosen.map((part) => part.label))] : pageFilters, [parts, pageFilters, chosen])
+  const filters = useMemo(() => parts ? [...pageFilters, ...partFilters(chosen)] : pageFilters, [parts, pageFilters, chosen])
   const id = reportTargetId(page.key)
   const how = targetKind()
   const [target, setTarget] = useState<string | null | undefined>(undefined)

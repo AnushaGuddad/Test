@@ -47,7 +47,7 @@ import { pageMemory } from '../pageMemory'
 
 // DSH-01…DSH-12 An On-Demand Dashboard page (page builder, PGB-01): read only for everyone, built by its owners from
 // blocks over the rows of table pages. Top to bottom (UI-STANDARDS §1, §7, §9): the filter row (Year /
-// Quarter / Month as in Team overview, the owners' filters, Reset filters), the KPI tiles (each opens its tab), the tabs
+// Quarter / Month as in Team Capacity, the owners' filters, Reset filters), the KPI tiles (each opens its tab), the tabs
 // and the chart and table panels of the chosen tab. The viewer's tab, period and filters are remembered per person
 // (personal views, MYD-08; else this browser). The builders — the role right "Build On-Demand Dashboards" (CON-107) or a
 // co-owner of the page or its group — add, edit, reorder, copy (DSH-15) and remove blocks, tabs and filters, each saved
@@ -68,8 +68,8 @@ function readViewed(id: string, stored: unknown): Viewed {
   } catch { return fallback }
 }
 
-// DSH-16: hours — the Time Writing data and the capacity settings Team overview counts with, and whether the viewer may
-// see Team overview (the menu area "Team insights").
+// DSH-16: hours — the Time Writing data and the capacity settings Team Capacity counts with, and whether the viewer may
+// see Team Capacity (the menu area "Team insights").
 // sample (OND-143): the items are the synthetic Azure DevOps sample's — a publish leaves the blocks over the hours out.
 export interface DashboardHours { items: AzureWorkItem[]; settings: CapacitySettings; allowed: boolean; sample?: boolean }
 // OND-90: publisherName — the name a published interactive HTML file says it was published by.
@@ -121,7 +121,7 @@ export function CustomDashboardPage({ git, store, pageId, menu, viewer, views, o
   const hidden = isHidden(menu.layout, pageId)
   const toggleHidden = () => { const next = !hidden; void menu.save(setHidden(menu.layout, pageId, next, store.pages.map((entry) => entry.id)), `Pages & menu: ${next ? 'hide' : 'show'} the page ${page?.name ?? pageId}`).then((saved) => recordJob(`pages:${pageId}`, `${next ? 'Hide' : 'Show'} page · ${page?.name ?? pageId}`, { text: `${outcomeText(saved)} ${menu.path}` }), (failure: unknown) => recordJob(`pages:${pageId}`, `${next ? 'Hide' : 'Show'} page · ${page?.name ?? pageId}`, { text: failure instanceof Error ? failure.message : String(failure), failed: true })) }
 
-  // DSH-07: the period — Year → Quarter → Month as in Team overview (OV-15, OV-16): nothing ticked in Year is the current year.
+  // DSH-07: the period — Year → Quarter → Month as in Team Capacity (OV-15, OV-16): nothing ticked in Year is the current year.
   const months = periodMonths(viewed.period, currentYear)
   const countingYears = periodYears(viewed.period, currentYear)
   const several = countingYears.length > 1
@@ -131,15 +131,15 @@ export function CustomDashboardPage({ git, store, pageId, menu, viewer, views, o
   // OND-39: a dashboard reads the table pages without their hidden rows.
   const visibleStored = (id: string) => { const found = store.stored(id); return found ? withoutHidden(found) : null }
   const tablePages = store.pages.filter((entry) => entry.id !== pageId && !isDashboard(menu.layout, entry.id)).map((entry) => visibleStored(entry.id) ?? entry)
-  // DSH-16: the Time Writing hours, after the table pages — worked out (Team overview's figures over the period's months)
-  // only while a block, a filter or an open pop-up uses them; "Not available for your role." without Team overview.
+  // DSH-16: the Time Writing hours, after the table pages — worked out (Team Capacity's figures over the period's months)
+  // only while a block, a filter or an open pop-up uses them; "Not available for your role." without Team Capacity.
   const usesHours = dashboard.blocks.some((entry) => entry.source === hoursSource) || dashboard.filters.some((filter) => filter.source === hoursSource) || Boolean(editing) || setup
   const hoursItems = hours?.items, hoursSettings = hours?.settings, hoursAllowed = Boolean(hours?.allowed), monthsKey = months.join(',')
   const today = utcToday(), counting = hoursAllowed && usesHours
   const lines = counting && hoursItems && hoursSettings ? hoursLinesCached(hoursItems, monthsKey ? monthsKey.split(',') : [], today, hoursSettings) : []
   const hoursDataset = hoursFor(hoursAllowed, lines)
   // OND-143: the hours a publish cuts — over the publish's months, as this viewer may see them (only totals are published;
-  // the people of each total counted as Team overview finds them; the synthetic sample's refused).
+  // the people of each total counted as Team Capacity finds them; the synthetic sample's refused).
   const hoursSample = Boolean(hours?.sample)
   const publishHours = hoursItems && hoursSettings ? (list: string[]) => ({ ...hoursFor(hoursAllowed, hoursAllowed ? hoursLinesCached(hoursItems, list, utcToday(), hoursSettings) : [], hoursSettings), ...(hoursSample ? { sample: true } : {}) }) : undefined
   // DSH-17, DSH-19: the Azure DevOps queries — the app's own (from its fetched data) and the dashboard's saved queries (read

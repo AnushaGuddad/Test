@@ -325,14 +325,14 @@ test('TC-SPD-16: a page opened is measured and its row appears in Pages', async 
   // Each page is left only once its draw is recorded (a page left before it is on screen is not measured).
   const draws = () => page.evaluate((key) => Object.values(JSON.parse(localStorage.getItem(key) ?? '{}').pages ?? {}).reduce((sum, list) => sum + list.length, 0), pagesKey)
   const opened = async (name) => { const before = await draws(); await navigate(page, name); await page.waitForFunction(([key, count]) => Object.values(JSON.parse(localStorage.getItem(key) ?? '{}').pages ?? {}).reduce((sum, list) => sum + list.length, 0) > count, [pagesKey, before]) }
-  await opened('Team overview')
+  await opened('Team Capacity')
   await opened('Home')
-  await opened('Team overview')
+  await opened('Team Capacity')
   await opened('Home')
   await openSpeed(page)
   const pages = page.locator('.page-speed')
   await rowOf(pages, 'Home').waitFor()
-  await rowOf(pages, 'Team overview').waitFor()
+  await rowOf(pages, 'Team Capacity').waitFor()
   await rowOf(pages, 'My settings').waitFor()
   assert.deepEqual(await headersOf(pages), ['Page', 'Last opened', 'Last draw (s)', 'Median (s)', 'Measurements', 'Longest freeze (s)'])
   assert.ok((await text(page.locator('.content'))).includes('How long each page takes to draw on this computer, from opening it until it is on screen. Data a page reads after that is not included.'))
@@ -356,7 +356,7 @@ test('TC-SPD-16: a page opened is measured and its row appears in Pages', async 
   assert.match(home[5], /^(\d+(\.\d{1,3})?|Not measured)$/)
   // No class and no override for a page.
   assert.equal(await pages.getByRole('combobox', { name: /^Override/ }).count(), 0)
-  assert.doesNotMatch(JSON.stringify(record), /Home|Team overview|My settings|example\.com|Lea/, 'page keys, times and numbers only')
+  assert.doesNotMatch(JSON.stringify(record), /Home|Team Capacity|My settings|example\.com|Lea/, 'page keys, times and numbers only')
   assert.deepEqual(errors, [])
   await context.close()
 })

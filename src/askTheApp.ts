@@ -583,7 +583,7 @@ function direct(index: AskIndex, question: string, help: Guidance | undefined): 
     const intro = index.purpose ? { ...passageHit(index.purpose), score: 0 } : undefined
     return { kind: 'capabilities', features: index.features, ...(intro ? { intro } : {}) }
   }
-  // HLP-19: "difference between Team overview and Team Capacity": both, side by side.
+  // HLP-19: "difference between Pulse Check and Team Capacity": both, side by side.
   const both = comparisonAnswer(index, question)
   if (both) return both
   // HLP-17: "concept of Time Writing", "what is Pulse Check", "how does Tool Validations work": the concept first. A fixed

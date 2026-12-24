@@ -8,12 +8,12 @@ import type { OnDemandColumn, OnDemandRow } from './onDemand.ts'
 
 // DSH-16 The Time Writing hours as a data source of the On-Demand Dashboard blocks: planned and booked hours by team
 // member, region, role, stream (Epic), Feature and month, in the shape of a table page so the blocks aggregate them as
-// any other source. The figures are Team overview's (dashboard.ts personMonths: the same month Tasks, people, regions,
-// roles and calculation profile) — Team overview itself is not changed. Each row is one team member's hours in one
+// any other source. The figures are Team Capacity's (dashboard.ts personMonths: the same month Tasks, people, regions,
+// roles and calculation profile) — Team Capacity itself is not changed. Each row is one team member's hours in one
 // month on one Feature of a stream; the hours of a stream that are on no Feature, and the person's other counted
-// time (trainings, other NPRA, common activities — in Team overview's planned / actual but on no stream), are rows of
-// their own, so the totals per person and month, and per stream, are exactly Team overview's. Viewing follows who may
-// see Team overview (the menu area "Team insights", CON-94); anyone else sees "Not available for your role.".
+// time (trainings, other NPRA, common activities — in Team Capacity's planned / actual but on no stream), are rows of
+// their own, so the totals per person and month, and per stream, are exactly Team Capacity's. Viewing follows who may
+// see Team Capacity (the menu area "Team insights", CON-94); anyone else sees "Not available for your role.".
 // Kept free of React so that every rule is tested on its own (tests/dashboard-hours.test.mjs).
 
 export const hoursColumns: OnDemandColumn[] = [
@@ -36,7 +36,7 @@ const sharedGroup = /(?:^|;)\s*Shared:\s*(everyone|India|Netherlands|US)\s*(?:;|
 const round = (value: number) => Math.round(value * 100) / 100
 const hours = (value: number | undefined) => typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : 0
 
-// The lines over the months: Team overview's person-month figures, the stream hours split by Feature.
+// The lines over the months: Team Capacity's person-month figures, the stream hours split by Feature.
 export function hoursLines(items: AzureWorkItem[], months: string[], today: string, settings: CapacitySettings = defaultCapacitySettings): HoursLine[] {
   if (!months.length) return []
   const rows = personMonths(items, months, today, settings)
@@ -75,7 +75,7 @@ export function hoursLines(items: AzureWorkItem[], months: string[], today: stri
         planned += entry.planned; booked += entry.booked
         lines.push({ ...base, stream: stream.title, feature, planned: round(entry.planned), booked: round(entry.booked) })
       }
-      // What Team overview counts on the stream beyond its Features' Tasks (and a figure lock's difference) — on no Feature.
+      // What Team Capacity counts on the stream beyond its Features' Tasks (and a figure lock's difference) — on no Feature.
       const restPlanned = round(stream.plan - planned), restBooked = round(stream.actual - booked)
       if (restPlanned || restBooked) lines.push({ ...base, stream: stream.title, feature: noFeature, planned: restPlanned, booked: restBooked })
     }
@@ -96,7 +96,7 @@ export function hoursLinesCached(items: AzureWorkItem[], months: string[], today
   return lines
 }
 
-// OND-143: who a Team member value is, to count the distinct people behind a published total — the person Team overview
+// OND-143: who a Team member value is, to count the distinct people behind a published total — the person Team Capacity
 // finds (CAP-68 profileKeyOf: the profile under that name apart from letter case and spaces, or the one with that Azure
 // DevOps e-mail); an e-mail as the value: the profile or the one team member with that e-mail, else read as a name
 // ("first.last@…" as "first last"). Two spellings of one person count once; in doubt, fewer people are counted (more
@@ -119,8 +119,8 @@ export function hoursDataset(lines: HoursLine[], settings?: People): Dataset {
   const streams = [...new Set(lines.map((line) => line.stream))].filter((stream) => stream !== otherTime).sort((a, b) => a.localeCompare(b))
   const columns = hoursColumns.map((column) => column.id === 'tw-person' ? { ...column, options: people } : column.id === 'tw-stream' ? { ...column, options: [...streams, ...(lines.some((line) => line.stream === otherTime) ? [otherTime] : [])] } : column)
   const rows: OnDemandRow[] = lines.map((line, index) => ({ id: `tw${index + 1}`, cells: { 'tw-person': line.person, 'tw-region': line.region ?? '', 'tw-role': line.role ?? '', 'tw-stream': line.stream, 'tw-feature': line.feature, 'tw-month': `${line.month}-01`, 'tw-planned': String(line.planned), 'tw-booked': String(line.booked) } }))
-  return { key: hoursSource, name: hoursSourceName, kind: 'as in Team overview', note: `Planned and booked hours of the Time Writing data as Team overview counts them, by team member, region, role, stream, Feature and month (${lines.length} line${lines.length === 1 ? '' : 's'} in the period). Measure: Sum or Average of Planned hours or Booked hours.`, page: datasetPage('time-writing-hours', hoursSourceName, columns, rows), samePerson: (name: string) => hoursPersonKey(name, settings) }
+  return { key: hoursSource, name: hoursSourceName, kind: 'as in Team Capacity', note: `Planned and booked hours of the Time Writing data as Team Capacity counts them, by team member, region, role, stream, Feature and month (${lines.length} line${lines.length === 1 ? '' : 's'} in the period). Measure: Sum or Average of Planned hours or Booked hours.`, page: datasetPage('time-writing-hours', hoursSourceName, columns, rows), samePerson: (name: string) => hoursPersonKey(name, settings) }
 }
 
-// The data source as a viewer gets it: the hours, or "Not available for your role." for those who may not see Team overview.
+// The data source as a viewer gets it: the hours, or "Not available for your role." for those who may not see Team Capacity.
 export const hoursFor = (allowed: boolean, lines: HoursLine[], settings?: People): Dataset => allowed ? hoursDataset(lines, settings) : missingDataset(hoursSource, notAvailable)

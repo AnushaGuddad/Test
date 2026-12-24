@@ -2,7 +2,7 @@ import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { seedState } from '../src/seed.ts'
 import { connectionPresetsFixture as connectionPresets } from '../tests/fixtures/connectionPresets.mjs'
-import { infoText, navigate, openPage, startApp } from './helpers.mjs'
+import { infoText, openPage, openTeamMembers, startApp } from './helpers.mjs'
 
 // CAP-91…CAP-93 (TC-CAP-62): Team Capacity → Show: Date range — the figures of the range are the sums of its whole months;
 // a month only partly in the range is left out and the page says so (whole months only); a range without a whole month
@@ -41,7 +41,7 @@ test('TC-CAP-62: Team Capacity → Date range — the figures are the sums of th
   const { page, context, errors } = await openPage(app, { roles: true, ...initial, scale: shots ? 2 : undefined, width: 1440 })
   // A day after May's Actuals not completed window, so the statuses do not depend on the real date.
   await page.clock.setFixedTime(new Date(Date.UTC(year, 6, 15, 12)))
-  await navigate(page, 'Team Capacity')
+  await openTeamMembers(page)
   await page.getByRole('heading', { name: 'Team workload' }).waitFor()
   const show = page.getByRole('radiogroup', { name: 'Show' })
   // CAP-91: the Release pages' control without All months; Selected month first and chosen.
@@ -78,14 +78,14 @@ test('TC-CAP-62: Team Capacity → Date range — the figures are the sums of th
   // Remembered; back to Selected month the page is the month as before.
   await page.reload()
   await page.locator('.sidebar nav').waitFor()
-  await navigate(page, 'Team Capacity')
+  await openTeamMembers(page)
   // The remembered range (1–15 April) still counts nothing.
   await page.getByText('Nothing counted in this range.', { exact: true }).waitFor()
   await page.getByRole('radiogroup', { name: 'Show' }).getByRole('radio', { name: 'Date range', checked: true }).waitFor()
   await page.getByRole('radiogroup', { name: 'Show' }).getByRole('radio', { name: 'Selected month' }).click()
   await chooseMonth(page, `${year}-04`, 'April')
   assert.deepEqual(await readTiles(page), april)
-  // Team overview's tabs keep their own period: no Show control there (one period control per tab).
+  // Team Capacity's tabs keep their own period: no Show control there (one period control per tab).
   await page.getByRole('tablist', { name: 'Team Capacity tabs' }).getByRole('tab', { name: 'Workload' }).click()
   await page.getByRole('radiogroup', { name: 'Show' }).waitFor({ state: 'detached' })
   assert.deepEqual(errors, [])

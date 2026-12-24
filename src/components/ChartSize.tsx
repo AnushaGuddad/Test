@@ -294,7 +294,7 @@ export function SizeDialog({ eyebrow, title, size, kind = 'chart', heightReason,
   </Modal>
 }
 
-// CHT-19, CHT-20 A built-in chart (Team overview …) by its stable id: no owner per page, so its default is the factory
+// CHT-19, CHT-20 A built-in chart (Team Capacity …) by its stable id: no owner per page, so its default is the factory
 // size (today's: full width, medium) or the size a Tool Owner (layout.defaults) saved for everyone in the shared views
 // defaults; every viewer may resize it for themselves (in grid units, CHT-48). Built-in charts are not moved.
 export function BuiltInChart({ sizes, id, title, factory = stackFactory, className = 'viz-panel', detail, info, action, children }: { sizes: ChartSizes; id: string; title: string; factory?: GridSize; className?: string; detail?: ReactNode; info?: ReactNode; action?: ReactNode; children: ReactNode }) {

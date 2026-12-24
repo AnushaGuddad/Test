@@ -339,7 +339,7 @@ Your app roles are set in **Admin → People & access**. Someone with several ro
 | Scrum Master | My dashboard, team insights, My Work, the QMS-0025 backlog, Backlog Health, Release Details, Documentation, On-Demand | work items (also for others), export, the shared Feature setup, the PI Review setup, conducting the PI Review meeting, publish report pages as interactive HTML |
 | Team Member | My dashboard, My Work, the QMS-0025 backlog, Release Details, Documentation, On-Demand | their own work items, export |
 
-*Team insights* are Team overview, Team Capacity, Pulse Check and PI Review. The right *Publish report pages as interactive HTML* (Tool Owner, Admin, Product Owner and Scrum Master to start with) publishes Team Capacity, Team overview, the Release pages and Backlog Health as a file (see [Publish interactive HTML](#publish-interactive-html)).
+*Team insights* are Team Capacity, Pulse Check and PI Review. The right *Publish report pages as interactive HTML* (Tool Owner, Admin, Product Owner and Scrum Master to start with) publishes Team Capacity, the Release pages and Backlog Health as a file (see [Publish interactive HTML](#publish-interactive-html)).
 
 These are the starting rights. Your team may have changed them in **Role rights** (see [People & access](#people--access)).
 
@@ -423,13 +423,13 @@ So each stream is set up once for the team, and every page counts its releases t
 
 ### Team Capacity concept
 
-**Team Capacity** shows each member's capacity, planned work and actual work for a month, a PI or a date range.
+**Team Capacity** shows the team at a glance for a period, and each member's capacity, planned work and actual work for a month, a PI or a date range.
 
 - **Capacity:** working days × hours per day, less leave, the public holidays of the region and the standard deductions (Admin → Capacity & time → Capacity).
 - **Planned and actual:** planned work is the Original Estimate of the month Tasks, actual work their Completed Work.
 - **Plan status and Actual status:** Planning (or Actuals) not completed, Overloaded, Balanced, Capacity or No capacity.
 - **Who is listed:** everyone in the team for the month, also members who have not written time yet.
-- **Tabs:** Team members first, then Workload, Streams, Plan quality, Old Calculation and Definitions.
+- **Tabs:** Overview first (six headline tiles; a click opens the tab behind it), then Team members, Workload, Streams, Plan quality, Utilization, Old Calculation and Definitions. The earlier page Team overview is these tabs now.
 
 So the team sees who has room and who is overloaded, from the same hours everyone writes in **Time Writing**.
 
@@ -530,18 +530,6 @@ So who holds *Edit people* keeps the team up to date without opening Admin.
 - **Classic view:** opens the app on My dashboard instead of Home.
 
 So every page is one or two clicks away, and you see only what you can use.
-
-### Team overview concept
-
-**Team overview** shows the team at a glance for a period and a group of people.
-
-- **Headline tiles:** Utilization, Overload and headroom, Plan accuracy, Plan health, Delivery and Forecast; a click opens the tab behind it.
-- **Period:** Year, Quarter and Month; nothing ticked means the current year.
-- **Filters:** Region, Role, Team member, Stream and Product Owner.
-- **Definitions:** the tab with every formula and threshold.
-- **Moving:** most of its tabs are also on Team Capacity; a later version removes this page.
-
-So a lead sees where the team is over or under its capacity over a longer period, not only one month as on **Team Capacity**.
 
 ### Risks, Improvements and AI Initiatives concept
 
@@ -809,7 +797,7 @@ PO & Team mapping is the Admin page that says who owns each Epic and who reports
 - **PO:** the Product Owner of an Epic, one per Epic.
 - **Product Owners:** the list of Epics with their Product Owner, in Admin → PO & Team mapping → Product Owners.
 - **Team members:** the reporting lines, in Admin → PO & Team mapping → Team members.
-- **Used for:** the Product Owner filter of Team overview and My Epics on My PI Review.
+- **Used for:** the Product Owner filter of Team Capacity and My Epics on My PI Review.
 
 So a Product Owner finds the Features of their own Epics on **My PI Review**.
 
@@ -832,7 +820,7 @@ Capacity & time is the Admin page that sets how capacity is worked out and when 
 - **Capacity:** the standard deductions, funded hours per day, utilization bands and the roles that count.
 - **Calculation profiles:** which hours count and what comes off the capacity.
 - **Hour classification:** the bucket rules, holidays and common activities.
-- **Thresholds:** the limits of the insights on Team overview.
+- **Thresholds:** the limits of the insights on Team Capacity.
 - **Month locks:** the last days for plan and actuals (Admin → Capacity & time → Month locks).
 
 So a change is made once and shows on every page that uses hours, such as **Team Capacity**.
@@ -1274,7 +1262,7 @@ The data sources are what the app has already loaded:
 - **Releases per stream** — a row per release as Pulse Check counts it, except that a release **Completed** in the dashboard's period is not also **Supported** in it (in no month of the period), so a table of Completed, Supported and Total per stream counts it once, as Completed.
 - **Completed releases per stream per month** — each stream's Completed releases in each month up to this one, as Pulse Check's Month tabs count them, with **Counted in Pulse Check** (Yes / No, from your own Streams not counted). A line chart by Month, split by Stream, with **Running total** is Pulse Check's Year chart.
 - **Pulse Check · Counted releases** — the rows of Pulse Check's **Counted releases** table, month by month over the dashboard's period. Over a quarter or a year it is the sum of the months: use **Distinct count** of **Release key** to count a release once. Also offered in PI Review → Summary's Insights.
-- **Capacity and utilization** — Team overview's figures per person and month.
+- **Capacity and utilization** — Team Capacity's figures per person and month.
 - **The On-Demand table pages**, the **Time Writing hours**, the **historical hours** and each **Windchill export**.
 - **Azure DevOps queries** — each Release Details stream's query, the Tool Validations Tool List and Validation Documents queries and your own My views, with all their columns, as last fetched.
 
@@ -1309,20 +1297,6 @@ A block's **⋯** also has Move up, Move down, Edit… and Remove…; drag its b
 - PDF export and interactive HTML are not offered for My dashboard: it is personal.
 
 ## Reports
-
-### Team overview
-
-**Data Insights → Team overview** shows the team at a glance for a period and a group of people.
-
-Team overview is moving to **Team Capacity**: its tabs Capacity and workload, Streams, Plan quality, Old Calculation and Definitions are tabs of Team Capacity now, and a notice at the top has **Open Team Capacity →**. A later version removes Team overview. The **Overview** and **Utilization** tabs stay here for now.
-
-![Team overview](user-guide/images/team-overview.png)
-
-1. Choose the period with **Year**, **Quarter** and **Month** (nothing ticked: the current year and all its quarters and months).
-2. Narrow by **Region**, **Role**, **Team member**, **Stream** and **Product Owner**. **Reset filters** goes back to the start.
-3. Read the six tiles — Utilization, Overload and headroom, Plan accuracy, Plan health, Delivery and Forecast — and click one to open the tab that explains it.
-
-The tabs: **Overview** (the first: the headline tiles and the demand against capacity), **Capacity and workload**, **Streams**, **Plan quality**, **Utilization**, **Old Calculation** and **Definitions** (every formula and threshold). Utilization is red at or above the overloaded threshold, blue below the available one, green in between.
 
 ### Pulse Check
 
@@ -1578,9 +1552,24 @@ PI Review reads your headings and still the built-in ones and the earlier format
 
 ### Team Capacity
 
-**Data Insights → Team Capacity** shows each member's capacity, planned work and actual work for one month.
+**Data Insights → Team Capacity** shows the team at a glance for a period, and each member's capacity, planned work and actual work for a month.
 
-The page has tabs. **Team members** is the first: the table described in the steps below. After it come Team overview's tabs: **Workload** (Team overview's Capacity and workload), **Streams**, **Plan quality**, **Old Calculation** and **Definitions**. Each of these works as on Team overview, with its own **Year**, **Quarter** and **Month** and filters at the top of the tab.
+![Team Capacity](user-guide/images/team-overview.png)
+
+The page opens on the tab you used last, at first **Overview**:
+
+- **Overview** — six tiles for a period and a group of people: Utilization, Overload and headroom, Plan accuracy, Plan health, Delivery and Forecast. Click one to open the tab that explains it (Delivery opens Pulse Check). Below them: the demand against capacity. **Customize** hides or moves the sections.
+- **Team members** — each member's month (the steps below).
+- **Workload**, **Streams**, **Plan quality** — who is over or under, how the streams run, how good the plans are.
+- **Utilization** — one month per person; an Admin can lock its figures here.
+- **Old Calculation** — the earlier way of counting.
+- **Definitions** — every formula and threshold.
+
+All tabs except Team members share one row of filters: **Year**, **Quarter** and **Month** (nothing ticked: the current year), **Region**, **Role**, **Team member**, **Stream** and **Product Owner**. **Reset filters** goes back to the start. Utilization is red at or above the overloaded threshold, blue below the available one, green in between.
+
+The page Team overview is gone; links to it open Team Capacity. If you had pinned it, pin Team Capacity.
+
+On **Team members**:
 
 1. Choose the month in the top bar. To see a longer period, choose **Show: PI** (pick the PI) or **Show: Date range** (From and To) on the page's row; **Selected month** goes back to the top-bar month. For a PI or a Date range every figure is the sum of the months of the period. Whole months only: a month only partly in a Date range is left out (Time Writing books hours per month), and the line under the period names the months counted and the days left out; a range without a whole month counts nothing. Utilization and the statuses are worked out again from the sums. Your choice is kept in this browser.
 2. Narrow the team with **Region**, **Role** or **Team member**, the work with **Stream** (the capacity stays each member's own), and the rows with **Status**. **Reset filters** clears them.
@@ -2143,7 +2132,7 @@ Which view you see:
 
 Without the right, with a read-only Git token, with the synthetic sample or in View as, the Save and Clear actions are not shown.
 
-**Page filters** work the same way: the Team overview (period, filters and tab), an On-Demand Dashboard (period, filters and tab), an Insights filter row and the People list's filters (Region, Role, Access role, Status) have **Save view for everyone** / **Clear the view for everyone** beside the filters. The QMS-0025 board's **⚙ Column Options** use the same wording.
+**Page filters** work the same way: Team Capacity (period, filters and tab), an On-Demand Dashboard (period, filters and tab), an Insights filter row and the People list's filters (Region, Role, Access role, Status) have **Save view for everyone** / **Clear the view for everyone** beside the filters. The QMS-0025 board's **⚙ Column Options** use the same wording.
 
 ## Insights: charts, KPI cards and narratives
 
@@ -2305,7 +2294,7 @@ An **On-Demand Dashboard** is a read-only page of KPI tiles, charts and summary 
 - **Tabs and filters…** — the dashboard's tabs and its filter row.
 - **Copy to…** in a block's ⋯ copies it to this or another dashboard.
 
-Each change is saved to Git at once. Blocks over the Time Writing hours show only to people who may see Team overview; a published HTML file holds them only as totals without names (see Publish interactive HTML).
+Each change is saved to Git at once. Blocks over the Time Writing hours show only to people who may see Team Capacity; a published HTML file holds them only as totals without names (see Publish interactive HTML).
 
 **Azure DevOps queries as data sources.** In **＋ Add block…** the Data source list also offers:
 
@@ -2347,18 +2336,18 @@ Every column of the query is a field. Each viewer reads a saved query with **the
   - **Small groups are hidden**: a figure from **fewer than 3 people** shows **"fewer than 3 people"** instead of the hours, and so does every total that includes it.
   - **No sample hours**: while the synthetic sample is loaded, no block over the hours is published; the pop-up and the file say "Sample data is shown for the Time Writing hours: load your Azure DevOps data to publish them."
   - **You decide** (OND-144): the rules above are the **defaults**. The pop-up's **Time Writing hours** box offers:
-    - **Totals only, without names** (default) or **By team member, with names**. The second is never pre-selected; the pop-up warns that anyone who receives the file can read each person's hours — also people who may not see Team overview — and the file shows the banner **Named team members' hours.** Every block over the hours is then published, names included. Choose it only when everyone who will get the file may see those hours.
+    - **Totals only, without names** (default) or **By team member, with names**. The second is never pre-selected; the pop-up warns that anyone who receives the file can read each person's hours — also people who may not see Team Capacity — and the file shows the banner **Named team members' hours.** Every block over the hours is then published, names included. Choose it only when everyone who will get the file may see those hours.
     - **Hide figures from fewer than 3 people** (ticked by default; not available with names). Unticked, small groups keep their hours and the file's header says so.
     - **Publish the sample hours, marked as sample data** (only while the sample is loaded; unticked by default): the file shows the banner **Sample data.**
     - Your choices are remembered **for this dashboard on this computer**. **Save schedule** keeps them with the schedule; a schedule saved without them uses the safe defaults. The file's header states the choices used in one line, e.g. "Time Writing hours: totals only, without names; figures from fewer than 3 people hidden; sample hours refused."
 
 #### Publish a report page
 
-**Team Capacity**, **Team overview**, each stream's **Release page** and **Backlog Health** have **Publish interactive HTML…** in their page actions. You need the right *Publish report pages as interactive HTML* (Tool Owner, Admin, Product Owner and Scrum Master to start with) and the page itself.
+**Team Capacity**, **Team Capacity**, each stream's **Release page** and **Backlog Health** have **Publish interactive HTML…** in their page actions. You need the right *Publish report pages as interactive HTML* (Tool Owner, Admin, Product Owner and Scrum Master to start with) and the page itself.
 
 1. Set the page's filters. The file holds the KPI tiles and the tables as you see them, with their Total rows; charts are not redrawn.
 2. Choose **Publish interactive HTML…**.
-3. On Team overview, every tab is published into one file: under **Tabs**, untick a tab to leave it out. The tab you have open is published as you see it.
+3. On Team Capacity, every tab is published into one file: under **Tabs**, untick a tab to leave it out. The tab you have open is published as you see it.
 4. On a page with figures per team member, choose under **People’s figures**: **Totals only** (the default: only a table's Total row) or **By team member, with names**. **Hide figures from fewer than 3 people** is ticked by default.
 5. Press **Publish now** and choose where the file goes.
 
@@ -2387,8 +2376,8 @@ The pages with settings also have a **⚙** at the top right, named *Settings fo
 | Time Writing | Standard deductions, Funded hours per day, Team Holidays and Training Epic, Calculation profiles, Hour classification, Holidays and common activities, Month locks, Setup per Epic, User Story templates (the shared ones; My templates stay in Admin) |
 | My Tasks [Board] | Team Holidays and Training Epic, Setup per Epic, User Story templates |
 | My dashboard | Standard deductions, Funded hours per day, Utilization bands, Calculation profiles, Hour classification, Holidays and common activities, Team Holidays and Training Epic |
-| Team overview | Utilization bands, Standard deductions, Funded hours per day, Calculation profiles, Capacity roles, Hour classification, Holidays and common activities, the thresholds of each of the eight insights |
-| Team Capacity | Standard deductions, Funded hours per day, Holidays and common activities, Hour classification, Capacity roles, Team Holidays and Training Epic, Utilization bands, Calculation profiles, the thresholds of each of Team overview’s insights |
+| Team Capacity | Utilization bands, Standard deductions, Funded hours per day, Calculation profiles, Capacity roles, Hour classification, Holidays and common activities, the thresholds of each of the eight insights |
+| Team Capacity | Standard deductions, Funded hours per day, Holidays and common activities, Hour classification, Capacity roles, Team Holidays and Training Epic, Utilization bands, Calculation profiles, the thresholds of each of Team Capacity’s insights |
 | Pulse Check | Monthly pack setup, Calculation profiles, NPRA maximum |
 | A Release Details page (Digital Platform, Clinical Platform, Interoperability, Content / Model Releases, …) | That stream's row of Stream mapping and its Release Classification — Setup per Epic of the stream's bulk creation Epic (Digital Platform, Interoperability, Content), where the Release Classification field and its rules are under Fields & title |
 
@@ -2685,6 +2674,8 @@ Tool Owners and Admins set how tables and page filters look the first time for e
 **"Newer data in Git".** A colleague saved data this page uses. Press **Load the newer data**.
 
 **A published HTML file shows a blank page.** The file needs JavaScript: open it in a current browser with JavaScript turned on (some email previews and locked-down viewers block it). Save it to a folder and open it from there.
+
+**Two people see different numbers on Team Capacity.** Compare the tab, the period and the filters first: each person's own are kept. Then press **↻ Refresh** on both computers: the figures come from the Azure DevOps data each one fetched last.
 
 **The PDF has no page numbers.** Firefox and Safari cannot number pages when printing; use Chrome, Edge or the desktop app.
 

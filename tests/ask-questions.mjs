@@ -28,7 +28,7 @@ const all = [
   q('how', 'how do i add several people to a role at once', 'people--access', 'role-rights'),
   q('how', 'How do I make the text bigger?', 'theme-and-zoom', 'look--feel'),
   // Where is …
-  q('where', 'Where can I see who is overloaded?', 'team-capacity', 'team-overview', 'c:Team Capacity', 'page:overview'),
+  q('where', 'Where can I see who is overloaded?', 'team-capacity', 'c:Team Capacity', 'page:teamcapacity'),
   q('where', 'where do I set the dates when a month closes', 'capacity--time', 'c:Periods and month locks', 'settings:capacity:locks'),
   q('where', 'Where do I find the list of releases that were counted?', 'pulse-check', 'c:Counted releases'),
   q('where', 'where is the powerpoint for the monthly call', 'monthly-pack', 'c:Monthly pack'),
@@ -62,7 +62,7 @@ const all = [
   q('what', 'what is a connection preset', 'streams-and-added-streams', 'c:Connections and presets', 'c:Git storage and shared setup'),
   // Difference between …
   diff('difference between completed and supported', ['c:Completed and Supported']),
-  diff('What is the difference between Team overview and Team Capacity?', ['team-overview', 'c:Team overview'], ['team-capacity', 'c:Team Capacity']),
+  diff('What is the difference between Pulse Check and Team Capacity?', ['pulse-check', 'c:Pulse Check'], ['team-capacity', 'c:Team Capacity']),
   diff('backup vs git history', ['c:Backup and restore'], ['c:Git history']),
   diff('My PI Review or PI Review?', ['c:My PI Review'], ['pi-review', 'c:PI Review']),
   diff('Compare Insights with a dashboard', ['insights-charts-kpi-cards-and-narratives', 'c:Insights'], ['on-demand-dashboards', 'c:On-Demand Dashboards', 'my-dashboard', 'c:My dashboard']),
@@ -164,7 +164,7 @@ const third = [
   q('where', 'where do I upload the slides template', 'present-the-meeting-open-pi-meeting-slides-and-the-powerpoint-template', 'pi-review', 'c:PI Review setup'),
   q('where', 'where can I find old features from last year', 'my-tasks-board', 'the-qms-0025-backlog', 'data--history', 'c:Data & history'),
   q('why', 'why are my charts empty', 'troubleshooting-and-faq', 'filter-the-charts', 'local'),
-  q('why', 'Why do two people see different numbers on Team overview?', 'troubleshooting-and-faq', 'team-overview', 'c:Team overview'),
+  q('why', 'Why do two people see different numbers on Team Capacity?', 'troubleshooting-and-faq', 'team-capacity', 'c:Team Capacity'),
   q('why', 'why can I not write to the on-premises server', 'three-things-to-know', 'connect-azure-devops-one-pat-per-server', 'c:Connections and presets'),
   q('what', 'What is an epic owner?', 'c:PO & Team mapping', 'settings:mappings:owners', 'write-the-pi-review-in-the-app-from-pi-264'),
   q('what', 'what is the synthetic sample', 'c:Synthetic sample', 'try-it-with-the-synthetic-sample'),
@@ -173,7 +173,7 @@ const third = [
   diff('Backup vs Background jobs', ['c:Backup and restore'], ['background-jobs', 'c:Background jobs']),
   diff('difference between publish and export pdf', ['publish-interactive-html', 'publish-a-report-page', 'c:PDF and interactive HTML'], ['export-pdf', 'c:PDF and interactive HTML']),
   diff('is a risk the same as an AI initiative or how do they differ', ['c:Risks, Improvements and AI Initiatives', 'risks-improvements-and-ai-initiatives']),
-  q('typo', 'team overveiw tiles', 'team-overview', 'c:Team overview'),
+  q('typo', 'team overveiw tiles', 'team-capacity', 'c:Team Capacity'),
   q('typo', 'creat a featuer', 'create-a-feature'),
   q('typo', 'roel rights', 'role-rights', 'settings:resources:rights', 'c:Access and roles'),
   q('typo', 'exprot pdf', 'export-pdf', 'c:PDF and interactive HTML'),
@@ -222,7 +222,7 @@ const fresh = [
   q('short', 'kpi card colours', 'kpi-cards'),
   q('short', 'move a story', 'sprint-check', 'edit-and-close-work', 'my-tasks-board', 'c:Sprint check'),
   q('long', 'I changed the hours of my task in Azure DevOps itself but the app still shows the old number', 'the-top-bar', 'c:Data refresh', 'troubleshooting-and-faq', 'background-jobs'),
-  q('long', 'Our product owner wants to know which releases were finished this quarter and in which stream', 'pulse-check', 'c:Pulse Check', 'c:Completed and Supported', 'team-overview', 'c:Counted releases'),
+  q('long', 'Our product owner wants to know which releases were finished this quarter and in which stream', 'pulse-check', 'c:Pulse Check', 'c:Completed and Supported', 'team-capacity', 'c:Counted releases'),
   q('long', 'I want to give only two colleagues the right to edit our on-demand page', 'pages--reports', 'c:Co-owners and page rights', 'role-rights', 'people--access'),
 ]
 export const questions = [

@@ -8,7 +8,7 @@ import { readCut, type PublishCut } from './publishData.ts'
 export type ScheduleMode = 'off' | 'daily' | 'weekly'
 // OND-96: cut — the filters a scheduled run publishes with (the publisher's, saved with the schedule), cutText — their
 // words as the pop-up shows them; a schedule saved before has none (its runs use the filters remembered for the page).
-// PUB-18: a report page's schedule also keeps the ticked tabs (Team overview, PUB-16) and the People's figures choices;
+// PUB-18: a report page's schedule also keeps the ticked tabs (Team Capacity, PUB-16) and the People's figures choices;
 // never its filters (a run uses those on screen then, PUB-20).
 export interface PublishSchedule { mode: ScheduleMode; day: number; time: string; setAt: string; lastRun?: string; lastOk?: boolean; lastText?: string; cut?: PublishCut; cutText?: string; tabs?: string[]; people?: { names: boolean; hideSmall: boolean } }
 export const scheduleKey = 'demand-planning-publish-schedule-v1'

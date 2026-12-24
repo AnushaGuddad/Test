@@ -85,11 +85,11 @@ test('TC-SET-38: a Tool Owner opens ⚙ Settings for Time Writing, changes a Mon
   await tasks.waitFor({ state: 'detached' })
   await page.locator('header.topbar h1', { hasText: 'Capacity & time' }).waitFor()
   await page.getByRole('tab', { name: 'Capacity', exact: true, selected: true }).waitFor()
-  // Team overview and Pulse Check have theirs.
-  await navigate(page, 'Team overview')
-  await gear(page, 'Team overview').click()
-  const overview = page.getByRole('dialog', { name: 'Settings for Team overview' })
-  assert.deepEqual(await listOf(overview), ['Utilization bands', 'Standard deductions', 'Funded hours per day', 'Calculation profiles', 'Capacity roles', 'Hour classification', 'Holidays and common activities', ...insights])
+  // Team Capacity and Pulse Check have theirs.
+  await navigate(page, 'Team Capacity')
+  await gear(page, 'Team Capacity').click()
+  const overview = page.getByRole('dialog', { name: 'Settings for Team Capacity' })
+  assert.deepEqual(await listOf(overview), ['Standard deductions', 'Funded hours per day', 'Holidays and common activities', 'Hour classification', 'Capacity roles', 'Team Holidays and Training Epic', 'Utilization bands', 'Calculation profiles', ...insights])
   await overview.getByRole('button', { name: 'Close', exact: true }).last().click()
   await overview.waitFor({ state: 'detached' })
   await navigate(page, 'Pulse Check')

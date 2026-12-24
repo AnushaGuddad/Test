@@ -11,7 +11,7 @@ export type Role = typeof roles[number]
 export const areas = [
   { key: 'overview', label: 'My dashboard' },
   // MYD-05: the team's insights for selected roles only (Dashboard, Pulse Check, PI Review); My dashboard is for everyone.
-  { key: 'insights', label: 'Team insights (Team overview, Pulse Check, PI Review)' },
+  { key: 'insights', label: 'Team insights (Team Capacity, Pulse Check, PI Review)' },
   { key: 'mywork', label: 'My Tasks [Board]' },
   { key: 'bulk', label: 'Sprint check' },
   { key: 'monthly', label: 'Time Writing' },
@@ -79,7 +79,7 @@ export const actions = [
   // it lists and also to every role that holds "PI Review: post the review of a Feature" or "PI Review: set up the review
   // form" there (who could conduct before keeps it).
   { key: 'pireview.conduct', group: 'Reports and sharing', label: 'PI Review Meeting: conduct (build, download, arrange and hide slides)', legacy: 'pireview.conduct', since: 10 },
-  // PUB-03 (permissions 12): publish a report page (Team Capacity, Team overview, a stream's Release page,
+  // PUB-03 (permissions 12): publish a report page (Team Capacity, a stream's Release page,
   // Backlog Health) as an interactive HTML file — on the pages whose menu area the person sees (PUB-02). The
   // starting matrix: Tool Owner, Admin, Product Owner and Scrum Master. A file older than permissions 12 gives it as the
   // starting matrix does to the roles it lists.

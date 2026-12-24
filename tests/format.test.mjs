@@ -27,9 +27,9 @@ test('monthName and todayIso use the month key format the app stores', () => {
 test('page registry has unique ids, known groups and header text for every page', () => {
   assert.equal(new Set(pages.map((page) => page.id)).size, pages.length)
   for (const page of pages) { assert.ok(pageGroups.includes(page.group) || (['home', 'board'].includes(page.id) && page.group === 'Home'), page.id); assert.ok(page.label.trim() && page.detail.trim(), page.id) }
-  assert.equal(pageMeta('overview').label, 'Team overview')
+  assert.equal(pageMeta('teamcapacity').label, 'Team Capacity')
   assert.deepEqual(pages.filter((page) => page.usesMonth).map((page) => page.id), ['teamcapacity', 'pulse', 'mydash', 'activities', 'windchill', 'admin'])
-  assert.deepEqual(pages.filter((page) => page.group === 'Data Insights').map((page) => page.id), ['teamcapacity', 'overview', 'pulse', 'pireview', 'people', 'risks', 'improvements', 'initiatives'], 'REC-01: Risks, Improvements and AI Initiatives after PI Review and People (CAP-120)')
+  assert.deepEqual(pages.filter((page) => page.group === 'Data Insights').map((page) => page.id), ['teamcapacity', 'pulse', 'pireview', 'people', 'risks', 'improvements', 'initiatives'], 'REC-01: Risks, Improvements and AI Initiatives after PI Review and People (CAP-120)')
   assert.deepEqual(pages.filter((page) => page.group === 'My Work').map((page) => page.label), ['My dashboard', 'Time Writing', 'My Tasks [Board]', 'Sprint check', 'My PI Review'], 'NAV-58: My dashboard leads My Work; QMS-0025 is under Home')
 })
 test('NAV-53, NAV-58: QMS-0025 under Home (in no group), My dashboard in My Work, Backlog Health sits before Documentation in Data & governance, I&D Board holds no page and its remembered collapsed state is forgotten (TC-NAV-53, TC-NAV-58)', () => {

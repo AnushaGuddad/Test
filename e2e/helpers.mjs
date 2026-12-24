@@ -350,3 +350,11 @@ export async function clickMeeting(button) {
 // never saved now gets the default flow, which hides them (e2e/pi-meeting-default-flow.e2e.mjs covers that deck).
 export const classicHidden = ['group-flow', 'closure', 'team']
 export const classicMeeting = (extra = {}) => ({ ...defaultMeetingSettings(), slideOrder: completeOrder(legacySlideOrder), hiddenSlides: [...classicHidden], ...extra })
+
+// CAP-87: Team Capacity opens on its first tab, Overview; the month table is the tab Team members.
+export async function openTeamMembers(page) {
+  await navigate(page, 'Team Capacity')
+  const tab = page.getByRole('tab', { name: 'Team members', exact: true })
+  await tab.click()
+  await page.locator('[role="tab"][aria-selected="true"]', { hasText: 'Team members' }).waitFor()
+}

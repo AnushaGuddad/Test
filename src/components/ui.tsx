@@ -48,7 +48,7 @@ export function Page({ children, className = '', intro, bar, actions, embedded =
   const ownActions = !embedded && publish ? <>{publish}{actions}</> : actions
   const toolbar = (intro || bar || ownActions) && <div className={`page-toolbar${bar ? ' page-toolbar-bar' : ''}`}>{intro ? <p className="muted">{intro}</p> : !bar && <span />}{bar && <div className="page-bar">{bar}</div>}{ownActions && <div className="button-row page-actions">{ownActions}</div>}</div>
   const inner = <PublishButtonContext.Provider value={null}><PublishNoticeContext.Provider value={null}>{children}</PublishNoticeContext.Provider></PublishButtonContext.Provider>
-  if (embedded) return <div className={`embedded-page ${className}`}>{toolbar}{inner}</div>
+  if (embedded) return <div className={`embedded-page ${className}`} data-publish-filters={publishFilters ? JSON.stringify(publishFilters) : undefined}>{toolbar}{inner}</div>
   return <section ref={root} className={`content ${className}`} data-publish-filters={publishFilters ? JSON.stringify(publishFilters) : undefined}>
     {toolbar}
     {publishNotice}
@@ -106,7 +106,7 @@ export function TablePanel({ children, className = '', eyebrow, title, detail, i
   </Panel>
 }
 
-// PUB-07: people — the tiles are per-person figures from this many distinct people (Team Capacity, Team overview).
+// PUB-07: people — the tiles are per-person figures from this many distinct people (Team Capacity).
 // UI-55: tiles per row (Auto: the count rule of UI-STANDARDS §9) and the room inside a tile come from Design defaults.
 export function Metrics({ children, compact = true, people }: { children: ReactNode; compact?: boolean; people?: number }) {
   const { kpiPerRow, kpiSize } = useTableDefaults()

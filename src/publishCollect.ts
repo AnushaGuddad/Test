@@ -1,9 +1,9 @@
-import type { CollectedPage, CollectedTable, CollectedTile, ReportCell } from './publishReport.ts'
+import { readPageFilters, type CollectedPage, type CollectedTable, type CollectedTile, type PageFilter, type ReportCell } from './publishReport.ts'
 
 // PUB-04, PUB-05, PUB-15 What a report page shows when Publish now is pressed, read from the page as it is drawn — never
 // from a pop-up or a drawer (they are drawn outside the page): the KPI tiles (Metric, MetricPair in a Metrics grid) and
 // the tables, in page order. A DataTable registers here what its Export writes (every row left after the filters, closed
-// groups left out — also those it does not draw past its limit), under its element; a hand-built table of Team overview
+// groups left out — also those it does not draw past its limit), under its element; a hand-built table of Team Capacity
 // marks itself with data-publish-name and its rows with data-person / data-people / data-publish-total.
 
 const tables = new WeakMap<Element, () => CollectedTable>()
@@ -55,10 +55,11 @@ function handBuilt(table: Element): CollectedTable {
   return { name: table.getAttribute('data-publish-name') ?? 'Table', columns, rows, ...(totalRow ? { total: cells(totalRow), ...(totalPeople !== undefined ? { totalPeople } : {}) } : {}), all: rows.length, filters: [] }
 }
 
-// PUB-16: a page whose tabs are published together (Team overview) registers them on the element that holds its open
+// PUB-16: a page whose tabs are published together (Team Capacity) registers them on the element that holds its open
 // tab (data-publish-tab-body); collect draws the chosen tabs out of view and reads each (in the order of the tabs).
 export interface PublishPart { key: string; label: string }
-export interface CollectedPart extends PublishPart { page: CollectedPage }
+// filters: those of the tab itself, where it has its own (PUB-11).
+export interface CollectedPart extends PublishPart { page: CollectedPage; filters: PageFilter[] }
 export interface PublishParts { parts: PublishPart[]; collect: (keys: string[]) => Promise<CollectedPart[]> }
 const partsOf = new WeakMap<Element, PublishParts>()
 export function registerPublishParts(element: Element | null, parts: PublishParts | null) {
@@ -81,4 +82,12 @@ export function collectPage(root: Element | null, exclude?: string): CollectedPa
   const found = [...root.querySelectorAll('[data-publish-table], table[data-publish-name]')].filter(kept)
   const read = found.map((element) => { const reader = tables.get(element); return reader ? reader() : element.tagName === 'TABLE' ? handBuilt(element) : null }).filter((table): table is CollectedTable => Boolean(table))
   return { tiles, tables: read }
+}
+
+// PUB-16: one tab as read, with its own filters (the first element inside it that names them).
+export function collectPart(part: PublishPart, root: Element | null): CollectedPart {
+  const named = root?.querySelector('[data-publish-filters]')
+  let filters: PageFilter[] = []
+  try { filters = readPageFilters(JSON.parse(named?.getAttribute('data-publish-filters') ?? '[]')) } catch { /* none named */ }
+  return { ...part, page: collectPage(root), filters }
 }

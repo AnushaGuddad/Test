@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { loadSample, menuOf, navigate, openPage, openSection, profileItem, rolesFile, startApp, text } from './helpers.mjs'
+import { loadSample, menuOf, navigate, openPage, openSection, openTeamMembers, profileItem, rolesFile, startApp, text } from './helpers.mjs'
 
 // SET-46…SET-54 (TC-SET-33…TC-SET-40): targeted settings in the browser, with the synthetic sample. The item ⚙
 // "Change <setting>" right after a tile / panel whose value depends on a shared setting opens a pop-up with only that
@@ -100,7 +100,7 @@ test('TC-SET-33: a Tool Owner changes Standard deductions from the ⚙ of Time W
   // Pre: the values to compare with afterwards.
   const before = await capacitySummary(page), locksBefore = await lockDays(page)
   assert.equal(before[deductionsRow], 'Travel 0 h · Breaks 0 h · Meetings 0 h', 'the sample starts without standard deductions')
-  await navigate(page, 'Team Capacity')
+  await openTeamMembers(page)
   await tile(page, 'Standard deductions (h)').locator('strong').waitFor()
   const teamBefore = await text(tile(page, 'Standard deductions (h)').locator('strong'))
   await navigate(page, 'Time Writing')
@@ -111,7 +111,7 @@ test('TC-SET-33: a Tool Owner changes Standard deductions from the ⚙ of Time W
   // Step 1: the ⚙ next to the label; the pop-up holds the Standard deductions only.
   assert.equal(await capacity.locator('span').first().innerText(), 'Capacity', 'the ⚙ adds nothing to the text of the tile’s label')
   const dialog = await openSetting(page, change(capacity, 'Standard deductions'), 'Standard deductions', 'Time Writing')
-  assert.equal(await alsoUsed(dialog), 'Also used by My dashboard, Team overview and Team Capacity.')
+  assert.equal(await alsoUsed(dialog), 'Also used by My dashboard and Team Capacity.')
   assert.deepEqual(await fieldLabels(dialog), ['Travel (h)', 'Breaks (h)', 'Meetings (h)'], 'only the fields of the Standard deductions')
   for (const other of ['Funded hours per day', 'Overloaded above (%)', 'Has capacity below (%)', 'Team Holidays and Training Epic ID']) assert.equal(await dialog.getByLabel(other).count(), 0, `no ${other}`)
   for (const name of ['Travel (h)', 'Breaks (h)', 'Meetings (h)']) assert.equal(await dialog.getByLabel(name).inputValue(), '0', `${name}: the saved value`)
@@ -136,7 +136,7 @@ test('TC-SET-33: a Tool Owner changes Standard deductions from the ⚙ of Time W
   assert.equal(parseFloat(capacityAfter), parseFloat(capacityBefore) - 3, `the Capacity tile: ${capacityBefore} less 3 h`)
   assert.equal(await capacity.locator('span').first().innerText(), 'Capacity')
   // Step 5: Team Capacity, Admin and Changes show the same change; every other capacity setting is as before.
-  await navigate(page, 'Team Capacity')
+  await openTeamMembers(page)
   const teamTile = tile(page, 'Standard deductions (h)')
   await teamTile.locator('strong').waitFor()
   const teamAfter = await text(teamTile.locator('strong'))
@@ -305,12 +305,12 @@ test('TC-SET-34: the item ⚙s of Time Writing and My Tasks [Board] open Month l
   await context.close()
 })
 
-// Team overview: a tab of the page, and the insights (insightThresholds.ts groups) a thresholds pop-up shows.
+// Team Capacity: a tab of the page, and the insights (insightThresholds.ts groups) a thresholds pop-up shows.
 const overviewTab = async (page, name) => { const tab = page.locator('.content').getByRole('tab', { name, exact: true }); await tab.click(); await page.locator('.content [role="tab"][aria-selected="true"]', { hasText: name }).waitFor() }
 const insightNames = ['Month-end forecast', 'Plan accuracy', 'Stream momentum', 'Resilience', 'Unusual months', 'Plan health', 'Persistent overload', 'Concentration']
 const shownInsights = (dialog) => dialog.locator('.page-settings-body table tbody tr').evaluateAll((rows, names) => [...new Set(rows.map((row) => row.cells[0].textContent.trim()).filter((name) => names.includes(name)))], insightNames)
 
-test('TC-SET-35: the item ⚙s of My dashboard and Team overview — the tiles, one insight’s thresholds only and the profile line', async () => {
+test('TC-SET-35: the item ⚙s of My dashboard and Team Capacity — the tiles, one insight’s thresholds only and the profile line', async () => {
   const { page, context, errors } = await open()
   // Step 1: My dashboard — Planned → Standard deductions, Utilization → Utilization bands, My open work → the Epic.
   await navigate(page, 'My dashboard')
@@ -329,26 +329,26 @@ test('TC-SET-35: the item ⚙s of My dashboard and Team overview — the tiles, 
   assert.deepEqual(await fieldLabels(epic), ['Team Holidays and Training Epic ID'])
   await closeSetting(page, epic, 'Change Team Holidays and Training Epic')
   assert.deepEqual(await gearNames(page.locator('.content')), ['Change Standard deductions', 'Change Utilization bands', 'Change Team Holidays and Training Epic'], 'My dashboard: these three, no other block has a ⚙')
-  // Step 2: Team overview — Planned utilization → Utilization bands, Unplanned capacity → Standard deductions; the
+  // Step 2: Team Capacity — Planned utilization → Utilization bands, Unplanned capacity → Standard deductions; the
   // other tiles of the row have none (once per setting in a row).
-  await navigate(page, 'Team overview')
+  await navigate(page, 'Team Capacity')
   const row = page.locator('.metric-grid').first()
   await change(tile(page, 'Planned utilization'), 'Utilization bands').waitFor()
   assert.deepEqual(await gearNames(row), ['Change Utilization bands', 'Change Standard deductions'])
   assert.ok(await row.locator('article').count() > 2, 'the row has more tiles than ⚙s')
-  const overviewBands = await openSetting(page, change(tile(page, 'Planned utilization'), 'Utilization bands'), 'Utilization bands', 'Team overview')
+  const overviewBands = await openSetting(page, change(tile(page, 'Planned utilization'), 'Utilization bands'), 'Utilization bands', 'Team Capacity')
   assert.deepEqual(await fieldLabels(overviewBands), ['Overloaded above (%)', 'Has capacity below (%)', 'Planning not completed below (% of available)', 'Actuals not completed below (% of plan)'])
   await closeSetting(page, overviewBands, 'Change Utilization bands')
-  const overviewDeductions = await openSetting(page, change(tile(page, 'Unplanned capacity'), 'Standard deductions'), 'Standard deductions', 'Team overview')
+  const overviewDeductions = await openSetting(page, change(tile(page, 'Unplanned capacity'), 'Standard deductions'), 'Standard deductions', 'Team Capacity')
   assert.deepEqual(await fieldLabels(overviewDeductions), ['Travel (h)', 'Breaks (h)', 'Meetings (h)'])
   await closeSetting(page, overviewDeductions, 'Change Standard deductions')
   // Step 3: the ⚙ after the title of each insight opens the thresholds of that insight only.
   const insights = [
     ['Plan quality', /^How healthy is the plan\?/, 'Plan health', ['Plan health']],
     ['Plan quality', /^How well do plans predict the hours\?/, 'Plan accuracy', ['Plan accuracy']],
-    ['Capacity and workload', /^Where .+ is heading/, 'Month-end forecast', ['Month-end forecast']],
-    ['Capacity and workload', /^Which months stand out for a person\?/, 'Unusual months', ['Unusual months']],
-    ['Capacity and workload', /^Repeated overload & concentration/, 'Persistent overload and Concentration', ['Persistent overload', 'Concentration']],
+    ['Workload', /^Where .+ is heading/, 'Month-end forecast', ['Month-end forecast']],
+    ['Workload', /^Which months stand out for a person\?/, 'Unusual months', ['Unusual months']],
+    ['Workload', /^Repeated overload & concentration/, 'Persistent overload and Concentration', ['Persistent overload', 'Concentration']],
     ['Streams', /^Which streams gain or lose effort\?/, 'Stream momentum', ['Stream momentum']],
     ['Streams', /^Where does the team depend on one person\?/, 'Resilience', ['Resilience']],
   ]
@@ -356,7 +356,7 @@ test('TC-SET-35: the item ⚙s of My dashboard and Team overview — the tiles, 
     await overviewTab(page, tab)
     const heading = panel(page, title).locator('.panel-heading h2')
     await change(heading, `Insight thresholds: ${setting}`).waitFor()
-    const dialog = await openSetting(page, change(heading, `Insight thresholds: ${setting}`), `Insight thresholds: ${setting}`, 'Team overview')
+    const dialog = await openSetting(page, change(heading, `Insight thresholds: ${setting}`), `Insight thresholds: ${setting}`, 'Team Capacity')
     assert.deepEqual(await shownInsights(dialog), groups, `${setting}: the thresholds of that insight only`)
     if (setting === 'Plan health') {
       // Its two point values, no field of another insight; "Use built-in values" is its own.
@@ -372,13 +372,13 @@ test('TC-SET-35: the item ⚙s of My dashboard and Team overview — the tiles, 
   await overviewTab(page, 'Utilization')
   const line = page.locator('.content span', { hasText: /^Profile: .+ · live figures$/ }).last()
   await change(line, 'Calculation profiles').waitFor()
-  const profilesDialog = await openSetting(page, change(line, 'Calculation profiles'), 'Calculation profiles', 'Team overview')
+  const profilesDialog = await openSetting(page, change(line, 'Calculation profiles'), 'Calculation profiles', 'Team Capacity')
   await profilesDialog.getByRole('table', { name: 'Calculation profiles' }).waitFor()
   await closeSetting(page, profilesDialog, 'Change Calculation profiles')
-  // Step 6: Old Calculation — no ⚙ in the tab (Standard Hours and groups are edited in place): only the two of the tiles.
+  // Step 6: Old Calculation — no ⚙ in the tab (Standard Hours and groups are edited in place).
   await overviewTab(page, 'Old Calculation')
   await page.locator('.content [role="tab"][aria-selected="true"]', { hasText: 'Old Calculation' }).waitFor()
-  assert.deepEqual(await gearNames(page.locator('.content')), ['Change Utilization bands', 'Change Standard deductions'], 'Old Calculation adds no ⚙')
+  assert.deepEqual(await gearNames(page.locator('.content')), [], 'Old Calculation has no ⚙')
   assert.deepEqual(errors, [])
   await context.close()
 })
@@ -387,7 +387,7 @@ test('TC-SET-36: the item ⚙s of Team Capacity open the setting behind each til
   // The Admin role holds the capacity rights.
   const { page, context, errors } = await open({ role: 'Admin' })
   // Step 1: Team Capacity — five tiles, five settings (CAP-82: the Actual work tile → Utilization bands with Actuals not completed below).
-  await navigate(page, 'Team Capacity')
+  await openTeamMembers(page)
   await change(tile(page, 'Standard deductions (h)'), 'Standard deductions').waitFor()
   const deductions = await openSetting(page, change(tile(page, 'Standard deductions (h)'), 'Standard deductions'), 'Standard deductions', 'Team Capacity')
   assert.deepEqual(await fieldLabels(deductions), ['Travel (h)', 'Breaks (h)', 'Meetings (h)'])
@@ -481,8 +481,8 @@ test('TC-SET-38: Settings for My dashboard and Team Capacity list their settings
       ['Standard deductions', deductions, 'The tile and column Standard deductions (h)'], ['Funded hours per day', '8 h', 'Full capacity (h)'], ['Holidays and common activities', '0 entries', 'Holidays (h)'],
       ['Hour classification', 'Built-in words and tags', 'PTO (h): which Tasks are PTO'], ['Capacity roles', 'Built-in', 'Who is left out of the capacity'], ['Team Holidays and Training Epic', '#37778', 'Leave under it counts as PTO'],
       ['Utilization bands', bands, 'Plan status, Actual status, the utilization colours, Planning not completed and Actuals not completed (the Actual work tile)'],
-      // CAP-89: the settings of Team overview's tiles and tabs, now on Team Capacity too.
-      ['Calculation profiles', 'Default: v3 — Current with standard deductions', 'How the utilization is worked out'],
+      // CAP-89: the settings of Team Capacity's tiles and tabs.
+      ['Calculation profiles', 'Default: v3 — Current with standard deductions', 'The Utilization tab’s profile and formula'],
       ['Insight thresholds: Month-end forecast', '10 %', 'Where the month is heading'], ['Insight thresholds: Plan accuracy', '15 % · 20 %', 'How well do plans predict the hours?'],
       ['Insight thresholds: Stream momentum', '3 months · 20 % · 8 h', 'Which streams gain or lose effort?'], ['Insight thresholds: Resilience', '80 % · 90 %', 'Where does the team depend on one person?'],
       ['Insight thresholds: Unusual months', '50 % · 8 h · 3 months', 'Which months stand out for a person?'], ['Insight thresholds: Plan health', '75 points · 50 points', 'How healthy is the plan?'],
