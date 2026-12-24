@@ -16,7 +16,7 @@ export const coreFiles = ['shell', 'sample-data', 'month-task-states', 'planning
 // Everything the app needs to start, the menu, styles and what every scenario uses.
 const everything = [/^src\/(main|App|AppPages|AppSidebar)\.tsx$/, /^src\/(appModules|useStartupSync|useGitStorage|useAccess|access|store)\.tsx?$/, /^src\/pages\/registry\.ts$/, /\.css$/, /^e2e\/(?!.*\.e2e\.mjs$)/, /^electron\//, /^public\//, /^scripts\/e2e-select\.mjs$/]
 // Files the browser scenarios cannot notice.
-const notInTheApp = [/^tests\//, /^\.claude\//, /^docs\/(changes|reviews)\//, /^(scripts|CLAUDE\.md|\.gitignore|\.github\/dependabot\.yml)/]
+const notInTheApp = [/^tests\//, /^\.claude\//, /^docs\/(changes|reviews)\//, /^(scripts\/|(?!README)[A-Z]+\.md$|\.gitignore|\.github\/dependabot\.yml)/]
 export const manyImporters = 15
 
 export const componentAreas = (text) => new Map(text.split('\n').flatMap((line) => { const row = /^\| [^|]+ \| `([^`]+)` \|.*\| ([^|]*) \|\s*$/.exec(line); return row ? [[row[1], row[2].split(/[,\s]+/).filter(Boolean)]] : [] }))
