@@ -2,6 +2,21 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v22.39.0 — 2026-12-24
+
+- **PI Review setup is the last tab of PI Review** (SET-80, SET-42): Setup, for who may set up the review form. Its five
+  parts stand below each other with a list on the left. It left the Admin menu; the ⚙, older links and the search open the
+  new place. A role with the right but without Team Insights no longer sees it.
+- **People is a page of its own** (CAP-120), for who holds "Edit people": the same list and editor as Admin → People &
+  access → People, which stays there. Move it to a menu group of your own with Edit… → Group.
+- **Documentation and Design defaults have an index on the left** (UI-63, DOC-17, UI-52) instead of a wrapped tab row: groups
+  to fold and a filter box, remembered in this browser.
+- **Every tab found by name** (NAV-105, ADM-03): Ctrl K, now Search pages and settings, Ask the app and the search on Home
+  also find the tabs of the pages and every document, and open them.
+- **Two texts corrected** (TVL-88, OI-55) in the setup of Tool Validations: Table view and Source Mapping.
+
+PR #353 by ponkritz.
+
 ## v22.38.1 — 2026-12-24
 
 **Fixed**
