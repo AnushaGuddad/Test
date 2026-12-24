@@ -2148,6 +2148,8 @@ Stored keys, {GroupName} / {GroupShort}, General / Misc and test names keep the 
 
 **TC-DOC-13 Author in the Version history** — Req DOC-15, CI-11 — L1 `servers-and-git-history.test.mjs` ("DOC-15, CI-11: the release entry names the author, never an email; the Version history reads it (TC-DOC-13)"). Expected: every release with a pull request names its author.
 
+**TC-DOC-14 Data flow chart** — Req DOC-29 — L1 `data-flow.test.mjs` ("DOC-29: every numbered arrow of the data flow chart is a row of the table, and the chart loads nothing (TC-DOC-14)"; "DOC-29: every outside service the code reads or writes is named in the data flow (TC-DOC-14)"); E2E `documents-and-data.e2e.mjs` ("TC-DOC-14: the Data flow document shows its chart from the build"). Expected: Documentation → Data flow shows the chart, sharp and inside the page; each number is in the table.
+
 ### 6.19 User interface
 
 **TC-UI-01 Theme** — Req UI-01, UI-02 — L1 `theme.test.mjs`.
@@ -7303,6 +7305,7 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | DOC-16 | TC-DOC-06 |
 | DOC-17 | TC-DOC-07 |
 | DOC-28 | TC-DOC-12 |
+| DOC-29 | TC-DOC-14 |
 | UI-01, UI-02 | TC-UI-01 |
 | UI-03, UI-04 | TC-INS-03 |
 | UI-05 | TC-UI-02 |
@@ -8633,7 +8636,7 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | UC-17 | TC-DSK-01…06, TC-INS-02 |
 | UC-18 | TC-SMP-01, TC-ATM-06, TC-GIT-04, TC-SMP-02, TC-SMP-03 |
 | UC-19 | TC-INS-04, TC-CI-01, TC-CI-02, TC-CI-03, TC-CI-07, TC-CI-08, TC-CI-18, TC-DOC-03 |
-| UC-20 | TC-DOC-01, TC-DOC-02, TC-DOC-03, TC-DOC-04, TC-DOC-05, TC-DOC-06, TC-DOC-07, TC-DOC-13 |
+| UC-20 | TC-DOC-01, TC-DOC-02, TC-DOC-03, TC-DOC-04, TC-DOC-05, TC-DOC-06, TC-DOC-07, TC-DOC-13, TC-DOC-14 |
 | UC-21 | TC-SCR-01, TC-NAV-53, TC-NAV-54, TC-NAV-55, TC-NAV-60, TC-CON-105, TC-CON-112, TC-NAV-61, TC-NAV-65 |
 | UC-22 | TC-ACC-01, TC-ACC-02, TC-CON-57, TC-CON-58, TC-CON-63, TC-CON-64, TC-CON-65, TC-CON-66, TC-PGB-06, TC-GIT-15, TC-MYD-07, TC-CON-70, TC-CON-71, TC-LST-07, TC-CON-73, TC-CON-90, TC-CON-91, TC-CON-92, TC-CON-93, TC-CON-94, TC-CON-95, TC-CON-110, TC-CON-113, TC-CON-124, TC-CON-127, TC-CON-129 |
 | UC-24 | TC-PCK-01…10 |

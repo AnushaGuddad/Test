@@ -890,6 +890,7 @@ This document lists every software component of the system: the in-house source 
 | insights.test | `tests/insights.test.mjs` | Forecast, plan accuracy, momentum, resilience, anomalies and health score. | OVR |
 | markdown.test | `tests/markdown.test.mjs` | Markdown anchors, tables, lists, paragraphs, inline, images, the video line and link targets. | DOC |
 | user-guide.test | `tests/user-guide.test.mjs` | The user guide: every picture and clip shown exists and every file is shown, captions and steps next to each clip, sizes, Contents and links, no placeholder left and the sections of My dashboard editing, Save view for everyone and the chart editor's tabs, the guide first on the Documentation page and every picture made by the screenshot script (TC-DOC-04). | DOC |
+| data-flow.test | `tests/data-flow.test.mjs` | The data flow chart: its numbers are the rows of the table, every outside service is named, nothing is loaded (DOC-29). | DOC |
 | version-history.test | `tests/version-history.test.mjs` | The Version history read from the release notes: one row per change with date, version, kind, title, text and PR, grouped into one row per release; this build's versions all present, the newest first (TC-DOC-05). | DOC |
 | servers-and-git-history.test | `tests/servers-and-git-history.test.mjs` | On-premises streams at start, Edit a server, Git history, the author in the Version history. | FET, CON, GIT, DOC, CI |
 | monthly-hours.test | `tests/monthly-hours.test.mjs` | Monthly hours series, Epic colours and chart geometry (Pareto, donut). | CAP, OVR, MON |
