@@ -2,6 +2,18 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v22.24.0 — 2026-12-24
+
+**Added**
+- **On-premises streams at start** — the web app also fetches the on-premises streams when it opens, with the PAT saved in this browser; when a server is not reached (VPN), the data saved to Git stays (FET-29).
+- **Edit a server** — My settings → Servers and PATs → Edit… changes a server's address once for all its connections and asks for the PAT again (CON-257).
+- **Owner and email of every save to Git** — a new page, Git history, under Data & governance lists every save to Git storage with its date, change, owner and email (GIT-67).
+- **Author in the Version history** — each version shows who made it (DOC-15, CI-11).
+
+DF-1761 to DF-1763; SM-881 to SM-883; TC-FET-16, TC-CON-165, TC-GIT-62, TC-DOC-13.
+
+PR #336 by ponkritz.
+
 ## v22.23.2 — 2026-12-24
 
 - **Shorter, corrected test plan** (DOC-28) — the long test cases are shorter and easier to run. Every automated test and requirement is still named. Cases that may not match the app any more are listed as OI-54.
