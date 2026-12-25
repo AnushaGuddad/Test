@@ -1,38 +1,33 @@
-# Azure DevOps work-item trial
+# Azure DevOps connection
 
-Open **Azure DevOps** in the app. The supplied organization/project/team are prefilled from the backlog URL. Fetch and preview only read Azure DevOps. Feature creation is an explicit, separate action.
+How the app connects to Azure DevOps, what it reads and what it writes. The steps with screenshots are in the [User guide](USER-GUIDE.md).
 
 ## Connect
 
-1. In Azure DevOps User settings → Personal access tokens, create a token for the required organization. Select custom scopes → **Work Items → Read** and a short expiry (seven days for the trial), subject to organization policy.
-2. Paste the token into the app's password field and choose **Save PAT on this browser**, or fetch once to save it. Never paste it in chat, a repository, a URL, or a GitHub Actions variable.
-3. Select **Fetch preview**. The app reads the team's configured area paths, queries all work-item types in that scope, and reads their details in batches of at most 200. **Include all accessible project Epics** is enabled by default, adding Epics outside team areas without duplicate IDs. Their out-of-team children are not fetched automatically. Parent IDs and hierarchy relations are preserved.
-4. Open **Board** from the sidebar or **Review in Board**. Review the hierarchy, states and source dates. Select **Save fetched work items** to retain the source records. Unsaved previews survive navigation between Board and connection settings within the app session. Re-fetching upserts by organization/project/ID without creating duplicate source records. Previously saved items missing from a later fetch are retained for review.
+1. In Azure DevOps, open User settings → Personal access tokens and create a token (PAT) for your organization. Scope: **Work Items → Read**, or **Read & Write** when you create or change work items from the app. Set the expiry your organization allows.
+2. In the app, open **My settings → Connections**, enter the token for its server and save it. There is one PAT per server; every connection on that server uses it (CON-257, CON-260). Get started asks for it at the first start.
+3. The connections come from the team's Stream mapping in Git. The app fetches them at the start and with **↻ Refresh**.
 
-The PAT is saved in a separate localStorage entry scoped to the organization/project, as requested for this trial. Fetch and create reuse it across sessions on the same browser profile. It is never included in AppState, JSON backups or audit records. **Forget PAT** removes that local copy; revocation must be done in Azure DevOps. Anyone with access to the browser profile can use the saved token. It is not a managed credential vault. GitHub Secrets are not needed.
+The PAT stays in this browser or desktop app. It is never in the app data, a backup, an audit record or Git. Anyone who can use the browser profile can use the saved token. Never paste it in a chat, a URL, a repository or a GitHub Actions variable. Removing it here does not revoke it: revoke it in Azure DevOps.
 
-## Hierarchy and Feature creation
+## What a fetch reads
 
-The separate **Board** view shows fetched Epics, Features, User Stories, Tasks and other work-item types using real parent IDs (with reverse hierarchy relations as a fallback). Expand individual branches or use Expand all. Active / New / Closed filters match the source state exactly. Matching children keep their ancestors as context; custom states remain visible under All. Parents outside the fetched team scope are labelled, rather than guessed. **Azure DevOps** only contains connection, PAT, fetch and preview-save controls; source details and Feature creation live in Board.
+- **Time Writing (QMS-0025) without a query:** the team's area paths, every work item in them, and their parents (FET-01).
+- **Time Writing with a query:** the query's results and their parents (FET-02).
+- Work items are read at most 200 at a time. If one batch fails, nothing of that fetch is imported (FET-03).
+- A fetch that returns nothing keeps the saved items and shows the empty result as a preview (FET-05).
 
-Select **+ Feature** on an Epic or **New Feature** to choose from all fetched Epics in the project. Enter a title, the required **Acceptance Criteria (Feature DoD)** (written at the top of the Description as `Feature DoD: …`), the **Priority** (1–4, default 2, sent as `Microsoft.VSTS.Common.Priority` and verified after creation), optional assignee/date/Description (a new Feature writes no `Microsoft.VSTS.Common.AcceptanceCriteria`: the web app and the desktop proxy refuse it, BKL-53) and a PAT with **Work Items → Read & Write**. The PU description preset is `Feature DoD: DT finished. This is a PU release.` The Release preset is `Feature DoD: IQOQ finished and Checklist uploaded into the Feature.` Preset text is editable before creation.
+The **Backlogs** page shows Epics, Features, User Stories and Tasks by their real parent links. A matching item keeps its parents in view.
 
-Review Area Path (defaults to the Epic's area but can be overridden) and Iteration Path. **Load iteration paths** combines team iterations and the project's iteration tree; choose the actual full path in the picker. Short names resolve only when they have one unambiguous match. "Current PI" is a name, not a built-in Azure DevOps macro. If no actual iteration has that name, select the correct full PI path. Internal classification-node `Iteration` segments are removed when constructing work-item paths. Missing/ambiguous names stop before Feature creation. The connector reads the parent to confirm it is an Epic, validates the payload with `validateOnly=true`, creates one Feature with a reverse hierarchy link, then reads it back to verify the type, parent, area and iteration. It does not bypass project rules or set an invented initial state. Custom required fields may block validation and will be reported.
+## Creating Features
 
-The saved PAT is reused for creation. There is no automatic retry of a create request. If a response is lost, check the Azure DevOps backlog before retrying. Successful operations display source links and save verified records in the app.
+**New Feature** starts with the Parent Epic; the rest of the form then appears (BKL-63). Its fields, title, Definition of Done and User Stories come from the setup of that Epic (Admin → Feature setup), else from All Epics (BKL-26). Nothing else is built in.
 
-### Automatic children
+- The Feature and its User Stories take the Area Path of the Epic. The PI and Sprint come from the project's iterations.
+- The optional story **Review of Deliverables** is ticked at first.
+- A month Task is named `<Month YYYY> | <Feature>`, under the person's story `<Feature> - Time Writing`. A month Task the person already has is used again, never made twice (BKL-28). New ones are created in the current Sprint; at the project root only when no Sprint is found (BKL-60).
 
-Feature titles use `Program | Service | vRelease`. The review identifier is `Service Release` (without the version prefix `v`).
-
-- PU: optional SFV, DT and IQOQ review User Stories.
-- Full Release: optional PRD, SFV, DT and IQOQ review User Stories.
-- Each selected review is named `<Milestone> : Review of Deliverables (<Service> <Release>)`.
-- Both types always include `<Feature title> - Time Writing` as a User Story, even if all milestones are skipped.
-- That story always gets a Task named `<Month Year> | <Feature title>`, for the current calendar month in UTC (NAV-51).
-- User Stories inherit the Feature's area and resolved iteration. The Time Writing Task inherits its area but uses the **project-root iteration** (`Patient Safety and Quality` for the configured project).
-
-Every child is validated, saved, linked and read back. Multi-item creation is not atomic: Azure DevOps cannot create this entire hierarchy in one transaction. If a later child fails, known successful IDs are retained and reported. **Complete children** on the existing Feature checks direct children by type/title/parent and creates only missing selected stories and the current month Task. Duplicates or conflicting area/iteration values stop completion for review. Using it in a later month creates only that missing Task. No rollback or deletion is performed automatically.
+Every item is read back after it is created. Several items cannot be created in one step: Azure DevOps has no such transaction. If a later one fails, the app keeps and names what was made, and **Complete Feature children** adds the rest. The app does not repeat a create request by itself: after a lost answer, look in Azure DevOps first.
 
 ## Changes the app makes by itself
 
@@ -49,17 +44,13 @@ The web app sends HTTPS requests directly to `dev.azure.com`; organization/netwo
 
 Saved source records use the existing app store: local browser/device storage; shared setup goes to the Git data repository. Azure DevOps connectivity does not by itself centralize planning data or enforce app roles.
 
-## Mapping still to confirm with live evidence
+## What the app does not derive
 
-This initial connector reads Azure Boards work items, not Azure Pipelines deployments. An Epic is not assumed to be a release. It stores work-item types and states verbatim and preserves standard Target Date, Closed Date, iteration and parent fields when supplied. It does not infer closure from Changed Date or assign missing dates. It keeps the Description and, when it holds text, the Acceptance Criteria field (`Microsoft.VSTS.Common.AcceptanceCriteria`, PIR-196) of each Feature from the same batch read (no extra request); the PI Review Meeting uses them as plain text for {FeatureDescription} and {DefinitionOfDone}.
-
-Custom release types, milestone fields, cross-team descendants and historical state revisions require project-specific mapping. Per-release feature/bug totals and historical YoY trends are not claimed by this initial source preview. The existing manual release dashboard stays separate until that mapping is confirmed.
-
-Live reading was confirmed by the user. No production PAT was available to the coding agent for creating a Feature. Contract tests cover area scoping, paging, batching, missing fields, refreshes, incomplete responses, parent/type verification, hierarchy/state filters, iteration resolution, PU/Release descriptions and web/desktop payload parity. A real write still requires the user's PAT in the app.
+The app reads Azure Boards work items, not Azure Pipelines deployments. An Epic is not taken as a release. Types and states are kept as they are; missing dates are not filled in. The close date comes from the State Change Date or the item's history (FET-24).
 
 ## Sharing connections and data through Git
 
-With Git storage connected (Settings → Storage), **Settings → Views in Git → Save N connections to Git** writes the connection setup (names, view names, queries, URLs, roles — never PATs) to `azure-views.json` in the data repository. Every app that connects to the same repository takes it as its default at start: missing connections are added, unchanged ones follow Git, ones changed locally are kept; **Restore from Git** brings a connection back to Git's version. A restored connection without a PAT shows the data saved to Git (view only) until a PAT is entered. A PAT typed for the restore is for **one server**, chosen or confirmed in **Server of this PAT** next to it; connections on other servers stay without a PAT (CON-141).
+With Git storage connected (My settings → Connections), saving the Stream mapping (Admin → Streams) or **Admin → Data & history → Connections in Git** writes the connection setup (names, view names, queries, URLs, roles — never PATs) to `azure-views.json` in the data repository. Every app that connects to the same repository takes it as its default at start: missing connections are added, unchanged ones follow Git, ones changed locally are kept; **Restore from Git** brings a connection back to Git's version. A restored connection without a PAT shows the data saved to Git (view only) until a PAT is entered. A PAT typed for the restore is for **one server**, chosen or confirmed in **Server of this PAT** next to it; connections on other servers stay without a PAT (CON-141).
 
 Since CON-119 `azure-views.json` (the Streams file) holds the **Stream mapping only** (Time Writing, the streams, DP's data sets). Each person's **Other views** are kept in their own file, `other-views/<work email>.json` (never a PAT), and only that person's app loads them; the Other views of an older shared setup wait in `other-views/unassigned.json` until an admin assigns them (Admin → Data & history → Other views → Unassigned Other views). When the Streams file changes, every app asks once to **Load everything from Git** (GIT-29).
 
@@ -76,7 +67,7 @@ An On-Demand Dashboard's builders can add a saved Azure DevOps query as a data s
 - `POST {collection}/{project}/_apis/wit/workitemsbatch` — the work items, 200 at a time (the existing read);
 - `GET {collection}/{project}/_apis/wit/queries?$depth=2` — the saved queries of a project, for the builder's picker.
 
-The desktop proxy accepts the two new reads (`saved-query`, `saved-queries`) as GET only, checks the id is a GUID again and builds the URL itself (SM-200); on-premises servers stay read-only. At most 5,000 rows and 30 columns are used (LIM-120). The queries the app already reads (stream queries, Tool Validations, My views) are offered from their fetched data, without a read of their own (DSH-17).
+The desktop proxy accepts the two new reads (`saved-query`, `saved-queries`) as GET only, checks the id is a GUID again and builds the URL itself (SM-200); on-premises servers stay read-only. At most 5,000 rows and 30 columns are used (LIM-120). The queries the app already reads (stream queries, Tool Validations, Other views) are offered from their fetched data, without a read of their own (DSH-17).
 
 ## Two connections for one stream
 
@@ -84,7 +75,7 @@ A stream can have more than one connection named like it. CP reads its release-f
 
 ## One Time Writing connection
 
-Only the active Time Writing (QMS-0025) connection is used. If there is more than one, Settings → Connections names the duplicates and offers **Keep "…", remove the others**; with a Git token that can save, the connection setup in Git is updated in the same step so they do not come back. Like **Use as Time Writing**, this changes the shared Stream mapping, so only a Tool Owner (“Change the stream mapping”) can do it; for everyone else both are disabled with the reason, and Git storage refuses the write too (CON-133). Removing a connection does not revoke its PAT in Azure DevOps.
+Only the active Time Writing (QMS-0025) connection is used. If there is more than one, Admin → Data & history → Other views names the duplicates and offers **Keep "…", remove the others**; with a Git token that can save, the connection setup in Git is updated in the same step so they do not come back. Like **Use as Time Writing**, this changes the shared Stream mapping, so only a Tool Owner (“Change the stream mapping”) can do it; for everyone else both are disabled with the reason, and Git storage refuses the write too (CON-133). Removing a connection does not revoke its PAT in Azure DevOps.
 
 ## References
 

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { withDfmeaCount, withIssueCounts } from '../scripts/release-changes.mjs'
 import { idsIn, readKnownIssues, readRequirements, readTestCases } from '../scripts/traceability.mjs'
 
@@ -120,4 +120,21 @@ test('DOC-30: open issues are in KNOWN-ISSUES.md, fixed and closed ones only in 
   assert.ok(rows(fixed).length >= 290, 'no fixed issue is lost')
   // A row that is fixed in part says what is "Still open" and stays.
   for (const line of rows(open).filter((row) => !row.includes('Still open'))) assert.doesNotMatch(line, /\| (Fixed|Closed)\b/, `${line.slice(0, 12)} is fixed or closed: move it to FIXED-ISSUES.md`)
+})
+
+test('DOC-31: links between the documents lead to existing files and named test files exist (TC-DOC-16)', () => {
+  const root = new URL('../', import.meta.url), missing = []
+  const files = ['README.md', ...readdirSync(new URL('docs/', root)).filter((name) => name.endsWith('.md') && name !== 'RELEASE-NOTES.md').map((name) => `docs/${name}`)]
+  for (const file of files) {
+    readFileSync(new URL(file, root), 'utf8').split(/\r?\n/).forEach((line, index) => {
+      // Text in backticks is an example, not a link.
+      for (const [, target] of line.replace(/`[^`]*`/g, '').matchAll(/\]\(([^)\s#]+)(?:#[^)\s]*)?\)/g)) {
+        if (!/^[a-z]+:/i.test(target) && !existsSync(new URL(target, new URL(file, root)))) missing.push(`${file}:${index + 1} ${target}`)
+      }
+      if (file === 'docs/TEST-PLAN.md') for (const [, name, kind] of line.matchAll(/`([\w-]+\.(test|e2e)\.mjs)`/g)) {
+        if (!existsSync(new URL(`${kind === 'test' ? 'tests' : 'e2e'}/${name}`, root))) missing.push(`${file}:${index + 1} ${name}`)
+      }
+    })
+  }
+  assert.deepEqual(missing, [])
 })
