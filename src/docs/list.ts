@@ -29,6 +29,7 @@ export const docList: DocEntry[] = [
   { file: 'UAT-PLAN.md', label: 'UAT plan', phase: '6 Validation' },
   { file: 'RELEASE-NOTES.md', label: 'Release notes', phase: '7 Release and transfer' },
   { file: 'KNOWN-ISSUES.md', label: 'Known issues', phase: '7 Release and transfer' },
+  { file: 'FIXED-ISSUES.md', label: 'Fixed issues', phase: '7 Release and transfer' },
   { file: 'HANDOVER.md', label: 'Handover to a new owner', phase: '7 Release and transfer' },
   { file: 'MOVE-GUIDE.md', label: 'Moving the app', phase: '7 Release and transfer' },
   { file: 'CP_Release_Reporting_Implementation.md', label: 'CP release reporting brief', phase: 'Reference' },

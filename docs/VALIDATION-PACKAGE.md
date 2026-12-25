@@ -26,6 +26,7 @@ Every document of the package lives in `docs/`, is versioned with the code, is b
 | 6b | [RELEASE-NOTES.md](RELEASE-NOTES.md) | — | Version history: every version (newest first) with its date and changes, requirement IDs and pull requests | ISO 13485 §7.3.9 (design changes); IEC 62304 §5.8.3–5.8.4 (released versions, known residual anomalies via KNOWN-ISSUES.md) |
 | 10a | [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) | CM-DPH-001 | Configuration items, identification (version, build, tag), baselines, change control, build and release, status accounting, audits, shared team configuration | IEC 62304 §8; ISO 13485 §4.2.4, §4.2.5, §7.3.9 |
 | 7 | [KNOWN-ISSUES.md](KNOWN-ISSUES.md) | KI-DPH-001 | Known bugs (KB), open issues needing a decision (OI) and accepted limitations (LIM), with severity, status and affected requirements | ISO 13485 §8.3, §8.5.2; IEC 62304 §9 |
+| 7a | [FIXED-ISSUES.md](FIXED-ISSUES.md) | FI-DPH-001 | Issues fixed, closed, retired or resolved, each with the change that closed it | ISO 13485 §8.5.2; IEC 62304 §9 |
 | 8 | [SECURITY-ASSESSMENT.md](SECURITY-ASSESSMENT.md) | SA-DPH-001 | Code analysis and penetration test of the build (findings and confirmed controls); product security risk assessment (threats, likelihood, impact, residual risk); mitigations traced to requirements and tests | ISO 14971 vocabulary; IEC 62304 §7 |
 | 9 | [DFMEA.md](DFMEA.md) | DFMEA-DPH-001 | Design failure mode and effects analysis per function, with S/O/D ratings, design controls traced to requirements, residual ratings and open actions | ISO 13485 §7.3.3(c), §7.1; IEC 62304 §7 |
 | 10 | [DEVELOPMENT-PROCESS.md](DEVELOPMENT-PROCESS.md) | SDP-DPH-001 | The development life cycle mapped to ISO 13485 §7.3, IEC 62304 and FDA CSA; the change procedure; verification strategy; configuration management; problem resolution; gaps | ISO 13485 §7.3.2; IEC 62304 §5.1 |
@@ -67,6 +68,7 @@ The documents are arranged in numbered phases. Each phase names the ISO 13485 de
 | 6 Validation | UAT-PLAN.md | The intended users accept the app for its intended use | Design validation |
 | 7 Release and transfer | RELEASE-NOTES.md | What changed in each version | Design transfer; design changes |
 | 7 Release and transfer | KNOWN-ISSUES.md | Open bugs, issues and accepted limits of the release | Design transfer |
+| 7 Release and transfer | FIXED-ISSUES.md | Record of the issues solved and how | Design transfer |
 | 7 Release and transfer | HANDOVER.md | A new owner can take over the repository and keep the app the same | Design transfer |
 | 7 Release and transfer | MOVE-GUIDE.md | The app can move to a new address without losing its users | Design transfer |
 | 7 Release and transfer | QUICK-START.md, USER-GUIDE.md, README.md | Users can learn and use the app | Design transfer |
@@ -106,7 +108,7 @@ The Documentation page shows the User guide and the Quick start first, under **S
 | Dependency audit | 0 advisories (370 packages) | SOFTWARE-COMPONENTS.md §4 |
 | Security assessment | 16 findings: 4 fixed in this build (PT-01, PT-02, PT-07, PT-14), the rest low/informational with planned actions; no high residual risk | SECURITY-ASSESSMENT.md §2–3 |
 | DFMEA | 30 failure modes; every S = 5 mode has a residual detection of 1; one residual RPN ≥ 15 with a planned mitigation | DFMEA.md §7 |
-| Known bugs open | The known bugs still open or accepted, none blocking; fixed ones are kept in §2 Fixed | KNOWN-ISSUES.md §1.1 |
+| Known bugs open | The known bugs still open or accepted, none blocking; fixed ones are kept in FIXED-ISSUES.md | KNOWN-ISSUES.md §1.1 |
 | Manual system tests (L3) and UAT (L4) | To be run on the released build per TEST-PLAN.md §8 and UAT-PLAN.md; the result record and the UAT sign-off complete this package | TEST-PLAN.md §8; UAT feedback record |
 
 ## 4. Intended use statement

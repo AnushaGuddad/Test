@@ -1060,6 +1060,7 @@ OVR-01 to OVR-08 ([retired](RETIRED-REQUIREMENTS.md)) describe the earlier Overv
 | DOC-17 | The Documentation page shall group the documents of its index under the phases of the V-model map in VALIDATION-PACKAGE.md §1.1, in phase order. | T | M | UC-20 |
 | DOC-28 | Retired requirements, with the test cases and design that cover only them, shall be kept in `docs/RETIRED-REQUIREMENTS.md`, not in the documents in force. | T | M | UC-20 |
 | DOC-29 | **Data flow**: `docs/DATA-FLOW.md`, shown on the Documentation page, shall have a chart of where the data comes from, where it is kept and where it goes, one numbered arrow per flow, and a table with one row per number: from, to, what, when. It names what is kept where, who can read it and what is never written. The chart is a file of the build. | T | S | UC-20 |
+| DOC-30 | Fixed, closed, retired and resolved issues shall be kept in `docs/FIXED-ISSUES.md`, with their ID and the change that closed them; `docs/KNOWN-ISSUES.md` shall list only what is open or accepted, with the count of both. | T | M | UC-20 |
 
 ### 5.20 User interface (UI)
 

@@ -62,7 +62,7 @@ test('TC-DOC-07: Documentation groups the document tabs under the V-model phases
   assert.deepEqual(await tabsOf('Start here'), ['User guide', 'Quick start'])
   assert.deepEqual(await tabsOf('2 Design inputs'), ['Requirements', 'Retired requirements', 'UI standards'])
   assert.deepEqual(await tabsOf('4 Design outputs'), ['Technical design', 'Data flow', 'Software components', 'SWBOM', 'Azure DevOps setup'])
-  assert.deepEqual(await tabsOf('7 Release and transfer'), ['Version history', 'Release notes', 'Known issues', 'Handover to a new owner', 'Moving the app'])
+  assert.deepEqual(await tabsOf('7 Release and transfer'), ['Version history', 'Release notes', 'Known issues', 'Fixed issues', 'Handover to a new owner', 'Moving the app'])
   // UI-63: a closed group stays closed for the person after a reload; the filter finds a document in any group.
   await nav.getByRole('button', { name: 'Reference' }).click()
   await page.reload()

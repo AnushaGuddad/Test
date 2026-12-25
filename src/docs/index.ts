@@ -14,6 +14,7 @@ import uiStandards from '../../docs/UI-STANDARDS.md?raw'
 import validationPackage from '../../docs/VALIDATION-PACKAGE.md?raw'
 import traceability from '../../docs/TRACEABILITY-MATRIX.md?raw'
 import knownIssues from '../../docs/KNOWN-ISSUES.md?raw'
+import fixedIssues from '../../docs/FIXED-ISSUES.md?raw'
 import handover from '../../docs/HANDOVER.md?raw'
 import moveGuide from '../../docs/MOVE-GUIDE.md?raw'
 import components from '../../docs/SOFTWARE-COMPONENTS.md?raw'
@@ -53,6 +54,7 @@ const sources: Record<string, string> = {
   'UAT-PLAN.md': uat,
   'RELEASE-NOTES.md': releaseNotes,
   'KNOWN-ISSUES.md': knownIssues,
+  'FIXED-ISSUES.md': fixedIssues,
   'HANDOVER.md': handover,
   'MOVE-GUIDE.md': moveGuide,
   'CP_Release_Reporting_Implementation.md': cpReporting,
