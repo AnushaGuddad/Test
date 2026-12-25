@@ -44,9 +44,9 @@ test('TC-NAV-48: the profile at the top right holds My settings, the view switch
   const footer = page.locator('footer.app-footer')
   assert.match(await text(footer), /v\d+\.\d+\.\d+.*Build/)
   await navigate(page, 'Team Capacity')
-  await page.locator('.content').first().waitFor()
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-  const gap = await page.evaluate(() => { const top = document.querySelector('footer.app-footer').getBoundingClientRect().top; return Math.max(...[...document.querySelectorAll('main > *:not(footer)')].map((element) => element.getBoundingClientRect().bottom)) - top })
+  await page.locator('.content.team-capacity-page').waitFor()
+  // Scrolled and measured in one step: the page may still grow, and the footer sticks to the window until its end is reached (KB-406).
+  const gap = await page.evaluate(() => { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }); const top = document.querySelector('footer.app-footer').getBoundingClientRect().top; return Math.max(...[...document.querySelectorAll('main > *:not(footer)')].map((element) => element.getBoundingClientRect().bottom)) - top })
   assert.ok(gap <= 1, `nothing ends under the footer (${gap}px)`)
   // KB-61: a short page keeps the full width and starts at the top — every My settings section the same width.
   await profileItem(page, 'My settings')
