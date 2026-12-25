@@ -15,7 +15,8 @@ const sections = {
   'SECURITY-ASSESSMENT.md': ['## 1. Scope and assets', '## 2. Code analysis and penetration test', '### 2.2 Findings', '### 2.3 Controls confirmed working', '## 3. Product security risk assessment', '## 4. Mitigations and their trace to the requirements', '## 5. Re-assessment'],
   'DFMEA.md': ['## 1. Credentials and connections', '## 2. Reading and writing Azure DevOps', '## 3. Capacity, baselines and releases', '## 4. Storage, sharing and recovery', '## 5. Exports, imports and rendering', '## 6. Update and deployment', '## 7. Summary'],
   'DEVELOPMENT-PROCESS.md': ['## 1. Intended use and classification', '## 2. Roles', '## 3. Life-cycle model', '## 4. Change procedure (one pull request)', '## 5. Verification strategy', '## 6. Computer Software Assurance (FDA CSA) approach', '## 7. Risk management file', '## 8. Configuration management', '## 9. Problem resolution', '## 10. Training and competence', '## 11. Gaps against the standards (as of this revision)'],
-  'KNOWN-ISSUES.md': ['## 1. Open', '### 1.1 Known bugs (KB)', '### 1.2 Open issues (OI)', '### 1.3 Accepted residual risks', '### 1.4 Accepted limitations', '## 2. Fixed', '### 2.1 Fixed bugs (KB)', '### 2.2 Closed open issues (OI)', '### 2.3 Closed residual risks', '### 2.4 Closed limitations'],
+  'KNOWN-ISSUES.md': ['## 1. Open', '### 1.1 Known bugs (KB)', '### 1.2 Open issues (OI)', '### 1.3 Accepted residual risks', '### 1.4 Accepted limitations'],
+  'FIXED-ISSUES.md': ['## 2. Fixed', '### 2.1 Fixed bugs (KB)', '### 2.2 Closed open issues (OI)', '### 2.3 Closed residual risks', '### 2.4 Closed limitations'],
   'SOFTWARE-COMPONENTS.md': ['## 1. In-house components', '## 2. Third-party components (SOUP)', '## 3. Platforms and services', '## 4. Known vulnerabilities in third-party components'],
   'TECHNICAL-DESIGN.md': ['## 1. Purpose', '## 2. Architecture overview', '## 3. Detail by requirement area'],
   'RETIRED-REQUIREMENTS.md': ['## 4. Detailed requirements', '## 5. Test cases', '## 6. Design'],
@@ -30,18 +31,18 @@ test('every package document has its required sections', () => {
 })
 
 test('mitigations, DFMEA rows, findings, risks and issues have unique IDs; the counts are current on main (TC-CI-07)', () => {
-  const security = doc('SECURITY-ASSESSMENT.md'), dfmea = doc('DFMEA.md'), issues = doc('KNOWN-ISSUES.md')
+  const security = doc('SECURITY-ASSESSMENT.md'), dfmea = doc('DFMEA.md'), open = doc('KNOWN-ISSUES.md'), fixed = doc('FIXED-ISSUES.md'), issues = `${open}\n${fixed}`
   unique(rowIds(security, 'PT'), 'finding'); unique(rowIds(security, 'R'), 'risk'); unique(rowIds(security, 'SM'), 'mitigation')
   unique(rowIds(dfmea, 'DF'), 'DFMEA'); unique([...rowIds(issues, 'KB'), ...rowIds(issues, 'OI'), ...rowIds(issues, 'LIM'), ...rowIds(issues, 'R')], 'issue')
   // CI-11: the release commit writes the counts, so a pull request may leave them; the rows must still be countable.
-  const counted = [withDfmeaCount(dfmea), withIssueCounts(issues)]
-  if (process.env.CHECK_GENERATED === '1') assert.deepEqual(counted.map((text, i) => text === [dfmea, issues][i]), [true, true], 'the counts are current: run `node scripts/release-changes.mjs --counts`')
+  const counted = [withDfmeaCount(dfmea), withIssueCounts(open, fixed)]
+  if (process.env.CHECK_GENERATED === '1') assert.deepEqual(counted.map((text, i) => text === [dfmea, open][i]), [true, true], 'the counts are current: run `node scripts/release-changes.mjs --counts`')
   assert.ok(rowIds(security, 'SM').length >= 20 && rowIds(security, 'R').length >= 15 && rowIds(security, 'PT').length >= 10)
 })
 
 test('every ID cited in the package exists where it is defined', () => {
   const { useCases, userReqs, systemReqs, detailed } = readRequirements()
-  const security = doc('SECURITY-ASSESSMENT.md'), dfmea = doc('DFMEA.md'), issues = doc('KNOWN-ISSUES.md')
+  const security = doc('SECURITY-ASSESSMENT.md'), dfmea = doc('DFMEA.md'), issues = `${doc('KNOWN-ISSUES.md')}\n${doc('FIXED-ISSUES.md')}`
   const known = new Map([
     ...[...useCases, ...userReqs, ...systemReqs, ...detailed].map((item) => [item.id, 'REQUIREMENTS-SPECIFICATION.md']),
     ...readTestCases().map((tc) => [tc.id, 'TEST-PLAN.md']),
@@ -52,7 +53,7 @@ test('every ID cited in the package exists where it is defined', () => {
   ])
   // Prefixes that are not cross-references: asset and boundary labels, test data, environments, document IDs.
   const local = /^(A|B|TD|ENV|S|O|D|RPN|DPH|SRS|TP|VP|SA|KI|SC|SDP|DFMEA|CFR|ISO|IEC|GHSA|CVE|SHA|QMS|L|X|Q)$/
-  for (const file of ['VALIDATION-PACKAGE.md', 'SECURITY-ASSESSMENT.md', 'DFMEA.md', 'DEVELOPMENT-PROCESS.md', 'KNOWN-ISSUES.md', 'SOFTWARE-COMPONENTS.md', 'TECHNICAL-DESIGN.md']) {
+  for (const file of ['VALIDATION-PACKAGE.md', 'SECURITY-ASSESSMENT.md', 'DFMEA.md', 'DEVELOPMENT-PROCESS.md', 'KNOWN-ISSUES.md', 'FIXED-ISSUES.md', 'SOFTWARE-COMPONENTS.md', 'TECHNICAL-DESIGN.md']) {
     const text = doc(file).replace(/`[^`]*`/g, '').replace(/\d+ CFR \d+\.\d+\(\w\)/g, '').replace(/ISO \d+(:\d+)?/g, '').replace(/IEC \d+/g, '')
     // Test-case IDs are matched whole first, so that "INS-01" inside "TC-INS-01" is not read as a requirement.
     const cited = [...new Set([...idsIn(text.replace(/\bTC-[A-Z]+-\d+\b/g, '')), ...[...text.matchAll(/\b(TC-[A-Z]+-\d+)\b/g)].map((m) => m[1])])]
@@ -109,4 +110,14 @@ test('DOC-28: retired requirements and test cases are only in RETIRED-REQUIREMEN
   assert.ok(rows.length >= 199 && cases.length >= 109, 'nothing retired is lost')
   for (const line of rows) assert.match(line, /^\| [A-Z]{2,4}-\d+ \| \*\(Retired/)
   for (const line of cases) assert.match(line, /^\*\*TC-[A-Z]+-\d+ [^*]+\*\* — \*\(Retired/)
+})
+
+test('DOC-30: open issues are in KNOWN-ISSUES.md, fixed and closed ones only in FIXED-ISSUES.md (TC-DOC-15)', () => {
+  const open = doc('KNOWN-ISSUES.md'), fixed = doc('FIXED-ISSUES.md')
+  const rows = (text) => text.split('\n').filter((line) => /^\| (KB|OI|LIM|R)-\d+ \|/.test(line))
+  assert.doesNotMatch(open, /^## 2\. Fixed/m)
+  assert.doesNotMatch(fixed, /^## 1\. Open/m)
+  assert.ok(rows(fixed).length >= 290, 'no fixed issue is lost')
+  // A row that is fixed in part says what is "Still open" and stays.
+  for (const line of rows(open).filter((row) => !row.includes('Still open'))) assert.doesNotMatch(line, /\| (Fixed|Closed)\b/, `${line.slice(0, 12)} is fixed or closed: move it to FIXED-ISSUES.md`)
 })

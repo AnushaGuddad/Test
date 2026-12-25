@@ -2172,6 +2172,8 @@ Stored keys, {GroupName} / {GroupShort}, General / Misc and test names keep the 
 
 **TC-DOC-14 Data flow chart** — Req DOC-29 — L1 `data-flow.test.mjs` ("DOC-29: every numbered arrow of the data flow chart is a row of the table, and the chart loads nothing (TC-DOC-14)"; "DOC-29: every outside service the code reads or writes is named in the data flow (TC-DOC-14)"); E2E `documents-and-data.e2e.mjs` ("TC-DOC-14: the Data flow document shows its chart from the build"). Expected: Documentation → Data flow shows the chart, sharp and inside the page; each number is in the table.
 
+**TC-DOC-15 Fixed issues kept apart** — Req DOC-30 — L1 `validation-package.test.mjs` ("DOC-30: open issues are in KNOWN-ISSUES.md, fixed and closed ones only in FIXED-ISSUES.md (TC-DOC-15)"). Expected: no fixed or closed row in the known issues; no fixed issue is lost; the count covers both documents (TC-CI-07).
+
 ### 6.19 User interface
 
 **TC-UI-01 Theme** — Req UI-01, UI-02 — L1 `theme.test.mjs`.
@@ -7360,6 +7362,7 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | DOC-17 | TC-DOC-07 |
 | DOC-28 | TC-DOC-12 |
 | DOC-29 | TC-DOC-14 |
+| DOC-30 | TC-DOC-15 |
 | UI-01, UI-02 | TC-UI-01 |
 | UI-03, UI-04 | TC-INS-03 |
 | UI-05 | TC-UI-02 |

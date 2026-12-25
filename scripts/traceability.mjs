@@ -11,6 +11,8 @@ const docs = new URL('../docs/', import.meta.url)
 const read = (file) => readFileSync(new URL(file, docs), 'utf8').replace(/\r\n/g, '\n')
 // Retired requirements and their test cases are kept apart, in one document (DOC-28).
 export const retiredFile = 'RETIRED-REQUIREMENTS.md'
+// DOC-30: the fixed and closed issues, apart from the open ones of KNOWN-ISSUES.md.
+export const fixedFile = 'FIXED-ISSUES.md'
 const out = fileURLToPath(new URL('TRACEABILITY-MATRIX.md', docs))
 
 const cells = (line) => line.slice(1, -1).split(/(?<!\\)\|/).map((cell) => cell.trim())
@@ -100,7 +102,7 @@ export function readComponents() {
 }
 
 export function readKnownIssues() {
-  return read('KNOWN-ISSUES.md').split('\n').filter((line) => /^\| (OI|KB)-\d+ \|/.test(line)).map((line) => { const row = cells(line); return { id: row[0], affects: idsIn(row.at(-1)) } })
+  return `${read('KNOWN-ISSUES.md')}\n${read(fixedFile)}`.split('\n').filter((line) => /^\| (OI|KB)-\d+ \|/.test(line)).map((line) => { const row = cells(line); return { id: row[0], affects: idsIn(row.at(-1)) } })
 }
 
 export function build() {
