@@ -2,6 +2,14 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v22.43.1 — 2026-12-25
+
+**Documentation**
+- **Fixed issues have their own document**: Known issues lists only what is open or accepted; the 290 fixed and closed entries are in Fixed issues, word for word, on the Documentation page (DOC-30). Five closed entries that still stood under Open moved with them (KB-394, OI-22, OI-52, OI-54, OI-55).
+- The project plan no longer repeats the deferred items that are open issues; the verification plan says that CI writes the traceability matrix.
+
+PR #361 by ponkritz.
+
 ## v22.43.0 — 2026-12-24
 
 - **Everything of Team overview is on Team Capacity now, and the page Team overview is gone** (CAP-87, CAP-121): Team Capacity opens on the new first tab **Overview** (six headline tiles, the demand chart, Customize), then Team members, Workload, Streams, Plan quality, **Utilization** (with Lock figures and the Admin's Profile picker), Old Calculation and Definitions. Your period, filters and sections are kept. Old links open Team Capacity; if you had pinned Team overview, pin Team Capacity.
