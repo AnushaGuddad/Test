@@ -203,7 +203,7 @@ NPRA Hours are a separate Feature category and do not change utilization. Only w
 
 ### Capacity, absence and utilization
 
-The capacity view on **Pulse Check → Last month** and the Dashboard use the same capacity model: working days, hours per day, absence and holidays. IDs: CAP-38, CAP-39.
+The capacity view on **Pulse Check → Last month** and Team Capacity use the same capacity model: working days, hours per day, absence and holidays. IDs: CAP-38, CAP-39.
 
 **Baselines was removed** (NAV-65). The Baselines page, its estimation rules and the Task plan check are gone, and so is the Baselines right in Role rights (CON-159). The rules and release scopes stay in Git for older app versions. IDs: LIM-760.
 
@@ -639,7 +639,7 @@ The files in the data repository, what each holds, and who writes and reads it, 
 - **Publish interactive HTML…**: one offline `.html` file that works like a small dashboard. IDs: OND-90…OND-99, OND-143.
 - **Insights filter row**: the page's owners can add a period and filters to the Insights tab. IDs: OND-50…OND-60.
 
-### Pages & menu (page builder)
+### Menu groups & pages (page builder)
 
 As a **Tool Owner** you add your own pages and use them at once. **Admin → Pages & reports → Menu groups & pages** lists every group and added page.
 

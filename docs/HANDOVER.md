@@ -27,7 +27,7 @@ The steps of the move itself are in [MOVE-GUIDE.md](MOVE-GUIDE.md).
 | Actions variables | Repository settings → Secrets and variables → Actions → Variables | Set `BUILD_WINDOWS_INSTALLER`, `BUILD_MACOS_INSTALLER` and `ALLOW_UPDATE_SOURCE_CHANGE` to `true` where wanted (CI-14, MOV-05). The workflow uses no repository secret; it publishes with the run's own token. |
 | GitHub Pages | Repository settings → Pages | Source: GitHub Actions. The web app is deployed there after each release (CI-10). |
 | Release tags and `desktop-latest` | Releases | CI writes them; never by hand ([CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md)). The desktop apps already installed keep reading the old repository's `desktop-latest` until they update to a build with the new name. |
-| Git storage of the team data | Admin → Git storage, in the app | A separate repository. Each user connects with their own token; it never goes into this repository. |
+| Git storage of the team data | My settings → Connections, in the app | A separate repository. Each user connects with their own token; it never goes into this repository. |
 | Product owner | [UI-STANDARDS.md](UI-STANDARDS.md), [DEVELOPMENT-PROCESS.md](DEVELOPMENT-PROCESS.md) | Name who approves new UI rules and requirement changes. A new UI rule goes into UI-STANDARDS.md first, with that person's approval. |
 
 Check GitHub's own documentation for what a repository transfer keeps (settings, variables, Pages, branch rules); this
