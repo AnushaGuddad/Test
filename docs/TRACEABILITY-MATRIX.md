@@ -262,7 +262,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | NAV-46 | SR-01 | UR-01, UR-20 | T | S | TC-NAV-46 | — | `home-tiles.test.mjs` | OI-16 |
 | NAV-47 | SR-01 | UR-01, UR-20 | T | S | TC-NAV-47, TC-NAV-57 | — | `app-frame.test.mjs`, `person-not-team.test.mjs` | — |
 | NAV-48 | SR-01 | UR-01, UR-20 | T | S | TC-NAV-48 | — | — | KB-67 |
-| NAV-49 | SR-01 | UR-01, UR-20 | T | S | TC-NAV-48 | — | — | KB-61 |
+| NAV-49 | SR-01 | UR-01, UR-20 | T | S | TC-NAV-48 | — | — | KB-61, KB-406 |
 | NAV-50 | SR-01 | UR-01, UR-20 | T | S | TC-NAV-50, TC-UI-53 | — | `page-layout.test.mjs`, `design-defaults.test.mjs` | KB-68 |
 | NAV-51 | SR-01 | UR-01, UR-20 | T | M | TC-MON-03, TC-NAV-51, TC-NAV-59 | 3 | `business-time.test.mjs`, `sprint-gap.test.mjs` | KB-72 |
 | NAV-52 | SR-01 | UR-01, UR-20 | T | S | TC-NAV-52 | — | `custom-streams.test.mjs` | — |
@@ -977,7 +977,7 @@ Ver. = verification method (T test, D demonstration, I inspection, A analysis); 
 | CI-09 | SR-21 | UR-14 | T | M | TC-CI-05 | — | `release-notes.test.mjs` | KB-209 |
 | CI-10 | SR-21 | UR-14 | T, I | M | TC-CI-06 | — | `release-notes.test.mjs` | — |
 | CI-11 | SR-21 | UR-14 | T, I | M | TC-CI-07, TC-DOC-13 | — | `release-changes.test.mjs`, `servers-and-git-history.test.mjs` | KB-391 |
-| CI-12 | SR-21 | UR-14 | T, I | S | TC-CI-08 | — | `e2e-slow.test.mjs` | KB-342, KB-354, KB-372, KB-373, KB-374, KB-392, KB-393 |
+| CI-12 | SR-21 | UR-14 | T, I | S | TC-CI-08 | — | `e2e-slow.test.mjs` | KB-342, KB-354, KB-372, KB-373, KB-374, KB-392, KB-393, KB-406 |
 | CI-13 | SR-21 | UR-14 | T | S | TC-CI-09 | — | `ui-skills.test.mjs` | — |
 | CI-14 | SR-21 | UR-14 | T, I | M | TC-CI-10 | — | `release-notes.test.mjs` | — |
 | CI-15 | SR-21 | UR-14 | T, I | M | TC-CI-11, TC-CI-12 | — | `release-notes.test.mjs` | KB-276 |
