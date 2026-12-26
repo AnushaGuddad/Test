@@ -30,7 +30,7 @@ You need: admin rights on both repositories, the **Tool Owner** role in the app,
 **Build it there**
 
 6. In one pull request in the new repository, change the built-in repository name in the files listed in
-   [HANDOVER.md](HANDOVER.md) §2, with a change note. Merge it.
+   [HANDOVER.md](HANDOVER.md) §5, with a change note. Merge it.
 7. Wait until the workflow is green. Check that the release `desktop-latest` holds the installers.
 8. Open the new web address, connect your Git storage and Azure DevOps, and check two pages you know well.
 

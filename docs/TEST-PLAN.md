@@ -2176,6 +2176,8 @@ Stored keys, {GroupName} / {GroupShort}, General / Misc and test names keep the 
 
 **TC-DOC-16 No dead links, no missing test files** — Req DOC-31 — L1 `validation-package.test.mjs` ("DOC-31: links between the documents lead to existing files and named test files exist (TC-DOC-16)"). Expected: a link to a file that is not there, or a removed test file named in the Test plan, fails the test with the document and line.
 
+**TC-DOC-17 The handover is complete** — Req DOC-32 — L1 `handover.test.mjs` ("DOC-32: the handover names every major version and every open issue, and no closed one (TC-DOC-17)"). Expected: a new major version without a row, an open issue that is missing, or a closed issue still listed fails the test.
+
 ### 6.19 User interface
 
 **TC-UI-01 Theme** — Req UI-01, UI-02 — L1 `theme.test.mjs`.
@@ -7366,6 +7368,7 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | DOC-29 | TC-DOC-14 |
 | DOC-30 | TC-DOC-15 |
 | DOC-31 | TC-DOC-16 |
+| DOC-32 | TC-DOC-17 |
 | UI-01, UI-02 | TC-UI-01 |
 | UI-03, UI-04 | TC-INS-03 |
 | UI-05 | TC-UI-02 |

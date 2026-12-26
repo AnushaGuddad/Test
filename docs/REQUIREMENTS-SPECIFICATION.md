@@ -1062,6 +1062,7 @@ OVR-01 to OVR-08 ([retired](RETIRED-REQUIREMENTS.md)) describe the earlier Overv
 | DOC-29 | **Data flow**: `docs/DATA-FLOW.md`, shown on the Documentation page, shall have a chart of where the data comes from, where it is kept and where it goes, one numbered arrow per flow, and a table with one row per number: from, to, what, when. It names what is kept where, who can read it and what is never written. The chart is a file of the build. | T | S | UC-20 |
 | DOC-30 | Fixed, closed, retired and resolved issues shall be kept in `docs/FIXED-ISSUES.md`, with their ID and the change that closed them; `docs/KNOWN-ISSUES.md` shall list only what is open or accepted, with the count of both. | T | M | UC-20 |
 | DOC-31 | A link from one document to another file of the repository shall lead to a file that exists, and a test file named in an active test case of the Test plan shall exist. The release notes are left out: they are history. | T | M | UC-20 |
+| DOC-32 | `docs/HANDOVER.md` shall name the main change of every major version, every open issue of `docs/KNOWN-ISSUES.md`, and only issues that are still open. | T | M | UC-20 |
 
 ### 5.20 User interface (UI)
 
