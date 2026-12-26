@@ -35,7 +35,7 @@ test('TC-CAP-60: Team Capacity opens on Overview and has all its tabs, each with
   await page.getByRole('group', { name: 'Team capacity filters' }).waitFor()
   const key = await page.locator('header.topbar input[aria-label="Month"]').inputValue()
   const monthName = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${key}-15T00:00:00Z`))
-  await page.getByText(`Capacity in ${monthName} after`, { exact: false }).waitFor()
+  await page.getByText(`Capacity in ${monthName} beside`, { exact: false }).waitFor()
   assert.equal(await content.locator('.dash-tile').count(), 0, 'no headline tiles')
   if (shots) await page.screenshot({ path: `${shots}/team-capacity-tab-row.png` })
 

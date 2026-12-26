@@ -25,7 +25,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: E
     </main>
     return <main className="content"><h1>I&amp;D Quality Demand Planning</h1>
       <div className="notice error" role="alert"><p><strong>This view could not be drawn.</strong> {this.state.error.message}</p>
-        <p>Reload the app to try again. If it fails again on the same page, a loaded work item holds a value the page cannot show: refresh that connection from Azure DevOps, or load the data saved to Git.</p>
+        <p>Reload the app. If it fails again, refresh that connection from Azure DevOps or load the data saved to Git.</p>
         <div className="button-row"><button type="button" className="primary" onClick={() => window.location.reload()}>Reload</button><button type="button" className="ghost" onClick={() => this.setState({ error: null })}>Try to continue</button></div>
       </div>
     </main>

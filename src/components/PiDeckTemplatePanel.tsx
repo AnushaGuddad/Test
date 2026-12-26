@@ -90,9 +90,9 @@ export function PiDeckTemplatePanel({ git, block, accent, fields }: { git?: Deck
     <Panel className="admin-section pir-deck-template" eyebrow="PI REVIEW" title="Meeting template (PowerPoint)"
       action={<FileButton label={uploadLabel} inputLabel="Upload a PI Review Meeting template (.pptx)" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" disabled={Boolean(why)} title={why || undefined} onFile={(file) => void upload(file)} />}
       info={<>
-      <p><strong>Download .pptx</strong> on PI Review builds the PI Review Meeting as a PowerPoint deck from this template; <strong>Conduct PI Meeting</strong> (and its copy in Git) and <strong>Open PI Meeting</strong> take the template’s look for the HTML deck too. Meetings already saved in Git keep the look they were built with. The first three slides of the .pptx are the layouts: <strong>slide 1 the Title</strong>, <strong>slide 2 the person divider</strong> (one per Assigned To), <strong>slide 3 the Feature slide</strong> (one per Feature). A template of more than three slides gives its <strong>last slide</strong> as the deck’s closing slide (copied as it is, its placeholders filled); the slides between are ignored. Type the placeholders of the table below into their text boxes; long text shrinks to fit its box; a box holding {'{Learnings}'} or {'{Struggles}'} without a fill of its own gets the Learnings or Struggles colour.</p>
-      <p>Every other slide (Agenda, Summary, the analytics slides, Themes …) is written as PowerPoint text and tables on the Feature slide’s layout (its background and title). Charts are not drawn in PowerPoint: their table carries the figures. Every slide but the title gets the slide number and the Org name — from {'{SlideNo}'} and {'{OrgName}'} on the slide, else the layout’s footer, else the corners.</p>
-      <p>The file is kept only in Storage, never in the app; a .pptm (macros), a file over {maxDeckTemplateBytes / 1024 / 1024} MB and one that is not safe to read are refused. Pictures, objects, video and audio linked from outside the file are removed from every deck (the panel names them after the upload), so opening a deck fetches nothing; hyperlinks in the text are kept. Without a template the built-in layout is used — Download built-in template gives it as a starting point.</p>
+      <p>Sets the look of the PI Review Meeting: <strong>Download .pptx</strong>, <strong>Conduct PI Meeting</strong> and <strong>Open PI Meeting</strong>. Meetings already saved keep theirs. Layouts: <strong>slide 1 the Title</strong>, <strong>slide 2 the person divider</strong>, <strong>slide 3 the Feature slide</strong>. With more slides, the <strong>last slide</strong> is the closing slide. Type the placeholders below into their text boxes.</p>
+      <p>The other slides use the Feature slide’s layout. Charts are written as tables.</p>
+      <p>The file is kept only in Storage. Refused: a .pptm (macros), a file over {maxDeckTemplateBytes / 1024 / 1024} MB, or one that is not safe to read. Linked pictures, objects and media are removed. Without a template the built-in layout is used.</p>
     </>}>
       <WriteBlocked reason={why} />
       {stored.state === 'present' && stored.warnings?.length ? <Notice tone="warning">{stored.warnings.join(' ')}</Notice> : null}
@@ -135,8 +135,8 @@ const checkColumns: DataColumn<SlideReport>[] = [
 ]
 export function TemplateCheckTable({ report }: { report: SlideReport[] }) {
   const empty = report.filter((row) => !row.paragraphs)
-  return <TablePanel title="Template check" count={`${report.length} template slides`} info="What the app read on each slide of the template it uses — the Title, the person divider, the Feature slide and the closing slide, numbered in the file's slide order: shapes, text boxes, table cells, paragraphs with text, the placeholders recognised and the unknown ones, and how the file is written (namespace prefixes, Strict Open XML, groups, AlternateContent, placeholders placed by the layout). It never shows the slides' own text, so a screenshot of it can be shared.">
-    {empty.length ? <Notice tone="warning">No text was found on {empty.map((row) => `the ${row.role} slide (slide ${row.slide})`).join(', ')}: it is drawn without text. Check that its text is typed into text boxes, tables or placeholders of that slide, save it as a PowerPoint Presentation (.pptx) and upload it again.</Notice> : null}
+  return <TablePanel title="Template check" count={`${report.length} template slides`} info="What the app read on each slide of the template.">
+    {empty.length ? <Notice tone="warning">No text was found on {empty.map((row) => `the ${row.role} slide (slide ${row.slide})`).join(', ')}. Type its text into text boxes, tables or placeholders, save as .pptx and upload it again.</Notice> : null}
     <DataTable id="pireview:deck-template-check" columns={checkColumns} rows={report} rowKey={(row) => `${row.role}-${row.slide}`} exportName="PI Review Meeting template check" empty="No template slides checked." />
   </TablePanel>
 }
@@ -148,7 +148,7 @@ const placeholderColumns: DataColumn<DeckPlaceholder>[] = [
   { id: 'filled', label: 'Filled with', value: (row) => row.filled },
 ]
 export function PlaceholderTable() {
-  return <TablePanel title="Template placeholders" count={`${deckPlaceholders.length} placeholders`} info="The placeholders of the PI Review Meeting template, typed into the text of its first three slides (and of its closing slide). The ones of “Every slide” work on all of them; an unknown placeholder is left as written and named after the upload.">
+  return <TablePanel title="Template placeholders" count={`${deckPlaceholders.length} placeholders`} info="Type these into the text of the first three slides and the closing slide.">
     <DataTable id="pireview:deck-placeholders" groupFilter={false} columns={placeholderColumns} rows={[...deckPlaceholders]} rowKey={(row) => row.name} exportName="PI Review Meeting template placeholders" empty="No placeholders." />
   </TablePanel>
 }

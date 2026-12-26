@@ -76,7 +76,7 @@ export function ReviewFields({ form, onChange, pi, partly, optionalTexts = false
       {setup.fields.map(fieldNode)}
     </div>
     <section className="pir-review-preview" aria-label="Preview">
-      <h3>Preview <Info iconOnly label="About the preview">The comment posted, as you, to the Feature’s Discussion in Azure DevOps, as it will look there: the heading “Feature Review for” the reviewed PI first (only a comment with it counts as the PI review, for that PI only), then a bulleted list, each paragraph’s lines as bullets under its heading (what you type is sent as text: &lt;, &gt; and &amp; shown as typed). The last line marks it as posted from this app; PI Review ignores it.</Info></h3>
+      <h3>Preview <Info iconOnly label="About the preview">The comment as it will look in the Feature’s Discussion, posted as you. It counts only for the PI in its heading “Feature Review for”.</Info></h3>
       <ReviewPreview heading={reviewHeadingFor(form)} blocks={reviewBlocks(form, setup)} />
     </section>
   </div>

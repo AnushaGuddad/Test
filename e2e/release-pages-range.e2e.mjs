@@ -106,7 +106,7 @@ test('TC-QV-90: a Release page by Date range and PI — the tiles and the Releas
   await info.hover()
   const tip = page.getByRole('tooltip')
   await tip.waitFor()
-  assert.match(await text(tip), /Period: 4 Oct 2026 – 31 Oct 2026 \(28 days, both included\), counted by the UTC day of each date/)
+  assert.match(await text(tip), /Period: 4 Oct 2026 – 31 Oct 2026 \(28 days, both included\), by the UTC day of each date/)
   await page.keyboard.press('Escape')
   await page.mouse.move(0, 0)
 
@@ -120,7 +120,7 @@ test('TC-QV-90: a Release page by Date range and PI — the tiles and the Releas
   assert.ok(iterationReads.length > readsBefore, 'the iterations are read once PI is chosen')
   await info.hover()
   await tip.waitFor()
-  assert.match(await text(tip), /Period: PI 2026\.4, 29 Sept? 2026 – 8 Dec 2026\. A PI counts its months — each month whose 15th day is inside its dates: October 2026, November 2026/)
+  assert.match(await text(tip), /Period: PI 2026\.4, 29 Sept? 2026 – 8 Dec 2026\. A PI counts each month whose 15th day is inside its dates: October 2026, November 2026/)
   await page.keyboard.press('Escape')
   await page.mouse.move(0, 0)
 

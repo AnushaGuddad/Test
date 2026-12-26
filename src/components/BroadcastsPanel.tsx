@@ -80,7 +80,7 @@ export function BroadcastsPanel({ draft, clearDraft, viewingAs, git, by, people,
   ]
   return <>
     {error && <Notice tone="error">{broadcastsFile} was not read: {error}</Notice>}
-    <TablePanel className="admin-section broadcasts-setup" title="Broadcasts" info={`A short notice at the top of every page for the people of its audience, from its start date for the number of days set (UTC days). Each person can dismiss it. Shown as plain text, with up to three links as buttons (a page of the app or an https:// web link). Assigned to people, it is a task: it pops up for them once each time they open the app, they cannot dismiss it, each marks it as done, and once everyone is done it is completed (the Done column says who is done). Saved to Git as ${broadcastsFile}; people see a new broadcast when they next open the app or load from Git.`}
+    <TablePanel className="admin-section broadcasts-setup" title="Broadcasts" info="A short notice at the top of every page, from its start date for the days you set (UTC). Up to three links. Assigned to people, it is a task: it pops up until each marks it as done."
       count={`${rows.filter((row) => row.status !== 'ended').length} of ${rows.length} broadcasts current or scheduled`}
       action={<button type="button" className="primary" disabled={Boolean(blocked)} title={blocked || undefined} onClick={() => setAdding(true)}>＋ Add broadcast…</button>}>
       <WriteBlocked reason={blocked} />
@@ -145,7 +145,7 @@ function AddDialog({ linkPages, today, blocked, people, onSave, onClose }: { lin
         <small>Up to {maxLinks}: a page of the app (opened here, for those whose role can open it) or a web link that starts with https:// (opened in a new tab).</small>
       </fieldset>
       <MultiSelect label="Assign to people" search options={people.filter((name) => cleanPeople([name]).length > 0).map((name) => [name, name])} value={assigned} onChange={setAssigned} emptyLabel="Nobody (by audience)" />
-      <small>A task: only these people see it; it pops up for them once each time they open the app, until each marks it as done. When everyone is done it is completed and gone.</small>
+      <small>A task: it pops up for these people at each start until they mark it as done.</small>
       <MultiSelect label="Audience" options={roles.map((role) => [role, role])} value={assigned.length ? [] : audience} onChange={setAudience} emptyLabel={assigned.length ? 'The people assigned' : 'Everyone'} disabled={assigned.length > 0} />
       <small>{assigned.length ? 'Assigned to people: the roles are not used.' : 'No role chosen: everyone sees it.'}</small>
       {failure && <Notice tone="error">{failure}</Notice>}

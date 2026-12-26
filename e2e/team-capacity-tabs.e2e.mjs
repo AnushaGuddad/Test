@@ -76,7 +76,7 @@ test('TC-PGB-33: a co-owner of Team Capacity adds a tab — it shows after Team 
   const dialog = page.getByRole('dialog', { name: 'Add a tab' })
   await dialog.getByLabel('Tab name').fill('Leave plans')
   assert.equal(await dialog.getByRole('checkbox', { name: 'Table (Build your own)' }).isChecked(), true, 'the page type as Add page offers it')
-  await dialog.getByText('its place is saved in builtin-page-tabs.json').waitFor()
+  await dialog.getByText('The tab is a page of its own, hidden from the menu').waitFor()
   if (shots) await page.screenshot({ path: `${shots}/team-capacity-add-tab.png` })
   await dialog.getByRole('button', { name: 'Add tab' }).click()
   await dialog.waitFor({ state: 'detached' })

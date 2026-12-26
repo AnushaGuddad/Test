@@ -24,7 +24,7 @@ export function TemplateDialog({ eyebrow, page, shown, mayExport, onCancel }: { 
         <div className="pgb-kind"><label className="check"><input type="radio" name="bulk-template" disabled={!mayExport || !shown.length} checked={filled} onChange={() => setFilled(true)} aria-describedby="bulk-template-rows" />With the {fmt(shown.length)} row{shown.length === 1 ? '' : 's'} shown</label><small id="bulk-template-rows">{!mayExport ? 'Your role cannot export tables: only the empty template is available.' : shown.length ? 'The rows the table shows now (its search and Show hidden rows apply), each with its Row ID: change values to update them, add rows below without a Row ID.' : 'The table shows no rows.'}</small></div>
         <div className="pgb-kind"><label className="check"><input type="radio" name="bulk-template" checked={!filled} onChange={() => setFilled(false)} aria-describedby="bulk-template-empty" />Empty template</label><small id="bulk-template-empty">Only the header row: every row you fill is added as a new row.</small></div>
       </fieldset>
-      <p className="muted">One sheet, {page.name}, with the page’s columns in order and drop-down lists, date and number checks from the column types; required columns are highlighted. Keep the first column, <strong>{rowIdHeader}</strong>, as it is: it finds the row to update. In a Multi-select cell separate several values with {multiSeparator}. Upload the filled file with ⋯ → Upload Excel….</p>
+      <p className="muted">One sheet, {page.name}, with the page’s columns, lists and checks. Do not change the first column, <strong>{rowIdHeader}</strong>: it finds the row. Separate several values with {multiSeparator}. Then upload with ⋯ → Upload Excel….</p>
       <div className="modal-actions"><button type="button" className="ghost" onClick={onCancel}>Cancel</button><button className="primary">Download template</button></div>
     </form>
   </Modal>
@@ -115,12 +115,12 @@ export function UploadDialog({ eyebrow, page, locked, rowFiles, setupReason, onS
       <RequiredLegend />
       <label><span className="field-label">Excel or CSV file<RequiredMark /></span>
         <input type="file" autoFocus accept={uploadAccept} aria-label="Excel or CSV file" aria-required="true" disabled={busy} onChange={(event) => void choose(event.target.files?.[0])} />
-        <small>The template from ⋯ → Download Excel template…, filled in. Rows with a {rowIdHeader} update that row; rows without one are added. At most {maxUploadBytes / 1024 / 1024} MB and {fmt(maxUploadRows)} rows; one upload adds or updates up to {fmt(maxUploadChanges)} rows.</small>
+        <small>The filled template. Rows with a {rowIdHeader} are updated; others are added. At most {maxUploadBytes / 1024 / 1024} MB and {fmt(maxUploadRows)} rows, with up to {fmt(maxUploadChanges)} changes.</small>
       </label>
       {reading && <p className="muted" role="status">Reading {reading}…</p>}
       {read && choices.length > 0 && <fieldset className="bulk-new-columns" aria-label={`Columns not on ${page.name}`}><legend>Columns not on {page.name}</legend>
         <WriteBlocked reason={setupReason ? `${setupReason} Without it these columns are ignored.` : ''} />
-        {!setupReason && <small className="muted">Tick a column to add it to {page.name} with its values, in the same save; unticked columns are ignored. Change types, options and order later with Set up columns…</small>}
+        {!setupReason && <small className="muted">Ticked columns are added with their values. Change them later with Set up columns…</small>}
         {choices.map((draft) => {
           const values = unknown.find((column) => column.index === draft.index)?.values ?? []
           return <div key={draft.index} className="bulk-new-column">

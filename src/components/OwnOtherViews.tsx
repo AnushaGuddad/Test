@@ -82,7 +82,7 @@ export function UnassignedOtherViews({ git, azure, admin, viewingAs, people }: {
       if (normalOwner(confirm.email) === normalOwner(azure.creatorEmail)) { await git.syncViews(azure.creatorEmail).catch(() => null); azure.reloadConnectionProfiles() }
     } catch (failure) { setError(`Not assigned: ${failure instanceof Error ? failure.message : String(failure)} Nothing was changed for this view; try again.`); setBusy(false) }
   }
-  return <Panel className="connection-panel unassigned-other-views" eyebrow="ADMIN" title="Unassigned Other views" info={`Other views from the older shared setup that nobody owns yet (${unassignedOtherViewsPath}). Only admins see them. Assign each one to the person who uses it: it moves into their own Other views in Git and only they see it from then on.`}
+  return <Panel className="connection-panel unassigned-other-views" eyebrow="ADMIN" title="Unassigned Other views" info={`Other views from the older shared setup that nobody owns yet (${unassignedOtherViewsPath}). Only admins see them. Assign each one to the person who uses it. Then only they see it.`}
     action={<button type="button" className="ghost" onClick={() => void load()}>↻ Reload</button>}>
     {blocked && views.length > 0 && <WriteBlocked reason={`Assign: ${blocked}`} />}
     {list.error && <Notice tone="error">The unassigned Other views were not read from Git: {list.error}</Notice>}

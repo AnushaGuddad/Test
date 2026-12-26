@@ -54,7 +54,7 @@ export function RemovedConnections({ git, azure, canShare }: { git: GitStorage; 
     finally { setBusy(false) }
   }
 
-  return <Panel className="connection-panel removed-connections" eyebrow="GIT HISTORY" title="Removed connections" info="Connections that were in an older version of the shared connection setup in Git but are no longer there nor here — for example one dropped when another computer saved its own list — and the views the Tool Owner removed or deleted for everyone (listed first, with who and when). Restore puts it back (with its query and settings, never a PAT); for a view removed for everyone it also takes the removal away, so it comes back for everyone at their next start. Nothing is changed until you press Restore.">
+  return <Panel className="connection-panel removed-connections" eyebrow="GIT HISTORY" title="Removed connections" info="Connections and views removed from the shared setup. Restore brings one back.">
     {!git.connected ? <p className="muted">Connect Git storage (My settings → Connections) to look in its history.</p> : <>
       <div className="button-row"><button type="button" className="ghost" disabled={busy} onClick={() => void look()}>{busy && !rows ? 'Looking…' : rows ? 'Look again' : 'Look in Git history'}</button></div>
       {rows && (rows.length ? <div className="azure-table"><table>

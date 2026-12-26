@@ -43,7 +43,7 @@ export function DeleteWindchillExport({ view, windchill, git, onClose, onDone }:
       {files === null ? (error ? null : <p className="muted" role="status">Looking for its files in Git…</p>)
         : files.length ? <><p>These files are <strong>deleted in Git</strong>:</p><ul className="delete-export-files">{files.map((path) => <li key={path}><code>{path}</code></li>)}</ul></>
         : <p>It has no files in Git, so only this app's copy is deleted.</p>}
-      <p>Other browsers that already have it keep their copy until it is deleted there. Release Details streams, Windchill searches and Azure DevOps are not touched. To get it back, import the export file again.</p>
+      <p>Browsers that already have it keep their copy. To get it back, import the file again.</p>
       {error && <Notice tone="error">{error}</Notice>}
       <div className="modal-actions"><button type="button" className="ghost" disabled={busy} onClick={onClose}>Cancel</button><button className="danger-button" disabled={busy || files === null}>{busy ? 'Deleting…' : 'Delete export'}</button></div>
     </form>

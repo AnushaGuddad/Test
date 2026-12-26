@@ -68,14 +68,14 @@ export function PublishDialog({ pageId, name, cut: baseCut, prepare: basePrepare
           <label className="check"><input type="radio" name="publish-hours" checked={!choice.names} onChange={() => choose({ names: false })} />Totals only, without names</label>
           <label className="check"><input type="radio" name="publish-hours" checked={choice.names} onChange={() => choose({ names: true })} />By team member, with names</label>
         </div>
-        {choice.names && <Notice tone="warning" className="publish-names-warning"><strong>This file will contain the Time Writing hours of named team members.</strong> Anyone who receives the file can open it and read each person’s hours — also people who may not see Team Capacity in the app. Its header says so.</Notice>}
+        {choice.names && <Notice tone="warning" className="publish-names-warning"><strong>This file will contain the Time Writing hours of named team members.</strong> Anyone who receives it can read them, also people who may not see Team Capacity.</Notice>}
         <label className="check"><input type="checkbox" checked={choice.hideSmall && !choice.names} disabled={choice.names} onChange={(event) => choose({ hideSmall: event.target.checked })} />Hide figures from fewer than {hoursMinPeople} people</label>
         <small>{choice.names ? 'Not with names: the file holds each person’s hours.' : `A figure from fewer than ${hoursMinPeople} people, and every total that includes one, reads “fewer than ${hoursMinPeople} people”; its hours are not in the file.`}</small>
         {hours.sample && <>
           <label className="check"><input type="checkbox" checked={choice.sample} onChange={(event) => choose({ sample: event.target.checked })} />Publish the sample hours, marked as sample data</label>
-          <small>The synthetic sample is loaded: its hours are made up. Unticked, the blocks over the hours are left out; ticked, the file shows a Sample data banner.</small>
+          <small>The sample's hours are made up. Ticked, the file shows a Sample data banner.</small>
         </>}
-        <small>Remembered for this dashboard on this computer. A scheduled publish uses the choices saved with its schedule, else these safe ones: totals only, small groups hidden, no sample hours.</small>
+        <small>Remembered on this computer. A schedule keeps its own choices.</small>
       </fieldset>}
       <div className="publish-target">
         <strong>File</strong>
@@ -91,9 +91,9 @@ export function PublishDialog({ pageId, name, cut: baseCut, prepare: basePrepare
           {draft.mode === 'weekly' && <label>Day<select aria-label="Day" value={draft.day} onChange={(event) => set({ day: Number(event.target.value) })}>{dayNames.map((day, index) => <option key={day} value={index}>{day}</option>)}</select></label>}
           <label><span className="field-label">At<RequiredMark /></span><input type="time" aria-label="Time" required value={draft.time} onChange={(event) => { if (/^\d{2}:\d{2}$/.test(event.target.value)) set({ time: event.target.value }) }} /></label>
         </div>}
-        <small className="publish-schedule-filters">A scheduled run publishes the rows that pass the filters saved with the schedule, not those on screen then. Save schedule saves your current filters with it{data ? ` (${filters})` : ''}; Publish now always uses your current filters.</small>
+        <small className="publish-schedule-filters">A scheduled run uses the filters saved with the schedule. Save schedule saves your current filters{data ? ` (${filters})` : ''}; Publish now uses them at once.</small>
         {saved?.cutText && <small role="status">Saved with the schedule: {saved.cutText}.</small>}
-        <small>Runs only while the app is open here (the desktop app, or this browser tab while it may still write the file); a run missed while it was closed runs at the next start. Kept on this computer only, never in Git. Results and failures go to Background jobs; a failure also shows on the page.</small>
+        <small>Runs only while the app is open here. A missed run starts at the next start.</small>
         {saved?.lastRun && <small role="status">Last scheduled run {formatDateTime(saved.lastRun)}: {saved.lastOk === false ? `failed — ${saved.lastText ?? ''}` : saved.lastText ?? 'done'}.</small>}
         <div><button type="button" className="ghost" onClick={saveSchedule}>Save schedule</button>{note && <small role="status"> {note}</small>}</div>
       </fieldset>

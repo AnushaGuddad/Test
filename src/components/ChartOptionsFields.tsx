@@ -78,7 +78,7 @@ export function ChartOptionsFields({ page, insight, pins, onOptions, onPins, sco
     </div> : null
     return <ElementsFields kind={kind} stacked={Boolean(insight.second) && options.grouping !== 'grouped'} percent={Boolean(options.percent)} money={money} elements={options.elements} names={names} onChange={(elements) => set({ elements })} />
   }
-  return <fieldset className="od-display"><legend>Format <Info label="Format">How the chart is drawn — nothing here changes which rows are counted. Without a choice the chart looks as before: horizontal bars, the values as measured, half width and medium height. The width and height set here are everyone’s; each viewer may still resize a chart for themselves.</Info></legend>
+  return <fieldset className="od-display"><legend>Format <Info label="Format">How the chart is drawn, for everyone. It never changes which rows count.</Info></legend>
     {type === 'bar' && <label>Orientation
       <select aria-label="Orientation" value={options.orientation ?? 'horizontal'} onChange={(event) => set({ orientation: event.target.value === 'vertical' ? 'vertical' : undefined })}>
         <option value="horizontal">Horizontal bars{insight.second ? ' (stacked)' : ''}</option>
@@ -108,10 +108,10 @@ export function ChartOptionsFields({ page, insight, pins, onOptions, onPins, sco
       </select>
     </label>}
     {/* CHT-15, CHT-16: the owner's size for everyone (each viewer may still resize the chart for themselves). */}
-    {type === 'kpi' && scope === 'page' && options.view !== 'panel' ? <small>A card sits in the row of KPI cards above the charts until it is moved; its size is set with Size… in its ⋯ menu, in Arrange charts or with its corner handle.</small> : <SizeFields size={current} kind={gridKind} heightReason={type === 'kpi' || type === 'table' || type === 'list' ? 'A KPI or a summary table takes the height of its content.' : ''}
+    {type === 'kpi' && scope === 'page' && options.view !== 'panel' ? <small>Change its size with Size… in its ⋯ menu, or in Arrange charts.</small> : <SizeFields size={current} kind={gridKind} heightReason={type === 'kpi' || type === 'table' || type === 'list' ? 'A KPI or a summary table takes the height of its content.' : ''}
       onChange={(size) => onOptions(cleanOptions(type, insight.measure, withSizeOptions(options, size, factoryOf(gridKind), Boolean(options.size) || size.h === current.h, gridKind)))} />}
     {values.length > 0 && <div className="od-colors" role="group" aria-label={`Colours of ${colored!.name}`}>
-      <small>Colours of “{colored!.name}” — the same in every chart of this {scope}; “Default” keeps the palette order. Colour 1…5 follow the light and dark theme; an own colour (the picker or #rrggbb) is the same in both.</small>
+      <small>Colours of “{colored!.name}”, the same in every chart of this {scope}. Colour 1…5 follow the theme; an own colour does not.</small>
       {values.slice(0, 40).map((value) => <ColorPick key={value} value={value} pin={pins?.[value]} onPin={(slot) => pin(value, slot)} />)}
     </div>}
   </fieldset>
@@ -162,7 +162,7 @@ function ElementsFields({ kind, stacked, percent, money, elements, names, onChan
   const toggle = (key: 'title' | 'axisX' | 'axisY' | 'titleX' | 'titleY') => (on: boolean) => put(key, on ? undefined : false)
   const setContent = (entry: LabelContent, on: boolean) => { const next = contents.filter((item) => item === entry ? on : el.content.includes(item)); put('content', next.length ? next : defaultContent(kind, percent)) }
   const setGrid = (line: Gridline, on: boolean) => put('gridlines', gridlineKeys.filter((key) => key === line ? on : el.grid[key]))
-  return <fieldset className="od-elements"><legend>Chart elements <Info label="Chart elements">As Excel’s Chart Elements, the same for everyone who sees the chart. Without a change the chart looks as before. Each viewer may still switch Data labels on or off for themselves with the box above the chart; the position, contents and number format are the ones set here. A label that does not fit is left out (its value is in the tooltip, the Table view and the data table).</Info></legend>
+  return <fieldset className="od-elements"><legend>Chart elements <Info label="Chart elements">As in Excel’s Chart Elements, for everyone. Viewers can still switch Data labels for themselves.</Info></legend>
     {check('Chart heading', el.title, toggle('title'), 'Excel’s Chart Title: the chart’s name above it (still read out by screen readers when hidden)')}
     {axes && <div className="od-elements-row" role="group" aria-label="Axes"><span>Axes</span>
       {check('Horizontal axis', el.axisX, toggle('axisX'))}

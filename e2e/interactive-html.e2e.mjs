@@ -107,7 +107,7 @@ async function publish(page, menuLabel, count) {
   const dialog = page.getByRole('dialog', { name: 'Publish interactive HTML' })
   await dialog.waitFor()
   const warning = await text(dialog.locator('.publish-warning'))
-  await dialog.getByText('A scheduled run publishes the rows that pass the filters saved with the schedule').waitFor()
+  await dialog.getByText('A scheduled run uses the filters saved with the schedule').waitFor()
   await dialog.getByRole('button', { name: 'Publish now' }).click()
   await dialog.waitFor({ state: 'detached' })
   await page.waitForFunction((n) => window.__written.length === n, count)

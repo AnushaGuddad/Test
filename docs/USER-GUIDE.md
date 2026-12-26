@@ -2617,7 +2617,7 @@ From their next start only that person sees the view under **Other views**.
 
 1. Open **Admin → Data & history → Other views** and choose **⋯** on the view's row.
 2. Choose **Remove for everyone…** to drop it from the shared setup, or **Delete for everyone…** to also delete its saved data in Git (the pop-up lists the files, e.g. `azure-data/<view>.json`).
-3. Read the pop-up — it affects everyone who uses the shared setup in Git; the app cannot tell how many people that is — and confirm.
+3. Read the pop-up — it affects everyone who uses the shared setup in Git — and confirm.
 
 A backup of the view (never a PAT) is saved to Git first. At their next start, every app removes the view and says so once. To bring it back, use **Admin → Streams → Removed connections** → **Look in Git history** → **Restore**.
 

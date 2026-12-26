@@ -35,12 +35,12 @@ function CountedReleasesPanel({ rows, label, period, counted, note, exportLabel 
   ]
   return <TablePanel className="counted-releases" title={`Counted releases · ${label}`} count={`${totals.completed} completed · ${totals.supported} supported`} empty={rows.length ? undefined : `No release was counted in ${label}.`}
     info={<ul>
-      <li>One row per release and kind behind the counts of this view, every stream in one table: per stream, the rows “Completed” and the rows “Supported” are the numbers shown above. A release counted as both has two rows.</li>
+      <li>One row per release and kind. The rows “Completed” and “Supported” add up to the numbers above. A release counted as both has two rows.</li>
       {period
-        ? <li>{label}: each release once, with every month of the period it was counted in; the Windchill exports’ releases are listed as Completed, as the period table counts them. Counts an Admin entered are not part of the period table, so they have no rows here. Date, State, ID and Details are those of the latest month the release was counted in; documents add up.</li>
-        : <li>A Completed or Supported count an Admin entered for a month without data is listed as that many rows “(entered by an Admin)” with nothing else filled: no release rows stand behind it. The Windchill exports’ releases are listed as Supported, as the Supported summary counts them (in Quarter / Half-year / Year they are among the Completed).</li>}
+        ? <li>{label}: each release once, with every month it was counted in. Windchill releases are Completed here. Counts an Admin entered have no rows.</li>
+        : <li>A count an Admin entered has rows “(entered by an Admin)” without details. Windchill releases are Supported per month, Completed per Quarter, Half-year and Year.</li>}
       {ien && <li>{ien} Its rows from the Epics are the Features: Release “#id title”, its link, Closed Date (Date), State and Epic (Details).</li>}
-      <li>Only what the counted rows carry is filled: a link, the ID and the State where one work item stands for the release; the other cells stay empty. Nothing is read again for this table.</li>
+      <li>Empty cells: the counted rows do not hold that value.</li>
       <li>The count of the panel is the rows of the streams counted.{note ? ` ${note} Their rows stay in the table, greyed, with Counted = Not counted.` : ''}</li>
       <li>Export writes the columns shown and every row that matches the filters to one file (Excel or CSV).</li>
     </ul>}>

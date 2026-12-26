@@ -170,7 +170,7 @@ export function SprintCheckPage({ azure, store, my }: { azure: AzureWorkspace; s
         {blocked && <Notice tone="warning">{blocked}</Notice>}
         {log.map((entry, index) => <Notice key={index} tone={entry.tone}>{entry.text}</Notice>)}
         <div className="sprint-full">
-          <Panel className="action-card" eyebrow="SPRINT" title="Move to current PI + Sprint" info="Finds today’s Sprint (and its PI) from the team’s iteration dates, then moves your User Stories in the chosen states (New, Active or both) that are still in a past Sprint. Stories already in the current or a future Sprint, Features, Tasks and Time Writing stories (operational, not work) are not touched.">
+          <Panel className="action-card" eyebrow="SPRINT" title="Move to current PI + Sprint" info="Moves your User Stories in the chosen states from past Sprints to today’s Sprint and its PI. Features, Tasks and Time Writing stories stay.">
             {!pairs ? <button type="button" className="primary" disabled={Boolean(blocked) || busy === 'sprint'} onClick={() => void findSprint()}>{busy === 'sprint' ? 'Reading iterations…' : 'Find current Sprint'}</button>
               : !pairs.length ? <EmptyState title="No current Sprint found." detail="Check the team’s iteration dates in Azure DevOps." />
                 : <>
@@ -183,7 +183,7 @@ export function SprintCheckPage({ azure, store, my }: { azure: AzureWorkspace; s
           {/* BKL-61: the one-off move of the Time Writing items still at the project root to the current PI + Sprint. */}
           <MoveTimeWritingPanel azure={azure} me={my.me} blocked={blocked} />
         </div>
-        <Panel className="action-card state-checks" eyebrow="CHECK" title="State checks" info="Your Features and User Stories whose state does not match their children: all User Stories Closed → close the Feature; all Tasks Closed → close the User Story; an Active Feature needs at least one Active User Story; an Active Feature still in an older PI than its Active User Stories is moved to their PI. A Feature is closed only from Active. Time Writing stories and month Tasks are operational, not work: they are listed below a check, marked “Time Writing · not counted”, but never checked nor counted.">
+        <Panel className="action-card state-checks" eyebrow="CHECK" title="State checks" info="Items whose state does not match their children: all children Closed → close the parent; an Active Feature needs an Active User Story and moves to its PI. Only Active Features are closed. Time Writing items are listed, not counted.">
           {checks.length > 0 && <WriteBlocked reason={write.note('work.state', 'work.move')} />}
           {checks.length ? <div className="backlog-table-scroll"><table className="backlog-table state-tree" aria-label="State checks">
             <thead><tr><th style={{ width: 70 }}>ID</th><th>Title</th><th style={{ width: 110 }}>State</th><th style={{ width: 150 }}>Assigned To</th><th>Check</th><th style={{ width: 200 }} aria-label="Action" /></tr></thead>

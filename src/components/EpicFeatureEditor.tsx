@@ -350,7 +350,7 @@ function ClassRulesEditor({ field, values, disabled, onChange }: { field: EpicFi
   const stale = rules.filter((rule) => !values.includes(rule.value)).map((rule) => rule.value)
   return <fieldset className="efe-rules">
     <legend>Detect the {field.label} from the release number</legend>
-    <small className="muted">For each value, tick the part of the release number that changes for it to apply — the deepest non-zero part decides (5.0 → x.0, 5.2 → x.y, 5.2.1 → x.y.z, 5.2.1.3 → x.y.z.w). Digital Platform and Interoperability Create Features pre-fill each release with the value found; a release number that is not numeric gets none.</small>
+    <small className="muted">Tick the part of the release number that changes for each value: 5.0 → x.0, 5.2 → x.y, 5.2.1 → x.y.z, 5.2.1.3 → x.y.z.w. Create Features pre-fills the value; a release number that is not numeric gets none.</small>
     {values.length ? <div className="azure-table"><table className="efe-rules-table">
       <thead><tr><th scope="col">Value</th>{releaseParts.map((part) => <th key={part.key} scope="col">{part.label}<small className="muted">{part.detail}</small></th>)}</tr></thead>
       <tbody>{values.map((value) => <tr key={value}><td>{value}</td>{releaseParts.map((part) => {

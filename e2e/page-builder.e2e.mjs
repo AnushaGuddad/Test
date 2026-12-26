@@ -307,7 +307,7 @@ test('TC-PGB-13: two pages with the same name in Git (saved at the same time) ar
   await navigate(page, 'Pages & reports')
   const warning = page.locator('.pgb-duplicates')
   await warning.waitFor()
-  assert.equal(await text(warning), 'Pages with the same name: “CoNQ” (On-Demand, Quality). Both pages are kept and the menu shows each with its group; rename one with Edit so everyone can tell them apart.')
+  assert.equal(await text(warning), 'Pages with the same name: “CoNQ” (On-Demand, Quality). Rename one with Edit.')
   assert.equal(writes.length, 0, 'nothing is renamed automatically')
   // TC-PGB-14 (PGB-18): the co-owners are a list of the people the app knows; one not in it stays ticked, marked.
   await page.locator('.pgb-pages').getByRole('button', { name: 'Edit page conq', exact: true }).click()

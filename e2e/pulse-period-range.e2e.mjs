@@ -105,7 +105,7 @@ test('TC-QV-69: Pulse Check → Date range — starts as the month before the he
   await counted.waitFor()
   assert.deepEqual(perStream(await countedRows(counted)), shape(october))
   assert.deepEqual([october['Digital Platform'].Completed, october['Digital Platform'].Supported, october.Interoperability.Completed], [2, 2, 1])
-  assert.match(await infoText(page, releases), /Counted by the UTC day of each date/)
+  assert.match(await infoText(page, releases), /both included, UTC\), each release once/)
   await linesMatchTable(page, releases, '1 Oct 2026 – 31 Oct 2026')
   // By day: from 4 Oct DoseNav's SFV (2 Oct) is left out but its DT (5 Oct) keeps it; IOCC's Release Plan of 3 Oct goes.
   await from.fill('2026-10-04')

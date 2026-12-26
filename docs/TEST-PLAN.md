@@ -1104,7 +1104,7 @@ Cases marked **UAT** are also run in acceptance testing.
 
 **TC-QV-12 Rich-text cells as plain text** — Req QV-27 — L1 `query-view.test.mjs` ("rich-text values (Acceptance Criteria) show as text: tags removed, entities decoded, lines joined"; "rich text of any size becomes text in linear time; script and style blocks are dropped (KB-03, TC-QV-12)"); browser check with Azure DevOps mocked (a query with [Microsoft.VSTS.Common.AcceptanceCriteria] holding `<div><b>Given</b>…</div>`): the cell reads "Given … · When … · Then …" with no tags, the hover shows the same, the CSV holds the text; no page errors.
 
-**TC-QV-13 View notes behind Info** — Req QV-28 — browser check with Azure DevOps mocked (DP view, October, a Git save note): no info banners above the counts; the ⓘ Info next to "DP" lists "Month filter: by DDT Date in UTC." and the legend "DT = Design Transfer (DDT) · SFV = … · PRD = … · RPE = …"; a fetch error still shows as a banner; no page errors.
+**TC-QV-13 View notes behind Info** — Req QV-28 — browser check with Azure DevOps mocked (DP view, October, a Git save note): no info banners above the counts; the ⓘ Info next to "DP" lists "Month: DDT Date (UTC)." and the legend "DT = Design Transfer (DDT) · SFV = … · PRD = … · RPE = …"; a fetch error still shows as a banner; no page errors.
 
 **TC-QV-14 DP rows matched to the QMS-0025 board** — Req QV-29 — L1 `dp-board-match.test.mjs` ("DP row → QMS-0025: SourceProgram + Title, or Title alone when the board title has no SourceProgram"; "name and version must both match: another version or none on the board stays below 80%"; "no match at 80%: the closest item is kept as a hint; nothing in common is no match"; "a new Feature title maps back when it holds the Title; the service part drops the version"; "a Title unlike the PsName: the search combines PsName and Release, so the Feature Create Feature made is found"); browser check with Azure DevOps mocked (QMS-0025 board with a Feature and a User Story naming one DP row's Title, one DP row without a match): the matched row shows "Feature id n%" and "Story id n%" as links. The other shows "no match" and Create Feature, which opens the default Create Feature form (TC-QV-16). The CSV holds the "QMS-0025 match" column. No page errors. **UAT**
 
@@ -1301,7 +1301,7 @@ Cases marked **UAT** are also run in acceptance testing.
 - Expected (tiles as Releases, Completed, Supported):
   - Step 1: Show reads Selected month, PI, Date range, All months with Selected month chosen; Releases in November 2026 1, 1, 1; the table lists Vista.
   - Step 2: From 2026-11-01, To 2026-11-30; the same counts under “Releases in 1 Nov 2026 – 30 Nov 2026”.
-  - Step 3: “To is before From” shows until From is fixed; then Releases in 4 Oct 2026 – 31 Oct 2026 2, 2, 2; the table lists Cora and DoseNav; ⓘ “Period: 4 Oct 2026 – 31 Oct 2026 (28 days, both included), counted by the UTC day of each date”.
+  - Step 3: “To is before From” shows until From is fixed; then Releases in 4 Oct 2026 – 31 Oct 2026 2, 2, 2; the table lists Cora and DoseNav; ⓘ “Period: 4 Oct 2026 – 31 Oct 2026 (28 days, both included), by the UTC day of each date”.
   - Step 4: no iteration read in the network tab for Selected month and Date range, one once PI is chosen; the list shows “PI 2026.4 · 29 Sep 2026 – 8 Dec 2026”; Releases in PI 2026.4 3, 3, 3 with the three releases listed; ⓘ names its dates and October 2026, November 2026.
   - Step 5: PI is still chosen with the same counts.
   - Step 6: Date range 2026-09-29 – 2026-12-08 with 3, 3, 3.
@@ -2408,6 +2408,8 @@ browser check: the forms in light and dark mode at 1440 and 390 px.
 **TC-UI-72 Remember my tabs and filters** — Req UI-87, SET-18, MYD-08 — L1 `page-memory.test.mjs` ("UI-87: tabs and filters are remembered in the browser, or for the visit only when switched off (TC-UI-72)", "UI-87: only filters and periods follow the switch, never what a person made; no page remembers its tab on its own (TC-UI-72)"); E2E `shell.e2e.mjs` (TC-UI-72: on, Pulse Check opens on the tab used last; off, a refresh keeps it and a new visit starts on Releases).
 
 **TC-UI-73 Text not cut in fields and buttons** — Req UI-88, UI-43 — L1 `ui-control-height.test.mjs` ("UI-88: a field in a row of controls has no padding above or below its text; a long choice ends with … (TC-UI-73)"); E2E `ui-filter-rows.e2e.mjs` (the sweep of TC-UI-39 also measures on every page and tab that each field has room for its text, 1.35 × its font size) ; browser check: Admin → Feature setup → Setup per Epic, **＋ Add from templates…** reads whole; on Home the tiles' descriptions and links read whole.
+
+**TC-UI-74 Short help texts** — Req UI-89 — L1 `help-texts.test.mjs` ("UI-89: a help text has at most 60 words per paragraph or list item (TC-UI-74)", "UI-89, KB-410: no text shows program code instead of its value (TC-UI-74)", "UI-89: the check finds a long help text and raw code, and leaves placeholders alone (TC-UI-74)"). The first two read every source file; the last proves that the check finds both faults.
 
 **TC-UI-60 One Column options on every table** — Req UI-76, UI-08, UI-20, BKL-47 — **UAT** (UC-08, UC-14) — L1 `column-options.test.mjs` ("UI-76: the board's saved column list and a DataTable view open unchanged in Column options and come back the same (TC-UI-60)", "UI-76: DataTable and the QMS-0025 board use the one Column options pop-up; no Columns panel or second pop-up is left (TC-UI-60)", "UI-76: UI-STANDARDS §5 and the tables skill name Column options as the one building block (TC-UI-60)"; columns that no longer exist are dropped and new ones come last); E2E `column-options.e2e.mjs` ("TC-UI-60: the QMS-0025 board and the People list open the same Column options pop-up; a column hidden or shown there is kept after a reload").
 - Pre: the synthetic sample, the Tool Owner's rights.
@@ -7437,6 +7439,7 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | UI-86 | TC-UI-71 |
 | UI-87 | TC-UI-72 |
 | UI-88 | TC-UI-73 |
+| UI-89 | TC-UI-74 |
 | UI-82 | TC-UI-66 |
 | UI-83 | TC-UI-67 |
 | CI-01…04 | TC-INS-04, TC-CI-01 |

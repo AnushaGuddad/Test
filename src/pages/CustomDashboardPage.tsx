@@ -402,7 +402,7 @@ function ArrangeDialog({ blocks, sizeOf, onSize, tabs, sourceOf, onClose, onEdit
   ]
   return <>
     <Modal eyebrow="DASHBOARD · BLOCKS" title="Arrange the blocks" wide form={false} onClose={onClose}>
-      <p className="muted">KPI tiles are shown in this order above the tabs, charts and tables in this order on their tab, each at its width and height (everyone’s; a viewer may still resize a chart for themselves). Each change is saved to Git at once.</p>
+      <p className="muted">KPI tiles come first, then charts and tables per tab, in this order. Each change is saved for everyone at once.</p>
       <DataTable id="dashboard-blocks" groupFilter={false} columns={columns} rows={blocks} rowKey={(entry) => entry.id} status={`${blocks.length} of ${maxBlocks} blocks`} empty={<EmptyState title="No blocks yet." detail="Add one with ＋ Add block…" />} />
       <div className="modal-actions"><button type="button" className="ghost" onClick={onClose}>Close</button></div>
     </Modal>
@@ -477,7 +477,7 @@ function CopyBlockDialog({ block, targets, onCancel, onCopy }: { block: Dashboar
   const [error, setError] = useState('')
   return <Modal eyebrow="DASHBOARD · BLOCKS" title="Copy the block" onClose={() => { if (!busy) onCancel() }}>
     <form onSubmit={(event) => { event.preventDefault(); setBusy(true); setError(''); void onCopy(target).catch((failure: unknown) => { setBusy(false); setError(failure instanceof Error ? failure.message : String(failure)) }) }}>
-      <p>Copy <strong>{block.title}</strong> ({blockTypeLabel(block.type)}) with its settings and data source to a dashboard you may build. The copy is saved to that dashboard’s file in Git at once; it goes on the tab of the same name, else on the first tab.</p>
+      <p>Copy <strong>{block.title}</strong> ({blockTypeLabel(block.type)}) to a dashboard you may build. It is saved at once, on the tab of the same name, else on the first tab.</p>
       <label>Copy to
         <select aria-label="Copy to" value={target} disabled={busy} onChange={(event) => setTarget(event.target.value)}>
           {targets.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
@@ -509,7 +509,7 @@ function RemoveDashboardDialog({ page, blocks, path, pageFile, onCancel, onRemov
   const remove = async () => { setBusy(true); setError(''); try { await onRemove() } catch (failure) { setError(failure instanceof Error ? failure.message : String(failure)); setBusy(false) } }
   return <Modal eyebrow={`PAGES & MENU · ${page.name.toUpperCase()}`} title="Delete the On-Demand Dashboard" onClose={() => { if (!busy) onCancel() }}>
     <form onSubmit={(event) => { event.preventDefault(); void remove() }}>
-      <p>Delete the On-Demand Dashboard <strong>{page.name}</strong> with its {blocks} block{blocks === 1 ? '' : 's'}, for everyone? Its files {pageFile} and {path} are deleted from Git; their history stays in GitHub. The table pages and hours it shows are not changed.</p>
+      <p>Delete the On-Demand Dashboard <strong>{page.name}</strong> with its {blocks} block{blocks === 1 ? '' : 's'}, for everyone? {pageFile} and {path} are deleted; Git keeps their history. The pages and hours it shows do not change.</p>
       {error && <Notice tone="error">{error}</Notice>}
       <div className="modal-actions"><button type="button" className="ghost" disabled={busy} onClick={onCancel}>Cancel</button><button className="danger-button" disabled={busy}>{busy ? 'Deleting…' : 'Delete On-Demand Dashboard'}</button></div>
     </form>

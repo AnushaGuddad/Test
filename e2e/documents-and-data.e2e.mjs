@@ -731,7 +731,7 @@ test('TC-QV-43: every Release page has the source bar, counts, Releases | Source
   await page.getByRole('menuitem', { name: 'About this source…' }).click()
   const about = page.getByRole('dialog', { name: 'About this source' })
   assert.match(await text(about), /RELEASE PAGE · Digital Platform/i, 'About: the eyebrow names the page')
-  assert.match(await text(about), / · fetched .*Month filter: by DDT Date in UTC.*items fetched/, 'About: source · fetched, then the details')
+  assert.match(await text(about), / · fetched .*Month: DDT Date \(UTC\).*items fetched/, 'About: source · fetched, then the details')
   await about.getByRole('button', { name: 'Close', exact: true }).last().click()
   await about.waitFor({ state: 'detached' })
   // (4) DP: its query's rows are the releases — Select first (bulk Create Features), the QMS-0025 match last.

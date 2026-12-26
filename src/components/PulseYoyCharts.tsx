@@ -98,7 +98,7 @@ export function PeriodMonthlyPanel({ data, table: tableTitle, labelsKey, note, p
   return <Panel className="pulse-yoy" title={title} info={<ul>
     <li>Line chart. Per month, the Completed releases of {shown?.label} and of {names(others)} over the streams counted — the releases of the table “{tableTitle}” above, counted as it counts them.</li>
     {periods.map((line) => <li key={line}>{line}</li>)}
-    <li>Each release counts once, in the latest month of its period it is counted in (the Month column of Download (Excel)), so the months of each line add up to that period's Total (the Total row of the Table view).</li>
+    <li>Each release counts once, in its latest month of the period, so the months of a line add up to its Total.</li>
     {namesDiffer(data) && <li>Month by position: the first month of each period above the first, and so on; the tooltip and the Table view name each period's month.</li>}
     {compared && !compared.why && <li>Change: the difference and its percentage of {compared.label}; “—” when {compared.label} has 0 in the month.</li>}
     {data.running && <li>{shown?.label}'s line stops at the current month.</li>}

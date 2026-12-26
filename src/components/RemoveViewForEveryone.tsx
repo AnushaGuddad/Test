@@ -42,7 +42,7 @@ export function RemoveViewForEveryone({ view, mode, git, azure, consequence, onC
 
   return <Modal title={`${verb} “${name}” for everyone?`} eyebrow="SETTINGS · SHARED SETUP" onClose={() => { if (!busy) onClose() }}>
     <form className="remove-for-everyone" onSubmit={(event) => { event.preventDefault(); void run() }}>
-      <p>This affects <strong>everyone who uses the shared setup in Git ({repository})</strong> — the app cannot tell how many people that is. At their next start every browser and desktop app removes “{name}” with its saved data, also where someone changed it.</p>
+      <p>This affects <strong>everyone who uses the shared setup in Git ({repository})</strong>. “{name}” and its saved data are removed at their next start, also where someone changed it.</p>
       {consequence && consequence.length > 0 && <Notice tone="warning"><strong>What this changes for its stream</strong><ul className="role-consequences">{consequence.map((line) => <li key={line}>{line}</li>)}</ul></Notice>}
       <ul>
         <li>The shared setup in Git (azure-views.json) no longer lists it, and it is marked removed (azure-views-removed.json).</li>

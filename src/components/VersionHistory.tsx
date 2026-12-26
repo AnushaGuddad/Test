@@ -29,7 +29,7 @@ export function VersionHistory({ source }: { source: string }) {
     <input type="search" placeholder="Search…" aria-label="Search the version history" value={text} onChange={(event) => setText(event.target.value)} />
     <button type="button" className="ghost" onClick={() => { setChosen([]); setText('') }}>Reset filters</button>
   </div>
-  return <TablePanel title="Version history" info="Every version of this build's app, newest first: one row per release with its date, the kinds of its changes, the changes (their titles; search and Export use the full text), its author and its pull request. Read from docs/RELEASE-NOTES.md (Release notes), written by CI for each merged change." count={`${shown.length} of ${rows.length} versions`}>
+  return <TablePanel title="Version history" info="Every version, newest first, with its changes, author and pull request." count={`${shown.length} of ${rows.length} versions`}>
     <DataTable id="version-history" columns={columns} rows={shown} toolbar={toolbar} rowKey={(row) => row.version} exportName="Version history" defaultSort={{ id: 'version', desc: true }} empty={rows.length ? 'No version matches the filters.' : 'No release notes in this build.'} />
   </TablePanel>
 }

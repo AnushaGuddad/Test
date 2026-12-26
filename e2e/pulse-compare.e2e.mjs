@@ -53,7 +53,7 @@ test('TC-QV-92: Pulse Check → Month keeps Completed and Supported; Quarter —
   await page.getByRole('tab', { name: /^Releases ·/ }).click()
   const monthPanel = panelOf(page, /^Completed and Supported · Oct 2026 vs Sep 2026/)
   await monthPanel.waitFor()
-  assert.match(await infoText(page, monthPanel), /The month counts as the Quarter, Half-year and Year views count it/)
+  assert.match(await infoText(page, monthPanel), /The month can differ from this tab: Windchill releases are Completed here/)
 
   await page.locator('.pulse-period select').first().selectOption('quarter')
   // QV-129: the Quarter view compares in the two line charts — Completed releases per month and their running total.
