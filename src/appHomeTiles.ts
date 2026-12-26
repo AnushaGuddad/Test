@@ -1,4 +1,6 @@
 import { pageTabList, type PageTabEntry } from './pageTabList'
+import type { PinnedEntry } from './pinnedEntries'
+import type { RoleHome } from './roleHome'
 import { menuLabel, pageMeta, type Page } from './pages/registry'
 import { cardPages, cardTexts, type HomeCard } from './homeCards'
 import { visibleTiles, type HomeLink, type HomeTile } from './homeTiles'
@@ -19,10 +21,10 @@ export interface HomeTilesInput {
   allowed: (id: Page) => boolean; setPage: (next: Page) => void; access: Access; azure: AzureWorkspace; my: MyWork; onDemand: OnDemandStore; menu: MenuLayoutStore
   windchillViews: WindchillWorkspace['views']; views: BacklogView[]; timeWriting: BacklogView; customGroups: ReturnType<typeof menuGroups>
   openView: (id: string) => void; openConnection: () => void; openWindchill: (id: string, stream?: string) => void; openSettings: (asked: SettingsTab, askedSection?: string) => void
-  addedLinks: (groupId: string) => HomeLink[]
+  addedLinks: (groupId: string) => HomeLink[]; pinnedEntry: (id: string) => PinnedEntry | undefined; ownPins: string[]; ownCards: string[]; roleHome: RoleHome
 }
 
-export function homeTilesOf({ allowed, setPage, access, azure, my, onDemand, menu, windchillViews, views, timeWriting, customGroups, openView, openConnection, openWindchill, openSettings, addedLinks, openPageTab, tabAllowed }: HomeTilesInput) {
+export function homeTilesOf({ allowed, setPage, access, azure, my, onDemand, menu, windchillViews, views, timeWriting, customGroups, openView, openConnection, openWindchill, openSettings, addedLinks, openPageTab, tabAllowed, pinnedEntry, ownPins, ownCards, roleHome }: HomeTilesInput) {
   // NAV-43: the Home tiles — one per area, each with links to its pages; only what the viewer may open.
   const pageLink = (id: Page, note?: string): HomeLink[] => allowed(id) && !pageMeta(id).hidden ? [{ key: id, label: menuLabel(id), icon: pageMeta(id).icon, open: () => setPage(id), ...(note ? { note } : {}), tabs: pageTabList.filter((entry) => entry.page === id && tabAllowed(entry)).map((entry) => ({ key: `${id}:${entry.tab}`, label: `${menuLabel(id)} → ${entry.label}`, icon: '→', open: () => openPageTab(id, entry.tab) })) }] : []
   const tileOf = (tile: Omit<HomeTile, 'open'> & { open?: () => void }): HomeTile | null => tile.open ? { ...tile, open: tile.open } : tile.links.length ? { ...tile, open: tile.links[0].open } : null
@@ -73,9 +75,15 @@ export function homeTilesOf({ allowed, setPage, access, azure, my, onDemand, men
   const homeTiles = visibleTiles(ordered)
   // NAV-106: the lead cards — the most important pages of the person's roles, whatever menu group they are in; a page
   // hidden in the menu (PGB-45) gets no card.
-  const homeCards = cardPages(access.rights.roles, (id) => allowed(id) && !pageMeta(id).hidden && !builtInHidden(menu.layout, id)).map((id): HomeCard => ({
-    page: id, name: id === 'board' ? timeWriting.name : id === 'admin' ? 'Admin' : menuLabel(id), text: cardTexts[id]!,
-    open: () => id === 'board' ? openView(timeWriting.id) : id === 'admin' ? openSettings('home') : setPage(id),
-  }))
+  // NAV-108: a page the person pinned gets a card too, also an added page or a Release Details entry (its menu sign, no figure).
+  const cardOf = (key: string): HomeCard | null => {
+    if (key === 'home') return null
+    if (key === 'board') return allowed('board') ? { key, name: timeWriting.name, text: cardTexts.board!, open: () => openView(timeWriting.id) } : null
+    if (key === 'admin') return { key, name: 'Admin', text: cardTexts.admin!, open: () => openSettings('home') }
+    const entry = pinnedEntry(key), text = cardTexts[key as Page]
+    if (!entry || (!key.includes(':') && builtInHidden(menu.layout, key))) return null
+    return { key, name: entry.label, text: text ?? { lead: entry.label, detail: key.includes(':') ? entry.group : pageMeta(key as Page).detail }, ...(text ? {} : { symbol: entry.icon }), open: entry.open }
+  }
+  const homeCards = (near: boolean) => cardPages({ roles: access.rights.roles, setup: roleHome, pins: ownPins, own: ownCards, near, can: (key) => Boolean(cardOf(key)) }).map((key) => cardOf(key)!)
   return { homeTiles, homePageButtons, homeCards }
 }

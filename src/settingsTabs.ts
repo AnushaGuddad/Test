@@ -75,6 +75,8 @@ export const adminSections: Record<AdminTab, AdminSection[]> = {
   pages: [
     // PGB-12: shown to everyone; who may change what is shown there, disabled with the reason.
     { key: 'menu', label: 'Menu groups & pages', scope: 'everyone', actions: [{ label: 'Manage menu groups & pages', needs: ['pages.manage'] }] },
+    // NAV-109: the Home cards and the pinned pages of each access role.
+    { key: 'rolehome', label: 'Home & pins per role', scope: 'everyone', actions: [{ label: 'Edit Home & pins per role', needs: ['layout.defaults'] }], needs: ['layout.defaults'] },
     { key: 'pack', label: 'Monthly pack', scope: 'everyone', actions: 'catalogue', needs: ['pack.setup'] },
     // BRD-02: the team's broadcasts — only for the holders of broadcast.manage (Tool Owner and Admin by default).
     { key: 'broadcasts', label: 'Broadcasts', viewLabel: 'List broadcasts', scope: 'everyone', actions: [{ label: '＋ Add broadcast…', needs: ['broadcast.manage'], launch: 'broadcastDraft' }], needs: ['broadcast.manage'] },

@@ -93,7 +93,7 @@
 <path d="M875 655C920 655 900 110 935 110" fill="none" stroke="#4f46e5" stroke-width="3"/>
 <path d="M1125 110C1145 110 1145 90 1165 90" fill="none" stroke="#4f46e5" stroke-width="1.5"/>
 <text class="part" x="1171" y="88" font-size="14" font-weight="700" fill="#1d2939">Home</text>
-<text x="1171" y="104" font-size="12" fill="#526070">Lead cards per role, every page · NAV</text>
+<text x="1171" y="104" font-size="12" fill="#526070">Lead cards per role, pins and own choice; every page · NAV</text>
 <path d="M1125 110C1145 110 1145 130 1165 130" fill="none" stroke="#4f46e5" stroke-width="1.5"/>
 <text class="part" x="1171" y="128" font-size="14" font-weight="700" fill="#1d2939">Backlogs</text>
 <text x="1171" y="144" font-size="12" fill="#526070">Epics, Features, stories, Tasks · BKL, ACT</text>

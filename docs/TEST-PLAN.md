@@ -411,15 +411,37 @@ Cases marked **UAT** are also run in acceptance testing.
 
 **TC-NAV-71 Every tab found by name** — Req NAV-105, UI-63, ADM-03, NAV-44 — L1 `page-tab-list.test.mjs` ("UI-63, NAV-105: the list of page tabs names the tabs the pages draw (TC-NAV-71)", "NAV-105: Search and Home find a tab by its name; Setup of PI Review needs its right (TC-NAV-71)"); E2E `admin-seven-pages.e2e.mjs` ("TC-SET-13: …": Ctrl K "monthly pack slides" and "workload" open Pulse Check and Team Capacity on that tab); browser check: Home, search "monthly pack" → Pulse Check → Monthly pack; Ask the app "open known issues".
 
-**TC-NAV-72 Lead cards on Home per role, with live figures** — Req NAV-106, NAV-107, NAV-42 — **UAT** — L1 `home-cards.test.mjs` ("NAV-106: the cards follow the roles, most important first; only pages the person may open, at most five (TC-NAV-72)", "NAV-106: each role's cards have words and an icon, and name a page of the app (TC-NAV-72)", "NAV-107: a card's figure is the figure of its page; no loaded data, no figure (TC-NAV-72)"); E2E `shell.e2e.mjs` ("TC-NAV-72: Home leads with the pages of the person's role and their live figures; a search hides the cards")
+**TC-NAV-72 Lead cards on Home per role, with live figures** — Req NAV-106, NAV-107, NAV-42 — **UAT** — L1 `home-cards.test.mjs` ("NAV-106: the cards follow the roles, most important first; only pages the person may open, at most seven (TC-NAV-72)", "NAV-106: with the starting role rights every role gets seven cards (TC-NAV-72)", "NAV-106: each role's cards have words and an icon, and name a page of the app (TC-NAV-72)", "NAV-107: a card's figure is the figure of its page; no loaded data, no figure (TC-NAV-72)"); E2E `shell.e2e.mjs` ("TC-NAV-72: Home leads with the pages of the person's role and their live figures; a search hides the cards")
 - Steps:
   1. As a Team Member open Home; read the cards; press the large one.
   2. As a Scrum Master open Home; read the cards and the figures; open Team Capacity.
   3. Type a page name in the search of Home, then empty it.
 - Expected:
-  - Step 1: five cards, the large one reads Book my time and opens Time Writing. The greeting and the large card are readable (contrast at least 4.5:1) in the light and the dark theme.
-  - Step 2: the large card reads Check the backlog. Team Capacity shows the planned share, the people overloaded and the people with planning not completed, the same as the page.
+  - Step 1: seven cards, the large one reads Book my time and opens Time Writing. The greeting and the large card are readable (contrast at least 4.5:1) in the light and the dark theme.
+  - Step 2: the large card reads Check the backlog. The large card is on the left; two medium cards are beside it, with four small ones under them. Team Capacity shows the planned share, the people overloaded and the people with planning not completed, the same as the page.
   - Step 3: the cards go while there is a search text and come back after it.
+
+**TC-NAV-73 Home and pins per role** — Req NAV-108, NAV-109, NAV-110, MYD-07 — **UAT** — L1 `home-cards.test.mjs` ("NAV-108, NAV-109: the large card is the role's, own pins fill the next ones, an Admin's list replaces the built-in one (TC-NAV-73)", "NAV-109, NAV-110: the setup per role is read strictly, a role with empty lists is as built in, pins of several roles are joined (TC-NAV-73)"), `personal-views.test.mjs` ("NAV-110: the pins of the role apply until the person changes their own menu, also to nothing; Reset menu brings them back (TC-NAV-73)"); E2E `home-per-role.e2e.mjs` ("TC-NAV-73: the Tool Owner sets the Home cards and pins of a role; its people see them, and their own pins come first")
+- Steps:
+  1. As a Tool Owner open Admin → Pages & reports → Home & pins per role; **Edit…** Team Member; move a card up, add a card, add two pins (one the role may not open); **Save to Git**.
+  2. As a Team Member open Home.
+  3. Open Customize menu; pin another page; open Home.
+- Expected:
+  - Step 1: the page the role may not open says so. The list shows the new cards and pins.
+  - Step 2: the cards are in the order of step 1, the first one large. The menu shows the pin the role may open.
+  - Step 3: the large card stays; the page you pinned is next. The menu shows your own pins only.
+
+**TC-NAV-74 PI Review on Home only when it is near** — Req NAV-111 — L1 `home-cards.test.mjs` ("NAV-111: the PI review pages come from a role's list only while a review is near, then on the first medium card; an own pin always shows (TC-NAV-74)"); E2E `pi-review-reminder.e2e.mjs` ("TC-NAV-74: Home shows PI Review on the first medium card while the review is near, and not before")
+
+**TC-NAV-75 Customize Home** — Req NAV-112 — **UAT** — L1 `home-cards.test.mjs` ("NAV-112: the person's own cards replace those of the role; nothing left to show, the role's come back (TC-NAV-75)"); E2E `home-per-role.e2e.mjs` ("TC-NAV-75: a person chooses their own Home cards and their order; they survive a reload, and the cards of the role come back")
+- Steps:
+  1. On Home press **Customize Home…**; move the second card up; remove one; add Documentation; **Save**.
+  2. Reload the app.
+  3. Press **Customize Home…**, then **Use the cards of my role**.
+- Expected:
+  - Step 1: Home shows your cards in your order, the first one large.
+  - Step 2: they are the same.
+  - Step 3: the cards of your role are back.
 
 **TC-NAV-67 SharePoint and the KPI tracker removed** — Req NAV-101, DSK-02, DSK-17, GIT-28, MYD-30 — L1 `desktop-security.test.mjs` ("NAV-101: the desktop app has no SharePoint sign-in, download or channel left (TC-NAV-67)", "DSK-02, DSK-17: Windows sign-on is offered to Windchill only, and browser permissions are denied unless the app uses them (TC-NAV-67)"), `dashboard-sources.test.mjs` (a stored block over the KPI tracker is kept and named), `retired-data.test.mjs` (`kpi-tracker.json` offered for deletion) ; E2E `shell.e2e.mjs` ("TC-NAV-67: the KPI tracker page is gone; the menu and Customize menu do not name it")
 
@@ -2422,6 +2444,8 @@ browser check: the forms in light and dark mode at 1440 and 390 px.
 **TC-UI-73 Text not cut in fields and buttons** — Req UI-88, UI-43 — L1 `ui-control-height.test.mjs` ("UI-88: a field in a row of controls has no padding above or below its text; a long choice ends with … (TC-UI-73)"); E2E `ui-filter-rows.e2e.mjs` (the sweep of TC-UI-39 also measures on every page and tab that each field has room for its text, 1.35 × its font size) ; browser check: Admin → Feature setup → Setup per Epic, **＋ Add from templates…** reads whole; on Home the tiles' descriptions and links read whole.
 
 **TC-UI-74 Short help texts** — Req UI-89 — L1 `help-texts.test.mjs` ("UI-89: a help text has at most 60 words per paragraph or list item (TC-UI-74)", "UI-89, KB-410: no text shows program code instead of its value (TC-UI-74)", "UI-89: the check finds a long help text and raw code, and leaves placeholders alone (TC-UI-74)"). The first two read every source file; the last proves that the check finds both faults.
+
+**TC-UI-75 Saved settings as a list** — Req UI-90 — E2E `home-per-role.e2e.mjs` ("TC-UI-75: saved settings are a list — one line per setting, its Edit… at the right end; under each other on a narrow screen")
 
 **TC-UI-60 One Column options on every table** — Req UI-76, UI-08, UI-20, BKL-47 — **UAT** (UC-08, UC-14) — L1 `column-options.test.mjs` ("UI-76: the board's saved column list and a DataTable view open unchanged in Column options and come back the same (TC-UI-60)", "UI-76: DataTable and the QMS-0025 board use the one Column options pop-up; no Columns panel or second pop-up is left (TC-UI-60)", "UI-76: UI-STANDARDS §5 and the tables skill name Column options as the one building block (TC-UI-60)"; columns that no longer exist are dropped and new ones come last); E2E `column-options.e2e.mjs` ("TC-UI-60: the QMS-0025 board and the People list open the same Column options pop-up; a column hidden or shown there is kept after a reload").
 - Pre: the synthetic sample, the Tool Owner's rights.
@@ -7005,6 +7029,11 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | NAV-105 | TC-NAV-71 |
 | NAV-106 | TC-NAV-72 |
 | NAV-107 | TC-NAV-72 |
+| NAV-108 | TC-NAV-73 |
+| NAV-109 | TC-NAV-73 |
+| NAV-110 | TC-NAV-73 |
+| NAV-111 | TC-NAV-74 |
+| NAV-112 | TC-NAV-75 |
 | NAV-63 | TC-NAV-64 |
 | CON-01…03 | TC-CON-01 |
 | CON-04…08, CON-19 | TC-CON-02 |
@@ -7455,6 +7484,7 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | UI-87 | TC-UI-72 |
 | UI-88 | TC-UI-73 |
 | UI-89 | TC-UI-74 |
+| UI-90 | TC-UI-75 |
 | UI-82 | TC-UI-66 |
 | UI-83 | TC-UI-67 |
 | CI-01…04 | TC-INS-04, TC-CI-01 |
@@ -7490,7 +7520,7 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | MYD-04 | TC-MYD-01 |
 | MYD-05 | TC-MYD-02, TC-CON-110 |
 | MYD-06 | TC-MYD-03, TC-MYD-04 |
-| MYD-07 | TC-MYD-04, TC-MYD-18 |
+| MYD-07 | TC-MYD-04, TC-MYD-18, TC-NAV-73 |
 | MYD-08 | TC-MYD-04, TC-UI-17 |
 | MYD-09 | TC-MYD-03 |
 | MYD-10 | TC-MYD-05 |

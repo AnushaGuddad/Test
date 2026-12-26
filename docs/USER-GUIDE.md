@@ -218,7 +218,7 @@ You can look around before anything is connected.
 The app opens on **Home**. From top to bottom it shows:
 
 1. A greeting and the **search box**. It filters pages, streams and settings as you type.
-2. The **lead cards**: up to five pages that matter most for your role, the first one large.
+2. The **lead cards**: up to seven pages that matter most for your role: one large, two medium, four small.
 3. The buttons to record a risk, an improvement or an AI initiative.
 4. **Every page**, in one group per area. **+n more** shows the rest of a group.
 
@@ -227,6 +227,36 @@ You only see what your roles may open.
 #### Lead cards on Home
 
 The cards depend on your access role, for example *Book my time* for a Team Member, *Check team capacity* for a People Manager and *Check the backlog* for a Scrum Master. With several roles, the first card of each role comes first. Click a card to open its page. *NAV-106*
+
+#### Your pinned pages on Home
+
+Pin a page with **Customize menu**. It gets a card on Home, after the large card of your role. The order is the order of your pins. *NAV-108*
+
+#### Customize Home
+
+You can choose your own cards.
+
+1. On Home, press **Customize Home…**.
+2. Move a card with **↑ ↓**, remove it with **✕**, or add a page. The first card is large, the next two are medium.
+3. Press **Save**.
+
+Only you see this choice. **Use the cards of my role** brings back the cards of your role and your pins. *NAV-112*
+
+#### PI Review on Home when it is near
+
+PI Review and My PI Review have a card only when a PI review is near: by default from 10 days before the PI ends. Pin the page to see its card always. *NAV-111*
+
+#### Home cards per role
+
+In **Admin → Pages & reports → Home & pins per role**, press **Edit…** next to a role. Choose up to seven Home cards and their order, then **Save to Git**. Everyone with the role gets them, except a person who chose their own cards. **Use the built-in cards** undoes it. A page the role may not open is marked and is not shown. *NAV-109*
+
+#### Pins per role
+
+In the same pop-up, choose the pages pinned in the menu for the role. They apply until a person changes their own menu; **Reset menu** in Customize menu brings them back. *NAV-110*
+
+#### Saved settings as a list
+
+The Admin pages show saved settings as a list: the name, the value, and **Edit…** at the right end. *UI-90*
 
 #### Live figures on the cards
 
@@ -845,6 +875,7 @@ So a change is made once and shows on every page that uses hours, such as **Team
 Pages & reports is the Admin page for the menu, the added pages and what the team reads on every page.
 
 - **Menu groups & pages:** adds, hides, orders and deletes pages and groups (Admin → Pages & reports → Menu groups & pages).
+- **Home & pins per role:** what each role sees first on Home and in the menu.
 - **Monthly pack:** what feeds each line of the two slides.
 - **Broadcasts:** the notices at the top of every page.
 - **App address:** where the app lives, for when it moves.

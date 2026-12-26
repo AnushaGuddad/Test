@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { GitConflictError } from './gitStorage'
-import { emptyViews, parseViews, withDefaultEntries, personalViewsPath, serializeViews, viewsDefaultsPath, withDefaults, type MenuLayout, type PersonalViews, type SectionLayout } from './personalViews'
+import type { Role } from './access'
+import { parseRoleHome, roleHomeKey, rolePins, ownCardsKey, parseOwnCards, type RoleHome } from './roleHome'
+import { emptyViews, menuIsOwn, parseViews, withDefaultEntries, personalViewsPath, serializeViews, viewsDefaultsPath, withDefaults, type MenuLayout, type PersonalViews, type SectionLayout } from './personalViews'
 import type { GitStorage } from './useGitStorage'
 import { isPageFilter, remembersPages, saveVisitFilter, visitFilters } from './pageMemory'
 
@@ -11,7 +13,8 @@ const cacheKey = (email: string) => `demand-planning-views-v1:${email || 'local'
 const read = (key: string) => { try { return parseViews(localStorage.getItem(key)) } catch { return emptyViews() } }
 const write = (key: string, views: PersonalViews) => { try { localStorage.setItem(key, serializeViews(views)) } catch { /* Git keeps it */ } }
 
-export function usePersonalViews(git: GitStorage, myEmail: string) {
+// roles: the person's access roles (their default pins, NAV-110); asRole: View as a role shows the role's defaults, not my menu.
+export function usePersonalViews(git: GitStorage, myEmail: string, roles: readonly Role[] = [], asRole = false) {
   const email = personalViewsPath(myEmail) ? myEmail.trim().toLowerCase() : ''
   const [mine, setMine] = useState<PersonalViews>(() => read(cacheKey(email)))
   const [defaults, setDefaults] = useState<PersonalViews>(() => read(cacheKey('defaults')))
@@ -63,16 +66,19 @@ export function usePersonalViews(git: GitStorage, myEmail: string) {
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
 
   // The defaults file is read fresh first, so the other defaults in it are kept (GIT-17 merges a save in between).
-  const saveDefaults = async (changes: Record<string, unknown>, message: string) => {
+  // changes may be made from the fresh setup per role (NAV-109), so another role changed meanwhile is kept.
+  const saveDefaults = async (asked: Record<string, unknown> | ((current: RoleHome) => Record<string, unknown>), message: string) => {
     const fresh = await readViewsDefaults()
     const current = fresh.text != null ? parseViews(fresh.text) : defaults
+    const changes = typeof asked === 'function' ? asked(parseRoleHome(current.filters[roleHomeKey])) : asked
     const text = serializeViews(withDefaultEntries(current, changes))
     const saved = await git.writeViewsDefaults(text, message)
     const parsed = parseViews(saved.text)
     setDefaults(parsed); write(cacheKey('defaults'), parsed)
     return saved
   }
-  const views = withDefaults(mine, defaults)
+  const roleHome = parseRoleHome(defaults.filters[roleHomeKey])
+  const views = withDefaults(asRole ? { ...mine, menu: { pinned: [], hidden: [] } } : mine, defaults, rolePins(roleHome, roles))
   return {
     views, note, inGit: Boolean(connected && !readOnly && email), who: email,
     reload: () => { if (!timer.current) setReads((count) => count + 1) },
@@ -82,6 +88,12 @@ export function usePersonalViews(git: GitStorage, myEmail: string) {
     defaultSections: (page: string): SectionLayout | undefined => defaults.sections[page],
     resetSections: (page: string) => change((current) => { const sections = { ...current.sections }; delete sections[page]; return { ...current, sections } }),
     menu: views.menu,
+    // NAV-109, NAV-110: the pages the person pinned themself, and what an Admin set per role.
+    ownPins: !asRole && menuIsOwn(mine.menu) ? mine.menu.pinned : [],
+    roleHome,
+    // NAV-112: the person's own Home cards; an empty list brings back those of the role.
+    ownCards: asRole ? [] : parseOwnCards(mine.filters[ownCardsKey]),
+    setOwnCards: (cards: string[]) => change((current) => { const filters = { ...current.filters }; if (cards.length) filters[ownCardsKey] = cards; else delete filters[ownCardsKey]; return { ...current, filters } }),
     setMenu: (menu: MenuLayout) => change((current) => ({ ...current, menu })),
     filter: <T,>(page: string, check: (value: unknown) => T | undefined): T | undefined => check(forVisit(page) ? visit[page] ?? defaults.filters[page] : views.filters[page]),
     setFilter: (page: string, value: unknown) => forVisit(page) ? (saveVisitFilter(page, value), setVisit((current) => ({ ...current, [page]: value }))) : change((current) => ({ ...current, filters: { ...current.filters, [page]: value } })),
@@ -98,7 +110,10 @@ export function usePersonalViews(git: GitStorage, myEmail: string) {
     // Admins: my sections and menu become everyone's default (filters stay personal). GIT-17: queued and merged with a
     // default saved by someone else in between (per page; the later save wins for a page both changed).
     saveAsDefault: async () => {
-      const text = serializeViews({ ...emptyViews(), sections: views.sections, menu: views.menu })
+      // The other defaults in the file (views for everyone, Home and pins per role) are read fresh and kept.
+      const fresh = await readViewsDefaults()
+      const menu = menuIsOwn(mine.menu) ? mine.menu : defaults.menu
+      const text = serializeViews({ ...emptyViews(), sections: views.sections, menu: { pinned: menu.pinned, hidden: menu.hidden }, filters: parseViews(fresh.text).filters })
       const saved = await git.writeViewsDefaults(text, `Default views from ${email || 'an admin'}`)
       const parsed = parseViews(saved.text)
       setDefaults(parsed); write(cacheKey('defaults'), parsed)

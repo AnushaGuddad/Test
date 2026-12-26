@@ -469,6 +469,9 @@ table.resizable.wrap th,table.resizable.wrap td{white-space:pre-wrap;overflow-wr
 .layout-editor ol{margin:0;padding-left:1.4em;display:grid;gap:6px}
 .layout-editor li{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .layout-editor li .ghost{padding:3px 9px}
+/* NAV-109: Home and pins per role — the ordered pages of a role */
+.role-pages{display:grid;gap:10px;margin:0 0 18px;padding:0;border:0;min-width:0}.role-pages legend{padding:0;font-size:14px;font-weight:700}.role-pages ol{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.role-pages li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:6px 10px;border:1px solid var(--line);border-radius:8px}.role-pages li>span:first-child{flex:1 1 200px;min-width:0}.role-pages>.text-button{justify-self:start}.role-home-row{display:grid;gap:4px}
 .layout-section{display:grid;gap:18px}
 .nav-pinned .nav-group{cursor:default}
 
@@ -830,7 +833,7 @@ kbd{font-size:11px;border:1px solid var(--accent-line);border-radius:4px;padding
 .home-art{position:absolute;right:0;top:0;height:100%;width:46%;opacity:.28;fill:none;stroke:var(--teal-light);stroke-width:2;pointer-events:none}
 .home-greeting{position:relative;min-width:0}.home-hello{margin:0;font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.25}.home-sub{margin:4px 0 0;font-size:14px;color:var(--sidebar-text)}
 .home-search{position:relative;flex:0 1 400px;min-width:min(240px,100%)}.home-search input{width:100%;min-height:42px;padding:8px 14px}
-.home-cards{display:grid;grid-template-columns:1.25fr 1fr 1fr;grid-auto-rows:minmax(132px,auto);gap:16px}
+.home-cards{display:grid;grid-template-columns:1.35fr repeat(4,minmax(0,1fr));grid-auto-rows:minmax(128px,auto);gap:14px}
 .home-card{display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-width:0;padding:16px 18px;border:1px solid var(--card-border);border-radius:14px;background:var(--surface);color:var(--text);text-align:left;cursor:pointer;transition:border-color .15s ease,box-shadow .15s ease}
 .home-card:hover{border-color:var(--accent-line);box-shadow:var(--card-shadow-hover)}
 .home-card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -845,6 +848,16 @@ kbd{font-size:11px;border:1px solid var(--accent-line);border-radius:4px;padding
 .home-card-lead .home-card-title{font-size:24px;letter-spacing:-.02em}.home-card-lead .home-card-line{font-size:14px;color:inherit}
 .home-card-lead .home-card-icon{width:42px;height:42px;background:color-mix(in srgb,currentColor 16%,transparent);color:inherit}
 .home-card-lead .home-chip{background:var(--surface);color:var(--accent-text)}
+.home-card-sign{font-size:16px}
+/* NAV-106: one large card, two medium, four small; with fewer cards the last ones fill the row */
+.home-card-medium{grid-column:span 2;border-color:var(--accent-line);background:var(--accent-soft)}
+.home-card-medium .home-card-title{font-size:20px}.home-card-medium .home-card-line{font-size:14px}.home-card-medium .home-card-icon{background:var(--surface)}
+.home-card-small{padding:14px;gap:10px}.home-card-small .home-card-title{font-size:14px;overflow-wrap:anywhere}
+.home-card-small .home-card-icon{width:30px;height:30px}.home-card-small .home-chip{font-size:11px}
+.home-card-small .home-card-line{display:-webkit-box;overflow:hidden;font-size:12px;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.home-card:last-child:nth-child(6),.home-card:nth-child(4):nth-last-child(2),.home-card:last-child:nth-child(5){grid-column:span 2}.home-card:last-child:nth-child(4),.home-card:last-child:nth-child(2){grid-column:span 4}
+.home-card-lead:nth-last-child(-n+3){grid-row:auto}.home-card-lead:only-child{grid-column:1/-1}
+.home-customize{margin-left:auto}
 .home-progress{appearance:none;width:100%;height:8px;margin:10px 0 6px;border:0;border-radius:4px;overflow:hidden;background:color-mix(in srgb,currentColor 24%,transparent);color:inherit}
 .home-progress::-webkit-progress-bar{background:transparent}.home-progress::-webkit-progress-value{background:currentColor;border-radius:4px}.home-progress::-moz-progress-bar{background:currentColor;border-radius:4px}
 .home-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
@@ -864,7 +877,8 @@ kbd{font-size:11px;border:1px solid var(--accent-line);border-radius:4px;padding
 .home-link-icon{flex:none;width:14px;text-align:center}
 .home-empty{text-align:center;padding:24px}
 .nav-home{margin-bottom:4px}
-@media(max-width:900px){.home-cards{grid-template-columns:1fr 1fr}.home-card-lead{grid-column:1/-1;grid-row:auto}}
+@media(max-width:1250px){.home-cards{grid-template-columns:repeat(4,minmax(0,1fr))}.home-card-lead{grid-column:1/-1;grid-row:auto}}
+@media(max-width:700px){.home-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.home-card.home-card-medium{grid-column:1/-1}.home-card:nth-child(4):nth-last-child(2),.home-card:last-child:nth-child(5){grid-column:auto}.home-card:last-child:nth-child(4),.home-card:last-child:nth-child(6){grid-column:1/-1}}
 @media(max-width:560px){.home-head{padding:20px}.home-search{flex:1 1 100%}.home-cards{gap:10px}.home-card{padding:14px}.home-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px;padding:14px 10px}}
 .home-link{gap:4px;padding:0 10px;font-weight:600;max-width:100%}.home-link-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .home-link-icon{font-size:11px;opacity:.75}.home-link-note{opacity:.7;border-style:dashed}.home-link-more{font-weight:600;opacity:.85}
@@ -1321,7 +1335,13 @@ tbody tr.tvl-hl-red td{background:var(--hl-red-bg)}tbody tr.tvl-hl-red td:first-
 .setting-back{margin:0 0 8px}
 .setting-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 10px}.setting-head h3{margin:0 0 4px;font-size:14px;color:var(--heading)}.setting-head p{margin:0;font-size:12px}.setting-head .text-button{white-space:nowrap}
 .setting-editor{display:grid;gap:10px}.setting-editor label{display:grid;gap:4px}.setting-editor p{margin:0;font-size:13px}
-.settings-summary .summary-edit{display:flex;margin-top:6px;padding:3px 9px;min-height:0}
+/* UI-90: saved settings are a list — one line per setting: its name, its value, its own action at the right end */
+.settings-summary{container-type:inline-size;margin:0 0 14px;border-top:1px solid var(--line-soft)}
+.settings-summary>div{display:grid;grid-template-columns:minmax(140px,240px) minmax(0,1fr);gap:4px 24px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line-soft)}
+.settings-summary dt{font-size:13px;font-weight:600;color:var(--text-2);overflow-wrap:anywhere}
+.settings-summary dd{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;min-width:0;margin:0;font-size:13px;line-height:1.5;color:var(--text);overflow-wrap:anywhere}
+.settings-summary dd>.summary-value{flex:1 1 200px;min-width:0}.settings-summary dd>button{flex:none;align-self:center;padding:3px 9px;min-height:0}
+@container(max-width:460px){.settings-summary>div{grid-template-columns:minmax(0,1fr)}}
 .page-settings-body .panel{box-shadow:none}
 /* PIR-58…PIR-62: the Meeting presentation settings — the accent swatch of the summary and the editor (the title slide
    preview beside the content settings). */

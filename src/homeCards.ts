@@ -1,29 +1,37 @@
 import type { Role } from './access.ts'
 import type { Page } from './pages/registry.ts'
+import { maxCards, roleOrder, type RoleHome } from './roleHome.ts'
 
-// NAV-106, NAV-107: the lead cards of Home. The most important pages of the person's roles come first, whatever menu group
-// they are in; every other page stays in the quiet groups under them.
-export const maxCards = 5
-
+// NAV-106…NAV-111: the cards of Home — one large, two medium, four small. The large one is the most important page of
+// the person's roles, whatever menu group it is in; the others are the pages the person pinned, then the rest of the roles'
+// lists. An Admin may set the list of a role (roleHome.ts). Every other page stays in the quiet groups under them.
 // Per role, most important first. The first page is the role's lead card.
 export const rolePages: Record<Role, Page[]> = {
-  'People Manager': ['teamcapacity', 'pulse', 'pireview', 'people', 'activities'],
-  'Product Owner': ['pireview', 'board', 'health', 'pulse', 'teamcapacity'],
-  'Scrum Master': ['health', 'board', 'bulk', 'teamcapacity', 'mywork'],
-  'Tool Owner': ['teamcapacity', 'admin', 'pulse', 'health', 'activities'],
-  Admin: ['teamcapacity', 'admin', 'pulse', 'health', 'activities'],
-  'Team Member': ['activities', 'mywork', 'bulk', 'mypireview', 'mydash'],
+  'People Manager': ['teamcapacity', 'pulse', 'pireview', 'people', 'activities', 'mywork', 'risks'],
+  'Product Owner': ['pireview', 'board', 'health', 'pulse', 'teamcapacity', 'risks', 'improvements'],
+  'Scrum Master': ['health', 'board', 'bulk', 'teamcapacity', 'mywork', 'pireview', 'pulse'],
+  'Tool Owner': ['teamcapacity', 'admin', 'pulse', 'health', 'activities', 'pireview', 'board'],
+  Admin: ['teamcapacity', 'admin', 'pulse', 'health', 'activities', 'pireview', 'board'],
+  'Team Member': ['activities', 'mywork', 'bulk', 'mypireview', 'mydash', 'board', 'risks'],
 }
-const fillPages: Page[] = ['risks', 'docs']
-// The order in which the roles of a person with several roles lead.
-export const roleOrder = Object.keys(rolePages) as Role[]
+const fillPages: Page[] = ['risks', 'improvements', 'initiatives', 'docs']
+// NAV-111: the pages of the PI review; from a role's list they get a card only while a PI review is near.
+export const reviewPages: readonly string[] = ['pireview', 'mypireview']
 
-/** The pages of the cards: the first page of each role held, then the rest of each role's list; only pages the person
- * may open, each once, at most five. Too few (or no role): filled from the Team Member's list, then Risks and Documentation. */
-export function cardPages(roles: readonly Role[], allowed: (page: Page) => boolean): Page[] {
-  const lists = roleOrder.filter((role) => roles.includes(role)).map((role) => rolePages[role].filter(allowed))
-  const wanted = [...lists.flatMap((list) => list.slice(0, 1)), ...lists.flat(), ...[...rolePages['Team Member'], ...fillPages].filter(allowed)]
-  return [...new Set(wanted)].slice(0, maxCards)
+export interface CardChoice { roles: readonly Role[]; setup?: RoleHome; pins?: readonly string[]; near?: boolean; own?: readonly string[]; can: (key: string) => boolean }
+/** The pages of the cards, the large one first, then the two medium ones; only pages the person may open, each once, at most
+ * seven. Too few (or no role): filled from the Team Member's list, then the records and Documentation. */
+export function cardPages({ roles, setup = {}, pins = [], near = false, own = [], can }: CardChoice): string[] {
+  const ok = (key: string) => can(key) && (near || !reviewPages.includes(key))
+  // NAV-112: the person's own choice stands alone, unless nothing of it can be shown.
+  const chosen = own.filter(ok)
+  if (chosen.length) return [...new Set(chosen)].slice(0, maxCards)
+  const lists = roleOrder.filter((role) => roles.includes(role)).map((role) => (setup[role]?.cards.length ? setup[role].cards : rolePages[role]).filter(ok))
+  const wanted = [...new Set([...lists.flatMap((list) => list.slice(0, 1)), ...lists.flat(), ...[...rolePages['Team Member'], ...fillPages].filter(ok)])]
+  const large = wanted.slice(0, 1)
+  // A review that is near takes the first medium card, unless it is the large one already.
+  const review = near && !reviewPages.includes(large[0]) ? wanted.filter((key) => reviewPages.includes(key)).slice(0, 1) : []
+  return [...new Set([...large, ...review, ...pins.filter(can), ...wanted])].slice(0, maxCards)
 }
 
 // The words and the icon (24 × 24 line drawing) of a card. lead: its title as the large first card.
@@ -41,10 +49,13 @@ export const cardTexts: Partial<Record<Page, CardText>> = {
   board: { lead: 'Plan the backlog', detail: 'Epics, Features, User Stories and Tasks.', icon: 'M4 6h16M8 12h12M12 18h8' },
   health: { lead: 'Check the backlog', detail: 'Old Sprints, missing DoD and unassigned work.', icon: 'M12 3l8 3v6c0 5-3.500 8-8 9c-4.500-1-8-4-8-9V6zM9 12l2 2l4-4' },
   risks: { lead: 'Follow the risks', detail: 'Every risk recorded, with who recorded it.', icon: 'M6 21V4h11l-2 4l2 4H6' },
+  improvements: { lead: 'Improve how we work', detail: 'Every improvement recorded, with who recorded it.', icon: 'M4 17l6-6l4 4l6-8M15 7h5v5' },
+  initiatives: { lead: 'Follow the AI initiatives', detail: 'Every AI initiative: its tool, status and benefit.', icon: 'M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z' },
   docs: { lead: 'Read the documents', detail: 'User guide, requirements and test plan.', icon: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7' },
   admin: { lead: 'Set up the app', detail: 'Streams, people, capacity, pages and history.', icon: 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 0 0 0-5M8 14.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 0 0 0-5' },
 }
-export interface HomeCard { page: Page; name: string; text: CardText; open: () => void }
+// symbol: the menu's sign of a page without a drawing (an added page, a Release Details entry).
+export interface HomeCard { key: string; name: string; text: Omit<CardText, 'icon'> & { icon?: string }; symbol?: string; open: () => void }
 // What a card shows from the loaded data; nothing while the data is not loaded (never a false zero).
 export interface HomeFigure { chip?: string; warn?: boolean; line?: string; done?: number; of?: number }
 export type HomeFigures = Partial<Record<Page, HomeFigure>>
