@@ -10,6 +10,7 @@ Update the documents **in the same commit / pull request** as the code, never as
 - `docs/UAT-PLAN.md`: when a case is marked **UAT**, or a UAT case is retired.
 - `README.md`: the user-facing description of the feature.
 - **A change note** `docs/changes/<name>.md` (see `docs/changes/README.md`): front matter `bump: major | minor | patch` (major: breaks data, shared setup or the way users work; minor: feature; patch: fix, dependency update, docs), then the release-notes text with the requirement IDs. Do **not** change the version in `package.json` or the top of `docs/RELEASE-NOTES.md`, and do not write the PR number: after the merge CI's release commit sets the version, writes the entry with the PR number and regenerates the SWBOM and the matrix (CI-09, CI-11); CI fails a pull request without a note or with a changed version. CI tags the release commit `vX.Y.Z` and publishes its release (CI-10); do not tag by hand (`docs/CONFIGURATION-MANAGEMENT.md`).
+- `docs/APP-MAP.md`: when a page, Admin page, requirement area or file in Git storage is added or removed; then run `node scripts/app-map.mjs` (DOC-33).
 - `docs/USER-GUIDE.md` and `docs/QUICK-START.md`: when a task a user follows changes.
 - Other files in `docs/` when they describe the changed area (`azure-devops-connection.md`, `VERIFICATION-PLAN.md`).
 

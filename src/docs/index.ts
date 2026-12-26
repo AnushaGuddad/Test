@@ -25,6 +25,7 @@ import process from '../../docs/DEVELOPMENT-PROCESS.md?raw'
 import cpReporting from '../../docs/CP_Release_Reporting_Implementation.md?raw'
 import releaseNotes from '../../docs/RELEASE-NOTES.md?raw'
 import configuration from '../../docs/CONFIGURATION-MANAGEMENT.md?raw'
+import appMap from '../../docs/APP-MAP.md?raw'
 import dataFlow from '../../docs/DATA-FLOW.md?raw'
 import technicalDesign from '../../docs/TECHNICAL-DESIGN.md?raw'
 import { docList, type DocEntry } from './list'
@@ -43,6 +44,7 @@ const sources: Record<string, string> = {
   'DFMEA.md': dfmea,
   'SECURITY-ASSESSMENT.md': security,
   'TECHNICAL-DESIGN.md': technicalDesign,
+  'APP-MAP.md': appMap,
   'DATA-FLOW.md': dataFlow,
   'SOFTWARE-COMPONENTS.md': components,
   'SWBOM.md': swbom,

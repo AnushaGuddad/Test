@@ -18,6 +18,7 @@ export const docList: DocEntry[] = [
   { file: 'DFMEA.md', label: 'DFMEA', phase: '3 Risk and security' },
   { file: 'SECURITY-ASSESSMENT.md', label: 'Security assessment', phase: '3 Risk and security' },
   { file: 'TECHNICAL-DESIGN.md', label: 'Technical design', phase: '4 Design outputs' },
+  { file: 'APP-MAP.md', label: 'Mind map', phase: '4 Design outputs' },
   { file: 'DATA-FLOW.md', label: 'Data flow', phase: '4 Design outputs' },
   { file: 'SOFTWARE-COMPONENTS.md', label: 'Software components', phase: '4 Design outputs' },
   { file: 'SWBOM.md', label: 'SWBOM', phase: '4 Design outputs' },

@@ -61,7 +61,7 @@ test('TC-DOC-07: Documentation groups the document tabs under the V-model phases
   const tabsOf = async (phase) => (await nav.locator('.section-index-section').filter({ has: page.locator('.section-index-group', { hasText: phase }) }).locator('.section-index-item').allInnerTexts()).map((label) => label.trim())
   assert.deepEqual(await tabsOf('Start here'), ['User guide', 'Quick start'])
   assert.deepEqual(await tabsOf('2 Design inputs'), ['Requirements', 'Retired requirements', 'UI standards'])
-  assert.deepEqual(await tabsOf('4 Design outputs'), ['Technical design', 'Data flow', 'Software components', 'SWBOM', 'Azure DevOps setup'])
+  assert.deepEqual(await tabsOf('4 Design outputs'), ['Technical design', 'Mind map', 'Data flow', 'Software components', 'SWBOM', 'Azure DevOps setup'])
   assert.deepEqual(await tabsOf('7 Release and transfer'), ['Version history', 'Release notes', 'Known issues', 'Fixed issues', 'Handover to a new owner', 'Moving the app'])
   // UI-63: a closed group stays closed for the person after a reload; the filter finds a document in any group.
   await nav.getByRole('button', { name: 'Reference' }).click()
@@ -126,17 +126,20 @@ test('TC-DOC-02: a link to another document opens it at the linked section, and 
   await context.close()
 })
 
-test('TC-DOC-14: the Data flow document shows its chart from the build', async () => {
+test('TC-DOC-14, TC-DOC-18: the Data flow and the Mind map show their chart from the build', async () => {
   const { page, context, errors } = await openPage(app)
   await navigate(page, 'Documentation')
-  await openIndexItem(page, 'Documents', 'Data flow')
+  for (const [name, rows] of [['Data flow', 10], ['Mind map', 4]]) {
+  await openIndexItem(page, 'Documents', name)
+  await page.locator('.docs-panel img.markdown-image[alt^="' + (rows === 10 ? 'Data flow' : 'Mind map:') + '"]').waitFor()
   const chart = page.locator('.docs-panel img.markdown-image')
   await chart.scrollIntoViewIfNeeded()
   await page.waitForFunction((element) => element.complete && element.naturalWidth > 0, await chart.elementHandle())
   const facts = await chart.evaluate((element) => ({ src: element.currentSrc, fits: element.getBoundingClientRect().width <= element.parentElement.getBoundingClientRect().width + 1 }))
   assert.ok(facts.src.startsWith(new URL(app.url).origin) || facts.src.startsWith('data:image/svg+xml'), 'a file of the build')
   assert.equal(facts.fits, true, 'inside the page')
-  assert.equal(await page.locator('.docs-panel table').first().locator('tbody tr').count(), 10, 'one row per number')
+  assert.equal(await page.locator('.docs-panel table').first().locator('tbody tr').count(), rows, 'the rows of the first table')
+  }
   assert.deepEqual(errors, [])
   await context.close()
 })

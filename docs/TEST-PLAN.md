@@ -2170,13 +2170,15 @@ Stored keys, {GroupName} / {GroupShort}, General / Misc and test names keep the 
 
 **TC-DOC-13 Author in the Version history** — Req DOC-15, CI-11 — L1 `servers-and-git-history.test.mjs` ("DOC-15, CI-11: the release entry names the author, never an email; the Version history reads it (TC-DOC-13)"). Expected: every release with a pull request names its author.
 
-**TC-DOC-14 Data flow chart** — Req DOC-29 — L1 `data-flow.test.mjs` ("DOC-29: every numbered arrow of the data flow chart is a row of the table, and the chart loads nothing (TC-DOC-14)"; "DOC-29: every outside service the code reads or writes is named in the data flow (TC-DOC-14)"); E2E `documents-and-data.e2e.mjs` ("TC-DOC-14: the Data flow document shows its chart from the build"). Expected: Documentation → Data flow shows the chart, sharp and inside the page; each number is in the table.
+**TC-DOC-14 Data flow chart** — Req DOC-29 — L1 `data-flow.test.mjs` ("DOC-29: every numbered arrow of the data flow chart is a row of the table, and the chart loads nothing (TC-DOC-14)"; "DOC-29: every outside service the code reads or writes is named in the data flow (TC-DOC-14)"); E2E `documents-and-data.e2e.mjs` ("TC-DOC-14, TC-DOC-18: the Data flow and the Mind map show their chart from the build"). Expected: Documentation → Data flow shows the chart, sharp and inside the page; each number is in the table.
 
 **TC-DOC-15 Fixed issues kept apart** — Req DOC-30 — L1 `validation-package.test.mjs` ("DOC-30: open issues are in KNOWN-ISSUES.md, fixed and closed ones only in FIXED-ISSUES.md (TC-DOC-15)"). Expected: no fixed or closed row in the known issues; no fixed issue is lost; the count covers both documents (TC-CI-07).
 
 **TC-DOC-16 No dead links, no missing test files** — Req DOC-31 — L1 `validation-package.test.mjs` ("DOC-31: links between the documents lead to existing files and named test files exist (TC-DOC-16)"). Expected: a link to a file that is not there, or a removed test file named in the Test plan, fails the test with the document and line.
 
 **TC-DOC-17 The handover is complete** — Req DOC-32 — L1 `handover.test.mjs` ("DOC-32: the handover names every major version and every open issue, and no closed one (TC-DOC-17)"). Expected: a new major version without a row, an open issue that is missing, or a closed issue still listed fails the test.
+
+**TC-DOC-18 The map of the app is complete** — Req DOC-33 — L1 `app-map.test.mjs` ("DOC-33: the mind map is drawn from the tables and loads nothing (TC-DOC-18)"; "DOC-33: every page, Admin page and requirement area is in the map, and every code file it names exists (TC-DOC-18)"; "DOC-33: every file and folder the app keeps in Git storage is in the map (TC-DOC-18)"); E2E `documents-and-data.e2e.mjs` ("TC-DOC-14, TC-DOC-18: the Data flow and the Mind map show their chart from the build"). Expected: Documentation → Mind map shows the chart inside the page; a new page, Admin page, area or stored file without a row fails the test.
 
 ### 6.19 User interface
 
@@ -7369,6 +7371,7 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | DOC-30 | TC-DOC-15 |
 | DOC-31 | TC-DOC-16 |
 | DOC-32 | TC-DOC-17 |
+| DOC-33 | TC-DOC-18 |
 | UI-01, UI-02 | TC-UI-01 |
 | UI-03, UI-04 | TC-INS-03 |
 | UI-05 | TC-UI-02 |
@@ -8708,7 +8711,7 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | UC-17 | TC-DSK-01…06, TC-INS-02 |
 | UC-18 | TC-SMP-01, TC-ATM-06, TC-GIT-04, TC-SMP-02, TC-SMP-03 |
 | UC-19 | TC-INS-04, TC-CI-01, TC-CI-02, TC-CI-03, TC-CI-07, TC-CI-08, TC-CI-18, TC-DOC-03 |
-| UC-20 | TC-DOC-01, TC-DOC-02, TC-DOC-03, TC-DOC-04, TC-DOC-05, TC-DOC-06, TC-DOC-07, TC-DOC-13, TC-DOC-14 |
+| UC-20 | TC-DOC-01, TC-DOC-02, TC-DOC-03, TC-DOC-04, TC-DOC-05, TC-DOC-06, TC-DOC-07, TC-DOC-13, TC-DOC-14, TC-DOC-18 |
 | UC-21 | TC-SCR-01, TC-NAV-53, TC-NAV-54, TC-NAV-55, TC-NAV-60, TC-CON-105, TC-CON-112, TC-NAV-61, TC-NAV-65 |
 | UC-22 | TC-ACC-01, TC-ACC-02, TC-CON-57, TC-CON-58, TC-CON-63, TC-CON-64, TC-CON-65, TC-CON-66, TC-PGB-06, TC-GIT-15, TC-MYD-07, TC-CON-70, TC-CON-71, TC-LST-07, TC-CON-73, TC-CON-90, TC-CON-91, TC-CON-92, TC-CON-93, TC-CON-94, TC-CON-95, TC-CON-110, TC-CON-113, TC-CON-124, TC-CON-127, TC-CON-129 |
 | UC-24 | TC-PCK-01…10 |
