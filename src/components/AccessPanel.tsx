@@ -60,7 +60,7 @@ export function AccessPanel({ access, git, people, accessOnly, blocked = '' }: {
 
   const you = access.email ? <>You are <strong>{access.email}</strong> (the email on your Time Writing connection){access.policy ? <> · {access.rights.roles.length ? access.rights.roles.map((role) => <Pill key={role} tone="info">{role}</Pill>) : <Pill tone="danger">no role</Pill>}{access.policy.members[access.email] ? '' : ' (default role)'}</> : ''}.</>
     : <>Your roles follow the email on your Time Writing connection (Admin → Streams → the connection's email field). None is set{access.policy ? ', so the default role applies' : ''}.</>
-  return <Panel className="admin-section" eyebrow="ACCESS" title="Roles and access" info={<>Which menu areas each role sees and what it may do, and who has which role (by the email on their Time Writing connection). Stored in Git as {access.path || 'access.json'}, so only people who can write to the data repository can change it. Roles decide what this app shows and does; what each person can read or change in Azure DevOps and GitHub is still decided by their own tokens and project permissions.{access.history && <> <a href={access.history} target="_blank" rel="noreferrer">History</a></>}</>}
+  return <Panel className="admin-section" eyebrow="ACCESS" title="Roles and access" info={<>What each role sees and may do, and who has which role (by work email). Roles only control this app: Azure DevOps and GitHub rights come from each person’s own token.{access.history && <> <a href={access.history} target="_blank" rel="noreferrer">History</a></>}</>}
     action={access.policy && editable ? <button type="button" className="ghost" onClick={() => { discard(); void access.reload() }}>Reload from Git</button> : undefined}>
     <Notice tone={access.email ? 'info' : 'warning'}>{you}</Notice>
     {!git.connected && <Notice tone="info">Connect Git storage (My settings → Connections) to use access roles. {access.policy ? 'The roles last loaded in this browser still apply.' : 'Until they are loaded, the app is read-only: everyone sees every page, nobody can make changes.'}</Notice>}
@@ -73,7 +73,7 @@ export function AccessPanel({ access, git, people, accessOnly, blocked = '' }: {
         <div className="query-toolbar"><label>Everyone else<select aria-label="Default role" value={shown.defaultRole ?? ''} onChange={(event) => change((policy) => { policy.defaultRole = (event.target.value || null) as Role | null })}><option value="">No role (Settings only)</option>{roles.map((role) => <option key={role}>{role}</option>)}</select></label><small className="muted">Each person's app access role is set in the People section.</small></div>
       </fieldset>
       <h3>Access for emails not in Azure DevOps</h3>
-      <p className="muted">App access of emails no one in Azure DevOps has (for example someone who left, or who is not in the team). Remove a leaver's access here.</p>
+      <p className="muted">Access of emails that are not in Azure DevOps, such as leavers. Remove a leaver's access here.</p>
       <div className="query-toolbar"><button type="button" className="ghost" disabled={Boolean(directBlocked)} title={directBlocked || undefined} onClick={() => { setGiving(true); setResult(null) }}>Give access by email…</button><WriteBlocked reason={directBlocked} /></div>
       <div className="azure-table"><table className="access-table access-only-table"><thead><tr><th>Email</th><th>App access roles</th><th /></tr></thead><tbody>
         {accessOnly.map(([email, assigned]) => <tr key={email}>
@@ -84,7 +84,7 @@ export function AccessPanel({ access, git, people, accessOnly, blocked = '' }: {
         {!accessOnly.length && <tr><td colSpan={3} className="muted">No app access for emails outside Azure DevOps.</td></tr>}
       </tbody></table></div>
       <h3>What each role sees and may do</h3>
-      <p className="muted">Each cell is <strong>Allow</strong>, <strong>Deny</strong> or <strong>Not set</strong>. A person with several roles gets the most any of them allows: the highest access applies. A <strong>Deny</strong> applies only when no other role of the person allows the right — it cannot take away what another of their roles allows. Not set means not allowed unless another role allows it.</p>
+      <p className="muted">A person with several roles gets the most any of them allows. <strong>Deny</strong> does not take away what another role allows. <strong>Not set</strong> means not allowed, unless another role allows it.</p>
       <div className="query-toolbar"><input className="search" aria-label="Search permissions" placeholder="Search permissions" value={find} onChange={(event) => setFind(event.target.value)} /></div>
       <fieldset className="plain-fieldset" disabled={!editable || busy}>
         <div className="azure-table"><table className="access-table access-matrix"><thead><tr><th>Permission</th>{roles.map((role) => <th key={role}>{role}</th>)}</tr></thead><tbody>
@@ -101,7 +101,7 @@ export function AccessPanel({ access, git, people, accessOnly, blocked = '' }: {
         <select aria-label="Check permission" value={checkWhat} onChange={(event) => setCheckWhat(event.target.value as Permission)}>{matrixGroups.map((group) => <optgroup key={group.label} label={group.label}>{group.rows.map((row) => <option key={row.key} value={row.key}>{row.label}</option>)}</optgroup>)}</select>
         {checkWho && (() => { const answer = explainAccess(shown, checkWho, checkWhat); return <span role="status" className="access-answer">{answer.allowed ? <Pill tone="open">Allowed</Pill> : <Pill tone="danger">Not allowed</Pill>} {answer.granted && !answer.allowedBy.length ? 'Given to this person in People & access (Add Insights), whatever their roles.' : answer.allowedBy.length ? `Allowed by ${answer.allowedBy.join(', ')}.${answer.deniedBy.length ? ` The Deny of ${answer.deniedBy.join(', ')} does not apply: another of their roles allows it.` : ''}` : answer.deniedBy.length ? `Denied by ${answer.deniedBy.join(', ')}; none of their roles allows it.` : answer.roles.length ? `None of ${answer.roles.join(', ')} allows it.` : 'No role (no default role either).'}{draft ? ' (unsaved changes included)' : ''}</span> })()}
       </div>
-      {editable && stale && <Notice tone="warning">Someone else saved {access.path || 'access.json'} after you started these changes. Save is refused so their change is not lost: Discard, or Reload from Git, then make your change again.</Notice>}
+      {editable && stale && <Notice tone="warning">Someone else saved {access.path || 'access.json'} after you started these changes. Discard or Reload from Git, then make your change again.</Notice>}
       {editable && dirty && <form className="git-bar git-bar-dirty" onSubmit={save}>
         <span><strong>Unsaved access changes</strong> — not yet in Git</span>
         <input aria-label="Change description" value={commit} onChange={(event) => setCommit(event.target.value)} placeholder="Describe the change (e.g. Scrum Master role for …)" />

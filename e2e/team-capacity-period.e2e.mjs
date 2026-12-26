@@ -35,7 +35,7 @@ const tile = (page, label) => page.locator('.metric-grid article').filter({ has:
 const tileValue = async (page, label) => Number((await tile(page, label).locator('strong').innerText()).replace(/,/g, ''))
 const labels = ['Full capacity (h)', 'Standard deductions (h)', 'Available (h)', 'Planned work (h)', 'Actual work (h)']
 const readTiles = async (page) => Object.fromEntries(await Promise.all(labels.map(async (label) => [label, await tileValue(page, label)])))
-const chooseMonth = async (page, key, name) => { await page.locator('header.topbar input[aria-label="Month"]').fill(key); await page.getByText(`Capacity in ${name} ${year} after`, { exact: false }).waitFor() }
+const chooseMonth = async (page, key, name) => { await page.locator('header.topbar input[aria-label="Month"]').fill(key); await page.getByText(`Capacity in ${name} ${year} beside`, { exact: false }).waitFor() }
 
 test('TC-CAP-62: Team Capacity → Date range — the figures are the sums of the whole months; a partial month is left out; a range with no whole month counts nothing; Selected month as before', async () => {
   const { page, context, errors } = await openPage(app, { roles: true, ...initial, scale: shots ? 2 : undefined, width: 1440 })
@@ -56,12 +56,12 @@ test('TC-CAP-62: Team Capacity → Date range — the figures are the sums of th
   // Date range: starts as the header month (April), then 1 April – 31 May.
   await show.getByRole('radio', { name: 'Date range' }).click()
   await page.getByLabel('To', { exact: true }).fill(`${year}-05-31`)
-  await page.getByText(`Capacity in 1 Apr ${year} – 31 May ${year} after`, { exact: false }).waitFor()
+  await page.getByText(`Capacity in 1 Apr ${year} – 31 May ${year} beside`, { exact: false }).waitFor()
   await tile(page, 'Planned work (h)').getByText('300', { exact: true }).waitFor()
   const range = await readTiles(page)
   for (const label of labels) assert.ok(Math.abs(range[label] - april[label] - may[label]) <= 1, `${label}: ${range[label]} is April ${april[label]} + May ${may[label]}`)
   // ⓘ says how a range is counted.
-  assert.match(await infoText(page, page.locator('.panel').filter({ has: page.getByRole('heading', { name: 'Team workload' }) })), /Whole months only: a month only partly in a Date range is left out/)
+  assert.match(await infoText(page, page.locator('.panel').filter({ has: page.getByRole('heading', { name: 'Team workload' }) })), /Whole months only\./)
   if (shots) await page.screenshot({ path: `${shots}/cap-range.png`, fullPage: false })
   // A partial month is left out: 1 April – 15 May counts April only, and the period bar says so.
   await page.getByLabel('To', { exact: true }).fill(`${year}-05-15`)

@@ -68,7 +68,7 @@ test('TC-CAP-49: Team Capacity shows the Historical hours for a month before the
   const aprilName = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' }).format(new Date(`${april}-01T00:00:00`))
   const cutoffName = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' }).format(new Date(`${cutoff}-01T00:00:00`))
   // The intro says where April's hours come from once the history is read.
-  await page.getByText(`Capacity in ${aprilName} after PTO, regional holidays and standard deductions, beside the planned and actual work — from Historical hours, as every month before ${cutoffName}.`, { exact: true }).waitFor()
+  await page.getByText(`Capacity in ${aprilName} beside planned and actual work — from Historical hours, as every month before ${cutoffName}.`, { exact: true }).waitFor()
   assert.ok(historyRead, 'the Historical hours read from Git')
   // April: Ada 30 / 25 and Lou 12 / 10 from the history; the Azure DevOps April Tasks (99 h, 40 h) left out.
   await checkTile(page, 'Planned work (h)', 42)
@@ -90,7 +90,7 @@ test('TC-CAP-49: Team Capacity shows the Historical hours for a month before the
   // May (the cut-off): Azure DevOps only, as without the history; the leaver not listed.
   await page.getByRole('group', { name: 'Team capacity filters' }).getByRole('button', { name: 'Reset filters' }).click()
   await chooseMonth(page, cutoff)
-  await page.getByText(`Capacity in ${cutoffName} after PTO, regional holidays and standard deductions, beside the planned and actual work.`, { exact: true }).waitFor()
+  await page.getByText(`Capacity in ${cutoffName} beside planned and actual work.`, { exact: true }).waitFor()
   await checkTile(page, 'Planned work (h)', 30)
   await checkTile(page, 'Actual work (h)', 19)
   assert.equal(await rowOf(page, lou).count(), 0, 'after Left on: not listed')

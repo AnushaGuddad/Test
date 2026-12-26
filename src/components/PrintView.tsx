@@ -59,7 +59,7 @@ function PdfDialog({ eyebrow, pageName, items, desktop, pageNumbers, sample, onC
         {!all && <div className="pdf-charts">{items.map((item) => <label key={item.id} className="check"><input type="checkbox" checked={options.charts.includes(item.id)} onChange={(event) => tick(item.id, event.target.checked)} />{item.title || 'Untitled'}{item.card ? ' (KPI card)' : ''}{item.group ? ` · ${item.group}` : ''}</label>)}</div>}
       </fieldset>
       <label className="check"><input type="checkbox" checked={options.filters} onChange={(event) => set({ filters: event.target.checked })} />Include the active filters</label>
-      <small>On: the charts as narrowed by your filter row, which is stated under the title. Off: every row of the page. Each chart’s own filters always apply.</small>
+      <small>On: with your filters. Off: every row. Each chart’s own filters always apply.</small>
       <div className="form-row">
         <label>Page size<select aria-label="Page size" value={options.paper} onChange={(event) => set({ paper: event.target.value === 'Letter' ? 'Letter' : 'A4' })}>{paperSizes.map((size) => <option key={size} value={size}>{size}</option>)}</select></label>
         <fieldset className="pdf-orientation"><legend>Orientation</legend>

@@ -189,7 +189,7 @@ test('TC-TVL-07: the Tool Owner maps the Tool Validations query — its tools la
   // TVL-64: no tiles above the table — the counts are on the Status filter and in the panel's ⓘ; the window is on the table's line.
   assert.equal(await page.getByRole('tabpanel').locator('.metric-grid').count(), 0, 'no tiles on the Expiry list tab')
   assert.deepEqual(await statusCounts(expiry), ['All', 'Overdue (1)', 'Due soon (1)', 'No due date (1)'])
-  assert.match(await infoText(page, expiry), /Overdue: 1 — the due date has passed\. Due in the next 60 days: 1 — due by .+\. No due date: 1 — no due date and no validation date\./)
+  assert.match(await infoText(page, expiry), /Overdue: 1\. Due in the next 60 days: 1, by .+\. No due date: 1\./)
   // TVL-65 (TC-TVL-75): the list opens on the overdue tools; All shows the rest, Reset filters comes back to Overdue.
   const statusGroup = expiry.getByRole('group', { name: 'Status' })
   assert.equal(await statusGroup.getByRole('button', { name: 'Overdue (1)' }).getAttribute('aria-pressed'), 'true', 'Overdue is chosen by default')

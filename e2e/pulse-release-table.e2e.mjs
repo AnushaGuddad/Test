@@ -115,7 +115,7 @@ test('TC-QV-57: Pulse Check — the Counted releases table’s rows per stream a
   const link = october.panel.locator('tbody tr', { hasText: 'DoseNav 2.1' }).first().getByRole('link', { name: 'DoseNav 2.1' })
   assert.equal(await link.getAttribute('href'), 'https://tfs.example.invalid/DHP/_workitems/edit/1')
   assert.equal(await link.getAttribute('rel'), 'noreferrer')
-  assert.match(await infoText(page, october.panel), /One row per release and kind behind the counts of this view/)
+  assert.match(await infoText(page, october.panel), /One row per release and kind\. The rows “Completed” and “Supported” add up to the numbers above/)
   await shot(october.panel, 'pulse-counted-releases-month')
 
   // Streams not counted: S&S IT's rows stay, greyed, with Counted = Not counted; the panel's count leaves them out.
@@ -183,7 +183,7 @@ test('TC-QV-57: Pulse Check — in the Quarter view the Counted releases table�
   const monitor = panel.locator('tbody tr', { hasText: 'Patient Monitor 1.4' }).filter({ hasText: 'Supported' })
   assert.equal(await monitor.count(), 1)
   assert.match(await text(monitor), /October 2026, November 2026/)
-  assert.match(await infoText(page, panel), /each release once, with every month of the period it was counted in/)
+  assert.match(await infoText(page, panel), /each release once, with every month it was counted in/)
   await shot(panel, 'pulse-counted-releases-quarter')
   await panel.getByRole('button', { name: /^Export/ }).first().waitFor()
   // The Year view keeps the table before its cumulative chart.

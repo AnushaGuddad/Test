@@ -96,7 +96,7 @@ export function AddTabDialog({ env, host, onClose }: { env: CustomTabsEnv; host:
       <RequiredLegend />
       <label><span className="field-label">Tab name<RequiredMark /></span><input aria-label="Tab name" autoFocus required maxLength={maxPageTabName} value={name} onChange={(event) => { setName(event.target.value); setError('') }} /><small>Shown on the tab, after “{host.name}”; up to {maxPageTabName} characters, unique on this page.</small></label>
       {choice.field}
-      <small className="muted">The tab is a page of its own, created in Git at once (in on-demand/, hidden from the menu, Home and search) with the co-owners of {host.name}; its place is saved in {host.where}. Whoever may change {host.name} sets it up; everyone else reads it.</small>
+      <small className="muted">The tab is a page of its own, hidden from the menu, with the co-owners of {host.name}. Whoever may change {host.name} sets it up; everyone else reads it.</small>
       {error && <Notice tone="error">{error}</Notice>}
       <div className="modal-actions">{why ? <WriteBlocked reason={why} /> : typeReason && !error && <span className="muted">{typeReason}</span>}<button type="button" className="ghost" disabled={busy} onClick={() => onClose()}>Cancel</button><button className="primary" disabled={busy || Boolean(why) || Boolean(typeReason)}>{busy ? 'Saving to Git…' : 'Add tab'}</button></div>
     </form>
@@ -140,7 +140,7 @@ export function TabsDialog({ env, host, onClose }: { env: CustomTabsEnv; host: T
     <form onSubmit={(event) => void submit(event)} className="pgb-form" noValidate>
       {draft.length > 0 && <RequiredLegend />}
       <fieldset className="od-filters"><legend>Tabs{draft.length > 0 && <RequiredMark />}</legend>
-        <small>The first tab is always {host.name} itself. A removed tab leaves the page for everyone; its page — rows, charts or blocks — is kept in Git, hidden from the menu.</small>
+        <small>The first tab is always {host.name} itself. A removed tab's page is kept, hidden from the menu.</small>
         {draft.map((tab, index) => <div key={tab.id} className="od-filter-head">
           <input aria-label={`Name of the tab ${index + 1}`} required maxLength={maxPageTabName} value={tab.name} onChange={(event) => { setDraft(draft.map((entry) => entry.id === tab.id ? { ...entry, name: event.target.value } : entry)); setError('') }} />
           <button type="button" className="text-button" aria-label={`Move ${tab.name || `tab ${index + 1}`} up`} disabled={index === 0} onClick={() => setDraft(movePageTab(draft, tab.id, -1))}>↑</button>
@@ -204,7 +204,7 @@ export function AddInsightsDialog({ env, tools, targets, current, onClose }: { e
       <RequiredLegend />
       <label><span className="field-label">Add to page<RequiredMark /></span><select aria-label="Add to page" required value={targetId} onChange={(event) => { setTargetId(event.target.value); setError('') }}>
         {targets.map((entry) => <option key={entry.id} value={entry.id}>{entry.name} ({kindLabel(entry.kind)})</option>)}
-      </select><small>The added pages you may change: as the Tool Owner, a co-owner of the page or of its group, or with the role right to set up On-Demand pages (a table page) or build On-Demand Dashboards (a dashboard).</small></label>
+      </select><small>The added pages you may change.</small></label>
       {note && <small className="muted" role="status">{note} Next you choose the KPI tile, chart, table or narrative and its data — any table page, the Time Writing hours or the Tool Validations lists.</small>}
       {error && <Notice tone="error">{error}</Notice>}
       <div className="modal-actions"><button type="button" className="ghost" disabled={busy} onClick={() => onClose()}>Cancel</button><button className="primary" disabled={busy || !target}>{busy ? 'Reading the page…' : 'Add insights…'}</button></div>

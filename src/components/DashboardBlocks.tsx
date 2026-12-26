@@ -208,7 +208,7 @@ export function BlockDialog({ datasets, dashboard, block, isNew, preview, onCanc
       </label>
       {isToolSource(draft.source) && !source.problem && <div className="dsh-status-toggle">
         <label className="check"><input type="checkbox" checked={!draft.hideStatus} onChange={(event) => { setDraft(withStatusShown(source, draft, event.target.checked)); setError('') }} />Show expiry status</label>
-        <Info iconOnly label="About the expiry status"><ul><li><strong>Status</strong> (Overdue / Due soon / OK; with no due date Validation In-Progress for a tool of the Tool List [TFS], else Need Info) and <strong>Days left</strong> use the <strong>team default window of {source.statusDays ?? 60} days</strong> (Tool Validations → Setup → Team settings), the same for every viewer — not a viewer’s own window of the Expiry list.</li><li>Switched off, this block neither offers nor shows Status and Days left — in the block, its table and its drill-down. Fields on them are replaced and their filters removed.</li></ul></Info>
+        <Info iconOnly label="About the expiry status"><ul><li><strong>Status</strong> and <strong>Days left</strong> use the <strong>team default window of {source.statusDays ?? 60} days</strong> (Tool Validations → Setup → Team settings), not a viewer’s own window.</li><li>Off: this block does not show Status and Days left.</li></ul></Info>
         <small>{draft.hideStatus ? 'Status and Days left are left out of this block.' : `Status and Days left use the team default window of ${source.statusDays ?? 60} days.`}</small>
       </div>}
       {/* CHT-78: a Pivot table's Rows and Columns, each with ＋ then by. */}
@@ -266,7 +266,7 @@ export function BlockDialog({ datasets, dashboard, block, isNew, preview, onCanc
         </select>
       </label>}
     </>,
-    filters: () => <fieldset className="od-filters"><legend>Filters <Info label="Filters">Only the rows that pass every filter are counted. A Dropdown / Multi-select filter keeps the rows with any of the ticked values (“{noneLabel}”: no value or one not in the list); a Date filter keeps the rows whose date is in the months from / to. They apply on top of the period and the filter row.</Info></legend>
+    filters: () => <fieldset className="od-filters"><legend>Filters <Info label="Filters">Only rows that pass every filter count, on top of the period and the filter row. “{noneLabel}”: no value, or one not in the list.</Info></legend>
       {draft.filters.map((filter, index) => {
         const column = page.columns.find((entry) => entry.id === filter.column)
         return <div key={index} className="od-filter">

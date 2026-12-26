@@ -379,7 +379,7 @@ next to the running and finished jobs — not into the page. Warnings about the 
 | Result of an action (success, error, partly done) | One entry in the top-bar **Background jobs** panel, next to the running and finished jobs; the top-bar button shows how many need a look | "Saved to Git." / "3 of 4 closed. #123: …" — the entry names the item and links to it |
 | Long work | A running job in the same panel, turning into its result when it ends | Job label names the item: "Close 2 Features · #123" |
 | Warning about the data shown | `Notice` warning on the page (it describes what is on screen, so it stays with it) | What is affected and what to do |
-| Help or explanation | ⓘ (`info`) | — |
+| Help or explanation | ⓘ (`info`) | What it is or what to do, in short sentences: at most 60 words per paragraph or list item (UI-89). No file names, requirement IDs or formulas that a definition already gives |
 | No data | `EmptyState` | Title ends with a full stop; the detail says what to do next |
 | Loading | `<p className="muted" role="status">` | "Loading {what}…" |
 

@@ -181,7 +181,7 @@ export function MyDashboardPage({ month, azure, store, my, navigate, views, canS
   const addBlock = () => { const first = firstSource ?? datasets[0]; if (first) setBlockEdit({ block: myBlankBlock(first, dashId('b'), 'bar'), isNew: true }) }
   usePageCommand('dashboardBlock', !addReason, addBlock)
 
-  if (!my.known) return <Page><EmptyState title="Who are you in Azure DevOps?" detail="Read your work email from your token (My settings), or choose your name on My Tasks [Board]. My dashboard then shows your own hours and work." /></Page>
+  if (!my.known) return <Page><EmptyState title="Who are you in Azure DevOps?" detail="Save your token in My settings, or choose your name on My Tasks [Board]." /></Page>
   const capacity = capacityContext(store.state)
   const today = utcToday()
   const name = my.me.name ?? ''
@@ -205,7 +205,7 @@ export function MyDashboardPage({ month, azure, store, my, navigate, views, canS
   const adhocNow = adhocOf(now)
   const open = (page: PageId, text: string) => <button type="button" className="text-button" onClick={() => navigate(page)}>{text} →</button>
   const sectionNode: Record<string, ReactNode> = {
-    hours: <TablePanel title={`My hours · ${label}`} setting={<>{gear('planned')}{gear('utilization')}</>} info={<ul><li>The columns of Team Capacity's table without Team member — the same names, units, colours and figures, one row per month from the same calculation for you (live figures, not the locked ones of the Dashboard), {label} first and the six months before it. A month you are not counted in says why.</li><li>Overrun = hours recorded above the estimate. Ad-hoc = the Original Estimate (planned) and Completed Work (recorded) of your month Tasks tagged ad-hoc (created after the month's planning lock), inside Planned and Recorded, with their share of them; — when there is nothing to share, or for a month of Historical hours. A Task can count in both.</li><li>Overrun and Ad-hoc count all your recorded work, training and NPRA hours too; the table's Planned work and Actual work leave those out (they are standard deductions on Team Capacity), so a share in a tile can differ from the share in the table.</li></ul>} action={open('activities', 'Time Writing')}>
+    hours: <TablePanel title={`My hours · ${label}`} setting={<>{gear('planned')}{gear('utilization')}</>} info={<ul><li>Your row of Team Capacity per month: {label} first, then the six months before it. Live figures, not the locked ones.</li><li>Overrun = hours recorded above the estimate. Ad-hoc = the Original Estimate (planned) and Completed Work (recorded) of your Tasks created after the month's planning lock, with their share. A Task can count in both.</li><li>Overrun and Ad-hoc count all your recorded work, training and NPRA hours too. The table leaves those out, so shares can differ.</li></ul>} action={open('activities', 'Time Writing')}>
       <Metrics>
         <Metric label="Overrun" value={`${formatHours(problems.overrun.total)}h`} hint="Recorded above the estimate" />
         {/* MYD-32: the ad-hoc part of Planned and Recorded and its share, in the ad-hoc colour (replaces the ad-hoc part of "Overrun · ad-hoc"). */}

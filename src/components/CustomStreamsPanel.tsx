@@ -109,7 +109,7 @@ export function useStreamEditor({ git, canManageStreams, isSample, taken = [], i
     {store?.error && <Notice tone="warning">{customStreamsFile} could not be read from Git: {store.error} The added streams last read here are used.</Notice>}
     {(store?.refused.length ?? 0) > 0 && <Notice tone="warning">Not used — {customStreamsFile} in Git: {store!.refused.map((entry) => `${entry.name}: ${entry.reason}`).join(' · ')}</Notice>}
     {/* STR-13: an added stream saved under what is now the shown name of a built-in stream keeps working; two streams then read alike. */}
-    {entries.filter((entry) => shownNameOwner(entry.name)).map((entry) => <Notice key={entry.name} tone="warning">The added stream “{entry.name}” has the name the built-in stream {shownNameOwner(entry.name)} is now shown under ({streamLabel(shownNameOwner(entry.name)!)}). Both keep working; rename the added stream (Edit) so the two can be told apart — its connection and data stay with it.</Notice>)}
+    {entries.filter((entry) => shownNameOwner(entry.name)).map((entry) => <Notice key={entry.name} tone="warning">“{entry.name}” has the same name as the built-in stream {shownNameOwner(entry.name)} ({streamLabel(shownNameOwner(entry.name)!)}). Both work. Rename the added stream (Edit) to tell them apart; its data stays.</Notice>)}
   </>
 
   const dialogs = <>
@@ -148,9 +148,9 @@ export function useStreamEditor({ git, canManageStreams, isSample, taken = [], i
           {copyOption?.source === 'azure' && <li>Feature matching: {copyRule?.fuzzy ? 'Fuzzy (percentage)' : 'Exact'}.</li>}
           <li>Epics to match Features in: {copyRule?.epics?.length ? copyRule.epics.map((id) => `#${id}`).join(', ') : 'Whole board'}.</li>
           <li>Source: {hooks?.sourceText(duplicating.stream, duplicating.name.trim() || '…') ?? '—'}</li>
-          <li>Its Release page under Release Details (for a copy of Digital Platform with its milestone columns and the Formula columns of its tables) and its line in Pulse Check, as every stream. It is offered in the Monthly pack and PI Review Meeting setup: tick it there to count it.</li>
+          <li>Its Release page and its line in Pulse Check. Tick it in the Monthly pack and PI Review Meeting setup to count it there.</li>
         </ul>
-        <p className="muted">Not copied: the earlier names (they stay with {labelOf(duplicating.stream)}), further sources, and the columns each person chose to show (kept in their browser). From now on the two streams are set up apart: a change to the copy never changes {labelOf(duplicating.stream)}.</p>
+        <p className="muted">Not copied: earlier names, further sources and personal column choices. The two streams are independent from now on.</p>
         <Notice tone="warning">Both streams read the same data, so Pulse Check, the Monthly pack and the PI deck count these releases twice until you change the new stream's sources.</Notice>
         {error && <Notice tone="error">{error}</Notice>}
         <div className="modal-actions"><button type="button" className="ghost" disabled={busy} onClick={() => setDuplicating(null)}>Cancel</button><button className="primary" disabled={busy || Boolean(why)}>{busy ? 'Saving to Git…' : 'Duplicate stream'}</button></div>

@@ -133,7 +133,7 @@ test('TC-TVL-18: the Tool Owner sets up the Tools and the Signed documents queri
   // TVL-20: Changed Date (last updated date) by default, with the note that it moves on any edit.
   const field = panel.getByLabel('Completion date field')
   assert.equal(await field.inputValue(), 'System.ChangedDate')
-  assert.match(await text(panel), /Changed Date is the last update of the tool’s work item: it moves on any edit/)
+  assert.match(await text(panel), /Changed Date moves on any edit/)
   assert.deepEqual(await field.locator('option').allInnerTexts(), ['Changed Date (last updated date) — default', 'Validation Completed (Custom.ValidationCompleted)'])
   const mappingRows = page.locator('.connection-panel', { hasText: 'STEP 2' })
   await shot(page, 'stream-mapping-two-queries', mappingRows)
@@ -211,7 +211,7 @@ test('TC-TVL-18: the Tool Owner sets up the Tools and the Signed documents queri
   // TVL-20: the Tool Owner picks Validation Completed as the completion date: Completed is LabVIEW only.
   await navigate(page, /Streams$/)
   await panelTitled(page, 'Tool Validations queries').getByLabel('Completion date field').selectOption('Custom.ValidationCompleted')
-  await panelTitled(page, 'Tool Validations queries').getByText(/Changed Date is the last update/).waitFor({ state: 'detached' })
+  await panelTitled(page, 'Tool Validations queries').getByText(/Changed Date moves on any edit/).waitFor({ state: 'detached' })
   // Saved in the shared settings, with the planning data in the data repository, for everyone (Save on the bar).
   await page.locator('.connection-panel', { hasText: 'STEP 2' }).locator('.git-bar-dirty').getByRole('button', { name: /^Save to/ }).click()
   const saved = await until(() => { const data = gh.read('setup/release-sources.json'); return data && JSON.parse(data).releaseSourceSettings?.toolValidations?.completionField ? JSON.parse(data) : null }, 'the completion field saved to the data repository')

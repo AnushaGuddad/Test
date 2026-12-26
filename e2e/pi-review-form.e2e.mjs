@@ -208,8 +208,8 @@ test('TC-PIR-16: the Feature’s assignee writes its review — prefilled, previ
   assert.match(help, /Move to next PI: Move to next PI is pre-selected No\. With Yes, Moves to \(the next PI\) and the Reason/)
   assert.match(help, /Learnings: One point per line; start a line with - or 1\. for a list\./)
   assert.match(help, /Additional Remarks: Anything else for the review\./)
-  assert.match(await tipOf(page, dialog.getByRole('button', { name: 'About the preview' })), /^The comment posted, as you, to the Feature’s Discussion in Azure DevOps/)
-  assert.doesNotMatch(await text(dialog), /One point per line|Posting adds a new comment|The comment posted, as you|pre-selected No\./)
+  assert.match(await tipOf(page, dialog.getByRole('button', { name: 'About the preview' })), /^The comment as it will look in the Feature’s Discussion, posted as you/)
+  assert.doesNotMatch(await text(dialog), /One point per line|Posting adds a new comment|The comment as it will look|pre-selected No\./)
   await dialog.getByRole('radio', { name: 'Yes', exact: true }).check()
   assert.equal(await dialog.getByRole('textbox', { name: /^Moves to/ }).inputValue(), 'PI 2026.5')
   assert.equal(await dialog.getByRole('textbox', { name: /^Reason/ }).inputValue(), 'waiting for vendor')
@@ -630,7 +630,7 @@ test('TC-PIR-291: My PI Review’s top — a short intro, the My Epics switch at
   assert.equal(await text(page.locator('.pir-filters .write-blocked')), 'You see your own Features: showing another person’s needs “PI Review: post the review of a Feature” (a lead).')
   // The help moved into the table's ⓘ Info, once each.
   const info = await infoText(page, page.locator('.table-panel'))
-  for (const part of ['As an Epic’s Product Owner, choose My Epics (as Product Owner) at the top', 'an Admin can change this in Admin → People & access → Role rights.', 'Review… posts the review as a new comment in the Feature’s Discussion in Azure DevOps; Edit review… changes your own review of the chosen PI in place.', 'Tick two or more Features and use Update review for … in the Actions heading', 'A review counts for the chosen PI only when it is headed “Feature Review for” that PI']) {
+  for (const part of ['As an Epic’s Product Owner, choose My Epics (as Product Owner) at the top', 'an Admin can change this in Admin → People & access → Role rights.', 'Review… posts the review in the Feature’s Discussion; Edit review… changes your own review of the chosen PI in place.', 'Tick two or more Features to review them in one table.', 'A review counts for the chosen PI only when it is headed “Feature Review for” that PI']) {
     assert.equal(info.split(part).length, 2, `once in ⓘ Info: ${part}`)
   }
   if (mprShots) {

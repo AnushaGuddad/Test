@@ -66,7 +66,7 @@ test('TC-QV-102: Pulse Check → Year — completed releases per month and cumul
   await monthly.locator('svg.viz-fixed').waitFor()
   for (const name of ['2026', '2025']) await monthly.locator('.viz-legend').getByText(name, { exact: true }).waitFor()
   assert.equal(await monthly.locator('svg.viz-fixed path[stroke]').count(), 2, 'a line for each year')
-  assert.match(await infoText(page, monthly), /add up to that period's Total/)
+  assert.match(await infoText(page, monthly), /add up to its Total/)
   // The months add up to the period table's Total: 2026 5, 2025 3.
   const totals = (await periodTable.locator('tbody tr.matrix-total td').allInnerTexts()).map((cell) => cell.trim())
   await monthly.getByRole('button', { name: 'Table', exact: true }).click()

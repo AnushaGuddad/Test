@@ -97,7 +97,7 @@ test('TC-OND-129: a page added is saved as on-demand/<Name>--<id>.json; renamed,
   assert.match(JSON.parse(gh.read('on-demand/app-update-required.json')).note, /named after the page/)
   // The page's ⓘ names where it is kept.
   await owner.page.locator('.od-panel h2 .info-button').first().hover()
-  assert.match(await text(owner.page.getByRole('tooltip')), /as on-demand\/Supplier issues--supplier-issues\.json the moment it is saved/)
+  assert.match(decodeURIComponent(await owner.page.getByRole('tooltip').getByRole('link', { name: 'History in GitHub' }).getAttribute('href')), /on-demand\/Supplier issues--supplier-issues\.json$/)
   await owner.page.keyboard.press('Escape')
 
   // Renamed (Pages & menu → Edit): the file moves in the same commit — the old one deleted, the new one created.

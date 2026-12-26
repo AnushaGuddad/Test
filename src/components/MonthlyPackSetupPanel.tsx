@@ -72,7 +72,7 @@ export function MonthlyPackSetupPanel({ pack, git, items }: { pack: MonthlyPackS
     catch (failure) { setStatus({ tone: 'error', text: failure instanceof Error ? failure.message : String(failure) }) }
     finally { setBusy(false) }
   }
-  return <Panel className="admin-section" eyebrow="PULSE CHECK" title="Monthly pack setup" info={<p>The slide lines of the Monthly pack (Pulse Check) and what feeds them: each line lists the releases of its streams in the month (Digital Platform, Clinical Platform, Interoperability, Content and Tool Validations from their connections, Service Platform from its Windchill export) and the Features closed in the month under its Epics — a line scattered across Epics, such as PPU, is mapped to those Epics. Each KPI row reads an Epic with a metric, the utilisation of the month or the year, or is typed per month. Shared in Git as monthly-pack-setup.json.</p>}
+  return <Panel className="admin-section" eyebrow="PULSE CHECK" title="Monthly pack setup" info={<p>What feeds each slide line: its streams’ releases of the month, and the Features closed under its Epics. Each KPI row reads an Epic or the utilisation, or is typed per month. Shared with everyone.</p>}
     action={editable ? <button type="button" className="primary" disabled={!dirty || busy} onClick={() => void save()}>Save to Git</button> : undefined}>
     {pack.setupError && <Notice tone="warning">{pack.setupError}</Notice>}
     {!editable && <p className="muted">{git.connected ? 'View only: your Git token can read but not save.' : 'Connect Git storage to change the setup.'}</p>}
@@ -102,7 +102,7 @@ export function MonthlyPackSetupPanel({ pack, git, items }: { pack: MonthlyPackS
       <div className="button-row"><button type="button" className="ghost" onClick={() => setDraft((current) => ({ ...current, lines: [...current.lines, { id: newId('line', current.lines.map((line) => line.id)), label: 'New line', streams: [], epicIds: [] }] }))}>＋ Add line</button></div>
       {/* PCK-11: Capabilities (Projects & Services) — the unique Features under these Epics with hours recorded in the month. */}
       <h3>Capabilities bullet</h3>
-      <p className="muted">One bullet in Actions/Deliverables Realized: the unique Features under these Epics that have hours recorded in the month (Completed Work on a month Time Writing Task under the Feature, from anyone), as “{draft.capabilities?.label || defaultCapabilitiesLabel} [n]: Feature, Feature, …”. No Epics: no bullet.</p>
+      <p className="muted">One bullet in Actions/Deliverables Realized: the Features under these Epics with hours recorded in the month, as “{draft.capabilities?.label || defaultCapabilitiesLabel} [n]: Feature, Feature, …”. No Epics: no bullet.</p>
       <div className="pack-capabilities">
         <label>Bullet label<input aria-label="Capabilities bullet label" value={draft.capabilities?.label ?? defaultCapabilitiesLabel} maxLength={80} onChange={(event) => setDraft((current) => ({ ...current, capabilities: { label: event.target.value, epicIds: current.capabilities?.epicIds ?? [] } }))} /></label>
         <EpicsSelect label="Epics of Capabilities" epics={epics} value={draft.capabilities?.epicIds ?? []} emptyLabel="No Epic" onChange={(epicIds) => setDraft((current) => ({ ...current, capabilities: { label: current.capabilities?.label ?? defaultCapabilitiesLabel, epicIds } }))} />

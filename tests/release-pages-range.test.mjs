@@ -130,7 +130,7 @@ test('QV-84…QV-86: every Release page has the period in its source bar, rememb
   assert.match(pickers, /usePiSpans\(azure, choice\.kind === 'pi', choice\.key\)/)
   assert.match(pickers, /\['month', 'Selected month'\]|key: 'month', label: 'Selected month'/)
   assert.match(pickers, /pageMemory\.setItem\(key, JSON\.stringify\(next\)\)/)
-  assert.match(pickers, /counted by the UTC day of each date/)
+  assert.match(pickers, /by the UTC day of each date, each release once/)
   assert.match(pickers, /each month whose 15th day is inside its dates/)
   for (const name of ['PiPicker', 'RangeFields', 'usePiSpans', 'useRangeDraft']) assert.match(pulse, new RegExp(`\\b${name}\\b`), `Pulse Check uses ${name}`)
   assert.doesNotMatch(pulse, /<input type="date"/, 'the date fields are the shared RangeFields')

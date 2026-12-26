@@ -1010,7 +1010,7 @@ test('TC-MYD-19, TC-MYD-20, TC-MYD-21: My hours — the Team Capacity columns wi
   assert.ok(await content.locator('.metric-grid article', { hasText: 'Overrun' }).count() > 0)
   assert.ok(await content.locator('.metric-grid article', { hasText: 'Ad-hoc planned · recorded' }).count() > 0)
   // DF-1315: the information text names the training and NPRA hours the tiles count and the table leaves out.
-  assert.match(await infoText(page, content.locator('.table-panel', { hasText: 'My hours ·' }).first()), /Overrun and Ad-hoc count all your recorded work, training and NPRA hours too; the table's Planned work and Actual work leave those out/)
+  assert.match(await infoText(page, content.locator('.table-panel', { hasText: 'My hours ·' }).first()), /Overrun and Ad-hoc count all your recorded work, training and NPRA hours too\. The table leaves those out/)
   await openTeamMembers(page)
   const team = page.locator('.content .data-table').first()
   await team.locator('tbody tr').first().waitFor()
@@ -1351,7 +1351,7 @@ test('TC-ACT-02: Time Writing shows the person\'s KPI cards, month tasks, hours 
   await dialog.getByRole('radio', { name: 'Feature' }).check()
   assert.equal(await dialog.getByRole('textbox', { name: /^Feature title/ }).count(), 0, 'no separate Feature form in Time Writing')
   const openFeature = dialog.getByRole('button', { name: 'Open New Feature' })
-  assert.match(await text(dialog), /same form and rules as New Feature/)
+  assert.match(await text(dialog), /Creates a Feature with its User Stories/)
   assert.ok(await openFeature.isDisabled(), 'sample data: nothing is written')
   assert.match(await openFeature.getAttribute('title') ?? '', /Synthetic sample data/)
   await dialog.getByRole('button', { name: 'Close' }).click()
@@ -1803,11 +1803,11 @@ test('TC-CON-58: Role rights is a matrix of Allow, Deny and Not set per permissi
   await page.getByLabel('Search permissions').fill('')
   // CON-94 (changed 9 Dec 2026): the highest access applies — the wording says a Deny applies only when no other role
   // of the person allows the right, and Check access says so for the member whose Team Member allows exports.
-  const wording = await text(page.locator('p.muted', { hasText: 'Each cell is' }))
+  const wording = await text(page.locator('p.muted', { hasText: 'A person with several roles' }))
   assert.match(wording, /A person with several roles gets the most any of them allows/)
-  assert.match(wording, /A Deny applies only when no other role of the person allows the right/)
+  assert.match(wording, /Deny does not take away what another role allows/)
   if (process.env.CON_SHOTS) {
-    const words = page.locator('p.muted', { hasText: 'Each cell is' })
+    const words = page.locator('p.muted', { hasText: 'A person with several roles' })
     await words.evaluate((element) => element.scrollIntoView({ block: 'center' }))
     const box = await words.boundingBox()
     await page.screenshot({ path: `${process.env.CON_SHOTS}/role-rights-wording.png`, clip: { x: Math.max(0, box.x - 16), y: Math.max(0, box.y - 48), width: Math.min(1100, box.width + 32), height: box.height + 300 } })
@@ -1991,7 +1991,7 @@ test('TC-SMP-02: Reset synthetic MVP data (Data & history → Demo data) asks fi
   await ask.getByRole('button', { name: 'Cancel' }).click()
   await ask.waitFor({ state: 'detached' })
   await reset.click()
-  assert.match(await confirmInApp(page, 'Reset to the synthetic MVP data?', 'Reset synthetic MVP data'), /fetched Azure DevOps data is cleared.*connections and PATs are kept/s)
+  assert.match(await confirmInApp(page, 'Reset to the synthetic MVP data?', 'Reset synthetic MVP data'), /fetched data is cleared\. Connections and PATs stay/s)
   // The reset — once, Cancel recorded nothing — is in Overview → Latest changes on this computer.
   await navigate(page, /^\W*Overview/)
   await page.locator('.audit-mini li', { hasText: 'Planning data reset to the synthetic MVP data' }).waitFor()

@@ -128,7 +128,7 @@ export function InsightsTab({ page, canSetup, setupReason, blockNote, saveBar, v
   return <>
     {/* OND-61: the heading in one line — the explanation behind ⓘ, Filters… and ＋ Add chart / table beside the title. */}
     <Panel className="od-insights-head" eyebrow={eyebrow} title="Insights"
-      info={<>{page.insights.length} chart{page.insights.length === 1 ? '' : 's'} and tables from the {page.rows.length} row{page.rows.length === 1 ? '' : 's'} of {page.name}, the same for everyone. Charts and summary tables built from the rows on the Data tab: a bar / column chart, a line over time, a pie / donut, a Pareto, a KPI or a summary table, each with Count of rows, Sum, Average, Minimum or Maximum of a Number or Currency column (one currency at a time, never converted) or a Distinct count, filters of its own and display options (orientation, date grouping, Top N, running total, percent of total, a target line, colours, width and height). Click a bar, slice or point to list the rows behind it. When the filter row has a Currency filter, the currency chosen there is also shown by each chart that sums, averages or takes the minimum or maximum of that column (another can still be chosen above the chart); charts of other columns keep their own currency. Each change is saved to Git at once, {texts?.savedWith ?? 'with the page'}, and shown to everyone who sees the page; {owners} add, edit, reorder, size and remove them (the chart’s ⋯). Anyone can resize a chart for themselves with the handle on its bottom-right corner (or focus it and use the arrow keys): it is remembered for them, and Reset to default goes back to the owners’ size.</>}
+      info={<>{page.insights.length} chart{page.insights.length === 1 ? '' : 's'} and tables from the {page.rows.length} row{page.rows.length === 1 ? '' : 's'} of {page.name}, the same for everyone. Click a bar, slice or point to list its rows. {owners} add and change them with the chart’s ⋯; each change is saved at once. Anyone can resize a chart for themselves with its bottom-right corner; Reset to default undoes that.</>}
       action={<span className="button-row nowrap">
         <button type="button" className="ghost" disabled={Boolean(filtersReason)} title={filtersReason || undefined} onClick={() => setSettingUp(true)}>Filters…</button>
         {canSetup && page.insights.length > 0 && <button type="button" className="ghost" aria-pressed={arrange} title="Drag a chart by ⠿ to move it, or its corner to size it, for everyone" onClick={() => setArranging(!arrange)}>{arrange ? 'Done arranging' : 'Arrange charts'}</button>}
@@ -137,7 +137,7 @@ export function InsightsTab({ page, canSetup, setupReason, blockNote, saveBar, v
       </span>}>
       <WriteBlocked reason={blockNote} />
       {!blockNote && noColumns && canSetup && <p className="muted">{addReason}</p>}
-      {arrange && <p className="muted chart-arrange-note" role="status">Arranging the charts for everyone on the 12-column grid: drag a chart by ⠿ to move it (the others make room) and its bottom-right corner to size it — or focus ⠿ or the corner and use the arrow keys (Shift + arrows on the corner move it), Enter to keep. Each change is saved to Git at once. Done arranging goes back to your own view.</p>}
+      {arrange && <p className="muted chart-arrange-note" role="status">Arranging for everyone: drag ⠿ to move, the corner to size, or use the arrow keys and Enter. Each change is saved at once.</p>}
       {setup.dropped.length > 0 && <Notice tone="warning">Filter row: {setup.dropped.join(' ')}{canSetup ? ' Filters… sets it up again.' : ''}</Notice>}
       {!page.insights.length && <EmptyState title="No charts or tables yet." detail={canSetup && !noColumns ? 'Add the first one with ＋ Add chart / table.' : canSetup ? undefined : texts ? `${owners.replace(/^./, (first) => first.toUpperCase())} add them.` : 'Someone allowed to set up On-Demand pages adds them.'} />}
       {saveBar}
@@ -278,7 +278,7 @@ function InsightDialog({ eyebrow, page, insight, isNew, onCancel, onSave }: { ey
         </select>
       </label>}
     </>,
-    filters: () => <fieldset className="od-filters"><legend>Filters <Info label="Filters">Only the rows that pass every filter are counted. A Dropdown / Multi-select filter keeps the rows with any of the ticked values (“{noneLabel}”: no value or one not in the list); a Date filter keeps the rows whose date is in the months from / to (either may be left open). The filters are stated under the chart’s title.</Info></legend>
+    filters: () => <fieldset className="od-filters"><legend>Filters <Info label="Filters">Only rows that pass every filter count. “{noneLabel}”: no value, or one not in the list. The filters are stated under the chart’s title.</Info></legend>
       {draft.filters.map((filter, index) => {
         const column = page.columns.find((entry) => entry.id === filter.column)
         return <div key={index} className="od-filter">
@@ -443,16 +443,16 @@ function FilterSetupDialog({ eyebrow, page, onCancel, onSave }: { eyebrow: strin
   const addReason = fields.length >= maxInsightFilters ? `At most ${maxInsightFilters} filters.` : next ? '' : 'Every column that can filter is in the row already.'
   return <Modal eyebrow={eyebrow} title="Filters of the Insights tab" onClose={onCancel}>
     <form onSubmit={(event) => { event.preventDefault(); onSave(cleanSetup(period, fields)) }} className="pgb-form ins-setup" noValidate>
-      <p className="muted">A filter row above the charts lets each viewer narrow every chart and table of this tab, on top of each chart’s own filters. Each viewer’s choice is remembered for them; nothing ticked = all.</p>
+      <p className="muted">Filters above the charts for each viewer. Their choice is remembered.</p>
       <label>Period on
         <select aria-label="Period on" value={period} onChange={(event) => { setPeriod(event.target.value); setFields(fields.filter((id) => id !== event.target.value)) }}>
           <option value="">— None —</option>
           {dates.map((column) => <option key={column.id} value={column.id}>{column.name}</option>)}
         </select>
-        <small>{dates.length ? 'Year → Quarter → Month over this Date column; nothing ticked = the current year. Rows without a date in it are left out while it applies.' : 'The period needs a Date column on the page.'}</small>
+        <small>{dates.length ? 'Year → Quarter → Month over this Date column; nothing ticked = the current year. Rows without a date are left out.' : 'The period needs a Date column on the page.'}</small>
       </label>
       <fieldset className="od-filters"><legend>Filters of the filter row</legend>
-        <small>Up to {maxInsightFilters}, in this order: a Dropdown or Multi-select (tick values, “{noneLabel}” too), a Date (from / to month), a Text (contains), a Number (from / to) or a Currency (one currency, then from / to amount in it: amounts are never converted or compared across currencies).</small>
+        <small>Up to {maxInsightFilters}: Dropdown or Multi-select (tick values, “{noneLabel}” too), Date (from / to month), Text (contains), Number (from / to) or Currency (one currency, from / to).</small>
         {fields.map((id, index) => <div key={id} className="od-filter-head">
           <select aria-label={`Filter ${index + 1} column`} value={id} onChange={(event) => setFields(fields.map((entry, at) => at === index ? event.target.value : entry))}>
             {free(id).map((entry) => <option key={entry.id} value={entry.id}>{entry.name} ({kindText(entry)})</option>)}

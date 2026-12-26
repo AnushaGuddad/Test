@@ -90,7 +90,7 @@ test('TC-CON-68: the Tool Owner removes an Other view for everyone — the next 
   const owner = await open(gh, 'owner@example.com')
   await until(async () => (await ids(owner.page)).includes('supplier-x'), 'the Other views for the Tool Owner')
   const dialog = await forEveryone(owner.page, 'Supplier X', 'Remove for everyone…')
-  assert.match(await text(dialog), /everyone who uses the shared setup in Git \(example\/storage\) — the app cannot tell how many people that is.*My views.*PATs are not touched/)
+  assert.match(await text(dialog), /everyone who uses the shared setup in Git \(example\/storage\)\..*My views.*PATs are not touched/)
   if (shots) { mkdirSync(shots, { recursive: true }); await owner.page.screenshot({ path: `${shots}/remove-for-everyone-confirm-1440-light.png` }) }
   await dialog.getByRole('button', { name: 'Remove for everyone' }).click()
   await owner.page.getByText(/“Supplier X” removed for everyone/).waitFor()

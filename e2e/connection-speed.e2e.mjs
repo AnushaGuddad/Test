@@ -335,7 +335,7 @@ test('TC-SPD-16: a page opened is measured and its row appears in Pages', async 
   await rowOf(pages, 'Team Capacity').waitFor()
   await rowOf(pages, 'My settings').waitFor()
   assert.deepEqual(await headersOf(pages), ['Page', 'Last opened', 'Last draw (s)', 'Median (s)', 'Measurements', 'Longest freeze (s)'])
-  assert.ok((await text(page.locator('.content'))).includes('How long each page takes to draw on this computer, from opening it until it is on screen. Data a page reads after that is not included.'))
+  assert.ok((await text(page.locator('.content'))).includes('The time until a page is on screen.'))
   // The row shows what is kept on this computer for the page: its last draw, the median and how many measurements.
   const record = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? 'null'), pagesKey)
   assert.deepEqual(Object.keys(record).sort(), ['git', 'pages'])

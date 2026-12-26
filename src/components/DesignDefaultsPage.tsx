@@ -43,7 +43,7 @@ export function DesignDefaultsPage({ store, git, canEdit, by, can }: { store: Re
       {tab && <DesignTabView key={tab.key} tab={tab} current={current} canEdit={canEdit} reason={reason} onSave={save} />}
     </SectionIndex>
     {resetting && <Modal eyebrow="SETTINGS · DESIGN DEFAULTS" title="Reset every design default?" form={false} onClose={() => setResetting(false)}>
-      <p>Every tab of Design defaults — tables, charts, pop-ups, drawers, KPI cards, filters, dates and numbers and the page layout — goes back to the built-in defaults <strong>for everyone</strong> (after Save to Git). Each person's own choices (per table, their own page layout) stay.</p>
+      <p>Every tab of Design defaults goes back to the built-in values for everyone, after Save to Git. Personal choices stay.</p>
       <div className="modal-actions"><button type="button" className="ghost" onClick={() => setResetting(false)}>Cancel</button><button type="button" className="danger-button" onClick={() => { save(tableDefaults, 'Reset to the built-in defaults'); setResetting(false) }}>Reset for everyone</button></div>
     </Modal>}
   </div>
@@ -57,7 +57,7 @@ function DesignTabView({ tab, current, canEdit, reason, onSave }: { tab: DesignT
       action={<button type="button" className="ghost" disabled={!canEdit} title={reason || undefined} onClick={() => setEditing(true)}>Edit…</button>}>
       <SettingsSummary rows={editor.summary(current)} />
     </Panel>}
-    {editor && <Panel className="admin-section" eyebrow="PREVIEW" title="How it looks" info="Drawn with the real building blocks and synthetic data, with the saved values. The Edit… pop-up shows it with the values you are choosing, before Save.">
+    {editor && <Panel className="admin-section" eyebrow="PREVIEW" title="How it looks" info="A preview with made-up data.">
       <DesignPreview defaults={current} parts={editor.preview} />
     </Panel>}
     <Panel className="admin-section design-rules-panel" eyebrow="FIXED RULES" title="Fixed rules" detail={editor ? 'The same for everyone, never a setting.' : 'Nothing here is a setting: these rules are the same for everyone.'}

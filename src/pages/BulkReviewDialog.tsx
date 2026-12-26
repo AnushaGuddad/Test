@@ -165,7 +165,7 @@ export function BulkReviewDialog({ writing, blocked, blockOf, onPost, onClose }:
           })}</tbody>
         </table></div>
         {current && currentResult && <section className="pir-review-preview pir-bulk-preview" aria-label="Preview">
-          <h3>Preview of #{current.target.item.id} <Info iconOnly label="About the preview">The comment of the active row (click or focus a row), as it will look in Azure DevOps: the heading “Feature Review for” the reviewed PI first, then a bulleted list. The last line marks it as posted from this app.</Info></h3>
+          <h3>Preview of #{current.target.item.id} <Info iconOnly label="About the preview">The comment of the active row, as it will look in Azure DevOps.</Info></h3>
           <ReviewPreview heading={reviewHeadingFor(currentResult.form)} blocks={reviewBlocks(currentResult.form, setup)} />
         </section>}
         {tried && problems.length > 0 && <Notice tone="error">{problems.join(' ')}</Notice>}
@@ -184,7 +184,7 @@ export function BulkReviewDialog({ writing, blocked, blockOf, onPost, onClose }:
         {pick('unchanged').length > 0 && <li>Not written (unchanged): {ids(pick('unchanged'))}.</li>}
         {pick('blocked').length > 0 && <li>Not written (blocked): {ids(pick('blocked'))}.</li>}
       </ul>
-      <p className="muted">It runs in the background (the top bar), 3 Features at a time; a Feature that fails does not stop the others and can be retried (Retry failed). A new comment cannot be deleted from this app.</p>
+      <p className="muted">It runs in the background, 3 Features at a time. A failed Feature can be retried (Retry failed). A posted comment cannot be deleted from this app.</p>
       <div className="modal-actions"><button type="button" className="ghost" onClick={() => setConfirming(false)}>Cancel</button><button type="button" className="primary" onClick={post}>Post review to {features(writes.length)}</button></div>
     </Modal>}
   </Modal>
