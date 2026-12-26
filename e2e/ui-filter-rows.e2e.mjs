@@ -15,7 +15,7 @@ let app
 before(async () => { app = await startApp() })
 after(async () => { await app.stop() })
 
-const rowSelector = '.filter-bar,.pir-filters,.people-filters,.tool-expiry-window,.dash-filters,.compact-filters,.page-bar,.page-actions,.view-source-bar,.release-controls,.pulse-period,.data-table-toolbar,.data-table-filter-line,.data-table-group-bar,.panel-heading .button-row,.button-row,.backlog-toolbar,.backlog-toolbar-actions,.query-toolbar,.tree-controls,.team-filter,.home-head-actions,.inline-form,.naming-row,.form-row,.connection-form,.connection-actions,.standard-hours'
+const rowSelector = '.filter-bar,.pir-filters,.people-filters,.tool-expiry-window,.dash-filters,.compact-filters,.page-bar,.page-actions,.view-source-bar,.release-controls,.pulse-period,.data-table-toolbar,.data-table-filter-line,.data-table-group-bar,.panel-heading .button-row,.button-row,.backlog-toolbar,.backlog-toolbar-actions,.query-toolbar,.tree-controls,.team-filter,.home-actions,.inline-form,.naming-row,.form-row,.connection-form,.connection-actions,.standard-hours'
 // Optional screenshots (E2E_SHOTS=<folder>); the assertions never depend on them.
 const shots = process.env.E2E_SHOTS
 const shot = async (page, name) => { if (!shots) return; mkdirSync(shots, { recursive: true }); await page.screenshot({ path: `${shots}/${name.replace(/\W+/g, '_')}.png` }) }

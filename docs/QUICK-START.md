@@ -37,7 +37,7 @@ More: [Getting started](USER-GUIDE.md#getting-started).
 
 ![Home with the synthetic sample](user-guide/images/home.png)
 
-- **Home** has one tile per area. Click a tile, or one of its small buttons to go straight to a page. The search box at the top right of Home filters tiles and pages as you type.
+- **Home** starts with the pages that matter most for your role. Every other page is in the groups under them. The search box at the top filters pages as you type.
 - **The menu** on the left groups the pages: Data Insights, My Work, Release Details, On-Demand, Data & governance and Admin. You see only what your roles may open.
 
 The top bar, from left to right:

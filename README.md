@@ -425,7 +425,7 @@ Each Azure DevOps connection has a **role**: *Time tracking (Read & Write)* or *
 
 **User Story templates.** Admin → Feature setup → **User Story templates** keeps stories to reuse. IDs: STT-01, STT-02, STT-03, STT-04…STT-07.
 
-**Home.** The app opens on **Home**: one tile per area, each with its pages. IDs: NAV-42…44, NAV-46, NAV-53, NAV-56.
+**Home.** The app opens on **Home**: up to five cards with the pages that matter most for your role and their live figures, then every page in one group per area. IDs: NAV-42…44, NAV-46, NAV-53, NAV-56, NAV-106, NAV-107.
 
 **One way to create a Feature.** Every page creates a Feature with the same New Feature form and rules.
 

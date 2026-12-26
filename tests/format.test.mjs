@@ -68,8 +68,7 @@ test('NAV-58: the sidebar headings in sentence case with the area square, plain 
   assert.match(home, /home-record home-record-\$\{record\.key\}/)
   // The look: a flat sidebar, tile links without pill or underline, red / green / multi-colour buttons.
   assert.match(css, /\.sidebar\{background:var\(--brand\)!important\}/)
-  assert.match(css, /\.home-link\{background:none!important;border:0!important/)
-  assert.match(css, /\.home-link:hover,\.home-link:focus-visible\{[^}]*text-decoration:none!important/)
+  assert.match(css, /\.home-link\{[^}]*border:0;[^}]*background:none/)
   assert.match(css, /\.home-record-risk\{background:#dc2626/)
   assert.match(css, /\.home-record-improvement\{background:#16a34a/)
   assert.match(css, /\.home-record-initiative\{background:linear-gradient\(90deg,/)

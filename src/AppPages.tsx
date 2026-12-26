@@ -9,6 +9,7 @@ import { normalizeReleaseSourceSettings } from './releaseSettings'
 import { addPageReason, isDashboard, kindOf, placementOf, type Viewer } from './menuLayout'
 import { ownsAPage } from './sharedLists'
 import type { StartView, HomeTile } from './homeTiles'
+import type { HomeCard } from './homeCards'
 import type { SettingsTab } from './settingsTabs'
 import type { BacklogView } from './backlogViews'
 import type { DashboardAzure } from './pages/CustomDashboardPage'
@@ -46,7 +47,7 @@ type RecordKind = 'risks' | 'improvements' | 'initiatives'
 // the loading note; read again (pageReads) when newer data in Git asks for it.
 export interface AppPagesProps {
   askedRow: string | null; closeAskedRow: () => void
-  page: Page; pageReads: number; drawKey: string; homeTiles: HomeTile[]; homePageButtons: { id: string; label: string; open: () => void }[]; onHomeAddPage?: () => void; recordActions: { key: string; label: string; icon: string; detail: string; onClick: () => void }[]
+  page: Page; pageReads: number; drawKey: string; homeTiles: HomeTile[]; homeCards: HomeCard[]; homePageButtons: { id: string; label: string; open: () => void }[]; onHomeAddPage?: () => void; recordActions: { key: string; label: string; icon: string; detail: string; onClick: () => void }[]
   store: PageProps['store']; pageProps: { store: PageProps['store']; month: string; setMonth: (value: string | ((current: string) => string)) => void }
   month: string; setPage: (next: Page) => void
   azure: AzureWorkspace; reportAzure: AzureWorkspace; git: GitStorage; access: Access; my: MyWork; windchill: WindchillWorkspace; history: HistoryStore
@@ -65,14 +66,15 @@ export interface AppPagesProps {
   epicSetup: EpicSetupStore; listsEnv: SharedListsEnv; steps: ReturnType<typeof setupSteps>; setSearchOpen: (open: boolean) => void; startJob: ReturnType<typeof useLoadJobs>['startJob']
 }
 
-export function AppPages({ askedRow, closeAskedRow, linkPages, page, pageReads, drawKey, homeTiles, homePageButtons, onHomeAddPage, recordActions, store, pageProps, month, setPage, azure, reportAzure, git, access, my, windchill, history, personalViews, onDemand, menu, viewer, viewedEmail, dataMode, dashboardHoursSettings, monthlyPack, saverName, saverEmail, recordsVersion, recordsOn, manageOf, setRiskOpen, setRecordOpen, onDemandPage, openOnDemand, setAddPageFor, publisherName, toolDatasetList, dashboardAzure, startFile, startFileUsed, assign, featureSetup, teamPeople, timeWritingScope, myPirVisit, pageVisit, docsVisit, docsAt, windchillView, windchillViews, windchillFor, openWindchill, otherView, view, openConnection, openSettings, pageNameOf, duplicateNames, piForm, piFormBlock, startView, switchView, setMenuEditor, settingsTab, settingsVisit, adminDraft, clearAdminDraft, epicSetup, listsEnv, steps, setSearchOpen, startJob }: AppPagesProps) {
+export function AppPages({ askedRow, closeAskedRow, linkPages, page, pageReads, drawKey, homeTiles, homeCards, homePageButtons, onHomeAddPage, recordActions, store, pageProps, month, setPage, azure, reportAzure, git, access, my, windchill, history, personalViews, onDemand, menu, viewer, viewedEmail, dataMode, dashboardHoursSettings, monthlyPack, saverName, saverEmail, recordsVersion, recordsOn, manageOf, setRiskOpen, setRecordOpen, onDemandPage, openOnDemand, setAddPageFor, publisherName, toolDatasetList, dashboardAzure, startFile, startFileUsed, assign, featureSetup, teamPeople, timeWritingScope, myPirVisit, pageVisit, docsVisit, docsAt, windchillView, windchillViews, windchillFor, openWindchill, otherView, view, openConnection, openSettings, pageNameOf, duplicateNames, piForm, piFormBlock, startView, switchView, setMenuEditor, settingsTab, settingsVisit, adminDraft, clearAdminDraft, epicSetup, listsEnv, steps, setSearchOpen, startJob }: AppPagesProps) {
   const [homeAdding, setHomeAdding] = useState<string | null>(null)
   const rowPage = askedRow ?? (page === 'home' ? homeAdding : null)
   return (
     <Suspense fallback={<p className="muted page-loading" role="status">Loading the page…</p>}><Fragment key={pageReads}>
     {/* NAV-62: a table page's Home button adds a row to it in its own row form, on Home (HomeAddRow, loaded with the click);
         a Dashboard or a query page opens instead. */}
-    {page === 'home' && <HomePage tiles={homeTiles} name={my.me.name} records={recordActions} onAddPage={onHomeAddPage}
+    {page === 'home' && <HomePage tiles={homeTiles} cards={homeCards} name={my.me.name}
+      figuresFrom={{ items: azure.items, reportItems: reportAzure.items, month, state: store.state, team: azure.isSample ? undefined : teamPeople, me: my.me, known: my.known, pending: my.pending.length, absenceEpicId: my.absenceEpicId }} records={recordActions} onAddPage={onHomeAddPage}
       pageButtons={homePageButtons.map((entry) => { const stored = onDemand.pages.find((item) => item.id === entry.id); const addsRow = Boolean(stored) && !stored!.source && kindOf(menu.layout, entry.id) !== 'dashboard'; return { key: entry.id, label: entry.label, detail: addsRow ? `Add a row to ${stored!.name}` : `Open ${entry.label}`, onClick: addsRow ? () => setHomeAdding(entry.id) : entry.open } })} />}
     {rowPage && <HomeAddRow key={rowPage} git={git} store={onDemand} pageId={rowPage} menu={menu} viewer={viewer} me={azure.isSample ? '' : azure.creatorEmail.trim().toLowerCase() || my.self.me.name?.trim() || ''} onClose={askedRow ? closeAskedRow : () => setHomeAdding(null)} />}
     {/* MYD-15: My dashboard's blocks read what the app has loaded, each source as the viewer's areas allow; View as: read only, the default layout. */}

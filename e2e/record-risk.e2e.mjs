@@ -82,7 +82,7 @@ test('TC-RSK-01: the monthly question — Not now returns at the next load, No r
   const gh = fakeGitHub({ files: { 'access.json': policy() } })
   const { page, context, errors, calls } = await open(gh, tia.uniqueName)
   // RSK-01: Record Risk is in the head of Home, next to the search.
-  await page.locator('.home-head').getByRole('button', { name: 'Record Risk', exact: true }).waitFor()
+  await page.locator('.home-actions').getByRole('button', { name: 'Record Risk', exact: true }).waitFor()
   // RSK-10: the question, once Git storage and the risks file are read and the name is known.
   await question(page).waitFor()
   assert.match(await text(question(page).locator('.eyebrow')), /^RISKS · [A-Z]+ \d{4}$/)
