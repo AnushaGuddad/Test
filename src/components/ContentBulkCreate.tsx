@@ -1,6 +1,6 @@
 import { streamLabel } from '../streams'
 import { useEffect, useState } from 'react'
-import { QePick } from './QePick'
+import { AssignAll, noAssignee, PersonPick } from './BulkPick'
 import { epicFieldsFor, withEpicFields } from '../epicSetup'
 import { useEpicSetupFile } from '../useEpicSetup'
 import type { AzureWorkspace } from '../useAzureWorkspace'
@@ -41,7 +41,7 @@ export function ContentBulkCreate({ releases, featureTitle, featureMatch, azure,
     return () => { active = false }
   }, [azure.config, azure.pat])
   const pair = pairs?.[choice]
-  const blocked = azure.isSample ? 'Synthetic sample data is loaded: creating in Azure DevOps is disabled.' : !azure.config || !azure.pat ? 'Connect the QMS-0025 Time Writing connection with a PAT first (My settings → Connections).' : !contentEpicId ? bulkEpicMissing('Content') : !epic ? `Epic #${contentEpicId} is not on the loaded QMS-0025 board: load the board first.` : !pair ? (error || 'Loading the PI / Sprint…') : !ready.length ? 'None of the selected releases can be created (see the reasons).' : ready.some((line) => !ownerOf(line)) ? 'Choose who the Features are assigned to (a name on QMS-0025, or an email), for all or on each row.' : ''
+  const blocked = azure.isSample ? 'Synthetic sample data is loaded: creating in Azure DevOps is disabled.' : !azure.config || !azure.pat ? 'Connect the QMS-0025 Time Writing connection with a PAT first (My settings → Connections).' : !contentEpicId ? bulkEpicMissing('Content') : !epic ? `Epic #${contentEpicId} is not on the loaded QMS-0025 board: load the board first.` : !pair ? (error || 'Loading the PI / Sprint…') : !ready.length ? 'None of the selected releases can be created (see the reasons).' : ready.some((line) => !ownerOf(line)) ? noAssignee : ''
 
   function create() {
     if (blocked || !azure.config || !epic || !pair) return
@@ -73,13 +73,11 @@ export function ContentBulkCreate({ releases, featureTitle, featureMatch, azure,
 
   return <Modal eyebrow="CONTENT / MODEL RELEASES" wide title={`Create Features for ${releases.length} release${releases.length === 1 ? '' : 's'} of ${streamLabel('Content')}`} onClose={onClose}>
     <div className="dp-bulk">
-      <label className="content-assignee">Assign all the Features to<input list="content-bulk-people" aria-label="Assign all the Features to" value={person} placeholder="Type a name or an email" autoFocus onChange={(event) => setPerson(event.target.value)} /></label>
-      <datalist id="content-bulk-people">{people.map((entry) => <option key={entry.email} value={entry.name}>{entry.email}</option>)}</datalist>
-      {person.trim() && <small className={email ? 'muted' : 'warning-text'}>{email ? `→ ${email}` : 'Not a name on QMS-0025: type their email.'}</small>}
+      <AssignAll id="content-bulk-people" person={person} email={email} people={people} onChange={setPerson} />
       <p className="muted">Under Epic #{contentEpicId}{epic ? ` “${epic.title}”` : ''}, each with the DoD “{contentBulk.featureDoD}”, the User Story “Review of Deliverables - &lt;Feature title&gt;” in the current Sprint and the Time Writing story with its month Task ({contentBulk.taskEstimate} h Original Estimate), all assigned to that person.</p>
       <div className="azure-table"><table>
         <thead><tr><th scope="col">Feature title</th><th scope="col">Assigned to</th><th scope="col">Result</th></tr></thead>
-        <tbody>{plan.map((line) => <tr key={line.release.key} className={line.skip ? 'muted' : undefined}><td>{line.title}</td><td>{line.skip ? '—' : <QePick label={line.title} email={ownerOf(line)} people={people} onPick={(picked) => setPicks((current) => ({ ...current, [line.release.key]: picked }))} />}</td><td>{line.skip ? <span className="warning-text">Skipped: {line.skip}</span> : <>Will be created{line.note && <small className="warning-text"> — {line.note}</small>}{line.warned.length > 0 && <small className="warning-text"> — empty {line.warned.join(', ')}</small>}</>}</td></tr>)}</tbody>
+        <tbody>{plan.map((line) => <tr key={line.release.key} className={line.skip ? 'muted' : undefined}><td>{line.title}</td><td>{line.skip ? '—' : <PersonPick label={line.title} email={ownerOf(line)} people={people} onPick={(picked) => setPicks((current) => ({ ...current, [line.release.key]: picked }))} />}</td><td>{line.skip ? <span className="warning-text">Skipped: {line.skip}</span> : <>Will be created{line.note && <small className="warning-text"> — {line.note}</small>}{line.warned.length > 0 && <small className="warning-text"> — empty {line.warned.join(', ')}</small>}</>}</td></tr>)}</tbody>
       </table></div>
       {pairs && pairs.length > 1 && <label className="inline-select">PI / Sprint<select aria-label="PI / Sprint" value={choice} onChange={(event) => setChoice(Number(event.target.value))}>{pairs.map((entry, index) => <option key={entry.sprint.path} value={index}>{entry.pi.name} / {entry.sprint.name}{betweenSuffix(entry)}</option>)}</select></label>}
       {pair && pairs?.length === 1 && <p className="muted">PI / Sprint: {pair.pi.name} / {pair.sprint.name}{betweenSuffix(pair)}</p>}

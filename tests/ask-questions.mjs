@@ -106,7 +106,7 @@ const all = [
   q('long', 'Our team wants its own table to track supplier issues with a few drop-down columns, how do we make that?', 'pages--reports', 'on-demand-pages', 'set-up-columns', 'c:On-Demand pages', 'c:Pages & reports'),
   q('long', 'I want everyone to see the same columns in a table the first time they open it', 'save-view-for-everyone', 'save-view-for-everyone-tables', 'c:View for everyone'),
   q('long', 'can the notice at the top of every page be shown only to some roles for a week', 'broadcasts', 'c:Broadcasts'),
-  q('long', 'We need the QE of each release filled in when we create features in bulk, where does it come from?', 'release-pages-per-stream', 'c:Feature setup and bulk creation'),
+  q('long', 'When we create features in bulk for many releases, where do I choose the person they are assigned to?', 'release-pages-per-stream', 'c:Feature setup and bulk creation'),
   q('long', 'I want to book hours on the story I work on instead of one task for the whole feature', 'track-hours-per-user-story', 'c:Hours per User Story'),
   q('long', 'which releases of digital platform are matched to a feature in our backlog and how sure is the match', 'c:Feature matching', 'release-pages-per-stream'),
   q('long', 'The figures on the page are old, how do I get the latest data from azure?', 'the-top-bar', 'c:Data refresh', 'background-jobs', 'c:Background jobs'),

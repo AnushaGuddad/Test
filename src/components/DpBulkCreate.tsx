@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { ClassPick, QePick } from './QePick'
-import { boardPeople } from '../contentBulk'
+import { AssignAll, ClassPick, noAssignee, PersonPick } from './BulkPick'
+import { boardPeople, personEmail } from '../contentBulk'
 import type { AzureWorkItem } from '../domain'
 import type { AzureWorkspace } from '../useAzureWorkspace'
 import type { FeatureSetups } from '../featureSetup'
@@ -18,8 +18,8 @@ import { dpDateLabel, manyMonthTasks } from '../dpBulkDates'
 
 // DPF-04: Create Features for the selected DP releases — under the DP bulk creation Epic (QV-59), each titled Program |
 // Service | Release, with the DoD and default User Stories of its release type (that Epic's Feature setup), the Release
-// Classification (the Epic’s list, detected from the release number by its rules, DPF-11), the Time Writing story and month Task, all assigned to the QE from
-// the QE page, in the PI / Sprint chosen. One after another as a background job; releases that cannot be created
+// Classification (the Epic’s list, detected from the release number by its rules, DPF-11), the Time Writing story and month Task, all assigned to
+// the person chosen, in the PI / Sprint chosen. One after another as a background job; releases that cannot be created
 // are listed with the reason and skipped.
 // DPF-13…DPF-16: each Feature gets its Start date and Target date from the DP query's date columns mapped in Admin →
 // Admin → Streams → Bulk creation (DRPE Date and DDT Date by default), shown per row; a missing date is left
@@ -29,21 +29,24 @@ import { dpDateLabel, manyMonthTasks } from '../dpBulkDates'
 // The pop-up is full size (UI-30): its list scrolls between the fixed header and actions.
 export function DpBulkCreate({ rows, azure, featureSetup, featureMatch, onClose }: { rows: AzureWorkItem[]; azure: AzureWorkspace; featureSetup?: FeatureSetups | null; featureMatch: (row: AzureWorkItem) => BoardHit | undefined; onClose: () => void }) {
   // DPF-17: the same settings and rules as the New Feature form from a DP release (dpCreatePlan): the DP bulk Epic
-  // (QV-59; 0: not set, Create is blocked), its setup, QE page (DPF-02), Release Classification (DPF-07, DPF-08) and
+  // (QV-59; 0: not set, Create is blocked), its setup, Release Classification (DPF-07, DPF-08) and
   // Epic setup fields (EPS-03), the dates (DPF-14, DPF-15) and the Time Writing months (DPF-16).
   const context = useDpCreateContext(featureSetup)
   const { epicId: dpEpicId, setup, classes, dateColumns } = context
   const dpStream = useDpStream()
-  // DPF-06: the QE picked per release in the pop-up (email by release), in place of the QE page's.
+  // DPF-06: who each Feature is assigned to — the one person for all, or the one picked on its row.
+  const [person, setPerson] = useState('')
   const [picks, setPicks] = useState<Record<string, string>>({})
   const people = boardPeople(azure.items)
+  const email = personEmail(person, people)
+  const ownerOf = (line: { row: AzureWorkItem }) => picks[String(line.row.id)] || email
   const [classPicks, setClassPicks] = useState<Record<string, string>>({})
   // DPF-16: optional, not ticked by default — unticked keeps one Task for the current month.
   const [fromStart, setFromStart] = useState(false)
   const currentMonth = utcMonthLabel()
   // EPS-10: the iteration tree, for the Sprint of each User Story from its milestone date.
   const [iterations, setIterations] = useState<AzureIteration[] | null>(null)
-  const lines = dpCreateLines(rows, context, { board: azure.items, featureMatch, classPicks, qePicks: picks, people, fromStart, currentMonth })
+  const lines = dpCreateLines(rows, context, { featureMatch, classPicks, fromStart, currentMonth })
     .map((line) => ({ ...line, sprints: dpStorySprints(line.set?.stories ?? [], line.row, iterations) }))
   const ready = lines.filter((line) => !line.skip)
   const taskTotal = ready.reduce((sum, line) => sum + line.months.length, 0)
@@ -62,7 +65,7 @@ export function DpBulkCreate({ rows, azure, featureSetup, featureMatch, onClose 
     return () => { active = false }
   }, [azure.config, azure.pat])
   const pair = pairs?.[choice]
-  const blocked = azure.isSample ? 'Synthetic sample data is loaded: creating in Azure DevOps is disabled.' : !azure.config || !azure.pat ? 'Connect the QMS-0025 Time Writing connection with a PAT first (My settings → Connections).' : !dpEpicId ? bulkEpicMissing(dpStream) : !epic ? `Epic #${dpEpicId} is not on the loaded QMS-0025 board: load the board first.` : !pair ? (error || 'Loading the PI / Sprint…') : !ready.length ? 'None of the selected releases can be created (see the reasons).' : ''
+  const blocked = azure.isSample ? 'Synthetic sample data is loaded: creating in Azure DevOps is disabled.' : !azure.config || !azure.pat ? 'Connect the QMS-0025 Time Writing connection with a PAT first (My settings → Connections).' : !dpEpicId ? bulkEpicMissing(dpStream) : !epic ? `Epic #${dpEpicId} is not on the loaded QMS-0025 board: load the board first.` : !pair ? (error || 'Loading the PI / Sprint…') : !ready.length ? 'None of the selected releases can be created (see the reasons).' : ready.some((line) => !ownerOf(line)) ? noAssignee : ''
 
   function create() {
     if (blocked || !azure.config || !epic || !pair) return
@@ -75,12 +78,13 @@ export function DpBulkCreate({ rows, azure, featureSetup, featureMatch, onClose 
       const done: string[] = [], failed: string[] = []
       for (const [index, line] of ready.entries()) {
         progress(`${index + 1} of ${ready.length}: ${line.title}…`)
+        const owner = ownerOf(line)
         try {
-          const feature = { parentId: epic.id, title: line.title, description: withFeatureDoD(line.set!.featureDoD, '', undefined, line.fieldLines), acceptanceCriteria: '', areaPath: epic.areaPath, iterationPath: pair.pi.path, storyIterationPath: pair.sprint.path, assignedTo: line.email, ...(line.dates.start ? { startDate: line.dates.start } : {}), ...(line.dates.target ? { targetDate: line.dates.target } : {}) }
+          const feature = { parentId: epic.id, title: line.title, description: withFeatureDoD(line.set!.featureDoD, '', undefined, line.fieldLines), acceptanceCriteria: '', areaPath: epic.areaPath, iterationPath: pair.pi.path, storyIterationPath: pair.sprint.path, assignedTo: owner, ...(line.dates.start ? { startDate: line.dates.start } : {}), ...(line.dates.target ? { targetDate: line.dates.target } : {}) }
           // DPF-16: the Time Writing months chosen (current month only, or Start to Target), each Task ad-hoc after its lock.
-          const bundle = await createFeatureWithMonthTasks(config, token, feature, { stories: withStorySprints(line.set!.stories, line.sprints), reviewStory: false, ...(setup?.timeWritingStory ? { timeWritingStory: setup.timeWritingStory } : {}), task: { ...(setup?.task ?? { title: '{month} | {feature}', description: '', assignedTo: '', areaPath: '', iterationPath: '' }), assignedTo: line.email } }, line.months, adhocAfterLock)
+          const bundle = await createFeatureWithMonthTasks(config, token, feature, { stories: withStorySprints(line.set!.stories, line.sprints), reviewStory: false, ...(setup?.timeWritingStory ? { timeWritingStory: setup.timeWritingStory } : {}), task: { ...(setup?.task ?? { title: '{month} | {feature}', description: '', assignedTo: '', areaPath: '', iterationPath: '' }), assignedTo: owner } }, line.months, adhocAfterLock)
           azure.featureCreated([epic, ...bundle.items])
-          done.push(`#${bundle.feature.id} ${line.title} → ${line.qe}${line.months.length > 1 ? ` (${line.months.length} month Tasks)` : ''}${line.warned.length ? ` (empty: ${line.warned.join(', ')})` : ''}`)
+          done.push(`#${bundle.feature.id} ${line.title} → ${owner}${line.months.length > 1 ? ` (${line.months.length} month Tasks)` : ''}${line.warned.length ? ` (empty: ${line.warned.join(', ')})` : ''}`)
         } catch (failure) {
           if (failure instanceof HierarchyCreationError && failure.createdItems.length) azure.featureCreated([epic, ...failure.createdItems])
           failed.push(`${line.title}: ${failure instanceof Error ? failure.message : 'failed'}`)
@@ -96,13 +100,14 @@ export function DpBulkCreate({ rows, azure, featureSetup, featureMatch, onClose 
   const startLabel = dpDateLabel(dateColumns.start), targetLabel = dpDateLabel(dateColumns.target)
   return <Modal eyebrow="DIGITAL PLATFORM RELEASES" full title={`Create Features for ${rows.length} Digital Platform release${rows.length === 1 ? '' : 's'}`} onClose={onClose}>
     <div className="dp-bulk">
-      <p className="muted">Under Epic #{dpEpicId}{epic ? ` “${epic.title}”` : ''}. Each Feature gets the DoD and User Stories of its {classes.label} (Admin → Feature setup → Epic {dpEpicId}), its Time Writing story and month Task, all assigned to its QE. <strong>Start date</strong> from the {startLabel}, <strong>Target date</strong> from the {targetLabel}.</p>
+      <AssignAll id="dp-bulk-people" person={person} email={email} people={people} onChange={setPerson} />
+      <p className="muted">Under Epic #{dpEpicId}{epic ? ` “${epic.title}”` : ''}. Each Feature gets the DoD and User Stories of its {classes.label} (Admin → Feature setup → Epic {dpEpicId}), its Time Writing story and month Task, all assigned to that person. <strong>Start date</strong> from the {startLabel}, <strong>Target date</strong> from the {targetLabel}.</p>
       <div className="dp-bulk-months">
         <label className="check"><input type="checkbox" checked={fromStart} onChange={(event) => setFromStart(event.target.checked)} aria-describedby="dp-bulk-months-help" />Create Time Writing month Tasks from the Start date to the Target date</label>
         <small id="dp-bulk-months-help" className="muted">{fromStart ? 'One Task per month from the Start date’s month to the Target date’s month; a month before this one cannot get a new Task, so such a row starts in the current month (see its Time Writing Tasks).' : `Not ticked: one Time Writing Task per Feature, for ${currentMonth}, as before.`} {ready.length > 0 && <strong>{taskTotal} Time Writing Task{taskTotal === 1 ? '' : 's'} in all.</strong>}</small>
       </div>
       <div className="azure-table modal-scroll"><table aria-label="Digital Platform releases to create">
-        <thead><tr><th scope="col">Release name</th><th scope="col">Version</th>{classes.values.length > 0 && <th scope="col">{classes.label}</th>}<th scope="col">Feature title</th><th scope="col">User Stories</th><th scope="col" title={`From ${startLabel}`}>Start date</th><th scope="col" title={`From ${targetLabel}`}>Target date</th><th scope="col">Time Writing Tasks</th><th scope="col">QE</th><th scope="col">Result</th></tr></thead>
+        <thead><tr><th scope="col">Release name</th><th scope="col">Version</th>{classes.values.length > 0 && <th scope="col">{classes.label}</th>}<th scope="col">Feature title</th><th scope="col">User Stories</th><th scope="col" title={`From ${startLabel}`}>Start date</th><th scope="col" title={`From ${targetLabel}`}>Target date</th><th scope="col">Time Writing Tasks</th><th scope="col">Assigned to</th><th scope="col">Result</th></tr></thead>
         <tbody>{lines.map((line) => <tr key={line.row.id} className={line.skip ? 'muted' : undefined}>
           <td>{line.name}</td>
           <td>{line.version || '—'}</td>
@@ -112,7 +117,7 @@ export function DpBulkCreate({ rows, azure, featureSetup, featureMatch, onClose 
           <td className="nowrap">{line.dates.start ?? <span className="warning-text">—</span>}</td>
           <td className="nowrap">{line.dates.target ?? <span className="warning-text">—</span>}</td>
           <td>{line.months.length ? <>{monthsText(line.months)}{line.monthsNote && <small className="muted">{line.monthsNote}</small>}{line.months.length > manyMonthTasks && <small className="warning-text">{line.months.length} month Tasks: check the Target date</small>}</> : '—'}</td>
-          <td>{line.baseSkip ? (line.qe || '—') : <QePick label={line.title} email={line.email} mapped={line.mappedQe} people={people} onPick={(email) => setPicks((current) => ({ ...current, [String(line.row.id)]: email }))} />}</td>
+          <td>{line.skip ? '—' : <PersonPick label={line.title} email={ownerOf(line)} people={people} onPick={(picked) => setPicks((current) => ({ ...current, [String(line.row.id)]: picked }))} />}</td>
           <td>{line.skip ? <span className="warning-text">Skipped: {line.skip}</span> : <>Will be created{line.note && <small className="warning-text"> — {line.note}</small>}{line.warned.length > 0 && <small className="warning-text"> — empty {line.warned.join(', ')}</small>}{line.dates.notes.map((note) => <small key={note} className="warning-text"> — {note}</small>)}</>}</td>
         </tr>)}</tbody>
       </table></div>

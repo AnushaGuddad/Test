@@ -2,7 +2,7 @@ import { allStreams, readsLikeDp, streamLabel } from './streams.ts'
 // QV-59: the Epic each stream's bulk Feature creation works under — chosen per user (this browser) over a shared
 // default (the shared settings in Git). No Epic is built in; a stream without either has none, and its Create
 // Features is disabled until one is mapped. The Feature setup of that Epic (personal or shared, CON-63) gives the DoD,
-// release type sets, User Stories and the QE page (DPF-02).
+// release type sets, and User Stories.
 export const bulkStreams = ['DP', 'IOCC', 'Content'] as const
 // STR-25: a copy of Digital Platform (Duplicate stream…) has a bulk creation Epic of its own, kept under its name.
 export type BulkStream = string

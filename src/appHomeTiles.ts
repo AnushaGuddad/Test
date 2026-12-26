@@ -1,6 +1,5 @@
 import { pageTabList, type PageTabEntry } from './pageTabList'
 import { menuLabel, pageMeta, type Page } from './pages/registry'
-import { resourceMappingPage } from './qePage'
 import { visibleTiles, type HomeLink, type HomeTile } from './homeTiles'
 import { settingsPagesFor, mySettingsLabel, type SettingsTab } from './settingsTabs'
 import { profileForStream, releaseMenuEntries } from './streams'
@@ -37,9 +36,8 @@ export function homeTilesOf({ allowed, setPage, access, azure, my, onDemand, men
     ...pageLink('brite'),
   ] : []
   const settingsLinks: HomeLink[] = settingsPagesFor(access.can).map((entry) => ({ key: `settings:${entry.key}`, label: entry.label, icon: pageMeta('admin').icon, open: () => openSettings(entry.key) }))
-  // NAV-55: the On-Demand page named Resource Mapping (the
-  // QE source of DP) gets a Home tile of its own, shown when the page exists and the viewer may open it.
-  const resourceMapping = resourceMappingPage(onDemand.pages)
+  // NAV-55: the On-Demand page named Resource Mapping gets a Home tile of its own, shown when the page exists and the viewer may open it.
+  const resourceMapping = onDemand.pages.find((page) => page.name.trim().replace(/\s+/g, ' ').toLowerCase() === 'resource mapping')
   // Its menu link (shown only when the viewer may open it, as in the menu) is what the tile opens.
   const resourceMappingLink = resourceMapping ? addedLinks(placementOf(menu.layout, resourceMapping.id).group).find((link) => link.key === `ondemand:${resourceMapping.id}`) : undefined
   // NAV-62 (NAV-60 changed): the pages with Show a button on Home (PGB-40) that the viewer sees in the menu, in its order —
@@ -56,7 +54,7 @@ export function homeTilesOf({ allowed, setPage, access, azure, my, onDemand, men
     tileOf({ key: 'board', title: 'I&D Board', detail: 'Pages added to I&D Board and Other views.', tone: 'mint', links: [...addedLinks('i-d-board'), ...addedLinks('other-views')] }),
     tileOf({ key: 'release', title: 'Release Details', detail: 'The releases of each stream: Digital Platform, Clinical Platform, Interoperability, Content, Tool Validations and the Windchill exports.', tone: 'lemon', links: [...streamLinks, ...addedLinks('release-details')] }),
     // NAV-65: the Planning & Baselines tile went with the Baselines page, its only link.
-    ...(resourceMappingLink ? [tileOf({ key: 'resource-mapping', title: 'Resource Mapping', detail: 'Who is the QE of each platform and product — the source of the QE in Digital Platform Create Features.', tone: 'mint', open: resourceMappingLink.open, links: [] })] : []),
+    ...(resourceMappingLink ? [tileOf({ key: 'resource-mapping', title: 'Resource Mapping', detail: 'Who covers each platform and product.', tone: 'mint', open: resourceMappingLink.open, links: [] })] : []),
     tileOf({ key: 'ondemand', title: 'On-Demand', detail: 'Tables the team sets up itself: CoNQ (Cost of Non-Quality) and more.', tone: 'peach', links: addedLinks('on-demand') }),
     // PGB-04: a tile for each group of your own, with its pages.
     ...customGroups.map((group) => tileOf({ key: `group:${group.id}`, title: group.name, detail: `Pages added to ${group.name}.`, tone: 'lilac', links: [...groupLinks(group.id), ...addedLinks(group.id)] })),

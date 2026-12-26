@@ -45,8 +45,10 @@ Every change with its pull request is in [RELEASE-NOTES.md](RELEASE-NOTES.md). T
 | v20 | Tool Validations with configurable columns |
 | v21 | New PI Review Meeting with team dividers and action items |
 | v22 | Menu in three layers, Design defaults, own pages in My Playground, table lookups, GIT History, App address |
+| v23 | No QE or Possible QE in Release Details; Create Features asks who the Features are assigned to |
 
-**Removed on purpose:** Baselines, SharePoint, Snapshots, the Release counts page and the Pedestal register. Their
+**Removed on purpose:** Baselines, SharePoint, Snapshots, the Release counts page, the Pedestal register and the
+QE of a release. Their
 requirements and tests are in [RETIRED-REQUIREMENTS.md](RETIRED-REQUIREMENTS.md). Do not rebuild them without a decision.
 
 ## 3. What is pending

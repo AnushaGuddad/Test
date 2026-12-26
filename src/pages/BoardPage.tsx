@@ -47,9 +47,7 @@ import { ModelZeroBreakdown } from '../components/ModelReleases'
 import type { AzureWorkItem } from '../domain'
 import { ddtMonthOf, dpListedIn, dpListedOn, dpMilestoneNames, dpMilestones, dpMilestoneText, dpMonthCounts, dpMonthText, dpPlannedMilestones } from '../dpMilestones'
 import type { DataColumn } from '../components/DataTable'
-import { useQeSource } from '../useQeSource'
-import { chooseSetup } from '../featureSetup'
-import { dpRowName, dpRowVersion, fullMatch, possibleQesFor, qeFor } from '../dpBulk'
+import { dpRowName, dpRowVersion, fullMatch } from '../dpBulk'
 import { classificationOf, detectClassification } from '../epicSetup'
 import { useEpicSetupFile } from '../useEpicSetup'
 import { dpBoardCandidates, dpBoardMatch } from '../dpBoardMatch'
@@ -248,7 +246,7 @@ function ReadOnlyView({ id, name, role, azure, store, month, gitNote, otherView,
   // DP rows matched to the QMS-0025 board (Feature / User Story by SourceProgram + Title), with Create Feature.
   const boardColumn = useDpBoardColumn(isDp ? items : noItems, azure, threshold, assign, featureSetup, dpName)
   // QV-53: DP's Month & Year (the DDT Date's month, which the list filters on) and every milestone's month and status.
-  // DPF-01…04: the release type, the QE from the QE page and the possible QEs, and ticks for Create Features.
+  // DPF-04: ticks for Create Features.
   const [picked, setPicked] = useState<number[]>([])
   const [bulkOpen, setBulkOpen] = useState(false)
   const can = useCan(), bulkWhy = useWriteBlock().why('work.bulk')
@@ -256,9 +254,6 @@ function ReadOnlyView({ id, name, role, azure, store, month, gitNote, otherView,
   const dpBulkEpic = useBulkEpic(dpName).epicId
   // SET-29: the shared Epics (Admin → Streams → Bulk creation) and one's own.
   const openBulkEpics = onOpenSettings ? () => onOpenSettings('connections', 'bulk') : undefined
-  const dpSetup = useMemo(() => chooseSetup(featureSetup, dpBulkEpic, true).setup, [featureSetup, dpBulkEpic])
-  // DPF-02: the QE page of the DP bulk Epic's setup.
-  const qeSource = useQeSource(dpSetup)
   const dpEpics = useStreamEpics(dpName)
   const dpCandidates = useMemo(() => isDp ? dpBoardCandidates(azure.items, dpEpics) : null, [isDp, azure.items, dpEpics])
   const dpMatches = useDpMatches(isDp ? source?.items : undefined, dpCandidates, threshold)
@@ -289,8 +284,6 @@ function ReadOnlyView({ id, name, role, azure, store, month, gitNote, otherView,
   ] : []
   const dpColumns: DataColumn<AzureWorkItem>[] = isDp ? [
     { id: '@dp-pick', label: 'Select', fixed: true, sortable: false, export: false, value: (item) => picked.includes(item.id) ? 'yes' : '', render: (item) => { const full = fullMatch(featureMatch(item)); return <input type="checkbox" aria-label={`Select ${item.title}`} disabled={full} title={full ? `Feature #${featureMatch(item)!.item.id} on QMS-0025 matches this release 100%: nothing to create` : undefined} checked={!full && picked.includes(item.id)} onChange={() => setPicked((current) => current.includes(item.id) ? current.filter((id) => id !== item.id) : [...current, item.id])} /> } },
-    { id: '@dp-qe', label: 'QE', sortable: false, value: (item) => qeFor(item, qeSource)?.qe ?? '', title: () => 'rows' in qeSource ? 'From the QE page set in the Feature setup of the Digital Platform bulk Epic' : `Set the QE page and its columns in Feature setup → Epic ${dpBulkEpic}` },
-    { id: '@dp-backup', label: 'Possible QEs', sortable: false, value: (item) => possibleQesFor(item, qeSource), title: () => 'rows' in qeSource && qeSource.possible ? 'From the QE page set in the Feature setup of the Digital Platform bulk Epic' : `Set the column with the Possible QE in Feature setup → Epic ${dpBulkEpic}` },
     { id: '@dp-month', label: 'Month & Year', value: (item) => dpMonthText(item), title: (item) => ddtMonthOf(item) ? 'The month of the DDT Date: the month this release is listed in' : dpPlannedMilestones(item).length ? 'No DDT Date: listed in the months of its Planned / ToBePlanned milestones, not counted as Supported or Completed' : 'No DDT Date and no planned milestone: listed only with All months, never counted', sortable: false },
     { id: '@dp-milestones', label: 'Milestones', value: (item) => dpMilestoneText(item), title: () => '✓ = Done with a date: counts as Supported in that month (DDT ✓ also as Completed)', sortable: false },
     ...(dpJoined ? [{ ...countedColumn<AzureWorkItem>((item) => dpJoined.byRow.get(String(item.id)), () => `no milestone Done in ${periodName}`), id: '@dp-counted' }] : []),
