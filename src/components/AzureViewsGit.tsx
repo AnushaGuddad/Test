@@ -93,7 +93,7 @@ export function AzureViewsGitPanel({ git, azure }: { git: GitStorage; azure: Azu
     } finally { setBusy('') }
   }
 
-  return <><Panel className="connection-panel admin-section" eyebrow="AZURE DEVOPS" title="Views in Git" info="On-premises data is saved to Git at each fetch, so everyone can see it. PATs are never saved.">
+  return <><Panel className="connection-panel admin-section" eyebrow="AZURE DEVOPS" title="Views in Git" info="The streams' on-premises data is saved to Git at each fetch, for everyone. Your own views save theirs in your own folder. PATs are never saved.">
     {!git.connected ? <Notice tone="warning">Connect Git storage above to save the views.</Notice> : <>
       <div className="connection-form">
         <label className="wide-field">Change description<input value={commit} onChange={(event) => setCommit(event.target.value)} placeholder="e.g. Add Digital Platform, Clinical Platform and Interoperability queries" /></label>
@@ -101,7 +101,7 @@ export function AzureViewsGitPanel({ git, azure }: { git: GitStorage; azure: Azu
         <label className="wide-field">Server of this PAT<select aria-label="Server of the PAT for restored connections" value={patServer} onChange={(event) => setPatServer(event.target.value)}><option value="">{serverChoices.length ? 'Choose the server…' : 'Restore from Git lists the servers'}</option>{serverChoices.map((key) => <option key={key} value={key}>{key}</option>)}</select><small>The PAT is used only for connections on this server; connections on other servers are restored without a PAT.</small></label>
         <div className="connection-actions"><button type="button" className="primary" disabled={Boolean(busy) || !count} onClick={() => void save()}>{busy === 'save' ? 'Saving…' : `Save ${count} connection${count === 1 ? '' : 's'} to Git`}</button><button type="button" className="ghost" disabled={Boolean(busy)} onClick={() => void restore()}>{busy === 'restore' ? 'Restoring…' : 'Restore from Git'}</button><button type="button" className="ghost" disabled={Boolean(busy)} onClick={() => void loadData()}>{busy === 'data' ? 'Loading…' : 'Load on-prem data from Git'}</button></div>
       </div>
-      <p className="muted">File: {git.viewsPath} · <a href={git.viewsHistory} target="_blank" rel="noreferrer">history in GitHub</a> · On-prem view data: azure-data/ · <a href={git.snapshotsHistory} target="_blank" rel="noreferrer">history</a>. {window.azureDevOps ? 'This desktop app saves each on-prem fetch there (only when the data changed).' : 'This web app loads it at start; the desktop app saves it at each on-prem fetch.'}</p>
+      <p className="muted">File: {git.viewsPath} · <a href={git.viewsHistory} target="_blank" rel="noreferrer">history in GitHub</a> · On-prem stream data: azure-data/ · <a href={git.snapshotsHistory} target="_blank" rel="noreferrer">history</a>. {window.azureDevOps ? 'This desktop app saves each on-prem fetch there (only when the data changed).' : 'This web app loads it at start; the desktop app saves it at each on-prem fetch.'}</p>
     </>}
     {git.viewsSync && !notice && <Notice tone="info">{git.viewsSync} The connection setup in Git is the default for everyone; a connection you change here stays as you set it (Restore from Git brings it back to Git's version).</Notice>}
     {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
