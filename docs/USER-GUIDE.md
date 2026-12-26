@@ -215,7 +215,22 @@ You can look around before anything is connected.
 
 **The Baselines page is gone.** The Baselines page, its release baselines, estimation rules and *Task plan check* were removed. A pin to it is left out. The rules and release scopes stay in Git for older app versions (NAV-65, CON-159).
 
-The app opens on **Home**: one tile per area. Click a tile to open the area, or one of its small buttons to go straight to a page. **+n more** shows the rest; the search box at the top filters tiles and pages as you type. You only see what your roles may open; My Work shows how many open items you have.
+The app opens on **Home**. From top to bottom it shows:
+
+1. A greeting and the **search box**. It filters pages, streams and settings as you type.
+2. The **lead cards**: up to five pages that matter most for your role, the first one large.
+3. The buttons to record a risk, an improvement or an AI initiative.
+4. **Every page**, in one group per area. **+n more** shows the rest of a group.
+
+You only see what your roles may open.
+
+#### Lead cards on Home
+
+The cards depend on your access role, for example *Book my time* for a Team Member, *Check team capacity* for a People Manager and *Check the backlog* for a Scrum Master. With several roles, the first card of each role comes first. Click a card to open its page. *NAV-106*
+
+#### Live figures on the cards
+
+A card shows the figure of its page: your hours booked, your open items, the people overloaded. It is counted from the data the app has loaded. Without loaded data the card says what the page is for. *NAV-107*
 
 ![Home with the synthetic sample loaded](user-guide/images/home.png)
 
@@ -521,9 +536,9 @@ So who holds *Edit people* keeps the team up to date without opening Admin.
 
 ### Home and menu concept
 
-**Home** is the start page: one tile per area of the app, and each tile opens its pages.
+**Home** is the start page: the most important pages for your role as cards, then every page in one group per area.
 
-- **Tiles:** you see only the areas and pages your roles may open.
+- **Cards and groups:** you see only the areas and pages your roles may open.
 - **Search:** the box at the top filters tiles, pages and their tabs as you type.
 - **Menu:** the pages in groups on the left; click a heading to fold it.
 - **Customize menu:** pins or hides pages in your own menu and can put a page's button on Home.

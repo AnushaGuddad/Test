@@ -391,13 +391,13 @@ Cases marked **UAT** are also run in acceptance testing.
 - Pre: Git storage set up; a Tool Owner and a second person whose role does not include On-Demand pages; the tile view (NAV-46).
 - Steps:
   1. As the Tool Owner, Home → ＋ Add page…; add a Table page "Supplier issues" with the Button label "Suppliers".
-  2. Home → ＋ Suppliers in the head (next to Record Risk).
+  2. Home → ＋ Suppliers (next to Record Risk).
   3. Admin → Pages & reports → Menu groups & pages → Edit page Supplier issues: untick Show a button on Home, Save to Git; open Home.
   4. Tick it again; open Home as the second person.
 - Expected:
   - Step 1: Show a button on Home is ticked in the pop-up; the page opens after Add page; `menu-layout.json` has `home: true` and `homeLabel: "Suppliers"` for the page.
-  - Step 2: Home's head shows ＋ Suppliers after the Record buttons (no Quick links tile). It opens the page's New row form on Home; a typed value and Save to Git add the row to the page's file in Git, and Home stays open.
-  - Step 3: the button is gone from Home's head; the page stays in the menu.
+  - Step 2: Home shows ＋ Suppliers after the Record buttons (no Quick links tile). It opens the page's New row form on Home; a typed value and Save to Git add the row to the page's file in Git, and Home stays open.
+  - Step 3: the button is gone from Home; the page stays in the menu.
   - Step 4: the second person sees neither the button nor ＋ Add page… on Home.
 
 **TC-NAV-61 Home's head buttons add a row; a Dashboard or query page opens** — Req NAV-62, NAV-60 — L1 `home-page-button.test.mjs` ("KB-347 (NAV-62): a page’s Home button has a background of its own — the accent with white text, in light and dark (TC-NAV-61)", "NAV-62: Home’s head buttons — a table page’s button adds a row in its own row form on Home (with the page’s rights and save), a Dashboard or query page opens; no Quick links tile (TC-NAV-61)"). Expected: a table page's button opens the page's new-row form with the page's rights and its reason when editing is not allowed; a Dashboard or Table (Query) page's button opens the page. The buttons sit after the Record buttons and before ＋ Add page…. The form is loaded on demand.
@@ -410,6 +410,16 @@ Cases marked **UAT** are also run in acceptance testing.
 **TC-NAV-69 Enter the Azure DevOps PAT before the Git storage is connected** — Req NAV-103, NAV-38 — **UAT** — L1 `setup-guide.test.mjs` ("NAV-103: before the Time Writing connection is known the step takes the organization and the token; a name or a pasted address gives the same server (TC-NAV-69)"); E2E `shell.e2e.mjs` ("TC-NAV-33: a new browser gets the Get started pop-up; dismissing it keeps it closed after a reload": saved, replaced, a wrong organization refused), `presets-from-git.e2e.mjs` ("TC-NAV-69: a PAT saved before the Git storage is connected is taken over when the Time Writing connection arrives — nothing to type again"); browser check: in a new browser, type the organization and the PAT in step 2 and press Save PAT; connect the Git storage: step 2 turns Done by itself.
 
 **TC-NAV-71 Every tab found by name** — Req NAV-105, UI-63, ADM-03, NAV-44 — L1 `page-tab-list.test.mjs` ("UI-63, NAV-105: the list of page tabs names the tabs the pages draw (TC-NAV-71)", "NAV-105: Search and Home find a tab by its name; Setup of PI Review needs its right (TC-NAV-71)"); E2E `admin-seven-pages.e2e.mjs` ("TC-SET-13: …": Ctrl K "monthly pack slides" and "workload" open Pulse Check and Team Capacity on that tab); browser check: Home, search "monthly pack" → Pulse Check → Monthly pack; Ask the app "open known issues".
+
+**TC-NAV-72 Lead cards on Home per role, with live figures** — Req NAV-106, NAV-107, NAV-42 — **UAT** — L1 `home-cards.test.mjs` ("NAV-106: the cards follow the roles, most important first; only pages the person may open, at most five (TC-NAV-72)", "NAV-106: each role's cards have words and an icon, and name a page of the app (TC-NAV-72)", "NAV-107: a card's figure is the figure of its page; no loaded data, no figure (TC-NAV-72)"); E2E `shell.e2e.mjs` ("TC-NAV-72: Home leads with the pages of the person's role and their live figures; a search hides the cards")
+- Steps:
+  1. As a Team Member open Home; read the cards; press the large one.
+  2. As a Scrum Master open Home; read the cards and the figures; open Team Capacity.
+  3. Type a page name in the search of Home, then empty it.
+- Expected:
+  - Step 1: five cards, the large one reads Book my time and opens Time Writing. The greeting and the large card are readable (contrast at least 4.5:1) in the light and the dark theme.
+  - Step 2: the large card reads Check the backlog. Team Capacity shows the planned share, the people overloaded and the people with planning not completed, the same as the page.
+  - Step 3: the cards go while there is a search text and come back after it.
 
 **TC-NAV-67 SharePoint and the KPI tracker removed** — Req NAV-101, DSK-02, DSK-17, GIT-28, MYD-30 — L1 `desktop-security.test.mjs` ("NAV-101: the desktop app has no SharePoint sign-in, download or channel left (TC-NAV-67)", "DSK-02, DSK-17: Windows sign-on is offered to Windchill only, and browser permissions are denied unless the app uses them (TC-NAV-67)"), `dashboard-sources.test.mjs` (a stored block over the KPI tracker is kept and named), `retired-data.test.mjs` (`kpi-tracker.json` offered for deletion) ; E2E `shell.e2e.mjs` ("TC-NAV-67: the KPI tracker page is gone; the menu and Customize menu do not name it")
 
@@ -6159,14 +6169,14 @@ Test data for this section (TD-RSK): Git storage connected with a write token an
 - Pre: TD-RSK; the Team Member has not been asked this month in this browser (new profile, or `demand-planning-risk-asked-v1` removed from local storage).
 - Steps:
   1. As the Team Member open the app and wait for "Do you see any risks in the projects you work on?"; press Not now; reload.
-  2. Press No risks this month; reload; press Record Risk in the head of Home, read the Risk line, press Cancel.
+  2. Press No risks this month; reload; press Record Risk on Home, read the Risk line, press Cancel.
   3. Remove `demand-planning-risk-asked-v1` (a new month), reload, and press Record a risk in the question.
   4. Read Save to Git; type a Risk title and a Description; open Features and tick two; press ＋ Add another risk, read Save to Git, press Remove on risk 2; press Save to Git.
   5. Reload, press Record Risk, click the Risk line; type two words of the saved title in another order, then words no title holds; choose Other — type your own; clear the line, press ↓ and Enter, then ↓ and Escape.
   6. Press See all risks → with the title still in the form.
   7. As the holder of risks.manage, on the second browser, open Data Insights → Risks and press Close on that risk.
 - Expected:
-  1. Home shows Record Risk next to the search. The question has the eyebrow "RISKS · {MONTH YEAR}", says that the risks are saved to Git storage and everyone sees them with your name, and has Not now, No risks this month and Record a risk. After Not now nothing is stored and the question returns after the reload.
+  1. Home shows Record Risk under the cards. The question has the eyebrow "RISKS · {MONTH YEAR}", says that the risks are saved to Git storage and everyone sees them with your name, and has Not now, No risks this month and Record a risk. After Not now nothing is stored and the question returns after the reload.
   2. Local storage holds the month ("YYYY-MM") under the work e-mail; nothing is written to Git; the question is not asked after the reload; with no risk recorded yet the Risk line has no list.
   3. The question returns; Record a risk opens the pop-up "Record risk", eyebrow "RISKS · RECORD", no tabs, with the link See all risks → (REC-03).
   4. Save to Git is disabled with "The risk has no title."; the Features read "#id title", those of the Team Member first, none ticked; then "2 selected"; with the empty second block "Risk 2 has no title.". After the save the pop-up closes and `risks/risks.json` holds one risk: an id "r-" and 12 letters and digits, title, description, two Features with ID and title, the display name, status open — no "@" and no token. The commit touches only that file: "Risks: 1 recorded by {display name}"; the month is marked answered; Azure DevOps receives only the reads of the fetch.
@@ -6175,7 +6185,7 @@ Test data for this section (TD-RSK): Git storage connected with a write token an
   7. The holder of risks.manage has Change…, Close and Remove… on the Team Member's risk (REC-02). After Close the file holds status closed and closedBy their display name; commit "Risks: 1 closed by {display name}"; "1 of 1 risks · 0 open"; the row reads "Closed … by {display name}" with Change…, Reopen and Remove…; no page error on either browser.
 
 **TC-RSK-02 Record Risk on Home and in the classic view's profile menu** — Req RSK-01 — E2E `record-risk.e2e.mjs` ("TC-RSK-01: …"); browser check (the profile-menu entry, the roles and the blocked case have no automated test):
-  1. As a Team Member, a Product Owner and an Admin: Home shows Record Risk next to the search, also with a search text that matches no tile and before any data is fetched.
+  1. As a Team Member, a Product Owner and an Admin: Home shows Record Risk under the cards, also with a search text that matches no tile and before any data is fetched.
   2. Classic view: the profile menu holds Record Risk, which opens the same pop-up; the Tile view's profile menu does not hold it.
   3. With sample data the button opens the pop-up, which shows why a risk cannot be saved and the link See all risks (REC-03).
   4. With Risks turned off (REC-06) neither the button nor the menu entry is shown.
@@ -6215,7 +6225,7 @@ Test data for this section (TD-IMP): Git storage connected with a write token an
 **TC-IMP-01 Record Improvement on Home: a scope for improvement recorded, its title suggested, everyone seeing it, closed and removed by a holder of improvements.manage** — Req IMP-01, IMP-02, IMP-03, IMP-04, IMP-05, IMP-06, RSK-01, RFE-01 — **UAT** — E2E `record-improvement.e2e.mjs` ("TC-IMP-01: Record Improvement on Home — a scope for improvement with a Feature is saved to improvements/improvements.json and never to the risks file, its title is then suggested, the page Improvements shows it with the recorder's name; a holder of improvements.manage closes and removes it; the monthly question stays about risks"): against a mocked GitHub (no improvements file and no risks file yet) and a fake dev.azure.com; the closed improvement has no Create Feature… and gets it back after Reopen (RFE-01); UAT with TD-IMP.
 - Pre: TD-IMP; the Team Member has not been asked the monthly risk question this month in this browser.
 - Steps:
-  1. As the Team Member open the app; read the buttons in the head of Home; type a search text that matches no tile; press Not now in "Do you see any risks in the projects you work on?".
+  1. As the Team Member open the app; read the Record buttons on Home; type a search text that matches no tile; press Not now in "Do you see any risks in the projects you work on?".
   2. Press Record Improvement; read the pop-up; type an Improvement title and a Description; tick one Feature; press ＋ Add another improvement, read Save to Git, press Remove on improvement 2; press Save to Git.
   3. Reload; answer the question with Not now; press Record Improvement and click the Improvement line; press See all improvements →.
   4. Close the pop-up; in the profile menu choose Classic view, open the menu again and choose Record Improvement.
@@ -6991,6 +7001,8 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | NAV-102 | TC-NAV-68 |
 | NAV-103 | TC-NAV-69 |
 | NAV-105 | TC-NAV-71 |
+| NAV-106 | TC-NAV-72 |
+| NAV-107 | TC-NAV-72 |
 | NAV-63 | TC-NAV-64 |
 | CON-01…03 | TC-CON-01 |
 | CON-04…08, CON-19 | TC-CON-02 |

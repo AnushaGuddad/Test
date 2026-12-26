@@ -160,7 +160,7 @@ test('TC-TOUR-03: the steps with Back, Next and Finish; Tab and Shift+Tab stay i
   await waitHighlighted(page, stepAt(1))
   assert.equal(await step1.getAttribute('aria-modal'), 'true')
   const describedBy = await step1.getAttribute('aria-describedby')
-  assert.match(await text(page.locator(`[id="${describedBy}"]`)), /^Home has one tile per area\./)
+  assert.match(await text(page.locator(`[id="${describedBy}"]`)), /^Home starts with the pages that matter most for your role\./)
   await waitFocus(page, 'Next')
   assert.equal(await step1.getByRole('button', { name: 'Back', exact: true }).count(), 0)
 

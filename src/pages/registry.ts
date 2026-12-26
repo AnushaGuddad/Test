@@ -7,7 +7,7 @@ export interface PageMeta { id: Page; label: string; icon: string; group: PageGr
 
 export const pages: PageMeta[] = [
   // NAV-42: Home is above the menu groups (not in pageGroups): the start page, open to everyone.
-  { id: 'home', label: 'Home', icon: '⌂', group: 'Home', detail: 'Every area of the app as a tile: open an area, or jump straight to one of its pages.', usesMonth: false },
+  { id: 'home', label: 'Home', icon: '⌂', group: 'Home', detail: 'The most important pages for your role as cards, then every page of the app by area.', usesMonth: false },
   { id: 'teamcapacity', label: 'Team Capacity', icon: '◑', group: 'Data Insights', detail: 'The team at a glance and its monthly available hours, planned and actual work by team member: overview, workload, streams, plan quality and utilization.', usesMonth: true },
   // OV-17: Team overview was retired (product owner, 24 Dec 2026): its tabs are on Team Capacity, which its old key opens (pageFor).
   { id: 'pulse', label: 'Pulse Check', icon: '◔', group: 'Data Insights', detail: 'Last month’s releases and analysis, ongoing activities, and the current month’s releases.', usesMonth: true },

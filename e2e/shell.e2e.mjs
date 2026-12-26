@@ -117,6 +117,38 @@ test('TC-NAV-42: Home is the start page — a tile per area with links to its pa
   await context.close()
 })
 
+test("TC-NAV-72: Home leads with the pages of the person's role and their live figures; a search hides the cards", async () => {
+  const titles = async (page) => (await page.locator('.home-card-title').allInnerTexts()).map((entry) => entry.trim())
+  const member = await openPage(app, { roles: 'Team Member' })
+  await member.page.locator('.home-card').first().waitFor()
+  assert.deepEqual(await titles(member.page), ['Book my time', 'My Tasks [Board]', 'Sprint check', 'My PI Review', 'My dashboard'])
+  assert.equal(await member.page.locator('.home-card .home-chip-warn').count(), 0, 'no data loaded: no figures')
+  // Readable in both themes: the text against the head and the large card, at least 4.5:1.
+  const contrast = () => member.page.evaluate(() => {
+    const light = (colour) => { const [r, g, b] = colour.match(/[\d.]+/g).slice(0, 3).map((value) => { const part = value / 255; return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4 }); return 0.2126 * r + 0.7152 * g + 0.0722 * b }
+    const ratio = (inner, outer) => { const [a, b] = [light(getComputedStyle(document.querySelector(inner)).color), light(getComputedStyle(document.querySelector(outer)).backgroundColor)].sort((x, y) => y - x); return (a + 0.05) / (b + 0.05) }
+    return [ratio('.home-hello', '.home-head'), ratio('.home-sub', '.home-head'), ratio('.home-card-lead .home-card-title', '.home-card-lead'), ratio('.home-card-lead .home-card-line', '.home-card-lead')]
+  })
+  for (const colorScheme of ['light', 'dark']) { await member.page.emulateMedia({ colorScheme }); for (const value of await contrast()) assert.ok(value >= 4.5, `${colorScheme}: ${value.toFixed(2)}`) }
+  await member.page.locator('.home-card-lead').click()
+  assert.equal(await text(member.page.locator('header.topbar h1')), 'Time Writing')
+  await member.context.close()
+  const { page, context, errors } = await openPage(app, { roles: 'Scrum Master' })
+  await loadSample(page)
+  await page.locator('.sidebar nav button', { hasText: 'Home' }).first().click()
+  assert.deepEqual(await titles(page), ['Check the backlog', 'QMS-0025', 'Sprint check', 'Team Capacity', 'My Tasks [Board]'])
+  const capacity = page.locator('.home-card', { hasText: 'Team Capacity' })
+  await capacity.locator('.home-chip', { hasText: /^\d+ % planned$/ }).waitFor()
+  assert.match(await text(capacity), /overloaded, \d+ with planning not completed in \w+ \d{4}/)
+  await page.getByLabel('Search pages').fill('pulse')
+  assert.equal(await page.locator('.home-card').count(), 0, 'a search shows its results only')
+  await page.getByLabel('Search pages').fill('')
+  await capacity.click()
+  assert.equal(await text(page.locator('header.topbar h1')), 'Team Capacity')
+  assert.deepEqual(errors, [])
+  await context.close()
+})
+
 test('TC-NAV-53, TC-NAV-58: QMS-0025 right under Home in no group, My dashboard first in My Work, Backlog Health before Documentation in Data & governance; no I&D Board heading, its old collapsed state forgotten; who sees them is unchanged', async () => {
   // An earlier version kept I&D Board collapsed in this browser: the key is dropped, so Expand all has nothing to do.
   const { page, context, errors } = await openPage(app, { roles: 'Tool Owner', init: () => { localStorage.setItem('demand-planning-nav-collapsed-v1', JSON.stringify(['I&D Board'])) } })
