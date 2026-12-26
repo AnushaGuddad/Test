@@ -42,7 +42,7 @@
     "oxlint": "^1.99.0",
     "playwright": "1.56.1",
     "typescript": "~6.0.3",
-    "vite": "^8.4.5",
+    "vite": "^8.4.6",
     "wait-on": "^9.5.1"
   },
   "build": {
