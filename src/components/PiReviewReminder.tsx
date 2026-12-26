@@ -33,7 +33,7 @@ let phase: Phase = 'waiting'
 const listeners = new Set<() => void>()
 const subscribePhase = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener) } }
 const setPhase = (next: Phase) => { if (phase === next || phase === 'closed') return; phase = next; for (const listener of listeners) listener() }
-export function PiReviewReminder({ email, name: myName, waiting, onOpen, onShown }: { email?: string; name?: string; waiting: boolean; onOpen: () => void; onShown?: (open: boolean) => void }) {
+export function PiReviewReminder({ email, name: myName, absenceEpicId, waiting, onOpen, onShown }: { email?: string; name?: string; absenceEpicId: number | undefined; waiting: boolean; onOpen: () => void; onShown?: (open: boolean) => void }) {
   // Me as My PI Review has it (my.self: the work email, else my name).
   const me = useMemo((): Me | undefined => email || myName ? { ...(email ? { email } : {}), ...(myName ? { name: myName } : {}) } : undefined, [email, myName])
   const env = useContext(ReviewEnvContext)
@@ -47,8 +47,8 @@ export function PiReviewReminder({ email, name: myName, waiting, onOpen, onShown
   const options = useMemo(() => piOptions(iterations.list ?? [], items), [iterations.list, items])
   const cutoff = piCutoff(start, iterations.list, options)
   // PIR-216: the closing PI that holds Features assigned to me (soonest end first).
-  const closing = closingPisOf(options, cutoff, today, days, (pi) => meetingDateOf(setup, pi)).find((entry) => myReviewFeatures(items, entry.pi, me).length > 0)
-  const rows = closing ? myReviewFeatures(items, closing.pi, me) : []
+  const closing = closingPisOf(options, cutoff, today, days, (pi) => meetingDateOf(setup, pi)).find((entry) => myReviewFeatures(items, entry.pi, me, absenceEpicId).length > 0)
+  const rows = closing ? myReviewFeatures(items, closing.pi, me, absenceEpicId) : []
   const name = myName?.trim()
   // The read of My PI Review (the same rules: nothing with the sample or without a PAT); without my name my reviews cannot
   // be known, so nothing is read and no reminder is shown.
