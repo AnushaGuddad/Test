@@ -2,6 +2,15 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v22.43.9 — 2026-12-26
+
+**Documents: Clinical Platform reporting described as it works today:**
+
+- The CP release reporting document now says how the app counts Clinical Platform releases today (QV-41 to QV-45, QV-49, QV-72, QV-81, QV-84, QV-85). It was the original build instruction. Its real names and figures are removed.
+- The question whether the Supported summary adds the counts an Admin entered (OI-51) is closed: counts can no longer be entered (SET-70). The counts in the app do not change.
+
+PR #369 by ponkritz.
+
 ## v22.43.8 — 2026-12-26
 
 **Four open bugs fixed:**
