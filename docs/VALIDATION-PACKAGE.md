@@ -39,6 +39,7 @@ Every document of the package lives in `docs/`, is versioned with the code, is b
 | 14a | [HANDOVER.md](HANDOVER.md) | HO-DPH-001 | The app in short, the changes by version, what is pending, what to set up again, and how a coding agent keeps the app and its UI the same (CI-17, DOC-32) | Design transfer |
 | 14b | [MOVE-GUIDE.md](MOVE-GUIDE.md) | MG-DPH-001 | The steps to move the app to a new repository, owner or web address, with undo and checklist (MOV-08) | Design transfer |
 | 14c | [DATA-FLOW.md](DATA-FLOW.md) | DF-DPH-001 | Where the data comes from, where it is kept and where it goes: the chart, each flow, who can read it (DOC-29) | Design outputs; IEC 62304 §5.3 |
+| 14d | [APP-MAP.md](APP-MAP.md) | AM-DPH-001 | The mind map: every page, setting, data source and stored file with what it is connected to, its code and its requirement areas (DOC-33) | Design outputs; IEC 62304 §5.3 |
 | 15 | [CP_Release_Reporting_Implementation.md](CP_Release_Reporting_Implementation.md) | — | Reference: how Clinical Platform releases are counted today | Reference |
 
 ### 1.1 V-model map
@@ -57,6 +58,7 @@ The documents are arranged in numbered phases. Each phase names the ISO 13485 de
 | 3 Risk and security | DFMEA.md | Design failure modes are found and controlled | Risk management (security track) |
 | 3 Risk and security | SECURITY-ASSESSMENT.md | Threats are found and controlled; findings are tracked | Risk management (security track) |
 | 4 Design outputs | TECHNICAL-DESIGN.md | How each requirement is built | Design outputs |
+| 4 Design outputs | APP-MAP.md | A new owner finds every part and what it is connected to | Design outputs |
 | 4 Design outputs | DATA-FLOW.md | Every place the data comes from and goes to is known | Design outputs |
 | 4 Design outputs | SOFTWARE-COMPONENTS.md | Every source file and third-party component is known | Design outputs |
 | 4 Design outputs | SWBOM.md | Every third-party component (SOUP) with version, licence and hash | Design outputs |

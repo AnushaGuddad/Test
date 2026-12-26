@@ -15,6 +15,7 @@ secrets and no internal addresses here (CI-17). The steps of a move are in [MOVE
 | To learn | Read |
 |---|---|
 | Use the app | [QUICK-START.md](QUICK-START.md), then [USER-GUIDE.md](USER-GUIDE.md) |
+| What is connected to what | [APP-MAP.md](APP-MAP.md), then [DATA-FLOW.md](DATA-FLOW.md) |
 | How it works | [TECHNICAL-DESIGN.md](TECHNICAL-DESIGN.md) |
 | What it must do, and the proof | [REQUIREMENTS-SPECIFICATION.md](REQUIREMENTS-SPECIFICATION.md), [TEST-PLAN.md](TEST-PLAN.md) |
 | How to change it | [DEVELOPMENT-PROCESS.md](DEVELOPMENT-PROCESS.md) |

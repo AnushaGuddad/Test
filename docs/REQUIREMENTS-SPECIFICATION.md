@@ -1063,6 +1063,7 @@ OVR-01 to OVR-08 ([retired](RETIRED-REQUIREMENTS.md)) describe the earlier Overv
 | DOC-30 | Fixed, closed, retired and resolved issues shall be kept in `docs/FIXED-ISSUES.md`, with their ID and the change that closed them; `docs/KNOWN-ISSUES.md` shall list only what is open or accepted, with the count of both. | T | M | UC-20 |
 | DOC-31 | A link from one document to another file of the repository shall lead to a file that exists, and a test file named in an active test case of the Test plan shall exist. The release notes are left out: they are history. | T | M | UC-20 |
 | DOC-32 | `docs/HANDOVER.md` shall name the main change of every major version, every open issue of `docs/KNOWN-ISSUES.md`, and only issues that are still open. | T | M | UC-20 |
+| DOC-33 | **Mind map**: `docs/APP-MAP.md`, shown on the Documentation page, shall have a mind map and tables of every page, Admin page, data source and shared function, each with what it is connected to, where it is set up, its code and its requirement areas, and of every file in Git storage. The chart is drawn from the tables; `pnpm test` fails when it is old or a part is missing. | T | M | UC-20 |
 
 ### 5.20 User interface (UI)
 

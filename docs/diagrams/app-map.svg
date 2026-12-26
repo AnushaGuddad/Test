@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="1270" viewBox="0 0 1560 1270" font-family="Inter,Segoe UI,Arial,sans-serif">
+<title>Mind map of the app: its parts and what they are connected to</title>
+<rect width="1560" height="1270" fill="#f6f8fa"/>
+<text x="400" y="34" font-size="13" font-weight="700" letter-spacing="1.5" fill="#526070" text-anchor="middle">BEHIND THE PAGES</text>
+<text x="1160" y="34" font-size="13" font-weight="700" letter-spacing="1.5" fill="#526070" text-anchor="middle">THE PAGES, BY MENU GROUP</text>
+<path d="M685 655C640 655 660 196 625 196" fill="none" stroke="#2563a8" stroke-width="3"/>
+<path d="M435 196C415 196 415 136 395 136" fill="none" stroke="#2563a8" stroke-width="1.5"/>
+<text class="part" x="389" y="134" font-size="14" font-weight="700" fill="#1d2939" text-anchor="end">Azure DevOps cloud</text>
+<text x="389" y="150" font-size="12" fill="#526070" text-anchor="end">Work items and hours, read and write · FET, CON, IF</text>
+<path d="M435 196C415 196 415 176 395 176" fill="none" stroke="#2563a8" stroke-width="1.5"/>
+<text class="part" x="389" y="174" font-size="14" font-weight="700" fill="#1d2939" text-anchor="end">On-premises servers</text>
+<text x="389" y="190" font-size="12" fill="#526070" text-anchor="end">Releases of the streams, read only · CON, QV</text>
+<path d="M435 196C415 196 415 216 395 216" fill="none" stroke="#2563a8" stroke-width="1.5"/>
+<text class="part" x="389" y="214" font-size="14" font-weight="700" fill="#1d2939" text-anchor="end">Windchill</text>
+<text x="389" y="230" font-size="12" fill="#526070" text-anchor="end">Release documents, read only · CON, QV</text>
+<path d="M435 196C415 196 415 256 395 256" fill="none" stroke="#2563a8" stroke-width="1.5"/>
+<text class="part" x="389" y="254" font-size="14" font-weight="700" fill="#1d2939" text-anchor="end">Files you upload</text>
+<text x="389" y="270" font-size="12" fill="#526070" text-anchor="end">Excel, CSV, templates, backup · OND, HIS, STO</text>
+<rect x="435" y="176" width="190" height="40" rx="10" fill="#2563a8"/>
+<text class="branch" x="530" y="201" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">Data comes from</text>
+<path d="M685 655C640 655 660 422 625 422" fill="none" stroke="#2f7d4f" stroke-width="3"/>
+<path d="M435 422C415 422 415 322 395 322" fill="none" stroke="#2f7d4f" stroke-width="1.5"/>
+<text class="part" x="389" y="320" font-size="14" font-weight="700" fill="#1d2939" text-anchor="end">Planning data</text>
+<text x="389" y="336" font-size="12" fill="#526070" text-anchor="end">People, capacity, all shared options · GIT, SET</text>
+<path d="M435 422C415 422 415 362 395 362" fill="none" stroke="#2f7d4f" stroke-width="1.5"/>
+<text class="part" x="389" y="360" font-size="14" font-weight="700" fill="#1d2939" text-anchor="end">Roles and rights</text>
+<text x="389" y="376" font-size="12" fill="#526070" text-anchor="end">Every page and button · CON, PAL</text>
+<path d="M435 422C415 422 415 402 395 402" fill="none" stroke="#2f7d4f" stroke-width="1.5"/>
+<text class="part" x="389" y="400" font-size="14" font-weight="700" fill="#1d2939" text-anchor="end">Stream mapping</text>
+<text x="389" y="416" font-size="12" fill="#526070" text-anchor="end">Release details, Pulse Check · STR, CON</text>
+<path d="M435 422C415 422 415 442 395 442" fill="none" stroke="#2f7d4f" stroke-width="1.5"/>
+<text class="part" x="389" y="440" font-size="14" font-weight="700" fill="#1d2939" text-anchor="end">Pages and their rows</text>
+<text x="389" y="456" font-size="12" fill="#526070" text-anchor="end">On-Demand pages, dashboards, records · OND, GIT</text>
+<path d="M435 422C415 422 415 482 395 482" fill="none" stroke="#2f7d4f" stroke-width="1.5"/>
+<text class="part" x="389" y="480" font-size="14" font-weight="700" fill="#1d2939" text-anchor="end">PI reviews and meetings</text>
+<text x="389" y="496" font-size="12" fill="#526070" text-anchor="end">PI Review, My PI Review · DSC, PIR</text>
+<path d="M435 422C415 422 415 522 395 522" fill="none" stroke="#2f7d4f" stroke-width="1.5"/>
+<text class="part" x="389" y="520" font-size="14" font-weight="700" fill="#1d2939" text-anchor="end">Last data fetched</text>
+<text x="389" y="536" font-size="12" fill="#526070" text-anchor="end">On-premises and Windchill data · GIT</text>
+<rect x="435" y="402" width="190" height="40" rx="10" fill="#2f7d4f"/>
+<text class="branch" x="530" y="427" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">Kept in Git storage</text>
+<path d="M685 655C640 655 660 748 625 748" fill="none" stroke="#b4540a" stroke-width="3"/>
+<path d="M435 748C415 748 415 588 395 588" fill="none" stroke="#b4540a" stroke-width="1.5"/>
+<text class="part" x="389" y="586" font-size="14" font-weight="700" fill="#1d2939" text-anchor="end">Overview</text>
+<text x="389" y="602" font-size="12" fill="#526070" text-anchor="end">State of every setting · ADM</text>
+<path d="M435 748C415 748 415 628 395 628" fill="none" stroke="#b4540a" stroke-width="1.5"/>
+<text class="part" x="389" y="626" font-size="14" font-weight="700" fill="#1d2939" text-anchor="end">Streams</text>
+<text x="389" y="642" font-size="12" fill="#526070" text-anchor="end">Release details, Pulse Check, bulk Features · STR, DMS</text>
+<path d="M435 748C415 748 415 668 395 668" fill="none" stroke="#b4540a" stroke-width="1.5"/>
+<text class="part" x="389" y="666" font-size="14" font-weight="700" fill="#1d2939" text-anchor="end">Feature setup</text>
+<text x="389" y="682" font-size="12" fill="#526070" text-anchor="end">New Feature, Create Features · EPS, STT, LST</text>
+<path d="M435 748C415 748 415 708 395 708" fill="none" stroke="#b4540a" stroke-width="1.5"/>
+<text class="part" x="389" y="706" font-size="14" font-weight="700" fill="#1d2939" text-anchor="end">PO &amp; Team mapping</text>
+<text x="389" y="722" font-size="12" fill="#526070" text-anchor="end">Owner filters, PI Review · EPS</text>
+<path d="M435 748C415 748 415 748 395 748" fill="none" stroke="#b4540a" stroke-width="1.5"/>
+<text class="part" x="389" y="746" font-size="14" font-weight="700" fill="#1d2939" text-anchor="end">People &amp; access</text>
+<text x="389" y="762" font-size="12" fill="#526070" text-anchor="end">Capacity, rights of every page · SET, PAL</text>
+<path d="M435 748C415 748 415 788 395 788" fill="none" stroke="#b4540a" stroke-width="1.5"/>
+<text class="part" x="389" y="786" font-size="14" font-weight="700" fill="#1d2939" text-anchor="end">Capacity &amp; time</text>
+<text x="389" y="802" font-size="12" fill="#526070" text-anchor="end">Team Capacity, Pulse Check, dashboards · CAP</text>
+<path d="M435 748C415 748 415 828 395 828" fill="none" stroke="#b4540a" stroke-width="1.5"/>
+<text class="part" x="389" y="826" font-size="14" font-weight="700" fill="#1d2939" text-anchor="end">Pages &amp; reports</text>
+<text x="389" y="842" font-size="12" fill="#526070" text-anchor="end">Menu, Monthly pack, broadcasts · PGB, BRD, MOV</text>
+<path d="M435 748C415 748 415 868 395 868" fill="none" stroke="#b4540a" stroke-width="1.5"/>
+<text class="part" x="389" y="866" font-size="14" font-weight="700" fill="#1d2939" text-anchor="end">Design defaults</text>
+<text x="389" y="882" font-size="12" fill="#526070" text-anchor="end">Every table, chart and pop-up · UI</text>
+<path d="M435 748C415 748 415 908 395 908" fill="none" stroke="#b4540a" stroke-width="1.5"/>
+<text class="part" x="389" y="906" font-size="14" font-weight="700" fill="#1d2939" text-anchor="end">Data &amp; history</text>
+<text x="389" y="922" font-size="12" fill="#526070" text-anchor="end">Git storage, historical hours, backup · GIT, HIS, STO, SMP</text>
+<rect x="435" y="728" width="190" height="40" rx="10" fill="#b4540a"/>
+<text class="branch" x="530" y="753" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">Admin</text>
+<path d="M685 655C640 655 660 1074 625 1074" fill="none" stroke="#526070" stroke-width="3"/>
+<path d="M435 1074C415 1074 415 974 395 974" fill="none" stroke="#526070" stroke-width="1.5"/>
+<text class="part" x="389" y="972" font-size="14" font-weight="700" fill="#1d2939" text-anchor="end">Ask the app and search</text>
+<text x="389" y="988" font-size="12" fill="#526070" text-anchor="end">Guide, pages, settings; offline · HLP, NAV, TOUR</text>
+<path d="M435 1074C415 1074 415 1014 395 1014" fill="none" stroke="#526070" stroke-width="1.5"/>
+<text class="part" x="389" y="1012" font-size="14" font-weight="700" fill="#1d2939" text-anchor="end">Charts and formulas</text>
+<text x="389" y="1028" font-size="12" fill="#526070" text-anchor="end">Dashboards, Insights, release tables · CHT, QFC</text>
+<path d="M435 1074C415 1074 415 1054 395 1054" fill="none" stroke="#526070" stroke-width="1.5"/>
+<text class="part" x="389" y="1052" font-size="14" font-weight="700" fill="#1d2939" text-anchor="end">Publishing</text>
+<text x="389" y="1068" font-size="12" fill="#526070" text-anchor="end">A page as one HTML file · PUB</text>
+<path d="M435 1074C415 1074 415 1094 395 1094" fill="none" stroke="#526070" stroke-width="1.5"/>
+<text class="part" x="389" y="1092" font-size="14" font-weight="700" fill="#1d2939" text-anchor="end">Speed of connections</text>
+<text x="389" y="1108" font-size="12" fill="#526070" text-anchor="end">Fetches from every server · SPD</text>
+<path d="M435 1074C415 1074 415 1134 395 1134" fill="none" stroke="#526070" stroke-width="1.5"/>
+<text class="part" x="389" y="1132" font-size="14" font-weight="700" fill="#1d2939" text-anchor="end">Desktop app and updates</text>
+<text x="389" y="1148" font-size="12" fill="#526070" text-anchor="end">Windows app, GitHub Releases · DSK, UPD, MOV</text>
+<path d="M435 1074C415 1074 415 1174 395 1174" fill="none" stroke="#526070" stroke-width="1.5"/>
+<text class="part" x="389" y="1172" font-size="14" font-weight="700" fill="#1d2939" text-anchor="end">Build and tests</text>
+<text x="389" y="1188" font-size="12" fill="#526070" text-anchor="end">GitHub Actions on every change · CI, NFR</text>
+<rect x="435" y="1054" width="190" height="40" rx="10" fill="#526070"/>
+<text class="branch" x="530" y="1079" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">Shared functions</text>
+<path d="M875 655C920 655 900 110 935 110" fill="none" stroke="#4f46e5" stroke-width="3"/>
+<path d="M1125 110C1145 110 1145 90 1165 90" fill="none" stroke="#4f46e5" stroke-width="1.5"/>
+<text class="part" x="1171" y="88" font-size="14" font-weight="700" fill="#1d2939">Home</text>
+<text x="1171" y="104" font-size="12" fill="#526070">Every page the person may open · NAV</text>
+<path d="M1125 110C1145 110 1145 130 1165 130" fill="none" stroke="#4f46e5" stroke-width="1.5"/>
+<text class="part" x="1171" y="128" font-size="14" font-weight="700" fill="#1d2939">Backlogs</text>
+<text x="1171" y="144" font-size="12" fill="#526070">Epics, Features, stories, Tasks · BKL, ACT</text>
+<rect x="935" y="90" width="190" height="40" rx="10" fill="#4f46e5"/>
+<text class="branch" x="1030" y="115" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">Home</text>
+<path d="M875 655C920 655 900 316 935 316" fill="none" stroke="#7e3fa3" stroke-width="3"/>
+<path d="M1125 316C1145 316 1145 196 1165 196" fill="none" stroke="#7e3fa3" stroke-width="1.5"/>
+<text class="part" x="1171" y="194" font-size="14" font-weight="700" fill="#1d2939">Team Capacity</text>
+<text x="1171" y="210" font-size="12" fill="#526070">Hours, people, capacity rules · CAP, OV, OVR</text>
+<path d="M1125 316C1145 316 1145 236 1165 236" fill="none" stroke="#7e3fa3" stroke-width="1.5"/>
+<text class="part" x="1171" y="234" font-size="14" font-weight="700" fill="#1d2939">Pulse Check</text>
+<text x="1171" y="250" font-size="12" fill="#526070">Releases of all streams, hours · QV, PCK</text>
+<path d="M1125 316C1145 316 1145 276 1165 276" fill="none" stroke="#7e3fa3" stroke-width="1.5"/>
+<text class="part" x="1171" y="274" font-size="14" font-weight="700" fill="#1d2939">PI Review</text>
+<text x="1171" y="290" font-size="12" fill="#526070">Features and Discussions of a PI · PIR, PIS</text>
+<path d="M1125 316C1145 316 1145 316 1165 316" fill="none" stroke="#7e3fa3" stroke-width="1.5"/>
+<text class="part" x="1171" y="314" font-size="14" font-weight="700" fill="#1d2939">People</text>
+<text x="1171" y="330" font-size="12" fill="#526070">The people list of Admin · CAP</text>
+<path d="M1125 316C1145 316 1145 356 1165 356" fill="none" stroke="#7e3fa3" stroke-width="1.5"/>
+<text class="part" x="1171" y="354" font-size="14" font-weight="700" fill="#1d2939">Risks</text>
+<text x="1171" y="370" font-size="12" fill="#526070">Own file in Git, linked Features · RSK, REC, RCF</text>
+<path d="M1125 316C1145 316 1145 396 1165 396" fill="none" stroke="#7e3fa3" stroke-width="1.5"/>
+<text class="part" x="1171" y="394" font-size="14" font-weight="700" fill="#1d2939">Improvements</text>
+<text x="1171" y="410" font-size="12" fill="#526070">Own file in Git, linked Features · IMP, REC, RFE</text>
+<path d="M1125 316C1145 316 1145 436 1165 436" fill="none" stroke="#7e3fa3" stroke-width="1.5"/>
+<text class="part" x="1171" y="434" font-size="14" font-weight="700" fill="#1d2939">AI Initiatives</text>
+<text x="1171" y="450" font-size="12" fill="#526070">Own file in Git, linked Features · AII, REC, RIN</text>
+<rect x="935" y="296" width="190" height="40" rx="10" fill="#7e3fa3"/>
+<text class="branch" x="1030" y="321" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">Data insights</text>
+<path d="M875 655C920 655 900 582 935 582" fill="none" stroke="#0b7b70" stroke-width="3"/>
+<path d="M1125 582C1145 582 1145 502 1165 502" fill="none" stroke="#0b7b70" stroke-width="1.5"/>
+<text class="part" x="1171" y="500" font-size="14" font-weight="700" fill="#1d2939">My dashboard</text>
+<text x="1171" y="516" font-size="12" fill="#526070">Hours, tasks, any table page · MYD</text>
+<path d="M1125 582C1145 582 1145 542 1165 542" fill="none" stroke="#0b7b70" stroke-width="1.5"/>
+<text class="part" x="1171" y="540" font-size="14" font-weight="700" fill="#1d2939">Time Writing</text>
+<text x="1171" y="556" font-size="12" fill="#526070">Monthly Tasks, read and write · ACT, MON, TWN</text>
+<path d="M1125 582C1145 582 1145 582 1165 582" fill="none" stroke="#0b7b70" stroke-width="1.5"/>
+<text class="part" x="1171" y="580" font-size="14" font-weight="700" fill="#1d2939">My Tasks [Board]</text>
+<text x="1171" y="596" font-size="12" fill="#526070">My open items, read and write · ATM</text>
+<path d="M1125 582C1145 582 1145 622 1165 622" fill="none" stroke="#0b7b70" stroke-width="1.5"/>
+<text class="part" x="1171" y="620" font-size="14" font-weight="700" fill="#1d2939">Sprint check</text>
+<text x="1171" y="636" font-size="12" fill="#526070">My stories in past Sprints · ATM</text>
+<path d="M1125 582C1145 582 1145 662 1165 662" fill="none" stroke="#0b7b70" stroke-width="1.5"/>
+<text class="part" x="1171" y="660" font-size="14" font-weight="700" fill="#1d2939">My PI Review</text>
+<text x="1171" y="676" font-size="12" fill="#526070">Reviews on my Features · PIR</text>
+<rect x="935" y="562" width="190" height="40" rx="10" fill="#0b7b70"/>
+<text class="branch" x="1030" y="587" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">My work</text>
+<path d="M875 655C920 655 900 828 935 828" fill="none" stroke="#a3341c" stroke-width="3"/>
+<path d="M1125 828C1145 828 1145 728 1165 728" fill="none" stroke="#a3341c" stroke-width="1.5"/>
+<text class="part" x="1171" y="726" font-size="14" font-weight="700" fill="#1d2939">Stream pages</text>
+<text x="1171" y="742" font-size="12" fill="#526070">On-premises query of the stream · QV, STR</text>
+<path d="M1125 828C1145 828 1145 768 1165 768" fill="none" stroke="#a3341c" stroke-width="1.5"/>
+<text class="part" x="1171" y="766" font-size="14" font-weight="700" fill="#1d2939">Digital Platform</text>
+<text x="1171" y="782" font-size="12" fill="#526070">Create Features, milestone Sprints · DPF, DMS</text>
+<path d="M1125 828C1145 828 1145 808 1165 808" fill="none" stroke="#a3341c" stroke-width="1.5"/>
+<text class="part" x="1171" y="806" font-size="14" font-weight="700" fill="#1d2939">Content / Model Releases</text>
+<text x="1171" y="822" font-size="12" fill="#526070">Create Features · CMR, CNB</text>
+<path d="M1125 828C1145 828 1145 848 1165 848" fill="none" stroke="#a3341c" stroke-width="1.5"/>
+<text class="part" x="1171" y="846" font-size="14" font-weight="700" fill="#1d2939">Tool Validations</text>
+<text x="1171" y="862" font-size="12" fill="#526070">Tools query, master list in Git · TVL</text>
+<path d="M1125 828C1145 828 1145 888 1165 888" fill="none" stroke="#a3341c" stroke-width="1.5"/>
+<text class="part" x="1171" y="886" font-size="14" font-weight="700" fill="#1d2939">Import Windchill export</text>
+<text x="1171" y="902" font-size="12" fill="#526070">Windchill, last export in Git · CON, QV</text>
+<path d="M1125 828C1145 828 1145 928 1165 928" fill="none" stroke="#a3341c" stroke-width="1.5"/>
+<text class="part" x="1171" y="926" font-size="14" font-weight="700" fill="#1d2939">BRITE</text>
+<text x="1171" y="942" font-size="12" fill="#526070">Nothing yet: rules to be defined · CON</text>
+<rect x="935" y="808" width="190" height="40" rx="10" fill="#a3341c"/>
+<text class="branch" x="1030" y="833" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">Release details</text>
+<path d="M875 655C920 655 900 1054 935 1054" fill="none" stroke="#8a6100" stroke-width="3"/>
+<path d="M1125 1054C1145 1054 1145 994 1165 994" fill="none" stroke="#8a6100" stroke-width="1.5"/>
+<text class="part" x="1171" y="992" font-size="14" font-weight="700" fill="#1d2939">On-Demand</text>
+<text x="1171" y="1008" font-size="12" fill="#526070">Tables the team makes, rows in Git · OND, PGR</text>
+<path d="M1125 1054C1145 1054 1145 1034 1165 1034" fill="none" stroke="#8a6100" stroke-width="1.5"/>
+<text class="part" x="1171" y="1032" font-size="14" font-weight="700" fill="#1d2939">Dashboards</text>
+<text x="1171" y="1048" font-size="12" fill="#526070">Any table page, Azure queries · DSH, CHT</text>
+<path d="M1125 1054C1145 1054 1145 1074 1165 1074" fill="none" stroke="#8a6100" stroke-width="1.5"/>
+<text class="part" x="1171" y="1072" font-size="14" font-weight="700" fill="#1d2939">Table (Query) pages</text>
+<text x="1171" y="1088" font-size="12" fill="#526070">A query or WIQL, read only · PGB</text>
+<path d="M1125 1054C1145 1054 1145 1114 1165 1114" fill="none" stroke="#8a6100" stroke-width="1.5"/>
+<text class="part" x="1171" y="1112" font-size="14" font-weight="700" fill="#1d2939">My Playground</text>
+<text x="1171" y="1128" font-size="12" fill="#526070">Private pages of one person · PGB</text>
+<rect x="935" y="1034" width="190" height="40" rx="10" fill="#8a6100"/>
+<text class="branch" x="1030" y="1059" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">On-demand pages</text>
+<path d="M875 655C920 655 900 1200 935 1200" fill="none" stroke="#374151" stroke-width="3"/>
+<path d="M1125 1200C1145 1200 1145 1180 1165 1180" fill="none" stroke="#374151" stroke-width="1.5"/>
+<text class="part" x="1171" y="1178" font-size="14" font-weight="700" fill="#1d2939">Backlog Health</text>
+<text x="1171" y="1194" font-size="12" fill="#526070">Open work, missing DoD · CON</text>
+<path d="M1125 1200C1145 1200 1145 1220 1165 1220" fill="none" stroke="#374151" stroke-width="1.5"/>
+<text class="part" x="1171" y="1218" font-size="14" font-weight="700" fill="#1d2939">Documentation</text>
+<text x="1171" y="1234" font-size="12" fill="#526070">The documents of this build · DOC</text>
+<rect x="935" y="1180" width="190" height="40" rx="10" fill="#374151"/>
+<text class="branch" x="1030" y="1205" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">Data and governance</text>
+<rect x="685" y="617" width="190" height="76" rx="16" fill="#0f2440"/>
+<text x="780" y="651" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">I&amp;D Quality</text>
+<text x="780" y="673" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">Demand Planning</text>
+</svg>

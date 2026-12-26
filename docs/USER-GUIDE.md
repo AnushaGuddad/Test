@@ -2708,3 +2708,9 @@ The screenshots and clips are made by a script from the built app, with syntheti
 3. `pnpm docs:videos` — the clips (1280 × 720 WebM). With ffmpeg installed they are trimmed and compressed, and the screenshots reduced to 256 colours.
 
 `node scripts/user-guide-shots.mjs --only home,people` remakes some of them. The script stops if anything other than made-up data — a real server, organisation or repository name, a token or an email outside `example.com` — would be captured.
+
+### Mind map of the app
+
+To see what the app holds and what is connected to what, open **Data & governance → Documentation → Mind map**. It shows a mind map of every page, Admin page, data source and shared function. The tables below it name where each part is set up, its code and its requirements, and which file in Git storage holds what.
+
+*DOC-33*
