@@ -14,7 +14,7 @@ This register lists what is still open or accepted in the build that shows it: k
 
 **Severity** follows TEST-PLAN.md §5: Critical (data loss or an unintended Azure DevOps write), High (a Must requirement fails), Medium (a Should requirement fails), Low (a Could requirement fails or cosmetic), Info (no requirement affected; a decision or a limitation).
 
-**Open: 14 known bugs, 21 open issues, 1 accepted residual risk, 368 accepted limitations (and 42 scope notes) · Fixed: 298** (253 bugs, 15 open issues, 2 residual risks, 28 limitations) — written by CI's release commit (CI-11); leave this line in a pull request.
+**Open: 13 known bugs, 21 open issues, 1 accepted residual risk, 368 accepted limitations (and 42 scope notes) · Fixed: 299** (254 bugs, 15 open issues, 2 residual risks, 28 limitations) — written by CI's release commit (CI-11); leave this line in a pull request.
 
 ## 1. Open
 
