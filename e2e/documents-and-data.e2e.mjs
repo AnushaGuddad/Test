@@ -367,7 +367,7 @@ test('TC-CON-55 / TC-QV-28: an ECP setup named "ECP - Type 2" reads projects fro
   assert.equal(await page.locator('nav button', { hasText: /IEN \(Capabilities\) export$/ }).count(), 1, '＋ ECP export adds another')
   // TC-QV-28: the page's actions are compact — a small import button and a ⋯ menu with the rest.
   assert.equal(await page.getByRole('button', { name: 'Remove' }).count(), 0, 'no full-size Remove button')
-  assert.equal(await page.locator('.view-actions label[title="Import newer export"]').count(), 1, 'Import newer export is a small button with its name as tooltip')
+  assert.equal(await page.locator('.view-actions button[title="Import newer export"]').count(), 1, 'Import newer export is a small button with its name as tooltip')
   await page.getByRole('button', { name: 'More actions: IEN (Capabilities) - Type 2' }).click()
   assert.equal(await page.getByRole('menuitem', { name: 'Remove this export…' }).count(), 1, 'Remove is in the ⋯ menu')
   await page.keyboard.press('Escape')
@@ -994,7 +994,17 @@ test('TC-QV-44: the result of an action on a Release page — a Windchill import
   assert.match(await imported.getAttribute('class'), /\bjob-done\b/)
   await panel.getByRole('button', { name: 'Close', exact: true }).click()
   // A newer file that is not an export: the entry needs a look; the page keeps no error notice.
-  await page.locator('.view-actions label[title="Import newer export"] input[type=file]').setInputFiles({ name: 'not-an-export.csv', mimeType: 'text/csv', buffer: Buffer.from('<html><body>Sign in</body></html>') })
+  // KB-230: the button is reached with Tab and opens the file picker with Enter.
+  const newer = page.locator('.view-actions').getByRole('button', { name: 'Import newer export', exact: true })
+  // Listened for before the keys: the browser reports the picker only from then on.
+  const picker = page.waitForEvent('filechooser')
+  await newer.focus()
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Tab')
+  assert.equal(await newer.evaluate((element) => { element.addEventListener('click', () => { element.dataset.clicked = 'yes' }, { once: true }); return element === document.activeElement }), true, 'a Tab stop')
+  await page.keyboard.press('Enter')
+  assert.equal(await newer.getAttribute('data-clicked'), 'yes', 'Enter presses the button')
+  await (await picker).setFiles({ name: 'not-an-export.csv', mimeType: 'text/csv', buffer: Buffer.from('<html><body>Sign in</body></html>') })
   await page.locator('.jobs-button.jobs-failed').waitFor()
   assert.match(await text(jobs), /1 to check/, 'the top-bar button says how many need a look')
   await jobs.click()

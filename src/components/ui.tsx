@@ -145,10 +145,10 @@ export interface MetricPart { label: string; value: string; note?: string; band?
 // — one line for a toolbar or a table of row buttons; nothing when reason is empty.
 // A file chosen from this computer (Upload template…, Replace template…): a real button — reachable and used with the
 // keyboard — that opens the browser’s file picker of a hidden file input (KB-220: a label around
-// a hidden input could not be reached with Tab). inputLabel names the input for assistive technology and tests.
-export function FileButton({ label, accept, onFile, inputLabel, disabled = false, title, className = 'ghost' }: { label: string; accept: string; onFile: (file: File | undefined) => void; inputLabel?: string; disabled?: boolean; title?: string; className?: string }) {
+// a hidden input could not be reached with Tab). name is the button's own name when label is only a symbol; inputLabel names the input for assistive technology and tests.
+export function FileButton({ label, accept, onFile, inputLabel, disabled = false, title, name, className = 'ghost' }: { label: string; accept: string; name?: string; onFile: (file: File | undefined) => void; inputLabel?: string; disabled?: boolean; title?: string; className?: string }) {
   const input = useRef<HTMLInputElement>(null)
-  return <><button type="button" className={className} disabled={disabled} title={title} onClick={() => input.current?.click()}>{label}</button><input ref={input} type="file" hidden tabIndex={-1} aria-label={inputLabel ?? label} accept={accept} disabled={disabled} onChange={(event) => { onFile(event.target.files?.[0]); event.target.value = '' }} /></>
+  return <><button type="button" className={className} disabled={disabled} title={title} aria-label={name} onClick={() => input.current?.click()}>{label}</button><input ref={input} type="file" hidden tabIndex={-1} aria-label={inputLabel ?? label} accept={accept} disabled={disabled} onChange={(event) => { onFile(event.target.files?.[0]); event.target.value = '' }} /></>
 }
 
 // A segmented control of two to four exclusive options (UI-STANDARDS §7): a radio group with one Tab stop (the chosen

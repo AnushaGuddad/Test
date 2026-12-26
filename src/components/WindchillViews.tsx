@@ -12,7 +12,7 @@ import { releasesInRange } from '../releasePeriod'
 import { formatDateTime, monthName } from '../format'
 import type { WindchillWorkspace } from '../useWindchill'
 import type { GitStorage } from '../useGitStorage'
-import { EmptyState, Notice, Page, Panel, Pill, TablePanel } from './ui'
+import { EmptyState, FileButton, Notice, Page, Panel, Pill, TablePanel } from './ui'
 import { WindchillReleasesPanel, type ReleaseBoard } from './WindchillReleasesPanel'
 import { useWindchillReading } from '../useWindchillReading'
 import { usePageSettingsGear } from '../usePageSettingsGear'
@@ -25,9 +25,7 @@ function WindchillImport({ view, windchill }: { view: WindchillView; windchill: 
   const source = windchill.sources.find((entry) => entry.viewId === view.id), url = windchill.searchUrl(view.id)
   const setError = (text: string) => { recordJob(`windchill:${view.id}`, `Import Windchill results · ${labelForView(view.name, 'windchill')}`, { text, failed: true }) }
   const take = (text: string, nextPage: boolean) => windchill.importView(view.id, text, nextPage)
-  const file = (nextPage: boolean) => (event: React.ChangeEvent<HTMLInputElement>) => {
-    const chosen = event.currentTarget.files?.[0]
-    event.currentTarget.value = ''
+  const file = (nextPage: boolean) => (chosen: File | undefined) => {
     if (chosen) void chosen.text().then((text) => take(text, nextPage), () => setError('The file could not be read.'))
   }
   const paste = (nextPage: boolean) => {
@@ -35,11 +33,11 @@ function WindchillImport({ view, windchill }: { view: WindchillView; windchill: 
     void navigator.clipboard.readText().then((text) => take(text, nextPage), () => setError('The clipboard could not be read; allow it, or save the page and import the file.'))
   }
   const steps = (nextPage: boolean, href: string) => <>
-    {href ? <a className="ghost" href={href} target="_blank" rel="noreferrer">{nextPage ? 'Open next page' : 'Open in browser'}</a> : <button type="button" className="ghost" disabled title="Set the Windchill host in Settings first">Open in browser</button>}
-    <label className="ghost">{nextPage ? 'Import next page' : 'Import file'}<input type="file" accept=".json,.txt,application/json,text/plain" onChange={file(nextPage)} /></label>
+    {href ? <a className="ghost" href={href} target="_blank" rel="noreferrer">{nextPage ? 'Open next page' : 'Open in browser'}</a> : <button type="button" className="ghost" disabled title="No Windchill host is set in this browser: import an export file instead">Open in browser</button>}
+    <FileButton label={nextPage ? 'Import next page' : 'Import file'} accept=".json,.txt,application/json,text/plain" onFile={file(nextPage)} />
     <button type="button" className="ghost" onClick={() => paste(nextPage)}>{nextPage ? 'Paste next page' : 'Paste results'}</button>
   </>
-  return <div className="windchill-import">{!window.windchill && <button type="button" className="ghost" disabled={!url} title={url ? undefined : 'Set the Windchill host in Settings first'} onClick={() => windchill.fetchViaTab([view.id])}>Fetch via Windchill tab</button>}{steps(false, url)}{windchillNextLink(source?.next) && steps(true, windchillNextLink(source?.next))}</div>
+  return <div className="windchill-import">{!window.windchill && <button type="button" className="ghost" disabled={!url} title={url ? undefined : 'No Windchill host is set in this browser: import an export file instead'} onClick={() => windchill.fetchViaTab([view.id])}>Fetch via Windchill tab</button>}{steps(false, url)}{windchillNextLink(source?.next) && steps(true, windchillNextLink(source?.next))}</div>
 }
 
 // A Windchill view page (S&S IT, ECP and every other export or search): its Release page with the parts of
@@ -131,13 +129,11 @@ export function WindchillPage({ view, windchill, git, gitNote, month, board, oth
 const noRows: Record<string, unknown>[] = []
 
 // Chooses an export file and hands its text on; a file that is not an export is reported.
-function ExportFileButton({ label, onFile, onError, title, className = 'primary file-button' }: { label: string; onFile: (text: string, fileName: string) => void; onError: (message: string) => void; title?: string; className?: string }) {
-  return <label className={className} title={title} aria-label={title}>{label}<input type="file" accept=".csv,.txt,text/csv,text/plain" onChange={(event) => {
-    const file = event.currentTarget.files?.[0]
-    event.currentTarget.value = ''
+function ExportFileButton({ label, onFile, onError, title, className = 'primary' }: { label: string; onFile: (text: string, fileName: string) => void; onError: (message: string) => void; title?: string; className?: string }) {
+  return <FileButton label={label} name={title} inputLabel={title} title={title} className={className} accept=".csv,.txt,text/csv,text/plain" onFile={(file) => {
     if (!file) return
     void file.text().then((text) => { onError(''); try { onFile(text, file.name) } catch (failure) { onError(failure instanceof Error ? failure.message : String(failure)) } }, () => onError('The file could not be read.'))
-  }} /></label>
+  }} />
 }
 
 // Release Details → Import Windchill export: a search run in Windchill and exported as CSV becomes a page here.

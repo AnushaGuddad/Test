@@ -48,7 +48,7 @@ export function useWindchill(store: PageProps['store'], git: GitStorage) {
     const settings = loadWindchillSettings()
     const key = `windchill:${id}`, label = `Fetch from Windchill · ${shownName(view)}`
     const fail = (message: string): JobResult => { setStatus((current) => ({ ...current, [id]: { state: 'error', message } })); return { text: message, failed: true } }
-    if (!settings.host) { recordJob(key, label, fail('Set the Windchill host in Settings → Windchill first.')); return }
+    if (!settings.host) { recordJob(key, label, fail('No Windchill host is set in this browser. Import an export file instead.')); return }
     let path: string
     try { path = buildWindchillQuery(view) } catch (error) { recordJob(key, label, fail(error instanceof Error ? error.message : String(error))); return }
     await new Promise<void>((done) => {
@@ -78,7 +78,7 @@ export function useWindchill(store: PageProps['store'], git: GitStorage) {
     const settings = loadWindchillSettings()
     const label = `${nextPage ? 'Import next page' : 'Import Windchill results'} · ${shownName(view)}`
     const fail = (message: string) => { setStatus((current) => ({ ...current, [id]: { state: 'error', message } })); recordJob(`windchill:${id}`, label, { text: message, failed: true }) }
-    if (!settings.host) { fail('Set the Windchill host in Settings → Windchill first.'); return }
+    if (!settings.host) { fail('No Windchill host is set in this browser. Import an export file instead.'); return }
     let page: ReturnType<typeof parseWindchillPage>, query: string
     try { page = parseWindchillPage(text, windchillServiceUrl(settings)); query = buildWindchillQuery(view) } catch (error) { fail(error instanceof Error ? error.message : String(error)); return }
     const previous = sources.find((entry) => entry.viewId === id)
@@ -129,7 +129,7 @@ export function useWindchill(store: PageProps['store'], git: GitStorage) {
     const key = `windchill-tab:${targets.map((view) => view.id).join(',')}`, label = `Fetch via Windchill tab · ${targets.map(shownName).join(', ')}`
     const mark = (state: 'busy' | 'error', message: string) => setStatus((current) => Object.fromEntries([...Object.entries(current), ...targets.map((view) => [view.id, { state, message }])]))
     const failNow = (message: string) => { mark('error', message); recordJob(key, label, { text: message, failed: true }) }
-    if (!settings.host) { failNow('Set the Windchill host in Settings → Windchill first.'); return }
+    if (!settings.host) { failNow('No Windchill host is set in this browser. Import an export file instead.'); return }
     const requested: { id: string; path: string }[] = []
     for (const view of targets) {
       try { requested.push({ id: view.id, path: buildWindchillQuery(view) }) } catch (error) { const message = error instanceof Error ? error.message : String(error); setStatus((current) => ({ ...current, [view.id]: { state: 'error', message } })); recordJob(`windchill:${view.id}`, `Fetch via Windchill tab · ${view.name}`, { text: message, failed: true }) }
