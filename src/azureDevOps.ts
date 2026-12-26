@@ -464,16 +464,22 @@ export async function renameAtCurrentRevision(config: AzureConfig, pat: string, 
 }
 
 // A change by the app itself (not a person's edit form), at the work item's current revision.
-async function editAtCurrentRevision(config: AzureConfig, pat: string, workItemId: number, change: WorkItemEdit, transport: AzureTransport) {
+async function editAtCurrentRevision(config: AzureConfig, pat: string, workItemId: number, change: WorkItemEdit, transport: AzureTransport, refuse?: (item: RawItem) => string) {
   const read = await transport({ ...config, pat, operation: 'items', ids: [workItemId] }) as { value?: RawItem[] }
-  const rev = read.value?.find((item) => item.id === workItemId)?.rev
-  if (typeof rev !== 'number') throw new Error(`#${workItemId} could not be read to update it.`)
+  const raw = read.value?.find((item) => item.id === workItemId), rev = raw?.rev
+  if (!raw || typeof rev !== 'number') throw new Error(`#${workItemId} could not be read to update it.`)
+  const problem = refuse?.(raw)
+  if (problem) throw new Error(problem)
   return editWorkItem(config, pat, workItemId, rev, change, { planningLocked: () => false, actualsLocked: () => false }, transport)
 }
 
-// Assigned To of an unassigned Time Writing story, at its current revision (a change in between is refused).
+// Assigned To of an unassigned Time Writing story, at its current revision (a change in between is refused). KB-408: the
+// new read must still show nobody, else someone claimed the story since the page read it; theirs is never taken.
 function assignStory(config: AzureConfig, pat: string, storyId: number, email: string, transport: AzureTransport) {
-  return editAtCurrentRevision(config, pat, storyId, { assignedTo: email }, transport)
+  return editAtCurrentRevision(config, pat, storyId, { assignedTo: email }, transport, (raw) => {
+    const now = mapAzureWorkItem(raw, config)
+    return now.assignedToEmail && now.assignedToEmail !== email ? `#${storyId} was assigned to ${now.assignedTo || 'someone else'} meanwhile; not changed. Refresh and try again.` : ''
+  })
 }
 
 // BKL-32: the month Tasks of a new Feature after its first month, one per month up to the Target date, each by the one

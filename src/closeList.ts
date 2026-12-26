@@ -21,13 +21,14 @@ export function futureMonthTask(item: AzureWorkItem, now = new Date()) {
 const same = (a: AzureWorkItem, b: AzureWorkItem) => a.organization === b.organization && a.project === b.project
 const open = (item: AzureWorkItem) => isPending(item) && item.state.trim().toLowerCase() !== 'removed'
 
-// The item and every open item below it, parents before children, by ID.
+// The item and every open item below it, parents before children, by ID. An item below a closed (or removed) one is
+// listed under the nearest open item above it (KB-407), so nothing open is left behind.
 // now: under a Feature, the later months' Time Writing Tasks are marked remove (BKL-43); null for none (Close Tasks).
 export function closeTree(items: AzureWorkItem[], root: AzureWorkItem, me: Me, depth = 0, parentId?: number, now: Date | null = depth === 0 && root.workItemType !== 'Feature' ? null : new Date()): CloseRow[] {
-  const below = items.filter((item) => item.parentId === root.id && same(item, root) && open(item)).sort((a, b) => a.id - b.id)
+  const below = items.filter((item) => item.parentId === root.id && same(item, root)).sort((a, b) => a.id - b.id)
   const remove = now != null && futureMonthTask(root, now)
   const row: CloseRow[] = open(root) ? [{ item: root, depth, ...(parentId != null ? { parentId } : {}), mine: isMine(root, me), timeWriting: isTimeWritingStory(root), monthTask: root.workItemType === 'Task' && timeWritingMonth(root.title) != null, ...(remove ? { remove } : {}) }] : []
-  return [...row, ...below.flatMap((child) => closeTree(items, child, me, depth + 1, root.id, now))]
+  return [...row, ...below.flatMap((child) => open(root) ? closeTree(items, child, me, depth + 1, root.id, now) : closeTree(items, child, me, depth, parentId, now))]
 }
 
 // Close User Story: the story alone; when it is the last open User Story of its Feature (Time Writing stories not

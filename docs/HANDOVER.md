@@ -57,12 +57,8 @@ The full text of each ID is in [KNOWN-ISSUES.md](KNOWN-ISSUES.md) §1. Remove an
 
 | ID | Problem | Until then |
 |---|---|---|
-| KB-407 | Close Feature misses an open Task below a closed User Story | Look below closed stories before you close |
-| KB-408 | An unassigned story can be taken from someone who claimed it a moment before | Refresh before you claim |
 | KB-409 | Old rows can stay after a connection is edited | Fetch again after the edit |
 | KB-296 | My PI Review and its reminder still count the absence Epic | Ignore those Features |
-| KB-230 | A Windchill upload button cannot be reached with the keyboard | Use the mouse |
-| KB-53 | Some texts name pages that no longer exist | – |
 
 **To confirm with live data or on a real computer**
 
