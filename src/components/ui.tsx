@@ -371,7 +371,7 @@ export function Drawer({ title, eyebrow, onClose, children, footer, headerAction
   </div>, document.body)}{unsaved.asking && <DiscardQuestion eyebrow={eyebrow ?? 'UNSAVED CHANGES'} title={title} onKeep={unsaved.keep} onDiscard={unsaved.discard} />}</>
 }
 // The saved values of a setting, shown on the page while its editor is a pop-up.
-// A row may carry its own action (SET-47: the Edit… of one shared setting), shown under its value.
+// UI-90: a list, one line per setting. A row may carry its own action (SET-47: the Edit… of one shared setting), at its right end.
 export function SettingsSummary({ rows }: { rows: ([string, ReactNode] | [string, ReactNode, ReactNode])[] }) {
-  return <dl className="settings-summary">{rows.map(([term, value, action]) => <div key={term}><dt>{term}</dt><dd>{action ? <><span>{value || '—'}</span>{action}</> : value || '—'}</dd></div>)}</dl>
+  return <dl className="settings-summary">{rows.map(([term, value, action]) => <div key={term}><dt>{term}</dt><dd><span className="summary-value">{value || '—'}</span>{action}</dd></div>)}</dl>
 }

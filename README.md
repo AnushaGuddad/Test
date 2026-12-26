@@ -147,6 +147,8 @@ macOS disk image (on a Mac): `pnpm build:mac` (universal: Intel + Apple silicon)
 
 **Installers are built only where asked for (CI-14).** CI builds the Windows installer while `BUILD_WINDOWS_INSTALLER` is `true`, and the macOS image while `BUILD_MACOS_INSTALLER` is `true`.
 
+**Home and pins per role (NAV-109, NAV-110).** A Tool Owner or Admin sets the Home cards and the pinned pages of each role in **Admin → Pages & reports → Home & pins per role**.
+
 **When the app moves (App address, MOV-01…MOV-06).** The Tool Owner sets the new web address in **Admin → Pages & reports → App address**. Every old copy then points to the new place.
 
 CI packages a Windows installer (`Demand-Planning-Hub-Setup.exe`) and a universal macOS disk image (`Demand-Planning-Hub-mac.dmg`). It publishes them on the `desktop-latest` release:
@@ -425,7 +427,7 @@ Each Azure DevOps connection has a **role**: *Time tracking (Read & Write)* or *
 
 **User Story templates.** Admin → Feature setup → **User Story templates** keeps stories to reuse. IDs: STT-01, STT-02, STT-03, STT-04…STT-07.
 
-**Home.** The app opens on **Home**: up to five cards with the pages that matter most for your role and their live figures, then every page in one group per area. IDs: NAV-42…44, NAV-46, NAV-53, NAV-56, NAV-106, NAV-107.
+**Home.** The app opens on **Home**: up to seven cards with the pages that matter most for your role, your pinned pages and their live figures (**Customize Home…** for your own choice), then every page in one group per area. IDs: NAV-42…44, NAV-46, NAV-53, NAV-56, NAV-106…112.
 
 **One way to create a Feature.** Every page creates a Feature with the same New Feature form and rules.
 

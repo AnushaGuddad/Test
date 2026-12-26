@@ -61,7 +61,7 @@ code, and its requirement areas. The chart above is drawn from these tables.
 
 | Part | Connected to | Set up in | Code | Requirements |
 |---|---|---|---|---|
-| Home | Lead cards per role, every page | Admin → Pages & reports | `HomePage.tsx`, `homeCards.ts`, `appHomeTiles.ts` | NAV |
+| Home | Lead cards per role, pins and own choice; every page | Admin → Pages & reports → Home & pins per role | `HomePage.tsx`, `homeCards.ts`, `roleHome.ts`, `appHomeTiles.ts` | NAV |
 | Backlogs | Epics, Features, stories, Tasks | My settings → Connections | `BoardPage.tsx`, `backlogView.ts` | BKL, ACT |
 
 ### Data insights

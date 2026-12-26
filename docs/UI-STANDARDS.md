@@ -58,6 +58,8 @@ a Notice as intro); the Windchill pages (S&S IT, ECP) have no `Page` wrapper.
 
 ## 3. Forms
 
+- **Saved settings are a list** (`SettingsSummary`, UI-90): one line per setting — name, value, its own **Edit…** at the
+  right end. Never blocks side by side.
 - **Shared settings**: the page shows a `SettingsSummary` of the saved values and an **Edit…** button that opens the
   form in a pop-up (§4). Nothing shared is saved on a keystroke or a single tick: every shared change has a Save.
 - **Layout**: one column; per field its label above the input and its help (`<small>`) under it. Group fields with

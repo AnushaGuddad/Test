@@ -92,7 +92,7 @@ test('TC-SET-13: Admin has nine pages in order, opening on the Overview; old key
   await openAdmin(page, 'People & access')
   assert.deepEqual(await tabs(page), ['People', 'Role rights', 'Change log'], 'the Team tree is PO & Team mapping → Team members (SET-40); PAL-08: the Change log after Role rights')
   await openAdmin(page, 'Pages & reports')
-  assert.deepEqual(await tabs(page), ['Menu groups & pages', 'Monthly pack', 'Broadcasts', 'App address', 'Risks, improvements, AI initiatives'])
+  assert.deepEqual(await tabs(page), ['Menu groups & pages', 'Home & pins per role', 'Monthly pack', 'Broadcasts', 'App address', 'Risks, improvements, AI initiatives'])
   // UI-52: Design defaults is a page of its own, an index of the kinds of component (UI-63).
   await openAdmin(page, 'Design defaults')
   // The page loads with its first use: wait for its tab row, not for a time.

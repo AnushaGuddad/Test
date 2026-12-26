@@ -91,15 +91,29 @@ Detail for NAV-xx requirements goes here.
 
 **A button on Home for a page** (PGB-40, NAV-60, NAV-61). **＋ Add page** and **Edit the page** have **Show a button on Home** (not ticked, unless you start ＋ Add page… on Home itself) and a **Button label** (empty: the page name). Home then shows the page as a button **"＋ {label}"** in its head, next to Record Risk, Record Improvement and Record AI Initiative, in the menu's order, for everyone who may open the page — for a table page it opens the page's **New row** form right on Home (NAV-62; the Quick links tile is gone), a Dashboard or query page opens; unticking it, hiding or deleting the page removes the button. It is saved with the page's place in `menu-layout.json`; an older version of the app drops it when it saves the menu (LIM-710).
 
-**Lead cards on Home** (NAV-106, NAV-107). `src/homeCards.ts` holds the pages per access role, most important first, with their words and icon; `cardPages` picks at most five: the first page of each role held (in the order of the table), then the rest of each role's list, then the Team Member's list, Risks and Documentation when there are too few. No role counts as Team Member.
+**Lead cards on Home** (NAV-106…NAV-112). `src/homeCards.ts` holds the pages per access role, most important first, with their words and icon. `cardPages` picks at most seven, in this order:
+
+1. The person's own cards (NAV-112, entry `home-cards` of their personal views). When at least one can be shown, only these.
+2. The large card: the first page of the first role held, in the order of the table.
+3. While a PI review is near: PI Review or My PI Review, unless it is the large card (NAV-111).
+4. The pages the person pinned, in pin order (NAV-108).
+5. The first page of each other role, then the rest of each role's list, then the Team Member's list, Risks, Improvements, AI Initiatives and Documentation. No role counts as Team Member.
+
+*Setup per role* (NAV-109, NAV-110; `src/roleHome.ts`): the entry `role-home` of `personal-views-defaults.json`, per role `{ cards, pinned }` with page ids, `ondemand:<page>`, `release:<stream>`, `view:<id>` or `windchill:<id>`. Unknown roles and other characters are dropped. The built-in order is stored as an empty list, so a later version of it applies. An older app version keeps the entry. The menu is: the person's own menu (`own: true` once they change it), else the pins of their roles, else the default for everyone. **View as** a role shows the defaults of that role.
+
+*PI review near* (NAV-111; `src/piReviewNear.ts`): `closingPisOf` of the reminder, over the iteration tree of the Time Writing connection, read once per day and loaded after Home is drawn. No tree, no token or the sample: not near.
+
+*Layout*: five columns — the large card two rows high, beside it two medium cards of two columns each, under them four small ones. At 1250 px or narrower the large card is a row of its own; at 700 px or narrower the medium cards too, and the small ones stand in two columns. With fewer cards the last ones fill the row. The size is part of the card's key, because Chromium keeps the old text size when only the class changes.
 
 | Role | Pages of the cards, in order |
 |---|---|
-| People Manager | Team Capacity, Pulse Check, PI Review, People, Time Writing |
-| Product Owner | PI Review, QMS-0025, Backlog Health, Pulse Check, Team Capacity |
-| Scrum Master | Backlog Health, QMS-0025, Sprint check, Team Capacity, My Tasks [Board] |
-| Tool Owner, Admin | Team Capacity, Admin, Pulse Check, Backlog Health, Time Writing |
-| Team Member | Time Writing, My Tasks [Board], Sprint check, My PI Review, My dashboard |
+| People Manager | Team Capacity, Pulse Check, PI Review, People, Time Writing, My Tasks [Board], Risks |
+| Product Owner | PI Review, QMS-0025, Backlog Health, Pulse Check, Team Capacity, Risks, Improvements |
+| Scrum Master | Backlog Health, QMS-0025, Sprint check, Team Capacity, My Tasks [Board], PI Review, Pulse Check |
+| Tool Owner, Admin | Team Capacity, Admin, Pulse Check, Backlog Health, Time Writing, PI Review, QMS-0025 |
+| Team Member | Time Writing, My Tasks [Board], Sprint check, My PI Review, My dashboard, QMS-0025, Risks |
+
+With the starting role rights a Product Owner has no Team insights and a People Manager may not edit people: PI Review, Pulse Check and Team Capacity, or People, then give way to the next pages.
 
 `src/homeFigures.ts` is loaded after Home is drawn (NFR-08) and counts with the functions of the pages: `teamCapacity`, `myPendingWork`, `stateChecks`, `featuresWithoutDoD`, `unassignedItems`. The figures are of the selected month and are counted again when the loaded data, the month or the person changes. A person counted under two names gets no hours figure.
 

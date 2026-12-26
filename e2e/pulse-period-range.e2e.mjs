@@ -205,6 +205,10 @@ test('TC-QV-69: Pulse Check → PI — the iterations are read only once Period 
     const dialog = page.getByRole('dialog').filter({ hasText: title })
     await page.addLocatorHandler(dialog, () => dialog.getByRole('button', { name: 'Close', exact: true }).last().click())
   }
+  // Home reads the iterations once for its PI Review card (NAV-111); from here on only the reads of Pulse Check count.
+  for (let i = 0; i < 400 && timeWriting.reads.length < 2; i++) await new Promise((resolve) => setTimeout(resolve, 50))
+  assert.equal(timeWriting.reads.length, 2, 'the read of Home')
+  timeWriting.reads.length = 0
   await navigate(page, 'Pulse Check')
   await page.locator('header.topbar input[type=month]').fill('2026-11')
   const period = page.locator('.pulse-period select').first()

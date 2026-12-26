@@ -121,7 +121,7 @@ test("TC-NAV-72: Home leads with the pages of the person's role and their live f
   const titles = async (page) => (await page.locator('.home-card-title').allInnerTexts()).map((entry) => entry.trim())
   const member = await openPage(app, { roles: 'Team Member' })
   await member.page.locator('.home-card').first().waitFor()
-  assert.deepEqual(await titles(member.page), ['Book my time', 'My Tasks [Board]', 'Sprint check', 'My PI Review', 'My dashboard'])
+  assert.deepEqual(await titles(member.page), ['Book my time', 'My Tasks [Board]', 'Sprint check', 'My dashboard', 'QMS-0025', 'Risks', 'Improvements'])
   assert.equal(await member.page.locator('.home-card .home-chip-warn').count(), 0, 'no data loaded: no figures')
   // Readable in both themes: the text against the head and the large card, at least 4.5:1.
   const contrast = () => member.page.evaluate(() => {
@@ -136,7 +136,8 @@ test("TC-NAV-72: Home leads with the pages of the person's role and their live f
   const { page, context, errors } = await openPage(app, { roles: 'Scrum Master' })
   await loadSample(page)
   await page.locator('.sidebar nav button', { hasText: 'Home' }).first().click()
-  assert.deepEqual(await titles(page), ['Check the backlog', 'QMS-0025', 'Sprint check', 'Team Capacity', 'My Tasks [Board]'])
+  assert.deepEqual(await titles(page), ['Check the backlog', 'QMS-0025', 'Sprint check', 'Team Capacity', 'My Tasks [Board]', 'Pulse Check', 'Time Writing'])
+  assert.deepEqual([await page.locator('.home-card-lead').count(), await page.locator('.home-card-medium').count(), await page.locator('.home-card-small').count()], [1, 2, 4])
   const capacity = page.locator('.home-card', { hasText: 'Team Capacity' })
   await capacity.locator('.home-chip', { hasText: /^\d+ % planned$/ }).waitFor()
   assert.match(await text(capacity), /overloaded, \d+ with planning not completed in \w+ \d{4}/)

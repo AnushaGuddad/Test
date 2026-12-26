@@ -44,13 +44,13 @@ export function MenuCustomizer({ pages, menu, onChange, onClose }: { pages: { id
   const flip = (list: string[], id: string) => list.includes(id) ? list.filter((entry) => entry !== id) : [...list, id]
   const groups = [...new Set(pages.map((page) => page.group))]
   return <Modal title="Customize menu" eyebrow="YOUR VIEWS" guard={false} onClose={onClose}>
-    <p className="muted">Pin the pages you use most to the top of the menu, and hide the ones you never use.</p>
+    <p className="muted">Pin the pages you use most: they come first in the menu and get a card on Home. Hide the ones you never use. Reset menu brings back the pins of your role.</p>
     <div className="menu-customizer"><table><thead><tr><th>Page</th><th>Pinned</th><th>In menu</th></tr></thead>
       {groups.map((group) => <tbody key={group}><tr className="menu-group"><th colSpan={3} scope="colgroup">{group}</th></tr>
         {pages.filter((page) => page.group === group).map((page) => <tr key={page.id} className={menu.hidden.includes(page.id) ? 'menu-hidden' : undefined}>
           <td>{page.label}{page.notSetUp && <small className="muted"> — not set up</small>}</td>
-          <td><input type="checkbox" aria-label={`Pin ${page.label}`} checked={menu.pinned.includes(page.id)} disabled={page.notSetUp && !menu.pinned.includes(page.id)} onChange={() => onChange({ pinned: flip(menu.pinned, page.id), hidden: menu.hidden.filter((entry) => entry !== page.id) })} /></td>
-          {page.pinOnly ? <td className="muted" aria-hidden="true">—</td> : <td><input type="checkbox" aria-label={`Show ${page.label} in the menu`} checked={!menu.hidden.includes(page.id)} onChange={() => onChange({ pinned: menu.pinned.filter((entry) => entry !== page.id), hidden: flip(menu.hidden, page.id) })} /></td>}</tr>)}
+          <td><input type="checkbox" aria-label={`Pin ${page.label}`} checked={menu.pinned.includes(page.id)} disabled={page.notSetUp && !menu.pinned.includes(page.id)} onChange={() => onChange({ pinned: flip(menu.pinned, page.id), hidden: menu.hidden.filter((entry) => entry !== page.id), own: true })} /></td>
+          {page.pinOnly ? <td className="muted" aria-hidden="true">—</td> : <td><input type="checkbox" aria-label={`Show ${page.label} in the menu`} checked={!menu.hidden.includes(page.id)} onChange={() => onChange({ pinned: menu.pinned.filter((entry) => entry !== page.id), hidden: flip(menu.hidden, page.id), own: true })} /></td>}</tr>)}
       </tbody>)}
     </table></div>
     <div className="modal-actions"><button type="button" className="ghost" onClick={() => onChange({ pinned: [], hidden: [] })}>Reset menu</button><button type="button" className="primary" onClick={onClose}>Done</button></div>
