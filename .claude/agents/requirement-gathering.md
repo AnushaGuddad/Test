@@ -67,9 +67,9 @@ The main session runs the specialists from this brief (agents cannot start other
 
 1. Every specialist reported back; every requirement row you added has a test case (`node scripts/traceability.mjs --check`).
 2. `node scripts/traceability.mjs --check` finds no gap; CI's release commit regenerates `docs/TRACEABILITY-MATRIX.md` after the merge — never edit it by hand, and leave it out of the pull request. The pull request has one change note in `docs/changes/` (bump type and release-notes text) and does not change the version.
-3. Run, in order: `npx tsc -b`, `pnpm lint`, `pnpm test`, `pnpm -s build:web`, `pnpm test:e2e`.
+3. Run, in order: `npx tsc -b`, `pnpm lint`, `pnpm test`, `pnpm -s build:web`, `pnpm test:e2e:changed`.
 4. Check the documents named in CLAUDE.md for the change: SRS, TECHNICAL-DESIGN, TEST-PLAN (§6, §7, use cases), UAT-PLAN, README,
-   SOFTWARE-COMPONENTS (every file once), KNOWN-ISSUES, DFMEA (summary count = number of DF rows), SECURITY-ASSESSMENT.
+   SOFTWARE-COMPONENTS (every file once), KNOWN-ISSUES, DFMEA (CI writes its row count), SECURITY-ASSESSMENT.
    Every new or changed text follows the Simple English rule (§12); every new row is singular and measurable.
 5. Report: what changed, the IDs (UR/SR/area rows, TC, DF, R/SM, KB/LIM), the check results with numbers, and anything
    not verified (e.g. not tried against a live Azure DevOps organization).
@@ -78,5 +78,5 @@ The main session runs the specialists from this brief (agents cannot start other
 
 - PATs stay in browser / desktop local storage; never in Git or backups. One PAT per server.
 - Writes go to dev.azure.com only; on-premises servers are read-only (web app and desktop proxy).
-- The desktop updater downloads only from the fixed `desktop-latest` release and verifies SHA-256.
+- The desktop updater downloads only from the fixed `desktop-latest` release and verifies SHA-256 (approved exception, MOV-05 and MOV-06: `CLAUDE.md` → Constraints).
 - Never print secret values. No model identifiers in commits, PRs or code.
