@@ -1,6 +1,6 @@
 ---
 name: ui-tabs-filters
-description: How to build tabs, filter bars and period controls in the Demand Planning app — SectionTabs for sections, ResultTabs for views of one result, MultiSelect, segmented controls, search, Reset filters and the "Show: Selected month / All months" toggle (UI-STANDARDS §7). Use for any tab row, filter or period choice.
+description: 'How to build tabs, filter bars and period controls in the Demand Planning app — SectionTabs for sections, ResultTabs for views of one result, MultiSelect, segmented controls, search, Reset filters and the "Show: Selected month / All months" toggle (UI-STANDARDS §7). Use for any tab row, filter or period choice.'
 ---
 
 # Tabs and filters (UI-STANDARDS §7)
