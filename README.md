@@ -451,7 +451,7 @@ Each Azure DevOps connection has a **role**: *Time tracking (Read & Write)* or *
 
 **Starter views per role.** Admins set up read-only views for each access role. IDs: SET-21…SET-25.
 
-**Other views are yours.** The shared Streams file holds only the Stream mapping. Your other views stay on your computer. IDs: CON-119…CON-124, SET-20.
+**Other views are yours.** The shared Streams file holds only the Stream mapping. Your other views are in a file of your own in Git, and their on-premises data is in your own folder. IDs: CON-119…CON-124, CON-262, CON-263, SET-20.
 
 **Load latest Release Details when the Stream mapping changed.** A pop-up offers to load the new setup. IDs: GIT-29…GIT-31, GIT-32, GIT-33…GIT-35, GIT-36, GIT-37, GIT-38.
 

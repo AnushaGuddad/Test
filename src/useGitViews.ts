@@ -5,6 +5,7 @@ import { deleteFile, fileCommits, fileSha, historyUrl, listFolder, readTextAt, r
 import { recordJob } from './backgroundJobs'
 import { clearRemovalInGit, removeViewInGit, viewDataFiles as viewDataFilesInGit } from './viewRemoval'
 import { snapshotFolder } from './gitSnapshots'
+import { moveOwnViewData, ownDataFolder } from './ownViewData'
 import { listAzureConnectionProfiles, viewsBaselineKey, type AzureConnectionProfileSummary } from './azureCredentials'
 import { applyViewsReset, compareViewsWithGit, markResetApplied, markViewsRepository, repositoryChanged, repositoryChangeNote, resetPending, parseViews, parseViewsReset, serializeViews, serializeViewsReset, sharedEmails, syncViewsFromGit, viewsBackupFolder, viewsFile, viewsResetPath, mergeViews, removedFromGit, type GitVersion, applyViewRemovals, markRemovalsApplied, notRemoved, parseViewRemovals, removalNotice, viewsRemovedPath, type RemovalMode, type ViewRemoval } from './viewDefinitions'
 import { forgetOtherViewsInBaseline, isOtherView, markOwnSynced, ownSyncNote, splitSetup, syncOwnOtherViews, unassignedOtherViewsPath, type OtherView, type OwnSyncResult } from './otherViews'
@@ -92,6 +93,12 @@ export function useGitViews({ store, isSample, config, token, writeCheck, readCu
     // Views added here (or changed here since the last sync) go into the person's file, with a token that can write.
     if (result.save.length && email && !isSample && (await writeCheck.current) === true) {
       try { await saveOwnOtherViews(email, [], `Other views of ${email}: ${result.save.map((view) => view.viewName || view.reason).join(', ')}`) } catch { /* saved at the next start or change */ }
+    }
+    // CON-263: the data of the person's own views leaves the shared folder (in the background; tried again at the next start).
+    if (email && !isSample && (await writeCheck.current) === true) {
+      void moveOwnViewData(config, token, email, own).then((moved) => {
+        if (moved.length) recordJob('views:data-moved', 'Data of your own views moved to your folder', { text: `The data of ${moved.join(', ')} is now in your own folder in Git (${ownDataFolder(email)}/), no longer in the shared one.` })
+      }).catch(() => undefined)
     }
     return result
   }

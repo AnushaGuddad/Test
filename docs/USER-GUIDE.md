@@ -2642,6 +2642,8 @@ The **Historical hours** (hours from before Time Writing, from Excel) are in **A
 
 **Your Other views.** The views under **Other views** are yours: nobody else sees them. The app saves them in Git in a file of your own (`other-views/<your work email>.json`). **Remove** takes a view away here and from your other computers.
 
+**Data of your own views.** The data of your own on-premises views is saved in your own folder in Git (`other-views/<your work email>/`), not in the shared folder. The data of the streams stays shared with everyone. Data saved in the shared folder before moves to your folder when you next start the app; **Background jobs** shows what moved. The app shows this data only to you, but people who can open the storage repository in GitHub can still read the file. *CON-262, CON-263*
+
 **Unassigned Other views (admins).** The Other views of the older shared setup belong to nobody yet. The first start of this version with a Git token that can save moves them to **Unassigned Other views**, shown below the Other views panel to admins only (*Shared setup in Git*). To give one to the person who uses it:
 
 1. Type their work email in **Assign to** (the people of the access roles are offered).

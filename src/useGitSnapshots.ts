@@ -10,6 +10,8 @@ import { windchillAnalysisFolder } from './fileNames'
 import { loadAzureConnectionProfile, saveAzureConnectionProfile, type AzureConnectionProfileSummary, listAzureConnectionProfiles } from './azureCredentials'
 import { connectionKey, parseViewsReset, resetPending, viewsResetPath } from './viewDefinitions'
 import { isOtherView } from './otherViews'
+import { ownDataFolder, viewDataPath } from './ownViewData'
+import { readWorkEmail } from './workEmail'
 import { saveMeasurement, speedThresholdsOf, startGitMeasurement } from './connectionSpeed'
 import type { GitViews } from './useGitViews'
 
@@ -37,7 +39,9 @@ export function useGitSnapshots({ store, isSample, config, token, writeCheck, re
     // CON-133: the data of the stream mapping's connections goes only with a change of the stream mapping (CON-93).
     assertCanManageStreams()
     let removed = 0
-    for (const id of ids) if (await deleteFile(siblingConfig(config, `${snapshotFolder}/${snapshotFileName(id)}`), token, commitMessage)) removed += 1
+    // CON-262: an own view's data is in the person's own folder.
+    const folders = [snapshotFolder, ownDataFolder(readWorkEmail())].filter(Boolean)
+    for (const id of ids) for (const folder of folders) if (await deleteFile(siblingConfig(config, `${folder}/${snapshotFileName(id)}`), token, commitMessage)) removed += 1
     return removed
   }
 
@@ -58,7 +62,10 @@ export function useGitSnapshots({ store, isSample, config, token, writeCheck, re
   async function pushSnapshotNow(profile: AzureConnectionProfileSummary, source: ViewSnapshot) {
     // SET-17: My views stay on this computer: their data is never saved to Git.
     if (!config || !token || isSample || profile.mine) return
-    const target = siblingConfig(config, `${snapshotFolder}/${snapshotFileName(profile.id)}`)
+    // CON-262: a stream's data is shared (azure-data/); an own view's data goes to the person's own folder, never to the shared one.
+    const path = viewDataPath(profile, readWorkEmail())
+    if (!path) { note(profile.id, 'info', 'Not saved to Git: your work email is not known. Read it from your token in My settings.'); return }
+    const target = siblingConfig(config, path)
     try {
       if ((await writeCheck.current) === false) { note(profile.id, 'info', 'Not saved to Git: the Git token here is read-only.'); return }
       // An admin cleaned up the connections after this computer started (CON-88): its old views are not saved back.
@@ -83,7 +90,9 @@ export function useGitSnapshots({ store, isSample, config, token, writeCheck, re
     const folder = siblingConfig(config, snapshotFolder)
     // CON-110: the data of a view removed for everyone is not loaded, and does not add the view back.
     const removedIds = new Set((await readViewRemovals()).removals.map((entry) => entry.id))
-    const entries = (await listFolder(folder, token)).filter((entry) => entry.name.endsWith('.json') && !removedIds.has(entry.name.replace(/\.json$/, '')))
+    // CON-262: then the data of this person's own views, from their own folder.
+    const ownFolder = listAzureConnectionProfiles().some((profile) => profile.baseUrl && isOtherView(profile)) ? ownDataFolder(readWorkEmail()) : ''
+    const entries = [...await listFolder(folder, token), ...(ownFolder ? await listFolder(siblingConfig(config, ownFolder), token) : [])].filter((entry) => entry.name.endsWith('.json') && !removedIds.has(entry.name.replace(/\.json$/, '')))
     const failed: string[] = [], applied: string[] = [], otherQuery: string[] = []
     let files = 0, added = 0
     const queryOf = (id: string) => loadAzureConnectionProfile(id)?.query
@@ -125,7 +134,10 @@ export function useGitSnapshots({ store, isSample, config, token, writeCheck, re
   async function pullSnapshot(connectionId: string) {
     if (!config || !token) throw new Error('Connect Git storage first.')
     if ((await readViewRemovals()).removals.some((entry) => entry.id === connectionId)) return null
-    const text = await readRawFile(siblingConfig(config, `${snapshotFolder}/${snapshotFileName(connectionId)}`), token)
+    // CON-262: an own view's data is in the person's own folder; in the shared one until it is moved (CON-263).
+    const profile = loadAzureConnectionProfile(connectionId), sharedPath = `${snapshotFolder}/${snapshotFileName(connectionId)}`
+    const path = (profile && viewDataPath(profile, readWorkEmail())) || sharedPath
+    const text = await readRawFile(siblingConfig(config, path), token) || (path === sharedPath ? null : await readRawFile(siblingConfig(config, sharedPath), token))
     if (!text) return null
     const file = parseSnapshot(text)
     if (file.connection.id !== connectionId) throw new Error(`${snapshotFileName(connectionId)} in Git belongs to another view.`)

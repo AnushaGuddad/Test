@@ -1,5 +1,6 @@
 import { deleteFile, fileSha, GitConflictError, readTextFile, siblingConfig, writeTextFile, type Fetch, type GitConfig, gitFetch } from './gitStorage.ts'
 import { snapshotFileName, snapshotFolder } from './gitSnapshots.ts'
+import { ownDataFiles } from './ownViewData.ts'
 import { parseViews, parseViewRemovals, removalBackupName, serializeViewRemovals, serializeViews, viewsBackupFolder, viewsFile, viewsRemovedPath, withRemoval, withoutRemoval, type RemovalMode, type ViewRemoval } from './viewDefinitions.ts'
 import type { AzureConnectionProfileSummary } from './azureCredentials.ts'
 
@@ -11,10 +12,11 @@ export async function readRemovals(config: GitConfig, token: string, fetchImpl: 
   const file = await readTextFile(siblingConfig(config, viewsRemovedPath), token, fetchImpl)
   return { removals: parseViewRemovals(file.text), sha: file.sha }
 }
-// The data files in Git of a shared view that exist (its on-prem data, azure-data/<id>.json): what Delete deletes.
+// The data files in Git of a view that exist (its on-prem data: azure-data/<id>.json, or in the folder of a person,
+// CON-262): what Delete deletes.
 export async function viewDataFiles(config: GitConfig, token: string, id: string, fetchImpl: Fetch = gitFetch) {
   const target = siblingConfig(config, `${snapshotFolder}/${snapshotFileName(id)}`)
-  return (await fileSha(target, token, fetchImpl)) ? [target.path] : []
+  return [...((await fileSha(target, token, fetchImpl)) ? [target.path] : []), ...await ownDataFiles(config, token, id, fetchImpl)]
 }
 // A save of the markers that lost a race with another commit reads them again and tries once more.
 async function saveRemovals(config: GitConfig, token: string, change: (removals: ViewRemoval[]) => ViewRemoval[] | null, message: string, fetchImpl: Fetch) {

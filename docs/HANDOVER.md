@@ -76,7 +76,6 @@ The full text of each ID is in [KNOWN-ISSUES.md](KNOWN-ISSUES.md) §1. Remove an
 
 | ID | Question |
 |---|---|
-| OI-56 | Own on-premises views are saved to the shared Git folder: leave out, personal folder, or keep? |
 | OI-02, OI-03 | Which month do the actuals deadline and the lock cover, and does an extension open a locked month? |
 | OI-01 | Should "Extend until" write an audit entry? |
 | OI-05 | Should the app warn about invalid capacity values in stored data? |
