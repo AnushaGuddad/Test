@@ -2,6 +2,14 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v22.43.5 — 2026-12-26
+
+**Changed**
+- **Working rules for coding agents** — `CLAUDE.md` is shorter and no longer contradicts itself; `AGENTS.md` (Codex) and the agent files now give the same rules: browser tests of what changed (CI-24), row counts written by CI (CI-11), the approved updater exception (MOV-05, MOV-06). The Ask the app rules moved to a skill, `ask-app-coverage`.
+- Seven agent and skill files have a valid header again.
+
+PR #365 by ponkritz.
+
 ## v22.43.4 — 2026-12-26
 
 **Dependencies**
