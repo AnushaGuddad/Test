@@ -61,7 +61,6 @@ The full text of each ID is in [KNOWN-ISSUES.md](KNOWN-ISSUES.md) §1. Remove an
 | ID | Problem | Until then |
 |---|---|---|
 | KB-409 | Old rows can stay after a connection is edited | Fetch again after the edit |
-| KB-296 | My PI Review and its reminder still count the absence Epic | Ignore those Features |
 
 **To confirm with live data or on a real computer**
 

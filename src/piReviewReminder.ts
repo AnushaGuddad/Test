@@ -32,10 +32,10 @@ export function reviewStatusOf(entry: Discussion | undefined, name: string | und
 }
 
 // PIR-216: the Features a person must review for a PI — My PI Review's default list, "Features assigned to me" (PIR-17:
-// the PI's Features, not Removed, whose Assigned To is the person, by work email else name). The Features of the Epics
+// the PI's Features, not Removed and not under the absence Epic, whose Assigned To is the person, by work email else name). The Features of the Epics
 // they are the Product Owner of (PIR-71) are not counted: their review is the assignee's.
-export function myReviewFeatures(items: AzureWorkItem[], pi: string, me: Me | undefined): AzureWorkItem[] {
-  return me ? piFeatures(items, pi).filter((item) => isMine(item, me)) : []
+export function myReviewFeatures(items: AzureWorkItem[], pi: string, me: Me | undefined, absenceEpicId: number | undefined): AzureWorkItem[] {
+  return me ? piFeatures(items, pi, { absenceEpicId }).filter((item) => isMine(item, me)) : []
 }
 
 // PIR-216: the count of the reminder — known only when every Feature's status is known: a Discussion not read yet (or

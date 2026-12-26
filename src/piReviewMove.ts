@@ -68,11 +68,11 @@ export function openStoriesOf(items: readonly AzureWorkItem[], feature: Pick<Azu
 // items (moveTargetPath), and the Feature is not in that PI already. known: false while a Discussion is still being read.
 export type MoveRow = { feature: AzureWorkItem; fromPi: string; toPi: string; target: string; stories: AzureWorkItem[] }
 export type MoveCandidates = { known: boolean; rows: MoveRow[] }
-export function moveCandidatesOf({ items, pi, me, name, setup, options, entryOf, storedOf }: { items: AzureWorkItem[]; pi: string; me: Me | undefined; name: string | undefined; setup?: PiFormSetup; options: readonly string[]; entryOf: (item: AzureWorkItem) => Discussion | undefined; storedOf?: (item: AzureWorkItem) => StoredComment[] | undefined }): MoveCandidates {
+export function moveCandidatesOf({ items, pi, me, absenceEpicId, name, setup, options, entryOf, storedOf }: { items: AzureWorkItem[]; pi: string; me: Me | undefined; absenceEpicId: number | undefined; name: string | undefined; setup?: PiFormSetup; options: readonly string[]; entryOf: (item: AzureWorkItem) => Discussion | undefined; storedOf?: (item: AzureWorkItem) => StoredComment[] | undefined }): MoveCandidates {
   const rows: MoveRow[] = []
   let known = true
   if (!name?.trim()) return { known: false, rows }
-  for (const feature of myReviewFeatures(items, pi, me)) {
+  for (const feature of myReviewFeatures(items, pi, me, absenceEpicId)) {
     const entry = entryOf(feature)
     if (entry?.state === 'error') continue
     const comments = combinedComments(entry, storedOf?.(feature))

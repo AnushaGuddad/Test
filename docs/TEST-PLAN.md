@@ -5195,6 +5195,8 @@ Expected: four rules and no button but the ⓘ, which says the rules are "fixed 
 - Summary and completion pop-up: 6 Features, 6 Pending, 0 Reviewed (0 %). The reminder has 201, 205…209.
 - The moved candidates are only 260. The Long-running rows are only 280, stream count "DP 1".
 
+**TC-PIR-411 Absence Features are not on My PI Review** — Req PIR-17, PIR-216, PIR-220 — L1 `pi-review-skip-new.test.mjs` ("TC-PIR-411: KB-296 — a Feature under the absence Epic is not on My PI Review, not in the reminder and not offered to move"). Pre: the data of TC-PIR-355 and Feature 299 Active in PI 26.4, assigned to Rita Gomez, under the absence Epic 999. Expected: with 999 set as the absence Epic, Rita's list, the reminder and the move after the meeting have 201 and 205…209, not 299. Without an absence Epic set, 299 is listed.
+
 **TC-PIR-356 The PI Review Meeting counts without the New Features; a saved meeting keeps its snapshot** — Req PIR-254, PIR-52, PIR-91, PIR-235, PIR-42 — L1 `pi-review-skip-new.test.mjs` ("TC-PIR-356: PIR-254 — the meeting's figures follow (Features in the PI, moved, previous PI), a saved meeting keeps its snapshot"). Pre: the data of TC-PIR-355 with a review on every Feature; the history of 260 and 261 shows PI 26.4 → PI 27.1. Expected: the deck of PI 26.4 has the Features 201, 205…209 and the moved 260 (not 261). The previous PI "PI 26.3" has 1 Closed and 0 ad-hoc (the New ad-hoc 151 not counted). No slide shows "Feature 202", 203, 204, 151 or 261. A meeting saved with 202…204 in its snapshot still lists "Feature 202"; a deck built again can count fewer.
 
 **TC-PIR-357 A New Feature is not in PI Review, its Summary or My PI Review until it leaves New** — Req PIR-253, PIR-03, PIR-17, PIR-223 — **UAT** — E2E `pi-review-skip-new.e2e.mjs` ("TC-PIR-357: a Feature in the State New is not in PI Review, its Summary or My PI Review; once a fetch shows it Active it appears in all three"). Pre: a mocked Azure DevOps with Rita Gomez's Features 201 (Active, PI 2026.4) and 205 "Gauge study kick-off" (New, PI 2026.4\Sprint 2); Tool Owner. Expected:
@@ -8042,7 +8044,7 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | PIR-14 | TC-PIR-13, TC-PIR-16, TC-PIR-28, TC-PIR-29, TC-PIR-48 |
 | PIR-15 | TC-PIR-15, TC-PIR-16, TC-PIR-260 |
 | PIR-16 | TC-PIR-16 |
-| PIR-17 | TC-PIR-17, TC-PIR-26, TC-PIR-27, TC-PIR-35, TC-PIR-38, TC-PIR-50, TC-PIR-51, TC-PIR-62, TC-PIR-291, TC-PIR-355, TC-PIR-357 |
+| PIR-17 | TC-PIR-17, TC-PIR-26, TC-PIR-27, TC-PIR-35, TC-PIR-38, TC-PIR-50, TC-PIR-51, TC-PIR-62, TC-PIR-291, TC-PIR-355, TC-PIR-357, TC-PIR-411 |
 | PIR-18 | TC-PIR-14, TC-PIR-18, TC-PIR-25, TC-PIR-28, TC-PIR-33, TC-PIR-48, TC-PIR-309 |
 | PIR-19 | TC-PIR-19, TC-PIR-22, TC-PIR-23, TC-PIR-30, TC-PIR-34 |
 | PIR-20 | TC-PIR-20, TC-PIR-23, TC-PIR-24, TC-PIR-33 |
@@ -8200,11 +8202,11 @@ Test data of the retired preview (TD-PRT), kept for TC-PIR-367 and TC-PIR-369: s
 | PIR-213 | TC-PIR-291 |
 | PIR-214 | TC-PIR-294, TC-PIR-296, TC-PIR-298, TC-PIR-300, TC-PIR-307 |
 | PIR-215 | TC-PIR-294, TC-PIR-296, TC-PIR-300, TC-PIR-307 |
-| PIR-216 | TC-PIR-292, TC-PIR-293, TC-PIR-296, TC-PIR-297, TC-PIR-299, TC-PIR-355 |
+| PIR-216 | TC-PIR-292, TC-PIR-293, TC-PIR-296, TC-PIR-297, TC-PIR-299, TC-PIR-355, TC-PIR-411 |
 | PIR-217 | TC-PIR-295, TC-PIR-298, TC-SET-42 |
 | PIR-218 | TC-PIR-301, TC-PIR-306, TC-SET-42 |
 | PIR-219 | TC-PIR-299, TC-PIR-300, TC-PIR-304, TC-PIR-307, TC-PIR-326 |
-| PIR-220 | TC-PIR-302, TC-PIR-303, TC-PIR-308 |
+| PIR-220 | TC-PIR-302, TC-PIR-303, TC-PIR-308, TC-PIR-411 |
 | PIR-221 | TC-PIR-304, TC-PIR-308, TC-PIR-326 |
 | PIR-222 | TC-PIR-305, TC-PIR-308 |
 | PIR-223 | TC-PIR-310, TC-PIR-311, TC-PIR-314, TC-PIR-315, TC-PIR-355, TC-PIR-357 |

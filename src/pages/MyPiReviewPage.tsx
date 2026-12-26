@@ -83,9 +83,10 @@ export function MyPiReviewPage({ azure, my, store, git, history }: { azure: Azur
   const self = my.self
   const shownMe: Me | undefined = useMemo(() => who ? personOf(items, who) : self.known ? self.me : undefined, [who, items, self.known, self.me])
   const name = shownMe?.name
-  const piRows = useMemo(() => piFeatures(items, pi), [items, pi])
-  // NAV-57: without the people marked Not part of the team (CAP-33).
   const state = store?.state
+  const absenceEpicId = state ? capacityContext(state).absenceEpicId : undefined
+  const piRows = useMemo(() => piFeatures(items, pi, { absenceEpicId }), [items, pi, absenceEpicId])
+  // NAV-57: without the people marked Not part of the team (CAP-33).
   const people = useMemo(() => teamPeople([...new Set(piRows.filter((item) => !(self.known && isMine(item, self.me))).map((item) => item.assignedTo.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b)), state ? capacityContext(state) : {}), [piRows, self.known, self.me, state])
   // PIR-71: My Epics (as Product Owner) — the PI's Features under the Epics whose Product Owner (Setup per Epic) is the
   // person shown, matched by work email; offered once any Epic has a Product Owner.
@@ -98,7 +99,7 @@ export function MyPiReviewPage({ azure, my, store, git, history }: { azure: Azur
   const owns = ownedEpics(epicFile, ownerEmail)
   const offersEpics = (epicFile?.epics ?? []).some((entry) => entry.productOwner)
   const asOwner = offersEpics && show === 'epics'
-  const rows = useMemo(() => !shownMe ? [] : asOwner ? ownedFeatures(epicFile, items, piRows, ownerEmail) : myReviewFeatures(items, pi, shownMe), [piRows, shownMe, asOwner, epicFile, items, ownerEmail, pi])
+  const rows = useMemo(() => !shownMe ? [] : asOwner ? ownedFeatures(epicFile, items, piRows, ownerEmail) : myReviewFeatures(items, pi, shownMe, absenceEpicId), [piRows, shownMe, asOwner, epicFile, items, ownerEmail, pi, absenceEpicId])
   // PIR-77: the filter Old format (n) — part of the filter row, cleared by Reset filters.
   const [oldOnly, setOldOnly] = useState(false)
   // PIR-211: the filter State — the distinct States of the Features listed (PI Review's rule); nothing ticked = all States.
@@ -186,7 +187,6 @@ export function MyPiReviewPage({ azure, my, store, git, history }: { azure: Azur
 
   // PIR-180, PIR-181: the meeting's rows — Review of my own slides (the Features assigned to me and those of the Epics I am
   // the Product Owner of), whatever my role, in this PI's arrangement; the whole deck and Conduct are on PI Review.
-  const absenceEpicId = store ? capacityContext(store.state).absenceEpicId : undefined
   const meetingRows = useMemo(() => piFeatures(items, pi, { absenceEpicId }).map((item) => ({ item, epic: epicOf(items, item, byId) })), [items, pi, absenceEpicId, byId])
   const myEmail = poster.email || (self.known ? self.me.email ?? '' : '')
   const context: MeetingContext | undefined = store ? { items, iterations: iterations.list, capacity: capacityContext(store.state), absenceEpicId, withStories: false, history: history ?? null, releaseState: store.state, profiles: azure.connectionProfiles, epicFile, team: config?.project ?? '', people: knownPeople } : undefined
