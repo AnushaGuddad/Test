@@ -82,7 +82,6 @@ The full text of each ID is in [KNOWN-ISSUES.md](KNOWN-ISSUES.md) §1. Remove an
 | OI-12 | Which Vault field gives the document counts? |
 | OI-27 | Where is Periodic Review / New Validation kept for Tool Validations? |
 | OI-29 | Is it right to take a column's type from its values? |
-| OI-51 | Should the Supported summary add the counts an Admin entered? |
 | OI-53 | Which right covers each part of the shared planning data? |
 
 **Parked for later:** matching DP releases to Features (OI-14), Undo in History (OI-15), a tile view without the side menu
