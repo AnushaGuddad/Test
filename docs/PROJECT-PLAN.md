@@ -2,7 +2,7 @@
 
 ## Objective
 
-Give the Quality Engineering team (20–25 users) one tool for demand planning in place of the monthly spreadsheets.
+Give Software Quality Engineering and System Quality Engineering, one shared function of 20–25 users, one tool for demand planning in place of the monthly spreadsheets.
 
 ## State of the plan
 
