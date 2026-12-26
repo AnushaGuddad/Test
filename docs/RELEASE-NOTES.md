@@ -2,6 +2,18 @@
 
 Version history of the I&D Quality Demand Planning app, newest first. Every merged change gets a version and its entry here (CI-09; [CONFIGURATION-MANAGEMENT.md](CONFIGURATION-MANAGEMENT.md) §4). Since v7.43.0 the pull request adds a change note in [`docs/changes/`](changes/README.md) instead, and after the merge CI writes the version into `package.json` and the entry (with the PR number) at the top of this file in a release commit (CI-11): **major** for a change that breaks existing data, shared setup files or the way users work; **minor** for a new or changed feature; **patch** for a fix, a dependency update or documentation only. `pnpm test` fails when the newest version here is not the version in `package.json`. CI tags each version `vX.Y.Z` on its merge commit and publishes its GitHub release with the installers and this entry (CI-10); the build number of a version is the CI build of that merge (shown in the app under Force Update, and in `latest.json`). Open bugs and accepted limitations of every version are in [KNOWN-ISSUES.md](KNOWN-ISSUES.md); the third-party components of every version are in [SWBOM.md](SWBOM.md).
 
+## v23.2.0 — 2026-12-26
+
+- **Lead cards on Home** — Home shows one large, two medium and four small cards instead of five (NAV-106).
+- **Your pinned pages on Home** — the pages you pinned get a card, after the large card of your role (NAV-108).
+- **Customize Home** — choose your own cards and their order (NAV-112).
+- **Home cards per role** — a Tool Owner or Admin chooses the cards of each role in Admin → Pages & reports → Home & pins per role (NAV-109).
+- **Pins per role** — and the pages pinned in the menu, until a person changes their own menu (NAV-110).
+- **PI Review on Home when it is near** — PI Review and My PI Review have a card only in the days of the PI review reminder; a pinned page always has one (NAV-111).
+- **Saved settings as a list** — the Admin pages show saved settings one under the other instead of side by side (UI-90).
+
+PR #374 by ponkritz.
+
 ## v23.1.1 — 2026-12-26
 
 - **My PI Review without absence Features** — a Feature under the absence Epic is no longer listed on My PI Review, counted in the PI review reminder or offered to move after the meeting (PIR-17, KB-296).
