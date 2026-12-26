@@ -52,11 +52,7 @@ export function FeatureEditor({ mode, items, config, savedPat = '', me, canChoos
   const epicOptions = [...offered.filter((epic, index) => !epics.some((item) => item.key === epic.key) && offered.findIndex((item) => item.key === epic.key) === index), ...epics]
   const [parentChoice, setParent] = useState<AzureWorkItem | null | undefined>(undefined)
   const parent = parentChoice === undefined ? dp?.epic ?? null : parentChoice
-  // DPF-17: from a DP release the person starts as the QE from the QE page (DPF-02, the rule of bulk) when it matches
-  // someone on the board, else me; it can still be changed.
-  const [assigneeChoice, setAssigneeName] = useState<string | null>(() => resumeFeature && canChoose ? people.find((person) => person.email === resumeFeature.assignedToEmail && person.email !== me)?.name ?? '' : dp ? null : '')
-  const dpQeName = dp?.email && dp.email !== me ? people.find((person) => person.email === dp.email)?.name ?? '' : ''
-  const assigneeName = assigneeChoice ?? (canChoose ? dpQeName : '')
+  const [assigneeName, setAssigneeName] = useState(() => resumeFeature && canChoose ? people.find((person) => person.email === resumeFeature.assignedToEmail && person.email !== me)?.name ?? '' : '')
   const assignee = canChoose && assigneeName ? people.find((person) => person.name === assigneeName)?.email ?? '' : me
   const [titleText, setTitleText] = useState(resumeFeature?.title ?? initialTitle)
   // BKL-64: with title fields in the Epic's setup the title follows them until it is changed by hand — then it no longer
@@ -292,7 +288,7 @@ export function FeatureEditor({ mode, items, config, savedPat = '', me, canChoos
       <label>Comment <small className="muted">(added to its Discussion)</small><textarea value={ownStory.comment} rows={2} onChange={(event) => setOwnStory((current) => ({ ...current, comment: event.target.value }))} /></label>
       <small className="muted">Created under {resumeFeature ? 'the' : 'the new'} Feature in the Sprint chosen, assigned like the Feature.</small>
     </fieldset></details>
-  const assignedTo = <>{canChoose ? <PersonPicker label="Assigned to" value={assigneeName} people={people.filter((person) => person.email !== me).map((person) => person.name)} onChange={setAssigneeName} meLabel={me ? `Me (${me})` : 'Choose a person…'} /> : <span className="nf-value" title={me}>{me || 'Read your work email from your token (My settings)'}</span>}{dp && assigneeChoice === null && <small className={dp.email && (dp.email === me || (canChoose && dpQeName)) ? 'muted' : 'warning-text'}>{dp.email && dp.email !== me && !canChoose ? `The QE page names ${dp.qe}; you can assign only to yourself` : dp.email && dp.email !== me && !dpQeName ? `QE ${dp.qe} is not on the loaded board: assigned to you unless you choose` : dp.qeNote}</small>}</>
+  const assignedTo = <>{canChoose ? <PersonPicker label="Assigned to" value={assigneeName} people={people.filter((person) => person.email !== me).map((person) => person.name)} onChange={setAssigneeName} meLabel={me ? `Me (${me})` : 'Choose a person…'} /> : <span className="nf-value" title={me}>{me || 'Read your work email from your token (My settings)'}</span>}</>
 
   // Complete Feature children keeps its own form: everything at once (BKL-63).
   if (resumeFeature) return <Modal title="Complete Feature children" eyebrow="AZURE DEVOPS WRITE" onClose={closeEditor}><form onSubmit={(event) => void create(event)} className="nf-form">

@@ -609,7 +609,7 @@ The files in the data repository, what each holds, and who writes and reads it, 
 
 **Admin → Data & history → Historical hours** brings the hours of earlier months into the reports. Upload an Excel file or load it from Git. IDs: CAP-79, GIT-40.
 
-**QE Mapping was removed.** The QE now comes from the On-Demand page Resource Mapping. IDs: CON-117, DPF-02, EPS-09, GIT-28, LIM-130, MYD-30, NAV-54.
+**QE Mapping was removed**, and so was the QE of a release. IDs: CON-117, EPS-12, GIT-28, LIM-130, MYD-30, NAV-54.
 
 **Calculation profile terms.** Pulse Check → Last month shows Utilization, Funded Hours, Absence and NPRA Hours, each with its formula.
 
@@ -782,7 +782,7 @@ The **report pages** can also be published as an offline HTML file: Team Capacit
 
 **DP planned releases.** A release without a DDT Date is listed in the months of its planned milestones.
 
-**DP QE and Create Features.** The DP table shows each release's type and QE. Tick releases and create their Features. IDs: DPF-02.
+**DP Create Features.** Tick releases, choose who they are assigned to and create their Features. IDs: DPF-04, DPF-06.
 
 **Type the formula (fx).** Type a calculation profile's utilization formula as in Excel.
 

@@ -7,8 +7,6 @@ import { useCan } from '../useCan'
 import type { EpicSetupStore } from '../useEpicSetup'
 import type { FeatureSetup } from '../useFeatureSetup'
 import type { GitStorage } from '../useGitStorage'
-import { QePageFields } from './QePageFields'
-import { useBulkEpic } from '../useStreamEpics'
 import { dpDateColumns, dpDateLabel } from '../dpBulkDates'
 import { Notice, RequiredLegend, RequiredMark } from './ui'
 import { useMyStoryTemplates } from '../useMyStoryTemplates'
@@ -26,7 +24,6 @@ const sectionField: Record<Exclude<Section, 'fields'>, InheritField> = { dod: 'f
 // EPS-10: dateColumns — the DP query's date columns a User Story's "Sprint from" offers (the four DP milestones always).
 export function EpicFeatureEditor({ setup, epicSetup, git, items, initialEpicId = 0, dateColumns = dpDateColumns(undefined) }: { setup: FeatureSetup; epicSetup: EpicSetupStore; git: GitStorage; items: AzureWorkItem[]; initialEpicId?: number; dateColumns?: { field: string; label: string }[] }) {
   const can = useCan()
-  const dpBulkEpic = useBulkEpic('DP').epicId, ioccBulkEpic = useBulkEpic('IOCC').epicId
   const [epicId, setEpicId] = useState<number>(initialEpicId) // 0 = All Epics
   const [mine, setMine] = useState(false)
   const [find, setFind] = useState('')
@@ -78,7 +75,6 @@ export function EpicFeatureEditor({ setup, epicSetup, git, items, initialEpicId 
   const resolved = isAll ? undefined : chooseSetup({ shared: sharedFile, personal: personalFile }, epicId, !useMine).setup
   const inheritsHere = (field: InheritField) => !entry || (entry.inherits ?? []).includes(field)
   const custom: Record<Section, boolean> = { fields: Boolean(fieldsEntry?.fields.length), dod: !isAll && !inheritsHere('featureDoD'), stories: !isAll && !inheritsHere('stories'), task: !isAll && !inheritsHere('estimate') }
-  const hasSets = !isAll && (epicId === dpBulkEpic || epicId === ioccBulkEpic)
   const classes = classificationOf(epicFile, epicId)
   const value = isAll ? '' : cls
   const ownKey = value ? classSetKey(entry, value) : undefined
@@ -248,7 +244,6 @@ export function EpicFeatureEditor({ setup, epicSetup, git, items, initialEpicId 
         : !value && !isAll && !custom.stories ? fromDefaults((defaults.stories ?? []).map((story) => story.title).join('\n') || 'None set: only the Review of Deliverables story and your own') : <>
           <StoriesEditor stories={stories} disabled={!editable} onChange={setStories} dateColumns={dateColumns} templates={allTemplates} offered={offered} mine={useMine ? myTemplates.templates : []} canSaveTemplate={canTemplates} onSaveTemplate={saveAsTemplate} />
         </>}
-        {hasSets && !value && <QePageFields entry={entry} possible={epicId === dpBulkEpic} disabled={!editable} onChange={(next) => changeEntry((item) => { item.qePage = next })} />}
       </section>
 
       <section className="efe-section" aria-label="Month Task">

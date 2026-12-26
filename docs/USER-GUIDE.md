@@ -1699,17 +1699,13 @@ Every Release page looks the same, top to bottom:
 - The stream's menu entry and Release page open its first source; open a further source as before — a connection as its own view, an export or upload under Release Details.
 - A source that another stream also reads is marked "also counted under …": both streams count it, and All streams counts it twice.
 
-**The QE of each release: the QE page** (Digital Platform and Interoperability). The Digital Platform table's **QE** column and the QE pre-filled on each row of Create Features come from an **On-Demand Table page** — the team's **Resource Mapping** page, or any other. Set it once per bulk Epic (roles allowed to edit the shared Feature setup): **Admin → Feature setup → Setup per Epic → the Digital Platform or Interoperability bulk Epic**, under User Stories:
+**Who the Features are assigned to.** Create Features (Digital Platform, Interoperability, Content / Model Releases) asks this in the pop-up:
 
-1. **QE from page** — the page named *Resource Mapping* is already chosen ("Default: …"); pick another page if needed.
-2. **Column with the Platform / Product** — the column that names the product (Digital Platform: the release's PsName, else its Program; Interoperability: the release name).
-3. **Column with the QE** — a Text or Dropdown column; with a built-in list, the person's name as the list shows it now.
-4. **Column with the Possible QE** (Digital Platform, optional) — fills the table's **Possible QEs** column. Not set: that column stays empty.
-5. **Save to Git**.
+1. Type a name or an email in **Assign all the Features to**. Every release gets that person.
+2. Change the person on a row when someone else does that release.
+3. Choose **Create**. It is available when every release has a person.
 
-The columns are remembered by their id, so renaming a column on the page keeps the setup. A row whose product is not on the page says *"no QE on the QE page for this product"*; pick the person in its drop-down and it is created. If the setup still shows *"The old QE Mapping columns (…) need choosing again on the QE page."*, it was set up for the removed QE Mapping: choose the page and its columns again.
-
-*DPF-02, DPF-03, EPS-09*
+*DPF-06, CNB-02*
 
 #### Digital Platform milestone Sprints
 
@@ -2629,15 +2625,13 @@ A shared view's own page (under **Other views** in the menu) has no delete item,
 
 **Delete qe-mapping.json from Git (Tool Owner, once).** QE Mapping was removed from the app, but its file `qe-mapping.json` stays in the Git data repository until someone with **Shared setup in Git** deletes it. While it is there, **Admin → Data & history → Connections in Git** shows **Data no longer used**: "qe-mapping.json is no longer used by the app — Delete it from Git".
 
-Before you delete it, set the **QE page** of each bulk Epic (see Create Features); the pop-up names any bulk Epic still on the old QE Mapping columns.
-
 1. Choose **Download a copy** — the file as it is in Git is saved as `qe-mapping-copy-<date>.json`. Keep it with the team's records.
 2. Choose **Delete it from Git…** (greyed out until you have a copy; also in View as, with the synthetic sample, with a read-only Git token and for anyone who is not the Tool Owner — the line next to it says why).
 3. Read the pop-up and choose **Delete from Git**. One commit deletes only that file; its history stays in GitHub. If someone changed the file after your copy, nothing is deleted: download a copy again.
 
-The notice is then gone. Someone still on an older app version that shows QE Mapping keeps its QE prefill until the file is deleted, then finds no file and is offered an empty mapping.
+The notice is then gone. Someone still on an older app version that shows QE Mapping finds no file and is offered an empty mapping.
 
-*GIT-28, NAV-54, EPS-09*
+*GIT-28, NAV-54*
 
 ### Look & feel
 

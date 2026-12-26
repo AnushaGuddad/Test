@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { deleteFileAt, fileSha, readTextFile } from '../src/gitStorage.ts'
-import { isRetiredFile, staleQeLine, retiredCopyName, retiredDeleteBlock, retiredDeleteMessage, retiredFiles, retiredNotice } from '../src/retiredData.ts'
+import { isRetiredFile, retiredCopyName, retiredDeleteBlock, retiredDeleteMessage, retiredFiles, retiredNotice } from '../src/retiredData.ts'
 import { pageFor, pageGroups, pages } from '../src/pages/registry.ts'
 import { areas, defaultPolicy, parseAccess, serializeAccess } from '../src/access.ts'
 import { loadUsage, usageKey } from '../src/usageCounts.ts'
@@ -26,9 +26,6 @@ test('GIT-28: only the retired files can be deleted this way; the notice, the co
   assert.equal(retiredNotice(retiredFiles[0]), 'qe-mapping.json is no longer used by the app — Delete it from Git')
   assert.equal(retiredCopyName(retiredFiles[0], new Date('2026-11-25T10:00:00Z')), 'qe-mapping-copy-2026-11-25.json')
   assert.equal(retiredDeleteMessage(retiredFiles[0]), 'Delete qe-mapping.json: no longer used by the app (QE Mapping removed)')
-  assert.equal(staleQeLine([]), '', 'every bulk Epic has its QE page')
-  assert.equal(staleQeLine(['Epic #13946 (DP)']), 'Set the QE page in each bulk Epic\'s Feature setup first: Epic #13946 (DP) still uses the old QE Mapping columns only.')
-  assert.equal(staleQeLine(['Epic #13946 (DP)', 'Epic #21000 (IOCC)']), 'Set the QE page in each bulk Epic\'s Feature setup first: Epic #13946 (DP), Epic #21000 (IOCC) still use the old QE Mapping columns only.')
 })
 
 test('GIT-28: Delete it from Git is blocked without Git, in View as, with the synthetic sample, with a read-only token, for anyone but the Tool Owner and before Download a copy (TC-GIT-23)', () => {

@@ -5,7 +5,7 @@ import { loadSample, navigate, startApp, text } from './helpers.mjs'
 import { fakeGitHub } from './fakeGitHub.mjs'
 import { defaultPolicy, serializeAccess } from '../src/access.ts'
 
-// QE Mapping removed (NAV-54, CON-117, MYD-30, GIT-28, EPS-09; TC-NAV-54, TC-MYD-15, TC-GIT-23, UAT): the menu, Home and a
+// QE Mapping removed (NAV-54, CON-117, MYD-30, GIT-28, EPS-12; TC-NAV-54, TC-MYD-15, TC-GIT-23, UAT): the menu, Home and a
 // remembered pin no longer show it; a My dashboard block of its source says the source was removed and can be removed;
 // the Tool Owner deletes qe-mapping.json from the mocked GitHub (e2e/fakeGitHub.mjs) in one commit after Download a copy.
 // Synthetic data only; every step waits for what it needs, never for a time. REMOVE_QE_SHOTS=<folder> saves the
@@ -23,7 +23,7 @@ const mapping = () => JSON.stringify({ schema: 1, kind: 'qe-mapping', sheets: [{
 const views = () => JSON.stringify({ schema: 1, kind: 'personal-views', sections: {}, menu: { pinned: ['qemapping', 'health'], hidden: [] }, filters: {
   'my-dashboard': { blocks: [{ id: 'qe1', type: 'table', title: 'QEs per platform', source: 'qe:s1', columns: [] }], sizes: {} },
 } })
-// The DP bulk Epic's Feature setup still names only the old QE Mapping columns (no QE page yet, EPS-09).
+// The DP bulk Epic's Feature setup still names the old QE Mapping columns: they are not read (EPS-12).
 const featureSetup = () => JSON.stringify({ schema: 1, kind: 'feature-setup', epics: [{ epicId: 15000, epicTitle: 'Example DP releases', featureDoD: 'Done when reviewed.', stories: [], qeColumns: { matchColumn: 'Platform', qeColumn: 'QE Name' } }] })
 const repository = () => fakeGitHub({ files: { 'access.json': policy(), 'qe-mapping.json': mapping(), 'feature-setup.json': featureSetup(), [`personal-views/${lead}.json`]: views() } })
 const shots = process.env.REMOVE_QE_SHOTS
@@ -120,7 +120,7 @@ test('TC-GIT-23: the Tool Owner downloads a copy of qe-mapping.json, then delete
   await dialog.waitFor()
   assert.equal(await text(dialog.locator('.eyebrow')), 'GIT · SHARED SETUP')
   assert.match(await text(dialog), /One commit deletes qe-mapping\.json from the Git data repository/)
-  await dialog.locator('.notice', { hasText: 'Set the QE page in each bulk Epic\'s Feature setup first: Epic #15000 (Digital Platform) still uses the old QE Mapping columns only.' }).waitFor()
+  assert.equal(await dialog.locator('.notice').count(), 0, 'no page needs setting first')
   await shoot(page, 'delete-confirmation')
   const before = gh.writes.length
   await dialog.getByRole('button', { name: 'Delete from Git' }).click()
